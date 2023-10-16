@@ -12,14 +12,14 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/remote_development/agent/k8s"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/remote_development/agent/util"
+	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"go.uber.org/zap"
-	"k8s.io/apimachinery/pkg/api/errors"
+	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 )
 
 type MessageType string
@@ -37,7 +37,8 @@ const (
 	TerminationProgressTerminating TerminationProgress = "Terminating"
 	TerminationProgressTerminated  TerminationProgress = "Terminated"
 
-	ErrorTypeApplier ErrorType = "applier"
+	ErrorTypeApplier    ErrorType = "applier"
+	ErrorTypeKubernetes ErrorType = "kubernetes"
 )
 
 // reconciler is equipped to and responsible for carrying
@@ -63,13 +64,12 @@ type reconciler struct {
 	// Terminated has been successfully reported to the
 	terminationTracker terminationTracker
 
-	// applierErrorTracker is used when applying k8s configs for a workspace to the cluster.
-	// It tracks the asynchronous errors received and serves as the single source of truth when
-	// reporting these errors to Rails
-	applierErrorTracker *errorTracker
+	// errDetailsTracker tracks the asynchronous error details received and serves
+	// as the single source of truth when reporting these to Rails in subsequent reconciliation cycles
+	errDetailsTracker *errorDetailsTracker
 
 	// versionCounter is an atomic counter that creates monotonically increasing values for use
-	// as versions by the applierErrorTracker. It is monotonically increasing in order to determine
+	// as versions by the errDetailsTracker. It is monotonically increasing in order to determine
 	// if one version is older than another and thereby only watch for errors corresponding to the
 	// latest operation
 	versionCounter atomic.Uint64
@@ -89,6 +89,10 @@ type WorkspaceAgentInfo struct {
 type ErrorDetails struct {
 	ErrorType    ErrorType `json:"error_type,omitempty"`
 	ErrorMessage string    `json:"error_message,omitempty"`
+}
+
+func newErrorDetails(errorType ErrorType, errorMessage string) *ErrorDetails {
+	return &ErrorDetails{ErrorType: errorType, ErrorMessage: errorMessage}
 }
 
 type RequestPayload struct {
@@ -113,11 +117,11 @@ func (r *reconciler) Run(ctx context.Context) error {
 	r.log.Debug("Running reconciliation loop")
 	defer r.log.Debug("Reconciliation loop ended")
 
-	applierErrorsSnapshot := r.applierErrorTracker.createSnapshot()
+	errDetailsSnapshot := r.errDetailsTracker.createSnapshot()
 
 	// Load and the info on the workspaces from the informer. Skip it if the persisted state in
 	// rails is already up-to-date for the workspace
-	workspaceAgentInfos := r.generateWorkspaceAgentInfos(applierErrorsSnapshot)
+	workspaceAgentInfos := r.generateWorkspaceAgentInfos(errDetailsSnapshot)
 
 	updateType := WorkspaceUpdateTypePartial
 	if !r.hasFullSyncRunBefore {
@@ -141,21 +145,21 @@ func (r *reconciler) Run(ctx context.Context) error {
 		// increment version to guarantee ordering
 		version := r.versionCounter.Add(1)
 
-		errCh := r.applyWorkspaceChanges(ctx, workspaceRailsInfo, applierErrorsSnapshot)
-		r.applierErrorTracker.watchForLatestErrors(ctx, workspaceRailsInfo.Name, workspaceRailsInfo.Namespace, version, errCh)
+		errDetailsCh := r.applyWorkspaceChanges(ctx, workspaceRailsInfo, errDetailsSnapshot)
+		r.errDetailsTracker.watchForLatestErrors(ctx, workspaceRailsInfo.Name, workspaceRailsInfo.Namespace, version, errDetailsCh)
 	}
 
 	r.hasFullSyncRunBefore = true
 	return nil
 }
 
-func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsInfo *WorkspaceRailsInfo, applierErrorsSnapshot map[errorTrackerKey]operationState) <-chan error {
+func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsInfo *WorkspaceRailsInfo, errorDetailsSnapshot map[errorTrackerKey]operationState) <-chan *ErrorDetails {
 	r.stateTracker.recordVersion(workspaceRailsInfo)
 
 	name := workspaceRailsInfo.Name
 	namespace := workspaceRailsInfo.Namespace
 
-	r.evictReportedErrors(name, namespace, applierErrorsSnapshot)
+	r.evictReportedErrors(name, namespace, errorDetailsSnapshot)
 
 	// When desired state is Terminated, trigger workspace deletion and exit early
 	// to avoid processing/applying the workspace config
@@ -163,43 +167,45 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 		// Handle Terminated state (delete the namespace and workspace) and return
 		err := r.handleDesiredStateIsTerminated(ctx, name, namespace, workspaceRailsInfo.ActualState)
 		if err != nil {
-			// TODO: this is technically not an applier error. A separate error type should be identified for it
-			// and reported accordingly
-			// issue: https://gitlab.com/gitlab-org/gitlab/-/issues/420966
-			applierErr := fmt.Errorf("error when handling terminated state for workspace %s: %w", name, err)
-			return util.ToAsync(applierErr)
+			errMsg := fmt.Sprintf("error when handling terminated state for workspace %s: %s", name, err.Error())
+			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
 		}
 		// we don't want to continue by creating namespace if we just terminated the workspace
-		return util.ToAsync[error](nil)
+		return rdutil.ToAsync[*ErrorDetails](nil)
 	}
 
 	// Desired state is not Terminated, so continue to handle workspace creation and config apply if needed
 	namespaceExists, err := r.k8sClient.NamespaceExists(ctx, namespace)
 	if err != nil {
-		applierErr := fmt.Errorf("error when checking if namespace %s exists: %w", namespace, err)
-		return util.ToAsync(applierErr)
+		errMsg := fmt.Sprintf("error when checking if namespace %s exists: %s", namespace, err.Error())
+		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
 	}
 
 	// Create namespace if it doesn't exist already
 	if !namespaceExists {
 		err = r.k8sClient.CreateNamespace(ctx, namespace)
-		if err != nil && !errors.IsAlreadyExists(err) {
-			// TODO: this is technically not an applier error. A separate error type should be identified for it
-			// and reported accordingly
-			// issue: https://gitlab.com/gitlab-org/gitlab/-/issues/420966
-			applierErr := fmt.Errorf("error creating namespace %s: %w", namespace, err)
-			return util.ToAsync(applierErr)
+		if err != nil && !k8serrors.IsAlreadyExists(err) {
+			errMsg := fmt.Sprintf("failed to create a namespace %s: %s", namespace, err.Error())
+			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
 		}
 	}
 
 	// Apply workspace config if one was provided in the workspaceRailsInfo
 	if workspaceRailsInfo.ConfigToApply != "" {
-		return r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
+		errCh := r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
+		return rdutil.RunWithAsyncResult[*ErrorDetails](func(outCh chan<- *ErrorDetails) {
+			for e := range errCh {
+				if e != nil {
+					outCh <- newErrorDetails(ErrorTypeApplier, e.Error())
+				}
+			}
+		})
 	}
-	return util.ToAsync[error](nil)
+
+	return rdutil.ToAsync[*ErrorDetails](nil)
 }
 
-func (r *reconciler) evictReportedErrors(name string, namespace string, applierErrorsSnapshot map[errorTrackerKey]operationState) {
+func (r *reconciler) evictReportedErrors(name string, namespace string, errorDetailsSnapshot map[errorTrackerKey]operationState) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -208,12 +214,12 @@ func (r *reconciler) evictReportedErrors(name string, namespace string, applierE
 	// If an error was reported to rails successfully, it can now be safely cleaned up from the tracker.
 	// we can do a cleanup if the version in the tracker matches the version of
 	// error sent to Rails
-	if state, hasEntry := applierErrorsSnapshot[key]; hasEntry && state.err != nil {
-		r.applierErrorTracker.deleteErrorIfVersion(name, namespace, state.version)
+	if state, hasEntry := errorDetailsSnapshot[key]; hasEntry && state.errorDetails != nil {
+		r.errDetailsTracker.deleteErrorIfVersion(name, namespace, state.version)
 	}
 }
 
-func (r *reconciler) generateWorkspaceAgentInfos(applierErrorsSnapshot map[errorTrackerKey]operationState) []WorkspaceAgentInfo {
+func (r *reconciler) generateWorkspaceAgentInfos(errorDetailsSnapshot map[errorTrackerKey]operationState) []WorkspaceAgentInfo {
 	parsedWorkspaces := r.informer.List()
 
 	// unterminatedWorkspaces is a set of all workspaces in the cluster returned by the informer
@@ -228,7 +234,7 @@ func (r *reconciler) generateWorkspaceAgentInfos(applierErrorsSnapshot map[error
 
 	workspaceInfos := r.collectInfoForUnpersistedWorkspaces(parsedWorkspaces)
 	r.enrichRailsPayloadWithWorkspaceTerminationProgress(workspaceInfos, unterminatedWorkspaces)
-	r.enrichRailsPayloadWithApplierErrorDetails(workspaceInfos, applierErrorsSnapshot)
+	r.enrichRailsPayloadWithErrorDetails(workspaceInfos, errorDetailsSnapshot)
 
 	// "result" is constructed by taking the values collected in workspaceInfos which in turn
 	// is prepared by starting off with unpersisted workspace data and enrich it with termination progress
@@ -265,14 +271,14 @@ func (r *reconciler) collectInfoForUnpersistedWorkspaces(existingWorkspaces []*p
 	return workspaceAgentInfos
 }
 
-func (r *reconciler) enrichRailsPayloadWithApplierErrorDetails(payload map[workspaceInfoKey]WorkspaceAgentInfo, errorsSnapshot map[errorTrackerKey]operationState) {
+func (r *reconciler) enrichRailsPayloadWithErrorDetails(payload map[workspaceInfoKey]WorkspaceAgentInfo, errorsSnapshot map[errorTrackerKey]operationState) {
 	// for each entry in the error snapshot, either a new payload has to be
 	// created or the error details must be merged into the existing payload
 	// being sent over to rails
 	for trackerKey, state := range errorsSnapshot {
-		if state.err == nil {
-			// this case will occur if the config is in the process of being
-			// applied and the error status is not yet known
+		if state.errorDetails == nil {
+			// this case will occur when the corresponding operation is still
+			// running and the result is not known yet
 			continue
 		}
 
@@ -292,10 +298,7 @@ func (r *reconciler) enrichRailsPayloadWithApplierErrorDetails(payload map[works
 			}
 		}
 
-		agentInfo.ErrorDetails = &ErrorDetails{
-			ErrorType:    ErrorTypeApplier,
-			ErrorMessage: state.err.Error(),
-		}
+		agentInfo.ErrorDetails = state.errorDetails
 		payload[key] = agentInfo
 	}
 }

@@ -239,11 +239,11 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	r.ensureK8sClientReturnsApplierError(applierError)
 
 	err := r.runner.Run(ctx)
-	r.runner.applierErrorTracker.waitForErrors()
+	r.runner.errDetailsTracker.waitForErrors()
 
 	r.NoError(err)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
-	r.Contains(r.runner.applierErrorTracker.store, errorTrackerKey{
+	r.Contains(r.runner.errDetailsTracker.store, errorTrackerKey{
 		name:      currentWorkspaceState.Name,
 		namespace: currentWorkspaceState.Namespace,
 	})
@@ -262,11 +262,11 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	)
 
 	err = r.runner.Run(ctx)
-	r.runner.applierErrorTracker.waitForErrors()
+	r.runner.errDetailsTracker.waitForErrors()
 
 	r.NoError(err)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
-	r.NotContains(r.runner.applierErrorTracker.store, errorTrackerKey{
+	r.NotContains(r.runner.errDetailsTracker.store, errorTrackerKey{
 		name:      currentWorkspaceState.Name,
 		namespace: currentWorkspaceState.Namespace,
 	})
@@ -347,6 +347,14 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 				r.agentInfoWithApplierErrors(workspace, errors.New("applierError")),
 			),
 			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"error_details\":{\"error_type\":\"applier\",\"error_message\":\"applierError\"}}]}",
+		},
+		{
+			testCase: "partial sync payload with kubernetes errors",
+			request: r.generateRailsRequest(
+				WorkspaceUpdateTypePartial,
+				r.agentInfoWithKubernetesErrors(workspace, errors.New("kubernetesError")),
+			),
+			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"error_details\":{\"error_type\":\"kubernetes\",\"error_message\":\"kubernetesError\"}}]}",
 		},
 		{
 			testCase:              "full sync payload",
@@ -546,6 +554,16 @@ func (r *ReconcilerTestSuite) agentInfoWithApplierErrors(workspace *parsedWorksp
 	}
 }
 
+func (r *ReconcilerTestSuite) agentInfoWithKubernetesErrors(workspace *parsedWorkspace, err error) WorkspaceAgentInfo {
+	return WorkspaceAgentInfo{
+		Name:      workspace.Name,
+		Namespace: workspace.Namespace,
+		ErrorDetails: &ErrorDetails{
+			ErrorType:    ErrorTypeKubernetes,
+			ErrorMessage: err.Error(),
+		},
+	}
+}
 func (r *ReconcilerTestSuite) agentInfoWithTerminationProgress(workspace *parsedWorkspace, progress TerminationProgress) WorkspaceAgentInfo {
 	return WorkspaceAgentInfo{
 		Name:                workspace.Name,
@@ -578,14 +596,14 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	r.mockApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	r.runner = reconciler{
-		log:                 zaptest.NewLogger(r.T()),
-		agentId:             testhelpers.AgentId,
-		api:                 r.mockApi,
-		pollConfig:          testhelpers.NewPollConfig(time.Second),
-		stateTracker:        newPersistedStateTracker(),
-		informer:            r.mockInformer,
-		k8sClient:           r.mockK8sClient,
-		terminationTracker:  newTerminationTracker(),
-		applierErrorTracker: newErrorTracker(),
+		log:                zaptest.NewLogger(r.T()),
+		agentId:            testhelpers.AgentId,
+		api:                r.mockApi,
+		pollConfig:         testhelpers.NewPollConfig(time.Second),
+		stateTracker:       newPersistedStateTracker(),
+		informer:           r.mockInformer,
+		k8sClient:          r.mockK8sClient,
+		terminationTracker: newTerminationTracker(),
+		errDetailsTracker:  newErrorDetailsTracker(),
 	}
 }
