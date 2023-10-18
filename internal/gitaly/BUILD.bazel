@@ -39,6 +39,7 @@ go_custom_test(
     embed = [":gitaly"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",
+        "//internal/tool/grpctool/test",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_gitaly",
         "//internal/tool/testing/mock_internalgitaly",
