@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
@@ -194,7 +195,7 @@ func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *mock_
 		kasPool,
 		querier,
 		rpcApi,
-		"/gitlab.agent.grpctool.test.Testing/RequestResponse",
+		test.Testing_RequestResponse_FullMethodName,
 		selfAddr,
 		testhelpers.AgentId,
 		ctx,
