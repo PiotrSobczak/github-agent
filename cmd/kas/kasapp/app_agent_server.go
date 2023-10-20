@@ -8,7 +8,6 @@ import (
 
 	"github.com/ash2k/stager"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
-	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/observability"
@@ -34,8 +33,7 @@ import (
 )
 
 const (
-	defaultMaxMessageSize                 = 10 * 1024 * 1024
-	agentConnectionRateExceededMetricName = "agent_server_rate_exceeded_total"
+	defaultMaxMessageSize = 10 * 1024 * 1024
 )
 
 type agentServer struct {
@@ -50,19 +48,11 @@ type agentServer struct {
 
 func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modserver.Api, dt trace.Tracer, dm otelmetric.Meter,
 	tp trace.TracerProvider, mp otelmetric.MeterProvider, redisClient rueidis.Client, ssh stats.Handler, factory modserver.AgentRpcApiFactory,
-	ownPrivateApiUrl string, probeRegistry *observability.ProbeRegistry, reg *prometheus.Registry,
+	ownPrivateApiUrl string, probeRegistry *observability.ProbeRegistry,
 	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
 	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(listenCfg.CertificateFile, listenCfg.KeyFile)
-	if err != nil {
-		return nil, err
-	}
-	rateExceededCounter := prometheus.NewCounter(prometheus.CounterOpts{
-		Name: agentConnectionRateExceededMetricName,
-		Help: "The total number of times configured rate limit of new agent connections was exceeded",
-	})
-	err = reg.Register(rateExceededCounter)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +73,6 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		redisClient,
 		cfg.Redis.KeyPrefix+":agent_limit",
 		uint64(listenCfg.ConnectionsPerTokenPerMinute),
-		rateExceededCounter,
 		func(ctx context.Context) redistool.RpcApi {
 			return &tokenLimiterApi{
 				rpcApi: modserver.AgentRpcApiFromContext(ctx),
