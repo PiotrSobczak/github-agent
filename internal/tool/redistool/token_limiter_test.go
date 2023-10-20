@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/rueidis"
 	rmock "github.com/redis/rueidis/mock"
 	"github.com/stretchr/testify/assert"
@@ -116,9 +115,6 @@ func setup(t *testing.T) (context.Context, *MockRpcApi, *rmock.Client, *TokenLim
 		AnyTimes()
 
 	limiter := NewTokenLimiter(client, "key_prefix", 1,
-		prometheus.NewCounter(prometheus.CounterOpts{
-			Name: "test",
-		}),
 		func(ctx context.Context) RpcApi {
 			rpcApi.EXPECT().
 				RequestKey().

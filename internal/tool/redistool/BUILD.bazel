@@ -24,7 +24,6 @@ go_library(
     deps = [
         "//internal/tool/errz",
         "//internal/tool/logz",
-        "@com_github_prometheus_client_golang//prometheus",
         "@com_github_redis_rueidis//:rueidis",
         "@io_k8s_utils//clock",
         "@org_golang_google_protobuf//proto",
@@ -50,7 +49,6 @@ go_custom_test(
         "//internal/tool/testing/mock_tool",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/tlstool",
-        "@com_github_prometheus_client_golang//prometheus",
         "@com_github_redis_rueidis//:rueidis",
         "@com_github_redis_rueidis//mock",
         "@com_github_stretchr_testify//assert",
