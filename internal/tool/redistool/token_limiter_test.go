@@ -41,7 +41,7 @@ func TestBuildTokenLimiterKey(t *testing.T) {
 	requestKey := []byte{1, 2, 3, 4}
 	key := buildTokenLimiterKey(prefix, requestKey, currentMinute)
 
-	assert.Equal(t, fmt.Sprintf("%s:%s:%c", prefix, requestKey, currentMinute), key)
+	assert.Equal(t, fmt.Sprintf("%s:AQIDBA==:%c", prefix, currentMinute), key)
 }
 
 func TestTokenLimiterHappyPath(t *testing.T) {

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/base64"
 	"strings"
 	"time"
 
@@ -62,7 +63,8 @@ func newServerFromConfig(config *modserver.Config) *server {
 						var result strings.Builder
 						result.WriteString(config.Config.Redis.KeyPrefix)
 						result.WriteString(":project_info_errs:")
-						result.Write(api.AgentToken2key(cacheKey.agentToken))
+						tokenHash := api.AgentToken2key(cacheKey.agentToken)
+						result.WriteString(base64.StdEncoding.EncodeToString(tokenHash))
 						result.WriteByte(':')
 						result.WriteString(cacheKey.projectId)
 						return result.String()
