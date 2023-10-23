@@ -2,8 +2,8 @@ package redistool
 
 import (
 	"context"
-	"encoding/binary"
 	"errors"
+	"strconv"
 	"time"
 	"unsafe"
 
@@ -261,9 +261,5 @@ func (h *RedisExpiringHash[K1, K2]) unsetData(key K1, hashKey K2) {
 }
 
 func PrefixedInt64Key(prefix string, key int64) string {
-	b := make([]byte, 0, len(prefix)+8)
-	b = append(b, prefix...)
-	b = binary.LittleEndian.AppendUint64(b, uint64(key))
-
-	return unsafe.String(unsafe.SliceData(b), len(b))
+	return prefix + strconv.FormatInt(key, 32)
 }

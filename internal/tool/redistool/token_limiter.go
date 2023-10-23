@@ -2,6 +2,7 @@ package redistool
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"unsafe"
 
@@ -77,7 +78,7 @@ func buildTokenLimiterKey(keyPrefix string, requestKey []byte, currentMinute byt
 	result := make([]byte, 0, len(keyPrefix)+1+len(requestKey)+1+1)
 	result = append(result, keyPrefix...)
 	result = append(result, ':')
-	result = append(result, requestKey...)
+	result = append(result, base64.StdEncoding.EncodeToString(requestKey)...)
 	result = append(result, ':', currentMinute)
 
 	return unsafe.String(unsafe.SliceData(result), len(result))

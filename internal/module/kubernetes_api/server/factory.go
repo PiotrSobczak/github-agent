@@ -3,6 +3,7 @@ package server
 import (
 	"crypto/sha256"
 	"crypto/tls"
+	"encoding/base64"
 	"encoding/binary"
 	"fmt"
 	"net"
@@ -92,7 +93,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 						// We do the same in api.AgentToken2key().
 						n := len(jobToken) / 2
 						tokenHash := sha256.Sum256([]byte(jobToken[:n]))
-						return config.Config.Redis.KeyPrefix + ":allowed_agents_errs:" + string(tokenHash[:])
+						tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash[:])
+						return config.Config.Redis.KeyPrefix + ":allowed_agents_errs:" + tokenHashStr
 					},
 				},
 				tracer,
@@ -166,6 +168,7 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		h.Write([]byte{11}) // delimiter
 		h.Write([]byte(key.csrfToken))
 		tokenHash := h.Sum(nil)
-		return redisKeyPrefix + ":auth_proxy_user_errs:" + string(tokenHash)
+		tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
+		return redisKeyPrefix + ":auth_proxy_user_errs:" + tokenHashStr
 	}
 }

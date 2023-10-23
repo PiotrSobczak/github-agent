@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"encoding/base64"
 	"fmt"
 	"net"
 	"net/http"
@@ -366,7 +367,9 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 				Client:       redisClient,
 				ErrMarshaler: prototool.ProtoErrMarshaler{},
 				KeyToRedisKey: func(key api.AgentToken) string {
-					return a.Configuration.Redis.KeyPrefix + ":agent_info_errs:" + string(api.AgentToken2key(key))
+					tokenHash := api.AgentToken2key(key)
+					tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
+					return a.Configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
 				},
 			},
 			dt,
