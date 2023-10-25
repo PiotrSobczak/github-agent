@@ -4,7 +4,13 @@ import (
 	"context"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/mathz"
 	"go.opentelemetry.io/otel/trace"
+)
+
+const (
+	ttlJitterPercent    = 80
+	errTtlJitterPercent = 30
 )
 
 type GetItemDirectly[V any] func() (V, error)
@@ -78,14 +84,14 @@ func (c *CacheWithErr[K, V]) GetItem(ctx context.Context, key K, f GetItemDirect
 		if err != nil {
 			if c.isCacheable(err) {
 				// cacheable error
-				c.errCacher.CacheError(ctx, key, err, c.errTtl)
+				c.errCacher.CacheError(ctx, key, err, mathz.DurationWithPositiveJitter(c.errTtl, errTtlJitterPercent))
 			}
 			var v V
 			return v, err
 		}
 		entry.Item = item
 		entry.HasItem = true
-		entry.Expires = time.Now().Add(c.ttl)
+		entry.Expires = time.Now().Add(mathz.DurationWithPositiveJitter(c.ttl, ttlJitterPercent))
 	}
 	return entry.Item, nil
 }

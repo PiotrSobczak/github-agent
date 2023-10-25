@@ -41,7 +41,10 @@ func TestGetItem_CacheableError(t *testing.T) {
 		errCacher.EXPECT().
 			GetError(gomock.Any(), key),
 		errCacher.EXPECT().
-			CacheError(gomock.Any(), key, errToCache, time.Minute),
+			CacheError(gomock.Any(), key, errToCache, gomock.Cond(func(errTtl any) bool {
+				errTTL := errTtl.(time.Duration)
+				return errTTL >= time.Minute && errTTL <= time.Duration(float64(errTTL)*(1+(errTtlJitterPercent/100)))
+			})),
 		errCacher.EXPECT().
 			GetError(gomock.Any(), key).
 			Return(errToCache),
