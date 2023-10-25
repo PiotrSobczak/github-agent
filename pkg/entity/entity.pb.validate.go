@@ -57,13 +57,49 @@ func (m *AgentMeta) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Version
+	if len(m.GetVersion()) > 20 {
+		err := AgentMetaValidationError{
+			field:  "Version",
+			reason: "value length must be at most 20 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for CommitId
+	if len(m.GetCommitId()) > 255 {
+		err := AgentMetaValidationError{
+			field:  "CommitId",
+			reason: "value length must be at most 255 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for PodNamespace
+	if len(m.GetPodNamespace()) > 63 {
+		err := AgentMetaValidationError{
+			field:  "PodNamespace",
+			reason: "value length must be at most 63 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for PodName
+	if len(m.GetPodName()) > 255 {
+		err := AgentMetaValidationError{
+			field:  "PodName",
+			reason: "value length must be at most 255 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
 	if all {
 		switch v := interface{}(m.GetKubernetesVersion()).(type) {
@@ -193,13 +229,49 @@ func (m *KubernetesVersion) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for Major
+	if len(m.GetMajor()) > 20 {
+		err := KubernetesVersionValidationError{
+			field:  "Major",
+			reason: "value length must be at most 20 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for Minor
+	if len(m.GetMinor()) > 20 {
+		err := KubernetesVersionValidationError{
+			field:  "Minor",
+			reason: "value length must be at most 20 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for GitVersion
+	if len(m.GetGitVersion()) > 255 {
+		err := KubernetesVersionValidationError{
+			field:  "GitVersion",
+			reason: "value length must be at most 255 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
-	// no validation rules for Platform
+	if len(m.GetPlatform()) > 255 {
+		err := KubernetesVersionValidationError{
+			field:  "Platform",
+			reason: "value length must be at most 255 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
 	if len(errors) > 0 {
 		return KubernetesVersionMultiError(errors)
