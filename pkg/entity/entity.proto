@@ -11,13 +11,13 @@ import "validate/validate.proto";
 // AgentMeta contains information about agentk.
 message AgentMeta {
   // Version of the binary.
-  string version = 1 [json_name = "version"];
+  string version = 1 [json_name = "version", (validate.rules).string = {max_bytes: 20}];
   // Short commit sha of the binary.
-  string commit_id = 2 [json_name = "commit_id"];
+  string commit_id = 2 [json_name = "commit_id", (validate.rules).string = {max_bytes: 255}];
   // Namespace of the Pod running the binary.
-  string pod_namespace = 3 [json_name = "pod_namespace"];
+  string pod_namespace = 3 [json_name = "pod_namespace", (validate.rules).string = {max_bytes: 63}];
   // Name of the Pod running the binary.
-  string pod_name = 4 [json_name = "pod_name"];
+  string pod_name = 4 [json_name = "pod_name", (validate.rules).string = {max_bytes: 255}];
   // Version of the Kubernetes cluster.
   KubernetesVersion kubernetes_version = 5 [json_name = "kubernetes_version"];
 }
@@ -25,13 +25,13 @@ message AgentMeta {
 // Version information of the Kubernetes cluster.
 message KubernetesVersion {
   // Major version of the Kubernetes cluster.
-  string major = 1 [json_name = "major"];
+  string major = 1 [json_name = "major", (validate.rules).string = {max_bytes: 20}];
   // Minor version of the Kubernetes cluster.
-  string minor = 2 [json_name = "minor"];
+  string minor = 2 [json_name = "minor", (validate.rules).string = {max_bytes: 20}];
   // Git version of the Kubernetes cluster.
-  string git_version = 3 [json_name = "git_version"];
+  string git_version = 3 [json_name = "git_version", (validate.rules).string = {max_bytes: 255}];
   // Platform of the Kubernetes cluster.
-  string platform = 4 [json_name = "platform"];
+  string platform = 4 [json_name = "platform", (validate.rules).string = {max_bytes: 255}];
 }
 
 message GitalyInfo {
