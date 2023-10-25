@@ -32,7 +32,6 @@ func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m ot
 	_, err := m.Float64ObservableGauge(
 		rateLimiterLimitName,
 		otelmetric.WithDescription("Limit for the rate limiter"),
-		otelmetric.WithUnit(limitUnit),
 		otelmetric.WithFloat64Callback(func(ctx context.Context, observer otelmetric.Float64Observer) error {
 			observer.Observe(limit, limitAttrs)
 			return nil
