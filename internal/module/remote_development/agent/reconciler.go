@@ -154,17 +154,8 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 
 	name := workspaceRailsInfo.Name
 	namespace := workspaceRailsInfo.Namespace
-	key := errorTrackerKey{
-		name:      name,
-		namespace: namespace,
-	}
 
-	// If an error was reported to rails successfully, it can now be safely cleaned up from the tracker.
-	// we can do a cleanup if the version in the tracker matches the version of
-	// error sent to Rails
-	if state, hasEntry := applierErrorsSnapshot[key]; hasEntry && state.err != nil {
-		r.applierErrorTracker.deleteErrorIfVersion(name, namespace, state.version)
-	}
+	r.evictReportedErrors(name, namespace, applierErrorsSnapshot)
 
 	// When desired state is Terminated, trigger workspace deletion and exit early
 	// to avoid processing/applying the workspace config
@@ -206,6 +197,20 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 		return r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
 	}
 	return util.ToAsync[error](nil)
+}
+
+func (r *reconciler) evictReportedErrors(name string, namespace string, applierErrorsSnapshot map[errorTrackerKey]operationState) {
+	key := errorTrackerKey{
+		name:      name,
+		namespace: namespace,
+	}
+
+	// If an error was reported to rails successfully, it can now be safely cleaned up from the tracker.
+	// we can do a cleanup if the version in the tracker matches the version of
+	// error sent to Rails
+	if state, hasEntry := applierErrorsSnapshot[key]; hasEntry && state.err != nil {
+		r.applierErrorTracker.deleteErrorIfVersion(name, namespace, state.version)
+	}
 }
 
 func (r *reconciler) generateWorkspaceAgentInfos(applierErrorsSnapshot map[errorTrackerKey]operationState) []WorkspaceAgentInfo {
@@ -298,29 +303,34 @@ func (r *reconciler) enrichRailsPayloadWithApplierErrorDetails(payload map[works
 func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload map[workspaceInfoKey]WorkspaceAgentInfo, unterminatedWorkspaces map[string]struct{}) {
 	// For each workspace that has been scheduled for termination, check if it exists in the cluster
 	// If it is missing from the cluster, it can be considered as Terminated otherwise Terminating
-	//
-	// TODO this implementation will repeatedly send workspaces that have to be completely removed from the
-	//	cluster and are still considered Terminating. This may need to be optimized in case it becomes an issue
-	// issue: https://gitlab.com/gitlab-org/gitlab/-/issues/408844
-	for entry, progressInTracker := range r.terminationTracker {
+	for entry, currentTerminationDetails := range r.terminationTracker {
+		lastSavedProgress := currentTerminationDetails.progress
 		_, existsInCluster := unterminatedWorkspaces[entry.name]
 
-		if progressInTracker == TerminationProgressTerminated && existsInCluster {
+		if lastSavedProgress == TerminationProgressTerminated && existsInCluster {
 			r.log.Warn("Workspace is Terminated in tracker but exists in cluster",
 				logz.WorkspaceName(entry.name),
 				logz.WorkspaceNamespace(entry.namespace),
 			)
 		}
 
-		terminationProgress := TerminationProgressTerminating
-		if !existsInCluster {
-			terminationProgress = TerminationProgressTerminated
+		// only update terminationTracker if a workspace was terminating before
+		// but no longer exists in the workspace
+		if lastSavedProgress == TerminationProgressTerminating && !existsInCluster {
+			latestDetails := terminationDetails{
+				progress: TerminationProgressTerminated,
+				isSynced: false,
+			}
+			r.terminationTracker.set(entry.name, entry.namespace, latestDetails)
 		}
+	}
 
-		r.log.Debug("Sending termination progress workspace info workspace",
-			logz.WorkspaceName(entry.name),
-			logz.WorkspaceTerminationProgress(string(terminationProgress)),
-		)
+	// enrich payload with termination progress for workspaces that haven't been
+	// synced with Rails yet
+	for entry, latestTerminationDetails := range r.terminationTracker {
+		if latestTerminationDetails.isSynced {
+			continue
+		}
 
 		key := workspaceInfoKey{
 			Name:      entry.name,
@@ -338,7 +348,7 @@ func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload 
 			}
 		}
 
-		agentInfo.TerminationProgress = terminationProgress
+		agentInfo.TerminationProgress = latestTerminationDetails.progress
 		payload[key] = agentInfo
 	}
 }
@@ -417,22 +427,47 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 	}
 
 	if !namespaceExists {
-		r.terminationTracker.add(name, namespace, TerminationProgressTerminated)
+		details := terminationDetails{
+			progress: TerminationProgressTerminated,
+			isSynced: false,
+		}
+		r.terminationTracker.set(name, namespace, details)
 		// nothing to do as the workspace is already absent in the cluster
 		return nil
 	}
 
-	r.log.Debug("Namespace for terminated workspace still exists, so deleting the namespace", logz.WorkspaceNamespace(namespace))
+	key := terminationTrackerKey{
+		name:      name,
+		namespace: namespace,
+	}
 
-	// DeleteNamespace may be called while a delete operation is ongoing for the same workspace.
-	// This may occur in cases where the operation spans across multiple partial syncs or
-	// if a partial sync (with termination request) is followed by a full sync
+	details, exists := r.terminationTracker[key]
+	if exists {
+		// workspace is already being tracked in the terminationTracker so there
+		// is no need to try to delete the namespace again
+		r.log.Debug("Namespace termination has been attempted before so ignoring this attempt", logz.WorkspaceNamespace(namespace))
+		details.isSynced = true
+		r.terminationTracker.set(name, namespace, details)
+
+		return nil
+	}
+
+	// Since workspace termination has not been attempted before, it will be done now
+	// and a corresponding entry will be set in the terminationTracker
+	r.log.Debug("Namespace for terminated workspace exists, so deleting the namespace", logz.WorkspaceNamespace(namespace))
+
+	// DeleteNamespace may be called while a delete operation is ongoing for the same workspace
+	// This may occur in cases where a partial sync cycle (with termination request) is followed by a full sync
 	err = r.k8sClient.DeleteNamespace(ctx, namespace)
 	if err != nil {
 		return fmt.Errorf("failed to terminate workspace by deleting namespace: %w", err)
 	}
 
-	r.terminationTracker.add(name, namespace, TerminationProgressTerminating)
+	details = terminationDetails{
+		progress: TerminationProgressTerminating,
+		isSynced: false,
+	}
+	r.terminationTracker.set(name, namespace, details)
 
 	return nil
 }
