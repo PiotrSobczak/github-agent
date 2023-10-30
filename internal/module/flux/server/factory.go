@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/base64"
-	"strings"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -66,14 +65,11 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(cacheKey projectAccessCacheKey) string {
-						var result strings.Builder
-						result.WriteString(config.Config.Redis.KeyPrefix)
-						result.WriteString(":verify_project_access_errs:")
-						tokenHash := api.AgentToken2key(cacheKey.agentToken)
-						result.WriteString(base64.StdEncoding.EncodeToString(tokenHash))
-						result.WriteByte(':')
-						result.WriteString(cacheKey.projectId)
-						return result.String()
+						return config.Config.Redis.KeyPrefix +
+							":verify_project_access_errs:" +
+							base64.StdEncoding.EncodeToString(api.AgentToken2key(cacheKey.agentToken)) +
+							":" +
+							cacheKey.projectId
 					},
 				},
 				config.TraceProvider.Tracer(flux.ModuleName),
