@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/base64"
-	"strings"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
@@ -60,14 +59,11 @@ func newServerFromConfig(config *modserver.Config) *server {
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(cacheKey projectInfoCacheKey) string {
-						var result strings.Builder
-						result.WriteString(config.Config.Redis.KeyPrefix)
-						result.WriteString(":project_info_errs:")
-						tokenHash := api.AgentToken2key(cacheKey.agentToken)
-						result.WriteString(base64.StdEncoding.EncodeToString(tokenHash))
-						result.WriteByte(':')
-						result.WriteString(cacheKey.projectId)
-						return result.String()
+						return config.Config.Redis.KeyPrefix +
+							":project_info_errs:" +
+							base64.StdEncoding.EncodeToString(api.AgentToken2key(cacheKey.agentToken)) +
+							":" +
+							cacheKey.projectId
 					},
 				},
 				config.TraceProvider.Tracer(gitops.ModuleName),
