@@ -108,13 +108,22 @@ func WithJWT(withJWT bool) DoOption {
 }
 
 func WithAgentToken(agentToken api.AgentToken) DoOption {
+	return WithBearerToken(string(agentToken))
+}
+
+// WithBearerToken sets the bearer token to authenticate this API request.
+// See https://docs.gitlab.com/ee/api/rest/#personalprojectgroup-access-tokens.
+// Some endpoints also support GitLab Agent for Kubernetes tokens for authentication.
+func WithBearerToken(token string) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
-		config.header[httpz.AuthorizationHeader] = []string{"Bearer " + string(agentToken)}
+		config.header[httpz.AuthorizationHeader] = []string{"Bearer " + token}
 		return nil
 	}
 }
 
+// WithJobToken sets the CI job token to authenticate this API request.
+// See https://docs.gitlab.com/ee/api/rest/#job-tokens.
 func WithJobToken(jobToken string) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
