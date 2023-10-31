@@ -14,7 +14,7 @@ import (
 // A http.RoundTripper must be safe for concurrent use by multiple goroutines, but this implementation is not.
 // It does not pool network connections so it's not worth the complexity. Instead, the using code must
 // use a new instance for each request.
-// See http://golang.org/pkg/net/http/#RoundTripper
+// See https://pkg.go.dev/net/http#RoundTripper.
 type UpgradeRoundTripper struct {
 	// Dialer is the dialer used to connect.
 	Dialer *net.Dialer
