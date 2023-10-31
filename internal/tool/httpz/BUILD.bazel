@@ -20,6 +20,7 @@ go_custom_test(
     srcs = [
         "conn_wrappers_test.go",
         "roundtripper_test.go",
+        "tools_test.go",
     ],
     embed = [":httpz"],
     deps = [

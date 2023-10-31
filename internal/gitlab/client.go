@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -99,7 +98,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	if err != nil {
 		return err
 	}
-	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, c.targetUrl(o.path, o.query), o.body)
+	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, httpz.MergeURLPathAndQuery(c.Backend, o.path, o.query), o.body)
 	if err != nil {
 		return fmt.Errorf("NewRequest: %w", err)
 	}
@@ -148,26 +147,6 @@ func (c *Client) jwtSignature() (string, error) {
 	return signedClaims, nil
 }
 
-func (c *Client) targetUrl(path string, query url.Values) string {
-	u := *c.Backend
-	u.Path = joinUrlPaths(u.Path, path)
-	q := query // may be nil
-	if u.RawQuery != "" {
-		if len(q) == 0 {
-			// Nothing to do
-		} else {
-			// Merge queries
-			uq := u.Query()
-			for k, v := range q {
-				uq[k] = v
-			}
-			q = uq
-		}
-	}
-	u.RawQuery = q.Encode() // handles query == nil
-	return u.String()
-}
-
 // errorHandler returns the last response and error when ran out of retry attempts.
 // It masks values of URL query parameters.
 func errorHandler(resp *http.Response, err error, numTries int) (*http.Response, error) {
@@ -193,16 +172,4 @@ func maskURLQueryParams(u *url.URL) {
 		q[k] = newVal
 	}
 	u.RawQuery = q.Encode()
-}
-
-func joinUrlPaths(head, tail string) string {
-	if head == "" {
-		return tail
-	}
-	if tail == "" {
-		return head
-	}
-	head = strings.TrimSuffix(head, "/")
-	tail = strings.TrimPrefix(tail, "/")
-	return head + "/" + tail
 }
