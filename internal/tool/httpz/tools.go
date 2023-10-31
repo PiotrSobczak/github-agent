@@ -4,6 +4,7 @@ import (
 	"mime"
 	"net/http"
 	"net/textproto"
+	"net/url"
 	"strings"
 )
 
@@ -74,4 +75,40 @@ func IsContentType(actual string, expected ...string) bool {
 		}
 	}
 	return false
+}
+
+func MergeURLPathAndQuery(baseURL *url.URL, extraPath string, query url.Values) string {
+	u := *baseURL
+	u.Path = joinURLPaths(u.Path, extraPath)
+
+	if len(query) == 0 {
+		// Nothing to do
+	} else {
+		// Merge queries
+		var q url.Values
+		if u.RawQuery == "" {
+			// Nothing to merge into, just use query
+			q = query
+		} else {
+			uq := u.Query()
+			for k, v := range query {
+				uq[k] = v
+			}
+			q = uq
+		}
+		u.RawQuery = q.Encode()
+	}
+	return u.String()
+}
+
+func joinURLPaths(head, tail string) string {
+	if head == "" {
+		return tail
+	}
+	if tail == "" {
+		return head
+	}
+	head = strings.TrimSuffix(head, "/")
+	tail = strings.TrimPrefix(tail, "/")
+	return head + "/" + tail
 }
