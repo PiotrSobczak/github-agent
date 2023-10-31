@@ -16,9 +16,42 @@ type server struct {
 	agentQuerier agent_tracker.Querier
 }
 
+func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIdsRequest) (*rpc.GetConnectedAgentsByProjectIdsResponse, error) {
+	rpcApi := modserver.RpcApiFromContext(ctx)
+	log := rpcApi.Log()
+	var infos agent_tracker.ConnectedAgentInfoCollector
+	for _, projectId := range req.ProjectIds {
+		err := s.agentQuerier.GetConnectionsByProjectId(ctx, projectId, infos.Collect)
+		if err != nil {
+			rpcApi.HandleProcessingError(log, modshared.NoAgentId, "GetConnectionsByProjectId() failed", err)
+			return nil, status.Error(codes.Unavailable, "GetConnectionsByProjectId() failed")
+		}
+	}
+	return &rpc.GetConnectedAgentsByProjectIdsResponse{
+		Agents: infos,
+	}, nil
+}
+
+func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIdsRequest) (*rpc.GetConnectedAgentsByAgentIdsResponse, error) {
+	rpcApi := modserver.RpcApiFromContext(ctx)
+	log := rpcApi.Log()
+	var infos agent_tracker.ConnectedAgentInfoCollector
+	for _, agentId := range req.AgentIds {
+		err := s.agentQuerier.GetConnectionsByAgentId(ctx, agentId, infos.Collect)
+		if err != nil {
+			rpcApi.HandleProcessingError(log, modshared.NoAgentId, "GetConnectionsByAgentId() failed", err)
+			return nil, status.Error(codes.Unavailable, "GetConnectionsByAgentId() failed")
+		}
+	}
+	return &rpc.GetConnectedAgentsByAgentIdsResponse{
+		Agents: infos,
+	}, nil
+}
+
 func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAgentsRequest) (*rpc.GetConnectedAgentsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
+
 	switch v := req.Request.(type) {
 	case *rpc.GetConnectedAgentsRequest_AgentId:
 		var infos agent_tracker.ConnectedAgentInfoCollector
