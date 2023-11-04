@@ -8,10 +8,10 @@ load("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
 # Also update to the same version/commit in go.mod.
 http_archive(
     name = "io_bazel_rules_go",
-    sha256 = "278b7ff5a826f3dc10f04feaf0b70d48b68748ccd512d7f98bf442077f043fe3",
+    sha256 = "91585017debb61982f7054c9688857a2ad1fd823fc3f9cb05048b0025c47d023",
     urls = [
-        "https://mirror.bazel.build/github.com/bazelbuild/rules_go/releases/download/v0.41.0/rules_go-v0.41.0.zip",
-        "https://github.com/bazelbuild/rules_go/releases/download/v0.41.0/rules_go-v0.41.0.zip",
+        "https://mirror.bazel.build/github.com/bazelbuild/rules_go/releases/download/v0.42.0/rules_go-v0.42.0.zip",
+        "https://github.com/bazelbuild/rules_go/releases/download/v0.42.0/rules_go-v0.42.0.zip",
     ],
 )
 
@@ -25,9 +25,9 @@ http_archive(
 
 http_archive(
     name = "rules_oci",
-    sha256 = "c71c25ed333a4909d2dd77e0b16c39e9912525a98c7fa85144282be8d04ef54c",
-    strip_prefix = "rules_oci-1.3.4",
-    url = "https://github.com/bazel-contrib/rules_oci/releases/download/v1.3.4/rules_oci-v1.3.4.tar.gz",
+    sha256 = "21a7d14f6ddfcb8ca7c5fc9ffa667c937ce4622c7d2b3e17aea1ffbc90c96bed",
+    strip_prefix = "rules_oci-1.4.0",
+    url = "https://github.com/bazel-contrib/rules_oci/releases/download/v1.4.0/rules_oci-v1.4.0.tar.gz",
 )
 
 http_archive(
@@ -89,9 +89,9 @@ http_archive(
 
 http_archive(
     name = "aspect_bazel_lib",
-    sha256 = "09b51a9957adc56c905a2c980d6eb06f04beb1d85c665b467f659871403cf423",
-    strip_prefix = "bazel-lib-1.34.5",
-    url = "https://github.com/aspect-build/bazel-lib/releases/download/v1.34.5/bazel-lib-v1.34.5.tar.gz",
+    sha256 = "ce259cbac2e94a6dff01aff9455dcc844c8af141503b02a09c2642695b7b873e",
+    strip_prefix = "bazel-lib-1.37.0",
+    url = "https://github.com/aspect-build/bazel-lib/releases/download/v1.37.0/bazel-lib-v1.37.0.tar.gz",
 )
 
 # Required for proto files. Needs to be compatible with generated code in org_golang_google_genproto.
@@ -100,10 +100,10 @@ http_archive(
 # Copy hash from https://github.com/googleapis/googleapis/commits/master.
 http_archive(
     name = "go_googleapis",
-    sha256 = "a404da971b03bca94f78009c2a37efa134e6a09e88ea8293d17118e412dd3251",
-    strip_prefix = "googleapis-eda81ef50cbc08ddf39e9e0689e116421581a234",
+    sha256 = "06f2a7ad4b36b8183f4dbc8ffb825eea693a849b1280d8314daef029fc64c2bc",
+    strip_prefix = "googleapis-90a53d6d1c1c1854e73f390a7701069dc6da8146",
     urls = [
-        "https://github.com/googleapis/googleapis/archive/eda81ef50cbc08ddf39e9e0689e116421581a234.zip",
+        "https://github.com/googleapis/googleapis/archive/90a53d6d1c1c1854e73f390a7701069dc6da8146.zip",
     ],
 )
 
@@ -155,28 +155,6 @@ go_repository(
     importpath = "google.golang.org/grpc/cmd/protoc-gen-go-grpc",
     sum = "h1:rNBFJjBCOgVr9pWD7rs/knKL4FRTKgpZmsRfV214zcA=",  # keep
     version = "v1.3.0",  # keep
-)
-
-# Copied from rules_go to keep patches in place
-# https://github.com/bazelbuild/rules_go/blob/master/go/private/repositories.bzl
-http_archive(
-    name = "org_golang_x_tools",
-    patch_args = ["-p1"],
-    patches = [
-        # deletegopls removes the gopls subdirectory. It contains a nested
-        # module with additional dependencies. It's not needed by rules_go.
-        # releaser:patch-cmd rm -rf gopls
-        "@io_bazel_rules_go//third_party:org_golang_x_tools-deletegopls.patch",
-        # releaser:patch-cmd gazelle -repo_root . -go_prefix golang.org/x/tools -go_naming_convention import_alias
-        "@io_bazel_rules_go//third_party:org_golang_x_tools-gazelle.patch",
-    ],
-    sha256 = "9f20a20f29f4008d797a8be882ef82b69cf8f7f2b96dbdfe3814c57d8280fa4b",
-    strip_prefix = "tools-0.7.0",
-    # v0.7.0, latest as of 2023-03-27
-    urls = [
-        "https://github.com/golang/tools/archive/refs/tags/v0.7.0.zip",
-        "https://mirror.bazel.build/github.com/golang/tools/archive/refs/tags/v0.7.0.zip",
-    ],
 )
 
 load("//build:repositories.bzl", "go_repositories")
