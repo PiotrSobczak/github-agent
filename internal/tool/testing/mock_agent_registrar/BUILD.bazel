@@ -2,6 +2,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "mock_agent_registrar",
+    testonly = True,
     srcs = [
         "agent_registrar.go",
         "doc.go",
