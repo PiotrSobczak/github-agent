@@ -264,9 +264,16 @@ message GitLabWorkspacesProxy {
   string namespace = 1 [json_name = "namespace"];
 }
 
+// WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces
+message WorkspaceNetworkPolicyEgress {
+  string allow = 1 [json_name = "allow"];
+  repeated string except = 2 [json_name = "except"];
+}
+
 // WorkspaceNetworkPolicy represents the firewall configuration for the remote development workspaces
 message WorkspaceNetworkPolicy {
   optional bool enabled = 1 [json_name = "enabled"];
+  repeated WorkspaceNetworkPolicyEgress egress = 2 [json_name = "egress"];
 }
 
 message RemoteDevelopmentCF {

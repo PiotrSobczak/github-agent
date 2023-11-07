@@ -36,6 +36,7 @@
     - [UserAccessProjectCF](#gitlab-agent-agentcfg-UserAccessProjectCF)
     - [VulnerabilityReport](#gitlab-agent-agentcfg-VulnerabilityReport)
     - [WorkspaceNetworkPolicy](#gitlab-agent-agentcfg-WorkspaceNetworkPolicy)
+    - [WorkspaceNetworkPolicyEgress](#gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress)
   
     - [log_level_enum](#gitlab-agent-agentcfg-log_level_enum)
   
@@ -567,6 +568,23 @@ WorkspaceNetworkPolicy represents the firewall configuration for the remote deve
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | enabled | [bool](#bool) | optional |  |
+| egress | [WorkspaceNetworkPolicyEgress](#gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress) | repeated |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress"></a>
+
+### WorkspaceNetworkPolicyEgress
+WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| allow | [string](#string) |  |  |
+| except | [string](#string) | repeated |  |
 
 
 
