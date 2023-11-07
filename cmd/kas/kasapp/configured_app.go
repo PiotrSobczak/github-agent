@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -103,6 +104,35 @@ const (
 type ConfiguredApp struct {
 	Log           *zap.Logger
 	Configuration *kascfg.ConfigurationFile
+}
+
+var _ tracesdk.SpanExporter = (*TraceDualWriter)(nil)
+
+type TraceDualWriter struct {
+	legacyExporter tracesdk.SpanExporter
+	mainExporter   tracesdk.SpanExporter
+}
+
+func (tdw *TraceDualWriter) ExportSpans(ctx context.Context, spans []tracesdk.ReadOnlySpan) error {
+	var err1 error
+
+	if tdw.legacyExporter != nil {
+		err1 = tdw.legacyExporter.ExportSpans(ctx, spans)
+	}
+	err2 := tdw.mainExporter.ExportSpans(ctx, spans)
+
+	return errors.Join(err1, err2)
+}
+
+func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
+	var err1 error
+
+	if tdw.legacyExporter != nil {
+		err1 = tdw.legacyExporter.Shutdown(ctx)
+	}
+	err2 := tdw.mainExporter.Shutdown(ctx)
+
+	return errors.Join(err1, err2)
 }
 
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
@@ -632,9 +662,7 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 	return redisClient, nil
 }
 
-func constructTracingExporter(ctx context.Context, tracingConfig *kascfg.TracingCF) (tracesdk.SpanExporter, error) {
-	otlpEndpoint := tracingConfig.OtlpEndpoint
-
+func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertificateFile, otlpTokenSecretFile string) (tracesdk.SpanExporter, error) {
 	u, err := url.Parse(otlpEndpoint)
 	if err != nil {
 		return nil, fmt.Errorf("parsing tracing url %s failed: %w", otlpEndpoint, err)
@@ -653,33 +681,20 @@ func constructTracingExporter(ctx context.Context, tracingConfig *kascfg.Tracing
 	otlpOptions = append(otlpOptions, otlptracehttp.WithEndpoint(u.Host))
 	otlpOptions = append(otlpOptions, otlptracehttp.WithURLPath(u.Path))
 
-	otlpTokenSecretFile := tracingConfig.OtlpTokenSecretFile
-	if otlpTokenSecretFile != nil {
-		token, err := os.ReadFile(*otlpTokenSecretFile) // nolint: gosec, govet
+	if otlpTokenSecretFile != "" {
+		token, err := os.ReadFile(otlpTokenSecretFile) // nolint: gosec, govet
 		if err != nil {
-			return nil, fmt.Errorf("unable to read OTLP token from %q: %w", *otlpTokenSecretFile, err)
+			return nil, fmt.Errorf("unable to read OTLP token from %q: %w", otlpTokenSecretFile, err)
 		}
 		token = bytes.TrimSpace(token)
-
-		// This is just a temporary measure to allow for smooth migration from
-		// Gitlab Observability UI tokens to Gitlab Access Tokens.
-		// Issue: https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2148
-		//
-		// The idea is simple - we try to determine the type of the token and
-		// basing on it set correct HTTP headers. Gitlab
-		// Observability Backend makes the decision which auth mechanism to use
-		// basing on which HTTP header is present.
-		headers := make(map[string]string)
-		if bytes.HasPrefix(token, []byte("glpat-")) {
-			headers["Private-Token"] = string(token)
-		} else {
-			headers[httpz.AuthorizationHeader] = fmt.Sprintf("Bearer %s", token)
+		headers := map[string]string{
+			"Private-Token": string(token),
 		}
 
 		otlpOptions = append(otlpOptions, otlptracehttp.WithHeaders(headers))
 	}
 
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(tracingConfig.GetOtlpCaCertificateFile())
+	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(otlpCaCertificateFile)
 	if err != nil {
 		return nil, err
 	}
@@ -709,9 +724,39 @@ func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resour
 
 	// Exporter must be constructed right before TracerProvider as it's started implicitly so needs to be stopped,
 	// which TracerProvider does in its Shutdown() method.
-	exporter, err := constructTracingExporter(ctx, a.Configuration.Observability.Tracing)
+	mainExporter, err := constructTracingExporter(
+		ctx,
+		a.Configuration.Observability.Tracing.GetOtlpEndpoint(),
+		a.Configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
+		a.Configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
+	)
 	if err != nil {
 		return nil, nil, nil, err
+	}
+
+	var exporter tracesdk.SpanExporter
+
+	if a.Configuration.Observability.Tracing.GetOtlpLegacyEndpoint() == "" {
+		exporter = mainExporter
+	} else {
+		// NOTE(prozlach): This is only a temporary measure to enable smooth
+		// migration from the old observability stack to the new one.
+		// The idea is to dual-write traces to both old and new stack. Once the
+		// new stack is mature enough, we remove dual-tracing.
+		legacyExporter, err := constructTracingExporter(
+			ctx,
+			a.Configuration.Observability.Tracing.GetOtlpLegacyEndpoint(),
+			a.Configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
+			a.Configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
+		)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+
+		exporter = &TraceDualWriter{
+			mainExporter:   mainExporter,
+			legacyExporter: legacyExporter,
+		}
 	}
 
 	tp := tracesdk.NewTracerProvider(
