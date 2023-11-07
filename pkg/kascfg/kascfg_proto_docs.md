@@ -551,6 +551,7 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | otlp_endpoint | [string](#string) |  | URL to send traces to. Supported protocols are: http, https. Traces are protobuf encoded. Example: https://localhost:4317/traces/foo/bar |
 | otlp_token_secret_file | [string](#string) | optional | API token to set for authentication. |
 | otlp_ca_certificate_file | [string](#string) | optional | Custom CA certificate to use in order to verify the connection to OTLP collector |
+| otlp_legacy_endpoint | [string](#string) | optional | Legacy URL to send traces to, additionally to the one specified in otlp_endpoint. It is a temporary measure while we migrate KAS to the new stack. Supported protocols are: http, https. Traces are protobuf encoded. Example: https://localhost:4317/traces/foo/bar |
 
 
 

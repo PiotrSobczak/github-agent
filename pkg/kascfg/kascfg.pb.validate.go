@@ -547,6 +547,21 @@ func (m *TracingCF) validate(all bool) error {
 
 	}
 
+	if m.OtlpLegacyEndpoint != nil {
+
+		if len(m.GetOtlpLegacyEndpoint()) < 1 {
+			err := TracingCFValidationError{
+				field:  "OtlpLegacyEndpoint",
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
 	if len(errors) > 0 {
 		return TracingCFMultiError(errors)
 	}
