@@ -289,12 +289,20 @@ startup --output_user_root=/Volumes/ramdisk
 
 ## Ruby gRPC interface
 
-In `pkg/ruby` we generate Ruby gRPC types intended to be used by GitLab to interact with KAS. 
+In `pkg/ruby` we generate Ruby gRPC types intended to be used by GitLab to interact with KAS.
 The following sections outline how to build a test that generated Ruby code in the context of GDK.
 
-### Build
+### Publish new `kas-grpc` gem
 
-The ruby gem can be built using `make build-gem`. The gem file will be located in `pkg/ruby`.
+To build and publish new `kas-grpc` gem:
+
+1. Create a merge request and update the gem version specified in [kas-grpc.gemspec](pkg/ruby/kas-grpc.gemspec).
+1. The ruby gem can be built using `make build-gem`. The gem file will be located in `pkg/ruby`.
+1. Publish the gem by running `gem push kas-grpc-X.Y.Z.gem`.
+1. Create a merge request in [GitLab project](https://gitlab.com/gitlab-org/gitlab) and update the gem version in Gemfile.
+
+You need to be an owner of `kas-grpc` gem to publish it. Ask the team member to become the owner.
+You can check who is the owner at [rubygems.org](https://rubygems.org/gems/kas-grpc).
 
 ### Use kas-grpc gem in GDK
 
