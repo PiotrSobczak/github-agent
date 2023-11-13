@@ -31,7 +31,7 @@ func TestRemoteDevModuleReconciler(t *testing.T) {
 	suite.Run(t, new(ReconcilerTestSuite))
 }
 
-func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace() {
+func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 
@@ -52,13 +52,13 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace() {
 	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 	err := r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationProgress(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
 	// simulate "Terminating" state for workspace i.e. create workspace if it doesn't already exist
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
 
-	// In the next partial sync, and until the workspace is removed from the cluster, agentk will keep sending workspace
+	// In the next partial sync, agent will report its termination progress to be Terminating
 	// info with termination progress as Terminating
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Terminating")
 	r.expectRequestAndReturnReply(
@@ -68,12 +68,25 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace() {
 	)
 	err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationProgress(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In the next partial sync, let's assume that the workspace is still terminating. However,
+	// agent will no longer report its termination progress to Rails as it has been already reported
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+	r.expectRequestAndReturnReply(
+		r.mockApi,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial),
+		r.generateRailsResponse(),
+	)
+	err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
 	// In this cycle, agent will discover that the workspace has been deleted which will result in the workspace being
 	// removed from all the trackers after a successful exchange with rails
-	delete(r.mockInformer.Resources, existingWorkspaceA.Name)
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
 	r.expectRequestAndReturnReply(
 		r.mockApi,
@@ -85,7 +98,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace() {
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 
-	// In the next cycle, no more information for the terminated workspace will be shared with rails as there
+	// In the next cycle, no more information for the terminated workspace will be shared with rails as there is
 	// no information about this workspace either in agent's internal state nor in the cluster
 	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
 	err = r.runner.Run(ctx)
@@ -93,6 +106,56 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace() {
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.False(r.mockK8sClient.NamespaceExists(ctx, existingWorkspaceA.Namespace))
+}
+
+func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDuringReporting() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	defer cancel()
+
+	existingWorkspaceA := r.newMockWorkspaceInAgent("test-workspace")
+	trackerKeyForWorkspace := terminationTrackerKey{
+		name:      existingWorkspaceA.Name,
+		namespace: existingWorkspaceA.Namespace,
+	}
+
+	r.mockInformer.Resources = map[string]*parsedWorkspace{
+		existingWorkspaceA.Name: existingWorkspaceA,
+	}
+
+	// test assumes an existing running workspace that rails intends to terminate
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+
+	// in the first cycle, rails shares intent terminate the running workspace
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
+	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
+	err := r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In this cycle, agent will discover that the workspace has been deleted
+	// However, due to API error when communicating with Rails, the reporting fails and will be retried in the subsequent partial sync
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
+	r.expectRequestAndReturnError(
+		r.mockApi,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
+	)
+	err = r.runner.Run(ctx)
+	r.Error(err)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminated, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// Finally, agent will retry reporting the termination progress for workspace which will succeed now
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
+	r.expectRequestAndReturnReply(
+		r.mockApi,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
@@ -228,7 +291,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 
 	err := r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationProgress(terminatedWorkspace.Name, terminatedWorkspace.Namespace, TerminationProgressTerminated)
+	r.ensureWorkspaceHasTerminationDetails(terminatedWorkspace.Name, terminatedWorkspace.Namespace, TerminationProgressTerminated, false)
 
 	// In the next partial sync, agent is expected to not find the workspace in the cluster and consequently
 	// inform Rails that the workspace has already been deleted
@@ -300,14 +363,18 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 	}
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationProgress(name, namespace string, expectedProgress TerminationProgress) {
+func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespace string, expectedProgress TerminationProgress, isSynced bool) {
 	trackerKey := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,
 	}
 
 	r.Contains(r.runner.terminationTracker, trackerKey)
-	r.Equal(expectedProgress, r.runner.terminationTracker[trackerKey])
+	expectedDetails := terminationDetails{
+		progress: expectedProgress,
+		isSynced: isSynced,
+	}
+	r.Equal(expectedDetails, r.runner.terminationTracker[trackerKey])
 }
 func (r *ReconcilerTestSuite) ensureK8sClientReturnsApplierError(err error) {
 	r.mockK8sClient.MockError = err
@@ -332,6 +399,18 @@ func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTr
 	r.NoError(err)
 	if !namespaceExists {
 		_ = mockK8sClient.CreateNamespace(ctx, existingWorkspaceA.Namespace)
+	}
+}
+
+func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace) {
+	delete(r.mockInformer.Resources, workspace.Name)
+
+	exists, err := r.mockK8sClient.NamespaceExists(ctx, workspace.Namespace)
+	r.NoError(err)
+
+	if exists {
+		err = r.mockK8sClient.DeleteNamespace(ctx, workspace.Namespace)
+		r.NoError(err)
 	}
 }
 
@@ -369,6 +448,37 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent
 			return &modagent.GitLabResponse{
 				StatusCode: http.StatusCreated,
 				Body:       io.NopCloser(bytes.NewReader(body)),
+			}, nil
+		})
+}
+
+func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockApi *mock_modagent.MockApi, expectedRequest RequestPayload) {
+	extractRequestPayload := func(dataReader io.ReadCloser) RequestPayload {
+		var request RequestPayload
+
+		raw, err := io.ReadAll(dataReader)
+		r.NoError(err)
+
+		err = json.Unmarshal(raw, &request)
+		r.NoError(err)
+
+		return request
+	}
+
+	mockApi.EXPECT().
+		MakeGitLabRequest(gomock.Any(), "/reconcile", gomock.Any()).Times(1).
+		DoAndReturn(func(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
+			requestConfig, err := modagent.ApplyRequestOptions(opts)
+			r.NoError(err)
+
+			requestBody := extractRequestPayload(requestConfig.Body)
+			r.Equal(expectedRequest, requestBody)
+
+			var emptyResponse []byte
+
+			return &modagent.GitLabResponse{
+				StatusCode: http.StatusInternalServerError,
+				Body:       io.NopCloser(bytes.NewReader(emptyResponse)),
 			}, nil
 		})
 }

@@ -7,19 +7,26 @@ type terminationTrackerKey struct {
 	namespace string
 }
 
-// terminationTracker is a set to track workspaces that exist in Terminating/Terminated state
-type terminationTracker map[terminationTrackerKey]TerminationProgress
+type terminationDetails struct {
+	progress TerminationProgress
 
-func newTerminationTracker() terminationTracker {
-	return make(map[terminationTrackerKey]TerminationProgress)
+	// isSynced indicates whether progress has been synced with Rails or not
+	isSynced bool
 }
 
-func (t terminationTracker) add(name string, namespace string, progress TerminationProgress) {
+// terminationTracker is a set to track workspaces that exist in Terminating/Terminated state
+type terminationTracker map[terminationTrackerKey]terminationDetails
+
+func newTerminationTracker() terminationTracker {
+	return make(map[terminationTrackerKey]terminationDetails)
+}
+
+func (t terminationTracker) set(name string, namespace string, details terminationDetails) {
 	key := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,
 	}
-	t[key] = progress
+	t[key] = details
 }
 
 func (t terminationTracker) delete(name string, namespace string) {
