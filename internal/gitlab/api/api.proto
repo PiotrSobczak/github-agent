@@ -71,6 +71,13 @@ message GetProjectInfoResponse {
   string default_branch = 4 [json_name = "default_branch", (validate.rules).string.min_bytes = 1];
 }
 
+message GetRepositoryInfoResponse {
+  int64 project_id = 1 [json_name = "project_id", (validate.rules).int64.gt = 0];
+  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (validate.rules).message.required = true];
+  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (validate.rules).message.required = true];
+  string default_branch = 4 [json_name = "default_branch", (validate.rules).string.min_bytes = 1];
+}
+
 message AllowedAgentsForJob {
   repeated AllowedAgent allowed_agents = 1 [json_name = "allowed_agents"];
   Job job = 2 [json_name = "job", (validate.rules).message.required = true];

@@ -417,6 +417,32 @@ message ConfigCF {
   string command = 1 [json_name = "command"];
 }
 
+message AutoFlowCF {
+  // Configuration related to Temporal.
+  TemporalCF temporal = 1 [json_name = "temporal", (validate.rules).message.required = true];
+  // TTL for successful project info lookups.
+  // /api/v4/internal/kubernetes/project_info
+  // Set to zero to disable.
+  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (validate.rules).duration = {gte: {}}];
+  // TTL for failed project info lookups.
+  // /api/v4/internal/kubernetes/project_info
+  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (validate.rules).duration = {gt: {}}];
+}
+
+message TemporalCF {
+  string host_port = 1 [json_name = "host_port", (validate.rules).string.min_bytes = 1];
+  optional string namespace = 2 [json_name = "namespace", (validate.rules).string.min_bytes = 1];
+  bool enable_tls = 3 [json_name = "enable_tls"];
+  // Optional X.509 CA certificate for TLS in PEM format.
+  // Should be set for self-signed certificates.
+  optional string ca_certificate_file = 4 [json_name = "ca_certificate_file", (validate.rules).string.min_bytes = 1];
+  // For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither.
+  // Optional custom X.509 certificate file for TLS in PEM format.
+  optional string certificate_file = 5 [json_name = "certificate_file", (validate.rules).string.min_bytes = 1];
+  // Optional custom X.509 key file for TLS in PEM format.
+  optional string key_file = 6 [json_name = "key_file", (validate.rules).string.min_bytes = 1];
+}
+
 // ConfigurationFile represents kas configuration file.
 message ConfigurationFile {
   // Configuration related to interaction with GitLab.
@@ -436,4 +462,6 @@ message ConfigurationFile {
   // Private API for kas->kas communication.
   PrivateApiCF private_api = 7 [json_name = "private_api", (validate.rules).message.required = true];
   ConfigCF config = 8 [json_name = "config"];
+  // Configuration related to GitLab AutoFlow
+  AutoFlowCF autoflow = 9 [json_name = "autoflow"]; // not required YET
 }

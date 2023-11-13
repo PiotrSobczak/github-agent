@@ -12,6 +12,7 @@ PROTO = [
 RPC = [
     "internal/module/agent_tracker",
     "internal/module/configuration_project",
+    "internal/module/autoflow",
     "internal/module/notifications",
     "internal/module/server_info",
 ]

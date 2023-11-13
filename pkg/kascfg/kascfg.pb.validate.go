@@ -4977,6 +4977,377 @@ var _ interface {
 	ErrorName() string
 } = ConfigCFValidationError{}
 
+// Validate checks the field values on AutoFlowCF with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *AutoFlowCF) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on AutoFlowCF with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in AutoFlowCFMultiError, or
+// nil if none found.
+func (m *AutoFlowCF) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *AutoFlowCF) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.GetTemporal() == nil {
+		err := AutoFlowCFValidationError{
+			field:  "Temporal",
+			reason: "value is required",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if all {
+		switch v := interface{}(m.GetTemporal()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, AutoFlowCFValidationError{
+					field:  "Temporal",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, AutoFlowCFValidationError{
+					field:  "Temporal",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetTemporal()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return AutoFlowCFValidationError{
+				field:  "Temporal",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if d := m.GetProjectInfoCacheTtl(); d != nil {
+		dur, err := d.AsDuration(), d.CheckValid()
+		if err != nil {
+			err = AutoFlowCFValidationError{
+				field:  "ProjectInfoCacheTtl",
+				reason: "value is not a valid duration",
+				cause:  err,
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		} else {
+
+			gte := time.Duration(0*time.Second + 0*time.Nanosecond)
+
+			if dur < gte {
+				err := AutoFlowCFValidationError{
+					field:  "ProjectInfoCacheTtl",
+					reason: "value must be greater than or equal to 0s",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+	}
+
+	if d := m.GetProjectInfoCacheErrorTtl(); d != nil {
+		dur, err := d.AsDuration(), d.CheckValid()
+		if err != nil {
+			err = AutoFlowCFValidationError{
+				field:  "ProjectInfoCacheErrorTtl",
+				reason: "value is not a valid duration",
+				cause:  err,
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		} else {
+
+			gt := time.Duration(0*time.Second + 0*time.Nanosecond)
+
+			if dur <= gt {
+				err := AutoFlowCFValidationError{
+					field:  "ProjectInfoCacheErrorTtl",
+					reason: "value must be greater than 0s",
+				}
+				if !all {
+					return err
+				}
+				errors = append(errors, err)
+			}
+
+		}
+	}
+
+	if len(errors) > 0 {
+		return AutoFlowCFMultiError(errors)
+	}
+
+	return nil
+}
+
+// AutoFlowCFMultiError is an error wrapping multiple validation errors
+// returned by AutoFlowCF.ValidateAll() if the designated constraints aren't met.
+type AutoFlowCFMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m AutoFlowCFMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m AutoFlowCFMultiError) AllErrors() []error { return m }
+
+// AutoFlowCFValidationError is the validation error returned by
+// AutoFlowCF.Validate if the designated constraints aren't met.
+type AutoFlowCFValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e AutoFlowCFValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e AutoFlowCFValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e AutoFlowCFValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e AutoFlowCFValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e AutoFlowCFValidationError) ErrorName() string { return "AutoFlowCFValidationError" }
+
+// Error satisfies the builtin error interface
+func (e AutoFlowCFValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sAutoFlowCF.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = AutoFlowCFValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = AutoFlowCFValidationError{}
+
+// Validate checks the field values on TemporalCF with the rules defined in the
+// proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *TemporalCF) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on TemporalCF with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in TemporalCFMultiError, or
+// nil if none found.
+func (m *TemporalCF) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *TemporalCF) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(m.GetHostPort()) < 1 {
+		err := TemporalCFValidationError{
+			field:  "HostPort",
+			reason: "value length must be at least 1 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	// no validation rules for EnableTls
+
+	if m.Namespace != nil {
+
+		if len(m.GetNamespace()) < 1 {
+			err := TemporalCFValidationError{
+				field:  "Namespace",
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if m.CaCertificateFile != nil {
+
+		if len(m.GetCaCertificateFile()) < 1 {
+			err := TemporalCFValidationError{
+				field:  "CaCertificateFile",
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if m.CertificateFile != nil {
+
+		if len(m.GetCertificateFile()) < 1 {
+			err := TemporalCFValidationError{
+				field:  "CertificateFile",
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if m.KeyFile != nil {
+
+		if len(m.GetKeyFile()) < 1 {
+			err := TemporalCFValidationError{
+				field:  "KeyFile",
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return TemporalCFMultiError(errors)
+	}
+
+	return nil
+}
+
+// TemporalCFMultiError is an error wrapping multiple validation errors
+// returned by TemporalCF.ValidateAll() if the designated constraints aren't met.
+type TemporalCFMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m TemporalCFMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m TemporalCFMultiError) AllErrors() []error { return m }
+
+// TemporalCFValidationError is the validation error returned by
+// TemporalCF.Validate if the designated constraints aren't met.
+type TemporalCFValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e TemporalCFValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e TemporalCFValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e TemporalCFValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e TemporalCFValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e TemporalCFValidationError) ErrorName() string { return "TemporalCFValidationError" }
+
+// Error satisfies the builtin error interface
+func (e TemporalCFValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sTemporalCF.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = TemporalCFValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = TemporalCFValidationError{}
+
 // Validate checks the field values on ConfigurationFile with the rules defined
 // in the proto definition for this message. If any rules are violated, the
 // first error encountered is returned, or nil if there are no violations.
@@ -5269,6 +5640,35 @@ func (m *ConfigurationFile) validate(all bool) error {
 		if err := v.Validate(); err != nil {
 			return ConfigurationFileValidationError{
 				field:  "Config",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetAutoflow()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, ConfigurationFileValidationError{
+					field:  "Autoflow",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, ConfigurationFileValidationError{
+					field:  "Autoflow",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetAutoflow()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return ConfigurationFileValidationError{
+				field:  "Autoflow",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}
