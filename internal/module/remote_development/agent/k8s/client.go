@@ -158,9 +158,26 @@ func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {
 		k.log.Debug("Applied work to cluster", logz.InventoryName(inventoryName), logz.InventoryNamespace(namespace))
 	}
 
-	// Error channels created for each invocation of Run are combined to pipe incoming values
-	// through a single error channel. This channel will be asynchronously consumed to capture errors
-	return rdutil.CombineChannels(errorChannels)
+	return k.combineChannelsAndJoinErrors(errorChannels)
+}
+
+// combineChannelsAndJoinErrors combines all the errors published in input slice of channels,
+// merges them into one error and makes it available in the returned channel. The channel is closed
+// automatically after the error is published
+func (k *K8sClient) combineChannelsAndJoinErrors(errorChannels []<-chan error) <-chan error {
+	return rdutil.RunWithAsyncResult[error](func(outCh chan<- error) {
+		combinedChannels := rdutil.CombineChannels(errorChannels)
+
+		var allErrors []error
+		for e := range combinedChannels {
+			allErrors = append(allErrors, e)
+		}
+
+		combinedErr := errors.Join(allErrors...)
+		if combinedErr != nil {
+			outCh <- combinedErr
+		}
+	})
 }
 
 func (k *K8sClient) decode(data io.Reader) ([]*unstructured.Unstructured, error) {

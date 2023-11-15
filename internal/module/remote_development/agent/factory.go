@@ -86,15 +86,15 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			}
 
 			r := &reconciler{
-				log:                 config.Log,
-				agentId:             agentId,
-				api:                 config.Api,
-				pollConfig:          pollFactory,
-				stateTracker:        newPersistedStateTracker(),
-				terminationTracker:  newTerminationTracker(),
-				informer:            inf,
-				k8sClient:           k8sClient,
-				applierErrorTracker: newErrorTracker(),
+				log:                config.Log,
+				agentId:            agentId,
+				api:                config.Api,
+				pollConfig:         pollFactory,
+				stateTracker:       newPersistedStateTracker(),
+				terminationTracker: newTerminationTracker(),
+				informer:           inf,
+				k8sClient:          k8sClient,
+				errDetailsTracker:  newErrorDetailsTracker(),
 			}
 
 			err = r.informer.Start(ctx)

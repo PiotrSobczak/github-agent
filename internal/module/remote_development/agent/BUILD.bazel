@@ -4,7 +4,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 go_library(
     name = "agent",
     srcs = [
-        "error_tracker.go",
+        "error_details_tracker.go",
         "factory.go",
         "informer.go",
         "k8s_informer.go",
@@ -49,7 +49,7 @@ go_library(
 go_custom_test(
     name = "agent_test",
     srcs = [
-        "error_tracker_test.go",
+        "error_details_tracker_test.go",
         "mock_test.go",
         "module_test.go",
         "persisted_state_test.go",

@@ -2,13 +2,12 @@ package agent
 
 import (
 	"context"
-	"errors"
 	"sync"
 
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
-type errorTracker struct {
+type errorDetailsTracker struct {
 	mx    sync.Mutex
 	store map[errorTrackerKey]operationState
 	wg    wait.Group
@@ -19,20 +18,20 @@ type errorTrackerKey struct {
 	namespace string
 }
 
-// operationState indicates the state of an async operation as it is being watched by the errorTracker.
+// operationState indicates the state of an async operation as it is being watched by the errorDetailsTracker.
 type operationState struct {
 	// version indicates the version of the operation for which the state is being tracked
 	version uint64
 
-	// err contains the error available at the end of an async operation
-	err error
+	// errorDetails contains error details available at the end of an async operation. It will be nil if the operation has yet to finish execution
+	errorDetails *ErrorDetails
 }
 
-func newErrorTracker() *errorTracker {
-	return &errorTracker{store: make(map[errorTrackerKey]operationState)}
+func newErrorDetailsTracker() *errorDetailsTracker {
+	return &errorDetailsTracker{store: make(map[errorTrackerKey]operationState)}
 }
 
-func (t *errorTracker) deleteErrorIfVersion(name string, namespace string, version uint64) {
+func (t *errorDetailsTracker) deleteErrorIfVersion(name string, namespace string, version uint64) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -52,10 +51,10 @@ func (t *errorTracker) deleteErrorIfVersion(name string, namespace string, versi
 	}
 }
 
-// saveErrorIfVersion will record error state only if the provided version
+// saveErrorIfVersion will record error details only if the provided version
 // matches the version in an existing record. In every other case, nothing
 // will be written
-func (t *errorTracker) saveErrorIfVersion(name string, namespace string, err error, version uint64) {
+func (t *errorDetailsTracker) saveErrorIfVersion(name string, namespace string, errorDetails *ErrorDetails, version uint64) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -76,37 +75,32 @@ func (t *errorTracker) saveErrorIfVersion(name string, namespace string, err err
 		return
 	}
 	t.store[key] = operationState{
-		version: existingState.version,
-		err:     err,
+		version:      existingState.version,
+		errorDetails: errorDetails,
 	}
 }
 
-// watchForLatestErrors will watch the provided non-nil channel for errors and record them asynchronously. If multiple watches are created for
-// different versions for the same workspace & namespace, only the errors corresponding to the latest version are tracked while entries for earlier
-// versions are discarded. If multiple errors are published in the channel, they are all collected first and then stored in the tracker
-func (t *errorTracker) watchForLatestErrors(ctx context.Context, name string, namespace string, version uint64, errorCh <-chan error) {
+// watchForLatestErrors will watch the provided non-nil channel for error details and record them asynchronously. If multiple watches are created for
+// different versions for the same workspace & namespace, only the error details corresponding to the latest version are tracked while entries for earlier
+// versions are discarded. If multiple values are published in the channel, only the first error detail will be recorded. The caller is responsible for ensuring that at-most one value is published on the passed channel
+func (t *errorDetailsTracker) watchForLatestErrors(ctx context.Context, name string, namespace string, version uint64, asyncErrDetails <-chan *ErrorDetails) {
 	t.markEntryWithVersion(name, namespace, version)
 
 	t.wg.StartWithContext(ctx, func(ctx context.Context) {
-		var allErrors []error
-		for err := range errorCh {
-			allErrors = append(allErrors, err)
-		}
-
-		err := errors.Join(allErrors...)
-		if err != nil {
-			// at least one error was received on the channel, so it must be saved
-			t.saveErrorIfVersion(name, namespace, err, version)
+		errDetails := <-asyncErrDetails
+		if errDetails != nil {
+			// at least one error details was received on the channel, so it must be saved
+			t.saveErrorIfVersion(name, namespace, errDetails, version)
 		} else {
-			// no error was received on the channel and so the
+			// either nil value or nothing was received on the channel and so the
 			// entry for provided version can be safely evicted
 			t.deleteErrorIfVersion(name, namespace, version)
 		}
 	})
 }
 
-// waitForErrors waits on existing error channels being watched to finish publishing errors(if any)
-func (t *errorTracker) waitForErrors() {
+// waitForErrors waits on existing channels being watched to finish publishing error details(if any)
+func (t *errorDetailsTracker) waitForErrors() {
 	t.wg.Wait()
 }
 
@@ -114,7 +108,7 @@ func (t *errorTracker) waitForErrors() {
 // no entry exists for the particular key OR an entry exists with an older version.
 // If the version of an existing entry is higher (not equal) than the version passed in the function
 // call, then the writes are skipped and nothing is updated
-func (t *errorTracker) markEntryWithVersion(workspace string, namespace string, version uint64) {
+func (t *errorDetailsTracker) markEntryWithVersion(workspace string, namespace string, version uint64) {
 	key := errorTrackerKey{
 		name:      workspace,
 		namespace: namespace,
@@ -132,12 +126,12 @@ func (t *errorTracker) markEntryWithVersion(workspace string, namespace string, 
 	}
 
 	t.store[key] = operationState{
-		version: version,
-		err:     nil,
+		version:      version,
+		errorDetails: nil,
 	}
 }
 
-func (t *errorTracker) createSnapshot() map[errorTrackerKey]operationState {
+func (t *errorDetailsTracker) createSnapshot() map[errorTrackerKey]operationState {
 	snapshot := make(map[errorTrackerKey]operationState)
 
 	t.mx.Lock()
