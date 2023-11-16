@@ -131,7 +131,10 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 	writeFailed := false
 	headerWritten := false
 	var responseStatusCode int32
-	flush := x.flush(w)
+	// ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
+	// Flusher is used so that when HTTP headers and response body chunks are received from the outbound connection,
+	// they are flushed to the inbound stream ASAP.
+	flush := http.NewResponseController(w).Flush // nolint:bodyclose
 	err := HttpResponseStreamVisitor.Get().Visit(outboundClient,
 		WithCallback(HttpResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
@@ -139,15 +142,16 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 			cleanHeader(outboundResponse)
 			x.MergeHeaders(outboundResponse, w.Header())
 			w.WriteHeader(int(header.Response.StatusCode))
+			headerWritten = true
 			// NOTE: the HTTP standard library doesn't no-op for a flush when WriteHeader() was already called with a 1xx status code
 			// and already flushed. This leads to the response being sent twice once with the correct status code and once with `200 OK`.
 			// Thus, we avoid flushing manually for all 1xx responses.
 			// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
+			var err error
 			if header.Response.StatusCode >= 200 {
-				flush()
+				err = flush()
 			}
-			headerWritten = true
-			return nil
+			return err
 		}),
 		WithCallback(HttpResponseDataFieldNumber, func(data *HttpResponse_Data) error {
 			_, err := w.Write(data.Data)
@@ -155,7 +159,11 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 				writeFailed = true
 				return err
 			}
-			flush()
+			err = flush()
+			if err != nil {
+				writeFailed = true
+				return err
+			}
 			return nil
 		}),
 		WithCallback(HttpResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
@@ -177,18 +185,6 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 		return headerWritten, responseStatusCode, x.handleIoError("failed to read gRPC response", err)
 	}
 	return headerWritten, responseStatusCode, nil
-}
-
-func (x *InboundHttpToOutboundGrpc) flush(w http.ResponseWriter) func() {
-	// ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
-	// Flusher is used so that when HTTP headers and response body chunks are received from the outbound connection,
-	// they are flushed to the inbound stream ASAP.
-	flusher, ok := w.(http.Flusher)
-	if !ok {
-		x.Log.Sugar().Warnf("HTTP->gRPC: %T does not implement http.Flusher, cannot flush data to client", w)
-		return func() {}
-	}
-	return flusher.Flush
 }
 
 func (x *InboundHttpToOutboundGrpc) pipeInboundToOutbound(outboundClient HttpRequestClient, r *http.Request, headerExtra proto.Message) *ErrResp {
