@@ -79,30 +79,33 @@ type proxyUserCacheKey struct {
 }
 
 type kubernetesApiProxy struct {
-	log                      *zap.Logger
-	api                      modserver.Api
-	kubernetesApiClient      rpc.KubernetesApiClient
-	gitLabClient             gitlab.ClientInterface
-	allowedOriginUrls        []string
-	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
-	authorizeProxyUserCache  *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
-	requestCounter           usage_metrics.Counter
-	ciTunnelUsersCounter     usage_metrics.UniqueCounter
-	ciAccessRequestCounter   usage_metrics.Counter
-	ciAccessUsersCounter     usage_metrics.UniqueCounter
-	ciAccessAgentsCounter    usage_metrics.UniqueCounter
-	userAccessRequestCounter usage_metrics.Counter
-	userAccessUsersCounter   usage_metrics.UniqueCounter
-	userAccessAgentsCounter  usage_metrics.UniqueCounter
-	patAccessRequestCounter  usage_metrics.Counter
-	patAccessUsersCounter    usage_metrics.UniqueCounter
-	patAccessAgentsCounter   usage_metrics.UniqueCounter
-	responseSerializer       runtime.NegotiatedSerializer
-	traceProvider            trace.TracerProvider
-	tracePropagator          propagation.TextMapPropagator
-	meterProvider            metric.MeterProvider
-	serverName               string
-	serverVia                string
+	log                             *zap.Logger
+	api                             modserver.Api
+	kubernetesApiClient             rpc.KubernetesApiClient
+	gitLabClient                    gitlab.ClientInterface
+	allowedOriginUrls               []string
+	allowedAgentsCache              *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
+	authorizeProxyUserCache         *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
+	requestCounter                  usage_metrics.Counter
+	ciTunnelUsersCounter            usage_metrics.UniqueCounter
+	ciAccessRequestCounter          usage_metrics.Counter
+	ciAccessUsersCounter            usage_metrics.UniqueCounter
+	ciAccessUsersByProjectCounter   usage_metrics.IntGroupedUniqueCounter
+	ciAccessAgentsCounter           usage_metrics.UniqueCounter
+	userAccessRequestCounter        usage_metrics.Counter
+	userAccessUsersCounter          usage_metrics.UniqueCounter
+	userAccessUsersByProjectCounter usage_metrics.IntGroupedUniqueCounter
+	userAccessAgentsCounter         usage_metrics.UniqueCounter
+	patAccessRequestCounter         usage_metrics.Counter
+	patAccessUsersCounter           usage_metrics.UniqueCounter
+	patAccessUsersByProjectCounter  usage_metrics.IntGroupedUniqueCounter
+	patAccessAgentsCounter          usage_metrics.UniqueCounter
+	responseSerializer              runtime.NegotiatedSerializer
+	traceProvider                   trace.TracerProvider
+	tracePropagator                 propagation.TextMapPropagator
+	meterProvider                   metric.MeterProvider
+	serverName                      string
+	serverVia                       string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
 	urlPathPrefix       string
 	listenerGracePeriod time.Duration
@@ -270,6 +273,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.ciAccessRequestCounter.Inc()
 		p.ciAccessUsersCounter.Add(userId)
 		p.ciAccessAgentsCounter.Add(agentId)
+		p.ciAccessUsersByProjectCounter.Add(aa.ConfigProject.Id, userId)
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
 		if eResp != nil {
@@ -290,6 +294,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.userAccessRequestCounter.Inc()
 		p.userAccessUsersCounter.Add(userId)
+		p.userAccessUsersByProjectCounter.Add(auth.Agent.ConfigProject.Id, userId)
 		p.userAccessAgentsCounter.Add(agentId)
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "personal_access_token", c.token, "")
@@ -311,6 +316,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for PAT requests using the CI tunnel
 		p.patAccessRequestCounter.Inc()
 		p.patAccessUsersCounter.Add(userId)
+		p.patAccessUsersByProjectCounter.Add(auth.Agent.ConfigProject.Id, userId)
 		p.patAccessAgentsCounter.Add(agentId)
 	default: // This should never happen
 		msg := "Invalid authorization type"
