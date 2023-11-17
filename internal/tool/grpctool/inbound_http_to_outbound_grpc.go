@@ -84,17 +84,6 @@ func (x *InboundHttpToOutboundGrpc) Pipe(outboundClient HttpRequestClient, w htt
 
 func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HttpRequestClient, w http.ResponseWriter, r *http.Request,
 	headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
-	// 0. Check if connection upgrade is requested and if connection can be hijacked.
-	var hijacker http.Hijacker
-	isUpgrade := len(r.Header[httpz.UpgradeHeader]) > 0
-	if isUpgrade {
-		// Connection upgrade requested. For that ResponseWriter must support hijacking.
-		var ok bool
-		hijacker, ok = w.(http.Hijacker)
-		if !ok {
-			return false, x.handleInternalError("unable to upgrade connection", fmt.Errorf("unable to hijack response: %T does not implement http.Hijacker", w))
-		}
-	}
 	// http.ResponseWriter does not support concurrent request body reads and response writes so
 	// consume the request body first and then write the response from remote.
 	// See https://github.com/golang/go/issues/15527
@@ -105,6 +94,7 @@ func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HttpRequestClient, w htt
 	if eResp != nil {
 		return false, eResp
 	}
+	isUpgrade := len(r.Header[httpz.UpgradeHeader]) > 0
 	if !isUpgrade { // Close outbound connection for writes if it's not an upgraded connection
 		eResp = x.sendCloseSend(outboundClient)
 		if eResp != nil {
@@ -124,7 +114,7 @@ func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HttpRequestClient, w htt
 		// Remote doesn't want to upgrade the connection
 		return true, x.sendCloseSend(outboundClient)
 	}
-	return true, x.pipeUpgradedConnection(outboundClient, hijacker)
+	return true, x.pipeUpgradedConnection(outboundClient, w)
 }
 
 func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
@@ -294,8 +284,9 @@ func (x *InboundHttpToOutboundGrpc) handleInternalError(msg string, err error) *
 	}
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeUpgradedConnection(outboundClient HttpRequestClient, hijacker http.Hijacker) (errRet *ErrResp) {
-	conn, bufrw, err := hijacker.Hijack()
+func (x *InboundHttpToOutboundGrpc) pipeUpgradedConnection(outboundClient HttpRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
+	// Connection upgrade requested. For that ResponseWriter must support hijacking.
+	conn, bufrw, err := http.NewResponseController(w).Hijack() // nolint:bodyclose
 	if err != nil {
 		return x.handleInternalError("unable to upgrade connection: error hijacking response", err)
 	}
