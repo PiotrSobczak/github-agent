@@ -1,7 +1,6 @@
 package usage_metrics
 
 import (
-	"reflect"
 	"sort"
 	"testing"
 
@@ -30,9 +29,9 @@ func TestUsageTracker(t *testing.T) {
 	expectedCounters := map[string]int64{}
 	require.Equal(t, expectedCounters, ud.Counters)
 	expectedUniqueCounters := map[string][]int64{}
-	require.Equal(t, true, reflect.DeepEqual(expectedUniqueCounters, ud.UniqueCounters))
+	require.Equal(t, expectedUniqueCounters, ud.UniqueCounters)
 	expectedIntGroupedUniqueCounters := map[string]map[int64][]int64{}
-	require.Equal(t, true, reflect.DeepEqual(expectedIntGroupedUniqueCounters, ud.IntGroupedUniqueCounters))
+	require.Equal(t, expectedIntGroupedUniqueCounters, ud.IntGroupedUniqueCounters)
 
 	c.Inc()
 	s.Add(1)
@@ -68,7 +67,7 @@ func TestUsageTracker(t *testing.T) {
 			})
 		}
 	}
-	require.Equal(t, true, reflect.DeepEqual(expectedIntGroupedUniqueCounters, ud.IntGroupedUniqueCounters))
+	require.Equal(t, expectedIntGroupedUniqueCounters, ud.IntGroupedUniqueCounters)
 
 	u.Subtract(ud)
 	ud = u.CloneUsageData()

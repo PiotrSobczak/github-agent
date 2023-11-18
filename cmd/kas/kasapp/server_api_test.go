@@ -120,5 +120,5 @@ func TestRedisMarshalAndUnmarshal(t *testing.T) {
 
 func TestRedisUnmarshalErr(t *testing.T) {
 	_, err := redisProtoUnmarshal("")
-	assert.True(t, errors.Is(err, proto.Error))
+	assert.ErrorIs(t, err, proto.Error)
 }

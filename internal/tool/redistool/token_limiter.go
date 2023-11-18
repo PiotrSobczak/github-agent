@@ -81,5 +81,5 @@ func buildTokenLimiterKey(keyPrefix string, requestKey []byte, currentMinute byt
 	result = append(result, base64.StdEncoding.EncodeToString(requestKey)...)
 	result = append(result, ':', currentMinute)
 
-	return unsafe.String(unsafe.SliceData(result), len(result))
+	return unsafe.String(unsafe.SliceData(result), len(result)) // nolint: gosec
 }

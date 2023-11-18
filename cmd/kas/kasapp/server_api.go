@@ -140,7 +140,7 @@ func redisProtoMarshal(m proto.Message) ([]byte, error) {
 func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	var a anypb.Any
 	// Avoid creating a temporary copy
-	payloadBytes := unsafe.Slice(unsafe.StringData(payload), len(payload))
+	payloadBytes := unsafe.Slice(unsafe.StringData(payload), len(payload)) // nolint: gosec
 	err := proto.Unmarshal(payloadBytes, &a)
 	if err != nil {
 		return nil, err

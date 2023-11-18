@@ -44,7 +44,7 @@ func (h *RedisExpiringHashApi[K1, K2]) Scan(ctx context.Context, key K1, cb Scan
 		func(k, v string) (bool /*done*/, bool /*delete*/, error) {
 			var msg ExpiringValue
 			// Avoid creating a temporary copy
-			vBytes := unsafe.Slice(unsafe.StringData(v), len(v))
+			vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) // nolint: gosec
 			err := proto.Unmarshal(vBytes, &msg)
 			if err != nil {
 				done, cbErr := cb(k, nil, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", k, err))
