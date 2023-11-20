@@ -24,7 +24,7 @@ func TestErrorUnwrap(t *testing.T) {
 		Message: "bla",
 	}
 	assert.Equal(t, context.Canceled, e.Unwrap())
-	assert.True(t, errors.Is(e, context.Canceled))
+	assert.ErrorIs(t, e, context.Canceled)
 }
 
 func TestErrorString(t *testing.T) {

@@ -31,5 +31,5 @@ func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
 		csrfToken:  "any",
 	})] = struct{}{}
 
-	assert.Equal(t, 4, len(redisKeys))
+	assert.Len(t, redisKeys, 4)
 }

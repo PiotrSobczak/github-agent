@@ -21,7 +21,7 @@ func TestGetRequestMetadata(t *testing.T) {
 	}
 	result, err := meta.GetRequestMetadata(context.Background(), "asdf")
 	require.NoError(t, err)
-	assert.Equal(t, result, expected)
+	assert.Equal(t, expected, result)
 }
 
 func TestRequireTransportSecurity(t *testing.T) {

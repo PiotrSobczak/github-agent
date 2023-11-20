@@ -265,7 +265,7 @@ func TestJsonResponseHandler_Cancellation(t *testing.T) {
 	)
 	close(cancelServer) // unblock server
 	require.Error(t, err)
-	assert.True(t, errors.Is(err, context.Canceled))
+	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func TestNoContentResponseHandler_Errors(t *testing.T) {
@@ -336,7 +336,7 @@ func TestNoContentResponseHandler_Cancellation(t *testing.T) {
 	)
 	close(cancelServer) // unblock server
 	require.Error(t, err)
-	assert.True(t, errors.Is(err, context.Canceled))
+	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func assertNoContentRequest(t *testing.T, r *http.Request) {

@@ -113,7 +113,7 @@ verify:
     - make verify-ci
 
 lint:
-  image: golangci/golangci-lint:v1.54.0-alpine
+  image: golangci/golangci-lint:v1.55.2-alpine
   stage: test
   tags:
     - saas-linux-large-amd64

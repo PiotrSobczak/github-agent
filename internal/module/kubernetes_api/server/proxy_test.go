@@ -102,16 +102,16 @@ func TestProxy_OriginIsNotAllowed(t *testing.T) {
 
 func assertCorsHeaders(t *testing.T, header http.Header) {
 	// Assert headers used for CORS preflight and normal requests
-	assert.Equal(t, header.Values("Access-Control-Allow-Origin"), []string{"kas.gitlab.example.com"})
-	assert.Equal(t, header.Values("Access-Control-Allow-Credentials"), []string{"true"})
-	assert.Equal(t, header.Values("Vary"), []string{"Origin"})
+	assert.Equal(t, []string{"kas.gitlab.example.com"}, header.Values("Access-Control-Allow-Origin"))
+	assert.Equal(t, []string{"true"}, header.Values("Access-Control-Allow-Credentials"))
+	assert.Equal(t, []string{"Origin"}, header.Values("Vary"))
 }
 
 func assertCorsPreflightHeaders(t *testing.T, header http.Header) {
 	// Assert CORS preflight response headers
-	assert.Equal(t, header.Values("Access-Control-Allow-Headers"), []string{"Content-Type, Cookie, X-Csrf-Token, Gitlab-Agent-Id"})
-	assert.Equal(t, header.Values("Access-Control-Allow-Methods"), []string{"GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH"})
-	assert.Equal(t, header.Values("Access-Control-Max-Age"), []string{"86400"})
+	assert.Equal(t, []string{"Content-Type, Cookie, X-Csrf-Token, Gitlab-Agent-Id"}, header.Values("Access-Control-Allow-Headers"))
+	assert.Equal(t, []string{"GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH"}, header.Values("Access-Control-Allow-Methods"))
+	assert.Equal(t, []string{"86400"}, header.Values("Access-Control-Max-Age"))
 }
 
 func TestProxy_AuthorizationErrors(t *testing.T) {
@@ -723,10 +723,10 @@ func assertUserAccessCredentials(t *testing.T, req *http.Request) bool {
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, auth.AgentId, testhelpers.AgentId) &&
-		assert.Equal(t, auth.AccessType, "session_cookie") &&
-		assert.Equal(t, auth.AccessKey, "encrypted-session-cookie") &&
-		assert.Equal(t, auth.CsrfToken, "the-csrf-token")
+		assert.Equal(t, testhelpers.AgentId, auth.AgentId) &&
+		assert.Equal(t, "session_cookie", auth.AccessType) &&
+		assert.Equal(t, "encrypted-session-cookie", auth.AccessKey) &&
+		assert.Equal(t, "the-csrf-token", auth.CsrfToken)
 }
 
 func setExpectedSessionCookieParamsInHeader(req *http.Request) {
@@ -858,10 +858,10 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, auth.AgentId, testhelpers.AgentId) &&
-		assert.Equal(t, auth.AccessType, "personal_access_token") &&
-		assert.Equal(t, auth.AccessKey, personalAccessToken) &&
-		assert.Equal(t, auth.CsrfToken, "")
+		assert.Equal(t, testhelpers.AgentId, auth.AgentId) &&
+		assert.Equal(t, "personal_access_token", auth.AccessType) &&
+		assert.Equal(t, personalAccessToken, auth.AccessKey) &&
+		assert.Empty(t, auth.CsrfToken)
 }
 
 func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter, ciTunnelUsageSet *mock_usage_metrics.MockUniqueCounter) {

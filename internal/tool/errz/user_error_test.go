@@ -2,7 +2,6 @@ package errz
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -18,7 +17,7 @@ func Test_UserError_Unwrap(t *testing.T) {
 		Message: "bla",
 	}
 	assert.Equal(t, context.Canceled, e.Unwrap())
-	assert.True(t, errors.Is(e, context.Canceled))
+	assert.ErrorIs(t, e, context.Canceled)
 }
 
 func Test_UserError_String(t *testing.T) {

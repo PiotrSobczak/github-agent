@@ -143,7 +143,7 @@ func TestWriteString(t *testing.T) {
 			}
 
 			require.NoError(t, err)
-			require.Equal(t, len(tc.in), n, "number of bytes written reported by WriteString")
+			require.Len(t, tc.in, n, "number of bytes written reported by WriteString")
 
 			require.Equal(t, tc.out, w.String())
 		})

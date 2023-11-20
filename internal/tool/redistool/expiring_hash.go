@@ -175,7 +175,7 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 			func(k, v string) (bool /*done*/, bool /*delete*/, error) {
 				var msg ExpiringValueTimestamp
 				// Avoid creating a temporary copy
-				vBytes := unsafe.Slice(unsafe.StringData(v), len(v))
+				vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) // nolint: gosec
 				err := proto.UnmarshalOptions{
 					DiscardUnknown: true, // We know there is one more field, but we don't need it
 				}.Unmarshal(vBytes, &msg)
