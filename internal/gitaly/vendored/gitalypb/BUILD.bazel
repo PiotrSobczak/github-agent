@@ -25,13 +25,6 @@ proto_library(
 )
 
 proto_library(
-    name = "packfile_proto",
-    srcs = ["packfile.proto"],
-    strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
-    tags = ["manual"],
-)
-
-proto_library(
     name = "shared_proto",
     srcs = ["shared.proto"],
     strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
@@ -66,29 +59,15 @@ proto_library(
     ],
 )
 
-proto_library(
-    name = "smarthttp_proto",
-    srcs = ["smarthttp.proto"],
-    strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
-    tags = ["manual"],
-    deps = [
-        ":lint_proto",
-        ":packfile_proto",
-        ":shared_proto",
-    ],
-)
-
 PROTOS = [
     "lint",
     "errors",
-    "packfile",
     "shared",
     "service_config",
 ]
 
 GRPC = [
     "commit",
-    "smarthttp",
 ]
 
 [
@@ -130,11 +109,8 @@ go_library(
         "commit_grpc.pb.go",
         "errors.pb.go",
         "lint.pb.go",
-        "packfile.pb.go",
         "service_config.pb.go",
         "shared.pb.go",
-        "smarthttp.pb.go",
-        "smarthttp_grpc.pb.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb",
     visibility = ["//:__subpackages__"],

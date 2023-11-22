@@ -305,7 +305,7 @@ func TestGetObjectsToSynchronize_EmptyRepository(t *testing.T) {
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), revision, "HEAD").
 			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, refName string) (*gitaly.PollInfo, error) {
 				return &gitaly.PollInfo{
-					EmptyRepository: true,
+					RefNotFound: true,
 				}, nil
 			}),
 	)
