@@ -27,7 +27,7 @@ go_custom_test(
         "//internal/tool/testing/mock_cache",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
-        "@io_opentelemetry_go_otel_trace//:trace",
+        "@io_opentelemetry_go_otel_trace//noop",
         "@org_uber_go_mock//gomock",
     ],
 )

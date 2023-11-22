@@ -29,6 +29,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/entity"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc/codes"
@@ -694,7 +695,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 		Registerer:    prometheus.NewPedanticRegistry(),
 		UsageTracker:  usageTracker,
 		Gitaly:        gitalyPool,
-		TraceProvider: trace.NewNoopTracerProvider(),
+		TraceProvider: noop.NewTracerProvider(),
 		RedisClient:   client,
 	})
 	return ctx, s, ctrl, mockRpcApi, gitalyPool

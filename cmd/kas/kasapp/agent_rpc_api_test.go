@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
@@ -154,7 +155,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 		Token:        testhelpers.AgentkToken,
 		GitLabClient: gitLabClient,
 		AgentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](0, 0, errCacher,
-			trace.NewNoopTracerProvider().Tracer(kasTracerName),
+			noop.NewTracerProvider().Tracer(kasTracerName),
 			func(err error) bool { return false }), // no cache!
 	}
 	return ctx, log, hub, rpcApi, traceId

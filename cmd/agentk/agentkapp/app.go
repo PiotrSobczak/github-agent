@@ -48,6 +48,7 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zapgrpc"
@@ -133,7 +134,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	unaryClientProm := clientProm.UnaryClientInterceptor()
 
 	// TODO Tracing
-	tp := trace.NewNoopTracerProvider()
+	tp := noop.NewTracerProvider()
 	p := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
 
 	// TODO metrics via OTEL
