@@ -35,7 +35,7 @@ mkdir -p "$A/gitalypb"
 rm "$A/gitalypb/"*.proto || true
 
 # Only copy what we need
-for FILE in lint errors shared commit service_config smarthttp packfile
+for FILE in lint errors shared commit service_config
 do
   cp "$G/proto/$FILE.proto" "$A/gitalypb"
 done

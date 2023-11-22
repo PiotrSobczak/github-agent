@@ -126,8 +126,8 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 			commitToSynchronize = info.CommitId
 			log = log.With(logz.CommitId(commitToSynchronize), logz.GitRef(fullRefName))
 
-			if info.EmptyRepository {
-				log.Debug("GitOps: empty repository")
+			if info.RefNotFound {
+				log.Debug("GitOps: ref not found")
 				return nil, retry.Continue
 			}
 		}

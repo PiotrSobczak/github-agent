@@ -9,6 +9,7 @@ multirun(
     commands = [
         "//cmd/kas/kasapp:extract_generated",
         "//internal/gitaly/vendored/gitalypb:extract_generated",
+        "//internal/gitaly:extract_generated",
         "//internal/gitlab/api:extract_generated",
         "//internal/gitlab:extract_generated",
         "//internal/module/agent_configuration/rpc:extract_generated",

@@ -95,8 +95,8 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 				return nil, retry.Backoff
 			}
 		}
-		if info.EmptyRepository {
-			log.Debug("Config: empty repository")
+		if info.RefNotFound {
+			log.Debug("Config: ref not found")
 			return nil, retry.Continue
 		}
 		if !info.UpdateAvailable {

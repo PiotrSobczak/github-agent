@@ -1,23 +1,22 @@
 package gitaly
 
 import (
-	"bytes"
 	"context"
-	"io"
+	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/stats"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/ioz"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/encoding"
+	protoenc "google.golang.org/grpc/encoding/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
 	DefaultBranch = "HEAD"
-	// Same as Gitaly,
-	//see https://gitlab.com/gitlab-org/gitaly/blob/2cb0d9f0604daabe63edc2c8271e65ef36ff6483/internal/git/repository.go#L16-16
-	DefaultRef = "refs/heads/main"
-	// Same as Gitaly,
-	// see https://gitlab.com/gitlab-org/gitaly/blob/2cb0d9f0604daabe63edc2c8271e65ef36ff6483/internal/git/repository.go#L21-21
-	LegacyDefaultRef = "refs/heads/master"
+)
+
+var (
+	_ encoding.Codec = (*pollingCodec)(nil)
 )
 
 // PollerInterface does the following:
@@ -29,21 +28,20 @@ type PollerInterface interface {
 	// Poll performs a poll on the repository.
 	// revision can be a branch name or a tag.
 	// Poll returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
-	// Poll returns *Error when a error occurs.
+	// Poll returns *Error when an error occurs.
 	Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, refName string) (*PollInfo, error)
 }
 
 type Poller struct {
-	Client   gitalypb.SmartHTTPServiceClient
+	Client   gitalypb.CommitServiceClient
 	Features map[string]string
 }
 
 type PollInfo struct {
 	CommitId        string
 	UpdateAvailable bool
-	// EmptyRepository is true when polling the default branch but no refs were found.
-	// When polling non-default branch and no refs were found the NotFound error is returned.
-	EmptyRepository bool
+	// RefNotFound is true when no commits were found for the provided ref.
+	RefNotFound bool
 }
 
 // Poll searched the given repository for the given fullRefName and returns a PollInfo containing a resolved Commit Object ID.
@@ -52,91 +50,55 @@ type PollInfo struct {
 // * `refs/tags/*` => for tags
 // * `HEAD` => for the repository's default branch
 func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, fullRefName string) (*PollInfo, error) {
-	noRefs := true
-	var wanted, defaultRef, legacyDefaultRef *stats.Reference
-	err := p.fetchRefs(ctx, repo, func(ref stats.Reference) bool {
-		noRefs = false
-		// We implement a similar logic here to what Gitaly does in their `GetDefaultBranch` logic
-		// to find the default branch.
-		// see https://gitlab.com/gitlab-org/gitaly/blob/2cb0d9f0604daabe63edc2c8271e65ef36ff6483/internal/git/localrepo/refs.go#L345-345
-		switch string(ref.Name) {
-		case fullRefName:
-			wanted = cloneReference(ref)
-			return true
-		case DefaultRef:
-			defaultRef = cloneReference(ref)
-		case LegacyDefaultRef:
-			legacyDefaultRef = cloneReference(ref)
-		}
-		return false
-	})
+	ctx = appendFeatureFlagsToContext(ctx, p.Features)
+	commit, err := p.Client.FindCommit(ctx, &gitalypb.FindCommitRequest{
+		Repository: repo,
+		Revision:   []byte(fullRefName),
+	}, grpc.ForceCodec(pollingCodec{}))
 	if err != nil {
 		return nil, err // don't wrap
 	}
-	if noRefs {
+	if commit.Commit == nil {
 		return &PollInfo{
-			EmptyRepository: true,
+			RefNotFound: true,
 		}, nil
 	}
-
-	if wanted == nil { // not found
-		if fullRefName != DefaultBranch { // was looking for arbitrary branch, but didn't find it.
-			return nil, NewNotFoundError("InfoRefsUploadPack", fullRefName)
-		}
-
-		// we have been searching for the default branch
-		switch {
-		case defaultRef != nil:
-			wanted = defaultRef
-		case legacyDefaultRef != nil:
-			wanted = legacyDefaultRef
-		default:
-			return nil, NewNotFoundError("InfoRefsUploadPack", "default branch")
-		}
-	}
-	oid := string(wanted.Oid)
 	return &PollInfo{
-		CommitId:        oid,
-		UpdateAvailable: oid != lastProcessedCommitId,
+		CommitId:        commit.Commit.Id,
+		UpdateAvailable: commit.Commit.Id != lastProcessedCommitId,
 	}, nil
 }
 
-// fetchRefs returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
-// fetchRefs returns *Error when a error occurs.
-func (p *Poller) fetchRefs(ctx context.Context, repo *gitalypb.Repository, cb stats.ReferenceCb) error {
-	ctx, cancel := context.WithCancel(appendFeatureFlagsToContext(ctx, p.Features))
-	defer cancel() // ensure streaming call is canceled
-	uploadPackReq := &gitalypb.InfoRefsRequest{
-		Repository: repo,
-		// Do not set GitConfigOptions or GitProtocol because that would disable cache in Gitaly.
-		// See https://gitlab.com/gitlab-org/gitaly/-/blob/bea500b301bbec8535fbcae58c1da2d29377c666/internal/gitaly/service/smarthttp/cache.go#L53-56
+// pollingCodec avoids unmarshaling fields of the FindCommitResponse message that are not needed.
+// This reduces CPU usage and generates much less garbage on the heap.
+type pollingCodec struct {
+}
+
+func (c pollingCodec) Marshal(v any) ([]byte, error) {
+	return proto.Marshal(v.(proto.Message))
+}
+
+func (c pollingCodec) Unmarshal(data []byte, v any) error {
+	typedV, ok := v.(*gitalypb.FindCommitResponse)
+	if !ok {
+		return fmt.Errorf("unexpected message type: %T", v)
 	}
-	uploadPackResp, err := p.Client.InfoRefsUploadPack(ctx, uploadPackReq)
+	var pollingV FindCommitResponseForPolling
+	err := proto.UnmarshalOptions{
+		DiscardUnknown: true, // don't care about other fields, that's the point of this codec!
+	}.Unmarshal(data, &pollingV)
 	if err != nil {
-		return NewRpcError(err, "InfoRefsUploadPack", "")
+		return err
 	}
-	err = stats.ParseReferenceDiscovery(ioz.NewReceiveReader(func() ([]byte, error) {
-		entry, err := uploadPackResp.Recv() // nolint: govet
-		if err != nil {
-			if err == io.EOF { // nolint:errorlint
-				return nil, io.EOF
-			}
-			return nil, NewRpcError(err, "InfoRefsUploadPack.Recv", "")
+	if pollingV.Commit != nil {
+		typedV.Commit = &gitalypb.GitCommit{
+			Id: pollingV.Commit.Id,
 		}
-		return entry.Data, nil
-	}), cb)
-	if err != nil {
-		if _, ok := err.(*Error); ok { // nolint: errorlint
-			return err // A wrapped error already
-		}
-		return NewProtocolError(err, "failed to parse reference discovery", "", "")
 	}
 	return nil
 }
 
-func cloneReference(ref stats.Reference) *stats.Reference {
-	return &stats.Reference{
-		Oid:  bytes.Clone(ref.Oid),
-		Name: bytes.Clone(ref.Name),
-	}
+func (c pollingCodec) Name() string {
+	// Pretend to be a codec for protobuf.
+	return protoenc.Name
 }

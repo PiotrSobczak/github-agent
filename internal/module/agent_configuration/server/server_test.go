@@ -263,7 +263,7 @@ func TestGetConfiguration_EmptyRepository(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
 			Return(&gitaly.PollInfo{
-				EmptyRepository: true,
+				RefNotFound: true,
 			}, nil),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{
