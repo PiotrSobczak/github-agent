@@ -2,12 +2,21 @@ package gitaly
 
 import (
 	"context"
+	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/encoding"
+	protoenc "google.golang.org/grpc/encoding/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
 	DefaultBranch = "HEAD"
+)
+
+var (
+	_ encoding.Codec = (*pollingCodec)(nil)
 )
 
 // PollerInterface does the following:
@@ -45,7 +54,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 	commit, err := p.Client.FindCommit(ctx, &gitalypb.FindCommitRequest{
 		Repository: repo,
 		Revision:   []byte(fullRefName),
-	})
+	}, grpc.ForceCodec(pollingCodec{}))
 	if err != nil {
 		return nil, err // don't wrap
 	}
@@ -58,4 +67,38 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		CommitId:        commit.Commit.Id,
 		UpdateAvailable: commit.Commit.Id != lastProcessedCommitId,
 	}, nil
+}
+
+// pollingCodec avoids unmarshaling fields of the FindCommitResponse message that are not needed.
+// This reduces CPU usage and generates much less garbage on the heap.
+type pollingCodec struct {
+}
+
+func (c pollingCodec) Marshal(v any) ([]byte, error) {
+	return proto.Marshal(v.(proto.Message))
+}
+
+func (c pollingCodec) Unmarshal(data []byte, v any) error {
+	typedV, ok := v.(*gitalypb.FindCommitResponse)
+	if !ok {
+		return fmt.Errorf("unexpected message type: %T", v)
+	}
+	var pollingV FindCommitResponseForPolling
+	err := proto.UnmarshalOptions{
+		DiscardUnknown: true, // don't care about other fields, that's the point of this codec!
+	}.Unmarshal(data, &pollingV)
+	if err != nil {
+		return err
+	}
+	if pollingV.Commit != nil {
+		typedV.Commit = &gitalypb.GitCommit{
+			Id: pollingV.Commit.Id,
+		}
+	}
+	return nil
+}
+
+func (c pollingCodec) Name() string {
+	// Pretend to be a codec for protobuf.
+	return protoenc.Name
 }
