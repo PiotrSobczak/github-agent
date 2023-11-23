@@ -14,11 +14,6 @@ FIPS_TAG_GIT_ARCH = $(FIPS_TAG_GIT)-$(ARCH)
 FIPS_TAG_STABLE = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
 FIPS_TAG_STABLE_ARCH = $(FIPS_TAG_STABLE)-$(ARCH)
 
-TRIVY_TAG_GIT = $(CI_REGISTRY_IMAGE)/trivy-kubernetes:$(GIT_TAG)
-TRIVY_TAG_GIT_ARCH = $(TRIVY_TAG_GIT)-$(ARCH)
-
-TRIVY_TAG_STABLE = $(CI_REGISTRY_IMAGE)/trivy-kubernetes:stable
-
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Version=$(GIT_TAG)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Commit=$(GIT_COMMIT)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.BuildTime=$(BUILD_TIME)"
@@ -248,44 +243,3 @@ delete-generated-files:
 .PHONY: build-gem
 build-gem:
 	cd pkg/ruby && gem build kas-grpc.gemspec
-
-# Build and push all the Trivy wrapper docker images tagged with the tag on the current commit.
-# This only works on a linux machine
-# Set ARCH to the desired CPU architecture.
-# Set CI_REGISTRY_IMAGE to the desired container image name.
-.PHONY: release-tag-trivy
-release-tag-trivy:
-	docker buildx build \
-		--platform 'linux/$(ARCH)' \
-		--file build/trivy_scanner/Dockerfile \
-		--tag '$(TRIVY_TAG_GIT_ARCH)' .
-	docker push '$(TRIVY_TAG_GIT_ARCH)'
-
-.PHONY: release-tag-trivy-manifest
-release-tag-trivy-manifest:
-	docker manifest create '$(TRIVY_TAG_GIT)' \
-		--amend '$(TRIVY_TAG_GIT)-amd64'
-	docker manifest push '$(TRIVY_TAG_GIT)'
-
-# Build and push all the Trivy wrapper docker images tagged with the tag on the current commit and as "stable".
-# This only works on a linux machine
-# Set ARCH to the desired CPU architecture.
-# Set CI_REGISTRY_IMAGE to the desired container image name.
-.PHONY: release-tag-and-stable-trivy
-release-tag-and-stable-trivy:
-	docker buildx build \
-		--platform 'linux/$(ARCH)' \
-		--file build/trivy_scanner/Dockerfile \
-		--tag '$(TRIVY_TAG_GIT)-$(ARCH)' \
-		--tag '$(TRIVY_TAG_STABLE)-$(ARCH)' .
-	docker push '$(TRIVY_TAG_GIT)-$(ARCH)'
-	docker push '$(TRIVY_TAG_STABLE)-$(ARCH)'
-
-.PHONY: release-tag-and-stable-trivy-manifest
-release-tag-and-stable-trivy-manifest:
-	docker manifest create '$(TRIVY_TAG_GIT)' \
-		--amend '$(TRIVY_TAG_GIT)-$(ARCH)'
-	docker manifest push '$(TRIVY_TAG_GIT)'
-	docker manifest create '$(TRIVY_TAG_STABLE)' \
-		--amend '$(TRIVY_TAG_STABLE)-$(ARCH)'
-	docker manifest push '$(TRIVY_TAG_STABLE)'
