@@ -22,7 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
-	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
@@ -301,7 +301,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		internalServer:            internalServer,
 		privateApiServer:          privateApiServer,
 		gatewayKasVisitor:         gatewayKasVisitor,
-		tracer:                    trace.NewNoopTracerProvider().Tracer(routerTracerName),
+		tracer:                    noop.NewTracerProvider().Tracer(routerTracerName),
 		kasRoutingDurationSuccess: prometheus.ObserverFunc(func(f float64) {}),
 		kasRoutingDurationTimeout: prometheus.NewCounter(prometheus.CounterOpts{}),
 		kasRoutingDurationAborted: prometheus.ObserverFunc(func(f float64) {}),
@@ -453,7 +453,7 @@ func runRouterTest(t *testing.T, tunnel *mock_reverse_tunnel_tunnel.MockTunnel, 
 		internalServer:            internalServer,
 		privateApiServer:          privateApiServer,
 		gatewayKasVisitor:         gatewayKasVisitor,
-		tracer:                    trace.NewNoopTracerProvider().Tracer(routerTracerName),
+		tracer:                    noop.NewTracerProvider().Tracer(routerTracerName),
 		kasRoutingDurationSuccess: prometheus.ObserverFunc(func(f float64) {}),
 		kasRoutingDurationTimeout: prometheus.NewCounter(prometheus.CounterOpts{}),
 		kasRoutingDurationAborted: prometheus.ObserverFunc(func(f float64) {}),
