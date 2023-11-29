@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/prometheus/client_golang/prometheus"
 	rmock "github.com/redis/rueidis/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -692,7 +691,6 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 		Api:           mockApi,
 		Config:        config,
 		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoApiPath, handler),
-		Registerer:    prometheus.NewPedanticRegistry(),
 		UsageTracker:  usageTracker,
 		Gitaly:        gitalyPool,
 		TraceProvider: noop.NewTracerProvider(),

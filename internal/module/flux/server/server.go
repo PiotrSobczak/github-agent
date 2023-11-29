@@ -13,9 +13,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/metric"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/event"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -29,9 +29,10 @@ const (
 type server struct {
 	rpc.UnimplementedGitLabFluxServer
 	serverApi               modserver.Api
-	notifiedCounter         metric.Counter
+	notifiedCounter         otelmetric.Int64Counter
+	notifiedUsageCounter    usage_metrics.Counter
 	notifiedProjectsCounter usage_metrics.UniqueCounter
-	droppedCounter          metric.Counter
+	droppedCounter          otelmetric.Int64Counter
 	pollCfgFactory          retry.PollConfigFactory
 	projectAccessClient     *projectAccessClient
 }
@@ -74,8 +75,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 				continue
 			}
 
-			// increase Flux Git push event notification counter
-			s.notifiedCounter.Inc()
+			// increase Flux git push event notification counter
+			s.notifiedCounter.Add(context.Background(), 1) // nolint: contextcheck
+			s.notifiedUsageCounter.Inc()
 			s.notifiedProjectsCounter.Add(project.Id)
 
 			err = server.Send(&rpc.ReconcileProjectsResponse{
@@ -100,10 +102,10 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 		select {
 		case pipe <- e.Project:
 		default:
-			s.droppedCounter.Inc()
+			s.droppedCounter.Add(context.Background(), 1) // nolint: contextcheck
 			// NOTE: if for whatever reason the other goroutine isn't able to keep up with the events,
 			// we just drop them for now.
-			log.Debug("Dropping Git push event", logz.ProjectId(e.Project.FullPath))
+			log.Debug("Dropping git push event", logz.ProjectId(e.Project.FullPath))
 		}
 	})
 

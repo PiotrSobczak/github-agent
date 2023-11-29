@@ -8,12 +8,23 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
+	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+)
+
+const (
+	kasRoutingStatusLabelName attribute.Key = "status"
+)
+
+var (
+	kasRoutingStatusSuccessAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("success"))
+	kasRoutingStatusAbortedAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("aborted"))
 )
 
 // RouteToKasStreamHandler is a gRPC handler that routes the request to another kas instance.
@@ -69,12 +80,16 @@ func (r *router) findReadyTunnel(ctx context.Context, rpcApi modserver.RpcApi, m
 	if err != nil {
 		switch { // Order is important here.
 		case ctx.Err() != nil: // Incoming stream cancelled.
-			r.kasRoutingDurationAborted.Observe(time.Since(startRouting).Seconds())
+			r.kasRoutingDuration.Record( // nolint: contextcheck
+				context.Background(),
+				float64(time.Since(startRouting))/float64(time.Second),
+				otelmetric.WithAttributeSet(kasRoutingStatusAbortedAttrSet),
+			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
 			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "RouteToKasStreamHandler request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
-			r.kasRoutingDurationTimeout.Inc()
+			r.kasRoutingTimeout.Add(context.Background(), 1) // nolint: contextcheck
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
@@ -86,7 +101,11 @@ func (r *router) findReadyTunnel(ctx context.Context, rpcApi modserver.RpcApi, m
 			return readyTunnel{}, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
 		}
 	}
-	r.kasRoutingDurationSuccess.Observe(time.Since(startRouting).Seconds())
+	r.kasRoutingDuration.Record( // nolint: contextcheck
+		context.Background(),
+		float64(time.Since(startRouting))/float64(time.Second),
+		otelmetric.WithAttributeSet(kasRoutingStatusSuccessAttrSet),
+	)
 	span.SetStatus(otelcodes.Ok, "")
 	return rt, nil
 }

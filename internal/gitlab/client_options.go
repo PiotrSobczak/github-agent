@@ -12,7 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/metric"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -68,7 +68,7 @@ type clientConfig struct {
 	transportConfig transportConfig
 	tracePropagator propagation.TextMapPropagator
 	traceProvider   trace.TracerProvider
-	meterProvider   metric.MeterProvider
+	meterProvider   otelmetric.MeterProvider
 	limiter         httpz.Limiter
 	userAgent       string
 }
@@ -134,7 +134,7 @@ func WithTracerProvider(traceProvider trace.TracerProvider) ClientOption {
 }
 
 // WithMeterProvider sets a custom meter provider to be used, otherwise the OTEL's global MeterProvider is used.
-func WithMeterProvider(meterProvider metric.MeterProvider) ClientOption {
+func WithMeterProvider(meterProvider otelmetric.MeterProvider) ClientOption {
 	return func(config *clientConfig) {
 		config.meterProvider = meterProvider
 	}

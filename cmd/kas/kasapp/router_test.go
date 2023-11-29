@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsentry/sentry-go"
 	"github.com/google/go-cmp/cmp"
-	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
@@ -22,7 +21,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
-	"go.opentelemetry.io/otel/trace/noop"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
+	tracenoop "go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
@@ -286,6 +286,11 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	)
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&GatewayKasResponse{})
 	require.NoError(t, err)
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
+	require.NoError(t, err)
+	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
+	require.NoError(t, err)
 	r := &router{
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
@@ -294,19 +299,18 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		),
-		tunnelQuerier:             querier,
-		tunnelFinder:              finder,
-		ownPrivateApiUrl:          "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:                testhelpers.NewPollConfig(time.Minute),
-		internalServer:            internalServer,
-		privateApiServer:          privateApiServer,
-		gatewayKasVisitor:         gatewayKasVisitor,
-		tracer:                    noop.NewTracerProvider().Tracer(routerTracerName),
-		kasRoutingDurationSuccess: prometheus.ObserverFunc(func(f float64) {}),
-		kasRoutingDurationTimeout: prometheus.NewCounter(prometheus.CounterOpts{}),
-		kasRoutingDurationAborted: prometheus.ObserverFunc(func(f float64) {}),
-		tunnelFindTimeout:         100 * time.Millisecond,
-		tryNewKasInterval:         routingTryNewKasInterval,
+		tunnelQuerier:      querier,
+		tunnelFinder:       finder,
+		ownPrivateApiUrl:   "grpc://" + privateApiServerListener.Addr().String(),
+		pollConfig:         testhelpers.NewPollConfig(time.Minute),
+		internalServer:     internalServer,
+		privateApiServer:   privateApiServer,
+		gatewayKasVisitor:  gatewayKasVisitor,
+		tracer:             tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		kasRoutingDuration: kasRoutingDuration,
+		kasRoutingTimeout:  kasRoutingTimeout,
+		tunnelFindTimeout:  100 * time.Millisecond,
+		tryNewKasInterval:  routingTryNewKasInterval,
 	}
 	r.RegisterAgentApi(&test.Testing_ServiceDesc)
 	var wg wait.Group
@@ -442,22 +446,26 @@ func runRouterTest(t *testing.T, tunnel *mock_reverse_tunnel_tunnel.MockTunnel, 
 	)
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&GatewayKasResponse{})
 	require.NoError(t, err)
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
+	require.NoError(t, err)
+	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
+	require.NoError(t, err)
 	r := &router{
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
 		),
-		tunnelQuerier:             querier,
-		tunnelFinder:              finder,
-		ownPrivateApiUrl:          "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:                testhelpers.NewPollConfig(time.Minute),
-		internalServer:            internalServer,
-		privateApiServer:          privateApiServer,
-		gatewayKasVisitor:         gatewayKasVisitor,
-		tracer:                    noop.NewTracerProvider().Tracer(routerTracerName),
-		kasRoutingDurationSuccess: prometheus.ObserverFunc(func(f float64) {}),
-		kasRoutingDurationTimeout: prometheus.NewCounter(prometheus.CounterOpts{}),
-		kasRoutingDurationAborted: prometheus.ObserverFunc(func(f float64) {}),
-		tunnelFindTimeout:         routingTunnelFindTimeout,
+		tunnelQuerier:      querier,
+		tunnelFinder:       finder,
+		ownPrivateApiUrl:   "grpc://" + privateApiServerListener.Addr().String(),
+		pollConfig:         testhelpers.NewPollConfig(time.Minute),
+		internalServer:     internalServer,
+		privateApiServer:   privateApiServer,
+		gatewayKasVisitor:  gatewayKasVisitor,
+		tracer:             tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		kasRoutingDuration: kasRoutingDuration,
+		kasRoutingTimeout:  kasRoutingTimeout,
+		tunnelFindTimeout:  routingTunnelFindTimeout,
 		// We don't want any nondeterministic polls to other KAS
 		tryNewKasInterval: 5 * time.Second,
 	}
