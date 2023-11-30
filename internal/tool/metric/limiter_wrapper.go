@@ -19,14 +19,15 @@ const (
 )
 
 type LimiterWrapper struct {
-	limiterName string
-	tr          trace.Tracer
-	hist        otelmetric.Float64Histogram
+	nameAttr attribute.KeyValue
+	tr       trace.Tracer
+	hist     otelmetric.Float64Histogram
 }
 
 func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m otelmetric.Meter, tr trace.Tracer) (*LimiterWrapper, error) {
+	nameAttr := limiterNameAttr.String(limiterName)
 	limitAttrs := otelmetric.WithAttributeSet(attribute.NewSet(
-		limiterNameAttr.String(limiterName),
+		nameAttr,
 		limiterLimitUnitAttr.String(limitUnit),
 	)) // allocate once
 	_, err := m.Float64ObservableGauge(
@@ -50,9 +51,9 @@ func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m ot
 		return nil, err
 	}
 	return &LimiterWrapper{
-		limiterName: limiterName,
-		tr:          tr,
-		hist:        hist,
+		nameAttr: nameAttr,
+		tr:       tr,
+		hist:     hist,
 	}, nil
 }
 
@@ -64,13 +65,13 @@ func (w *LimiterWrapper) Start(ctx context.Context) (context.Context, func(allow
 		// Pass background context because we always want to record the duration.
 		w.hist.Record(context.Background(), duration, otelmetric.WithAttributeSet(attribute.NewSet(
 			allowedAttr.Bool(allowed),
-			limiterNameAttr.String(w.limiterName),
+			w.nameAttr,
 		)))
-		if allowed {
-			span.SetStatus(codes.Ok, "")
-		} else {
-			span.SetStatus(codes.Error, "")
+		code := codes.Ok
+		if !allowed {
+			code = codes.Error
 		}
+		span.SetStatus(code, "")
 		span.End()
 	}
 }
