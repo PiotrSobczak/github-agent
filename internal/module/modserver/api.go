@@ -3,7 +3,6 @@ package modserver
 import (
 	"context"
 
-	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
@@ -13,7 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/event"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
-	"go.opentelemetry.io/otel/metric"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
@@ -48,9 +47,6 @@ type Config struct {
 	Api          Api
 	Config       *kascfg.ConfigurationFile
 	GitLabClient gitlab.ClientInterface
-	// Registerer allows to register metrics.
-	// Metrics should be registered in Run and unregistered before Run returns.
-	Registerer   prometheus.Registerer
 	UsageTracker usage_metrics.UsageTrackerRegisterer
 	// AgentServer is the gRPC server agentk is talking to.
 	// This can be used to add endpoints in Factory.New.
@@ -69,7 +65,8 @@ type Config struct {
 	Gitaly          gitaly.PoolInterface
 	TraceProvider   trace.TracerProvider
 	TracePropagator propagation.TextMapPropagator
-	MeterProvider   metric.MeterProvider
+	MeterProvider   otelmetric.MeterProvider
+	Meter           otelmetric.Meter
 	RedisClient     rueidis.Client
 	// KasName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
 	KasName string
@@ -84,8 +81,8 @@ type Config struct {
 // Api provides the API for the module to use.
 type Api interface {
 	modshared.Api
-	// OnGitPushEvent runs the given callback function for a received Git push event.
-	// The Git push event may come from any GitLab project and as such it's up to the
+	// OnGitPushEvent runs the given callback function for a received git push event.
+	// The git push event may come from any GitLab project and as such it's up to the
 	// callback to filter out the events that it's interested in.
 	// The callback MUST NOT block i.e. perform I/O or acquire contended locks. Perform those operations
 	// asynchronously in a separate goroutine when required.

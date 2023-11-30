@@ -139,13 +139,11 @@ func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
-	ssh := grpctool.NewServerRequestsInFlightStatsHandler()
-	csh := grpctool.NewClientRequestsInFlightStatsHandler()
 	goCollector := collectors.NewGoCollector()
 	procCollector := collectors.NewProcessCollector(collectors.ProcessCollectorOpts{})
 	srvProm := grpc_prometheus.NewServerMetrics()
 	clientProm := grpc_prometheus.NewClientMetrics()
-	err := metric.Register(reg, ssh, csh, goCollector, procCollector, srvProm, clientProm)
+	err := metric.Register(reg, goCollector, procCollector, srvProm, clientProm)
 	if err != nil {
 		return err
 	}
@@ -170,6 +168,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 	defer errz.SafeCall(mpStop, &retErr)
 	dm := mp.Meter(kasMeterName)
+	ssh, err := grpctool.NewServerRequestsInFlightStatsHandler(dm)
+	if err != nil {
+		return err
+	}
+	csh, err := grpctool.NewClientRequestsInFlightStatsHandler(dm)
+	if err != nil {
+		return err
+	}
 	err = gitlabBuildInfoGauge(dm)
 	if err != nil {
 		return err
@@ -256,7 +262,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		privateApiSrv,
 		pollConfig,
 		tp,
-		reg)
+		dm)
 	if err != nil {
 		return err
 	}
@@ -277,7 +283,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Module factories
 	factories := []modserver.Factory{
 		&observability_server.Factory{
-			Gatherer: reg,
+			Gatherer:   reg,
+			Registerer: reg,
 		},
 		&google_profiler_server.Factory{},
 		&agent_configuration_server.Factory{
@@ -320,7 +327,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			Api:              srvApi,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
-			Registerer:       reg,
 			UsageTracker:     usageTracker,
 			AgentServer:      agentSrv.server,
 			ApiServer:        apiSrv.server,
@@ -330,6 +336,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			TraceProvider:    tp,
 			TracePropagator:  p,
 			MeterProvider:    mp,
+			Meter:            dm,
 			RedisClient:      redisClient,
 			KasName:          kasName,
 			Version:          cmd.Version,

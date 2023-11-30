@@ -4,7 +4,6 @@ go_library(
     name = "metric",
     srcs = [
         "allow_limiter.go",
-        "counter.go",
         "limiter_wrapper.go",
         "metric.go",
         "wait_limiter.go",

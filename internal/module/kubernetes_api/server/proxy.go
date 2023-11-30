@@ -26,7 +26,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
-	"go.opentelemetry.io/otel/metric"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
@@ -103,7 +103,7 @@ type kubernetesApiProxy struct {
 	responseSerializer              runtime.NegotiatedSerializer
 	traceProvider                   trace.TracerProvider
 	tracePropagator                 propagation.TextMapPropagator
-	meterProvider                   metric.MeterProvider
+	meterProvider                   otelmetric.MeterProvider
 	serverName                      string
 	serverVia                       string
 	// urlPathPrefix is guaranteed to end with / by defaulting.

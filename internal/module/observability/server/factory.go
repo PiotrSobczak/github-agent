@@ -13,7 +13,8 @@ import (
 )
 
 type Factory struct {
-	Gatherer prometheus.Gatherer
+	Gatherer   prometheus.Gatherer
+	Registerer prometheus.Registerer
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -39,7 +40,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		cfg:           config.Config.Observability,
 		listener:      listener,
 		gatherer:      f.Gatherer,
-		registerer:    config.Registerer,
+		registerer:    f.Registerer,
 		serverName:    fmt.Sprintf("%s/%s/%s", config.KasName, config.Version, config.CommitId),
 		probeRegistry: config.ProbeRegistry,
 	}, nil

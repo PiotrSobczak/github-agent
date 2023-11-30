@@ -81,13 +81,17 @@ func TestGrpcErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 		},
 	}
 	sh := &statsHandler{}
-	conn := setup(t, ats,
-		grpc.StatsHandler(sh),
-		grpc.UnaryInterceptor(func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
-			resp, err := handler(ctx, req)
-			assert.EqualError(t, err, "rpc error: code = Unavailable desc = Unavailable :(") // Interceptor sees error from the handler
-			return resp, err
-		}))
+	conn := setupWithOpts(t, ats,
+		[]grpc.ServerOption{
+			grpc.StatsHandler(sh),
+			grpc.UnaryInterceptor(func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
+				resp, err := handler(ctx, req)
+				assert.EqualError(t, err, "rpc error: code = Unavailable desc = Unavailable :(") // Interceptor sees error from the handler
+				return resp, err
+			}),
+		},
+		nil,
+	)
 	client := test.NewTestingClient(conn)
 	_, err := client.RequestResponse(ctx, &test.Request{})
 	assert.EqualError(t, err, "rpc error: code = Canceled desc = context canceled")
@@ -242,12 +246,16 @@ func TestGrpcErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = NotFound desc = not found")
 }
 
-func setup(t *testing.T, srv test.TestingServer, opt ...grpc.ServerOption) *grpc.ClientConn {
+func setup(t *testing.T, srv test.TestingServer) *grpc.ClientConn {
+	return setupWithOpts(t, srv, nil, nil)
+}
+
+func setupWithOpts(t *testing.T, srv test.TestingServer, serverOpts []grpc.ServerOption, dialOpts []grpc.DialOption) *grpc.ClientConn {
 	l := NewDialListener()
 	t.Cleanup(func() {
 		assert.NoError(t, l.Close())
 	})
-	s := grpc.NewServer(opt...)
+	s := grpc.NewServer(serverOpts...)
 	test.RegisterTestingServer(s, srv)
 	var wg wait.Group
 	t.Cleanup(func() {
@@ -257,10 +265,13 @@ func setup(t *testing.T, srv test.TestingServer, opt ...grpc.ServerOption) *grpc
 	wg.Start(func() {
 		assert.NoError(t, s.Serve(l))
 	})
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	d := []grpc.DialOption{
 		grpc.WithContextDialer(l.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	}
+	d = append(d, dialOpts...)
+
+	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe", d...)
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		assert.NoError(t, conn.Close())
