@@ -42,10 +42,9 @@ func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m ot
 	}
 	hist, err := m.Float64Histogram(
 		rateLimiterBlockDurationName,
-		// TODO switch to "seconds" once API to set histogram's buckets is available
-		// See https://github.com/open-telemetry/opentelemetry-go/issues/4094
-		otelmetric.WithUnit("ms"),
+		otelmetric.WithUnit("s"),
 		otelmetric.WithDescription("Duration the rate limiter blocked for deciding to allow/block the call"),
+		otelmetric.WithExplicitBucketBoundaries(0.001, 0.004, 0.016, 0.064, 0.256, 1.024, 4.096, 16.384),
 	)
 	if err != nil {
 		return nil, err
@@ -61,9 +60,7 @@ func (w *LimiterWrapper) Start(ctx context.Context) (context.Context, func(allow
 	start := time.Now()
 	ctx, span := w.tr.Start(ctx, "limiter", trace.WithSpanKind(trace.SpanKindInternal))
 	return ctx, func(allowed bool) {
-		// TODO switch to "seconds" once API to set histogram's buckets is available
-		// See https://github.com/open-telemetry/opentelemetry-go/issues/4094
-		duration := float64(time.Since(start)) / float64(time.Millisecond)
+		duration := float64(time.Since(start)) / float64(time.Second)
 		// Pass background context because we always want to record the duration.
 		w.hist.Record(context.Background(), duration, otelmetric.WithAttributeSet(attribute.NewSet(
 			allowedAttr.Bool(allowed),
