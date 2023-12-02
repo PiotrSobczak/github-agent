@@ -130,8 +130,14 @@ func (s *privateApiServer) Start(stage stager.Stage) {
 		return lis, nil
 	}, func() {
 		time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())
-		close(stopInMem)
-		s.auxCancel()
+		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
+		// So we delay signalling the handlers.
+		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
+		// Start a goroutine in a second and...
+		time.AfterFunc(time.Second, func() {
+			close(stopInMem) // ... signal the in-memory server to stop.
+			s.auxCancel()    // ... signal running RPC handlers to stop.
+		})
 	})
 }
 
