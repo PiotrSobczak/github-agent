@@ -226,6 +226,24 @@ func TestValuesMapToMeta(t *testing.T) {
 	}
 }
 
+func BenchmarkMetaToValuesMap(b *testing.B) {
+	md := metadata.MD{
+		"key1": []string{"s1", "s2"},
+		"key2": []string{},
+		"key3": []string{"s3", "s4"},
+		"key4": []string{"s3", "s4"},
+		"key5": []string{"s3", "s4"},
+		"key6": []string{"s3", "s4"},
+	}
+	var sink map[string]*prototool.Values
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		sink = grpctool.MetaToValuesMap(md)
+	}
+	_ = sink
+}
+
 func BenchmarkValuesMapToMeta(b *testing.B) {
 	input := map[string]*prototool.Values{
 		"key1": {

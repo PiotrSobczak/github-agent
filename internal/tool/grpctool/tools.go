@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/ash2k/stager"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -107,38 +108,29 @@ func IsStatusError(err error) bool {
 }
 
 func MetaToValuesMap(meta metadata.MD) map[string]*prototool.Values {
-	if len(meta) == 0 {
-		return nil
-	}
-	result := make(map[string]*prototool.Values, len(meta))
-	for k, v := range meta {
-		val := make([]string, len(v))
-		copy(val, v) // metadata may be mutated, so copy
-		result[k] = &prototool.Values{
-			Value: val,
-		}
-	}
-	return result
+	return tool.TransformMap[string, []string, *prototool.Values, metadata.MD, map[string]*prototool.Values](
+		meta,
+		asIs[[]string],
+		func(value []string) *prototool.Values {
+			return &prototool.Values{
+				Value: value,
+			}
+		},
+	)
 }
 
 func ValuesMapToMeta(vals map[string]*prototool.Values) metadata.MD {
-	if len(vals) == 0 {
-		return nil
-	}
-	result := make(metadata.MD, len(vals))
-	keysLen := 0
-	for _, v := range vals {
-		keysLen += len(v.Value)
-	}
-	keys := make([]string, 0, keysLen) // allocate backing array for all elements in one go
-	for k, v := range vals {
-		keys = append(keys, v.Value...)
-		// set capacity to length to protect against potential append overwriting next value
-		lk := len(keys)
-		result[k] = keys[:lk:lk]
-		keys = keys[lk:]
-	}
-	return result
+	return tool.TransformMap[string, *prototool.Values, []string, map[string]*prototool.Values, metadata.MD](
+		vals,
+		func(value *prototool.Values) []string {
+			return value.Value
+		},
+		asIs[[]string],
+	)
+}
+
+func asIs[V any](in V) V {
+	return in
 }
 
 func SplitGrpcMethod(fullMethodName string) (string /* service */, string /* method */) {
