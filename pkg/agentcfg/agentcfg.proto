@@ -283,6 +283,8 @@ message RemoteDevelopmentCF {
   google.protobuf.Duration full_sync_interval = 4 [json_name = "full_sync_interval", (validate.rules).duration = {gt: {}}];
   GitLabWorkspacesProxy gitlab_workspaces_proxy = 5 [json_name = "gitlab_workspaces_proxy"];
   WorkspaceNetworkPolicy network_policy = 6 [json_name = "network_policy"];
+  ResourceRequirements default_resources_per_workspace_container = 7 [json_name = "default_resources_per_workspace_container"];
+  ResourceRequirements max_resources_per_workspace = 8 [json_name = "max_resources_per_workspace"];
 }
 
 message FluxCF {
