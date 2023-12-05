@@ -55,13 +55,16 @@ func TestRequestsInFlightStatsHandler(t *testing.T) {
 		cc.EXPECT().
 			Add(gomock.Any(), int64(1), gomock.Any()).
 			Do(assertAttrs),
+		cc.EXPECT().
+			Add(gomock.Any(), int64(-1), gomock.Any()).
+			Do(assertAttrs),
+	)
+
+	gomock.InOrder(
 		sc.EXPECT().
 			Add(gomock.Any(), int64(1), gomock.Any()).
 			Do(assertAttrs),
 		sc.EXPECT().
-			Add(gomock.Any(), int64(-1), gomock.Any()).
-			Do(assertAttrs),
-		cc.EXPECT().
 			Add(gomock.Any(), int64(-1), gomock.Any()).
 			Do(assertAttrs),
 	)
