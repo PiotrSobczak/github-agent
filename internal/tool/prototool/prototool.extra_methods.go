@@ -32,6 +32,9 @@ func ValuesMapToHttpHeader(from map[string]*Values) http.Header {
 }
 
 func HttpHeaderToValuesMap(from http.Header) map[string]*Values {
+	if len(from) == 0 {
+		return nil
+	}
 	res := make(map[string]*Values, len(from))
 	for key, val := range from {
 		res[key] = &Values{
@@ -42,6 +45,9 @@ func HttpHeaderToValuesMap(from http.Header) map[string]*Values {
 }
 
 func UrlValuesToValuesMap(from url.Values) map[string]*Values {
+	if len(from) == 0 {
+		return nil
+	}
 	res := make(map[string]*Values, len(from))
 	for key, val := range from {
 		res[key] = &Values{

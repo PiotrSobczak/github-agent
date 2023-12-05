@@ -398,6 +398,7 @@ func decoupleReader(r *bufio.Reader, conn net.Conn) (io.Reader, error) {
 	return io.MultiReader(bytes.NewReader(b), conn), nil
 }
 
+// header may be nil.
 func headerFromHttpRequestHeader(header http.Header) map[string]*prototool.Values {
 	header = header.Clone()
 	delete(header, httpz.HostHeader) // Use the destination host name
@@ -405,6 +406,7 @@ func headerFromHttpRequestHeader(header http.Header) map[string]*prototool.Value
 	return prototool.HttpHeaderToValuesMap(header)
 }
 
+// header may be nil.
 func cleanHeader(header http.Header) {
 	upgrade := header[httpz.UpgradeHeader]
 
