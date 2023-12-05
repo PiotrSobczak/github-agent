@@ -23,10 +23,6 @@ const (
 	routerTracerName = "tunnel-router"
 )
 
-type kasRouter interface {
-	RegisterAgentApi(desc *grpc.ServiceDesc)
-}
-
 // router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type router struct {
