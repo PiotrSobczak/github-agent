@@ -88,6 +88,7 @@ go_custom_test(
         "grpctool_extra_test.go",
         "header_metadata_test.go",
         "inbound_grpc_to_outbound_http_test.go",
+        "inbound_http_to_outbound_grpc_internal_test.go",
         "inbound_http_to_outbound_grpc_test.go",
         "jwt_creds_test.go",
         "jwt_server_auth_test.go",
