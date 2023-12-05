@@ -38,7 +38,6 @@ import (
 )
 
 var (
-	_ kasRouter           = (*router)(nil)
 	_ grpc.StreamHandler  = (*router)(nil).RouteToKasStreamHandler
 	_ grpc.StreamHandler  = (*router)(nil).RouteToAgentStreamHandler
 	_ tunnel.DataCallback = (*wrappingCallback)(nil)
