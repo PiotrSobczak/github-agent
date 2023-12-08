@@ -56,9 +56,8 @@ func (m *module) sendUsageInternal(ctx context.Context) error {
 		return nil
 	}
 	data := gapi.UsagePingData{
-		Counters:                 usageData.Counters,
-		UniqueCounters:           usageData.UniqueCounters,
-		IntGroupedUniqueCounters: usageData.IntGroupedUniqueCounters,
+		Counters:       usageData.Counters,
+		UniqueCounters: usageData.UniqueCounters,
 	}
 	err := gapi.SendUsagePing(ctx, m.gitLabClient, data, gitlab.WithoutRetries())
 	if err != nil {

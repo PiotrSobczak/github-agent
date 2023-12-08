@@ -11,51 +11,12 @@ const (
 )
 
 type UsageData struct {
-	Counters                 map[string]int64
-	UniqueCounters           map[string][]int64
-	IntGroupedUniqueCounters map[string]map[int64][]int64
+	Counters       map[string]int64
+	UniqueCounters map[string][]int64
 }
 
 func (d *UsageData) IsEmpty() bool {
-	return len(d.Counters) == 0 && len(d.UniqueCounters) == 0 && len(d.IntGroupedUniqueCounters) == 0
-}
-
-type IntGroupedUniqueCounter interface {
-	Add(int64, int64)
-}
-
-type intGroupedUniqueCounter struct {
-	mu        sync.Mutex
-	setGroups map[int64]map[int64]struct{}
-}
-
-func (c *intGroupedUniqueCounter) Add(group int64, item int64) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	var set map[int64]struct{}
-	var ok bool
-	if set, ok = c.setGroups[group]; !ok {
-		set = make(map[int64]struct{})
-		c.setGroups[group] = set
-	}
-	set[item] = struct{}{}
-}
-
-func (c *intGroupedUniqueCounter) subtract(group int64, items []int64) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	set, ok := c.setGroups[group]
-	if !ok {
-		return
-	}
-	for _, item := range items {
-		delete(set, item)
-	}
-	if len(set) == 0 {
-		delete(c.setGroups, group)
-	}
+	return len(d.Counters) == 0 && len(d.UniqueCounters) == 0
 }
 
 type UniqueCounter interface {
@@ -107,7 +68,6 @@ func (c *counter) subtract(n int64) {
 type UsageTrackerRegisterer interface {
 	RegisterCounter(name string) Counter
 	RegisterUniqueCounter(name string) UniqueCounter
-	RegisterIntGroupedUniqueCounter(name string) IntGroupedUniqueCounter
 }
 
 type UsageTrackerCollector interface {
@@ -123,16 +83,14 @@ type UsageTrackerInterface interface {
 }
 
 type UsageTracker struct {
-	counters                 map[string]*counter
-	uniqueCounters           map[string]*uniqueCounter
-	intGroupedUniqueCounters map[string]*intGroupedUniqueCounter
+	counters       map[string]*counter
+	uniqueCounters map[string]*uniqueCounter
 }
 
 func NewUsageTracker() *UsageTracker {
 	return &UsageTracker{
-		counters:                 map[string]*counter{},
-		uniqueCounters:           map[string]*uniqueCounter{},
-		intGroupedUniqueCounters: map[string]*intGroupedUniqueCounter{},
+		counters:       map[string]*counter{},
+		uniqueCounters: map[string]*uniqueCounter{},
 	}
 }
 
@@ -156,46 +114,11 @@ func (ut *UsageTracker) RegisterUniqueCounter(name string) UniqueCounter {
 	return uc
 }
 
-func (ut *UsageTracker) RegisterIntGroupedUniqueCounter(name string) IntGroupedUniqueCounter {
-	if _, exists := ut.uniqueCounters[name]; exists {
-		panic(fmt.Errorf("intGroupedUniqueCounter with name %s already exists", name))
-	}
-	uc := &intGroupedUniqueCounter{
-		setGroups: make(map[int64]map[int64]struct{}),
-	}
-	ut.intGroupedUniqueCounters[name] = uc
-	return uc
-}
-
 func (ut *UsageTracker) CloneUsageData() *UsageData {
 	return &UsageData{
-		Counters:                 ut.cloneCounters(),
-		UniqueCounters:           ut.cloneUniqueCounters(),
-		IntGroupedUniqueCounters: ut.cloneIntGroupedUniqueCounters(),
+		Counters:       ut.cloneCounters(),
+		UniqueCounters: ut.cloneUniqueCounters(),
 	}
-}
-
-func (ut *UsageTracker) cloneIntGroupedUniqueCounters() map[string]map[int64][]int64 {
-	c := make(map[string]map[int64][]int64, len(ut.intGroupedUniqueCounters))
-	for name, dataSet := range ut.intGroupedUniqueCounters {
-		dataSet.mu.Lock()
-		if len(dataSet.setGroups) == 0 {
-			dataSet.mu.Unlock()
-			continue
-		}
-		clone := make(map[int64][]int64, len(dataSet.setGroups))
-		for k, v := range dataSet.setGroups {
-			s := make([]int64, 0, len(v))
-			for i := range v {
-				s = append(s, i)
-			}
-			clone[k] = s
-		}
-		dataSet.mu.Unlock()
-		c[name] = clone
-	}
-
-	return c
 }
 
 func (ut *UsageTracker) cloneUniqueCounters() map[string][]int64 {
@@ -230,17 +153,11 @@ func (ut *UsageTracker) cloneCounters() map[string]int64 {
 }
 
 func (ut *UsageTracker) Subtract(ud *UsageData) {
-	for name, n := range ud.Counters {
-		ut.counters[name].subtract(n)
-	}
 	for name, dataSet := range ud.UniqueCounters {
 		s := ut.uniqueCounters[name]
 		s.subtract(dataSet)
 	}
-	for name, dataset := range ud.IntGroupedUniqueCounters {
-		s := ut.intGroupedUniqueCounters[name]
-		for group, items := range dataset {
-			s.subtract(group, items)
-		}
+	for name, n := range ud.Counters {
+		ut.counters[name].subtract(n)
 	}
 }

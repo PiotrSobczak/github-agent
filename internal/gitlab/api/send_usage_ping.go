@@ -12,9 +12,8 @@ const (
 )
 
 type UsagePingData struct {
-	Counters                 map[string]int64             `json:"counters,omitempty"`
-	UniqueCounters           map[string][]int64           `json:"unique_counters,omitempty"`
-	IntGroupedUniqueCounters map[string]map[int64][]int64 `json:"int_grouped_unique_counters,omitempty"`
+	Counters       map[string]int64   `json:"counters,omitempty"`
+	UniqueCounters map[string][]int64 `json:"unique_counters,omitempty"`
 }
 
 func SendUsagePing(ctx context.Context, client gitlab.ClientInterface, data UsagePingData, opts ...gitlab.DoOption) error {
