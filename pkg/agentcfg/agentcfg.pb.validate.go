@@ -5014,6 +5014,64 @@ func (m *RemoteDevelopmentCF) validate(all bool) error {
 		}
 	}
 
+	if all {
+		switch v := interface{}(m.GetDefaultResourcesPerWorkspaceContainer()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RemoteDevelopmentCFValidationError{
+					field:  "DefaultResourcesPerWorkspaceContainer",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RemoteDevelopmentCFValidationError{
+					field:  "DefaultResourcesPerWorkspaceContainer",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetDefaultResourcesPerWorkspaceContainer()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RemoteDevelopmentCFValidationError{
+				field:  "DefaultResourcesPerWorkspaceContainer",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
+	if all {
+		switch v := interface{}(m.GetMaxResourcesPerWorkspace()).(type) {
+		case interface{ ValidateAll() error }:
+			if err := v.ValidateAll(); err != nil {
+				errors = append(errors, RemoteDevelopmentCFValidationError{
+					field:  "MaxResourcesPerWorkspace",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		case interface{ Validate() error }:
+			if err := v.Validate(); err != nil {
+				errors = append(errors, RemoteDevelopmentCFValidationError{
+					field:  "MaxResourcesPerWorkspace",
+					reason: "embedded message failed validation",
+					cause:  err,
+				})
+			}
+		}
+	} else if v, ok := interface{}(m.GetMaxResourcesPerWorkspace()).(interface{ Validate() error }); ok {
+		if err := v.Validate(); err != nil {
+			return RemoteDevelopmentCFValidationError{
+				field:  "MaxResourcesPerWorkspace",
+				reason: "embedded message failed validation",
+				cause:  err,
+			}
+		}
+	}
+
 	if len(errors) > 0 {
 		return RemoteDevelopmentCFMultiError(errors)
 	}
