@@ -4,6 +4,7 @@ import (
 	"time"
 
 	agent_configuration_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/server"
+	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker/server"
 	gitops_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/server"
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/google_profiler/server"
 	kubernetes_api_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/server"
@@ -59,6 +60,7 @@ var (
 		usage_metrics_server.ApplyDefaults,
 		gitops_server.ApplyDefaults,
 		kubernetes_api_server.ApplyDefaults,
+		event_tracker_server.ApplyDefaults,
 	}
 )
 

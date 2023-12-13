@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
@@ -91,12 +92,15 @@ type kubernetesApiProxy struct {
 	ciAccessRequestCounter   usage_metrics.Counter
 	ciAccessUsersCounter     usage_metrics.UniqueCounter
 	ciAccessAgentsCounter    usage_metrics.UniqueCounter
+	ciAccessEventTracker     event_tracker.EventsInterface
 	userAccessRequestCounter usage_metrics.Counter
 	userAccessUsersCounter   usage_metrics.UniqueCounter
 	userAccessAgentsCounter  usage_metrics.UniqueCounter
+	userAccessEventTracker   event_tracker.EventsInterface
 	patAccessRequestCounter  usage_metrics.Counter
 	patAccessUsersCounter    usage_metrics.UniqueCounter
 	patAccessAgentsCounter   usage_metrics.UniqueCounter
+	patAccessEventTracker    event_tracker.EventsInterface
 	responseSerializer       runtime.NegotiatedSerializer
 	traceProvider            trace.TracerProvider
 	tracePropagator          propagation.TextMapPropagator
@@ -270,6 +274,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.ciAccessRequestCounter.Inc()
 		p.ciAccessUsersCounter.Add(userId)
 		p.ciAccessAgentsCounter.Add(agentId)
+		p.ciAccessEventTracker.EmitEvent(userId, aa.ConfigProject.Id)
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
 		if eResp != nil {
@@ -291,6 +296,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.userAccessRequestCounter.Inc()
 		p.userAccessUsersCounter.Add(userId)
 		p.userAccessAgentsCounter.Add(agentId)
+		p.userAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "personal_access_token", c.token, "")
 		if eResp != nil {
@@ -312,6 +318,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.patAccessRequestCounter.Inc()
 		p.patAccessUsersCounter.Add(userId)
 		p.patAccessAgentsCounter.Add(agentId)
+		p.patAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	default: // This should never happen
 		msg := "Invalid authorization type"
 		p.api.HandleProcessingError(ctx, log, agentId, msg, err)

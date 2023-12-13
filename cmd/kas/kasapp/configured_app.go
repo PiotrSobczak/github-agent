@@ -32,6 +32,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/server"
 	configuration_project_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/configuration_project/server"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker"
+	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker/server"
 	flux_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/flux/server"
 	gitlab_access_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitlab_access/server"
 	gitops_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/server"
@@ -273,6 +275,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Usage tracker
 	usageTracker := usage_metrics.NewUsageTracker()
 
+	// Event tracker
+	eventTracker := event_tracker.NewEventTracker()
+
 	// Gitaly client
 	gitalyClientPool, err := a.constructGitalyPool(csh, dt, dm, tp, mp, p, streamClientProm, unaryClientProm)
 	if err != nil {
@@ -299,6 +304,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&gitops_server.Factory{},
 		&usage_metrics_server.Factory{
 			UsageTracker: usageTracker,
+		},
+		&event_tracker_server.Factory{
+			EventTracker: eventTracker,
 		},
 		&gitlab_access_server.Factory{},
 		&agent_registrar_server.Factory{
@@ -328,6 +336,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
 			UsageTracker:     usageTracker,
+			EventTracker:     eventTracker,
 			AgentServer:      agentSrv.server,
 			ApiServer:        apiSrv.server,
 			RegisterAgentApi: kasToAgentRouter.RegisterAgentApi,

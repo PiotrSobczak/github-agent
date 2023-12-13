@@ -24,6 +24,7 @@ go_library(
         "helper.go",
         "module_request.go",
         "post_agent_configuration.go",
+        "send_event.go",
         "send_usage_ping.go",
         "verify_project_access.go",
     ],

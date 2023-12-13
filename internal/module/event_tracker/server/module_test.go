@@ -1,0 +1,200 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_event_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
+	"go.uber.org/mock/gomock"
+	"go.uber.org/zap/zaptest"
+	"google.golang.org/protobuf/types/known/durationpb"
+)
+
+var (
+	_ modserver.Module  = &module{}
+	_ modserver.Factory = &Factory{}
+)
+
+func TestSendEvents(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	events := make(map[string][]event_tracker.Event)
+	events["eventName"] = []event_tracker.Event{
+		{
+			UserId:    1,
+			ProjectId: 2,
+		},
+		{
+			UserId:    4,
+			ProjectId: 5,
+		},
+	}
+
+	ed := &event_tracker.EventData{Events: events}
+	payload := setUpPayload()
+	m, tracker, _ := setUpModule(t, func(w http.ResponseWriter, r *http.Request) {
+		assertNoContentRequest(t, r, payload)
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	gomock.InOrder(
+		tracker.EXPECT().
+			CloneEventData().
+			Return(ed),
+		tracker.EXPECT().
+			Subtract(ed),
+		tracker.EXPECT().
+			CloneEventData().
+			DoAndReturn(func() *event_tracker.EventData {
+				cancel()
+				return &event_tracker.EventData{}
+			}),
+		tracker.EXPECT().
+			CloneEventData().
+			Return(&event_tracker.EventData{}),
+	)
+
+	require.NoError(t, m.Run(ctx))
+}
+
+func TestSendEventsFailureAndRetry(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	events := make(map[string][]event_tracker.Event)
+	events["eventName"] = []event_tracker.Event{
+		{
+			UserId:    1,
+			ProjectId: 2,
+		},
+		{
+			UserId:    4,
+			ProjectId: 5,
+		},
+	}
+
+	ed := &event_tracker.EventData{Events: events}
+	payload := setUpPayload()
+	var call int
+	m, tracker, mockApi := setUpModule(t, func(w http.ResponseWriter, r *http.Request) {
+		call++
+		switch call {
+		case 1:
+			assertNoContentRequest(t, r, payload)
+			w.WriteHeader(http.StatusInternalServerError)
+		case 2:
+			assertNoContentRequest(t, r, payload)
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			assert.Fail(t, "unexpected call", call)
+		}
+	})
+
+	gomock.InOrder(
+		tracker.EXPECT().
+			CloneEventData().
+			Return(ed),
+		mockApi.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentId, "Failed to send event data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_events")),
+		tracker.EXPECT().
+			CloneEventData().
+			Return(ed),
+		tracker.EXPECT().
+			Subtract(ed),
+		tracker.EXPECT().
+			CloneEventData().
+			DoAndReturn(func() *event_tracker.EventData {
+				cancel()
+				return &event_tracker.EventData{}
+			}),
+		tracker.EXPECT().
+			CloneEventData().
+			Return(&event_tracker.EventData{}),
+	)
+
+	require.NoError(t, m.Run(ctx))
+}
+
+func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_event_tracker.MockEventTrackerInterface, *mock_modserver.MockApi) {
+	ctrl := gomock.NewController(t)
+	tracker := mock_event_tracker.NewMockEventTrackerInterface(ctrl)
+	mockApi := mock_modserver.NewMockApi(ctrl)
+	f := Factory{
+		EventTracker: tracker,
+	}
+	config := &kascfg.ConfigurationFile{}
+	ApplyDefaults(config)
+	config.Observability.EventReportingPeriod = durationpb.New(100 * time.Millisecond)
+	m, err := f.New(&modserver.Config{
+		Log:          zaptest.NewLogger(t),
+		Api:          mockApi,
+		Config:       config,
+		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventApiPath, handler),
+		EventTracker: tracker,
+	})
+	require.NoError(t, err)
+	return m.(*module), tracker, mockApi
+}
+
+func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload interface{}) {
+	testhelpers.AssertRequestMethod(t, r, http.MethodPost)
+	assert.Empty(t, r.Header[httpz.AcceptHeader])
+	testhelpers.AssertRequestContentTypeJson(t, r)
+	testhelpers.AssertRequestUserAgent(t, r, testhelpers.KasUserAgent)
+	testhelpers.AssertJWTSignature(t, r)
+	expectedBin, err := json.Marshal(expectedPayload)
+	if !assert.NoError(t, err) {
+		return
+	}
+	var expected interface{}
+	err = json.Unmarshal(expectedBin, &expected)
+	if !assert.NoError(t, err) {
+		return
+	}
+	actualBin, err := io.ReadAll(r.Body)
+	if !assert.NoError(t, err) {
+		return
+	}
+	var actual interface{}
+	err = json.Unmarshal(actualBin, &actual)
+	if !assert.NoError(t, err) {
+		return
+	}
+	assert.Equal(t, expected, actual)
+}
+
+func setUpPayload() (payload map[string]interface{}) {
+	payload = map[string]interface{}{}
+	payloadEvents := make(map[string][]*gapi.Event)
+	payloadEvents["eventName"] = []*gapi.Event{
+		{
+			UserId:    1,
+			ProjectId: 2,
+		},
+		{
+			UserId:    4,
+			ProjectId: 5,
+		},
+	}
+	payload["events"] = payloadEvents
+	return payload
+}
