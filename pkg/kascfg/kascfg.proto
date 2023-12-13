@@ -240,6 +240,9 @@ message ObservabilityCF {
   GoogleProfilerCF google_profiler = 7 [json_name = "google_profiler"];
   LivenessProbeCF liveness_probe = 8 [json_name = "liveness_probe"];
   ReadinessProbeCF readiness_probe = 9 [json_name = "readiness_probe"];
+  // How often to send events to the main application. (/api/v4/internal/kubernetes/agent_events)
+  // Set to zero to disable.
+  google.protobuf.Duration event_reporting_period = 10 [json_name = "event_reporting_period", (validate.rules).duration = {gte: {}}];
 }
 
 // See https://pkg.go.dev/golang.org/x/time/rate#Limiter.

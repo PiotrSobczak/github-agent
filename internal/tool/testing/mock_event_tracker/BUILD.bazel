@@ -1,0 +1,16 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "mock_event_tracker",
+    testonly = True,
+    srcs = [
+        "api.go",
+        "doc.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_event_tracker",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/event_tracker",
+        "@org_uber_go_mock//gomock",
+    ],
+)

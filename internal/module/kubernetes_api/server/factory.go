@@ -36,6 +36,10 @@ const (
 	k8sApiProxyRequestsViaPatAccessMetricName             = "k8s_api_proxy_requests_via_pat_access"
 	k8sApiProxyRequestsUniqueUsersViaPatAccessMetricName  = "k8s_api_proxy_requests_unique_users_via_pat_access"
 	k8sApiProxyRequestsUniqueAgentsViaPatAccessMetricName = "k8s_api_proxy_requests_unique_agents_via_pat_access"
+	// Event names
+	k8sApiProxyRequestsUniqueUsersViaCiAccessEventName   = "k8s_api_proxy_requests_unique_users_via_ci_access"
+	k8sApiProxyRequestsUniqueUsersViaUserAccessEventName = "k8s_api_proxy_requests_unique_users_via_user_access"
+	k8sApiProxyRequestsUniqueUsersViaPatAccessEventName  = "k8s_api_proxy_requests_unique_users_via_pat_access"
 )
 
 type Factory struct {
@@ -118,12 +122,15 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			ciAccessRequestCounter:   config.UsageTracker.RegisterCounter(k8sApiProxyRequestsViaCiAccessMetricName),
 			ciAccessUsersCounter:     config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueUsersViaCiAccessMetricName),
 			ciAccessAgentsCounter:    config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueAgentsViaCiAccessMetricName),
+			ciAccessEventTracker:     config.EventTracker.RegisterEvent(k8sApiProxyRequestsUniqueUsersViaCiAccessEventName),
 			userAccessRequestCounter: config.UsageTracker.RegisterCounter(k8sApiProxyRequestsViaUserAccessMetricName),
 			userAccessUsersCounter:   config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueUsersViaUserAccessMetricName),
 			userAccessAgentsCounter:  config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueAgentsViaUserAccessMetricName),
+			userAccessEventTracker:   config.EventTracker.RegisterEvent(k8sApiProxyRequestsUniqueUsersViaUserAccessEventName),
 			patAccessRequestCounter:  config.UsageTracker.RegisterCounter(k8sApiProxyRequestsViaPatAccessMetricName),
 			patAccessUsersCounter:    config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueUsersViaPatAccessMetricName),
 			patAccessAgentsCounter:   config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueAgentsViaPatAccessMetricName),
+			patAccessEventTracker:    config.EventTracker.RegisterEvent(k8sApiProxyRequestsUniqueUsersViaPatAccessEventName),
 			responseSerializer:       serializer.NewCodecFactory(runtime.NewScheme()),
 			traceProvider:            config.TraceProvider,
 			tracePropagator:          config.TracePropagator,
