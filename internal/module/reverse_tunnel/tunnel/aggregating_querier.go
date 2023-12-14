@@ -6,8 +6,10 @@ import (
 	"sync"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 )
 
@@ -74,6 +76,7 @@ type AggregatingQuerier struct {
 	log        *zap.Logger
 	delegate   Querier
 	api        modshared.Api
+	tracer     trace.Tracer
 	pollConfig retry.PollConfigFactory
 	gcPeriod   time.Duration
 
@@ -81,11 +84,12 @@ type AggregatingQuerier struct {
 	listeners map[int64]*pollingContext
 }
 
-func NewAggregatingQuerier(log *zap.Logger, delegate Querier, api modshared.Api, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
+func NewAggregatingQuerier(log *zap.Logger, delegate Querier, api modshared.Api, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
 	return &AggregatingQuerier{
 		log:        log,
 		delegate:   delegate,
 		api:        api,
+		tracer:     tracer,
 		pollConfig: pollConfig,
 		gcPeriod:   gcPeriod,
 		listeners:  make(map[int64]*pollingContext),
@@ -203,6 +207,12 @@ func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext, h *pol
 }
 
 func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollingContext) {
+	ctx, span := q.tracer.Start(ctx, "AggregatingQuerier.poll",
+		trace.WithSpanKind(trace.SpanKindInternal),
+		trace.WithAttributes(api.TraceAgentIdAttr.Int64(agentId)),
+	)
+	defer span.End()
+
 	var consumers []pollConsumer // reuse slice between polls
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		kasUrls, err := q.delegate.KasUrlsByAgentId(ctx, agentId)
