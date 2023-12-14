@@ -23,7 +23,7 @@ func TestPollKasUrlsByAgentId_OnlyStartsSinglePoll(t *testing.T) {
 	q.EXPECT().
 		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId)
 	api := mock_modserver.NewMockApi(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	go aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
@@ -41,7 +41,7 @@ func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
 		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId).
 		Return([]string{"url1", "url2"}, nil)
 	api := mock_modserver.NewMockApi(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	call := 0
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
@@ -68,7 +68,7 @@ func TestPollKasUrlsByAgentId_CacheAfterStopped(t *testing.T) {
 			Return([]string{"url2"}, nil),
 	)
 	api := mock_modserver.NewMockApi(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithCancel(context.Background())
 	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		assert.Equal(t, []string{"url1"}, kasUrls)
@@ -87,7 +87,7 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := NewMockQuerier(ctrl)
 	api := mock_modserver.NewMockApi(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, testhelpers.NewPollConfig(time.Second), time.Minute)
+	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Second), time.Minute)
 	start1 := make(chan struct{})
 	gomock.InOrder(
 		q.EXPECT().
@@ -146,7 +146,7 @@ func TestPollKasUrlsByAgentId_GcRemovesExpiredCache(t *testing.T) {
 		Return([]string{"url1"}, nil)
 	api := mock_modserver.NewMockApi(ctrl)
 	gcPeriod := time.Second
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, testhelpers.NewPollConfig(time.Minute), gcPeriod)
+	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), gcPeriod)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
