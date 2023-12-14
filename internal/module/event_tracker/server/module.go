@@ -72,15 +72,17 @@ func (m *module) Name() string {
 func convertEvents(ed *event_tracker.EventData) gapi.EventData {
 	em := tool.TransformMap[string, []event_tracker.Event, []gapi.Event, map[string][]event_tracker.Event, map[string][]gapi.Event](
 		ed.Events,
-		func(events []event_tracker.Event) []gapi.Event {
-			gapiEvents := make([]gapi.Event, len(events))
-			for i, e := range events {
-				gapiEvents[i] = gapi.Event{
+		func(events []event_tracker.Event) int {
+			return len(events)
+		},
+		func(events []event_tracker.Event, sink []gapi.Event) []gapi.Event {
+			for _, e := range events {
+				sink = append(sink, gapi.Event{
 					UserId:    e.UserId,
 					ProjectId: e.ProjectId,
-				}
+				})
 			}
-			return gapiEvents
+			return sink
 		},
 		func(events []gapi.Event) []gapi.Event {
 			return events

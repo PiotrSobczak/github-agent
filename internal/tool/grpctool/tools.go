@@ -110,7 +110,12 @@ func IsStatusError(err error) bool {
 func MetaToValuesMap(meta metadata.MD) map[string]*prototool.Values {
 	return tool.TransformMap[string, []string, *prototool.Values, metadata.MD, map[string]*prototool.Values](
 		meta,
-		asIs[[]string],
+		func(vals []string) int {
+			return len(vals)
+		},
+		func(vals []string, sink []string) []string {
+			return append(sink, vals...)
+		},
 		func(value []string) *prototool.Values {
 			return &prototool.Values{
 				Value: value,
@@ -122,15 +127,16 @@ func MetaToValuesMap(meta metadata.MD) map[string]*prototool.Values {
 func ValuesMapToMeta(vals map[string]*prototool.Values) metadata.MD {
 	return tool.TransformMap[string, *prototool.Values, []string, map[string]*prototool.Values, metadata.MD](
 		vals,
-		func(value *prototool.Values) []string {
-			return value.Value
+		func(v *prototool.Values) int {
+			return len(v.Value)
 		},
-		asIs[[]string],
+		func(value *prototool.Values, sink []string) []string {
+			return append(sink, value.Value...)
+		},
+		func(v []string) []string {
+			return v
+		},
 	)
-}
-
-func asIs[V any](in V) V {
-	return in
 }
 
 func SplitGrpcMethod(fullMethodName string) (string /* service */, string /* method */) {
