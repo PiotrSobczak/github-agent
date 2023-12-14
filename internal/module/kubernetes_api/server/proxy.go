@@ -90,15 +90,12 @@ type kubernetesApiProxy struct {
 	requestCounter           usage_metrics.Counter
 	ciTunnelUsersCounter     usage_metrics.UniqueCounter
 	ciAccessRequestCounter   usage_metrics.Counter
-	ciAccessUsersCounter     usage_metrics.UniqueCounter
 	ciAccessAgentsCounter    usage_metrics.UniqueCounter
 	ciAccessEventTracker     event_tracker.EventsInterface
 	userAccessRequestCounter usage_metrics.Counter
-	userAccessUsersCounter   usage_metrics.UniqueCounter
 	userAccessAgentsCounter  usage_metrics.UniqueCounter
 	userAccessEventTracker   event_tracker.EventsInterface
 	patAccessRequestCounter  usage_metrics.Counter
-	patAccessUsersCounter    usage_metrics.UniqueCounter
 	patAccessAgentsCounter   usage_metrics.UniqueCounter
 	patAccessEventTracker    event_tracker.EventsInterface
 	responseSerializer       runtime.NegotiatedSerializer
@@ -272,7 +269,6 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for `ci_access` requests using the CI tunnel
 		p.ciAccessRequestCounter.Inc()
-		p.ciAccessUsersCounter.Add(userId)
 		p.ciAccessAgentsCounter.Add(agentId)
 		p.ciAccessEventTracker.EmitEvent(userId, aa.ConfigProject.Id)
 	case sessionCookieAuthn:
@@ -294,7 +290,6 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.userAccessRequestCounter.Inc()
-		p.userAccessUsersCounter.Add(userId)
 		p.userAccessAgentsCounter.Add(agentId)
 		p.userAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	case patAuthn:
@@ -316,7 +311,6 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for PAT requests using the CI tunnel
 		p.patAccessRequestCounter.Inc()
-		p.patAccessUsersCounter.Add(userId)
 		p.patAccessAgentsCounter.Add(agentId)
 		p.patAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	default: // This should never happen
