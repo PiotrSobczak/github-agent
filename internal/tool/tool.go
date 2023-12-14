@@ -5,7 +5,8 @@ package tool
 // the elements in values of the map rather than a slice per key.
 func TransformMap[K comparable, V1 any, V2 any, IN ~map[K]V1, OUT ~map[K]V2, E any](
 	in IN,
-	v1ToElem func(V1) []E,
+	v1Len func(V1) int,
+	appendV1ToSlice func(V1, []E) []E,
 	elemToV2 func([]E) V2) OUT {
 
 	if len(in) == 0 {
@@ -15,11 +16,11 @@ func TransformMap[K comparable, V1 any, V2 any, IN ~map[K]V1, OUT ~map[K]V2, E a
 	result := make(OUT, len(in))
 	valsLen := 0
 	for _, v := range in {
-		valsLen += len(v1ToElem(v))
+		valsLen += v1Len(v)
 	}
 	vals := make([]E, 0, valsLen) // allocate backing array for all elements in one go
 	for k, v := range in {
-		vals = append(vals, v1ToElem(v)...)
+		vals = appendV1ToSlice(v, vals)
 		// set capacity to length to protect against potential append overwriting next value
 		lk := len(vals)
 		result[k] = elemToV2(vals[:lk:lk])
