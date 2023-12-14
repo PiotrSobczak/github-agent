@@ -19,8 +19,8 @@ variables:
   # and pushed into https://hub.docker.com/repository/docker/gitlab/gitlab-agent-ci-image
   BUILD_IMAGE_NAME: "gitlab/gitlab-agent-ci-image"
   # must use image digest to invalidate cache if image is updated.
-  BUILD_IMAGE_SHA: "latest@sha256:ff5b57a52c576f2ce2596c8a0e4f0d2e7f2cff62ef333e8ca1762aa47d73dc7e"
-  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:828274a0d405ab16731ed28021725f61eb675c2598d723fdc34fd33c7e45783d"
+  BUILD_IMAGE_SHA: "latest@sha256:ec4e138c5c6b9763f66983671b23dd226fe61e47d55b547011bd14381050d498"
+  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:2b0895dcfb61d27cea5ab7f53c67453a3d85bfa14ecc46f0dc41ad105c0c6a6c"
   DOCKER_VERSION: "24.0.7" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
 
