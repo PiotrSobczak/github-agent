@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
@@ -27,8 +27,8 @@ const (
 // routing kas -> gateway kas -> agentk
 type router struct {
 	kasPool          grpctool.PoolInterface
-	tunnelQuerier    tunnel.PollingQuerier
-	tunnelFinder     tunnel.Finder
+	tunnelQuerier    server.PollingQuerier
+	tunnelFinder     server.Finder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
 	// internalServer is the internal gRPC server for use inside of kas.
@@ -45,7 +45,7 @@ type router struct {
 	tryNewKasInterval  time.Duration
 }
 
-func newRouter(kasPool grpctool.PoolInterface, tunnelQuerier tunnel.PollingQuerier, tunnelFinder tunnel.Finder, ownPrivateApiUrl string, internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory, tp trace.TracerProvider, dm otelmetric.Meter) (*router, error) {
+func newRouter(kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQuerier, tunnelFinder server.Finder, ownPrivateApiUrl string, internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory, tp trace.TracerProvider, dm otelmetric.Meter) (*router, error) {
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&GatewayKasResponse{})
 	if err != nil {
 		return nil, err

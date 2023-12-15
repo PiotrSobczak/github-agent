@@ -2,7 +2,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 
 go_library(
-    name = "tunnel",
+    name = "server",
     srcs = [
         "aggregating_querier.go",
         "doc.go",
@@ -11,14 +11,8 @@ go_library(
         "registry_stripe.go",
         "tracker.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/tunnel",
-    # should not be imported from agent module(s)
-    visibility = [
-        "//cmd/kas/kasapp:__subpackages__",
-        "//internal/module/reverse_tunnel/server:__subpackages__",
-        "//internal/module/reverse_tunnel/test:__subpackages__",
-        "//internal/tool/testing/mock_reverse_tunnel_tunnel:__subpackages__",
-    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server",
+    visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
         "//internal/module/modshared",
@@ -47,7 +41,7 @@ go_library(
 )
 
 go_custom_test(
-    name = "tunnel_test",
+    name = "server_test",
     srcs = [
         "aggregating_querier_test.go",
         "impl_test.go",
@@ -55,7 +49,7 @@ go_custom_test(
         "registry_test.go",
         "tracker_test.go",
     ],
-    embed = [":tunnel"],
+    embed = [":server"],
     deps = [
         "//internal/module/reverse_tunnel/info",
         "//internal/module/reverse_tunnel/rpc",
