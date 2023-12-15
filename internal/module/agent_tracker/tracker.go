@@ -51,7 +51,7 @@ type RedisTracker struct {
 
 	// mu protects fields below
 	mu                     sync.Mutex
-	connectionsByAgentId   redistool.ExpiringHash[int64, int64] // agentId -> connectionId -> info
+	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentId -> connectionId -> info
 	connectionsByProjectId redistool.ExpiringHash[int64, int64] // projectId -> connectionId -> info
 	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentId -> ""
 }
@@ -62,7 +62,7 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 		errRep:                 errRep,
 		refreshPeriod:          refreshPeriod,
 		gcPeriod:               gcPeriod,
-		connectionsByAgentId:   redistool.NewRedisExpiringHash(client, connectionsByAgentIdHashKey(agentKeyPrefix), int64ToStr, ttl),
+		connectionsByAgentID:   redistool.NewRedisExpiringHash(client, connectionsByAgentIdHashKey(agentKeyPrefix), int64ToStr, ttl),
 		connectionsByProjectId: redistool.NewRedisExpiringHash(client, connectionsByProjectIdHashKey(agentKeyPrefix), int64ToStr, ttl),
 		connectedAgents:        redistool.NewRedisExpiringHash(client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl),
 	}
@@ -102,7 +102,7 @@ func (t *RedisTracker) RegisterConnection(ctx context.Context, info *ConnectedAg
 		return t.connectionsByProjectId.Set(ctx, info.ProjectId, info.ConnectionId, infoBytes)
 	})
 	wg.Go(func() error {
-		return t.connectionsByAgentId.Set(ctx, info.AgentId, info.ConnectionId, infoBytes)
+		return t.connectionsByAgentID.Set(ctx, info.AgentId, info.ConnectionId, infoBytes)
 	})
 	wg.Go(func() error {
 		return t.connectedAgents.Set(ctx, connectedAgentsKey, info.AgentId, nil)
@@ -118,14 +118,14 @@ func (t *RedisTracker) UnregisterConnection(ctx context.Context, info *Connected
 		return t.connectionsByProjectId.Unset(ctx, info.ProjectId, info.ConnectionId)
 	})
 	wg.Go(func() error {
-		return t.connectionsByAgentId.Unset(ctx, info.AgentId, info.ConnectionId)
+		return t.connectionsByAgentID.Unset(ctx, info.AgentId, info.ConnectionId)
 	})
 	t.connectedAgents.Forget(connectedAgentsKey, info.AgentId)
 	return wg.Wait()
 }
 
 func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentId int64, cb ConnectedAgentInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByAgentId, agentId, cb)
+	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentId, cb)
 }
 
 func (t *RedisTracker) GetConnectionsByProjectId(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error {
@@ -142,7 +142,7 @@ func (t *RedisTracker) refreshRegistrations(ctx context.Context, nextRefresh tim
 	// Run refreshes concurrently to release mu ASAP.
 	var wg wait.Group
 	t.refreshHash(ctx, &wg, t.connectionsByProjectId, nextRefresh)
-	t.refreshHash(ctx, &wg, t.connectionsByAgentId, nextRefresh)
+	t.refreshHash(ctx, &wg, t.connectionsByAgentID, nextRefresh)
 	t.refreshHash(ctx, &wg, t.connectedAgents, nextRefresh)
 	wg.Wait()
 }
@@ -163,7 +163,7 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 		defer t.mu.Unlock()
 		gcFuncs = []func(context.Context) (int, error){
 			t.connectionsByProjectId.GC(),
-			t.connectionsByAgentId.GC(),
+			t.connectionsByAgentID.GC(),
 			t.connectedAgents.GC(),
 		}
 	}()

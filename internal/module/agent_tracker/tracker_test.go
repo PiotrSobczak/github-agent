@@ -428,7 +428,7 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 		errRep:                 rep,
 		refreshPeriod:          time.Minute,
 		gcPeriod:               time.Minute,
-		connectionsByAgentId:   byAgentId,
+		connectionsByAgentID:   byAgentId,
 		connectionsByProjectId: byProjectId,
 		connectedAgents:        connectedAgents,
 	}
