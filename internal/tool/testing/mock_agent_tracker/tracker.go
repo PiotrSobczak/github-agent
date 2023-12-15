@@ -116,18 +116,18 @@ func (c *TrackerGetConnectionsByAgentIdCall) DoAndReturn(f func(context.Context,
 	return c
 }
 
-// GetConnectionsByProjectId mocks base method.
-func (m *MockTracker) GetConnectionsByProjectId(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
+// GetConnectionsByProjectID mocks base method.
+func (m *MockTracker) GetConnectionsByProjectID(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByProjectId", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "GetConnectionsByProjectID", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// GetConnectionsByProjectId indicates an expected call of GetConnectionsByProjectId.
-func (mr *MockTrackerMockRecorder) GetConnectionsByProjectId(arg0, arg1, arg2 any) *TrackerGetConnectionsByProjectIdCall {
+// GetConnectionsByProjectID indicates an expected call of GetConnectionsByProjectID.
+func (mr *MockTrackerMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *TrackerGetConnectionsByProjectIdCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectId", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByProjectId), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByProjectID), arg0, arg1, arg2)
 	return &TrackerGetConnectionsByProjectIdCall{Call: call}
 }
 
@@ -368,18 +368,18 @@ func (c *QuerierGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context,
 	return c
 }
 
-// GetConnectionsByProjectId mocks base method.
-func (m *MockQuerier) GetConnectionsByProjectId(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
+// GetConnectionsByProjectID mocks base method.
+func (m *MockQuerier) GetConnectionsByProjectID(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByProjectId", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "GetConnectionsByProjectID", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// GetConnectionsByProjectId indicates an expected call of GetConnectionsByProjectId.
-func (mr *MockQuerierMockRecorder) GetConnectionsByProjectId(arg0, arg1, arg2 any) *QuerierGetConnectionsByProjectIdCall {
+// GetConnectionsByProjectID indicates an expected call of GetConnectionsByProjectID.
+func (mr *MockQuerierMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *QuerierGetConnectionsByProjectIdCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectId", reflect.TypeOf((*MockQuerier)(nil).GetConnectionsByProjectId), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockQuerier)(nil).GetConnectionsByProjectID), arg0, arg1, arg2)
 	return &QuerierGetConnectionsByProjectIdCall{Call: call}
 }
 

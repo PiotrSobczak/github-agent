@@ -33,7 +33,7 @@ type Registerer interface {
 
 type Querier interface {
 	GetConnectionsByAgentID(ctx context.Context, agentId int64, cb ConnectedAgentInfoCallback) error
-	GetConnectionsByProjectId(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByProjectID(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 }
 
@@ -128,7 +128,7 @@ func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentId int6
 	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentId, cb)
 }
 
-func (t *RedisTracker) GetConnectionsByProjectId(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error {
+func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error {
 	return t.getConnectionsByKey(ctx, t.connectionsByProjectId, projectId, cb)
 }
 
