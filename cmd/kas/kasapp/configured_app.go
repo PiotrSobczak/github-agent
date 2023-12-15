@@ -618,12 +618,17 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		}
 	}
 	var password string
-	if cfg.PasswordFile != "" {
+	switch {
+	case cfg.PasswordFile != "" && cfg.Password != "":
+		return nil, errors.New("only one of password or password_file can be specified")
+	case cfg.PasswordFile != "":
 		passwordBytes, err := os.ReadFile(cfg.PasswordFile) // nolint:govet
 		if err != nil {
 			return nil, err
 		}
 		password = string(passwordBytes)
+	case cfg.Password != "":
+		password = cfg.Password
 	}
 	opts := rueidis.ClientOption{
 		Dialer: net.Dialer{

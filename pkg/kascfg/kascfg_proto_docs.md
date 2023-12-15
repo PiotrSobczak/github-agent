@@ -7,6 +7,7 @@
     - [AgentCF](#gitlab-agent-kascfg-AgentCF)
     - [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF)
     - [ApiCF](#gitlab-agent-kascfg-ApiCF)
+    - [ConfigCF](#gitlab-agent-kascfg-ConfigCF)
     - [ConfigurationFile](#gitlab-agent-kascfg-ConfigurationFile)
     - [GitLabCF](#gitlab-agent-kascfg-GitLabCF)
     - [GitalyCF](#gitlab-agent-kascfg-GitalyCF)
@@ -101,6 +102,21 @@
 
 
 
+<a name="gitlab-agent-kascfg-ConfigCF"></a>
+
+### ConfigCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| command | [string](#string) |  | Command to run to get configuration YAML that is merged on top of this configuration file. File path resolution: - Absolute file paths (e.g. &#34;/opt/my_script.sh&#34;) are used as is. - Relative file paths (e.g. &#34;./my_script.sh&#34;) are resolved against the working directory of kas (not kas&#39; binary directory). - File names without the path component (e.g. &#34;my_script.sh&#34;) are resolved using the PATH environment variable. See https://pkg.go.dev/os/exec for the details on how that works. |
+
+
+
+
+
+
 <a name="gitlab-agent-kascfg-ConfigurationFile"></a>
 
 ### ConfigurationFile
@@ -116,6 +132,7 @@ ConfigurationFile represents kas configuration file.
 | redis | [RedisCF](#gitlab-agent-kascfg-RedisCF) |  | Redis configurations available to kas. |
 | api | [ApiCF](#gitlab-agent-kascfg-ApiCF) |  | Public API. |
 | private_api | [PrivateApiCF](#gitlab-agent-kascfg-PrivateApiCF) |  | Private API for kas-&gt;kas communication. |
+| config | [ConfigCF](#gitlab-agent-kascfg-ConfigCF) |  |  |
 
 
 
@@ -434,10 +451,11 @@ ConfigurationFile represents kas configuration file.
 | idle_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to keep TCP connections alive before closing. DEPRECATED, unused. |
 | key_prefix | [string](#string) |  | Key prefix for everything gitlab-kas stores in Redis. |
 | username | [string](#string) |  | Use the specified Username to authenticate the current connection with one of the connections defined in the ACL list when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
-| password_file | [string](#string) |  | Optional password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
+| password_file | [string](#string) |  | Optional file with the password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
 | network | [string](#string) |  | The network type, either tcp or unix. Default is tcp. |
 | tls | [RedisTLSCF](#gitlab-agent-kascfg-RedisTLSCF) |  |  |
 | database_index | [int32](#int32) |  | The logical zero-based numeric database index. |
+| password | [string](#string) |  | Optional password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
 
 
 

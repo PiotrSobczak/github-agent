@@ -290,7 +290,7 @@ message RedisCF {
   // with one of the connections defined in the ACL list when connecting
   // to a Redis 6.0 instance, or greater, that is using the Redis ACL system.
   string username = 10 [json_name = "username"];
-  // Optional password. Must match the password specified in the
+  // Optional file with the password. Must match the password specified in the
   // requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower),
   // or the User Password when connecting to a Redis 6.0 instance, or greater,
   // that is using the Redis ACL system.
@@ -302,6 +302,11 @@ message RedisCF {
   RedisTLSCF tls = 13 [json_name = "tls"];
   // The logical zero-based numeric database index.
   int32 database_index = 14 [json_name = "database_index", (validate.rules).int32.gte = 0];
+  // Optional password. Must match the password specified in the
+  // requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower),
+  // or the User Password when connecting to a Redis 6.0 instance, or greater,
+  // that is using the Redis ACL system.
+  string password = 15 [json_name = "password"];
 }
 
 message RedisTLSCF {
@@ -384,6 +389,16 @@ message PrivateApiCF {
   ListenPrivateApiCF listen = 1 [json_name = "listen", (validate.rules).message.required = true];
 }
 
+message ConfigCF {
+  // Command to run to get configuration YAML that is merged on top of this configuration file.
+  // File path resolution:
+  // - Absolute file paths (e.g. "/opt/my_script.sh") are used as is.
+  // - Relative file paths (e.g. "./my_script.sh") are resolved against the working directory of kas (not kas' binary directory).
+  // - File names without the path component (e.g. "my_script.sh") are resolved using the PATH environment
+  //   variable. See https://pkg.go.dev/os/exec for the details on how that works.
+  string command = 1 [json_name = "command"];
+}
+
 // ConfigurationFile represents kas configuration file.
 message ConfigurationFile {
   // Configuration related to interaction with GitLab.
@@ -402,4 +417,5 @@ message ConfigurationFile {
   ApiCF api = 6 [json_name = "api", (validate.rules).message.required = true];
   // Private API for kas->kas communication.
   PrivateApiCF private_api = 7 [json_name = "private_api", (validate.rules).message.required = true];
+  ConfigCF config = 8 [json_name = "config"];
 }
