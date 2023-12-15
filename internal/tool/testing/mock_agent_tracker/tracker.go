@@ -339,31 +339,31 @@ func (m *MockQuerier) GetConnectionsByAgentID(arg0 context.Context, arg1 int64, 
 }
 
 // GetConnectionsByAgentID indicates an expected call of GetConnectionsByAgentID.
-func (mr *MockQuerierMockRecorder) GetConnectionsByAgentID(arg0, arg1, arg2 any) *QuerierGetConnectionsByAgentIdCall {
+func (mr *MockQuerierMockRecorder) GetConnectionsByAgentID(arg0, arg1, arg2 any) *QuerierGetConnectionsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockQuerier)(nil).GetConnectionsByAgentID), arg0, arg1, arg2)
-	return &QuerierGetConnectionsByAgentIdCall{Call: call}
+	return &QuerierGetConnectionsByAgentIDCall{Call: call}
 }
 
-// QuerierGetConnectionsByAgentIdCall wrap *gomock.Call
-type QuerierGetConnectionsByAgentIdCall struct {
+// QuerierGetConnectionsByAgentIDCall wrap *gomock.Call
+type QuerierGetConnectionsByAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *QuerierGetConnectionsByAgentIdCall) Return(arg0 error) *QuerierGetConnectionsByAgentIdCall {
+func (c *QuerierGetConnectionsByAgentIDCall) Return(arg0 error) *QuerierGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *QuerierGetConnectionsByAgentIdCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByAgentIdCall {
+func (c *QuerierGetConnectionsByAgentIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *QuerierGetConnectionsByAgentIdCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByAgentIdCall {
+func (c *QuerierGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
