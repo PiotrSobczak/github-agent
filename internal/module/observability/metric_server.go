@@ -24,6 +24,7 @@ const (
 	readTimeout               = 1 * time.Second
 	writeTimeout              = defaultMaxRequestDuration
 	idleTimeout               = 1 * time.Minute
+	pprofWriteTimeout         = time.Hour
 )
 
 // Probe is the expected type for probe functions
@@ -143,6 +144,18 @@ func (s *MetricServer) setHeader(next http.Handler) http.Handler {
 	})
 }
 
+func (s *MetricServer) setPprofTimeout(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c := http.NewResponseController(w) // nolint:bodyclose
+		err := c.SetWriteDeadline(time.Now().Add(pprofWriteTimeout))
+		if err != nil {
+			s.logAndCapture(r.Context(), "SetWriteDeadline", err)
+			// fallthrough
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 	mux.Handle(
 		s.LivenessProbeUrlPath,
@@ -188,7 +201,7 @@ func (s *MetricServer) pprofHandler(mux *http.ServeMux) {
 		"/debug/pprof/trace":   pprof.Trace,
 	}
 	for route, handler := range routes {
-		mux.Handle(route, s.setHeader(http.HandlerFunc(handler)))
+		mux.Handle(route, s.setHeader(s.setPprofTimeout(http.HandlerFunc(handler))))
 	}
 }
 
