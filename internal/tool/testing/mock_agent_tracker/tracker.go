@@ -87,31 +87,31 @@ func (m *MockTracker) GetConnectionsByAgentID(arg0 context.Context, arg1 int64, 
 }
 
 // GetConnectionsByAgentID indicates an expected call of GetConnectionsByAgentID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(arg0, arg1, arg2 any) *TrackerGetConnectionsByAgentIdCall {
+func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(arg0, arg1, arg2 any) *TrackerGetConnectionsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), arg0, arg1, arg2)
-	return &TrackerGetConnectionsByAgentIdCall{Call: call}
+	return &TrackerGetConnectionsByAgentIDCall{Call: call}
 }
 
-// TrackerGetConnectionsByAgentIdCall wrap *gomock.Call
-type TrackerGetConnectionsByAgentIdCall struct {
+// TrackerGetConnectionsByAgentIDCall wrap *gomock.Call
+type TrackerGetConnectionsByAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerGetConnectionsByAgentIdCall) Return(arg0 error) *TrackerGetConnectionsByAgentIdCall {
+func (c *TrackerGetConnectionsByAgentIDCall) Return(arg0 error) *TrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerGetConnectionsByAgentIdCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByAgentIdCall {
+func (c *TrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerGetConnectionsByAgentIdCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByAgentIdCall {
+func (c *TrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -125,31 +125,31 @@ func (m *MockTracker) GetConnectionsByProjectID(arg0 context.Context, arg1 int64
 }
 
 // GetConnectionsByProjectID indicates an expected call of GetConnectionsByProjectID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *TrackerGetConnectionsByProjectIdCall {
+func (mr *MockTrackerMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *TrackerGetConnectionsByProjectIDCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByProjectID), arg0, arg1, arg2)
-	return &TrackerGetConnectionsByProjectIdCall{Call: call}
+	return &TrackerGetConnectionsByProjectIDCall{Call: call}
 }
 
-// TrackerGetConnectionsByProjectIdCall wrap *gomock.Call
-type TrackerGetConnectionsByProjectIdCall struct {
+// TrackerGetConnectionsByProjectIDCall wrap *gomock.Call
+type TrackerGetConnectionsByProjectIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerGetConnectionsByProjectIdCall) Return(arg0 error) *TrackerGetConnectionsByProjectIdCall {
+func (c *TrackerGetConnectionsByProjectIDCall) Return(arg0 error) *TrackerGetConnectionsByProjectIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerGetConnectionsByProjectIdCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByProjectIdCall {
+func (c *TrackerGetConnectionsByProjectIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByProjectIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerGetConnectionsByProjectIdCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByProjectIdCall {
+func (c *TrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *TrackerGetConnectionsByProjectIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -377,31 +377,31 @@ func (m *MockQuerier) GetConnectionsByProjectID(arg0 context.Context, arg1 int64
 }
 
 // GetConnectionsByProjectID indicates an expected call of GetConnectionsByProjectID.
-func (mr *MockQuerierMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *QuerierGetConnectionsByProjectIdCall {
+func (mr *MockQuerierMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *QuerierGetConnectionsByProjectIDCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockQuerier)(nil).GetConnectionsByProjectID), arg0, arg1, arg2)
-	return &QuerierGetConnectionsByProjectIdCall{Call: call}
+	return &QuerierGetConnectionsByProjectIDCall{Call: call}
 }
 
-// QuerierGetConnectionsByProjectIdCall wrap *gomock.Call
-type QuerierGetConnectionsByProjectIdCall struct {
+// QuerierGetConnectionsByProjectIDCall wrap *gomock.Call
+type QuerierGetConnectionsByProjectIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *QuerierGetConnectionsByProjectIdCall) Return(arg0 error) *QuerierGetConnectionsByProjectIdCall {
+func (c *QuerierGetConnectionsByProjectIDCall) Return(arg0 error) *QuerierGetConnectionsByProjectIDCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *QuerierGetConnectionsByProjectIdCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByProjectIdCall {
+func (c *QuerierGetConnectionsByProjectIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByProjectIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *QuerierGetConnectionsByProjectIdCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByProjectIdCall {
+func (c *QuerierGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *QuerierGetConnectionsByProjectIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
