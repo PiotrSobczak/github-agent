@@ -282,7 +282,7 @@ func TestGetConnectionsByProjectId_HappyPath(t *testing.T) {
 			return 0, nil
 		})
 	var cbCalled int
-	err = r.GetConnectionsByProjectId(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err = r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
 		assert.Empty(t, cmp.Diff(i, info, protocmp.Transform()))
 		return false, nil
@@ -305,7 +305,7 @@ func TestGetConnectionsByProjectId_ScanError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis hash scan", matcher.ErrorEq("intended error")),
 	)
-	err := r.GetConnectionsByProjectId(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -326,7 +326,7 @@ func TestGetConnectionsByProjectId_UnmarshalError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error)),
 	)
-	err := r.GetConnectionsByProjectId(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -348,7 +348,7 @@ func TestGetConnectionsByAgentId_HappyPath(t *testing.T) {
 			return 0, nil
 		})
 	var cbCalled int
-	err = r.GetConnectionsByAgentId(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err = r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
 		assert.Empty(t, cmp.Diff(i, info, protocmp.Transform()))
 		return false, nil
@@ -371,7 +371,7 @@ func TestGetConnectionsByAgentId_ScanError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis hash scan", matcher.ErrorEq("intended error")),
 	)
-	err := r.GetConnectionsByAgentId(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -390,7 +390,7 @@ func TestGetConnectionsByAgentId_UnmarshalError(t *testing.T) {
 		})
 	rep.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error))
-	err := r.GetConnectionsByAgentId(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -428,8 +428,8 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 		errRep:                 rep,
 		refreshPeriod:          time.Minute,
 		gcPeriod:               time.Minute,
-		connectionsByAgentId:   byAgentId,
-		connectionsByProjectId: byProjectId,
+		connectionsByAgentID:   byAgentId,
+		connectionsByProjectID: byProjectId,
 		connectedAgents:        connectedAgents,
 	}
 	return tr, connectedAgents, byAgentId, byProjectId, rep, connInfo()
