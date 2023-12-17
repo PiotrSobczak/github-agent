@@ -63,7 +63,7 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 		refreshPeriod:          refreshPeriod,
 		gcPeriod:               gcPeriod,
 		connectionsByAgentID:   redistool.NewRedisExpiringHash(client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl),
-		connectionsByProjectID: redistool.NewRedisExpiringHash(client, connectionsByProjectIdHashKey(agentKeyPrefix), int64ToStr, ttl),
+		connectionsByProjectID: redistool.NewRedisExpiringHash(client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl),
 		connectedAgents:        redistool.NewRedisExpiringHash(client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl),
 	}
 }
@@ -210,8 +210,8 @@ func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[
 	}
 }
 
-// connectionsByProjectIdHashKey returns a key for projectId -> (agentId ->marshaled ConnectedAgentInfo).
-func connectionsByProjectIdHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
+// connectionsByProjectIDHashKey returns a key for projectId -> (agentId ->marshaled ConnectedAgentInfo).
+func connectionsByProjectIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_project_id:"
 	return func(projectId int64) string {
 		return redistool.PrefixedInt64Key(prefix, projectId)
