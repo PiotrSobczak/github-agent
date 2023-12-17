@@ -16,7 +16,7 @@ type server struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIdsRequest) (*rpc.GetConnectedAgentsByProjectIdsResponse, error) {
+func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIdsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector

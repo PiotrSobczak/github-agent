@@ -19,7 +19,7 @@ message GetConnectedAgentsRequest {
   }
 }
 
-message GetConnectedAgentsByProjectIdsRequest {
+message GetConnectedAgentsByProjectIDsRequest {
   repeated int64 project_ids = 1;
 }
 
@@ -45,7 +45,7 @@ service AgentTracker {
   rpc GetConnectedAgents (GetConnectedAgentsRequest) returns (GetConnectedAgentsResponse) {
   }
   // Get connected agents for a list of project ids.
-  rpc GetConnectedAgentsByProjectIds (GetConnectedAgentsByProjectIdsRequest) returns (GetConnectedAgentsByProjectIdsResponse) {
+  rpc GetConnectedAgentsByProjectIds (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIdsResponse) {
   }
   // Get connected agents for a list of agent ids.
   rpc GetConnectedAgentsByAgentIds (GetConnectedAgentsByAgentIdsRequest) returns (GetConnectedAgentsByAgentIdsResponse) {
