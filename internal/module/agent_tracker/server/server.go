@@ -16,7 +16,7 @@ type server struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIdsRequest) (*rpc.GetConnectedAgentsByProjectIdsResponse, error) {
+func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
@@ -27,7 +27,7 @@ func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.Ge
 			return nil, status.Error(codes.Unavailable, "GetConnectionsByProjectID() failed")
 		}
 	}
-	return &rpc.GetConnectedAgentsByProjectIdsResponse{
+	return &rpc.GetConnectedAgentsByProjectIDsResponse{
 		Agents: infos,
 	}, nil
 }

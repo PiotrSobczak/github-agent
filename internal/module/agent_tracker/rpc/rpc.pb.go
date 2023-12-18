@@ -104,7 +104,7 @@ func (*GetConnectedAgentsRequest_ProjectId) isGetConnectedAgentsRequest_Request(
 
 func (*GetConnectedAgentsRequest_AgentId) isGetConnectedAgentsRequest_Request() {}
 
-type GetConnectedAgentsByProjectIdsRequest struct {
+type GetConnectedAgentsByProjectIDsRequest struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
@@ -112,8 +112,8 @@ type GetConnectedAgentsByProjectIdsRequest struct {
 	ProjectIds []int64 `protobuf:"varint,1,rep,packed,name=project_ids,json=projectIds,proto3" json:"project_ids,omitempty"`
 }
 
-func (x *GetConnectedAgentsByProjectIdsRequest) Reset() {
-	*x = GetConnectedAgentsByProjectIdsRequest{}
+func (x *GetConnectedAgentsByProjectIDsRequest) Reset() {
+	*x = GetConnectedAgentsByProjectIDsRequest{}
 	if protoimpl.UnsafeEnabled {
 		mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -121,13 +121,13 @@ func (x *GetConnectedAgentsByProjectIdsRequest) Reset() {
 	}
 }
 
-func (x *GetConnectedAgentsByProjectIdsRequest) String() string {
+func (x *GetConnectedAgentsByProjectIDsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetConnectedAgentsByProjectIdsRequest) ProtoMessage() {}
+func (*GetConnectedAgentsByProjectIDsRequest) ProtoMessage() {}
 
-func (x *GetConnectedAgentsByProjectIdsRequest) ProtoReflect() protoreflect.Message {
+func (x *GetConnectedAgentsByProjectIDsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -139,12 +139,12 @@ func (x *GetConnectedAgentsByProjectIdsRequest) ProtoReflect() protoreflect.Mess
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetConnectedAgentsByProjectIdsRequest.ProtoReflect.Descriptor instead.
-func (*GetConnectedAgentsByProjectIdsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetConnectedAgentsByProjectIDsRequest.ProtoReflect.Descriptor instead.
+func (*GetConnectedAgentsByProjectIDsRequest) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetConnectedAgentsByProjectIdsRequest) GetProjectIds() []int64 {
+func (x *GetConnectedAgentsByProjectIDsRequest) GetProjectIds() []int64 {
 	if x != nil {
 		return x.ProjectIds
 	}
@@ -245,7 +245,7 @@ func (x *GetConnectedAgentsResponse) GetAgents() []*agent_tracker.ConnectedAgent
 	return nil
 }
 
-type GetConnectedAgentsByProjectIdsResponse struct {
+type GetConnectedAgentsByProjectIDsResponse struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
@@ -253,8 +253,8 @@ type GetConnectedAgentsByProjectIdsResponse struct {
 	Agents []*agent_tracker.ConnectedAgentInfo `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
 }
 
-func (x *GetConnectedAgentsByProjectIdsResponse) Reset() {
-	*x = GetConnectedAgentsByProjectIdsResponse{}
+func (x *GetConnectedAgentsByProjectIDsResponse) Reset() {
+	*x = GetConnectedAgentsByProjectIDsResponse{}
 	if protoimpl.UnsafeEnabled {
 		mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -262,13 +262,13 @@ func (x *GetConnectedAgentsByProjectIdsResponse) Reset() {
 	}
 }
 
-func (x *GetConnectedAgentsByProjectIdsResponse) String() string {
+func (x *GetConnectedAgentsByProjectIDsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetConnectedAgentsByProjectIdsResponse) ProtoMessage() {}
+func (*GetConnectedAgentsByProjectIDsResponse) ProtoMessage() {}
 
-func (x *GetConnectedAgentsByProjectIdsResponse) ProtoReflect() protoreflect.Message {
+func (x *GetConnectedAgentsByProjectIDsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -280,12 +280,12 @@ func (x *GetConnectedAgentsByProjectIdsResponse) ProtoReflect() protoreflect.Mes
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetConnectedAgentsByProjectIdsResponse.ProtoReflect.Descriptor instead.
-func (*GetConnectedAgentsByProjectIdsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetConnectedAgentsByProjectIDsResponse.ProtoReflect.Descriptor instead.
+func (*GetConnectedAgentsByProjectIDsResponse) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GetConnectedAgentsByProjectIdsResponse) GetAgents() []*agent_tracker.ConnectedAgentInfo {
+func (x *GetConnectedAgentsByProjectIDsResponse) GetAgents() []*agent_tracker.ConnectedAgentInfo {
 	if x != nil {
 		return x.Agents
 	}
@@ -360,7 +360,7 @@ var file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = []byte{
 	0x6e, 0x74, 0x49, 0x64, 0x42, 0x0e, 0x0a, 0x07, 0x72, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12,
 	0x03, 0xf8, 0x42, 0x01, 0x22, 0x48, 0x0a, 0x25, 0x47, 0x65, 0x74, 0x43, 0x6f, 0x6e, 0x6e, 0x65,
 	0x63, 0x74, 0x65, 0x64, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x79, 0x50, 0x72, 0x6f, 0x6a,
-	0x65, 0x63, 0x74, 0x49, 0x64, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x1f, 0x0a,
+	0x65, 0x63, 0x74, 0x49, 0x44, 0x73, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x1f, 0x0a,
 	0x0b, 0x70, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x5f, 0x69, 0x64, 0x73, 0x18, 0x01, 0x20, 0x03,
 	0x28, 0x03, 0x52, 0x0a, 0x70, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x49, 0x64, 0x73, 0x22, 0x42,
 	0x0a, 0x23, 0x47, 0x65, 0x74, 0x43, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74, 0x65, 0x64, 0x41, 0x67,
@@ -375,7 +375,7 @@ var file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = []byte{
 	0x6e, 0x6e, 0x65, 0x63, 0x74, 0x65, 0x64, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x49, 0x6e, 0x66, 0x6f,
 	0x52, 0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x22, 0x70, 0x0a, 0x26, 0x47, 0x65, 0x74, 0x43,
 	0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74, 0x65, 0x64, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x79,
-	0x50, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x49, 0x64, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
+	0x50, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x49, 0x44, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e,
 	0x73, 0x65, 0x12, 0x46, 0x0a, 0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x18, 0x01, 0x20, 0x03,
 	0x28, 0x0b, 0x32, 0x2e, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e,
 	0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x5f, 0x74, 0x72, 0x61, 0x63, 0x6b, 0x65, 0x72, 0x2e,
@@ -403,12 +403,12 @@ var file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = []byte{
 	0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67,
 	0x65, 0x6e, 0x74, 0x5f, 0x74, 0x72, 0x61, 0x63, 0x6b, 0x65, 0x72, 0x2e, 0x72, 0x70, 0x63, 0x2e,
 	0x47, 0x65, 0x74, 0x43, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74, 0x65, 0x64, 0x41, 0x67, 0x65, 0x6e,
-	0x74, 0x73, 0x42, 0x79, 0x50, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x49, 0x64, 0x73, 0x52, 0x65,
+	0x74, 0x73, 0x42, 0x79, 0x50, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x49, 0x44, 0x73, 0x52, 0x65,
 	0x71, 0x75, 0x65, 0x73, 0x74, 0x1a, 0x46, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61,
 	0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x5f, 0x74, 0x72, 0x61, 0x63, 0x6b,
 	0x65, 0x72, 0x2e, 0x72, 0x70, 0x63, 0x2e, 0x47, 0x65, 0x74, 0x43, 0x6f, 0x6e, 0x6e, 0x65, 0x63,
 	0x74, 0x65, 0x64, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x79, 0x50, 0x72, 0x6f, 0x6a, 0x65,
-	0x63, 0x74, 0x49, 0x64, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x00, 0x12,
+	0x63, 0x74, 0x49, 0x44, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x00, 0x12,
 	0xab, 0x01, 0x0a, 0x1c, 0x47, 0x65, 0x74, 0x43, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74, 0x65, 0x64,
 	0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x79, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x49, 0x64, 0x73,
 	0x12, 0x43, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e,
@@ -444,22 +444,22 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP() []byte {
 var file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_internal_module_agent_tracker_rpc_rpc_proto_goTypes = []interface{}{
 	(*GetConnectedAgentsRequest)(nil),              // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsRequest
-	(*GetConnectedAgentsByProjectIdsRequest)(nil),  // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIdsRequest
+	(*GetConnectedAgentsByProjectIDsRequest)(nil),  // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest
 	(*GetConnectedAgentsByAgentIdsRequest)(nil),    // 2: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIdsRequest
 	(*GetConnectedAgentsResponse)(nil),             // 3: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsResponse
-	(*GetConnectedAgentsByProjectIdsResponse)(nil), // 4: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIdsResponse
+	(*GetConnectedAgentsByProjectIDsResponse)(nil), // 4: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse
 	(*GetConnectedAgentsByAgentIdsResponse)(nil),   // 5: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIdsResponse
 	(*agent_tracker.ConnectedAgentInfo)(nil),       // 6: gitlab.agent.agent_tracker.ConnectedAgentInfo
 }
 var file_internal_module_agent_tracker_rpc_rpc_proto_depIdxs = []int32{
 	6, // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsResponse.agents:type_name -> gitlab.agent.agent_tracker.ConnectedAgentInfo
-	6, // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIdsResponse.agents:type_name -> gitlab.agent.agent_tracker.ConnectedAgentInfo
+	6, // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.ConnectedAgentInfo
 	6, // 2: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIdsResponse.agents:type_name -> gitlab.agent.agent_tracker.ConnectedAgentInfo
 	0, // 3: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgents:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsRequest
-	1, // 4: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIds:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIdsRequest
+	1, // 4: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIds:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest
 	2, // 5: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIds:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIdsRequest
 	3, // 6: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgents:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsResponse
-	4, // 7: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIds:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIdsResponse
+	4, // 7: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIds:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse
 	5, // 8: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIds:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIdsResponse
 	6, // [6:9] is the sub-list for method output_type
 	3, // [3:6] is the sub-list for method input_type
@@ -487,7 +487,7 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_init() {
 			}
 		}
 		file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*GetConnectedAgentsByProjectIdsRequest); i {
+			switch v := v.(*GetConnectedAgentsByProjectIDsRequest); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -523,7 +523,7 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_init() {
 			}
 		}
 		file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*GetConnectedAgentsByProjectIdsResponse); i {
+			switch v := v.(*GetConnectedAgentsByProjectIDsResponse); i {
 			case 0:
 				return &v.state
 			case 1:

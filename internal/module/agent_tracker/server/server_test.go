@@ -91,7 +91,7 @@ func TestServer_GetConnectedAgentsByProjectIds(t *testing.T) {
 
 	projectId1 := int64(123)
 	projectId2 := int64(456)
-	req := &rpc.GetConnectedAgentsByProjectIdsRequest{
+	req := &rpc.GetConnectedAgentsByProjectIDsRequest{
 		ProjectIds: []int64{projectId1, projectId2},
 	}
 
