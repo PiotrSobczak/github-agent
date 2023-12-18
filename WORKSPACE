@@ -232,7 +232,7 @@ switched_rules_by_language(
 # nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian11
 oci_pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:91ca4720011393f4d4cab3a01fa5814ee2714b7d40e6c74f2505f74168398ca9",
+    digest = "sha256:112a87f19e83c83711cc81ce8ed0b4d79acd65789682a6a272df57c4a0858534",
     image = "gcr.io/distroless/static-debian11",
     platforms = [
         "linux/amd64",
@@ -244,7 +244,7 @@ oci_pull(
 # debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian11
 oci_pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:22426ecb9e941701e2d66d16859b8241994ad94dbd087b527376a2de789ffb1e",
+    digest = "sha256:2482afe69bed977063bfe29ac52bc3ef1a11b6794e3b28539bc91d7b9c2fcb7d",
     image = "gcr.io/distroless/base-debian11",
     platforms = [
         "linux/amd64",
