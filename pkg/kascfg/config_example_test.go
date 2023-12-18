@@ -1,6 +1,7 @@
 package kascfg_test
 
 import (
+	"context"
 	"fmt"
 	"testing"
 
@@ -55,7 +56,7 @@ func TestExampleConfigHasCorrectDefaults(t *testing.T) {
 
 	printCorrectYAML := false
 
-	cfgFromFile, err := kasapp.LoadConfigurationFile(kasConfigExampleFile)
+	cfgFromFile, err := kasapp.LoadConfigurationFile(context.Background(), kasConfigExampleFile)
 	if assert.NoError(t, err) {
 		if !assert.Empty(t, cmp.Diff(cfgDefaulted, cfgFromFile, protocmp.Transform())) {
 			printCorrectYAML = true

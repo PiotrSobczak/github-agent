@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 
 	"github.com/go-logr/zapr"
 	"github.com/spf13/cobra"
@@ -17,6 +18,7 @@ import (
 	"go.uber.org/zap/zapgrpc"
 	"google.golang.org/grpc/grpclog"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/yaml"
 )
@@ -26,7 +28,7 @@ type App struct {
 }
 
 func (a *App) Run(ctx context.Context) (retErr error) {
-	cfg, err := LoadConfigurationFile(a.ConfigurationFile)
+	cfg, err := LoadConfigurationFile(ctx, a.ConfigurationFile)
 	if err != nil {
 		return err
 	}
@@ -54,21 +56,24 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	return app.Run(ctx)
 }
 
-func LoadConfigurationFile(configFile string) (*kascfg.ConfigurationFile, error) {
+func LoadConfigurationFile(ctx context.Context, configFile string) (*kascfg.ConfigurationFile, error) {
 	configYAML, err := os.ReadFile(configFile) // nolint: gosec
 	if err != nil {
 		return nil, fmt.Errorf("configuration file: %w", err)
 	}
-	configJSON, err := yaml.YAMLToJSON(configYAML)
+	cfg, err := yamlToConfig(configYAML)
 	if err != nil {
-		return nil, fmt.Errorf("YAMLToJSON: %w", err)
+		return nil, err
 	}
-	cfg := &kascfg.ConfigurationFile{}
-	err = protojson.Unmarshal(configJSON, cfg)
-	if err != nil {
-		return nil, fmt.Errorf("protojson.Unmarshal: %w", err)
+	gen := cfg.GetConfig().GetCommand()
+	if gen != "" {
+		genCfg, genErr := runConfigCommand(ctx, cfg.Config)
+		if genErr != nil {
+			return nil, fmt.Errorf("config command: %w", genErr)
+		}
+		proto.Merge(cfg, genCfg)
 	}
-	err = cfg.ValidateAll()
+	err = cfg.ValidateAll() // validate after running config command
 	if err != nil {
 		return nil, fmt.Errorf("kascfg.Validate: %w", err)
 	}
@@ -115,4 +120,27 @@ func loggerWithLevel(level zapcore.LevelEnabler, sync zapcore.WriteSyncer) *zap.
 		),
 		zap.ErrorOutput(sync),
 	)
+}
+
+func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.ConfigurationFile, error) {
+	genCmd := exec.CommandContext(ctx, cf.Command) // nolint: gosec
+	genCmd.Stderr = os.Stderr                      // pipe cmd's stderr into our own stderr
+	genConfigYAML, err := genCmd.Output()
+	if err != nil {
+		return nil, err
+	}
+	return yamlToConfig(genConfigYAML)
+}
+
+func yamlToConfig(configYAML []byte) (*kascfg.ConfigurationFile, error) {
+	configJSON, err := yaml.YAMLToJSON(configYAML)
+	if err != nil {
+		return nil, fmt.Errorf("YAMLToJSON: %w", err)
+	}
+	cfg := &kascfg.ConfigurationFile{}
+	err = protojson.Unmarshal(configJSON, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("protojson.Unmarshal: %w", err)
+	}
+	return cfg, nil
 }
