@@ -9,13 +9,13 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 )
@@ -49,7 +49,7 @@ func TestTunnelFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb tunnel.PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb server.PollKasUrlsByAgentIdCallback) {
 				cb([]string{kasUrlPipe})
 				cb([]string{kasUrlPipe}) // same thing two times
 				wg.Wait()
@@ -100,7 +100,7 @@ func TestTunnelFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb tunnel.PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb server.PollKasUrlsByAgentIdCallback) {
 				cb([]string{kasUrlPipe, "grpc://pipe2"})
 				wg.Wait()
 				cancel()
@@ -156,7 +156,7 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb tunnel.PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb server.PollKasUrlsByAgentIdCallback) {
 				cb([]string{kasUrlPipe})
 				wg.Wait()
 				cancel()
@@ -180,10 +180,10 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *mock_reverse_tunnel_tunnel.MockPollingQuerier, *mock_modserver.MockRpcApi, *mock_rpc.MockPoolInterface) {
+func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *mock_tunnel_server.MockPollingQuerier, *mock_modserver.MockRpcApi, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	querier := mock_reverse_tunnel_tunnel.NewMockPollingQuerier(ctrl)
+	querier := mock_tunnel_server.NewMockPollingQuerier(ctrl)
 	rpcApi := mock_modserver.NewMockRpcApi(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 

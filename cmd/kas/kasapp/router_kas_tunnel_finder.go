@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -48,7 +48,7 @@ func (t readyTunnel) Done() {
 type tunnelFinder struct {
 	log               *zap.Logger
 	kasPool           grpctool.PoolInterface
-	tunnelQuerier     tunnel.PollingQuerier
+	tunnelQuerier     server.PollingQuerier
 	rpcApi            modserver.RpcApi
 	fullMethod        string // /service/method
 	ownPrivateApiUrl  string
@@ -68,7 +68,7 @@ type tunnelFinder struct {
 	done        bool                      // successfully done searching
 }
 
-func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier tunnel.PollingQuerier,
+func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQuerier,
 	rpcApi modserver.RpcApi, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
 	pollConfig retry.PollConfigFactory, gatewayKasVisitor *grpctool.StreamVisitor, tryNewKasInterval time.Duration) *tunnelFinder {
 	return &tunnelFinder{

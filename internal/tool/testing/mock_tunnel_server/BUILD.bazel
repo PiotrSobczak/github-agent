@@ -1,18 +1,18 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 
 go_library(
-    name = "mock_reverse_tunnel_tunnel",
+    name = "mock_tunnel_server",
     testonly = True,
     srcs = [
         "doc.go",
         "tunnel.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_tunnel",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_server",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
         "//internal/module/reverse_tunnel/rpc",
-        "//internal/module/reverse_tunnel/tunnel",
+        "//internal/tunnel/server",
         "@org_golang_google_grpc//:grpc",
         "@org_uber_go_mock//gomock",
         "@org_uber_go_zap//:zap",
