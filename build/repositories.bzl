@@ -1270,8 +1270,8 @@ def go_repositories():
         name = "com_github_redis_rueidis",
         build_file_proto_mode = "disable_global",
         importpath = "github.com/redis/rueidis",
-        sum = "h1:OVHv1u35anQgvXjXk0ehTSDGByS245eQBDDM9U6YF/w=",
-        version = "v1.0.23",
+        sum = "h1:ziEL0ZfJKw/cBTwswhMikG2djHiDBmOPyBb1eSA8RaM=",
+        version = "v1.0.25",
     )
     go_repository(
         name = "com_github_robfig_cron_v3",
