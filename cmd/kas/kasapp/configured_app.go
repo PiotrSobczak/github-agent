@@ -673,15 +673,8 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		// This should never happen
 		return nil, fmt.Errorf("unexpected Redis config type: %T", cfg.RedisConfig)
 	}
-	redisClient, err := rueidis.NewClient(opts)
-	if err != nil {
-		return nil, err
-	}
-	if a.isTracingEnabled() {
-		// Instrument Redis client with tracing only if it's configured.
-		redisClient = rueidisotel.WithClient(redisClient, rueidisotel.WithTracerProvider(tp), rueidisotel.WithMeterProvider(mp))
-	}
-	return redisClient, nil
+	// Instrument Redis client with tracing and metrics.
+	return rueidisotel.NewClient(opts, rueidisotel.WithTracerProvider(tp), rueidisotel.WithMeterProvider(mp))
 }
 
 func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertificateFile, otlpTokenSecretFile string) (tracesdk.SpanExporter, error) {
