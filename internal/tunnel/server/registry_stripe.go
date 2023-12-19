@@ -86,7 +86,7 @@ type registryStripe struct {
 
 	mu                    sync.Mutex
 	tunsByAgentId         map[int64]agentId2tunInfo
-	findRequestsByAgentId map[int64]map[*findTunnelRequest]struct{}
+	findRequestsByAgentID map[int64]map[*findTunnelRequest]struct{}
 }
 
 func (r *registryStripe) Refresh(ctx context.Context) error {
@@ -151,10 +151,10 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 			return
 		}
 		// 2. No suitable tunnel found, add to the queue
-		findRequestsForAgentID := r.findRequestsByAgentId[agentId]
+		findRequestsForAgentID := r.findRequestsByAgentID[agentId]
 		if findRequestsForAgentID == nil {
 			findRequestsForAgentID = make(map[*findTunnelRequest]struct{}, 1)
-			r.findRequestsByAgentId[agentId] = findRequestsForAgentID
+			r.findRequestsByAgentID[agentId] = findRequestsForAgentID
 		}
 		findRequestsForAgentID[ftr] = struct{}{}
 	}()
@@ -252,7 +252,7 @@ func (r *registryStripe) registerTunnel(ctx context.Context, toReg *tunnelImpl) 
 func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunnelImpl) {
 	agentId := toReg.agentId
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
-	findRequestsForAgentID := r.findRequestsByAgentId[agentId]
+	findRequestsForAgentID := r.findRequestsByAgentID[agentId]
 	for ftr := range findRequestsForAgentID {
 		if !toReg.agentDescriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
 			continue
@@ -392,10 +392,10 @@ func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *tunnelImpl
 }
 
 func (r *registryStripe) deleteFindRequestLocked(ftr *findTunnelRequest) {
-	findRequestsForAgentID := r.findRequestsByAgentId[ftr.agentId]
+	findRequestsForAgentID := r.findRequestsByAgentID[ftr.agentId]
 	delete(findRequestsForAgentID, ftr)
 	if len(findRequestsForAgentID) == 0 {
-		delete(r.findRequestsByAgentId, ftr.agentId)
+		delete(r.findRequestsByAgentID, ftr.agentId)
 	}
 }
 
@@ -410,13 +410,13 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	defer r.mu.Unlock()
 
 	// 1. Abort all waiting new stream requests
-	for _, findRequestsForAgentID := range r.findRequestsByAgentId {
+	for _, findRequestsForAgentID := range r.findRequestsByAgentID {
 		for ftr := range findRequestsForAgentID {
 			abortedFtr++
 			ftr.retTun <- nil
 		}
 	}
-	r.findRequestsByAgentId = map[int64]map[*findTunnelRequest]struct{}{} // TODO use clear() in Go 1.21
+	r.findRequestsByAgentID = map[int64]map[*findTunnelRequest]struct{}{} // TODO use clear() in Go 1.21
 
 	// 2. Abort all tunnels
 	var wg wait.Group
