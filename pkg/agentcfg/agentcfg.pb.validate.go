@@ -5072,6 +5072,14 @@ func (m *RemoteDevelopmentCF) validate(all bool) error {
 		}
 	}
 
+	if m.WorkspacesQuota != nil {
+		// no validation rules for WorkspacesQuota
+	}
+
+	if m.WorkspacesPerUserQuota != nil {
+		// no validation rules for WorkspacesPerUserQuota
+	}
+
 	if len(errors) > 0 {
 		return RemoteDevelopmentCFMultiError(errors)
 	}

@@ -424,6 +424,8 @@ Project with Kubernetes object manifests.
 | network_policy | [WorkspaceNetworkPolicy](#gitlab-agent-agentcfg-WorkspaceNetworkPolicy) |  |  |
 | default_resources_per_workspace_container | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
 | max_resources_per_workspace | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
+| workspaces_quota | [int32](#int32) | optional |  |
+| workspaces_per_user_quota | [int32](#int32) | optional |  |
 
 
 
