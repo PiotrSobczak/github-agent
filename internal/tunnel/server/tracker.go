@@ -37,14 +37,14 @@ type Tracker interface {
 type RedisTracker struct {
 	ownPrivateApiUrl string
 	clock            clock.PassiveClock
-	tunnelsByAgentId redistool.ExpiringHashApi[int64, string] // agentId -> kas URL -> nil
+	tunnelsByAgentID redistool.ExpiringHashApi[int64, string] // agentId -> kas URL -> nil
 }
 
 func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string) *RedisTracker {
 	return &RedisTracker{
 		ownPrivateApiUrl: ownPrivateApiUrl,
 		clock:            clock.RealClock{},
-		tunnelsByAgentId: &redistool.RedisExpiringHashApi[int64, string]{
+		tunnelsByAgentID: &redistool.RedisExpiringHashApi[int64, string]{
 			Client:         client,
 			Key1ToRedisKey: tunnelsByAgentIDHashKey(agentKeyPrefix),
 			Key2ToRedisKey: strToStr,
@@ -53,19 +53,19 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApi
 }
 
 func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentId int64) error {
-	b := t.tunnelsByAgentId.SetBuilder()
+	b := t.tunnelsByAgentID.SetBuilder()
 	b.Set(agentId, ttl, t.kv(t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
 }
 
 func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentId int64) error {
-	return t.tunnelsByAgentId.Unset(ctx, agentId, t.ownPrivateApiUrl)
+	return t.tunnelsByAgentID.Unset(ctx, agentId, t.ownPrivateApiUrl)
 }
 
 func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error) {
 	var urls []string
 	var errs []error
-	_, err := t.tunnelsByAgentId.Scan(ctx, agentId, func(rawHashKey string, value []byte, err error) (bool, error) {
+	_, err := t.tunnelsByAgentID.Scan(ctx, agentId, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -80,7 +80,7 @@ func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]s
 }
 
 func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error {
-	b := t.tunnelsByAgentId.SetBuilder()
+	b := t.tunnelsByAgentID.SetBuilder()
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
 	for _, agentId := range agentIds {

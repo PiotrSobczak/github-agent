@@ -34,7 +34,7 @@ func TestRegisterConnection(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -60,7 +60,7 @@ func TestUnregisterConnection(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -86,7 +86,7 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -154,7 +154,7 @@ func TestRefresh_NoAgents(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -174,7 +174,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -201,7 +201,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}
 	gomock.InOrder(
 		hash.EXPECT().
@@ -233,6 +233,6 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashApi[
 	return &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentId: hash,
+		tunnelsByAgentID: hash,
 	}, hash
 }
