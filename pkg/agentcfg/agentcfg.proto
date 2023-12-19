@@ -285,6 +285,8 @@ message RemoteDevelopmentCF {
   WorkspaceNetworkPolicy network_policy = 6 [json_name = "network_policy"];
   ResourceRequirements default_resources_per_workspace_container = 7 [json_name = "default_resources_per_workspace_container"];
   ResourceRequirements max_resources_per_workspace = 8 [json_name = "max_resources_per_workspace"];
+  optional int32 workspaces_quota = 9 [json_name = "workspaces_quota"];
+  optional int32 workspaces_per_user_quota = 10 [json_name = "workspaces_per_user_quota"];
 }
 
 message FluxCF {
