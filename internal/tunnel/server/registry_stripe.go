@@ -151,12 +151,12 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 			return
 		}
 		// 2. No suitable tunnel found, add to the queue
-		findRequestsForAgentId := r.findRequestsByAgentId[agentId]
-		if findRequestsForAgentId == nil {
-			findRequestsForAgentId = make(map[*findTunnelRequest]struct{}, 1)
-			r.findRequestsByAgentId[agentId] = findRequestsForAgentId
+		findRequestsForAgentID := r.findRequestsByAgentId[agentId]
+		if findRequestsForAgentID == nil {
+			findRequestsForAgentID = make(map[*findTunnelRequest]struct{}, 1)
+			r.findRequestsByAgentId[agentId] = findRequestsForAgentID
 		}
-		findRequestsForAgentId[ftr] = struct{}{}
+		findRequestsForAgentID[ftr] = struct{}{}
 	}()
 	span.SetAttributes(traceTunnelFoundAttr.Bool(found))
 	return found, &findHandle{
@@ -252,8 +252,8 @@ func (r *registryStripe) registerTunnel(ctx context.Context, toReg *tunnelImpl) 
 func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunnelImpl) {
 	agentId := toReg.agentId
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
-	findRequestsForAgentId := r.findRequestsByAgentId[agentId]
-	for ftr := range findRequestsForAgentId {
+	findRequestsForAgentID := r.findRequestsByAgentId[agentId]
+	for ftr := range findRequestsForAgentID {
 		if !toReg.agentDescriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
 			continue
 		}
@@ -392,9 +392,9 @@ func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *tunnelImpl
 }
 
 func (r *registryStripe) deleteFindRequestLocked(ftr *findTunnelRequest) {
-	findRequestsForAgentId := r.findRequestsByAgentId[ftr.agentId]
-	delete(findRequestsForAgentId, ftr)
-	if len(findRequestsForAgentId) == 0 {
+	findRequestsForAgentID := r.findRequestsByAgentId[ftr.agentId]
+	delete(findRequestsForAgentID, ftr)
+	if len(findRequestsForAgentID) == 0 {
 		delete(r.findRequestsByAgentId, ftr.agentId)
 	}
 }
@@ -410,8 +410,8 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	defer r.mu.Unlock()
 
 	// 1. Abort all waiting new stream requests
-	for _, findRequestsForAgentId := range r.findRequestsByAgentId {
-		for ftr := range findRequestsForAgentId {
+	for _, findRequestsForAgentID := range r.findRequestsByAgentId {
+		for ftr := range findRequestsForAgentID {
 			abortedFtr++
 			ftr.retTun <- nil
 		}
