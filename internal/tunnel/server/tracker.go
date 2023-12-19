@@ -46,7 +46,7 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApi
 		clock:            clock.RealClock{},
 		tunnelsByAgentId: &redistool.RedisExpiringHashApi[int64, string]{
 			Client:         client,
-			Key1ToRedisKey: tunnelsByAgentIdHashKey(agentKeyPrefix),
+			Key1ToRedisKey: tunnelsByAgentIDHashKey(agentKeyPrefix),
 			Key2ToRedisKey: strToStr,
 		},
 	}
@@ -99,8 +99,8 @@ func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {
 	}
 }
 
-// tunnelsByAgentIdHashKey returns a key for agentId -> (kasUrl -> nil).
-func tunnelsByAgentIdHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
+// tunnelsByAgentIDHashKey returns a key for agentId -> (kasUrl -> nil).
+func tunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":kas_by_agent_id:"
 	return func(agentId int64) string {
 		return redistool.PrefixedInt64Key(prefix, agentId)
