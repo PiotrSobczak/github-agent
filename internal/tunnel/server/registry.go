@@ -82,7 +82,7 @@ func NewRegistry(log *zap.Logger, api modshared.Api, tracer trace.Tracer, refres
 				tunnelTracker:         tunnelTracker,
 				ttl:                   ttl,
 				tunsByAgentId:         make(map[int64]agentId2tunInfo),
-				findRequestsByAgentId: make(map[int64]map[*findTunnelRequest]struct{}),
+				findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
 			}
 		}),
 	}, nil

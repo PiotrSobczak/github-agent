@@ -81,7 +81,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 	assert.Zero(t, fl)
 	for s := range r.stripes.Stripes {
 		assert.Empty(t, r.stripes.Stripes[s].tunsByAgentId)
-		assert.Empty(t, r.stripes.Stripes[s].findRequestsByAgentId)
+		assert.Empty(t, r.stripes.Stripes[s].findRequestsByAgentID)
 	}
 	tl, fl = r.stopInternal(context.Background())
 	assert.Zero(t, tl)
