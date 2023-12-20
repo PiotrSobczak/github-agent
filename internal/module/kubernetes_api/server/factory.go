@@ -22,8 +22,7 @@ import (
 )
 
 const (
-	k8sApiRequestCountKnownMetric        = "k8s_api_proxy_request"
-	usersCiTunnelInteractionsCountMetric = "agent_users_using_ci_tunnel"
+	k8sApiRequestCountKnownMetric = "k8s_api_proxy_request"
 	// `ci_access` metric names
 	k8sApiProxyRequestsViaCiAccessMetricName             = "k8s_api_proxy_requests_via_ci_access"
 	k8sApiProxyRequestsUniqueAgentsViaCiAccessMetricName = "k8s_api_proxy_requests_unique_agents_via_ci_access"
@@ -115,7 +114,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				gapi.IsCacheableError,
 			),
 			requestCounter:           config.UsageTracker.RegisterCounter(k8sApiRequestCountKnownMetric),
-			ciTunnelUsersCounter:     config.UsageTracker.RegisterUniqueCounter(usersCiTunnelInteractionsCountMetric),
 			ciAccessRequestCounter:   config.UsageTracker.RegisterCounter(k8sApiProxyRequestsViaCiAccessMetricName),
 			ciAccessAgentsCounter:    config.UsageTracker.RegisterUniqueCounter(k8sApiProxyRequestsUniqueAgentsViaCiAccessMetricName),
 			ciAccessEventTracker:     config.EventTracker.RegisterEvent(k8sApiProxyRequestsUniqueUsersViaCiAccessEventName),
