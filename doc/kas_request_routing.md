@@ -261,5 +261,6 @@ graph TB
 
 - [`agent_tracker/agent_tracker.proto`](../internal/module/agent_tracker/agent_tracker.proto)
 - [`agent_tracker/rpc/rpc.proto`](../internal/module/agent_tracker/rpc/rpc.proto)
-- [`reverse_tunnel/rpc/rpc.proto`](../internal/module/reverse_tunnel/rpc/rpc.proto)
+- [`tunnel/rpc/rpc.proto`](../internal/tunnel/rpc/rpc.proto)
+- [`tunnel/info/info.proto`](../internal/tunnel/info/info.proto)
 - [`cmd/kas/kasapp/kasapp.proto`](../cmd/kas/kasapp/kasapp.proto)
