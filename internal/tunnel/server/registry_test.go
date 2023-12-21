@@ -13,7 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
@@ -45,7 +45,7 @@ var (
 func TestStopUnregistersAllConnections(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer.EXPECT().
@@ -91,7 +91,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer.EXPECT().
@@ -150,7 +150,7 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 func TestTunnelDoneDonePanics(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer.EXPECT().
@@ -205,7 +205,7 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 	defer cancelConn()
 
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer.EXPECT().
@@ -240,7 +240,7 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer1 := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer2 := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
@@ -320,7 +320,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 
 func TestHandleTunnelReturnErrOnRecvErr(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -338,7 +338,7 @@ func TestHandleTunnelReturnErrOnRecvErr(t *testing.T) {
 
 func TestHandleTunnelReturnErrOnInvalidMsg(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -386,7 +386,7 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
@@ -457,7 +457,7 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
@@ -505,7 +505,7 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 	defer cancelConn()
 
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	r, err := NewRegistry(zaptest.NewLogger(t), mockApi, nt(), time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
@@ -519,7 +519,7 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 func TestRefreshRegistrations(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	tunnelTracker := NewMockTracker(ctrl)
 	r, err := NewRegistry(zaptest.NewLogger(t), mockApi, nt(), time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
@@ -530,16 +530,16 @@ func TestRefreshRegistrations(t *testing.T) {
 	r.refreshRegistrations(context.Background())
 }
 
-func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modserver.MockAgentRpcApi, *MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
+func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRpcApi, *MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
 	const metaKey = "Cba"
 	meta := metadata.MD{}
 	meta.Set(metaKey, "3", "4")
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modshared.NewMockApi(ctrl)
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
 	cb := NewMockDataCallback(ctrl)
 
-	rpcApi := mock_modserver.NewMockAgentRpcApi(ctrl)
+	rpcApi := mock_modshared.NewMockRpcApi(ctrl)
 	incomingCtx := grpc.NewContextWithServerTransportStream(context.Background(), sts)
 	incomingCtx = metadata.NewIncomingContext(incomingCtx, meta)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
