@@ -30,7 +30,6 @@ type Client struct {
 	Backend           *url.URL
 	HTTPClient        HTTPClient
 	HTTPClientNoRetry HTTPClient
-	AuthSecret        []byte
 	UserAgent         string
 }
 
@@ -73,7 +72,7 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			RetryWaitMin:    o.retryConfig.RetryWaitMin,
 			RetryWaitMax:    o.retryConfig.RetryWaitMax,
 			RetryMax:        o.retryConfig.RetryMax,
-			RequestLogHook:  o.retryConfig.RequestLogHook,
+			RequestLogHook:  jwtRequestLogHook(authSecret, o.retryConfig.RequestLogHook),
 			ResponseLogHook: o.retryConfig.ResponseLogHook,
 			CheckRetry:      o.retryConfig.CheckRetry,
 			Backoff:         o.retryConfig.Backoff,
@@ -83,13 +82,12 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			HTTPClient:      httpClient,
 			Logger:          o.retryConfig.Logger,
 			RetryMax:        0,
-			RequestLogHook:  o.retryConfig.RequestLogHook,
+			RequestLogHook:  jwtRequestLogHook(authSecret, o.retryConfig.RequestLogHook),
 			ResponseLogHook: o.retryConfig.ResponseLogHook,
 			CheckRetry:      o.retryConfig.CheckRetry,
 			ErrorHandler:    errorHandler,
 		},
-		AuthSecret: authSecret,
-		UserAgent:  o.userAgent,
+		UserAgent: o.userAgent,
 	}
 }
 
@@ -106,11 +104,9 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 		r.Header = o.header
 	}
 	if o.withJWT {
-		signedClaims, signErr := c.jwtSignature()
-		if signErr != nil {
-			return signErr
-		}
-		r.Header[jwtRequestHeader] = []string{signedClaims}
+		r.Header[jwtRequestHeader] = []string{"set me"} // let the jwtRequestLogHook know we need to sign this request
+	} else {
+		delete(r.Header, jwtRequestHeader) // ensure this is not set
 	}
 	if c.UserAgent != "" {
 		r.Header[httpz.UserAgentHeader] = []string{c.UserAgent}
@@ -130,21 +126,30 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	return o.responseHandler.Handle(resp, err)
 }
 
-func (c *Client) jwtSignature() (string, error) {
-	now := time.Now()
-	claims := jwt.RegisteredClaims{
-		Issuer:    jwtIssuer,
-		Audience:  jwt.ClaimStrings{jwtGitLabAudience},
-		ExpiresAt: jwt.NewNumericDate(now.Add(jwtValidFor)),
-		NotBefore: jwt.NewNumericDate(now.Add(-jwtNotBefore)),
-		IssuedAt:  jwt.NewNumericDate(now),
+func jwtRequestLogHook(authSecret []byte, hook retryablehttp.RequestLogHook) retryablehttp.RequestLogHook {
+	return func(logger retryablehttp.Logger, r *http.Request, reqNum int) {
+		if len(r.Header[jwtRequestHeader]) > 0 {
+			now := time.Now()
+			claims := jwt.RegisteredClaims{
+				Issuer:    jwtIssuer,
+				Audience:  jwt.ClaimStrings{jwtGitLabAudience},
+				ExpiresAt: jwt.NewNumericDate(now.Add(jwtValidFor)),
+				NotBefore: jwt.NewNumericDate(now.Add(-jwtNotBefore)),
+				IssuedAt:  jwt.NewNumericDate(now),
+			}
+			signedClaims, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(authSecret)
+			if err != nil {
+				if logger != nil {
+					logger.Printf("Sign JWT: %v", err)
+				}
+			} else {
+				r.Header[jwtRequestHeader] = []string{signedClaims}
+			}
+		}
+		if hook != nil {
+			hook(logger, r, reqNum)
+		}
 	}
-	signedClaims, claimsErr := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).
-		SignedString(c.AuthSecret)
-	if claimsErr != nil {
-		return "", fmt.Errorf("sign JWT: %w", claimsErr)
-	}
-	return signedClaims, nil
 }
 
 // errorHandler returns the last response and error when ran out of retry attempts.
