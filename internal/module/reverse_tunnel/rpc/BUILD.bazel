@@ -5,9 +5,9 @@ load("//build:proto.bzl", "go_grpc_generate")
 go_grpc_generate(
     src = "rpc.proto",
     deps = [
-        "//internal/module/reverse_tunnel/info:proto",
         "//internal/tool/grpctool/automata:proto",
         "//internal/tool/prototool:proto",
+        "//internal/tunnel/info:proto",
         "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
         "@go_googleapis//google/rpc:status_proto",
     ],
@@ -24,10 +24,10 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/rpc",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/module/reverse_tunnel/info",
         "//internal/tool/grpctool",
         "//internal/tool/grpctool/automata",
         "//internal/tool/prototool",
+        "//internal/tunnel/info",
         "@com_github_envoyproxy_protoc_gen_validate//validate",
         "@org_golang_google_genproto_googleapis_rpc//status",
         "@org_golang_google_grpc//:grpc",

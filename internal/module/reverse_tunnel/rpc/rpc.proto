@@ -8,7 +8,7 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/
 
 import "internal/tool/grpctool/automata/automata.proto";
 import "internal/tool/prototool/prototool.proto";
-import "internal/module/reverse_tunnel/info/info.proto";
+import "internal/tunnel/info/info.proto";
 //import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
 import "validate/validate.proto";
 // https://github.com/googleapis/googleapis/blob/master/google/rpc/status.proto
