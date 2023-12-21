@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.3.0
 // - protoc             v3.21.7
-// source: internal/module/reverse_tunnel/rpc/rpc.proto
+// source: internal/tunnel/rpc/rpc.proto
 
 package rpc
 
@@ -138,5 +138,5 @@ var ReverseTunnel_ServiceDesc = grpc.ServiceDesc{
 			ClientStreams: true,
 		},
 	},
-	Metadata: "internal/module/reverse_tunnel/rpc/rpc.proto",
+	Metadata: "internal/tunnel/rpc/rpc.proto",
 }

@@ -11,7 +11,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
-        "//internal/module/reverse_tunnel/rpc",
+        "//internal/tunnel/rpc",
         "//internal/tunnel/server",
         "@org_golang_google_grpc//:grpc",
         "@org_uber_go_mock//gomock",
