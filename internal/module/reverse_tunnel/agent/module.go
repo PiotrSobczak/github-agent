@@ -5,13 +5,9 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"google.golang.org/grpc"
 )
-
-// connectionFactory helps to inject fake connections for testing.
-type connectionFactory func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(connectionInterface)) connectionInterface
 
 type module struct {
 	server *grpc.Server
@@ -22,19 +18,18 @@ type module struct {
 	scaleUpStep    int32
 	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
 	maxIdleTime       time.Duration
-	connectionFactory connectionFactory
+	connectionFactory ConnectionFactory
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
-	cm := connectionManager{
-		connections:        make(map[connectionInterface]connectionInfo),
-		minIdleConnections: m.minIdleConnections,
-		maxConnections:     m.maxConnections,
-		scaleUpStep:        m.scaleUpStep,
-		maxIdleTime:        m.maxIdleTime,
-		connectionFactory:  m.connectionFactory,
-		agentDescriptor:    m.agentDescriptor(),
-	}
+	cm := NewConnectionManager(
+		m.minIdleConnections,
+		m.maxConnections,
+		m.scaleUpStep,
+		m.maxIdleTime,
+		Descriptor(m.server),
+		m.connectionFactory,
+	)
 	cm.Run(ctx)
 	return nil
 }
@@ -45,24 +40,4 @@ func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfigura
 
 func (m *module) Name() string {
 	return reverse_tunnel.ModuleName
-}
-
-func (m *module) agentDescriptor() *info.AgentDescriptor {
-	serverInfo := m.server.GetServiceInfo()
-	services := make([]*info.Service, 0, len(serverInfo))
-	for svcName, svcInfo := range serverInfo {
-		methods := make([]*info.Method, 0, len(svcInfo.Methods))
-		for _, mInfo := range svcInfo.Methods {
-			methods = append(methods, &info.Method{
-				Name: mInfo.Name,
-			})
-		}
-		services = append(services, &info.Service{
-			Name:    svcName,
-			Methods: methods,
-		})
-	}
-	return &info.AgentDescriptor{
-		Services: services,
-	}
 }

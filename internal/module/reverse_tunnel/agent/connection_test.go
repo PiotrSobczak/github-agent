@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	_ connectionInterface = (*connection)(nil)
+	_ ConnectionInterface = (*Connection)(nil)
 )
 
 func TestPropagateUntilStop(t *testing.T) {
@@ -543,21 +543,21 @@ func TestAttemptIsUnblockedOnTunnelHeaderSendError(t *testing.T) {
 	require.EqualError(t, err, "expected recv error")
 }
 
-func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelClient, *mock_rpc.MockClientConnInterface, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectClient, *connection) {
+func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelClient, *mock_rpc.MockClientConnInterface, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectClient, *Connection) {
 	ctrl := gomock.NewController(t)
 	client := mock_reverse_tunnel_rpc.NewMockReverseTunnelClient(ctrl)
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
 	tunnel := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
 	sv, err := grpctool.NewStreamVisitor(&rpc.ConnectResponse{})
 	require.NoError(t, err)
-	c := &connection{
-		log:                zaptest.NewLogger(t),
-		descriptor:         descriptor(),
-		client:             client,
-		internalServerConn: conn,
-		streamVisitor:      sv,
-		onIdle:             func(c connectionInterface) {},
-		onActive:           func(c connectionInterface) {},
+	c := &Connection{
+		Log:                zaptest.NewLogger(t),
+		Descriptor:         descriptor(),
+		Client:             client,
+		InternalServerConn: conn,
+		StreamVisitor:      sv,
+		OnIdle:             func(c ConnectionInterface) {},
+		OnActive:           func(c ConnectionInterface) {},
 	}
 	return client, conn, tunnel, c
 }

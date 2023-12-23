@@ -16,7 +16,7 @@ import (
 var (
 	_ modagent.Module     = (*module)(nil)
 	_ modagent.Factory    = (*Factory)(nil)
-	_ connectionInterface = (*mockConnection)(nil)
+	_ ConnectionInterface = (*mockConnection)(nil)
 )
 
 func TestConnManager_StartsMinIdleConnectionsOnRun(t *testing.T) {
@@ -59,7 +59,7 @@ func TestConnManager_ScalesIdleConnectionsToMaxAndThenToMin(t *testing.T) {
 	}, time.Minute, 10*time.Millisecond)
 	// Scale to min
 	cm.mu.Lock()
-	cns := make([]connectionInterface, 0, len(cm.connections))
+	cns := make([]ConnectionInterface, 0, len(cm.connections))
 	for c, i := range cm.connections {
 		if i.state == active {
 			cns = append(cns, c)
@@ -83,17 +83,17 @@ func TestConnManager_ScalesIdleConnectionsToMaxAndThenToMin(t *testing.T) {
 	require.Len(t, *conns, int(cm.maxConnections))
 }
 
-func setupConnManager(t *testing.T) (*connectionManager, *[]*mockConnection, *sync.Mutex) {
+func setupConnManager(t *testing.T) (*ConnectionManager, *[]*mockConnection, *sync.Mutex) {
 	t.Parallel()
 	var conns []*mockConnection
 	var mu sync.Mutex
-	cm := &connectionManager{
-		connections:        make(map[connectionInterface]connectionInfo),
+	cm := &ConnectionManager{
+		connections:        make(map[ConnectionInterface]connectionInfo),
 		minIdleConnections: 1,
 		maxConnections:     maxConnections,
 		scaleUpStep:        2,
 		maxIdleTime:        time.Minute,
-		connectionFactory: func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(connectionInterface)) connectionInterface {
+		connectionFactory: func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
 			c := &mockConnection{
 				onActive: onActive,
 				onIdle:   onIdle,
@@ -119,7 +119,7 @@ func setupConnManager(t *testing.T) (*connectionManager, *[]*mockConnection, *sy
 
 type mockConnection struct {
 	runCalled, stopped int32
-	onActive, onIdle   func(connectionInterface)
+	onActive, onIdle   func(ConnectionInterface)
 }
 
 func (m *mockConnection) Run(attemptCtx, pollCtx context.Context) {

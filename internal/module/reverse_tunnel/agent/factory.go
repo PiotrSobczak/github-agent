@@ -54,16 +54,16 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c connectionInterface)) connectionInterface {
-			return &connection{
-				log:                config.Log,
-				descriptor:         descriptor,
-				client:             client,
-				internalServerConn: f.InternalServerConn,
-				streamVisitor:      sv,
-				pollConfig:         pollConfig,
-				onActive:           onActive,
-				onIdle:             onIdle,
+		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c ConnectionInterface)) ConnectionInterface {
+			return &Connection{
+				Log:                config.Log,
+				Descriptor:         descriptor,
+				Client:             client,
+				InternalServerConn: f.InternalServerConn,
+				StreamVisitor:      sv,
+				PollConfig:         pollConfig,
+				OnActive:           onActive,
+				OnIdle:             onIdle,
 			}
 		},
 	}, nil
