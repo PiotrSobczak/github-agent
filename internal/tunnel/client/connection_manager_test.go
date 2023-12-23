@@ -1,4 +1,4 @@
-package agent
+package client
 
 import (
 	"context"
@@ -9,13 +9,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 )
 
 var (
-	_ modagent.Module     = (*module)(nil)
-	_ modagent.Factory    = (*Factory)(nil)
 	_ ConnectionInterface = (*mockConnection)(nil)
 )
 
@@ -90,7 +87,7 @@ func setupConnManager(t *testing.T) (*ConnectionManager, *[]*mockConnection, *sy
 	cm := &ConnectionManager{
 		connections:        make(map[ConnectionInterface]connectionInfo),
 		minIdleConnections: 1,
-		maxConnections:     maxConnections,
+		maxConnections:     100,
 		scaleUpStep:        2,
 		maxIdleTime:        time.Minute,
 		connectionFactory: func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
