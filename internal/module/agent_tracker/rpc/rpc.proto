@@ -44,8 +44,11 @@ service AgentTracker {
   // Get connected agents for a configuration project or an agent id.
   rpc GetConnectedAgents (GetConnectedAgentsRequest) returns (GetConnectedAgentsResponse) {
   }
-  // Get connected agents for a list of project ids.
+  // This RPC has been deprecated and will be removed. Use GetConnectedAgentsByProjectIDs instead.
   rpc GetConnectedAgentsByProjectIds (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
+  }
+  // Get connected agents for a list of project ids.
+  rpc GetConnectedAgentsByProjectIDs (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
   }
   // Get connected agents for a list of agent ids.
   rpc GetConnectedAgentsByAgentIds (GetConnectedAgentsByAgentIdsRequest) returns (GetConnectedAgentsByAgentIdsResponse) {

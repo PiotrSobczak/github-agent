@@ -16,7 +16,7 @@ type server struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
+func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
@@ -30,6 +30,11 @@ func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.Ge
 	return &rpc.GetConnectedAgentsByProjectIDsResponse{
 		Agents: infos,
 	}, nil
+}
+
+// This method has been deprecated and will be removed in favour of GetConnectedAgentsByProjectIDs.
+func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
+	return s.GetConnectedAgentsByProjectIDs(ctx, req)
 }
 
 func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIdsRequest) (*rpc.GetConnectedAgentsByAgentIdsResponse, error) {

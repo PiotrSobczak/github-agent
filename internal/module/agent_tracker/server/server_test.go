@@ -86,7 +86,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 	assert.EqualValues(t, 123123123, resp.Agents[0].ConnectionId)
 }
 
-func TestServer_GetConnectedAgentsByProjectIds(t *testing.T) {
+func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	projectId1 := int64(123)
@@ -122,7 +122,7 @@ func TestServer_GetConnectedAgentsByProjectIds(t *testing.T) {
 			return err
 		})
 
-	resp, err := s.GetConnectedAgentsByProjectIds(ctx, req)
+	resp, err := s.GetConnectedAgentsByProjectIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
 	assert.EqualValues(t, 123123, resp.Agents[0].AgentId)
