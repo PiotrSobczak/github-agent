@@ -8,6 +8,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/client"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"google.golang.org/grpc"
@@ -40,7 +41,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	client := rpc.NewReverseTunnelClient(config.KasConn)
+	rtClient := rpc.NewReverseTunnelClient(config.KasConn)
 	pollConfig := retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 		connectionInitBackoff,
 		connectionMaxBackoff,
@@ -54,16 +55,16 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c connectionInterface)) connectionInterface {
-			return &connection{
-				log:                config.Log,
-				descriptor:         descriptor,
-				client:             client,
-				internalServerConn: f.InternalServerConn,
-				streamVisitor:      sv,
-				pollConfig:         pollConfig,
-				onActive:           onActive,
-				onIdle:             onIdle,
+		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c client.ConnectionInterface)) client.ConnectionInterface {
+			return &client.Connection{
+				Log:                config.Log,
+				Descriptor:         descriptor,
+				Client:             rtClient,
+				InternalServerConn: f.InternalServerConn,
+				StreamVisitor:      sv,
+				PollConfig:         pollConfig,
+				OnActive:           onActive,
+				OnIdle:             onIdle,
 			}
 		},
 	}, nil

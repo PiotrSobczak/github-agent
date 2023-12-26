@@ -1,0 +1,53 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "client",
+    srcs = [
+        "connection.go",
+        "connection_manager.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/client",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/tool/grpctool",
+        "//internal/tool/logz",
+        "//internal/tool/retry",
+        "//internal/tunnel/info",
+        "//internal/tunnel/rpc",
+        "@io_k8s_apimachinery//pkg/util/wait",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_x_sync//errgroup",
+        "@org_uber_go_zap//:zap",
+    ],
+)
+
+go_custom_test(
+    name = "client_test",
+    srcs = [
+        "connection_manager_test.go",
+        "connection_test.go",
+    ],
+    embed = [":client"],
+    deps = [
+        "//internal/tool/grpctool",
+        "//internal/tool/prototool",
+        "//internal/tool/testing/matcher",
+        "//internal/tool/testing/mock_reverse_tunnel_rpc",
+        "//internal/tool/testing/mock_rpc",
+        "//internal/tool/testing/testhelpers",
+        "//internal/tunnel/info",
+        "//internal/tunnel/rpc",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+        "@org_uber_go_mock//gomock",
+        "@org_uber_go_zap//zaptest",
+    ],
+)

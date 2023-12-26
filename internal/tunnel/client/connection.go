@@ -1,4 +1,4 @@
-package agent
+package client
 
 import (
 	"context"
@@ -31,51 +31,51 @@ var (
 	}
 )
 
-type connectionInterface interface {
+type ConnectionInterface interface {
 	Run(attemptCtx, pollCtx context.Context)
 }
 
-type connection struct {
-	log                *zap.Logger
-	descriptor         *info.AgentDescriptor
-	client             rpc.ReverseTunnelClient
-	internalServerConn grpc.ClientConnInterface
-	streamVisitor      *grpctool.StreamVisitor
-	pollConfig         retry.PollConfigFactory
-	onActive           func(connectionInterface)
-	onIdle             func(connectionInterface)
+type Connection struct {
+	Log                *zap.Logger
+	Descriptor         *info.AgentDescriptor
+	Client             rpc.ReverseTunnelClient
+	InternalServerConn grpc.ClientConnInterface
+	StreamVisitor      *grpctool.StreamVisitor
+	PollConfig         retry.PollConfigFactory
+	OnActive           func(ConnectionInterface)
+	OnIdle             func(ConnectionInterface)
 }
 
-func (c *connection) Run(attemptCtx, pollCtx context.Context) {
-	_ = retry.PollWithBackoff(pollCtx, c.pollConfig(), func(_ context.Context) (error, retry.AttemptResult) {
+func (c *Connection) Run(attemptCtx, pollCtx context.Context) {
+	_ = retry.PollWithBackoff(pollCtx, c.PollConfig(), func(_ context.Context) (error, retry.AttemptResult) {
 		err := c.attempt(attemptCtx)
 		if err != nil {
 			if grpctool.RequestCanceledOrTimedOut(err) {
-				c.log.Debug("Canceled connection", logz.Error(err))
+				c.Log.Debug("Canceled connection", logz.Error(err))
 				return nil, retry.ContinueImmediately // handled a connection with a timeout/cancel, re-establish it immediately
 			}
-			c.log.Error("Error handling a connection", logz.Error(err))
+			c.Log.Error("Error handling a connection", logz.Error(err))
 			return nil, retry.Backoff
 		}
-		c.log.Debug("Handled a connection successfully")
+		c.Log.Debug("Handled a connection successfully")
 		return nil, retry.ContinueImmediately // successfully handled a connection, re-establish it immediately
 	})
-	c.log.Debug("Connection done")
+	c.Log.Debug("Connection done")
 }
 
-func (c *connection) attempt(ctx context.Context) (retErr error) {
-	defer c.onIdle(c)
+func (c *Connection) attempt(ctx context.Context) (retErr error) {
+	defer c.OnIdle(c)
 	ctx, cancel, stopPropagation := propagateUntil(ctx)
 	defer cancel()
 
-	tunnel, err := c.client.Connect(ctx, grpc.WaitForReady(true))
+	tunnel, err := c.Client.Connect(ctx, grpc.WaitForReady(true))
 	if err != nil {
 		return fmt.Errorf("Connect(): %w", err) // wrap
 	}
 	err = tunnel.Send(&rpc.ConnectRequest{
 		Msg: &rpc.ConnectRequest_Descriptor_{
 			Descriptor_: &rpc.Descriptor{
-				AgentDescriptor: c.descriptor,
+				AgentDescriptor: c.Descriptor,
 			},
 		},
 	})
@@ -90,11 +90,11 @@ func (c *connection) attempt(ctx context.Context) (retErr error) {
 		g            errgroup.Group
 	)
 	// pipe tunnel -> internal client
-	err1 := c.streamVisitor.Visit(tunnel,
+	err1 := c.StreamVisitor.Visit(tunnel,
 		grpctool.WithCallback(requestInfoNumber, func(reqInfo *rpc.RequestInfo) error {
-			c.onActive(c)
+			c.OnActive(c)
 			outgoingCtx := metadata.NewOutgoingContext(ctx, reqInfo.Metadata())
-			clientStream, err = c.internalServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
+			clientStream, err = c.InternalServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
 			if err != nil {
 				return fmt.Errorf("NewStream(): %w", err)
 			}

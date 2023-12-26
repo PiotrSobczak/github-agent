@@ -1,4 +1,4 @@
-package agent
+package client
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
+	"google.golang.org/grpc"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -21,16 +22,19 @@ const (
 	stopped
 )
 
+// ConnectionFactory helps to inject fake connections for testing.
+type ConnectionFactory func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface
+
 type connectionInfo struct {
 	pollCancel context.CancelFunc
 	lastActive time.Time
 	state      state
 }
 
-// connectionManager manages a pool of connections and their lifecycles.
-type connectionManager struct {
+// ConnectionManager manages a pool of connections and their lifecycles.
+type ConnectionManager struct {
 	mu          sync.Mutex // protects connections,idleConnections,activeConnections
-	connections map[connectionInterface]connectionInfo
+	connections map[ConnectionInterface]connectionInfo
 	// Counters to track connections in those states. There may be timedOut connections in the map too.
 	idleConnections   int32
 	activeConnections int32
@@ -45,11 +49,24 @@ type connectionManager struct {
 	scaleUpStep int32
 	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
 	maxIdleTime       time.Duration
-	connectionFactory connectionFactory
 	agentDescriptor   *info.AgentDescriptor
+	connectionFactory ConnectionFactory
 }
 
-func (m *connectionManager) Run(ctx context.Context) {
+func NewConnectionManager(minIdleConnections, maxConnections, scaleUpStep int32, maxIdleTime time.Duration,
+	agentDescriptor *info.AgentDescriptor, connectionFactory ConnectionFactory) *ConnectionManager {
+	return &ConnectionManager{
+		connections:        make(map[ConnectionInterface]connectionInfo),
+		minIdleConnections: minIdleConnections,
+		maxConnections:     maxConnections,
+		scaleUpStep:        scaleUpStep,
+		maxIdleTime:        maxIdleTime,
+		agentDescriptor:    agentDescriptor,
+		connectionFactory:  connectionFactory,
+	}
+}
+
+func (m *ConnectionManager) Run(ctx context.Context) {
 	defer m.wg.Wait() // blocks here until ctx is done and all connections exit
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -58,10 +75,10 @@ func (m *connectionManager) Run(ctx context.Context) {
 	}
 }
 
-func (m *connectionManager) startConnectionLocked(rootCtx context.Context) {
+func (m *ConnectionManager) startConnectionLocked(rootCtx context.Context) {
 	m.idleConnections++
 	c := m.connectionFactory(m.agentDescriptor,
-		func(c connectionInterface) {
+		func(c ConnectionInterface) {
 			m.onActive(rootCtx, c)
 		},
 		m.onIdle)
@@ -76,7 +93,7 @@ func (m *connectionManager) startConnectionLocked(rootCtx context.Context) {
 	})
 }
 
-func (m *connectionManager) onActive(rootCtx context.Context, c connectionInterface) {
+func (m *ConnectionManager) onActive(rootCtx context.Context, c ConnectionInterface) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	i := m.connections[c]
@@ -108,7 +125,7 @@ func (m *connectionManager) onActive(rootCtx context.Context, c connectionInterf
 	}
 }
 
-func (m *connectionManager) onIdle(c connectionInterface) {
+func (m *ConnectionManager) onIdle(c ConnectionInterface) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	i := m.connections[c]
@@ -138,7 +155,7 @@ func (m *connectionManager) onIdle(c connectionInterface) {
 	}
 }
 
-func (m *connectionManager) onStop(c connectionInterface) {
+func (m *ConnectionManager) onStop(c ConnectionInterface) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	i := m.connections[c]
@@ -147,5 +164,25 @@ func (m *connectionManager) onStop(c connectionInterface) {
 		// onIdle() decrements this field if maxIdleTime has been reached.
 		// It's decremented here too to handle context done situation.
 		m.idleConnections--
+	}
+}
+
+func Descriptor(server *grpc.Server) *info.AgentDescriptor {
+	serverInfo := server.GetServiceInfo()
+	services := make([]*info.Service, 0, len(serverInfo))
+	for svcName, svcInfo := range serverInfo {
+		methods := make([]*info.Method, 0, len(svcInfo.Methods))
+		for _, mInfo := range svcInfo.Methods {
+			methods = append(methods, &info.Method{
+				Name: mInfo.Name,
+			})
+		}
+		services = append(services, &info.Service{
+			Name:    svcName,
+			Methods: methods,
+		})
+	}
+	return &info.AgentDescriptor{
+		Services: services,
 	}
 }
