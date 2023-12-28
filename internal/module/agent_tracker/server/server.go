@@ -53,6 +53,11 @@ func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetC
 	}, nil
 }
 
+// This method has been deprecated and will be removed in favour of GetConnectedAgentsByAgentIDs.
+func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
+	return s.GetConnectedAgentsByAgentIDs(ctx, req)
+}
+
 func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAgentsRequest) (*rpc.GetConnectedAgentsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
