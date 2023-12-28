@@ -284,23 +284,23 @@ var _ interface {
 	ErrorName() string
 } = GetConnectedAgentsByProjectIDsRequestValidationError{}
 
-// Validate checks the field values on GetConnectedAgentsByAgentIdsRequest with
+// Validate checks the field values on GetConnectedAgentsByAgentIDsRequest with
 // the rules defined in the proto definition for this message. If any rules
 // are violated, the first error encountered is returned, or nil if there are
 // no violations.
-func (m *GetConnectedAgentsByAgentIdsRequest) Validate() error {
+func (m *GetConnectedAgentsByAgentIDsRequest) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetConnectedAgentsByAgentIdsRequest
+// ValidateAll checks the field values on GetConnectedAgentsByAgentIDsRequest
 // with the rules defined in the proto definition for this message. If any
 // rules are violated, the result is a list of violation errors wrapped in
-// GetConnectedAgentsByAgentIdsRequestMultiError, or nil if none found.
-func (m *GetConnectedAgentsByAgentIdsRequest) ValidateAll() error {
+// GetConnectedAgentsByAgentIDsRequestMultiError, or nil if none found.
+func (m *GetConnectedAgentsByAgentIDsRequest) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetConnectedAgentsByAgentIdsRequest) validate(all bool) error {
+func (m *GetConnectedAgentsByAgentIDsRequest) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -308,20 +308,20 @@ func (m *GetConnectedAgentsByAgentIdsRequest) validate(all bool) error {
 	var errors []error
 
 	if len(errors) > 0 {
-		return GetConnectedAgentsByAgentIdsRequestMultiError(errors)
+		return GetConnectedAgentsByAgentIDsRequestMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetConnectedAgentsByAgentIdsRequestMultiError is an error wrapping multiple
+// GetConnectedAgentsByAgentIDsRequestMultiError is an error wrapping multiple
 // validation errors returned by
-// GetConnectedAgentsByAgentIdsRequest.ValidateAll() if the designated
+// GetConnectedAgentsByAgentIDsRequest.ValidateAll() if the designated
 // constraints aren't met.
-type GetConnectedAgentsByAgentIdsRequestMultiError []error
+type GetConnectedAgentsByAgentIDsRequestMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetConnectedAgentsByAgentIdsRequestMultiError) Error() string {
+func (m GetConnectedAgentsByAgentIDsRequestMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -330,12 +330,12 @@ func (m GetConnectedAgentsByAgentIdsRequestMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetConnectedAgentsByAgentIdsRequestMultiError) AllErrors() []error { return m }
+func (m GetConnectedAgentsByAgentIDsRequestMultiError) AllErrors() []error { return m }
 
-// GetConnectedAgentsByAgentIdsRequestValidationError is the validation error
-// returned by GetConnectedAgentsByAgentIdsRequest.Validate if the designated
+// GetConnectedAgentsByAgentIDsRequestValidationError is the validation error
+// returned by GetConnectedAgentsByAgentIDsRequest.Validate if the designated
 // constraints aren't met.
-type GetConnectedAgentsByAgentIdsRequestValidationError struct {
+type GetConnectedAgentsByAgentIDsRequestValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -343,24 +343,24 @@ type GetConnectedAgentsByAgentIdsRequestValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) Field() string { return e.field }
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) Reason() string { return e.reason }
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) Cause() error { return e.cause }
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) Key() bool { return e.key }
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) ErrorName() string {
-	return "GetConnectedAgentsByAgentIdsRequestValidationError"
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) ErrorName() string {
+	return "GetConnectedAgentsByAgentIDsRequestValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetConnectedAgentsByAgentIdsRequestValidationError) Error() string {
+func (e GetConnectedAgentsByAgentIDsRequestValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -372,14 +372,14 @@ func (e GetConnectedAgentsByAgentIdsRequestValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetConnectedAgentsByAgentIdsRequest.%s: %s%s",
+		"invalid %sGetConnectedAgentsByAgentIDsRequest.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetConnectedAgentsByAgentIdsRequestValidationError{}
+var _ error = GetConnectedAgentsByAgentIDsRequestValidationError{}
 
 var _ interface {
 	Field() string
@@ -387,7 +387,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetConnectedAgentsByAgentIdsRequestValidationError{}
+} = GetConnectedAgentsByAgentIDsRequestValidationError{}
 
 // Validate checks the field values on GetConnectedAgentsResponse with the
 // rules defined in the proto definition for this message. If any rules are
@@ -665,23 +665,23 @@ var _ interface {
 	ErrorName() string
 } = GetConnectedAgentsByProjectIDsResponseValidationError{}
 
-// Validate checks the field values on GetConnectedAgentsByAgentIdsResponse
+// Validate checks the field values on GetConnectedAgentsByAgentIDsResponse
 // with the rules defined in the proto definition for this message. If any
 // rules are violated, the first error encountered is returned, or nil if
 // there are no violations.
-func (m *GetConnectedAgentsByAgentIdsResponse) Validate() error {
+func (m *GetConnectedAgentsByAgentIDsResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GetConnectedAgentsByAgentIdsResponse
+// ValidateAll checks the field values on GetConnectedAgentsByAgentIDsResponse
 // with the rules defined in the proto definition for this message. If any
 // rules are violated, the result is a list of violation errors wrapped in
-// GetConnectedAgentsByAgentIdsResponseMultiError, or nil if none found.
-func (m *GetConnectedAgentsByAgentIdsResponse) ValidateAll() error {
+// GetConnectedAgentsByAgentIDsResponseMultiError, or nil if none found.
+func (m *GetConnectedAgentsByAgentIDsResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GetConnectedAgentsByAgentIdsResponse) validate(all bool) error {
+func (m *GetConnectedAgentsByAgentIDsResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -695,7 +695,7 @@ func (m *GetConnectedAgentsByAgentIdsResponse) validate(all bool) error {
 			switch v := interface{}(item).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GetConnectedAgentsByAgentIdsResponseValidationError{
+					errors = append(errors, GetConnectedAgentsByAgentIDsResponseValidationError{
 						field:  fmt.Sprintf("Agents[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -703,7 +703,7 @@ func (m *GetConnectedAgentsByAgentIdsResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GetConnectedAgentsByAgentIdsResponseValidationError{
+					errors = append(errors, GetConnectedAgentsByAgentIDsResponseValidationError{
 						field:  fmt.Sprintf("Agents[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -712,7 +712,7 @@ func (m *GetConnectedAgentsByAgentIdsResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GetConnectedAgentsByAgentIdsResponseValidationError{
+				return GetConnectedAgentsByAgentIDsResponseValidationError{
 					field:  fmt.Sprintf("Agents[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -723,20 +723,20 @@ func (m *GetConnectedAgentsByAgentIdsResponse) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GetConnectedAgentsByAgentIdsResponseMultiError(errors)
+		return GetConnectedAgentsByAgentIDsResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// GetConnectedAgentsByAgentIdsResponseMultiError is an error wrapping multiple
+// GetConnectedAgentsByAgentIDsResponseMultiError is an error wrapping multiple
 // validation errors returned by
-// GetConnectedAgentsByAgentIdsResponse.ValidateAll() if the designated
+// GetConnectedAgentsByAgentIDsResponse.ValidateAll() if the designated
 // constraints aren't met.
-type GetConnectedAgentsByAgentIdsResponseMultiError []error
+type GetConnectedAgentsByAgentIDsResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GetConnectedAgentsByAgentIdsResponseMultiError) Error() string {
+func (m GetConnectedAgentsByAgentIDsResponseMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -745,12 +745,12 @@ func (m GetConnectedAgentsByAgentIdsResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GetConnectedAgentsByAgentIdsResponseMultiError) AllErrors() []error { return m }
+func (m GetConnectedAgentsByAgentIDsResponseMultiError) AllErrors() []error { return m }
 
-// GetConnectedAgentsByAgentIdsResponseValidationError is the validation error
-// returned by GetConnectedAgentsByAgentIdsResponse.Validate if the designated
+// GetConnectedAgentsByAgentIDsResponseValidationError is the validation error
+// returned by GetConnectedAgentsByAgentIDsResponse.Validate if the designated
 // constraints aren't met.
-type GetConnectedAgentsByAgentIdsResponseValidationError struct {
+type GetConnectedAgentsByAgentIDsResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -758,24 +758,24 @@ type GetConnectedAgentsByAgentIdsResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) Field() string { return e.field }
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) Reason() string { return e.reason }
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) Cause() error { return e.cause }
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) Key() bool { return e.key }
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) ErrorName() string {
-	return "GetConnectedAgentsByAgentIdsResponseValidationError"
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) ErrorName() string {
+	return "GetConnectedAgentsByAgentIDsResponseValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GetConnectedAgentsByAgentIdsResponseValidationError) Error() string {
+func (e GetConnectedAgentsByAgentIDsResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -787,14 +787,14 @@ func (e GetConnectedAgentsByAgentIdsResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGetConnectedAgentsByAgentIdsResponse.%s: %s%s",
+		"invalid %sGetConnectedAgentsByAgentIDsResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GetConnectedAgentsByAgentIdsResponseValidationError{}
+var _ error = GetConnectedAgentsByAgentIDsResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -802,4 +802,4 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GetConnectedAgentsByAgentIdsResponseValidationError{}
+} = GetConnectedAgentsByAgentIDsResponseValidationError{}

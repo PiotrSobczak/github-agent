@@ -24,6 +24,7 @@ const (
 	AgentTracker_GetConnectedAgentsByProjectIds_FullMethodName = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByProjectIds"
 	AgentTracker_GetConnectedAgentsByProjectIDs_FullMethodName = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByProjectIDs"
 	AgentTracker_GetConnectedAgentsByAgentIds_FullMethodName   = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByAgentIds"
+	AgentTracker_GetConnectedAgentsByAgentIDs_FullMethodName   = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByAgentIDs"
 )
 
 // AgentTrackerClient is the client API for AgentTracker service.
@@ -33,7 +34,8 @@ type AgentTrackerClient interface {
 	GetConnectedAgents(ctx context.Context, in *GetConnectedAgentsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsResponse, error)
 	GetConnectedAgentsByProjectIds(ctx context.Context, in *GetConnectedAgentsByProjectIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByProjectIDsResponse, error)
 	GetConnectedAgentsByProjectIDs(ctx context.Context, in *GetConnectedAgentsByProjectIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByProjectIDsResponse, error)
-	GetConnectedAgentsByAgentIds(ctx context.Context, in *GetConnectedAgentsByAgentIdsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIdsResponse, error)
+	GetConnectedAgentsByAgentIds(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error)
+	GetConnectedAgentsByAgentIDs(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error)
 }
 
 type agentTrackerClient struct {
@@ -71,9 +73,18 @@ func (c *agentTrackerClient) GetConnectedAgentsByProjectIDs(ctx context.Context,
 	return out, nil
 }
 
-func (c *agentTrackerClient) GetConnectedAgentsByAgentIds(ctx context.Context, in *GetConnectedAgentsByAgentIdsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIdsResponse, error) {
-	out := new(GetConnectedAgentsByAgentIdsResponse)
+func (c *agentTrackerClient) GetConnectedAgentsByAgentIds(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error) {
+	out := new(GetConnectedAgentsByAgentIDsResponse)
 	err := c.cc.Invoke(ctx, AgentTracker_GetConnectedAgentsByAgentIds_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentTrackerClient) GetConnectedAgentsByAgentIDs(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error) {
+	out := new(GetConnectedAgentsByAgentIDsResponse)
+	err := c.cc.Invoke(ctx, AgentTracker_GetConnectedAgentsByAgentIDs_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +98,8 @@ type AgentTrackerServer interface {
 	GetConnectedAgents(context.Context, *GetConnectedAgentsRequest) (*GetConnectedAgentsResponse, error)
 	GetConnectedAgentsByProjectIds(context.Context, *GetConnectedAgentsByProjectIDsRequest) (*GetConnectedAgentsByProjectIDsResponse, error)
 	GetConnectedAgentsByProjectIDs(context.Context, *GetConnectedAgentsByProjectIDsRequest) (*GetConnectedAgentsByProjectIDsResponse, error)
-	GetConnectedAgentsByAgentIds(context.Context, *GetConnectedAgentsByAgentIdsRequest) (*GetConnectedAgentsByAgentIdsResponse, error)
+	GetConnectedAgentsByAgentIds(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error)
+	GetConnectedAgentsByAgentIDs(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error)
 	mustEmbedUnimplementedAgentTrackerServer()
 }
 
@@ -104,8 +116,11 @@ func (UnimplementedAgentTrackerServer) GetConnectedAgentsByProjectIds(context.Co
 func (UnimplementedAgentTrackerServer) GetConnectedAgentsByProjectIDs(context.Context, *GetConnectedAgentsByProjectIDsRequest) (*GetConnectedAgentsByProjectIDsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetConnectedAgentsByProjectIDs not implemented")
 }
-func (UnimplementedAgentTrackerServer) GetConnectedAgentsByAgentIds(context.Context, *GetConnectedAgentsByAgentIdsRequest) (*GetConnectedAgentsByAgentIdsResponse, error) {
+func (UnimplementedAgentTrackerServer) GetConnectedAgentsByAgentIds(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetConnectedAgentsByAgentIds not implemented")
+}
+func (UnimplementedAgentTrackerServer) GetConnectedAgentsByAgentIDs(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetConnectedAgentsByAgentIDs not implemented")
 }
 func (UnimplementedAgentTrackerServer) mustEmbedUnimplementedAgentTrackerServer() {}
 
@@ -175,7 +190,7 @@ func _AgentTracker_GetConnectedAgentsByProjectIDs_Handler(srv interface{}, ctx c
 }
 
 func _AgentTracker_GetConnectedAgentsByAgentIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetConnectedAgentsByAgentIdsRequest)
+	in := new(GetConnectedAgentsByAgentIDsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -187,7 +202,25 @@ func _AgentTracker_GetConnectedAgentsByAgentIds_Handler(srv interface{}, ctx con
 		FullMethod: AgentTracker_GetConnectedAgentsByAgentIds_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentTrackerServer).GetConnectedAgentsByAgentIds(ctx, req.(*GetConnectedAgentsByAgentIdsRequest))
+		return srv.(AgentTrackerServer).GetConnectedAgentsByAgentIds(ctx, req.(*GetConnectedAgentsByAgentIDsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentTracker_GetConnectedAgentsByAgentIDs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetConnectedAgentsByAgentIDsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentTrackerServer).GetConnectedAgentsByAgentIDs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentTracker_GetConnectedAgentsByAgentIDs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentTrackerServer).GetConnectedAgentsByAgentIDs(ctx, req.(*GetConnectedAgentsByAgentIDsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -214,6 +247,10 @@ var AgentTracker_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetConnectedAgentsByAgentIds",
 			Handler:    _AgentTracker_GetConnectedAgentsByAgentIds_Handler,
+		},
+		{
+			MethodName: "GetConnectedAgentsByAgentIDs",
+			Handler:    _AgentTracker_GetConnectedAgentsByAgentIDs_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
