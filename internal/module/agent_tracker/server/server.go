@@ -37,7 +37,7 @@ func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.Ge
 	return s.GetConnectedAgentsByProjectIDs(ctx, req)
 }
 
-func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIdsRequest) (*rpc.GetConnectedAgentsByAgentIdsResponse, error) {
+func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
@@ -48,7 +48,7 @@ func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetC
 			return nil, status.Error(codes.Unavailable, "GetConnectionsByAgentID() failed")
 		}
 	}
-	return &rpc.GetConnectedAgentsByAgentIdsResponse{
+	return &rpc.GetConnectedAgentsByAgentIDsResponse{
 		Agents: infos,
 	}, nil
 }

@@ -23,7 +23,7 @@ message GetConnectedAgentsByProjectIDsRequest {
   repeated int64 project_ids = 1;
 }
 
-message GetConnectedAgentsByAgentIdsRequest {
+message GetConnectedAgentsByAgentIDsRequest {
   repeated int64 agent_ids = 1;
 }
 
@@ -36,7 +36,7 @@ message GetConnectedAgentsByProjectIDsResponse {
   repeated agent_tracker.ConnectedAgentInfo agents = 1 [json_name = "agents"];
 }
 
-message GetConnectedAgentsByAgentIdsResponse {
+message GetConnectedAgentsByAgentIDsResponse {
   repeated agent_tracker.ConnectedAgentInfo agents = 1 [json_name = "agents"];
 }
 
@@ -51,6 +51,6 @@ service AgentTracker {
   rpc GetConnectedAgentsByProjectIDs (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
   }
   // Get connected agents for a list of agent ids.
-  rpc GetConnectedAgentsByAgentIds (GetConnectedAgentsByAgentIdsRequest) returns (GetConnectedAgentsByAgentIdsResponse) {
+  rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
   }
 }

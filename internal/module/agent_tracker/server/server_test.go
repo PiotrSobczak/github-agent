@@ -129,12 +129,12 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	assert.EqualValues(t, 456456, resp.Agents[1].AgentId)
 }
 
-func TestServer_GetConnectedAgentsByAgentIds(t *testing.T) {
+func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	agentId1 := int64(123)
 	agentId2 := int64(456)
-	req := &rpc.GetConnectedAgentsByAgentIdsRequest{
+	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
 		AgentIds: []int64{agentId1, agentId2},
 	}
 
@@ -165,7 +165,7 @@ func TestServer_GetConnectedAgentsByAgentIds(t *testing.T) {
 			return err
 		})
 
-	resp, err := s.GetConnectedAgentsByAgentIds(ctx, req)
+	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
 	assert.EqualValues(t, agentId1, resp.Agents[0].AgentId)
