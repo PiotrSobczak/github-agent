@@ -39,7 +39,7 @@ type server struct {
 	agentRegisterer            agent_tracker.Registerer
 	maxConfigurationFileSize   int64
 	getConfigurationPollConfig retry.PollConfigFactory
-	gitLabExternalUrl          string
+	gitLabExternalURL          string
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.AgentConfiguration_GetConfigurationServer) error {
@@ -158,7 +158,7 @@ func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurati
 			ContainerScanning: configFile.ContainerScanning,
 			RemoteDevelopment: configFile.RemoteDevelopment,
 			Flux:              configFile.Flux,
-			GitlabExternalUrl: s.gitLabExternalUrl,
+			GitlabExternalUrl: s.gitLabExternalURL,
 		},
 		CommitId: commitID,
 	})
