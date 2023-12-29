@@ -10,7 +10,7 @@ const (
 )
 
 type Event struct {
-	UserId    int64
+	UserID    int64
 	ProjectId int64
 }
 
@@ -20,7 +20,7 @@ type Events struct {
 }
 
 type EventsInterface interface {
-	EmitEvent(userId, projectId int64)
+	EmitEvent(userID, projectId int64)
 }
 
 type EventTracker struct {
@@ -46,9 +46,9 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	return e
 }
 
-func (e *Events) EmitEvent(userId, projectId int64) {
+func (e *Events) EmitEvent(userID, projectId int64) {
 	event := Event{
-		UserId:    userId,
+		UserID:    userID,
 		ProjectId: projectId,
 	}
 

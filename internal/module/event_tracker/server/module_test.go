@@ -39,11 +39,11 @@ func TestSendEvents(t *testing.T) {
 	events := make(map[string][]event_tracker.Event)
 	events["eventName"] = []event_tracker.Event{
 		{
-			UserId:    1,
+			UserID:    1,
 			ProjectId: 2,
 		},
 		{
-			UserId:    4,
+			UserID:    4,
 			ProjectId: 5,
 		},
 	}
@@ -83,11 +83,11 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	events := make(map[string][]event_tracker.Event)
 	events["eventName"] = []event_tracker.Event{
 		{
-			UserId:    1,
+			UserID:    1,
 			ProjectId: 2,
 		},
 		{
-			UserId:    4,
+			UserID:    4,
 			ProjectId: 5,
 		},
 	}
