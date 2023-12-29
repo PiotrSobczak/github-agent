@@ -123,11 +123,11 @@ func TestYAMLToConfigurationAndBack(t *testing.T) {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
 			config, err := parseYAMLToConfiguration([]byte(tc.given))
 			require.NoError(t, err)
-			configJson, err := protojson.Marshal(config)
+			configJSON, err := protojson.Marshal(config)
 			require.NoError(t, err)
-			configYaml, err := yaml.JSONToYAML(configJson)
+			configYAML, err := yaml.JSONToYAML(configJSON)
 			require.NoError(t, err)
-			diff := cmp.Diff(tc.expected, string(configYaml))
+			diff := cmp.Diff(tc.expected, string(configYAML))
 			assert.Empty(t, diff)
 		})
 	}
@@ -389,11 +389,11 @@ func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mo
 }
 
 func configToBytes(t *testing.T, configFile *agentcfg.ConfigurationFile) []byte {
-	configJson, err := protojson.Marshal(configFile)
+	configJSON, err := protojson.Marshal(configFile)
 	require.NoError(t, err)
-	configYaml, err := yaml.JSONToYAML(configJson)
+	configYAML, err := yaml.JSONToYAML(configJSON)
 	require.NoError(t, err)
-	return configYaml
+	return configYAML
 }
 
 func sampleConfig() *agentcfg.ConfigurationFile {
