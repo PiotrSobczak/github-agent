@@ -16,7 +16,7 @@ import (
 	"go.uber.org/zap/zaptest"
 )
 
-func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
+func TestServer_GetConnectedAgents_HappyPathWithProjectID(t *testing.T) {
 	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	req := &rpc.GetConnectedAgentsRequest{
