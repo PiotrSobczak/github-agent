@@ -280,7 +280,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		&remote_development_agent.Factory{},
 		&flux_agent.Factory{},
 		&agent_registrar_agent.Factory{
-			PodId: podId,
+			PodID: podId,
 		},
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
