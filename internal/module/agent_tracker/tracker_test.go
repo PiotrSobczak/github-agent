@@ -267,7 +267,7 @@ func TestRefresh_AllCalledOnError(t *testing.T) {
 	r.refreshRegistrations(context.Background(), time.Now())
 }
 
-func TestGetConnectionsByProjectId_HappyPath(t *testing.T) {
+func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	r, _, _, byProjectID, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
@@ -291,7 +291,7 @@ func TestGetConnectionsByProjectId_HappyPath(t *testing.T) {
 	assert.EqualValues(t, 1, cbCalled)
 }
 
-func TestGetConnectionsByProjectId_ScanError(t *testing.T) {
+func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 	r, _, _, byProjectID, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
@@ -312,7 +312,7 @@ func TestGetConnectionsByProjectId_ScanError(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGetConnectionsByProjectId_UnmarshalError(t *testing.T) {
+func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 	r, _, _, byProjectID, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
@@ -333,7 +333,7 @@ func TestGetConnectionsByProjectId_UnmarshalError(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGetConnectionsByAgentId_HappyPath(t *testing.T) {
+func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	r, _, byAgentID, _, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
@@ -357,7 +357,7 @@ func TestGetConnectionsByAgentId_HappyPath(t *testing.T) {
 	assert.EqualValues(t, 1, cbCalled)
 }
 
-func TestGetConnectionsByAgentId_ScanError(t *testing.T) {
+func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 	r, _, byAgentID, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
@@ -378,7 +378,7 @@ func TestGetConnectionsByAgentId_ScanError(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGetConnectionsByAgentId_UnmarshalError(t *testing.T) {
+func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
 		Scan(gomock.Any(), info.AgentId, gomock.Any()).
