@@ -17,7 +17,7 @@ import (
 )
 
 func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
-	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	req := &rpc.GetConnectedAgentsRequest{
 		Request: &rpc.GetConnectedAgentsRequest_ProjectId{
@@ -25,7 +25,7 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
 		},
 	}
 
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
 
@@ -55,7 +55,7 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
-	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	req := &rpc.GetConnectedAgentsRequest{
 		Request: &rpc.GetConnectedAgentsRequest_AgentId{
@@ -63,7 +63,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 		},
 	}
 
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
 
@@ -87,7 +87,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
-	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	projectID1 := int64(123)
 	projectID2 := int64(456)
@@ -95,7 +95,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 		ProjectIds: []int64{projectID1, projectID2},
 	}
 
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
 
@@ -130,7 +130,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
-	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
 	agentId1 := int64(123)
 	agentId2 := int64(456)
@@ -138,7 +138,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		AgentIds: []int64{agentId1, agentId2},
 	}
 
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
 
@@ -175,14 +175,14 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi, *mock_agent_tracker.MockQuerier, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 
-	mockRpcApi := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCapi := mock_modserver.NewMockAgentRpcApi(ctrl)
 	mockAgentQuerier := mock_agent_tracker.NewMockQuerier(ctrl)
 
 	s := &server{
 		agentQuerier: mockAgentQuerier,
 	}
 
-	ctx := modserver.InjectRpcApi(context.Background(), mockRpcApi)
+	ctx := modserver.InjectRpcApi(context.Background(), mockRPCapi)
 
-	return mockRpcApi, mockAgentQuerier, s, ctx
+	return mockRPCapi, mockAgentQuerier, s, ctx
 }
