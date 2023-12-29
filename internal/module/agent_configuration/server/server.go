@@ -56,11 +56,11 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 	pollCfg := s.getConfigurationPollConfig()
 
 	wh := syncz.NewComparableWorkerHolder[string](
-		func(projectId string) syncz.Worker {
+		func(projectID string) syncz.Worker {
 			return syncz.WorkerFunc(func(ctx context.Context) {
 				s.serverApi.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
 					// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
-					if e.Project.FullPath == projectId {
+					if e.Project.FullPath == projectID {
 						pollCfg.Poke()
 					}
 				})

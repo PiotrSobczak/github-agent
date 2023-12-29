@@ -44,7 +44,7 @@ const (
 )
 
 var (
-	projectId = "some/project"
+	projectID = "some/project"
 
 	_ modserver.Module             = (*module)(nil)
 	_ modserver.Factory            = (*Factory)(nil)
@@ -142,7 +142,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 				Gitops: &agentcfg.GitopsCF{
 					ManifestProjects: []*agentcfg.ManifestProjectCF{
 						{
-							Id: &projectId,
+							Id: &projectID,
 						},
 					},
 				},
@@ -401,7 +401,7 @@ func sampleConfig() *agentcfg.ConfigurationFile {
 		Gitops: &agentcfg.GitopsCF{
 			ManifestProjects: []*agentcfg.ManifestProjectCF{
 				{
-					Id: &projectId,
+					Id: &projectID,
 				},
 			},
 		},
