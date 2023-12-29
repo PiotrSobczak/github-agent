@@ -83,10 +83,10 @@ func (r *moduleRunner) RegisterModules(modules []modagent.Module) func(context.C
 
 func (r *moduleRunner) RunConfigurationRefresh(ctx context.Context) error {
 	r.configurationWatcher.Watch(ctx, func(ctx context.Context, data agent_configuration_rpc.ConfigurationData) {
-		err := r.applyConfiguration(data.CommitId, data.Config)
+		err := r.applyConfiguration(data.CommitID, data.Config)
 		if err != nil {
 			if !errz.ContextDone(err) {
-				r.log.Error("Failed to apply configuration", logz.CommitId(data.CommitId), logz.Error(err))
+				r.log.Error("Failed to apply configuration", logz.CommitId(data.CommitID), logz.Error(err))
 			}
 			return
 		}

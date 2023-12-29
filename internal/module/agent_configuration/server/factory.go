@@ -26,7 +26,7 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	agentCfg := config.Config.Agent.Configuration
 	rpc.RegisterAgentConfigurationServer(config.AgentServer, &server{
-		serverApi:                config.Api,
+		serverAPI:                config.Api,
 		gitaly:                   config.Gitaly,
 		gitLabClient:             config.GitLabClient,
 		agentRegisterer:          f.AgentRegisterer,
@@ -38,7 +38,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			getConfigurationBackoffFactor,
 			getConfigurationJitter,
 		)),
-		gitLabExternalUrl: config.Config.Gitlab.GetExternalUrl(),
+		gitLabExternalURL: config.Config.Gitlab.GetExternalUrl(),
 	})
 	return &module{}, nil
 }

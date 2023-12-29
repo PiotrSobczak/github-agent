@@ -63,9 +63,9 @@ func TestConfigurationIsApplied(t *testing.T) {
 		watcher.EXPECT().
 			Watch(gomock.Any(), gomock.Any()).
 			Do(func(ctx context.Context, callback rpc.ConfigurationCallback) {
-				callback(ctx, rpc.ConfigurationData{CommitId: revision1, Config: cfg1})
+				callback(ctx, rpc.ConfigurationData{CommitID: revision1, Config: cfg1})
 				<-ctx1.Done()
-				callback(ctx, rpc.ConfigurationData{CommitId: revision2, Config: cfg2})
+				callback(ctx, rpc.ConfigurationData{CommitID: revision2, Config: cfg2})
 				<-ctx2.Done()
 				cancel()
 			}),
@@ -125,8 +125,8 @@ func TestConfigurationIsSquashed(t *testing.T) {
 		watcher.EXPECT().
 			Watch(gomock.Any(), gomock.Any()).
 			Do(func(ctx context.Context, callback rpc.ConfigurationCallback) {
-				callback(ctx, rpc.ConfigurationData{CommitId: revision1, Config: cfg1})
-				callback(ctx, rpc.ConfigurationData{CommitId: revision2, Config: cfg2})
+				callback(ctx, rpc.ConfigurationData{CommitID: revision1, Config: cfg1})
+				callback(ctx, rpc.ConfigurationData{CommitID: revision2, Config: cfg2})
 				cancel1()
 				<-ctx.Done()
 			}),

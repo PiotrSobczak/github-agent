@@ -33,13 +33,13 @@ import (
 
 type server struct {
 	rpc.UnimplementedAgentConfigurationServer
-	serverApi                  modserver.Api
+	serverAPI                  modserver.Api
 	gitaly                     gitaly.PoolInterface
 	gitLabClient               gitlab.ClientInterface
 	agentRegisterer            agent_tracker.Registerer
 	maxConfigurationFileSize   int64
 	getConfigurationPollConfig retry.PollConfigFactory
-	gitLabExternalUrl          string
+	gitLabExternalURL          string
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.AgentConfiguration_GetConfigurationServer) error {
@@ -49,18 +49,18 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		ConnectionId: mathz.Int63(),
 	}
 	ctx := server.Context()
-	rpcApi := modserver.AgentRpcApiFromContext(ctx)
-	log := rpcApi.Log()
-	defer s.maybeUnregisterAgent(log, rpcApi, connectedAgentInfo, req.SkipRegister)
+	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	log := rpcAPI.Log()
+	defer s.maybeUnregisterAgent(log, rpcAPI, connectedAgentInfo, req.SkipRegister)
 
 	pollCfg := s.getConfigurationPollConfig()
 
 	wh := syncz.NewComparableWorkerHolder[string](
-		func(projectId string) syncz.Worker {
+		func(projectID string) syncz.Worker {
 			return syncz.WorkerFunc(func(ctx context.Context) {
-				s.serverApi.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
+				s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
 					// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
-					if e.Project.FullPath == projectId {
+					if e.Project.FullPath == projectID {
 						pollCfg.Poke()
 					}
 				})
@@ -69,12 +69,12 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 	)
 	defer wh.StopAndWait()
 
-	lastProcessedCommitId := req.CommitId
-	return rpcApi.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) {
+	lastProcessedCommitID := req.CommitId
+	return rpcAPI.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) {
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid
 		// - repository location in Gitaly might have changed
-		agentInfo, err := rpcApi.AgentInfo(ctx, log)
+		agentInfo, err := rpcAPI.AgentInfo(ctx, log)
 		if err != nil {
 			if status.Code(err) == codes.Unavailable {
 				return nil, retry.Backoff
@@ -84,14 +84,14 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentId(agentInfo.Id), logz.ProjectId(agentInfo.Repository.GlProjectPath)) // nolint:govet
-		s.maybeRegisterAgent(ctx, log, rpcApi, connectedAgentInfo, agentInfo, req.SkipRegister)
-		info, err := s.poll(ctx, agentInfo, lastProcessedCommitId)
+		s.maybeRegisterAgent(ctx, log, rpcAPI, connectedAgentInfo, agentInfo, req.SkipRegister)
+		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
 		if err != nil {
 			switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 			case gitaly.NotFound: // ref not found
 				return status.Errorf(codes.NotFound, "Config: repository poll failed: %v", err), retry.Done
 			default:
-				rpcApi.HandleProcessingError(log, agentInfo.Id, "Config: repository poll failed", err)
+				rpcAPI.HandleProcessingError(log, agentInfo.Id, "Config: repository poll failed", err)
 				return nil, retry.Backoff
 			}
 		}
@@ -100,13 +100,13 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			return nil, retry.Continue
 		}
 		if !info.UpdateAvailable {
-			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitId))
+			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitID))
 			return nil, retry.Continue
 		}
 		log.Info("Config: new commit", logz.CommitId(info.CommitId))
 		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitId)
 		if err != nil {
-			rpcApi.HandleProcessingError(log, agentInfo.Id, "Config: failed to fetch", err)
+			rpcAPI.HandleProcessingError(log, agentInfo.Id, "Config: failed to fetch", err)
 			var ue errz.UserError
 			if errors.As(err, &ue) {
 				// return the error to the client because it's a user error
@@ -125,28 +125,28 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 				// to Sentry.
 				log.Debug("Failed to notify GitLab of new agent configuration. Deleted agent?", logz.Error(err))
 			default:
-				rpcApi.HandleProcessingError(log, agentInfo.Id, "Failed to notify GitLab of new agent configuration", err)
+				rpcAPI.HandleProcessingError(log, agentInfo.Id, "Failed to notify GitLab of new agent configuration", err)
 			}
 		})
 		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitId)
 		if err != nil {
-			return rpcApi.HandleIoError(log, "Config: failed to send config", err), retry.Done
+			return rpcAPI.HandleIoError(log, "Config: failed to send config", err), retry.Done
 		}
-		lastProcessedCommitId = info.CommitId
+		lastProcessedCommitID = info.CommitId
 		return nil, retry.Continue
 	})
 }
 
-func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcessedCommitId string) (*gitaly.PollInfo, error) {
+func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcessedCommitID string) (*gitaly.PollInfo, error) {
 	p, err := s.gitaly.Poller(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, err
 	}
-	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitId, "refs/heads/"+agentInfo.DefaultBranch)
+	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch)
 }
 
 func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurationServer,
-	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitId string) error {
+	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{
 			Gitops:            configFile.Gitops,
@@ -158,22 +158,22 @@ func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurati
 			ContainerScanning: configFile.ContainerScanning,
 			RemoteDevelopment: configFile.RemoteDevelopment,
 			Flux:              configFile.Flux,
-			GitlabExternalUrl: s.gitLabExternalUrl,
+			GitlabExternalUrl: s.gitLabExternalURL,
 		},
-		CommitId: commitId,
+		CommitId: commitID,
 	})
 }
 
 // fetchConfiguration fetches agent's configuration from a corresponding repository.
 // Assumes configuration is stored in ".gitlab/agents/<agent id>/config.yaml" file.
 // fetchConfiguration returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
-func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInfo, commitId string) (*agentcfg.ConfigurationFile, error) {
+func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInfo, commitID string) (*agentcfg.ConfigurationFile, error) {
 	pf, err := s.gitaly.PathFetcher(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, fmt.Errorf("PathFetcher: %w", err) // wrap
 	}
 	filename := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
-	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitId), []byte(filename), s.maxConfigurationFileSize)
+	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitID), []byte(filename), s.maxConfigurationFileSize)
 	if err != nil {
 		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 		case gitaly.NotFound:
@@ -195,7 +195,7 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 	return configFile, nil
 }
 
-func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcApi modserver.AgentRpcApi,
+func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRpcApi,
 	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, agentInfo *api.AgentInfo, skipRegister bool) {
 	// Skip registering agent if skipRegister is true. The agent will call "Register" gRPC method instead.
 	if skipRegister {
@@ -209,11 +209,11 @@ func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcApi
 	connectedAgentInfo.ProjectId = agentInfo.ProjectId
 	err := s.agentRegisterer.RegisterConnection(ctx, connectedAgentInfo)
 	if err != nil {
-		rpcApi.HandleProcessingError(log, agentInfo.Id, "Failed to register agent", err)
+		rpcAPI.HandleProcessingError(log, agentInfo.Id, "Failed to register agent", err)
 	}
 }
 
-func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcApi modserver.AgentRpcApi,
+func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcAPI modserver.AgentRpcApi,
 	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, skipRegister bool) {
 	// Skip unregistering agent if skipRegister is true. GC will clean up the agent from the storage.
 	if skipRegister {
@@ -225,7 +225,7 @@ func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcApi modserver.AgentRpc
 	}
 	err := s.agentRegisterer.UnregisterConnection(context.Background(), connectedAgentInfo)
 	if err != nil {
-		rpcApi.HandleProcessingError(log, connectedAgentInfo.AgentId, "Failed to unregister agent", err)
+		rpcAPI.HandleProcessingError(log, connectedAgentInfo.AgentId, "Failed to unregister agent", err)
 	}
 }
 

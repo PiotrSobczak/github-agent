@@ -44,7 +44,7 @@ const (
 )
 
 var (
-	projectId = "some/project"
+	projectID = "some/project"
 
 	_ modserver.Module             = (*module)(nil)
 	_ modserver.Factory            = (*Factory)(nil)
@@ -123,11 +123,11 @@ func TestYAMLToConfigurationAndBack(t *testing.T) {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
 			config, err := parseYAMLToConfiguration([]byte(tc.given))
 			require.NoError(t, err)
-			configJson, err := protojson.Marshal(config)
+			configJSON, err := protojson.Marshal(config)
 			require.NoError(t, err)
-			configYaml, err := yaml.JSONToYAML(configJson)
+			configYAML, err := yaml.JSONToYAML(configJSON)
 			require.NoError(t, err)
-			diff := cmp.Diff(tc.expected, string(configYaml))
+			diff := cmp.Diff(tc.expected, string(configYAML))
 			assert.Empty(t, diff)
 		})
 	}
@@ -142,7 +142,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 				Gitops: &agentcfg.GitopsCF{
 					ManifestProjects: []*agentcfg.ManifestProjectCF{
 						{
-							Id: &projectId,
+							Id: &projectID,
 						},
 					},
 				},
@@ -279,7 +279,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 	}
 	for _, gitalyErr := range gitalyErrs {
 		t.Run(gitalyErr.(*gitaly.Error).Code.String(), func(t *testing.T) { // nolint: errorlint
-			s, agentInfo, ctrl, gitalyPool, resp, mockRpcApi := setupServer(t)
+			s, agentInfo, ctrl, gitalyPool, resp, mockRPCapi := setupServer(t)
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
 			configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
@@ -299,7 +299,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 				pf.EXPECT().
 					FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
 					Return(nil, gitalyErr),
-				mockRpcApi.EXPECT().
+				mockRPCapi.EXPECT().
 					HandleProcessingError(gomock.Any(), testhelpers.AgentId, "Config: failed to fetch",
 						matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr))),
 			)
@@ -312,8 +312,8 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 }
 
 func TestGetConfiguration_GetAgentInfo_Error(t *testing.T) {
-	s, _, _, resp, mockRpcApi, _, _ := setupServerBare(t, 1)
-	mockRpcApi.EXPECT().
+	s, _, _, resp, mockRPCapi, _, _ := setupServerBare(t, 1)
+	mockRPCapi.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.PermissionDenied, "expected err")) // code doesn't matter, we test that we return on error
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{
@@ -323,12 +323,12 @@ func TestGetConfiguration_GetAgentInfo_Error(t *testing.T) {
 }
 
 func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
-	s, _, _, resp, mockRpcApi, _, _ := setupServerBare(t, 2)
+	s, _, _, resp, mockRPCapi, _, _ := setupServerBare(t, 2)
 	gomock.InOrder(
-		mockRpcApi.EXPECT().
+		mockRPCapi.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(nil, status.Error(codes.Unavailable, "unavailable")),
-		mockRpcApi.EXPECT().
+		mockRPCapi.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(nil, status.Error(codes.PermissionDenied, "expected err")), // code doesn't matter, we test that we return on error
 	)
@@ -340,7 +340,7 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 
 func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRpcApi, *mock_modserver.MockApi, *mock_agent_tracker.MockTracker) {
 	ctrl := gomock.NewController(t)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
+	mockRPCapi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
 	mockApi := mock_modserver.NewMockApi(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
 	agentTracker := mock_agent_tracker.NewMockTracker(ctrl)
@@ -348,7 +348,7 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 		w.WriteHeader(http.StatusNoContent)
 	})
 	s := &server{
-		serverApi:                  mockApi,
+		serverAPI:                  mockApi,
 		agentRegisterer:            agentTracker,
 		gitaly:                     gitalyPool,
 		gitLabClient:               gitLabClient,
@@ -358,13 +358,13 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 	resp := mock_rpc.NewMockAgentConfiguration_GetConfigurationServer(ctrl)
 	resp.EXPECT().
 		Context().
-		Return(mock_modserver.IncomingAgentCtx(t, mockRpcApi)).
+		Return(mock_modserver.IncomingAgentCtx(t, mockRPCapi)).
 		MinTimes(1)
-	return s, ctrl, gitalyPool, resp, mockRpcApi, mockApi, agentTracker
+	return s, ctrl, gitalyPool, resp, mockRPCapi, mockApi, agentTracker
 }
 
 func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRpcApi) {
-	s, ctrl, gitalyPool, resp, mockRpcApi, mockApi, agentTracker := setupServerBare(t, 1)
+	s, ctrl, gitalyPool, resp, mockRPCapi, mockApi, agentTracker := setupServerBare(t, 1)
 	agentInfo := testhelpers.AgentInfoObj()
 	connMatcher := matcher.ProtoEq(t, &agent_tracker.ConnectedAgentInfo{
 		AgentMeta: mock_modserver.AgentMeta(),
@@ -372,7 +372,7 @@ func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mo
 		ProjectId: agentInfo.ProjectId,
 	}, protocmp.IgnoreFields(&agent_tracker.ConnectedAgentInfo{}, "connected_at", "connection_id"))
 	gomock.InOrder(
-		mockRpcApi.EXPECT().
+		mockRPCapi.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(agentInfo, nil),
 		agentTracker.EXPECT().
@@ -385,15 +385,15 @@ func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mo
 		})
 	agentTracker.EXPECT().
 		UnregisterConnection(gomock.Any(), connMatcher)
-	return s, agentInfo, ctrl, gitalyPool, resp, mockRpcApi
+	return s, agentInfo, ctrl, gitalyPool, resp, mockRPCapi
 }
 
 func configToBytes(t *testing.T, configFile *agentcfg.ConfigurationFile) []byte {
-	configJson, err := protojson.Marshal(configFile)
+	configJSON, err := protojson.Marshal(configFile)
 	require.NoError(t, err)
-	configYaml, err := yaml.JSONToYAML(configJson)
+	configYAML, err := yaml.JSONToYAML(configJSON)
 	require.NoError(t, err)
-	return configYaml
+	return configYAML
 }
 
 func sampleConfig() *agentcfg.ConfigurationFile {
@@ -401,7 +401,7 @@ func sampleConfig() *agentcfg.ConfigurationFile {
 		Gitops: &agentcfg.GitopsCF{
 			ManifestProjects: []*agentcfg.ManifestProjectCF{
 				{
-					Id: &projectId,
+					Id: &projectID,
 				},
 			},
 		},
