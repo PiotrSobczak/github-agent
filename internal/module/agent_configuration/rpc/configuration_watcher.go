@@ -14,7 +14,7 @@ import (
 )
 
 type ConfigurationData struct {
-	CommitId string
+	CommitID string
 	Config   *agentcfg.AgentConfiguration
 }
 
@@ -62,7 +62,7 @@ func (w *ConfigurationWatcher) Watch(ctx context.Context, callback Configuration
 				return nil, retry.Backoff
 			}
 			data := ConfigurationData{
-				CommitId: config.CommitId,
+				CommitID: config.CommitId,
 				Config:   config.Configuration,
 			}
 			err = w.ConfigPreProcessor(data)
