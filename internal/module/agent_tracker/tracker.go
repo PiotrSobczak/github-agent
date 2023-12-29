@@ -33,7 +33,7 @@ type Registerer interface {
 
 type Querier interface {
 	GetConnectionsByAgentID(ctx context.Context, agentId int64, cb ConnectedAgentInfoCallback) error
-	GetConnectionsByProjectID(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 }
 
@@ -52,7 +52,7 @@ type RedisTracker struct {
 	// mu protects fields below
 	mu                     sync.Mutex
 	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentId -> connectionId -> info
-	connectionsByProjectID redistool.ExpiringHash[int64, int64] // projectId -> connectionId -> info
+	connectionsByProjectID redistool.ExpiringHash[int64, int64] // projectID -> connectionId -> info
 	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentId -> ""
 }
 
@@ -128,8 +128,8 @@ func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentId int6
 	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentId, cb)
 }
 
-func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectId int64, cb ConnectedAgentInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByProjectID, projectId, cb)
+func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error {
+	return t.getConnectionsByKey(ctx, t.connectionsByProjectID, projectID, cb)
 }
 
 func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
@@ -210,11 +210,11 @@ func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[
 	}
 }
 
-// connectionsByProjectIDHashKey returns a key for projectId -> (agentId ->marshaled ConnectedAgentInfo).
+// connectionsByProjectIDHashKey returns a key for projectID -> (agentId ->marshaled ConnectedAgentInfo).
 func connectionsByProjectIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_project_id:"
-	return func(projectId int64) string {
-		return redistool.PrefixedInt64Key(prefix, projectId)
+	return func(projectID int64) string {
+		return redistool.PrefixedInt64Key(prefix, projectID)
 	}
 }
 

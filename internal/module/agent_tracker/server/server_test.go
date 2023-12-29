@@ -29,10 +29,10 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
 		Log().
 		Return(zaptest.NewLogger(t))
 
-	projectId := req.Request.(*rpc.GetConnectedAgentsRequest_ProjectId).ProjectId
+	projectID := req.Request.(*rpc.GetConnectedAgentsRequest_ProjectId).ProjectId
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByProjectID(ctx, projectId, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByProjectID(ctx, projectID, gomock.Any()).
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
@@ -42,7 +42,7 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectId(t *testing.T) {
 				},
 				ConnectionId: 123123123,
 				AgentId:      123123,
-				ProjectId:    projectId,
+				ProjectId:    projectID,
 			})
 			require.NoError(t, err)
 			return err
@@ -70,7 +70,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 	agentId := req.Request.(*rpc.GetConnectedAgentsRequest_AgentId).AgentId
 	mockAgentQuerier.EXPECT().
 		GetConnectionsByAgentID(ctx, agentId, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
 				AgentId:      agentId,
@@ -89,10 +89,10 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	mockRpcApi, mockAgentQuerier, s, ctx := setupServer(t)
 
-	projectId1 := int64(123)
-	projectId2 := int64(456)
+	projectID1 := int64(123)
+	projectID2 := int64(456)
 	req := &rpc.GetConnectedAgentsByProjectIDsRequest{
-		ProjectIds: []int64{projectId1, projectId2},
+		ProjectIds: []int64{projectID1, projectID2},
 	}
 
 	mockRpcApi.EXPECT().
@@ -100,23 +100,23 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByProjectID(ctx, projectId1, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByProjectID(ctx, projectID1, gomock.Any()).
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
 				AgentId:      123123,
-				ProjectId:    projectId1,
+				ProjectId:    projectID1,
 			})
 			require.NoError(t, err)
 			return err
 		})
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByProjectID(ctx, projectId2, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByProjectID(ctx, projectID2, gomock.Any()).
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
 				AgentId:      456456,
-				ProjectId:    projectId2,
+				ProjectId:    projectID2,
 			})
 			require.NoError(t, err)
 			return err
@@ -144,7 +144,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 
 	mockAgentQuerier.EXPECT().
 		GetConnectionsByAgentID(ctx, agentId1, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
 				AgentId:      agentId1,
@@ -155,7 +155,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		})
 	mockAgentQuerier.EXPECT().
 		GetConnectionsByAgentID(ctx, agentId2, gomock.Any()).
-		Do(func(ctx context.Context, projectId int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
 				AgentId:      agentId2,
