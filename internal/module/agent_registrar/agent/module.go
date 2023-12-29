@@ -18,7 +18,7 @@ import (
 type module struct {
 	Log         *zap.Logger
 	AgentMeta   *entity.AgentMeta
-	PodId       int64
+	PodID       int64
 	PollConfig  retry.PollConfigFactory
 	Client      rpc.AgentRegistrarClient
 	KubeVersion discovery.ServerVersionInterface
@@ -42,7 +42,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 
 		_, err = m.Client.Register(ctx, &rpc.RegisterRequest{
 			AgentMeta: agentMeta,
-			PodId:     m.PodId,
+			PodId:     m.PodID,
 		})
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {

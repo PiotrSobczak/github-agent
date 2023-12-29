@@ -21,7 +21,7 @@ const (
 )
 
 type Factory struct {
-	PodId int64
+	PodID int64
 }
 
 func (f *Factory) IsProducingLeaderModules() bool {
@@ -41,7 +41,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	m := &module{
 		Log:       config.Log,
 		AgentMeta: config.AgentMeta,
-		PodId:     f.PodId,
+		PodID:     f.PodID,
 		PollConfig: retry.NewPollConfigFactory(registerAttemptInterval, retry.NewExponentialBackoffFactory(
 			registerInitBackoff,
 			registerMaxBackoff,

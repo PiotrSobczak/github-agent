@@ -17,11 +17,11 @@ type server struct {
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
-	rpcApi := modserver.AgentRpcApiFromContext(ctx)
-	log := rpcApi.Log()
+	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	log := rpcAPI.Log()
 
 	// Get agent info
-	agentInfo, err := rpcApi.AgentInfo(ctx, log)
+	agentInfo, err := rpcAPI.AgentInfo(ctx, log)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +37,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	// Register agent
 	err = s.agentRegisterer.RegisterConnection(ctx, connectedAgentInfo)
 	if err != nil {
-		rpcApi.HandleProcessingError(log, agentInfo.Id, "Failed to register agent", err)
+		rpcAPI.HandleProcessingError(log, agentInfo.Id, "Failed to register agent", err)
 		return nil, status.Error(codes.Unavailable, "Failed to register agent")
 	}
 
