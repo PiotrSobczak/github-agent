@@ -32,7 +32,7 @@ type Registerer interface {
 }
 
 type Querier interface {
-	GetConnectionsByAgentID(ctx context.Context, agentId int64, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByAgentID(ctx context.Context, agentID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 }
@@ -51,9 +51,9 @@ type RedisTracker struct {
 
 	// mu protects fields below
 	mu                     sync.Mutex
-	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentId -> connectionId -> info
+	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
 	connectionsByProjectID redistool.ExpiringHash[int64, int64] // projectID -> connectionId -> info
-	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentId -> ""
+	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 }
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string, ttl, refreshPeriod, gcPeriod time.Duration) *RedisTracker {
@@ -124,8 +124,8 @@ func (t *RedisTracker) UnregisterConnection(ctx context.Context, info *Connected
 	return wg.Wait()
 }
 
-func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentId int64, cb ConnectedAgentInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentId, cb)
+func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentID int64, cb ConnectedAgentInfoCallback) error {
+	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID, cb)
 }
 
 func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error {
@@ -202,15 +202,15 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 	return err
 }
 
-// connectionsByAgentIDHashKey returns a key for agentId -> (connectionId -> marshaled ConnectedAgentInfo).
+// connectionsByAgentIDHashKey returns a key for agentID -> (connectionId -> marshaled ConnectedAgentInfo).
 func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_agent_id:"
-	return func(agentId int64) string {
-		return redistool.PrefixedInt64Key(prefix, agentId)
+	return func(agentID int64) string {
+		return redistool.PrefixedInt64Key(prefix, agentID)
 	}
 }
 
-// connectionsByProjectIDHashKey returns a key for projectID -> (agentId ->marshaled ConnectedAgentInfo).
+// connectionsByProjectIDHashKey returns a key for projectID -> (agentID ->marshaled ConnectedAgentInfo).
 func connectionsByProjectIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_project_id:"
 	return func(projectID int64) string {

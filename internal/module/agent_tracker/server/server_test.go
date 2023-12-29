@@ -67,13 +67,13 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 		Log().
 		Return(zaptest.NewLogger(t))
 
-	agentId := req.Request.(*rpc.GetConnectedAgentsRequest_AgentId).AgentId
+	agentID := req.Request.(*rpc.GetConnectedAgentsRequest_AgentId).AgentId
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByAgentID(ctx, agentId, gomock.Any()).
+		GetConnectionsByAgentID(ctx, agentID, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
-				AgentId:      agentId,
+				AgentId:      agentID,
 				ProjectId:    123123,
 			})
 			require.NoError(t, err)
@@ -132,10 +132,10 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
 
-	agentId1 := int64(123)
-	agentId2 := int64(456)
+	agentID1 := int64(123)
+	agentID2 := int64(456)
 	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
-		AgentIds: []int64{agentId1, agentId2},
+		AgentIds: []int64{agentID1, agentID2},
 	}
 
 	mockRPCapi.EXPECT().
@@ -143,22 +143,22 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByAgentID(ctx, agentId1, gomock.Any()).
+		GetConnectionsByAgentID(ctx, agentID1, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
-				AgentId:      agentId1,
+				AgentId:      agentID1,
 				ProjectId:    123123,
 			})
 			require.NoError(t, err)
 			return err
 		})
 	mockAgentQuerier.EXPECT().
-		GetConnectionsByAgentID(ctx, agentId2, gomock.Any()).
+		GetConnectionsByAgentID(ctx, agentID2, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
-				AgentId:      agentId2,
+				AgentId:      agentID2,
 				ProjectId:    456456,
 			})
 			require.NoError(t, err)
@@ -168,8 +168,8 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.EqualValues(t, agentId1, resp.Agents[0].AgentId)
-	assert.EqualValues(t, agentId2, resp.Agents[1].AgentId)
+	assert.EqualValues(t, agentID1, resp.Agents[0].AgentId)
+	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
 }
 
 func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi, *mock_agent_tracker.MockQuerier, *server, context.Context) {

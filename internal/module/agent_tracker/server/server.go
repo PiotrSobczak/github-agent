@@ -41,8 +41,8 @@ func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetC
 	rpcApi := modserver.RpcApiFromContext(ctx)
 	log := rpcApi.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
-	for _, agentId := range req.AgentIds {
-		err := s.agentQuerier.GetConnectionsByAgentID(ctx, agentId, infos.Collect)
+	for _, agentID := range req.AgentIds {
+		err := s.agentQuerier.GetConnectionsByAgentID(ctx, agentID, infos.Collect)
 		if err != nil {
 			rpcApi.HandleProcessingError(log, modshared.NoAgentId, "GetConnectionsByAgentID() failed", err)
 			return nil, status.Error(codes.Unavailable, "GetConnectionsByAgentID() failed")
