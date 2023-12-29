@@ -34,12 +34,12 @@ type ConfigurationWatcher struct {
 }
 
 func (w *ConfigurationWatcher) Watch(ctx context.Context, callback ConfigurationCallback) {
-	var lastProcessedCommitId string
+	var lastProcessedCommitID string
 	_ = retry.PollWithBackoff(ctx, w.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		ctx, cancel := context.WithCancel(ctx) // nolint:govet
 		defer cancel()                         // ensure streaming call is canceled
 		res, err := w.Client.GetConfiguration(ctx, &ConfigurationRequest{
-			CommitId:     lastProcessedCommitId,
+			CommitId:     lastProcessedCommitID,
 			AgentMeta:    w.AgentMeta,
 			SkipRegister: true,
 		}, grpc.WaitForReady(true))
@@ -71,7 +71,7 @@ func (w *ConfigurationWatcher) Watch(ctx context.Context, callback Configuration
 				continue
 			}
 			callback(ctx, data)
-			lastProcessedCommitId = config.CommitId
+			lastProcessedCommitID = config.CommitId
 		}
 	})
 }

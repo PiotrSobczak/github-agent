@@ -69,7 +69,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 	)
 	defer wh.StopAndWait()
 
-	lastProcessedCommitId := req.CommitId
+	lastProcessedCommitID := req.CommitId
 	return rpcApi.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) {
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid
@@ -85,7 +85,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentId(agentInfo.Id), logz.ProjectId(agentInfo.Repository.GlProjectPath)) // nolint:govet
 		s.maybeRegisterAgent(ctx, log, rpcApi, connectedAgentInfo, agentInfo, req.SkipRegister)
-		info, err := s.poll(ctx, agentInfo, lastProcessedCommitId)
+		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
 		if err != nil {
 			switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 			case gitaly.NotFound: // ref not found
@@ -100,7 +100,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			return nil, retry.Continue
 		}
 		if !info.UpdateAvailable {
-			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitId))
+			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitID))
 			return nil, retry.Continue
 		}
 		log.Info("Config: new commit", logz.CommitId(info.CommitId))
@@ -132,17 +132,17 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		if err != nil {
 			return rpcApi.HandleIoError(log, "Config: failed to send config", err), retry.Done
 		}
-		lastProcessedCommitId = info.CommitId
+		lastProcessedCommitID = info.CommitId
 		return nil, retry.Continue
 	})
 }
 
-func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcessedCommitId string) (*gitaly.PollInfo, error) {
+func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcessedCommitID string) (*gitaly.PollInfo, error) {
 	p, err := s.gitaly.Poller(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, err
 	}
-	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitId, "refs/heads/"+agentInfo.DefaultBranch)
+	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch)
 }
 
 func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurationServer,
