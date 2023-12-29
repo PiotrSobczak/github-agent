@@ -348,7 +348,7 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 		w.WriteHeader(http.StatusNoContent)
 	})
 	s := &server{
-		serverApi:                  mockApi,
+		serverAPI:                  mockApi,
 		agentRegisterer:            agentTracker,
 		gitaly:                     gitalyPool,
 		gitLabClient:               gitLabClient,

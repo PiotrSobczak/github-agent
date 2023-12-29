@@ -33,7 +33,7 @@ import (
 
 type server struct {
 	rpc.UnimplementedAgentConfigurationServer
-	serverApi                  modserver.Api
+	serverAPI                  modserver.Api
 	gitaly                     gitaly.PoolInterface
 	gitLabClient               gitlab.ClientInterface
 	agentRegisterer            agent_tracker.Registerer
@@ -58,7 +58,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 	wh := syncz.NewComparableWorkerHolder[string](
 		func(projectID string) syncz.Worker {
 			return syncz.WorkerFunc(func(ctx context.Context) {
-				s.serverApi.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
+				s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
 					// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
 					if e.Project.FullPath == projectID {
 						pollCfg.Poke()
