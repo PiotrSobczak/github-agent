@@ -11,7 +11,7 @@ const (
 
 type Event struct {
 	UserID    int64
-	ProjectId int64
+	ProjectID int64
 }
 
 type Events struct {
@@ -20,7 +20,7 @@ type Events struct {
 }
 
 type EventsInterface interface {
-	EmitEvent(userID, projectId int64)
+	EmitEvent(userID, projectID int64)
 }
 
 type EventTracker struct {
@@ -46,10 +46,10 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	return e
 }
 
-func (e *Events) EmitEvent(userID, projectId int64) {
+func (e *Events) EmitEvent(userID, projectID int64) {
 	event := Event{
 		UserID:    userID,
-		ProjectId: projectId,
+		ProjectID: projectID,
 	}
 
 	e.mu.Lock()

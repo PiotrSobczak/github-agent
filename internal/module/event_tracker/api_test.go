@@ -24,15 +24,15 @@ func TestEventTracker(t *testing.T) {
 		"x": {
 			{
 				UserID:    1,
-				ProjectId: 2,
+				ProjectID: 2,
 			},
 			{
 				UserID:    4,
-				ProjectId: 5,
+				ProjectID: 5,
 			},
 			{
 				UserID:    1,
-				ProjectId: 2,
+				ProjectID: 2,
 			},
 		},
 	}
@@ -60,15 +60,15 @@ func TestEventTracker_Subtract(t *testing.T) {
 			"x": {
 				{
 					UserID:    1,
-					ProjectId: 1,
+					ProjectID: 1,
 				},
 				{
 					UserID:    2,
-					ProjectId: 2,
+					ProjectID: 2,
 				},
 				{
 					UserID:    3,
-					ProjectId: 3,
+					ProjectID: 3,
 				},
 			},
 		},
@@ -82,15 +82,15 @@ func TestEventTracker_Subtract(t *testing.T) {
 			"x": {
 				{
 					UserID:    4,
-					ProjectId: 4,
+					ProjectID: 4,
 				},
 				{
 					UserID:    5,
-					ProjectId: 5,
+					ProjectID: 5,
 				},
 				{
 					UserID:    6,
-					ProjectId: 6,
+					ProjectID: 6,
 				},
 			},
 		},

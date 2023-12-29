@@ -79,7 +79,7 @@ func convertEvents(ed *event_tracker.EventData) gapi.EventData {
 			for _, e := range events {
 				sink = append(sink, gapi.Event{
 					UserId:    e.UserID,
-					ProjectId: e.ProjectId,
+					ProjectId: e.ProjectID,
 				})
 			}
 			return sink

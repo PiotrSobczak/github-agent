@@ -40,11 +40,11 @@ func TestSendEvents(t *testing.T) {
 	events["eventName"] = []event_tracker.Event{
 		{
 			UserID:    1,
-			ProjectId: 2,
+			ProjectID: 2,
 		},
 		{
 			UserID:    4,
-			ProjectId: 5,
+			ProjectID: 5,
 		},
 	}
 
@@ -84,11 +84,11 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	events["eventName"] = []event_tracker.Event{
 		{
 			UserID:    1,
-			ProjectId: 2,
+			ProjectID: 2,
 		},
 		{
 			UserID:    4,
-			ProjectId: 5,
+			ProjectID: 5,
 		},
 	}
 
