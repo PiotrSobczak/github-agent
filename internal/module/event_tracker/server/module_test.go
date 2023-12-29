@@ -95,7 +95,7 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	ed := &event_tracker.EventData{Events: events}
 	payload := setUpPayload()
 	var call int
-	m, tracker, mockApi := setUpModule(t, func(w http.ResponseWriter, r *http.Request) {
+	m, tracker, mockAPI := setUpModule(t, func(w http.ResponseWriter, r *http.Request) {
 		call++
 		switch call {
 		case 1:
@@ -113,7 +113,7 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 		tracker.EXPECT().
 			CloneEventData().
 			Return(ed),
-		mockApi.EXPECT().
+		mockAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentId, "Failed to send event data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_events")),
 		tracker.EXPECT().
 			CloneEventData().
@@ -137,7 +137,7 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_event_tracker.MockEventTrackerInterface, *mock_modserver.MockApi) {
 	ctrl := gomock.NewController(t)
 	tracker := mock_event_tracker.NewMockEventTrackerInterface(ctrl)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockAPI := mock_modserver.NewMockApi(ctrl)
 	f := Factory{
 		EventTracker: tracker,
 	}
@@ -146,13 +146,13 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config.Observability.EventReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
-		Api:          mockApi,
+		Api:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventApiPath, handler),
 		EventTracker: tracker,
 	})
 	require.NoError(t, err)
-	return m.(*module), tracker, mockApi
+	return m.(*module), tracker, mockAPI
 }
 
 func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload interface{}) {
