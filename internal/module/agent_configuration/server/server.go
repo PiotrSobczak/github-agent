@@ -146,7 +146,7 @@ func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcess
 }
 
 func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurationServer,
-	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitId string) error {
+	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{
 			Gitops:            configFile.Gitops,
@@ -160,20 +160,20 @@ func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurati
 			Flux:              configFile.Flux,
 			GitlabExternalUrl: s.gitLabExternalUrl,
 		},
-		CommitId: commitId,
+		CommitId: commitID,
 	})
 }
 
 // fetchConfiguration fetches agent's configuration from a corresponding repository.
 // Assumes configuration is stored in ".gitlab/agents/<agent id>/config.yaml" file.
 // fetchConfiguration returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
-func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInfo, commitId string) (*agentcfg.ConfigurationFile, error) {
+func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInfo, commitID string) (*agentcfg.ConfigurationFile, error) {
 	pf, err := s.gitaly.PathFetcher(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, fmt.Errorf("PathFetcher: %w", err) // wrap
 	}
 	filename := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
-	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitId), []byte(filename), s.maxConfigurationFileSize)
+	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitID), []byte(filename), s.maxConfigurationFileSize)
 	if err != nil {
 		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 		case gitaly.NotFound:
