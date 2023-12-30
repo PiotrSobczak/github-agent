@@ -23,16 +23,16 @@ func TestEventTracker(t *testing.T) {
 	expectedEvents = map[string][]Event{
 		"x": {
 			{
-				UserId:    1,
-				ProjectId: 2,
+				UserID:    1,
+				ProjectID: 2,
 			},
 			{
-				UserId:    4,
-				ProjectId: 5,
+				UserID:    4,
+				ProjectID: 5,
 			},
 			{
-				UserId:    1,
-				ProjectId: 2,
+				UserID:    1,
+				ProjectID: 2,
 			},
 		},
 	}
@@ -59,16 +59,16 @@ func TestEventTracker_Subtract(t *testing.T) {
 		Events: map[string][]Event{
 			"x": {
 				{
-					UserId:    1,
-					ProjectId: 1,
+					UserID:    1,
+					ProjectID: 1,
 				},
 				{
-					UserId:    2,
-					ProjectId: 2,
+					UserID:    2,
+					ProjectID: 2,
 				},
 				{
-					UserId:    3,
-					ProjectId: 3,
+					UserID:    3,
+					ProjectID: 3,
 				},
 			},
 		},
@@ -81,16 +81,16 @@ func TestEventTracker_Subtract(t *testing.T) {
 		Events: map[string][]Event{
 			"x": {
 				{
-					UserId:    4,
-					ProjectId: 4,
+					UserID:    4,
+					ProjectID: 4,
 				},
 				{
-					UserId:    5,
-					ProjectId: 5,
+					UserID:    5,
+					ProjectID: 5,
 				},
 				{
-					UserId:    6,
-					ProjectId: 6,
+					UserID:    6,
+					ProjectID: 6,
 				},
 			},
 		},

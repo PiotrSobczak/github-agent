@@ -145,13 +145,13 @@ func constructKasConnection(t *testing.T, kasAddress, kasSecretFile string) *grp
 }
 
 func constructGitLabClient(t *testing.T, gitLabAddress, gitLabSecretFile string) *gitlab.Client {
-	gitLabUrl, err := url.Parse(gitLabAddress)
+	gitLabURL, err := url.Parse(gitLabAddress)
 	require.NoError(t, err)
 	secret, err := ioz.LoadBase64Secret(gitLabSecretFile)
 	require.NoError(t, err)
 	// Secret for JWT signing
 	return gitlab.NewClient(
-		gitLabUrl,
+		gitLabURL,
 		secret,
 	)
 }
