@@ -20,6 +20,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	tracenoop "go.opentelemetry.io/otel/trace/noop"
@@ -283,7 +284,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
@@ -443,7 +444,7 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)

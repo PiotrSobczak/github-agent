@@ -7,7 +7,6 @@ exports_files([
 multirun(
     name = "extract_generated_proto",
     commands = [
-        "//cmd/kas/kasapp:extract_generated",
         "//internal/gitaly/vendored/gitalypb:extract_generated",
         "//internal/gitaly:extract_generated",
         "//internal/gitlab/api:extract_generated",

@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
@@ -105,7 +106,7 @@ func TestRemoveRandomPort(t *testing.T) {
 }
 
 func TestRedisMarshalAndUnmarshal(t *testing.T) {
-	mIn := &GatewayKasResponse_Header{
+	mIn := &rpc.GatewayKasResponse_Header{
 		Meta: map[string]*prototool.Values{
 			"key": {Value: []string{"1", "2"}},
 		},

@@ -1,16 +1,5 @@
 load("//build:build.bzl", "go_custom_test")
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
-load("//build:proto.bzl", "go_proto_generate")
-
-go_proto_generate(
-    src = "kasapp.proto",
-    deps = [
-        "//internal/tool/grpctool/automata:proto",
-        "//internal/tool/prototool:proto",
-        "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
-        "@go_googleapis//google/rpc:status_proto",
-    ],
-)
 
 go_library(
     name = "kasapp",
@@ -24,9 +13,6 @@ go_library(
         "configured_app.go",
         "defaulting.go",
         "doc.go",
-        "kasapp.extra_methods.go",
-        "kasapp.pb.go",
-        "kasapp.pb.validate.go",
         "router.go",
         "router_agent.go",
         "router_kas.go",
@@ -67,7 +53,6 @@ go_library(
         "//internal/tool/cache",
         "//internal/tool/errz",
         "//internal/tool/grpctool",
-        "//internal/tool/grpctool/automata",
         "//internal/tool/httpz",
         "//internal/tool/ioz",
         "//internal/tool/logz",
@@ -78,11 +63,11 @@ go_library(
         "//internal/tool/syncz",
         "//internal/tool/tlstool",
         "//internal/tool/wstunnel",
+        "//internal/tunnel/rpc",
         "//internal/tunnel/server",
         "//pkg/event",
         "//pkg/kascfg",
         "@com_github_ash2k_stager//:stager",
-        "@com_github_envoyproxy_protoc_gen_validate//validate",
         "@com_github_getsentry_sentry_go//:sentry-go",
         "@com_github_go_logr_zapr//:zapr",
         "@com_github_grpc_ecosystem_go_grpc_middleware_providers_prometheus//:prometheus",
@@ -128,7 +113,6 @@ go_library(
         "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",
-        "@org_golang_google_protobuf//runtime/protoimpl",
         "@org_golang_google_protobuf//types/known/anypb",
         "@org_golang_x_time//rate",
         "@org_uber_go_zap//:zap",
@@ -168,6 +152,7 @@ go_custom_test(
         "//internal/tool/testing/mock_tunnel_server",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/tlstool",
+        "//internal/tunnel/rpc",
         "//internal/tunnel/server",
         "@com_github_getsentry_sentry_go//:sentry-go",
         "@com_github_google_go_cmp//cmp",
