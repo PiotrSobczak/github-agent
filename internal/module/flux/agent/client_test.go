@@ -132,11 +132,11 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 			ctrl := gomock.NewController(t)
 			mockReceiverIndexer := mock_k8s.NewMockIndexer(ctrl)
 			mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
-			mockAgentApi := mock_modagent.NewMockApi(ctrl)
+			mockAgentAPI := mock_modagent.NewMockApi(ctrl)
 			ch := make(chan []string, 1)
 			c := client{
 				log:                            zaptest.NewLogger(t),
-				agentApi:                       mockAgentApi,
+				agentApi:                       mockAgentAPI,
 				receiverIndexer:                mockReceiverIndexer,
 				fluxGitLabClient:               mockGitLabFluxClient,
 				updateProjectsToReconcileC:     ch,
@@ -166,7 +166,7 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 					close(next)
 					return nil, errors.New("just for testing, it's okay")
 				})
-			c2 := mockAgentApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
+			c2 := mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 			calls := []any{c1, c2}
 
 			// we need this to abort the PollWithBackoff in reconcileProjects eventually
@@ -178,7 +178,7 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 						close(done)
 						return nil, errors.New("just for testing, it's okay")
 					})
-				c4 := mockAgentApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
+				c4 := mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 				calls = append(calls, c3, c4)
 			}
 			gomock.InOrder(calls...)
@@ -216,11 +216,11 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
 	mockReceiverIndexer := mock_k8s.NewMockIndexer(ctrl)
-	mockAgentApi := mock_modagent.NewMockApi(ctrl)
+	mockAgentAPI := mock_modagent.NewMockApi(ctrl)
 	ch := make(chan []string)
 	c := client{
 		log:                            zaptest.NewLogger(t),
-		agentApi:                       mockAgentApi,
+		agentApi:                       mockAgentAPI,
 		fluxGitLabClient:               mockGitLabFluxClient,
 		receiverIndexer:                mockReceiverIndexer,
 		updateProjectsToReconcileC:     ch,
@@ -235,7 +235,7 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 
 	// setup mock expectations
 	// we need this to abort the PollWithBackoff in reconcileProjects eventually
-	mockAgentApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(2)
+	mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(2)
 	mockGitLabFluxClient.EXPECT().
 		ReconcileProjects(gomock.Any(), &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(firstProjects)}, gomock.Any()).
 		Return(nil, errors.New("just for testing, it's okay"))
