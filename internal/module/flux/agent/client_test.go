@@ -406,7 +406,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *MockGitLabFluxClient, *MockGitLabFlux_ReconcileProjectsClient, *mock_k8s.MockIndexer, *MockreconcileTrigger) { // nolint:unparam
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
-	mockRpcClient := NewMockGitLabFlux_ReconcileProjectsClient(ctrl)
+	mockRPCClient := NewMockGitLabFlux_ReconcileProjectsClient(ctrl)
 	mockReceiverIndexer := mock_k8s.NewMockIndexer(ctrl)
 	mockReconcileTrigger := NewMockreconcileTrigger(ctrl)
 	ch := make(chan []string)
@@ -422,12 +422,12 @@ func setupClientForProjectReconciliation(t *testing.T, projects []string, projec
 	// setup mock expectations
 	mockGitLabFluxClient.EXPECT().
 		ReconcileProjects(gomock.Any(), &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(projects)}, gomock.Any()).
-		Return(mockRpcClient, nil)
+		Return(mockRPCClient, nil)
 
-	mockRpcClient.EXPECT().Recv().Return(&rpc.ReconcileProjectsResponse{Project: &rpc.Project{Id: projectToReconcile}}, nil)
-	mockRpcClient.EXPECT().Recv().Return(nil, io.EOF)
+	mockRPCClient.EXPECT().Recv().Return(&rpc.ReconcileProjectsResponse{Project: &rpc.Project{Id: projectToReconcile}}, nil)
+	mockRPCClient.EXPECT().Recv().Return(nil, io.EOF)
 
-	return c, mockGitLabFluxClient, mockRpcClient, mockReceiverIndexer, mockReconcileTrigger
+	return c, mockGitLabFluxClient, mockRPCClient, mockReceiverIndexer, mockReconcileTrigger
 }
 
 func receiversToUnstructuredInterfaceSlice(t *testing.T, receivers []*notificationv1.Receiver) []interface{} {
