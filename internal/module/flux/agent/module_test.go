@@ -17,7 +17,7 @@ import (
 )
 
 var (
-	testSupportedCRD             = requiredFluxCrds[0]
+	testSupportedCRD             = requiredFluxCRDs[0]
 	testSupportedCRDResourceName = testSupportedCRD.GroupResource().String()
 	testSupportedCRDVersion      = testSupportedCRD.Version
 )
