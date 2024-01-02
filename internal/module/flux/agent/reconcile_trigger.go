@@ -18,7 +18,7 @@ const (
 )
 
 var (
-	kubeProxyApiPathRegex = regexp.MustCompile("/api/v1/namespaces/[^/]+/services/[^/]+/proxy")
+	kubeProxyAPIPathRegex = regexp.MustCompile("/api/v1/namespaces/[^/]+/services/[^/]+/proxy")
 )
 
 type reconcileTrigger interface {
@@ -31,7 +31,7 @@ type gitrepositoryReconcileTrigger struct {
 }
 
 func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIurl *url.URL, kubeApiRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitrepositoryReconcileTrigger, error) {
-	if kubeProxyApiPathRegex.MatchString(cfgURL) {
+	if kubeProxyAPIPathRegex.MatchString(cfgURL) {
 		u := *kubeAPIurl
 		u.Path = path.Join(u.Path, cfgURL)
 		return &gitrepositoryReconcileTrigger{baseUrl: u, rt: kubeApiRoundTripper}, nil
