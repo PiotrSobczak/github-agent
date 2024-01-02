@@ -29,27 +29,27 @@ var (
 func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 	testcases := []struct {
 		name             string
-		fullUrl          string
+		fullURL          string
 		expectedFullPath string
 	}{
 		{
 			name:             "HTTPS Url with .git extension",
-			fullUrl:          "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent.git",
+			fullURL:          "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent.git",
 			expectedFullPath: "gitlab-org/cluster-integration/gitlab-agent",
 		},
 		{
 			name:             "HTTPS Url without .git extension",
-			fullUrl:          "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent",
+			fullURL:          "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent",
 			expectedFullPath: "gitlab-org/cluster-integration/gitlab-agent",
 		},
 		{
 			name:             "SSH Url with .git extension",
-			fullUrl:          "ssh://git@gitlab.com/gitlab-org/cluster-integration/gitlab-agent.git",
+			fullURL:          "ssh://git@gitlab.com/gitlab-org/cluster-integration/gitlab-agent.git",
 			expectedFullPath: "gitlab-org/cluster-integration/gitlab-agent",
 		},
 		{
 			name:             "SSH Url without .git extension",
-			fullUrl:          "ssh://git@gitlab.com/gitlab-org/cluster-integration/gitlab-agent",
+			fullURL:          "ssh://git@gitlab.com/gitlab-org/cluster-integration/gitlab-agent",
 			expectedFullPath: "gitlab-org/cluster-integration/gitlab-agent",
 		},
 	}
@@ -57,7 +57,7 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualFullPath, err := getProjectPathFromRepositoryUrl(tc.fullUrl)
+			actualFullPath, err := getProjectPathFromRepositoryUrl(tc.fullURL)
 
 			// THEN
 			require.NoError(t, err)

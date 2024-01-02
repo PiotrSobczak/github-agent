@@ -494,8 +494,8 @@ func objectWithPrefix(name string, n int) string {
 // getProjectPathFromRepositoryUrl converts a full HTTP(S) or SSH Url into a GitLab full project path
 // Flux does not support the SCP-like syntax for SSH and requires a correct SSH Url.
 // See https://fluxcd.io/flux/components/source/gitrepositories/#url
-func getProjectPathFromRepositoryUrl(fullUrl string) (string, error) {
-	u, err := url.Parse(fullUrl)
+func getProjectPathFromRepositoryUrl(fullURL string) (string, error) {
+	u, err := url.Parse(fullURL)
 	if err != nil {
 		return "", err
 	}
