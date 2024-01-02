@@ -171,7 +171,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
-	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
+	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
@@ -193,8 +193,8 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
-	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
+	mockNamespacedReceiverAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 
 	// WHEN
 	res := c.reconcile(context.Background(), "namespace/name")
@@ -291,7 +291,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
-	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
+	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
@@ -313,8 +313,8 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
-	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("expected apply failure for receiver")).Times(1)
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
+	mockNamespacedReceiverAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("expected apply failure for receiver")).Times(1)
 
 	// WHEN
 	res := c.reconcile(context.Background(), "namespace/name")
@@ -329,7 +329,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
-	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
+	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
@@ -351,8 +351,8 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
-	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, kubeerrors.NewConflict(schema.GroupResource{}, "test", errors.New("conflict"))).Times(1)
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
+	mockNamespacedReceiverAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, kubeerrors.NewConflict(schema.GroupResource{}, "test", errors.New("conflict"))).Times(1)
 
 	// WHEN
 	res := c.reconcile(context.Background(), "namespace/name")
