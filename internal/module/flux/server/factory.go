@@ -72,7 +72,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 							":verify_project_access_errs:" +
 							base64.StdEncoding.EncodeToString(api.AgentToken2key(cacheKey.agentToken)) +
 							":" +
-							cacheKey.projectId
+							cacheKey.projectID
 					},
 				},
 				config.TraceProvider.Tracer(flux.ModuleName),

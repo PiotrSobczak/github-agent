@@ -116,8 +116,8 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
 func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRpcApi, agentID int64,
-	projectId string) (bool, error) {
-	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectId)
+	projectID string) (bool, error) {
+	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {
 	case err == nil:
 		return hasAccess, nil
@@ -137,14 +137,14 @@ type projectAccessClient struct {
 	projectAccessCache *cache.CacheWithErr[projectAccessCacheKey, bool]
 }
 
-func (c *projectAccessClient) VerifyProjectAccess(ctx context.Context, agentToken api.AgentToken, projectId string) (bool, error) {
-	key := projectAccessCacheKey{agentToken: agentToken, projectId: projectId}
+func (c *projectAccessClient) VerifyProjectAccess(ctx context.Context, agentToken api.AgentToken, projectID string) (bool, error) {
+	key := projectAccessCacheKey{agentToken: agentToken, projectID: projectID}
 	return c.projectAccessCache.GetItem(ctx, key, func() (bool, error) {
-		return gapi.VerifyProjectAccess(ctx, c.gitLabClient, agentToken, projectId, gitlab.WithoutRetries())
+		return gapi.VerifyProjectAccess(ctx, c.gitLabClient, agentToken, projectID, gitlab.WithoutRetries())
 	})
 }
 
 type projectAccessCacheKey struct {
 	agentToken api.AgentToken
-	projectId  string
+	projectID  string
 }
