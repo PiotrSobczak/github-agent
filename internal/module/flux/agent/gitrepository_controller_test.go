@@ -178,7 +178,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -210,7 +210,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
-		corev1ApiClient:   mockCoreV1APIClient,
+		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
@@ -236,7 +236,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
-		corev1ApiClient:   mockCoreV1APIClient,
+		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
@@ -266,7 +266,7 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -298,7 +298,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -336,7 +336,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 

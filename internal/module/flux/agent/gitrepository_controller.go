@@ -59,7 +59,7 @@ type gitRepositoryController struct {
 	receiverInformerCacheHasSynced      cache.InformerSynced
 	projectReconciler                   projectReconciler
 	receiverAPIClient                   dynamic.NamespaceableResourceInterface
-	corev1ApiClient                     v1.CoreV1Interface
+	corev1APIClient                     v1.CoreV1Interface
 	workqueue                           workqueue.RateLimitingInterface
 }
 
@@ -73,7 +73,7 @@ func newGitRepositoryController(
 	receiverInformer informers.GenericInformer,
 	projectReconciler projectReconciler,
 	receiverAPIClient dynamic.NamespaceableResourceInterface,
-	corev1ApiClient v1.CoreV1Interface) (*gitRepositoryController, error) {
+	corev1APIClient v1.CoreV1Interface) (*gitRepositoryController, error) {
 	queue := workqueue.NewNamedRateLimitingQueue(workqueue.DefaultControllerRateLimiter(), "GitRepositories")
 
 	gitRepositorySharedInformer := gitRepositoryInformer.Informer()
@@ -89,7 +89,7 @@ func newGitRepositoryController(
 		receiverInformerCacheHasSynced:      receiverSharedInformer.HasSynced,
 		projectReconciler:                   projectReconciler,
 		receiverAPIClient:                   receiverAPIClient,
-		corev1ApiClient:                     corev1ApiClient,
+		corev1APIClient:                     corev1APIClient,
 		workqueue:                           queue,
 	}
 
@@ -384,7 +384,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, 
 }
 
 func (c *gitRepositoryController) reconcileWebhookReceiverSecret(ctx context.Context, secret *applycorev1.SecretApplyConfiguration, gitRepositoryName string) error {
-	secrets := c.corev1ApiClient.Secrets(*secret.Namespace)
+	secrets := c.corev1APIClient.Secrets(*secret.Namespace)
 	if _, err := secrets.Apply(ctx, secret, metav1.ApplyOptions{FieldManager: modagent.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
 			c.log.Debug("Unable to apply Secret, because there is a newer version of it available", logz.NamespacedName(*secret.Namespace+*secret.Name))
