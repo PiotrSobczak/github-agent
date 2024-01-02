@@ -69,11 +69,11 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 func TestGitRepositoryController_ProcessNextItemWithInvalidObject(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAgentApi := mock_modagent.NewMockApi(ctrl)
+	mockAgentAPI := mock_modagent.NewMockApi(ctrl)
 	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
 	c := &gitRepositoryController{
 		log:       zaptest.NewLogger(t),
-		api:       mockAgentApi,
+		api:       mockAgentAPI,
 		workqueue: mockWorkqueue,
 	}
 
@@ -83,7 +83,7 @@ func TestGitRepositoryController_ProcessNextItemWithInvalidObject(t *testing.T) 
 	mockWorkqueue.EXPECT().Get().Return(notAString, false)
 	mockWorkqueue.EXPECT().Forget(notAString)
 	mockWorkqueue.EXPECT().Done(notAString)
-	mockAgentApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
+	mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 
 	// WHEN
 	_ = c.processNextItem(context.Background())
@@ -212,7 +212,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1ApiClient,
 		gitLabExternalUrl: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentId:           1,
+		agentID:           1,
 	}
 
 	// Secret
@@ -238,7 +238,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1ApiClient,
 		gitLabExternalUrl: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentId:           1,
+		agentID:           1,
 	}
 
 	// Secret

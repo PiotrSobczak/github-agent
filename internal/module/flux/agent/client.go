@@ -31,8 +31,8 @@ const (
 // client represents the client part of the Flux agent module.
 type client struct {
 	log                            *zap.Logger
-	agentApi                       modagent.Api
-	agentId                        int64
+	agentAPI                       modagent.Api
+	agentID                        int64
 	fluxGitLabClient               rpc.GitLabFluxClient
 	pollCfgFactory                 retry.PollConfigFactory
 	receiverIndexer                cache.Indexer
@@ -55,7 +55,7 @@ type projectReconciler interface {
 
 // newClient adds an index on the given indexer and returns a new client.
 // The added index maps GitLab project paths to receiver objects, see createProjectIndex
-func newClient(log *zap.Logger, agentApi modagent.Api, agentId int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
+func newClient(log *zap.Logger, agentAPI modagent.Api, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
 	err := addProjectIndex(receiverIndexer)
 	if err != nil {
 		return nil, err
@@ -63,8 +63,8 @@ func newClient(log *zap.Logger, agentApi modagent.Api, agentId int64, fluxGitLab
 	updateProjectsToReconcileC := make(chan []string)
 	return &client{
 		log:                            log,
-		agentApi:                       agentApi,
-		agentId:                        agentId,
+		agentAPI:                       agentAPI,
+		agentID:                        agentID,
 		fluxGitLabClient:               fluxGitLabClient,
 		pollCfgFactory:                 pollCfgFactory,
 		receiverIndexer:                receiverIndexer,
@@ -194,7 +194,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 		defer cancel() // ensure streaming call is canceled
 		rpcClient, err := c.fluxGitLabClient.ReconcileProjects(ctx, req, grpc.WaitForReady(true))
 		if err != nil {
-			c.agentApi.HandleProcessingError(ctx, c.log, c.agentId, "Failed to reconcile projects", err)
+			c.agentAPI.HandleProcessingError(ctx, c.log, c.agentID, "Failed to reconcile projects", err)
 			return nil, retry.Backoff
 		}
 
@@ -210,7 +210,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 					c.log.Debug("ReconcileProjects request has been canceled, backing off and awaiting cancellation")
 					return nil, retry.Backoff
 				}
-				c.agentApi.HandleProcessingError(ctx, c.log, c.agentId, "Failed to receive project to reconcile", err)
+				c.agentAPI.HandleProcessingError(ctx, c.log, c.agentID, "Failed to receive project to reconcile", err)
 				return nil, retry.Backoff
 			}
 
