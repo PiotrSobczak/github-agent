@@ -74,15 +74,15 @@ func TestModule_DefaultAndValidateConfiguration_WithWebhookReceiverUrlConfig(t *
 func TestModule_FailedToGetCRD(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(nil, errors.New("expected error during test"))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	assert.ErrorContains(t, err, "unable to get CRD")
@@ -92,15 +92,15 @@ func TestModule_FailedToGetCRD(t *testing.T) {
 func TestModule_CRDNotFound(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(nil, kubeerrors.NewNotFound(testSupportedCrd.GroupResource(), testSupportedCrd.GroupResource().String()))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -110,11 +110,11 @@ func TestModule_CRDNotFound(t *testing.T) {
 func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).
 		Return(&v1.CustomResourceDefinition{
 			Spec: v1.CustomResourceDefinitionSpec{
@@ -140,7 +140,7 @@ func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -150,11 +150,11 @@ func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).
 		Return(&v1.CustomResourceDefinition{
 			Spec: v1.CustomResourceDefinitionSpec{
@@ -184,7 +184,7 @@ func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -194,10 +194,10 @@ func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).
 		Return(&v1.CustomResourceDefinition{
 			Spec: v1.CustomResourceDefinitionSpec{
@@ -227,7 +227,7 @@ func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -237,11 +237,11 @@ func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T
 func TestModule_CRDNotEstablished(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
@@ -254,7 +254,7 @@ func TestModule_CRDNotEstablished(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -264,11 +264,11 @@ func TestModule_CRDNotEstablished(t *testing.T) {
 func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
@@ -289,7 +289,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -299,11 +299,11 @@ func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
@@ -324,7 +324,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
@@ -334,11 +334,11 @@ func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 func TestModule_SuccessfullyEstablishedCRD(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockApiExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
+	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
 	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
 
 	// setup mock expectations
-	mockApiExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
+	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
@@ -359,7 +359,7 @@ func TestModule_SuccessfullyEstablishedCRD(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockApiExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
 
 	// THEN
 	require.NoError(t, err)
