@@ -23,8 +23,8 @@ const (
 	reconcileProjectsResetDuration = 10 * time.Minute
 	reconcileProjectsBackoffFactor = 2.0
 	reconcileProjectsJitter        = 1.0
-	projectAccessCacheTtl          = 5 * time.Minute
-	projectAccessCacheErrTtl       = 1 * time.Minute
+	projectAccessCacheTTL          = 5 * time.Minute
+	projectAccessCacheErrTTL       = 1 * time.Minute
 
 	fluxNotifiedCounterMetricName             = "flux_git_push_notifications_total"
 	fluxDroppedNotificationsCounterMetricName = "flux_dropped_git_push_notifications_total"
@@ -60,8 +60,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		projectAccessClient: &projectAccessClient{
 			gitLabClient: config.GitLabClient,
 			projectAccessCache: cache.NewWithError[projectAccessCacheKey, bool](
-				projectAccessCacheTtl,
-				projectAccessCacheErrTtl,
+				projectAccessCacheTTL,
+				projectAccessCacheErrTTL,
 				&redistool.ErrCacher[projectAccessCacheKey]{
 					Log:          config.Log,
 					ErrRep:       modshared.ApiToErrReporter(config.Api),
