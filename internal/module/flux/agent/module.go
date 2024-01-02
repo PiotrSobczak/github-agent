@@ -31,7 +31,7 @@ var (
 
 type module struct {
 	log               *zap.Logger
-	k8sExtApiClient   apiextensionsv1client.ApiextensionsV1Interface
+	k8sExtAPIClient   apiextensionsv1client.ApiextensionsV1Interface
 	informersFactory  func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer)
 	clientFactory     clientFactory
 	controllerFactory controllerFactory
@@ -99,7 +99,7 @@ func (m *module) Name() string {
 
 func (m *module) isFluxInstalled(ctx context.Context) bool {
 	for _, crd := range requiredFluxCrds {
-		ok, err := checkCRDExistsAndEstablished(ctx, m.k8sExtApiClient, crd)
+		ok, err := checkCRDExistsAndEstablished(ctx, m.k8sExtAPIClient, crd)
 		if err != nil {
 			m.log.Error("Unable to check if CRD is installed", logz.K8sGroup(crd.Group), logz.Error(err))
 			return false

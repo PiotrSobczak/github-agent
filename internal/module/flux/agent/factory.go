@@ -76,7 +76,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	return &module{
 		log:             config.Log,
-		k8sExtApiClient: extAPIClient,
+		k8sExtAPIClient: extAPIClient,
 		informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
 			informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
 			gitRepositoryInformer := informerFactory.ForResource(sourcev1.GroupVersion.WithResource("gitrepositories"))
