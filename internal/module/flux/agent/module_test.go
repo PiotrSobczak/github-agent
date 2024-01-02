@@ -19,7 +19,7 @@ import (
 var (
 	testSupportedCRD             = requiredFluxCrds[0]
 	testSupportedCRDResourceName = testSupportedCRD.GroupResource().String()
-	testSupportedCrdVersion      = testSupportedCRD.Version
+	testSupportedCRDVersion      = testSupportedCRD.Version
 )
 
 var (
@@ -168,7 +168,7 @@ func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 						Served: true,
 					},
 					{
-						Name:   testSupportedCrdVersion,
+						Name:   testSupportedCRDVersion,
 						Served: false,
 					},
 				},
@@ -211,7 +211,7 @@ func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T
 						Served: true,
 					},
 					{
-						Name:   testSupportedCrdVersion,
+						Name:   testSupportedCRDVersion,
 						Served: true,
 					},
 				},
@@ -246,7 +246,7 @@ func TestModule_CRDNotEstablished(t *testing.T) {
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
 				{
-					Name:   testSupportedCrdVersion,
+					Name:   testSupportedCRDVersion,
 					Served: true,
 				},
 			},
@@ -273,7 +273,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
 				{
-					Name:   testSupportedCrdVersion,
+					Name:   testSupportedCRDVersion,
 					Served: true,
 				},
 			},
@@ -308,7 +308,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
 				{
-					Name:   testSupportedCrdVersion,
+					Name:   testSupportedCRDVersion,
 					Served: true,
 				},
 			},
@@ -343,7 +343,7 @@ func TestModule_SuccessfullyEstablishedCRD(t *testing.T) {
 		Spec: v1.CustomResourceDefinitionSpec{
 			Versions: []v1.CustomResourceDefinitionVersion{
 				{
-					Name:   testSupportedCrdVersion,
+					Name:   testSupportedCRDVersion,
 					Served: true,
 				},
 			},
