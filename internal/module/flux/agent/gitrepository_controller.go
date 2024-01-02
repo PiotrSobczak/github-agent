@@ -39,7 +39,7 @@ const (
 	managedByAnnotationValue = "gitlab"
 	// Annotation key that has a GitLab project full path as its value, e.g. `gitlab-org/gitlab`.
 	projectAnnotationKey   = "agent.gitlab.com/project"
-	agentIdAnnotationKey   = "agent.gitlab.com/id"
+	agentIDAnnotationKey   = "agent.gitlab.com/id"
 	receiverSecretInterval = 5 * time.Minute
 	maxReceiverNameLength  = 63
 	maxSecretNameLength    = 253
@@ -408,7 +408,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 		return
 	}
 
-	if agentID := secret.Annotations[agentIdAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
+	if agentID := secret.Annotations[agentIDAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
 		// we don't manage this object, so let's ignore it.
 		return
 	}
@@ -434,7 +434,7 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
+				agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 				projectAnnotationKey:   project,
 			},
 		},
@@ -468,7 +468,7 @@ func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository)
 				WithController(true)).
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
-			agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
+			agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 		}).
 		WithData(map[string][]byte{"token": {}})
 }

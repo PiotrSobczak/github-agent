@@ -219,7 +219,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
-				agentIdAnnotationKey: "1",
+				agentIDAnnotationKey: "1",
 			},
 		},
 	}, nil)
@@ -245,7 +245,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
-				agentIdAnnotationKey: "another-agent",
+				agentIDAnnotationKey: "another-agent",
 			},
 		},
 	}, nil)
