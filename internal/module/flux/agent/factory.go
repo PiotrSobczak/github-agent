@@ -85,7 +85,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			return gitRepositoryInformer, receiverInformer, receiverIndexer
 		},
 		clientFactory: func(ctx context.Context, cfgUrl string, receiverIndexer cache.Indexer) (*client, error) {
-			agentId, err := config.Api.GetAgentId(ctx)
+			agentID, err := config.Api.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -98,7 +98,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			return newClient(
 				config.Log,
 				config.Api,
-				agentId,
+				agentID,
 				rpc.NewGitLabFluxClient(config.KasConn),
 				retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 					reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter),
@@ -108,7 +108,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			)
 		},
 		controllerFactory: func(ctx context.Context, gitRepositoryInformer informers.GenericInformer, receiverInformer informers.GenericInformer, projectReconciler projectReconciler) (controller, error) {
-			agentId, err := config.Api.GetAgentId(ctx)
+			agentID, err := config.Api.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -117,7 +117,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
-			return newGitRepositoryController(ctx, config.Log, config.Api, agentId, gitLabExternalUrl, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
+			return newGitRepositoryController(ctx, config.Log, config.Api, agentID, gitLabExternalUrl, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
 		},
 	}, nil
 }

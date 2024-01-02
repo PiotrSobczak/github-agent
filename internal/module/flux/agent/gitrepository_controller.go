@@ -52,7 +52,7 @@ var (
 type gitRepositoryController struct {
 	log                                 *zap.Logger
 	api                                 modagent.Api
-	agentId                             int64
+	agentID                             int64
 	gitLabExternalUrl                   url.URL
 	gitRepositoryInformerCacheHasSynced cache.InformerSynced
 	gitRepositoryLister                 cache.GenericLister
@@ -67,7 +67,7 @@ func newGitRepositoryController(
 	ctx context.Context,
 	log *zap.Logger,
 	api modagent.Api,
-	agentId int64,
+	agentID int64,
 	gitLabExternalUrl url.URL,
 	gitRepositoryInformer informers.GenericInformer,
 	receiverInformer informers.GenericInformer,
@@ -82,7 +82,7 @@ func newGitRepositoryController(
 	c := &gitRepositoryController{
 		log:                                 log,
 		api:                                 api,
-		agentId:                             agentId,
+		agentID:                             agentID,
 		gitLabExternalUrl:                   gitLabExternalUrl,
 		gitRepositoryInformerCacheHasSynced: gitRepositorySharedInformer.HasSynced,
 		gitRepositoryLister:                 gitRepositoryInformer.Lister(),
@@ -185,7 +185,7 @@ func (c *gitRepositoryController) processNextItem(ctx context.Context) bool {
 
 	err := c.processItem(ctx, obj)
 	if err != nil {
-		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(obj)), c.agentId, "Failed to reconcile GitRepository", err)
+		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(obj)), c.agentID, "Failed to reconcile GitRepository", err)
 	}
 	return true
 }
@@ -283,13 +283,13 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryUrl(gitRepository.Spec.URL), logz.ProjectId(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
-	secret := newWebhookReceiverSecret(c.agentId, &gitRepository)
+	secret := newWebhookReceiverSecret(c.agentID, &gitRepository)
 	if err = c.reconcileWebhookReceiverSecret(ctx, secret, gitRepository.Name); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
 
 	// reconcile the actual Receiver
-	receiver := newWebhookReceiver(c.agentId, &gitRepository, gitRepositoryGitLabPath, *secret.Name)
+	receiver := newWebhookReceiver(c.agentID, &gitRepository, gitRepositoryGitLabPath, *secret.Name)
 	if err = c.reconcileWebhookReceiver(ctx, receiver); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
@@ -324,12 +324,12 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 	if object, ok = obj.(metav1.Object); !ok {
 		tombstone, ok := obj.(cache.DeletedFinalStateUnknown)
 		if !ok {
-			c.api.HandleProcessingError(ctx, c.log, c.agentId, "Failed to handle Receiver object", errors.New("unable to decode object, invalid type"))
+			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to decode object, invalid type"))
 			return
 		}
 		object, ok = tombstone.Obj.(metav1.Object)
 		if !ok {
-			c.api.HandleProcessingError(ctx, c.log, c.agentId, "Failed to handle Receiver object", errors.New("unable to decode tombstone object, invalid type"))
+			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to decode tombstone object, invalid type"))
 			return
 		}
 		c.log.Debug("Recovered deleted object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
@@ -343,7 +343,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 	// If this object is not owned by a GitRepository, we should not do anything more with it.
 	gv, err := schema.ParseGroupVersion(ownerRef.APIVersion)
 	if err != nil {
-		c.api.HandleProcessingError(ctx, c.log, c.agentId, fmt.Sprintf("Failed to parse Receiver owner group version %q", ownerRef.APIVersion), err)
+		c.api.HandleProcessingError(ctx, c.log, c.agentID, fmt.Sprintf("Failed to parse Receiver owner group version %q", ownerRef.APIVersion), err)
 		return
 	}
 
@@ -356,7 +356,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 		if kubeerrors.IsNotFound(err) {
 			c.log.Debug("Ignoring orphaned Receiver object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
 		} else {
-			c.api.HandleProcessingError(ctx, c.log, c.agentId, "Failed to handle Receiver object", errors.New("unable to get owner reference of Receiver"))
+			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to get owner reference of Receiver"))
 		}
 		return
 	}
@@ -408,7 +408,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 		return
 	}
 
-	if agentId := secret.Annotations[agentIdAnnotationKey]; agentId != strconv.FormatInt(c.agentId, 10) {
+	if agentID := secret.Annotations[agentIdAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
 		// we don't manage this object, so let's ignore it.
 		return
 	}
@@ -420,7 +420,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 
 // newWebhookReceiver instantiates a new Receiver object.
 // The name of the Receiver object must adhere to RFC 1123 with a length of max 63 characters.
-func newWebhookReceiver(agentId int64, repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
+func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
 	return &notificationv1.Receiver{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       notificationv1.ReceiverKind,
@@ -434,7 +434,7 @@ func newWebhookReceiver(agentId int64, repository *sourcev1.GitRepository, proje
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				agentIdAnnotationKey:   strconv.FormatInt(agentId, 10),
+				agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
 				projectAnnotationKey:   project,
 			},
 		},
@@ -456,7 +456,7 @@ func newWebhookReceiver(agentId int64, repository *sourcev1.GitRepository, proje
 	}
 }
 
-func newWebhookReceiverSecret(agentId int64, repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
+func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
 	return applycorev1.Secret(objectWithPrefix("receiver-"+repository.Name, maxSecretNameLength), repository.Namespace).
 		WithOwnerReferences(
 			applymetav1.OwnerReference().
@@ -468,7 +468,7 @@ func newWebhookReceiverSecret(agentId int64, repository *sourcev1.GitRepository)
 				WithController(true)).
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
-			agentIdAnnotationKey:   strconv.FormatInt(agentId, 10),
+			agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
 		}).
 		WithData(map[string][]byte{"token": {}})
 }
