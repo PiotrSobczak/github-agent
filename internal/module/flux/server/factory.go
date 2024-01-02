@@ -50,7 +50,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 	rpc.RegisterGitLabFluxServer(config.AgentServer, &server{
-		serverApi:               config.Api,
+		serverAPI:               config.Api,
 		notifiedCounter:         promNotifiedCounter,
 		notifiedUsageCounter:    config.UsageTracker.RegisterCounter(fluxNotifiedCounterMetricName),
 		notifiedProjectsCounter: config.UsageTracker.RegisterUniqueCounter(fluxNotifiedProjectsCounterMetricName),

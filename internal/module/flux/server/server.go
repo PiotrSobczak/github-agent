@@ -28,7 +28,7 @@ const (
 
 type server struct {
 	rpc.UnimplementedGitLabFluxServer
-	serverApi               modserver.Api
+	serverAPI               modserver.Api
 	notifiedCounter         otelmetric.Int64Counter
 	notifiedUsageCounter    usage_metrics.Counter
 	notifiedProjectsCounter usage_metrics.UniqueCounter
@@ -92,7 +92,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 	log.Debug("Started reconcile projects ...")
 	defer log.Debug("Stopped reconcile projects ...")
 	projects := req.ToProjectSet()
-	s.serverApi.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
+	s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
 		if _, ok := projects[e.Project.FullPath]; !ok {
 			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
 			// which on GitLab.com is thousands per minute.
