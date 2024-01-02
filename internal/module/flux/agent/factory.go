@@ -84,13 +84,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			receiverIndexer := receiverInformer.Informer().GetIndexer()
 			return gitRepositoryInformer, receiverInformer, receiverIndexer
 		},
-		clientFactory: func(ctx context.Context, cfgUrl string, receiverIndexer cache.Indexer) (*client, error) {
+		clientFactory: func(ctx context.Context, cfgURL string, receiverIndexer cache.Indexer) (*client, error) {
 			agentID, err := config.Api.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			rt, err := newGitRepositoryReconcileTrigger(cfgUrl, kubeAPIurl, kubeApiRoundTripper, http.DefaultTransport)
+			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIurl, kubeApiRoundTripper, http.DefaultTransport)
 			if err != nil {
 				return nil, err
 			}
