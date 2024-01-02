@@ -151,7 +151,7 @@ func TestGitRepositoryController_DropGitRepositoryNotInConfiguredGitLabWithSucce
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "another-host.example.com"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "another-host.example.com"},
 	}
 
 	// setup mock expectations
@@ -179,7 +179,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverApiClient:   mockReceiverApiClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations
@@ -211,7 +211,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1ApiClient,
-		gitLabExternalUrl: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
 
@@ -237,7 +237,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1ApiClient,
-		gitLabExternalUrl: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
 
@@ -267,7 +267,7 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverApiClient:   mockReceiverApiClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations
@@ -299,7 +299,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverApiClient:   mockReceiverApiClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations
@@ -337,7 +337,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverApiClient:   mockReceiverApiClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations
@@ -373,7 +373,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 		gitRepositoryLister: mockGitRepositoryLister,
 		projectReconciler:   mockProjectReconciler,
 		workqueue:           mockWorkqueue,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations
@@ -399,7 +399,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 		gitRepositoryLister: mockGitRepositoryLister,
 		projectReconciler:   mockProjectReconciler,
 		workqueue:           mockWorkqueue,
-		gitLabExternalUrl:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
+		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
 	// setup mock expectations

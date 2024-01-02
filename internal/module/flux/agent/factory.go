@@ -112,12 +112,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			if err != nil {
 				return nil, err
 			}
-			gitLabExternalUrl, err := config.Api.GetGitLabExternalUrl(ctx)
+			gitLabExternalURL, err := config.Api.GetGitLabExternalUrl(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			return newGitRepositoryController(ctx, config.Log, config.Api, agentID, gitLabExternalUrl, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
+			return newGitRepositoryController(ctx, config.Log, config.Api, agentID, gitLabExternalURL, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
 		},
 	}, nil
 }

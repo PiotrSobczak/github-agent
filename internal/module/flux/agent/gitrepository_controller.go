@@ -53,7 +53,7 @@ type gitRepositoryController struct {
 	log                                 *zap.Logger
 	api                                 modagent.Api
 	agentID                             int64
-	gitLabExternalUrl                   url.URL
+	gitLabExternalURL                   url.URL
 	gitRepositoryInformerCacheHasSynced cache.InformerSynced
 	gitRepositoryLister                 cache.GenericLister
 	receiverInformerCacheHasSynced      cache.InformerSynced
@@ -68,7 +68,7 @@ func newGitRepositoryController(
 	log *zap.Logger,
 	api modagent.Api,
 	agentID int64,
-	gitLabExternalUrl url.URL,
+	gitLabExternalURL url.URL,
 	gitRepositoryInformer informers.GenericInformer,
 	receiverInformer informers.GenericInformer,
 	projectReconciler projectReconciler,
@@ -83,7 +83,7 @@ func newGitRepositoryController(
 		log:                                 log,
 		api:                                 api,
 		agentID:                             agentID,
-		gitLabExternalUrl:                   gitLabExternalUrl,
+		gitLabExternalURL:                   gitLabExternalURL,
 		gitRepositoryInformerCacheHasSynced: gitRepositorySharedInformer.HasSynced,
 		gitRepositoryLister:                 gitRepositoryInformer.Lister(),
 		receiverInformerCacheHasSynced:      receiverSharedInformer.HasSynced,
@@ -270,8 +270,8 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to parse GitRepository URL %q: %w", gitRepository.Spec.URL, err)}
 	}
 
-	if c.gitLabExternalUrl.Hostname() != grUrl.Hostname() {
-		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.Url(c.gitLabExternalUrl.Hostname()), logz.Url(grUrl.Hostname()))
+	if c.gitLabExternalURL.Hostname() != grUrl.Hostname() {
+		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.Url(c.gitLabExternalURL.Hostname()), logz.Url(grUrl.Hostname()))
 		return reconciliationResult{status: Success}
 	}
 
