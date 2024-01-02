@@ -170,14 +170,14 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	ctrl := gomock.NewController(t)
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
-	mockReceiverApiClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
+	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverApiClient,
+		receiverApiClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -193,7 +193,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverApiClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
 	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 
 	// WHEN
@@ -259,13 +259,13 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	ctrl := gomock.NewController(t)
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
-	mockReceiverApiClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
+	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverApiClient,
+		receiverApiClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -290,14 +290,14 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	ctrl := gomock.NewController(t)
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
-	mockReceiverApiClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
+	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverApiClient,
+		receiverApiClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -313,7 +313,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverApiClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
 	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("expected apply failure for receiver")).Times(1)
 
 	// WHEN
@@ -328,14 +328,14 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	ctrl := gomock.NewController(t)
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
-	mockReceiverApiClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
+	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverApiClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1ApiClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverApiClient,
+		receiverApiClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1ApiClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -351,7 +351,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
-	mockReceiverApiClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
+	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverApiClient)
 	mockNamespacedReceiverApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, kubeerrors.NewConflict(schema.GroupResource{}, "test", errors.New("conflict"))).Times(1)
 
 	// WHEN
