@@ -275,7 +275,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Success}
 	}
 
-	gitRepositoryGitLabPath, err := getProjectPathFromRepositoryUrl(gitRepository.Spec.URL)
+	gitRepositoryGitLabPath, err := getProjectPathFromRepositoryURL(gitRepository.Spec.URL)
 	if err != nil {
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to extract GitLab project path from URL: %w", err)}
 	}
@@ -491,10 +491,10 @@ func objectWithPrefix(name string, n int) string {
 	return result
 }
 
-// getProjectPathFromRepositoryUrl converts a full HTTP(S) or SSH Url into a GitLab full project path
+// getProjectPathFromRepositoryURL converts a full HTTP(S) or SSH Url into a GitLab full project path
 // Flux does not support the SCP-like syntax for SSH and requires a correct SSH Url.
 // See https://fluxcd.io/flux/components/source/gitrepositories/#url
-func getProjectPathFromRepositoryUrl(fullURL string) (string, error) {
+func getProjectPathFromRepositoryURL(fullURL string) (string, error) {
 	u, err := url.Parse(fullURL)
 	if err != nil {
 		return "", err

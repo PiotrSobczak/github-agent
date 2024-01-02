@@ -57,7 +57,7 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualFullPath, err := getProjectPathFromRepositoryUrl(tc.fullURL)
+			actualFullPath, err := getProjectPathFromRepositoryURL(tc.fullURL)
 
 			// THEN
 			require.NoError(t, err)
