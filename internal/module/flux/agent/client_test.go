@@ -136,7 +136,7 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 			ch := make(chan []string, 1)
 			c := client{
 				log:                            zaptest.NewLogger(t),
-				agentApi:                       mockAgentAPI,
+				agentAPI:                       mockAgentAPI,
 				receiverIndexer:                mockReceiverIndexer,
 				fluxGitLabClient:               mockGitLabFluxClient,
 				updateProjectsToReconcileC:     ch,
@@ -220,7 +220,7 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 	ch := make(chan []string)
 	c := client{
 		log:                            zaptest.NewLogger(t),
-		agentApi:                       mockAgentAPI,
+		agentAPI:                       mockAgentAPI,
 		fluxGitLabClient:               mockGitLabFluxClient,
 		receiverIndexer:                mockReceiverIndexer,
 		updateProjectsToReconcileC:     ch,
