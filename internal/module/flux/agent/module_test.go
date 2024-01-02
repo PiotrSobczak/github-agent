@@ -17,9 +17,9 @@ import (
 )
 
 var (
-	testSupportedCrd             = requiredFluxCrds[0]
-	testSupportedCrdResourceName = testSupportedCrd.GroupResource().String()
-	testSupportedCrdVersion      = testSupportedCrd.Version
+	testSupportedCRD             = requiredFluxCrds[0]
+	testSupportedCrdResourceName = testSupportedCRD.GroupResource().String()
+	testSupportedCrdVersion      = testSupportedCRD.Version
 )
 
 var (
@@ -82,7 +82,7 @@ func TestModule_FailedToGetCRD(t *testing.T) {
 	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(nil, errors.New("expected error during test"))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	assert.ErrorContains(t, err, "unable to get CRD")
@@ -97,10 +97,10 @@ func TestModule_CRDNotFound(t *testing.T) {
 
 	// setup mock expectations
 	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(nil, kubeerrors.NewNotFound(testSupportedCrd.GroupResource(), testSupportedCrd.GroupResource().String()))
+	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCrdResourceName, gomock.Any()).Return(nil, kubeerrors.NewNotFound(testSupportedCRD.GroupResource(), testSupportedCRD.GroupResource().String()))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -140,7 +140,7 @@ func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -184,7 +184,7 @@ func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -227,7 +227,7 @@ func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T
 		}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -254,7 +254,7 @@ func TestModule_CRDNotEstablished(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -289,7 +289,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -324,7 +324,7 @@ func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -359,7 +359,7 @@ func TestModule_SuccessfullyEstablishedCRD(t *testing.T) {
 	}, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCrd)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
