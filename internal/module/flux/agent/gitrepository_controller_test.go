@@ -173,7 +173,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
@@ -187,10 +187,10 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockNamespaceLister.EXPECT().Get("name").Return(getTestGitRepositoryAsRuntimeObject(t), nil)
 
 	// Secret
-	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsApiClient)
-	mockSecretsApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
+	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsAPIClient)
+	mockSecretsAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
 	// The following expectations are for the removal of the receiver secret with the deprecated name
-	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
+	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
 	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
@@ -207,7 +207,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1APIClient,
@@ -216,24 +216,24 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	}
 
 	// Secret
-	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
+	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
 				agentIdAnnotationKey: "1",
 			},
 		},
 	}, nil)
-	mockSecretsApiClient.EXPECT().Delete(gomock.Any(), "gitlab-test", gomock.Any())
+	mockSecretsAPIClient.EXPECT().Delete(gomock.Any(), "gitlab-test", gomock.Any())
 
 	// WHEN
-	c.deleteDeprecatedReceiverSecret(context.Background(), mockSecretsApiClient, "gitlab-test")
+	c.deleteDeprecatedReceiverSecret(context.Background(), mockSecretsAPIClient, "gitlab-test")
 }
 
 func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
 		corev1ApiClient:   mockCoreV1APIClient,
@@ -242,7 +242,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	}
 
 	// Secret
-	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
+	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
 				agentIdAnnotationKey: "another-agent",
@@ -251,7 +251,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	}, nil)
 
 	// WHEN
-	c.deleteDeprecatedReceiverSecret(context.Background(), mockSecretsApiClient, "gitlab-test")
+	c.deleteDeprecatedReceiverSecret(context.Background(), mockSecretsAPIClient, "gitlab-test")
 }
 
 func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitRepository(t *testing.T) {
@@ -261,7 +261,7 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
@@ -275,8 +275,8 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	mockNamespaceLister.EXPECT().Get("name").Return(getTestGitRepositoryAsRuntimeObject(t), nil)
 
 	// Secret
-	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsApiClient)
-	mockSecretsApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("expected apply failure for secret")).Times(1)
+	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsAPIClient)
+	mockSecretsAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("expected apply failure for secret")).Times(1)
 
 	// WHEN
 	res := c.reconcile(context.Background(), "namespace/name")
@@ -293,7 +293,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
@@ -307,10 +307,10 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockNamespaceLister.EXPECT().Get("name").Return(getTestGitRepositoryAsRuntimeObject(t), nil)
 
 	// Secret
-	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsApiClient)
-	mockSecretsApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
+	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsAPIClient)
+	mockSecretsAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
 	// The following expectations are for the removal of the receiver secret with the deprecated name
-	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
+	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
 	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
@@ -331,7 +331,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockReceiverAPIClient := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 	mockNamespacedReceiverAPIClient := mock_k8s.NewMockResourceInterface(ctrl)
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
-	mockSecretsApiClient := mock_k8s.NewMockSecretInterface(ctrl)
+	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
@@ -345,10 +345,10 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockNamespaceLister.EXPECT().Get("name").Return(getTestGitRepositoryAsRuntimeObject(t), nil)
 
 	// Secret
-	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsApiClient)
-	mockSecretsApiClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
+	mockCoreV1APIClient.EXPECT().Secrets("namespace").Return(mockSecretsAPIClient)
+	mockSecretsAPIClient.EXPECT().Apply(gomock.Any(), gomock.Any(), gomock.Any())
 	// The following expectations are for the removal of the receiver secret with the deprecated name
-	mockSecretsApiClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
+	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("dummy error to abort removal"))
 
 	// Receiver
 	mockReceiverAPIClient.EXPECT().Namespace("namespace").Return(mockNamespacedReceiverAPIClient)
