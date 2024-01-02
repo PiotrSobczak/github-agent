@@ -58,7 +58,7 @@ type gitRepositoryController struct {
 	gitRepositoryLister                 cache.GenericLister
 	receiverInformerCacheHasSynced      cache.InformerSynced
 	projectReconciler                   projectReconciler
-	receiverApiClient                   dynamic.NamespaceableResourceInterface
+	receiverAPIClient                   dynamic.NamespaceableResourceInterface
 	corev1ApiClient                     v1.CoreV1Interface
 	workqueue                           workqueue.RateLimitingInterface
 }
@@ -72,7 +72,7 @@ func newGitRepositoryController(
 	gitRepositoryInformer informers.GenericInformer,
 	receiverInformer informers.GenericInformer,
 	projectReconciler projectReconciler,
-	receiverApiClient dynamic.NamespaceableResourceInterface,
+	receiverAPIClient dynamic.NamespaceableResourceInterface,
 	corev1ApiClient v1.CoreV1Interface) (*gitRepositoryController, error) {
 	queue := workqueue.NewNamedRateLimitingQueue(workqueue.DefaultControllerRateLimiter(), "GitRepositories")
 
@@ -88,7 +88,7 @@ func newGitRepositoryController(
 		gitRepositoryLister:                 gitRepositoryInformer.Lister(),
 		receiverInformerCacheHasSynced:      receiverSharedInformer.HasSynced,
 		projectReconciler:                   projectReconciler,
-		receiverApiClient:                   receiverApiClient,
+		receiverAPIClient:                   receiverAPIClient,
 		corev1ApiClient:                     corev1ApiClient,
 		workqueue:                           queue,
 	}
@@ -365,7 +365,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 }
 
 func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, receiver *notificationv1.Receiver) error {
-	namespacedReceiverApiClient := c.receiverApiClient.Namespace(receiver.Namespace)
+	namespacedReceiverApiClient := c.receiverAPIClient.Namespace(receiver.Namespace)
 
 	o, err := runtime.DefaultUnstructuredConverter.ToUnstructured(receiver)
 	if err != nil {

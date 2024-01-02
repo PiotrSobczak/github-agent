@@ -177,7 +177,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -265,7 +265,7 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -297,7 +297,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
@@ -335,7 +335,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
 		corev1ApiClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
