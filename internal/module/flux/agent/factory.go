@@ -54,7 +54,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	extApiClient, err := apiextensionsv1client.NewForConfig(restConfig)
+	extAPIClient, err := apiextensionsv1client.NewForConfig(restConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	return &module{
 		log:             config.Log,
-		k8sExtApiClient: extApiClient,
+		k8sExtApiClient: extAPIClient,
 		informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
 			informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
 			gitRepositoryInformer := informerFactory.ForResource(sourcev1.GroupVersion.WithResource("gitrepositories"))
