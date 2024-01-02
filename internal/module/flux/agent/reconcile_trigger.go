@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	defaultServiceApiBaseUrl = "http://webhook-receiver.flux-system.svc.cluster.local"
+	defaultServiceAPIBaseURL = "http://webhook-receiver.flux-system.svc.cluster.local"
 )
 
 var (
