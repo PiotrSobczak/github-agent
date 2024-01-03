@@ -2,10 +2,8 @@ package agentcfg
 
 import (
 	"testing"
-	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
-	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 func TestValidation_Valid(t *testing.T) {
@@ -77,13 +75,6 @@ func TestValidation_Valid(t *testing.T) {
 		{
 			Name:  "minimal RemoteDevelopmentCF",
 			Valid: &RemoteDevelopmentCF{},
-		},
-		{
-			Name: "RemoteDevelopmentCF with valid intervals",
-			Valid: &RemoteDevelopmentCF{
-				PartialSyncInterval: durationpb.New(1 * time.Second),
-				FullSyncInterval:    durationpb.New(1 * time.Second),
-			},
 		},
 	}
 	testhelpers.AssertValid(t, tests)
@@ -160,13 +151,6 @@ func TestValidation_Invalid(t *testing.T) {
 		{
 			ErrString: "invalid ExtraKeyValCF.Key: value length must be at least 1 bytes; invalid ExtraKeyValCF.Val: value must contain at least 1 item(s)",
 			Invalid:   &ExtraKeyValCF{},
-		},
-		{
-			ErrString: "invalid RemoteDevelopmentCF.PartialSyncInterval: value must be greater than 0s; invalid RemoteDevelopmentCF.FullSyncInterval: value must be greater than 0s",
-			Invalid: &RemoteDevelopmentCF{
-				PartialSyncInterval: durationpb.New(0),
-				FullSyncInterval:    durationpb.New(0),
-			},
 		},
 	}
 	testhelpers.AssertInvalid(t, tests)

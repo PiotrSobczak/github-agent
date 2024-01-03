@@ -15,6 +15,8 @@ import (
 )
 
 const (
+	// TODO: use consistent domain language
+	//       https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/503
 	defaultFullSyncInterval    = 1 * time.Hour
 	defaultPartialSyncInterval = 10 * time.Second
 )
@@ -46,8 +48,8 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 				w := &worker{
 					log:                 m.log,
 					api:                 m.api,
-					fullSyncInterval:    config.GetFullSyncInterval().AsDuration(),
-					partialSyncInterval: config.GetPartialSyncInterval().AsDuration(),
+					fullSyncInterval:    defaultFullSyncInterval,
+					partialSyncInterval: defaultPartialSyncInterval,
 					reconcilerFactory:   m.reconcilerFactory,
 				}
 
@@ -67,14 +69,9 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 	return nil
 }
 
-//goland:noinspection GoUnusedParameter
 func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfiguration) error {
 	prototool.NotNil(&config.RemoteDevelopment)
-
 	// config.RemoteDevelopment.Enabled will default to false if not provided which is expected
-	prototool.Duration(&config.RemoteDevelopment.PartialSyncInterval, defaultPartialSyncInterval)
-	prototool.Duration(&config.RemoteDevelopment.FullSyncInterval, defaultFullSyncInterval)
-
 	return nil
 }
 
