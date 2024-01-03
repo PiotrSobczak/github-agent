@@ -11,6 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
@@ -232,7 +233,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 
 		// 3. Wait for the other kas to say it's ready to start streaming i.e. has a suitable tunnel to an agent
 		err = f.gatewayKasVisitor.Visit(kasStream,
-			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *GatewayKasResponse_NoTunnel) error {
+			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayKasResponse_NoTunnel) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
 				if !noTunnelSent {                                               // send only once
 					noTunnelSent = true
@@ -245,7 +246,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 				}
 				return nil
 			}),
-			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *GatewayKasResponse_TunnelReady) error {
+			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayKasResponse_TunnelReady) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("Ready")
 				return tunnelReadySentinelError
 			}),
@@ -269,7 +270,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 			return nil, retry.Done
 		}
 		// 5. Tell the other kas we are starting streaming
-		err = kasStream.SendMsg(&StartStreaming{})
+		err = kasStream.SendMsg(&rpc.StartStreaming{})
 		if err != nil {
 			f.mu.Unlock()
 			if err == io.EOF { // nolint:errorlint
