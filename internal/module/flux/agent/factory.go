@@ -61,7 +61,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	receiverClient := dynamicClient.Resource(notificationv1.GroupVersion.WithResource("receivers"))
 
-	kubeApiUrl, _, err := defaultServerUrlFor(restConfig)
+	kubeAPIurl, _, err := defaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	return &module{
 		log:             config.Log,
-		k8sExtApiClient: extAPIClient,
+		k8sExtAPIClient: extAPIClient,
 		informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
 			informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
 			gitRepositoryInformer := informerFactory.ForResource(sourcev1.GroupVersion.WithResource("gitrepositories"))
@@ -84,13 +84,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			receiverIndexer := receiverInformer.Informer().GetIndexer()
 			return gitRepositoryInformer, receiverInformer, receiverIndexer
 		},
-		clientFactory: func(ctx context.Context, cfgUrl string, receiverIndexer cache.Indexer) (*client, error) {
+		clientFactory: func(ctx context.Context, cfgURL string, receiverIndexer cache.Indexer) (*client, error) {
 			agentID, err := config.Api.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			rt, err := newGitRepositoryReconcileTrigger(cfgUrl, kubeApiUrl, kubeApiRoundTripper, http.DefaultTransport)
+			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIurl, kubeApiRoundTripper, http.DefaultTransport)
 			if err != nil {
 				return nil, err
 			}
@@ -112,12 +112,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			if err != nil {
 				return nil, err
 			}
-			gitLabExternalUrl, err := config.Api.GetGitLabExternalUrl(ctx)
+			gitLabExternalURL, err := config.Api.GetGitLabExternalUrl(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			return newGitRepositoryController(ctx, config.Log, config.Api, agentID, gitLabExternalUrl, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
+			return newGitRepositoryController(ctx, config.Log, config.Api, agentID, gitLabExternalURL, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
 		},
 	}, nil
 }

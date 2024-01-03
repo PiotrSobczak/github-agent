@@ -16,9 +16,9 @@ import (
 func TestReconcileTrigger_WithKubeProxyApiUrl(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	dummyKubeApiUrl := &url.URL{Scheme: "http", Host: "localhost", Path: "kubeapi"}
+	dummyKubeAPIurl := &url.URL{Scheme: "http", Host: "localhost", Path: "kubeapi"}
 	mockRoundTripper := mock_stdlib.NewMockRoundTripper(ctrl)
-	cfgUrl := "/api/v1/namespaces/flux-system/services/http:webhook-receiver:80/proxy"
+	cfgURL := "/api/v1/namespaces/flux-system/services/http:webhook-receiver:80/proxy"
 	expectedUrl := &url.URL{Scheme: "http", Host: "localhost", Path: "/kubeapi/api/v1/namespaces/flux-system/services/http:webhook-receiver:80/proxy/some/webhook/path"}
 
 	// setup mock expectations
@@ -27,7 +27,7 @@ func TestReconcileTrigger_WithKubeProxyApiUrl(t *testing.T) {
 	})).Return(&http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil).Times(1)
 
 	// WHEN
-	rt, err := newGitRepositoryReconcileTrigger(cfgUrl, dummyKubeApiUrl, mockRoundTripper, nil)
+	rt, err := newGitRepositoryReconcileTrigger(cfgURL, dummyKubeAPIurl, mockRoundTripper, nil)
 	require.NoError(t, err)
 
 	err = rt.reconcile(context.Background(), "/some/webhook/path")
