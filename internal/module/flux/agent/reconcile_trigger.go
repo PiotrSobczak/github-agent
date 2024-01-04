@@ -14,11 +14,11 @@ import (
 )
 
 const (
-	defaultServiceApiBaseUrl = "http://webhook-receiver.flux-system.svc.cluster.local"
+	defaultServiceAPIBaseURL = "http://webhook-receiver.flux-system.svc.cluster.local"
 )
 
 var (
-	kubeProxyApiPathRegex = regexp.MustCompile("/api/v1/namespaces/[^/]+/services/[^/]+/proxy")
+	kubeProxyAPIPathRegex = regexp.MustCompile("/api/v1/namespaces/[^/]+/services/[^/]+/proxy")
 )
 
 type reconcileTrigger interface {
@@ -26,26 +26,26 @@ type reconcileTrigger interface {
 }
 
 type gitrepositoryReconcileTrigger struct {
-	baseUrl url.URL
+	baseURL url.URL
 	rt      http.RoundTripper
 }
 
 func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIurl *url.URL, kubeApiRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitrepositoryReconcileTrigger, error) {
-	if kubeProxyApiPathRegex.MatchString(cfgURL) {
+	if kubeProxyAPIPathRegex.MatchString(cfgURL) {
 		u := *kubeAPIurl
 		u.Path = path.Join(u.Path, cfgURL)
-		return &gitrepositoryReconcileTrigger{baseUrl: u, rt: kubeApiRoundTripper}, nil
+		return &gitrepositoryReconcileTrigger{baseURL: u, rt: kubeApiRoundTripper}, nil
 	} else {
 		u, err := url.Parse(cfgURL)
 		if err != nil {
 			return nil, err
 		}
-		return &gitrepositoryReconcileTrigger{baseUrl: *u, rt: defaultRoundTripper}, nil
+		return &gitrepositoryReconcileTrigger{baseURL: *u, rt: defaultRoundTripper}, nil
 	}
 }
 
 func (t *gitrepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPath string) (retErr error) {
-	u := t.baseUrl
+	u := t.baseURL
 	u.Path = path.Join(u.Path, webhookPath)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), http.NoBody)

@@ -36,7 +36,7 @@ func TestModule_DefaultAndValidateConfiguration_WithoutFluxConfig(t *testing.T) 
 
 	// THEN
 	require.NoError(t, err)
-	assert.Equal(t, defaultServiceApiBaseUrl, cfg.Flux.WebhookReceiverUrl)
+	assert.Equal(t, defaultServiceAPIBaseURL, cfg.Flux.WebhookReceiverUrl)
 }
 
 func TestModule_DefaultAndValidateConfiguration_WithoutWebhookReceiverUrlConfig(t *testing.T) {
@@ -51,7 +51,7 @@ func TestModule_DefaultAndValidateConfiguration_WithoutWebhookReceiverUrlConfig(
 
 	// THEN
 	require.NoError(t, err)
-	assert.Equal(t, defaultServiceApiBaseUrl, cfg.Flux.WebhookReceiverUrl)
+	assert.Equal(t, defaultServiceAPIBaseURL, cfg.Flux.WebhookReceiverUrl)
 }
 
 func TestModule_DefaultAndValidateConfiguration_WithWebhookReceiverUrlConfig(t *testing.T) {

@@ -28,7 +28,7 @@ const (
 
 type server struct {
 	rpc.UnimplementedGitLabFluxServer
-	serverApi               modserver.Api
+	serverAPI               modserver.Api
 	notifiedCounter         otelmetric.Int64Counter
 	notifiedUsageCounter    usage_metrics.Counter
 	notifiedProjectsCounter usage_metrics.UniqueCounter
@@ -39,13 +39,13 @@ type server struct {
 
 func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc.GitLabFlux_ReconcileProjectsServer) error {
 	ctx := server.Context()
-	rpcApi := modserver.AgentRpcApiFromContext(ctx)
-	log := rpcApi.Log()
+	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	log := rpcAPI.Log()
 	var agentInfo *api.AgentInfo
 	var err error
 
-	err = rpcApi.PollWithBackoff(s.pollCfgFactory(), func() (error, retry.AttemptResult) {
-		agentInfo, err = rpcApi.AgentInfo(ctx, log)
+	err = rpcAPI.PollWithBackoff(s.pollCfgFactory(), func() (error, retry.AttemptResult) {
+		agentInfo, err = rpcAPI.AgentInfo(ctx, log)
 		if err != nil {
 			if status.Code(err) == codes.Unavailable {
 				return nil, retry.Backoff
@@ -66,9 +66,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 	defer close(pipe)
 	wg.Start(func() {
 		for project := range pipe {
-			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcApi, agentInfo.Id, project.FullPath)
+			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.Id, project.FullPath)
 			if err != nil {
-				rpcApi.HandleProcessingError(log, agentInfo.Id, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err)
+				rpcAPI.HandleProcessingError(log, agentInfo.Id, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err)
 				continue
 			}
 			if !hasAccess {
@@ -84,7 +84,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 				Project: &rpc.Project{Id: project.FullPath},
 			})
 			if err != nil {
-				_ = rpcApi.HandleIoError(log, fmt.Sprintf("Failed to send reconcile message for project %s", project.FullPath), err)
+				_ = rpcAPI.HandleIoError(log, fmt.Sprintf("Failed to send reconcile message for project %s", project.FullPath), err)
 			}
 		}
 	})
@@ -92,7 +92,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 	log.Debug("Started reconcile projects ...")
 	defer log.Debug("Stopped reconcile projects ...")
 	projects := req.ToProjectSet()
-	s.serverApi.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
+	s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
 		if _, ok := projects[e.Project.FullPath]; !ok {
 			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
 			// which on GitLab.com is thousands per minute.
@@ -115,9 +115,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 // verifyProjectAccess verifies if the given agent has access to the given project.
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
-func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcApi modserver.AgentRpcApi, agentID int64,
-	projectId string) (bool, error) {
-	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcApi.AgentToken(), projectId)
+func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRpcApi, agentID int64,
+	projectID string) (bool, error) {
+	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {
 	case err == nil:
 		return hasAccess, nil
@@ -126,7 +126,7 @@ func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAp
 	case errors.Is(err, context.DeadlineExceeded):
 		err = status.Error(codes.DeadlineExceeded, err.Error())
 	default:
-		rpcApi.HandleProcessingError(log, agentID, "VerifyProjectAccess()", err)
+		rpcAPI.HandleProcessingError(log, agentID, "VerifyProjectAccess()", err)
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return false, err
@@ -137,14 +137,14 @@ type projectAccessClient struct {
 	projectAccessCache *cache.CacheWithErr[projectAccessCacheKey, bool]
 }
 
-func (c *projectAccessClient) VerifyProjectAccess(ctx context.Context, agentToken api.AgentToken, projectId string) (bool, error) {
-	key := projectAccessCacheKey{agentToken: agentToken, projectId: projectId}
+func (c *projectAccessClient) VerifyProjectAccess(ctx context.Context, agentToken api.AgentToken, projectID string) (bool, error) {
+	key := projectAccessCacheKey{agentToken: agentToken, projectID: projectID}
 	return c.projectAccessCache.GetItem(ctx, key, func() (bool, error) {
-		return gapi.VerifyProjectAccess(ctx, c.gitLabClient, agentToken, projectId, gitlab.WithoutRetries())
+		return gapi.VerifyProjectAccess(ctx, c.gitLabClient, agentToken, projectID, gitlab.WithoutRetries())
 	})
 }
 
 type projectAccessCacheKey struct {
 	agentToken api.AgentToken
-	projectId  string
+	projectID  string
 }

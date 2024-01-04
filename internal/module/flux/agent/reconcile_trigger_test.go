@@ -48,7 +48,7 @@ func TestReconcileTrigger_WithDefaultServiceUrl(t *testing.T) {
 	})).Return(&http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil).Times(1)
 
 	// WHEN
-	rt, err := newGitRepositoryReconcileTrigger(defaultServiceApiBaseUrl, nil, nil, mockRoundTripper)
+	rt, err := newGitRepositoryReconcileTrigger(defaultServiceAPIBaseURL, nil, nil, mockRoundTripper)
 	require.NoError(t, err)
 
 	err = rt.reconcile(context.Background(), "/some/webhook/path")
