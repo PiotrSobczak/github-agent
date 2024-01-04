@@ -23,7 +23,7 @@ import (
 )
 
 var (
-	requiredFluxCrds = [...]schema.GroupVersionResource{
+	requiredFluxCRDs = [...]schema.GroupVersionResource{
 		sourcev1.GroupVersion.WithResource("gitrepositories"),
 		notificationv1.GroupVersion.WithResource("receivers"),
 	}
@@ -98,7 +98,7 @@ func (m *module) Name() string {
 }
 
 func (m *module) isFluxInstalled(ctx context.Context) bool {
-	for _, crd := range requiredFluxCrds {
+	for _, crd := range requiredFluxCRDs {
 		ok, err := checkCRDExistsAndEstablished(ctx, m.k8sExtAPIClient, crd)
 		if err != nil {
 			m.log.Error("Unable to check if CRD is installed", logz.K8sGroup(crd.Group), logz.Error(err))
