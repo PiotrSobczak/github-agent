@@ -57,7 +57,7 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualFullPath, err := getProjectPathFromRepositoryUrl(tc.fullURL)
+			actualFullPath, err := getProjectPathFromRepositoryURL(tc.fullURL)
 
 			// THEN
 			require.NoError(t, err)
@@ -177,8 +177,8 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -210,7 +210,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
-		corev1ApiClient:   mockCoreV1APIClient,
+		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
@@ -219,7 +219,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
-				agentIdAnnotationKey: "1",
+				agentIDAnnotationKey: "1",
 			},
 		},
 	}, nil)
@@ -236,7 +236,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
 		log:               zaptest.NewLogger(t),
-		corev1ApiClient:   mockCoreV1APIClient,
+		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
 	}
@@ -245,7 +245,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
-				agentIdAnnotationKey: "another-agent",
+				agentIDAnnotationKey: "another-agent",
 			},
 		},
 	}, nil)
@@ -265,8 +265,8 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -297,8 +297,8 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 
@@ -335,8 +335,8 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	c := &gitRepositoryController{
 		log:                 zaptest.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
-		receiverApiClient:   mockReceiverAPIClient,
-		corev1ApiClient:     mockCoreV1APIClient,
+		receiverAPIClient:   mockReceiverAPIClient,
+		corev1APIClient:     mockCoreV1APIClient,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 	}
 

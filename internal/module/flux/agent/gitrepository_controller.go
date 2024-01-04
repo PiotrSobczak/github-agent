@@ -39,7 +39,7 @@ const (
 	managedByAnnotationValue = "gitlab"
 	// Annotation key that has a GitLab project full path as its value, e.g. `gitlab-org/gitlab`.
 	projectAnnotationKey   = "agent.gitlab.com/project"
-	agentIdAnnotationKey   = "agent.gitlab.com/id"
+	agentIDAnnotationKey   = "agent.gitlab.com/id"
 	receiverSecretInterval = 5 * time.Minute
 	maxReceiverNameLength  = 63
 	maxSecretNameLength    = 253
@@ -58,8 +58,8 @@ type gitRepositoryController struct {
 	gitRepositoryLister                 cache.GenericLister
 	receiverInformerCacheHasSynced      cache.InformerSynced
 	projectReconciler                   projectReconciler
-	receiverApiClient                   dynamic.NamespaceableResourceInterface
-	corev1ApiClient                     v1.CoreV1Interface
+	receiverAPIClient                   dynamic.NamespaceableResourceInterface
+	corev1APIClient                     v1.CoreV1Interface
 	workqueue                           workqueue.RateLimitingInterface
 }
 
@@ -72,8 +72,8 @@ func newGitRepositoryController(
 	gitRepositoryInformer informers.GenericInformer,
 	receiverInformer informers.GenericInformer,
 	projectReconciler projectReconciler,
-	receiverApiClient dynamic.NamespaceableResourceInterface,
-	corev1ApiClient v1.CoreV1Interface) (*gitRepositoryController, error) {
+	receiverAPIClient dynamic.NamespaceableResourceInterface,
+	corev1APIClient v1.CoreV1Interface) (*gitRepositoryController, error) {
 	queue := workqueue.NewNamedRateLimitingQueue(workqueue.DefaultControllerRateLimiter(), "GitRepositories")
 
 	gitRepositorySharedInformer := gitRepositoryInformer.Informer()
@@ -88,8 +88,8 @@ func newGitRepositoryController(
 		gitRepositoryLister:                 gitRepositoryInformer.Lister(),
 		receiverInformerCacheHasSynced:      receiverSharedInformer.HasSynced,
 		projectReconciler:                   projectReconciler,
-		receiverApiClient:                   receiverApiClient,
-		corev1ApiClient:                     corev1ApiClient,
+		receiverAPIClient:                   receiverAPIClient,
+		corev1APIClient:                     corev1APIClient,
 		workqueue:                           queue,
 	}
 
@@ -275,7 +275,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Success}
 	}
 
-	gitRepositoryGitLabPath, err := getProjectPathFromRepositoryUrl(gitRepository.Spec.URL)
+	gitRepositoryGitLabPath, err := getProjectPathFromRepositoryURL(gitRepository.Spec.URL)
 	if err != nil {
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to extract GitLab project path from URL: %w", err)}
 	}
@@ -365,7 +365,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 }
 
 func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, receiver *notificationv1.Receiver) error {
-	namespacedReceiverApiClient := c.receiverApiClient.Namespace(receiver.Namespace)
+	namespacedReceiverApiClient := c.receiverAPIClient.Namespace(receiver.Namespace)
 
 	o, err := runtime.DefaultUnstructuredConverter.ToUnstructured(receiver)
 	if err != nil {
@@ -384,7 +384,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, 
 }
 
 func (c *gitRepositoryController) reconcileWebhookReceiverSecret(ctx context.Context, secret *applycorev1.SecretApplyConfiguration, gitRepositoryName string) error {
-	secrets := c.corev1ApiClient.Secrets(*secret.Namespace)
+	secrets := c.corev1APIClient.Secrets(*secret.Namespace)
 	if _, err := secrets.Apply(ctx, secret, metav1.ApplyOptions{FieldManager: modagent.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
 			c.log.Debug("Unable to apply Secret, because there is a newer version of it available", logz.NamespacedName(*secret.Namespace+*secret.Name))
@@ -408,7 +408,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 		return
 	}
 
-	if agentID := secret.Annotations[agentIdAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
+	if agentID := secret.Annotations[agentIDAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
 		// we don't manage this object, so let's ignore it.
 		return
 	}
@@ -434,7 +434,7 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
+				agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 				projectAnnotationKey:   project,
 			},
 		},
@@ -468,7 +468,7 @@ func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository)
 				WithController(true)).
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
-			agentIdAnnotationKey:   strconv.FormatInt(agentID, 10),
+			agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 		}).
 		WithData(map[string][]byte{"token": {}})
 }
@@ -491,10 +491,10 @@ func objectWithPrefix(name string, n int) string {
 	return result
 }
 
-// getProjectPathFromRepositoryUrl converts a full HTTP(S) or SSH Url into a GitLab full project path
+// getProjectPathFromRepositoryURL converts a full HTTP(S) or SSH Url into a GitLab full project path
 // Flux does not support the SCP-like syntax for SSH and requires a correct SSH Url.
 // See https://fluxcd.io/flux/components/source/gitrepositories/#url
-func getProjectPathFromRepositoryUrl(fullURL string) (string, error) {
+func getProjectPathFromRepositoryURL(fullURL string) (string, error) {
 	u, err := url.Parse(fullURL)
 	if err != nil {
 		return "", err
