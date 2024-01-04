@@ -418,8 +418,8 @@ Project with Kubernetes object manifests.
 | ----- | ---- | ----- | ----------- |
 | enabled | [bool](#bool) |  |  |
 | dns_zone | [string](#string) |  |  |
-| partial_sync_interval | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
-| full_sync_interval | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
+| partial_sync_interval | [google.protobuf.Duration](#google-protobuf-Duration) |  | **Deprecated.**  |
+| full_sync_interval | [google.protobuf.Duration](#google-protobuf-Duration) |  | **Deprecated.**  |
 | gitlab_workspaces_proxy | [GitLabWorkspacesProxy](#gitlab-agent-agentcfg-GitLabWorkspacesProxy) |  |  |
 | network_policy | [WorkspaceNetworkPolicy](#gitlab-agent-agentcfg-WorkspaceNetworkPolicy) |  |  |
 | default_resources_per_workspace_container | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
