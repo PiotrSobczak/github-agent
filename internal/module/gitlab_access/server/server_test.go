@@ -33,11 +33,11 @@ const (
 
 func TestMakeRequest(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCapi := mock_modserver.NewMockAgentRpcApi(ctrl)
 	server := mock_rpc.NewMockGitlabAccess_MakeRequestServer(ctrl)
 	server.EXPECT().
 		Context().
-		Return(mock_modserver.IncomingAgentCtx(t, mockRpcApi)).
+		Return(mock_modserver.IncomingAgentCtx(t, mockRPCapi)).
 		MinTimes(1)
 	header := http.Header{
 		"k": []string{"v1", "v2"},
