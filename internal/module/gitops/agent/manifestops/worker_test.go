@@ -59,7 +59,7 @@ func TestRun_HappyPath_NoObjects(t *testing.T) {
 			Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 			Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 				callback(ctx, rpc.ObjectsToSynchronizeData{
-					CommitId: revision,
+					CommitID: revision,
 				})
 				<-ctx.Done()
 			}),
@@ -93,7 +93,7 @@ func TestRun_HappyPath_NoInventoryTemplate(t *testing.T) {
 			Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 			Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 				callback(ctx, rpc.ObjectsToSynchronizeData{
-					CommitId: revision,
+					CommitID: revision,
 					Sources: []rpc.ObjectSource{
 						{
 							Name: "obj1.yaml",
@@ -136,7 +136,7 @@ func TestRun_HappyPath_InventoryTemplate(t *testing.T) {
 			Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 			Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 				callback(ctx, rpc.ObjectsToSynchronizeData{
-					CommitId: revision,
+					CommitID: revision,
 					Sources: []rpc.ObjectSource{
 						{
 							Name: "obj1.yaml",
@@ -179,7 +179,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 		Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 		Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 			callback(ctx, rpc.ObjectsToSynchronizeData{
-				CommitId: revision,
+				CommitID: revision,
 				Sources: []rpc.ObjectSource{
 					{
 						Name: "obj1.yaml",
@@ -193,7 +193,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 			})
 			<-job1started
 			callback(ctx, rpc.ObjectsToSynchronizeData{
-				CommitId: revision,
+				CommitID: revision,
 			})
 			<-ctx.Done()
 		})
@@ -239,7 +239,7 @@ func TestRun_ApplyIsRetriedOnError(t *testing.T) {
 		Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 		Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 			callback(ctx, rpc.ObjectsToSynchronizeData{
-				CommitId: revision,
+				CommitID: revision,
 			})
 			<-ctx.Done()
 		})
@@ -282,7 +282,7 @@ func TestRun_PeriodicApply(t *testing.T) {
 		Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
 		Do(func(ctx context.Context, req *rpc.ObjectsToSynchronizeRequest, callback rpc.ObjectsToSynchronizeCallback) {
 			callback(ctx, rpc.ObjectsToSynchronizeData{
-				CommitId: revision,
+				CommitID: revision,
 			})
 			<-ctx.Done()
 		})

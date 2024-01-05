@@ -27,7 +27,7 @@ type ObjectSource struct {
 }
 
 type ObjectsToSynchronizeData struct {
-	CommitId  string
+	CommitID  string
 	ProjectId int64
 	Sources   []ObjectSource
 }
@@ -82,7 +82,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 			return nil, retry.ContinueImmediately
 		}
 		callback(ctx, v.objs)
-		lastProcessedCommitId = v.objs.CommitId
+		lastProcessedCommitId = v.objs.CommitID
 
 		if req.GetRef().GetCommit() != "" {
 			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until cancelled")
@@ -99,7 +99,7 @@ type objectsToSynchronizeVisitor struct {
 }
 
 func (v *objectsToSynchronizeVisitor) OnHeader(header *ObjectsToSynchronizeResponse_Header) error {
-	v.objs.CommitId = header.CommitId
+	v.objs.CommitID = header.CommitId
 	v.objs.ProjectId = header.ProjectId
 	return nil
 }

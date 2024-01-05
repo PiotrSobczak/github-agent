@@ -31,19 +31,19 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 		process: func(input rpc.ObjectsToSynchronizeData) (applyJob, processResult) {
 			objs, err := d.Decode(input.Sources)
 			if err != nil {
-				w.log.Error("Failed to decode manifest objects", logz.Error(err), logz.CommitId(input.CommitId))
+				w.log.Error("Failed to decode manifest objects", logz.Error(err), logz.CommitId(input.CommitID))
 				return applyJob{}, backoff
 			}
 			invObj, objs, err := w.splitObjects(input.ProjectId, objs)
 			if err != nil {
-				w.log.Error("Failed to locate inventory object in manifest objects", logz.Error(err), logz.CommitId(input.CommitId))
+				w.log.Error("Failed to locate inventory object in manifest objects", logz.Error(err), logz.CommitId(input.CommitID))
 				return applyJob{}, done
 			}
 			if jobCancel != nil {
 				jobCancel() // Cancel running/pending job ASAP
 			}
 			newJob := applyJob{
-				commitID: input.CommitId,
+				commitID: input.CommitID,
 				invInfo:  inventory.WrapInventoryInfoObj(invObj),
 				objects:  objs,
 			}
