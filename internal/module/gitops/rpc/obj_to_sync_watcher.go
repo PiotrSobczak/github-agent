@@ -28,7 +28,7 @@ type ObjectSource struct {
 
 type ObjectsToSynchronizeData struct {
 	CommitID  string
-	ProjectId int64
+	ProjectID int64
 	Sources   []ObjectSource
 }
 
@@ -100,7 +100,7 @@ type objectsToSynchronizeVisitor struct {
 
 func (v *objectsToSynchronizeVisitor) OnHeader(header *ObjectsToSynchronizeResponse_Header) error {
 	v.objs.CommitID = header.CommitId
-	v.objs.ProjectId = header.ProjectId
+	v.objs.ProjectID = header.ProjectId
 	return nil
 }
 

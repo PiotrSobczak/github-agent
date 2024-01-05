@@ -34,7 +34,7 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 				w.log.Error("Failed to decode manifest objects", logz.Error(err), logz.CommitId(input.CommitID))
 				return applyJob{}, backoff
 			}
-			invObj, objs, err := w.splitObjects(input.ProjectId, objs)
+			invObj, objs, err := w.splitObjects(input.ProjectID, objs)
 			if err != nil {
 				w.log.Error("Failed to locate inventory object in manifest objects", logz.Error(err), logz.CommitId(input.CommitID))
 				return applyJob{}, done
