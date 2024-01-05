@@ -75,7 +75,7 @@ func (w *worker) splitObjects(projectID int64, objs []*unstructured.Unstructured
 }
 
 func (w *worker) defaultInventoryObjTemplate(projectID int64) *unstructured.Unstructured {
-	id := inventoryID(w.agentId, projectID)
+	id := inventoryID(w.agentID, projectID)
 	return &unstructured.Unstructured{
 		Object: map[string]interface{}{
 			"apiVersion": "v1",
@@ -91,6 +91,6 @@ func (w *worker) defaultInventoryObjTemplate(projectID int64) *unstructured.Unst
 	}
 }
 
-func inventoryID(agentId, projectID int64) string {
-	return fmt.Sprintf("%d-%d", agentId, projectID)
+func inventoryID(agentID, projectID int64) string {
+	return fmt.Sprintf("%d-%d", agentID, projectID)
 }

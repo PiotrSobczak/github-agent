@@ -198,14 +198,14 @@ func (s *server) sendObjectsToSynchronizeBody(
 	rpcApi modserver.RpcApi,
 	req *rpc.ObjectsToSynchronizeRequest,
 	server rpc.Gitops_GetObjectsToSynchronizeServer,
-	agentId int64,
+	agentID int64,
 	projectInfo *api.ProjectInfo,
 	commitID string,
 ) (uint32 /* files visited */, uint32 /* files sent */, error) {
 	ctx := server.Context()
 	pf, err := s.gitalyPool.PathFetcher(ctx, projectInfo.GitalyInfo)
 	if err != nil {
-		rpcApi.HandleProcessingError(log, agentId, "GitOps: PathFetcher", err)
+		rpcApi.HandleProcessingError(log, agentID, "GitOps: PathFetcher", err)
 		return 0, 0, status.Error(codes.Unavailable, "GitOps: PathFetcher")
 	}
 	v := &objectsToSynchronizeVisitor{
@@ -225,7 +225,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 			return vCounting.FilesVisited, vCounting.FilesSent, rpcApi.HandleIoError(log, "GitOps: failed to send objects to synchronize", err)
 		case isUserError(err):
 			err = errz.NewUserErrorWithCause(err, "manifest file")
-			rpcApi.HandleProcessingError(log, agentId, "GitOps: failed to get objects to synchronize", err)
+			rpcApi.HandleProcessingError(log, agentID, "GitOps: failed to get objects to synchronize", err)
 			// return the error to the client because it's a user error
 			return vCounting.FilesVisited, vCounting.FilesSent, status.Errorf(codes.FailedPrecondition, "GitOps: failed to get objects to synchronize: %v", err)
 		case grpctool.RequestCanceled(err):
@@ -233,7 +233,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 		case grpctool.RequestTimedOut(err):
 			return vCounting.FilesVisited, vCounting.FilesSent, status.Error(codes.DeadlineExceeded, "GitOps: failed to get objects to synchronize")
 		default:
-			rpcApi.HandleProcessingError(log, agentId, "GitOps: failed to get objects to synchronize", err)
+			rpcApi.HandleProcessingError(log, agentID, "GitOps: failed to get objects to synchronize", err)
 			return vCounting.FilesVisited, vCounting.FilesSent, status.Error(codes.Unavailable, "GitOps: failed to get objects to synchronize")
 		}
 	}
@@ -277,7 +277,7 @@ func (s *server) sendObjectsToSynchronizeTrailer(server rpc.Gitops_GetObjectsToS
 }
 
 // getProjectInfo returns an error with code Unavailable if there was a retriable error.
-func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcApi modserver.RpcApi, agentId int64,
+func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcApi modserver.RpcApi, agentID int64,
 	agentToken api.AgentToken, projectID string) (*api.ProjectInfo, error) {
 	projectInfo, err := s.projectInfoClient.GetProjectInfo(ctx, agentToken, projectID)
 	switch {
@@ -294,7 +294,7 @@ func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcApi mod
 	case gitlab.IsNotFound(err):
 		err = status.Error(codes.NotFound, "project not found")
 	default:
-		rpcApi.HandleProcessingError(log, agentId, "GetProjectInfo()", err)
+		rpcApi.HandleProcessingError(log, agentID, "GetProjectInfo()", err)
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return nil, err
