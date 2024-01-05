@@ -37,7 +37,7 @@ var (
 
 type server struct {
 	rpc.UnimplementedGitopsServer
-	serverApi                modserver.Api
+	serverAPI                modserver.Api
 	gitalyPool               gitaly.PoolInterface
 	projectInfoClient        *projectInfoClient
 	syncCount                usage_metrics.Counter
@@ -72,7 +72,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		defer cancel()
 
 		wg.Start(func() {
-			s.serverApi.OnGitPushEvent(pollingDoneCtx, func(ctx context.Context, e *event.GitPushEvent) {
+			s.serverAPI.OnGitPushEvent(pollingDoneCtx, func(ctx context.Context, e *event.GitPushEvent) {
 				// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
 				if e.Project.FullPath == req.ProjectId {
 					pollCfg.Poke()
