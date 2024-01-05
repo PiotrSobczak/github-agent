@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination otel.go -package mock_otel go.opentelemetry.io/otel/metric Meter,Int64UpDownCounter
 //
+
 // Package mock_otel is a generated GoMock package.
 package mock_otel
 
@@ -55,32 +56,32 @@ func (m *MockMeter) Float64Counter(arg0 string, arg1 ...metric.Float64CounterOpt
 }
 
 // Float64Counter indicates an expected call of Float64Counter.
-func (mr *MockMeterMockRecorder) Float64Counter(arg0 any, arg1 ...any) *MeterFloat64CounterCall {
+func (mr *MockMeterMockRecorder) Float64Counter(arg0 any, arg1 ...any) *MockMeterFloat64CounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Counter", reflect.TypeOf((*MockMeter)(nil).Float64Counter), varargs...)
-	return &MeterFloat64CounterCall{Call: call}
+	return &MockMeterFloat64CounterCall{Call: call}
 }
 
-// MeterFloat64CounterCall wrap *gomock.Call
-type MeterFloat64CounterCall struct {
+// MockMeterFloat64CounterCall wrap *gomock.Call
+type MockMeterFloat64CounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64CounterCall) Return(arg0 metric.Float64Counter, arg1 error) *MeterFloat64CounterCall {
+func (c *MockMeterFloat64CounterCall) Return(arg0 metric.Float64Counter, arg1 error) *MockMeterFloat64CounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64CounterCall) Do(f func(string, ...metric.Float64CounterOption) (metric.Float64Counter, error)) *MeterFloat64CounterCall {
+func (c *MockMeterFloat64CounterCall) Do(f func(string, ...metric.Float64CounterOption) (metric.Float64Counter, error)) *MockMeterFloat64CounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64CounterCall) DoAndReturn(f func(string, ...metric.Float64CounterOption) (metric.Float64Counter, error)) *MeterFloat64CounterCall {
+func (c *MockMeterFloat64CounterCall) DoAndReturn(f func(string, ...metric.Float64CounterOption) (metric.Float64Counter, error)) *MockMeterFloat64CounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -99,32 +100,32 @@ func (m *MockMeter) Float64Histogram(arg0 string, arg1 ...metric.Float64Histogra
 }
 
 // Float64Histogram indicates an expected call of Float64Histogram.
-func (mr *MockMeterMockRecorder) Float64Histogram(arg0 any, arg1 ...any) *MeterFloat64HistogramCall {
+func (mr *MockMeterMockRecorder) Float64Histogram(arg0 any, arg1 ...any) *MockMeterFloat64HistogramCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Histogram", reflect.TypeOf((*MockMeter)(nil).Float64Histogram), varargs...)
-	return &MeterFloat64HistogramCall{Call: call}
+	return &MockMeterFloat64HistogramCall{Call: call}
 }
 
-// MeterFloat64HistogramCall wrap *gomock.Call
-type MeterFloat64HistogramCall struct {
+// MockMeterFloat64HistogramCall wrap *gomock.Call
+type MockMeterFloat64HistogramCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64HistogramCall) Return(arg0 metric.Float64Histogram, arg1 error) *MeterFloat64HistogramCall {
+func (c *MockMeterFloat64HistogramCall) Return(arg0 metric.Float64Histogram, arg1 error) *MockMeterFloat64HistogramCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64HistogramCall) Do(f func(string, ...metric.Float64HistogramOption) (metric.Float64Histogram, error)) *MeterFloat64HistogramCall {
+func (c *MockMeterFloat64HistogramCall) Do(f func(string, ...metric.Float64HistogramOption) (metric.Float64Histogram, error)) *MockMeterFloat64HistogramCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64HistogramCall) DoAndReturn(f func(string, ...metric.Float64HistogramOption) (metric.Float64Histogram, error)) *MeterFloat64HistogramCall {
+func (c *MockMeterFloat64HistogramCall) DoAndReturn(f func(string, ...metric.Float64HistogramOption) (metric.Float64Histogram, error)) *MockMeterFloat64HistogramCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -143,32 +144,32 @@ func (m *MockMeter) Float64ObservableCounter(arg0 string, arg1 ...metric.Float64
 }
 
 // Float64ObservableCounter indicates an expected call of Float64ObservableCounter.
-func (mr *MockMeterMockRecorder) Float64ObservableCounter(arg0 any, arg1 ...any) *MeterFloat64ObservableCounterCall {
+func (mr *MockMeterMockRecorder) Float64ObservableCounter(arg0 any, arg1 ...any) *MockMeterFloat64ObservableCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableCounter", reflect.TypeOf((*MockMeter)(nil).Float64ObservableCounter), varargs...)
-	return &MeterFloat64ObservableCounterCall{Call: call}
+	return &MockMeterFloat64ObservableCounterCall{Call: call}
 }
 
-// MeterFloat64ObservableCounterCall wrap *gomock.Call
-type MeterFloat64ObservableCounterCall struct {
+// MockMeterFloat64ObservableCounterCall wrap *gomock.Call
+type MockMeterFloat64ObservableCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64ObservableCounterCall) Return(arg0 metric.Float64ObservableCounter, arg1 error) *MeterFloat64ObservableCounterCall {
+func (c *MockMeterFloat64ObservableCounterCall) Return(arg0 metric.Float64ObservableCounter, arg1 error) *MockMeterFloat64ObservableCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64ObservableCounterCall) Do(f func(string, ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error)) *MeterFloat64ObservableCounterCall {
+func (c *MockMeterFloat64ObservableCounterCall) Do(f func(string, ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error)) *MockMeterFloat64ObservableCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64ObservableCounterCall) DoAndReturn(f func(string, ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error)) *MeterFloat64ObservableCounterCall {
+func (c *MockMeterFloat64ObservableCounterCall) DoAndReturn(f func(string, ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error)) *MockMeterFloat64ObservableCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -187,32 +188,32 @@ func (m *MockMeter) Float64ObservableGauge(arg0 string, arg1 ...metric.Float64Ob
 }
 
 // Float64ObservableGauge indicates an expected call of Float64ObservableGauge.
-func (mr *MockMeterMockRecorder) Float64ObservableGauge(arg0 any, arg1 ...any) *MeterFloat64ObservableGaugeCall {
+func (mr *MockMeterMockRecorder) Float64ObservableGauge(arg0 any, arg1 ...any) *MockMeterFloat64ObservableGaugeCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableGauge", reflect.TypeOf((*MockMeter)(nil).Float64ObservableGauge), varargs...)
-	return &MeterFloat64ObservableGaugeCall{Call: call}
+	return &MockMeterFloat64ObservableGaugeCall{Call: call}
 }
 
-// MeterFloat64ObservableGaugeCall wrap *gomock.Call
-type MeterFloat64ObservableGaugeCall struct {
+// MockMeterFloat64ObservableGaugeCall wrap *gomock.Call
+type MockMeterFloat64ObservableGaugeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64ObservableGaugeCall) Return(arg0 metric.Float64ObservableGauge, arg1 error) *MeterFloat64ObservableGaugeCall {
+func (c *MockMeterFloat64ObservableGaugeCall) Return(arg0 metric.Float64ObservableGauge, arg1 error) *MockMeterFloat64ObservableGaugeCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64ObservableGaugeCall) Do(f func(string, ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error)) *MeterFloat64ObservableGaugeCall {
+func (c *MockMeterFloat64ObservableGaugeCall) Do(f func(string, ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error)) *MockMeterFloat64ObservableGaugeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64ObservableGaugeCall) DoAndReturn(f func(string, ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error)) *MeterFloat64ObservableGaugeCall {
+func (c *MockMeterFloat64ObservableGaugeCall) DoAndReturn(f func(string, ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error)) *MockMeterFloat64ObservableGaugeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -231,32 +232,32 @@ func (m *MockMeter) Float64ObservableUpDownCounter(arg0 string, arg1 ...metric.F
 }
 
 // Float64ObservableUpDownCounter indicates an expected call of Float64ObservableUpDownCounter.
-func (mr *MockMeterMockRecorder) Float64ObservableUpDownCounter(arg0 any, arg1 ...any) *MeterFloat64ObservableUpDownCounterCall {
+func (mr *MockMeterMockRecorder) Float64ObservableUpDownCounter(arg0 any, arg1 ...any) *MockMeterFloat64ObservableUpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableUpDownCounter", reflect.TypeOf((*MockMeter)(nil).Float64ObservableUpDownCounter), varargs...)
-	return &MeterFloat64ObservableUpDownCounterCall{Call: call}
+	return &MockMeterFloat64ObservableUpDownCounterCall{Call: call}
 }
 
-// MeterFloat64ObservableUpDownCounterCall wrap *gomock.Call
-type MeterFloat64ObservableUpDownCounterCall struct {
+// MockMeterFloat64ObservableUpDownCounterCall wrap *gomock.Call
+type MockMeterFloat64ObservableUpDownCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64ObservableUpDownCounterCall) Return(arg0 metric.Float64ObservableUpDownCounter, arg1 error) *MeterFloat64ObservableUpDownCounterCall {
+func (c *MockMeterFloat64ObservableUpDownCounterCall) Return(arg0 metric.Float64ObservableUpDownCounter, arg1 error) *MockMeterFloat64ObservableUpDownCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64ObservableUpDownCounterCall) Do(f func(string, ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error)) *MeterFloat64ObservableUpDownCounterCall {
+func (c *MockMeterFloat64ObservableUpDownCounterCall) Do(f func(string, ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error)) *MockMeterFloat64ObservableUpDownCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64ObservableUpDownCounterCall) DoAndReturn(f func(string, ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error)) *MeterFloat64ObservableUpDownCounterCall {
+func (c *MockMeterFloat64ObservableUpDownCounterCall) DoAndReturn(f func(string, ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error)) *MockMeterFloat64ObservableUpDownCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -275,32 +276,32 @@ func (m *MockMeter) Float64UpDownCounter(arg0 string, arg1 ...metric.Float64UpDo
 }
 
 // Float64UpDownCounter indicates an expected call of Float64UpDownCounter.
-func (mr *MockMeterMockRecorder) Float64UpDownCounter(arg0 any, arg1 ...any) *MeterFloat64UpDownCounterCall {
+func (mr *MockMeterMockRecorder) Float64UpDownCounter(arg0 any, arg1 ...any) *MockMeterFloat64UpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64UpDownCounter", reflect.TypeOf((*MockMeter)(nil).Float64UpDownCounter), varargs...)
-	return &MeterFloat64UpDownCounterCall{Call: call}
+	return &MockMeterFloat64UpDownCounterCall{Call: call}
 }
 
-// MeterFloat64UpDownCounterCall wrap *gomock.Call
-type MeterFloat64UpDownCounterCall struct {
+// MockMeterFloat64UpDownCounterCall wrap *gomock.Call
+type MockMeterFloat64UpDownCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterFloat64UpDownCounterCall) Return(arg0 metric.Float64UpDownCounter, arg1 error) *MeterFloat64UpDownCounterCall {
+func (c *MockMeterFloat64UpDownCounterCall) Return(arg0 metric.Float64UpDownCounter, arg1 error) *MockMeterFloat64UpDownCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterFloat64UpDownCounterCall) Do(f func(string, ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error)) *MeterFloat64UpDownCounterCall {
+func (c *MockMeterFloat64UpDownCounterCall) Do(f func(string, ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error)) *MockMeterFloat64UpDownCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterFloat64UpDownCounterCall) DoAndReturn(f func(string, ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error)) *MeterFloat64UpDownCounterCall {
+func (c *MockMeterFloat64UpDownCounterCall) DoAndReturn(f func(string, ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error)) *MockMeterFloat64UpDownCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -319,32 +320,32 @@ func (m *MockMeter) Int64Counter(arg0 string, arg1 ...metric.Int64CounterOption)
 }
 
 // Int64Counter indicates an expected call of Int64Counter.
-func (mr *MockMeterMockRecorder) Int64Counter(arg0 any, arg1 ...any) *MeterInt64CounterCall {
+func (mr *MockMeterMockRecorder) Int64Counter(arg0 any, arg1 ...any) *MockMeterInt64CounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Counter", reflect.TypeOf((*MockMeter)(nil).Int64Counter), varargs...)
-	return &MeterInt64CounterCall{Call: call}
+	return &MockMeterInt64CounterCall{Call: call}
 }
 
-// MeterInt64CounterCall wrap *gomock.Call
-type MeterInt64CounterCall struct {
+// MockMeterInt64CounterCall wrap *gomock.Call
+type MockMeterInt64CounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64CounterCall) Return(arg0 metric.Int64Counter, arg1 error) *MeterInt64CounterCall {
+func (c *MockMeterInt64CounterCall) Return(arg0 metric.Int64Counter, arg1 error) *MockMeterInt64CounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64CounterCall) Do(f func(string, ...metric.Int64CounterOption) (metric.Int64Counter, error)) *MeterInt64CounterCall {
+func (c *MockMeterInt64CounterCall) Do(f func(string, ...metric.Int64CounterOption) (metric.Int64Counter, error)) *MockMeterInt64CounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64CounterCall) DoAndReturn(f func(string, ...metric.Int64CounterOption) (metric.Int64Counter, error)) *MeterInt64CounterCall {
+func (c *MockMeterInt64CounterCall) DoAndReturn(f func(string, ...metric.Int64CounterOption) (metric.Int64Counter, error)) *MockMeterInt64CounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -363,32 +364,32 @@ func (m *MockMeter) Int64Histogram(arg0 string, arg1 ...metric.Int64HistogramOpt
 }
 
 // Int64Histogram indicates an expected call of Int64Histogram.
-func (mr *MockMeterMockRecorder) Int64Histogram(arg0 any, arg1 ...any) *MeterInt64HistogramCall {
+func (mr *MockMeterMockRecorder) Int64Histogram(arg0 any, arg1 ...any) *MockMeterInt64HistogramCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Histogram", reflect.TypeOf((*MockMeter)(nil).Int64Histogram), varargs...)
-	return &MeterInt64HistogramCall{Call: call}
+	return &MockMeterInt64HistogramCall{Call: call}
 }
 
-// MeterInt64HistogramCall wrap *gomock.Call
-type MeterInt64HistogramCall struct {
+// MockMeterInt64HistogramCall wrap *gomock.Call
+type MockMeterInt64HistogramCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64HistogramCall) Return(arg0 metric.Int64Histogram, arg1 error) *MeterInt64HistogramCall {
+func (c *MockMeterInt64HistogramCall) Return(arg0 metric.Int64Histogram, arg1 error) *MockMeterInt64HistogramCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64HistogramCall) Do(f func(string, ...metric.Int64HistogramOption) (metric.Int64Histogram, error)) *MeterInt64HistogramCall {
+func (c *MockMeterInt64HistogramCall) Do(f func(string, ...metric.Int64HistogramOption) (metric.Int64Histogram, error)) *MockMeterInt64HistogramCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64HistogramCall) DoAndReturn(f func(string, ...metric.Int64HistogramOption) (metric.Int64Histogram, error)) *MeterInt64HistogramCall {
+func (c *MockMeterInt64HistogramCall) DoAndReturn(f func(string, ...metric.Int64HistogramOption) (metric.Int64Histogram, error)) *MockMeterInt64HistogramCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -407,32 +408,32 @@ func (m *MockMeter) Int64ObservableCounter(arg0 string, arg1 ...metric.Int64Obse
 }
 
 // Int64ObservableCounter indicates an expected call of Int64ObservableCounter.
-func (mr *MockMeterMockRecorder) Int64ObservableCounter(arg0 any, arg1 ...any) *MeterInt64ObservableCounterCall {
+func (mr *MockMeterMockRecorder) Int64ObservableCounter(arg0 any, arg1 ...any) *MockMeterInt64ObservableCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableCounter", reflect.TypeOf((*MockMeter)(nil).Int64ObservableCounter), varargs...)
-	return &MeterInt64ObservableCounterCall{Call: call}
+	return &MockMeterInt64ObservableCounterCall{Call: call}
 }
 
-// MeterInt64ObservableCounterCall wrap *gomock.Call
-type MeterInt64ObservableCounterCall struct {
+// MockMeterInt64ObservableCounterCall wrap *gomock.Call
+type MockMeterInt64ObservableCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64ObservableCounterCall) Return(arg0 metric.Int64ObservableCounter, arg1 error) *MeterInt64ObservableCounterCall {
+func (c *MockMeterInt64ObservableCounterCall) Return(arg0 metric.Int64ObservableCounter, arg1 error) *MockMeterInt64ObservableCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64ObservableCounterCall) Do(f func(string, ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error)) *MeterInt64ObservableCounterCall {
+func (c *MockMeterInt64ObservableCounterCall) Do(f func(string, ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error)) *MockMeterInt64ObservableCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64ObservableCounterCall) DoAndReturn(f func(string, ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error)) *MeterInt64ObservableCounterCall {
+func (c *MockMeterInt64ObservableCounterCall) DoAndReturn(f func(string, ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error)) *MockMeterInt64ObservableCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -451,32 +452,32 @@ func (m *MockMeter) Int64ObservableGauge(arg0 string, arg1 ...metric.Int64Observ
 }
 
 // Int64ObservableGauge indicates an expected call of Int64ObservableGauge.
-func (mr *MockMeterMockRecorder) Int64ObservableGauge(arg0 any, arg1 ...any) *MeterInt64ObservableGaugeCall {
+func (mr *MockMeterMockRecorder) Int64ObservableGauge(arg0 any, arg1 ...any) *MockMeterInt64ObservableGaugeCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableGauge", reflect.TypeOf((*MockMeter)(nil).Int64ObservableGauge), varargs...)
-	return &MeterInt64ObservableGaugeCall{Call: call}
+	return &MockMeterInt64ObservableGaugeCall{Call: call}
 }
 
-// MeterInt64ObservableGaugeCall wrap *gomock.Call
-type MeterInt64ObservableGaugeCall struct {
+// MockMeterInt64ObservableGaugeCall wrap *gomock.Call
+type MockMeterInt64ObservableGaugeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64ObservableGaugeCall) Return(arg0 metric.Int64ObservableGauge, arg1 error) *MeterInt64ObservableGaugeCall {
+func (c *MockMeterInt64ObservableGaugeCall) Return(arg0 metric.Int64ObservableGauge, arg1 error) *MockMeterInt64ObservableGaugeCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64ObservableGaugeCall) Do(f func(string, ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error)) *MeterInt64ObservableGaugeCall {
+func (c *MockMeterInt64ObservableGaugeCall) Do(f func(string, ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error)) *MockMeterInt64ObservableGaugeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64ObservableGaugeCall) DoAndReturn(f func(string, ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error)) *MeterInt64ObservableGaugeCall {
+func (c *MockMeterInt64ObservableGaugeCall) DoAndReturn(f func(string, ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error)) *MockMeterInt64ObservableGaugeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -495,32 +496,32 @@ func (m *MockMeter) Int64ObservableUpDownCounter(arg0 string, arg1 ...metric.Int
 }
 
 // Int64ObservableUpDownCounter indicates an expected call of Int64ObservableUpDownCounter.
-func (mr *MockMeterMockRecorder) Int64ObservableUpDownCounter(arg0 any, arg1 ...any) *MeterInt64ObservableUpDownCounterCall {
+func (mr *MockMeterMockRecorder) Int64ObservableUpDownCounter(arg0 any, arg1 ...any) *MockMeterInt64ObservableUpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableUpDownCounter", reflect.TypeOf((*MockMeter)(nil).Int64ObservableUpDownCounter), varargs...)
-	return &MeterInt64ObservableUpDownCounterCall{Call: call}
+	return &MockMeterInt64ObservableUpDownCounterCall{Call: call}
 }
 
-// MeterInt64ObservableUpDownCounterCall wrap *gomock.Call
-type MeterInt64ObservableUpDownCounterCall struct {
+// MockMeterInt64ObservableUpDownCounterCall wrap *gomock.Call
+type MockMeterInt64ObservableUpDownCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64ObservableUpDownCounterCall) Return(arg0 metric.Int64ObservableUpDownCounter, arg1 error) *MeterInt64ObservableUpDownCounterCall {
+func (c *MockMeterInt64ObservableUpDownCounterCall) Return(arg0 metric.Int64ObservableUpDownCounter, arg1 error) *MockMeterInt64ObservableUpDownCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64ObservableUpDownCounterCall) Do(f func(string, ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error)) *MeterInt64ObservableUpDownCounterCall {
+func (c *MockMeterInt64ObservableUpDownCounterCall) Do(f func(string, ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error)) *MockMeterInt64ObservableUpDownCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64ObservableUpDownCounterCall) DoAndReturn(f func(string, ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error)) *MeterInt64ObservableUpDownCounterCall {
+func (c *MockMeterInt64ObservableUpDownCounterCall) DoAndReturn(f func(string, ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error)) *MockMeterInt64ObservableUpDownCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -539,32 +540,32 @@ func (m *MockMeter) Int64UpDownCounter(arg0 string, arg1 ...metric.Int64UpDownCo
 }
 
 // Int64UpDownCounter indicates an expected call of Int64UpDownCounter.
-func (mr *MockMeterMockRecorder) Int64UpDownCounter(arg0 any, arg1 ...any) *MeterInt64UpDownCounterCall {
+func (mr *MockMeterMockRecorder) Int64UpDownCounter(arg0 any, arg1 ...any) *MockMeterInt64UpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64UpDownCounter", reflect.TypeOf((*MockMeter)(nil).Int64UpDownCounter), varargs...)
-	return &MeterInt64UpDownCounterCall{Call: call}
+	return &MockMeterInt64UpDownCounterCall{Call: call}
 }
 
-// MeterInt64UpDownCounterCall wrap *gomock.Call
-type MeterInt64UpDownCounterCall struct {
+// MockMeterInt64UpDownCounterCall wrap *gomock.Call
+type MockMeterInt64UpDownCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterInt64UpDownCounterCall) Return(arg0 metric.Int64UpDownCounter, arg1 error) *MeterInt64UpDownCounterCall {
+func (c *MockMeterInt64UpDownCounterCall) Return(arg0 metric.Int64UpDownCounter, arg1 error) *MockMeterInt64UpDownCounterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterInt64UpDownCounterCall) Do(f func(string, ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error)) *MeterInt64UpDownCounterCall {
+func (c *MockMeterInt64UpDownCounterCall) Do(f func(string, ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error)) *MockMeterInt64UpDownCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterInt64UpDownCounterCall) DoAndReturn(f func(string, ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error)) *MeterInt64UpDownCounterCall {
+func (c *MockMeterInt64UpDownCounterCall) DoAndReturn(f func(string, ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error)) *MockMeterInt64UpDownCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -583,32 +584,32 @@ func (m *MockMeter) RegisterCallback(arg0 metric.Callback, arg1 ...metric.Observ
 }
 
 // RegisterCallback indicates an expected call of RegisterCallback.
-func (mr *MockMeterMockRecorder) RegisterCallback(arg0 any, arg1 ...any) *MeterRegisterCallbackCall {
+func (mr *MockMeterMockRecorder) RegisterCallback(arg0 any, arg1 ...any) *MockMeterRegisterCallbackCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterCallback", reflect.TypeOf((*MockMeter)(nil).RegisterCallback), varargs...)
-	return &MeterRegisterCallbackCall{Call: call}
+	return &MockMeterRegisterCallbackCall{Call: call}
 }
 
-// MeterRegisterCallbackCall wrap *gomock.Call
-type MeterRegisterCallbackCall struct {
+// MockMeterRegisterCallbackCall wrap *gomock.Call
+type MockMeterRegisterCallbackCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MeterRegisterCallbackCall) Return(arg0 metric.Registration, arg1 error) *MeterRegisterCallbackCall {
+func (c *MockMeterRegisterCallbackCall) Return(arg0 metric.Registration, arg1 error) *MockMeterRegisterCallbackCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MeterRegisterCallbackCall) Do(f func(metric.Callback, ...metric.Observable) (metric.Registration, error)) *MeterRegisterCallbackCall {
+func (c *MockMeterRegisterCallbackCall) Do(f func(metric.Callback, ...metric.Observable) (metric.Registration, error)) *MockMeterRegisterCallbackCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MeterRegisterCallbackCall) DoAndReturn(f func(metric.Callback, ...metric.Observable) (metric.Registration, error)) *MeterRegisterCallbackCall {
+func (c *MockMeterRegisterCallbackCall) DoAndReturn(f func(metric.Callback, ...metric.Observable) (metric.Registration, error)) *MockMeterRegisterCallbackCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -620,31 +621,31 @@ func (m *MockMeter) meter() {
 }
 
 // meter indicates an expected call of meter.
-func (mr *MockMeterMockRecorder) meter() *MetermeterCall {
+func (mr *MockMeterMockRecorder) meter() *MockMetermeterCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "meter", reflect.TypeOf((*MockMeter)(nil).meter))
-	return &MetermeterCall{Call: call}
+	return &MockMetermeterCall{Call: call}
 }
 
-// MetermeterCall wrap *gomock.Call
-type MetermeterCall struct {
+// MockMetermeterCall wrap *gomock.Call
+type MockMetermeterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MetermeterCall) Return() *MetermeterCall {
+func (c *MockMetermeterCall) Return() *MockMetermeterCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MetermeterCall) Do(f func()) *MetermeterCall {
+func (c *MockMetermeterCall) Do(f func()) *MockMetermeterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MetermeterCall) DoAndReturn(f func()) *MetermeterCall {
+func (c *MockMetermeterCall) DoAndReturn(f func()) *MockMetermeterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -684,32 +685,32 @@ func (m *MockInt64UpDownCounter) Add(arg0 context.Context, arg1 int64, arg2 ...m
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockInt64UpDownCounterMockRecorder) Add(arg0, arg1 any, arg2 ...any) *Int64UpDownCounterAddCall {
+func (mr *MockInt64UpDownCounterMockRecorder) Add(arg0, arg1 any, arg2 ...any) *MockInt64UpDownCounterAddCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockInt64UpDownCounter)(nil).Add), varargs...)
-	return &Int64UpDownCounterAddCall{Call: call}
+	return &MockInt64UpDownCounterAddCall{Call: call}
 }
 
-// Int64UpDownCounterAddCall wrap *gomock.Call
-type Int64UpDownCounterAddCall struct {
+// MockInt64UpDownCounterAddCall wrap *gomock.Call
+type MockInt64UpDownCounterAddCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Int64UpDownCounterAddCall) Return() *Int64UpDownCounterAddCall {
+func (c *MockInt64UpDownCounterAddCall) Return() *MockInt64UpDownCounterAddCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Int64UpDownCounterAddCall) Do(f func(context.Context, int64, ...metric.AddOption)) *Int64UpDownCounterAddCall {
+func (c *MockInt64UpDownCounterAddCall) Do(f func(context.Context, int64, ...metric.AddOption)) *MockInt64UpDownCounterAddCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Int64UpDownCounterAddCall) DoAndReturn(f func(context.Context, int64, ...metric.AddOption)) *Int64UpDownCounterAddCall {
+func (c *MockInt64UpDownCounterAddCall) DoAndReturn(f func(context.Context, int64, ...metric.AddOption)) *MockInt64UpDownCounterAddCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -721,31 +722,31 @@ func (m *MockInt64UpDownCounter) int64UpDownCounter() {
 }
 
 // int64UpDownCounter indicates an expected call of int64UpDownCounter.
-func (mr *MockInt64UpDownCounterMockRecorder) int64UpDownCounter() *Int64UpDownCounterint64UpDownCounterCall {
+func (mr *MockInt64UpDownCounterMockRecorder) int64UpDownCounter() *MockInt64UpDownCounterint64UpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "int64UpDownCounter", reflect.TypeOf((*MockInt64UpDownCounter)(nil).int64UpDownCounter))
-	return &Int64UpDownCounterint64UpDownCounterCall{Call: call}
+	return &MockInt64UpDownCounterint64UpDownCounterCall{Call: call}
 }
 
-// Int64UpDownCounterint64UpDownCounterCall wrap *gomock.Call
-type Int64UpDownCounterint64UpDownCounterCall struct {
+// MockInt64UpDownCounterint64UpDownCounterCall wrap *gomock.Call
+type MockInt64UpDownCounterint64UpDownCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Int64UpDownCounterint64UpDownCounterCall) Return() *Int64UpDownCounterint64UpDownCounterCall {
+func (c *MockInt64UpDownCounterint64UpDownCounterCall) Return() *MockInt64UpDownCounterint64UpDownCounterCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Int64UpDownCounterint64UpDownCounterCall) Do(f func()) *Int64UpDownCounterint64UpDownCounterCall {
+func (c *MockInt64UpDownCounterint64UpDownCounterCall) Do(f func()) *MockInt64UpDownCounterint64UpDownCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Int64UpDownCounterint64UpDownCounterCall) DoAndReturn(f func()) *Int64UpDownCounterint64UpDownCounterCall {
+func (c *MockInt64UpDownCounterint64UpDownCounterCall) DoAndReturn(f func()) *MockInt64UpDownCounterint64UpDownCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

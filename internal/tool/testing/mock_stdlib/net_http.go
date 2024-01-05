@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination net_http.go -package mock_stdlib net/http RoundTripper
 //
+
 // Package mock_stdlib is a generated GoMock package.
 package mock_stdlib
 
@@ -48,31 +49,31 @@ func (m *MockRoundTripper) RoundTrip(arg0 *http.Request) (*http.Response, error)
 }
 
 // RoundTrip indicates an expected call of RoundTrip.
-func (mr *MockRoundTripperMockRecorder) RoundTrip(arg0 any) *RoundTripperRoundTripCall {
+func (mr *MockRoundTripperMockRecorder) RoundTrip(arg0 any) *MockRoundTripperRoundTripCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RoundTrip", reflect.TypeOf((*MockRoundTripper)(nil).RoundTrip), arg0)
-	return &RoundTripperRoundTripCall{Call: call}
+	return &MockRoundTripperRoundTripCall{Call: call}
 }
 
-// RoundTripperRoundTripCall wrap *gomock.Call
-type RoundTripperRoundTripCall struct {
+// MockRoundTripperRoundTripCall wrap *gomock.Call
+type MockRoundTripperRoundTripCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RoundTripperRoundTripCall) Return(arg0 *http.Response, arg1 error) *RoundTripperRoundTripCall {
+func (c *MockRoundTripperRoundTripCall) Return(arg0 *http.Response, arg1 error) *MockRoundTripperRoundTripCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RoundTripperRoundTripCall) Do(f func(*http.Request) (*http.Response, error)) *RoundTripperRoundTripCall {
+func (c *MockRoundTripperRoundTripCall) Do(f func(*http.Request) (*http.Response, error)) *MockRoundTripperRoundTripCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RoundTripperRoundTripCall) DoAndReturn(f func(*http.Request) (*http.Response, error)) *RoundTripperRoundTripCall {
+func (c *MockRoundTripperRoundTripCall) DoAndReturn(f func(*http.Request) (*http.Response, error)) *MockRoundTripperRoundTripCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

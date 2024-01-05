@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -self_package gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool -destination mock_for_test.go -package redistool gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool RpcApi
 //
+
 // Package redistool is a generated GoMock package.
 package redistool
 
@@ -45,31 +46,31 @@ func (m *MockRpcApi) HandleProcessingError(arg0 string, arg1 error) {
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockRpcApiMockRecorder) HandleProcessingError(arg0, arg1 any) *RpcApiHandleProcessingErrorCall {
+func (mr *MockRpcApiMockRecorder) HandleProcessingError(arg0, arg1 any) *MockRpcApiHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockRpcApi)(nil).HandleProcessingError), arg0, arg1)
-	return &RpcApiHandleProcessingErrorCall{Call: call}
+	return &MockRpcApiHandleProcessingErrorCall{Call: call}
 }
 
-// RpcApiHandleProcessingErrorCall wrap *gomock.Call
-type RpcApiHandleProcessingErrorCall struct {
+// MockRpcApiHandleProcessingErrorCall wrap *gomock.Call
+type MockRpcApiHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiHandleProcessingErrorCall) Return() *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) Return() *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiHandleProcessingErrorCall) Do(f func(string, error)) *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) Do(f func(string, error)) *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiHandleProcessingErrorCall) DoAndReturn(f func(string, error)) *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) DoAndReturn(f func(string, error)) *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -83,31 +84,31 @@ func (m *MockRpcApi) Log() *zap.Logger {
 }
 
 // Log indicates an expected call of Log.
-func (mr *MockRpcApiMockRecorder) Log() *RpcApiLogCall {
+func (mr *MockRpcApiMockRecorder) Log() *MockRpcApiLogCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Log", reflect.TypeOf((*MockRpcApi)(nil).Log))
-	return &RpcApiLogCall{Call: call}
+	return &MockRpcApiLogCall{Call: call}
 }
 
-// RpcApiLogCall wrap *gomock.Call
-type RpcApiLogCall struct {
+// MockRpcApiLogCall wrap *gomock.Call
+type MockRpcApiLogCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiLogCall) Return(arg0 *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) Return(arg0 *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiLogCall) Do(f func() *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) Do(f func() *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiLogCall) DoAndReturn(f func() *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) DoAndReturn(f func() *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -121,31 +122,31 @@ func (m *MockRpcApi) RequestKey() []byte {
 }
 
 // RequestKey indicates an expected call of RequestKey.
-func (mr *MockRpcApiMockRecorder) RequestKey() *RpcApiRequestKeyCall {
+func (mr *MockRpcApiMockRecorder) RequestKey() *MockRpcApiRequestKeyCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RequestKey", reflect.TypeOf((*MockRpcApi)(nil).RequestKey))
-	return &RpcApiRequestKeyCall{Call: call}
+	return &MockRpcApiRequestKeyCall{Call: call}
 }
 
-// RpcApiRequestKeyCall wrap *gomock.Call
-type RpcApiRequestKeyCall struct {
+// MockRpcApiRequestKeyCall wrap *gomock.Call
+type MockRpcApiRequestKeyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiRequestKeyCall) Return(arg0 []byte) *RpcApiRequestKeyCall {
+func (c *MockRpcApiRequestKeyCall) Return(arg0 []byte) *MockRpcApiRequestKeyCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiRequestKeyCall) Do(f func() []byte) *RpcApiRequestKeyCall {
+func (c *MockRpcApiRequestKeyCall) Do(f func() []byte) *MockRpcApiRequestKeyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiRequestKeyCall) DoAndReturn(f func() []byte) *RpcApiRequestKeyCall {
+func (c *MockRpcApiRequestKeyCall) DoAndReturn(f func() []byte) *MockRpcApiRequestKeyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

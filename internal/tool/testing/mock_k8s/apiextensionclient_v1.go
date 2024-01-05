@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination apiextensionclient_v1.go -package mock_k8s k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1 ApiextensionsV1Interface,CustomResourceDefinitionInterface
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -14,8 +15,9 @@ import (
 
 	gomock "go.uber.org/mock/gomock"
 	v1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	v10 "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1"
-	v11 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	v10 "k8s.io/apiextensions-apiserver/pkg/client/applyconfiguration/apiextensions/v1"
+	v11 "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1"
+	v12 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	rest "k8s.io/client-go/rest"
@@ -45,39 +47,39 @@ func (m *MockApiextensionsV1Interface) EXPECT() *MockApiextensionsV1InterfaceMoc
 }
 
 // CustomResourceDefinitions mocks base method.
-func (m *MockApiextensionsV1Interface) CustomResourceDefinitions() v10.CustomResourceDefinitionInterface {
+func (m *MockApiextensionsV1Interface) CustomResourceDefinitions() v11.CustomResourceDefinitionInterface {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CustomResourceDefinitions")
-	ret0, _ := ret[0].(v10.CustomResourceDefinitionInterface)
+	ret0, _ := ret[0].(v11.CustomResourceDefinitionInterface)
 	return ret0
 }
 
 // CustomResourceDefinitions indicates an expected call of CustomResourceDefinitions.
-func (mr *MockApiextensionsV1InterfaceMockRecorder) CustomResourceDefinitions() *ApiextensionsV1InterfaceCustomResourceDefinitionsCall {
+func (mr *MockApiextensionsV1InterfaceMockRecorder) CustomResourceDefinitions() *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CustomResourceDefinitions", reflect.TypeOf((*MockApiextensionsV1Interface)(nil).CustomResourceDefinitions))
-	return &ApiextensionsV1InterfaceCustomResourceDefinitionsCall{Call: call}
+	return &MockApiextensionsV1InterfaceCustomResourceDefinitionsCall{Call: call}
 }
 
-// ApiextensionsV1InterfaceCustomResourceDefinitionsCall wrap *gomock.Call
-type ApiextensionsV1InterfaceCustomResourceDefinitionsCall struct {
+// MockApiextensionsV1InterfaceCustomResourceDefinitionsCall wrap *gomock.Call
+type MockApiextensionsV1InterfaceCustomResourceDefinitionsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApiextensionsV1InterfaceCustomResourceDefinitionsCall) Return(arg0 v10.CustomResourceDefinitionInterface) *ApiextensionsV1InterfaceCustomResourceDefinitionsCall {
+func (c *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall) Return(arg0 v11.CustomResourceDefinitionInterface) *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApiextensionsV1InterfaceCustomResourceDefinitionsCall) Do(f func() v10.CustomResourceDefinitionInterface) *ApiextensionsV1InterfaceCustomResourceDefinitionsCall {
+func (c *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall) Do(f func() v11.CustomResourceDefinitionInterface) *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApiextensionsV1InterfaceCustomResourceDefinitionsCall) DoAndReturn(f func() v10.CustomResourceDefinitionInterface) *ApiextensionsV1InterfaceCustomResourceDefinitionsCall {
+func (c *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall) DoAndReturn(f func() v11.CustomResourceDefinitionInterface) *MockApiextensionsV1InterfaceCustomResourceDefinitionsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -91,31 +93,31 @@ func (m *MockApiextensionsV1Interface) RESTClient() rest.Interface {
 }
 
 // RESTClient indicates an expected call of RESTClient.
-func (mr *MockApiextensionsV1InterfaceMockRecorder) RESTClient() *ApiextensionsV1InterfaceRESTClientCall {
+func (mr *MockApiextensionsV1InterfaceMockRecorder) RESTClient() *MockApiextensionsV1InterfaceRESTClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTClient", reflect.TypeOf((*MockApiextensionsV1Interface)(nil).RESTClient))
-	return &ApiextensionsV1InterfaceRESTClientCall{Call: call}
+	return &MockApiextensionsV1InterfaceRESTClientCall{Call: call}
 }
 
-// ApiextensionsV1InterfaceRESTClientCall wrap *gomock.Call
-type ApiextensionsV1InterfaceRESTClientCall struct {
+// MockApiextensionsV1InterfaceRESTClientCall wrap *gomock.Call
+type MockApiextensionsV1InterfaceRESTClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApiextensionsV1InterfaceRESTClientCall) Return(arg0 rest.Interface) *ApiextensionsV1InterfaceRESTClientCall {
+func (c *MockApiextensionsV1InterfaceRESTClientCall) Return(arg0 rest.Interface) *MockApiextensionsV1InterfaceRESTClientCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApiextensionsV1InterfaceRESTClientCall) Do(f func() rest.Interface) *ApiextensionsV1InterfaceRESTClientCall {
+func (c *MockApiextensionsV1InterfaceRESTClientCall) Do(f func() rest.Interface) *MockApiextensionsV1InterfaceRESTClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApiextensionsV1InterfaceRESTClientCall) DoAndReturn(f func() rest.Interface) *ApiextensionsV1InterfaceRESTClientCall {
+func (c *MockApiextensionsV1InterfaceRESTClientCall) DoAndReturn(f func() rest.Interface) *MockApiextensionsV1InterfaceRESTClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -143,8 +145,86 @@ func (m *MockCustomResourceDefinitionInterface) EXPECT() *MockCustomResourceDefi
 	return m.recorder
 }
 
+// Apply mocks base method.
+func (m *MockCustomResourceDefinitionInterface) Apply(arg0 context.Context, arg1 *v10.CustomResourceDefinitionApplyConfiguration, arg2 v12.ApplyOptions) (*v1.CustomResourceDefinition, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Apply", arg0, arg1, arg2)
+	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Apply indicates an expected call of Apply.
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Apply(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceApplyCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Apply", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Apply), arg0, arg1, arg2)
+	return &MockCustomResourceDefinitionInterfaceApplyCall{Call: call}
+}
+
+// MockCustomResourceDefinitionInterfaceApplyCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceApplyCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockCustomResourceDefinitionInterfaceApplyCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceApplyCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockCustomResourceDefinitionInterfaceApplyCall) Do(f func(context.Context, *v10.CustomResourceDefinitionApplyConfiguration, v12.ApplyOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceApplyCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockCustomResourceDefinitionInterfaceApplyCall) DoAndReturn(f func(context.Context, *v10.CustomResourceDefinitionApplyConfiguration, v12.ApplyOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceApplyCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// ApplyStatus mocks base method.
+func (m *MockCustomResourceDefinitionInterface) ApplyStatus(arg0 context.Context, arg1 *v10.CustomResourceDefinitionApplyConfiguration, arg2 v12.ApplyOptions) (*v1.CustomResourceDefinition, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ApplyStatus", arg0, arg1, arg2)
+	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ApplyStatus indicates an expected call of ApplyStatus.
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) ApplyStatus(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceApplyStatusCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApplyStatus", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).ApplyStatus), arg0, arg1, arg2)
+	return &MockCustomResourceDefinitionInterfaceApplyStatusCall{Call: call}
+}
+
+// MockCustomResourceDefinitionInterfaceApplyStatusCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceApplyStatusCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockCustomResourceDefinitionInterfaceApplyStatusCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceApplyStatusCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockCustomResourceDefinitionInterfaceApplyStatusCall) Do(f func(context.Context, *v10.CustomResourceDefinitionApplyConfiguration, v12.ApplyOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceApplyStatusCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockCustomResourceDefinitionInterfaceApplyStatusCall) DoAndReturn(f func(context.Context, *v10.CustomResourceDefinitionApplyConfiguration, v12.ApplyOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceApplyStatusCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Create mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Create(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v11.CreateOptions) (*v1.CustomResourceDefinition, error) {
+func (m *MockCustomResourceDefinitionInterface) Create(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v12.CreateOptions) (*v1.CustomResourceDefinition, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Create", arg0, arg1, arg2)
 	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
@@ -153,37 +233,37 @@ func (m *MockCustomResourceDefinitionInterface) Create(arg0 context.Context, arg
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Create(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceCreateCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Create(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceCreateCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Create), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceCreateCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceCreateCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceCreateCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceCreateCall struct {
+// MockCustomResourceDefinitionInterfaceCreateCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceCreateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceCreateCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *CustomResourceDefinitionInterfaceCreateCall {
+func (c *MockCustomResourceDefinitionInterfaceCreateCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceCreateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceCreateCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v11.CreateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceCreateCall {
+func (c *MockCustomResourceDefinitionInterfaceCreateCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v12.CreateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceCreateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceCreateCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v11.CreateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceCreateCall {
+func (c *MockCustomResourceDefinitionInterfaceCreateCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v12.CreateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceCreateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Delete mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Delete(arg0 context.Context, arg1 string, arg2 v11.DeleteOptions) error {
+func (m *MockCustomResourceDefinitionInterface) Delete(arg0 context.Context, arg1 string, arg2 v12.DeleteOptions) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Delete", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
@@ -191,37 +271,37 @@ func (m *MockCustomResourceDefinitionInterface) Delete(arg0 context.Context, arg
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Delete(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceDeleteCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Delete(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceDeleteCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Delete), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceDeleteCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceDeleteCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceDeleteCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceDeleteCall struct {
+// MockCustomResourceDefinitionInterfaceDeleteCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceDeleteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceDeleteCall) Return(arg0 error) *CustomResourceDefinitionInterfaceDeleteCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCall) Return(arg0 error) *MockCustomResourceDefinitionInterfaceDeleteCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceDeleteCall) Do(f func(context.Context, string, v11.DeleteOptions) error) *CustomResourceDefinitionInterfaceDeleteCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCall) Do(f func(context.Context, string, v12.DeleteOptions) error) *MockCustomResourceDefinitionInterfaceDeleteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v11.DeleteOptions) error) *CustomResourceDefinitionInterfaceDeleteCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v12.DeleteOptions) error) *MockCustomResourceDefinitionInterfaceDeleteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // DeleteCollection mocks base method.
-func (m *MockCustomResourceDefinitionInterface) DeleteCollection(arg0 context.Context, arg1 v11.DeleteOptions, arg2 v11.ListOptions) error {
+func (m *MockCustomResourceDefinitionInterface) DeleteCollection(arg0 context.Context, arg1 v12.DeleteOptions, arg2 v12.ListOptions) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DeleteCollection", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
@@ -229,37 +309,37 @@ func (m *MockCustomResourceDefinitionInterface) DeleteCollection(arg0 context.Co
 }
 
 // DeleteCollection indicates an expected call of DeleteCollection.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceDeleteCollectionCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceDeleteCollectionCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCollection", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).DeleteCollection), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceDeleteCollectionCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceDeleteCollectionCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceDeleteCollectionCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceDeleteCollectionCall struct {
+// MockCustomResourceDefinitionInterfaceDeleteCollectionCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceDeleteCollectionCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceDeleteCollectionCall) Return(arg0 error) *CustomResourceDefinitionInterfaceDeleteCollectionCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCollectionCall) Return(arg0 error) *MockCustomResourceDefinitionInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceDeleteCollectionCall) Do(f func(context.Context, v11.DeleteOptions, v11.ListOptions) error) *CustomResourceDefinitionInterfaceDeleteCollectionCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCollectionCall) Do(f func(context.Context, v12.DeleteOptions, v12.ListOptions) error) *MockCustomResourceDefinitionInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v11.DeleteOptions, v11.ListOptions) error) *CustomResourceDefinitionInterfaceDeleteCollectionCall {
+func (c *MockCustomResourceDefinitionInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v12.DeleteOptions, v12.ListOptions) error) *MockCustomResourceDefinitionInterfaceDeleteCollectionCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Get mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Get(arg0 context.Context, arg1 string, arg2 v11.GetOptions) (*v1.CustomResourceDefinition, error) {
+func (m *MockCustomResourceDefinitionInterface) Get(arg0 context.Context, arg1 string, arg2 v12.GetOptions) (*v1.CustomResourceDefinition, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", arg0, arg1, arg2)
 	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
@@ -268,37 +348,37 @@ func (m *MockCustomResourceDefinitionInterface) Get(arg0 context.Context, arg1 s
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Get(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceGetCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Get(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceGetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Get), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceGetCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceGetCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceGetCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceGetCall struct {
+// MockCustomResourceDefinitionInterfaceGetCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceGetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceGetCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *CustomResourceDefinitionInterfaceGetCall {
+func (c *MockCustomResourceDefinitionInterfaceGetCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceGetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceGetCall) Do(f func(context.Context, string, v11.GetOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceGetCall {
+func (c *MockCustomResourceDefinitionInterfaceGetCall) Do(f func(context.Context, string, v12.GetOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceGetCall) DoAndReturn(f func(context.Context, string, v11.GetOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceGetCall {
+func (c *MockCustomResourceDefinitionInterfaceGetCall) DoAndReturn(f func(context.Context, string, v12.GetOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // List mocks base method.
-func (m *MockCustomResourceDefinitionInterface) List(arg0 context.Context, arg1 v11.ListOptions) (*v1.CustomResourceDefinitionList, error) {
+func (m *MockCustomResourceDefinitionInterface) List(arg0 context.Context, arg1 v12.ListOptions) (*v1.CustomResourceDefinitionList, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", arg0, arg1)
 	ret0, _ := ret[0].(*v1.CustomResourceDefinitionList)
@@ -307,37 +387,37 @@ func (m *MockCustomResourceDefinitionInterface) List(arg0 context.Context, arg1 
 }
 
 // List indicates an expected call of List.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) List(arg0, arg1 any) *CustomResourceDefinitionInterfaceListCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) List(arg0, arg1 any) *MockCustomResourceDefinitionInterfaceListCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).List), arg0, arg1)
-	return &CustomResourceDefinitionInterfaceListCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceListCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceListCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceListCall struct {
+// MockCustomResourceDefinitionInterfaceListCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceListCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceListCall) Return(arg0 *v1.CustomResourceDefinitionList, arg1 error) *CustomResourceDefinitionInterfaceListCall {
+func (c *MockCustomResourceDefinitionInterfaceListCall) Return(arg0 *v1.CustomResourceDefinitionList, arg1 error) *MockCustomResourceDefinitionInterfaceListCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceListCall) Do(f func(context.Context, v11.ListOptions) (*v1.CustomResourceDefinitionList, error)) *CustomResourceDefinitionInterfaceListCall {
+func (c *MockCustomResourceDefinitionInterfaceListCall) Do(f func(context.Context, v12.ListOptions) (*v1.CustomResourceDefinitionList, error)) *MockCustomResourceDefinitionInterfaceListCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceListCall) DoAndReturn(f func(context.Context, v11.ListOptions) (*v1.CustomResourceDefinitionList, error)) *CustomResourceDefinitionInterfaceListCall {
+func (c *MockCustomResourceDefinitionInterfaceListCall) DoAndReturn(f func(context.Context, v12.ListOptions) (*v1.CustomResourceDefinitionList, error)) *MockCustomResourceDefinitionInterfaceListCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Patch mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Patch(arg0 context.Context, arg1 string, arg2 types.PatchType, arg3 []byte, arg4 v11.PatchOptions, arg5 ...string) (*v1.CustomResourceDefinition, error) {
+func (m *MockCustomResourceDefinitionInterface) Patch(arg0 context.Context, arg1 string, arg2 types.PatchType, arg3 []byte, arg4 v12.PatchOptions, arg5 ...string) (*v1.CustomResourceDefinition, error) {
 	m.ctrl.T.Helper()
 	varargs := []any{arg0, arg1, arg2, arg3, arg4}
 	for _, a := range arg5 {
@@ -350,38 +430,38 @@ func (m *MockCustomResourceDefinitionInterface) Patch(arg0 context.Context, arg1
 }
 
 // Patch indicates an expected call of Patch.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *CustomResourceDefinitionInterfacePatchCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *MockCustomResourceDefinitionInterfacePatchCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3, arg4}, arg5...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Patch", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Patch), varargs...)
-	return &CustomResourceDefinitionInterfacePatchCall{Call: call}
+	return &MockCustomResourceDefinitionInterfacePatchCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfacePatchCall wrap *gomock.Call
-type CustomResourceDefinitionInterfacePatchCall struct {
+// MockCustomResourceDefinitionInterfacePatchCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfacePatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfacePatchCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *CustomResourceDefinitionInterfacePatchCall {
+func (c *MockCustomResourceDefinitionInterfacePatchCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfacePatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v11.PatchOptions, ...string) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfacePatchCall {
+func (c *MockCustomResourceDefinitionInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v12.PatchOptions, ...string) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfacePatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v11.PatchOptions, ...string) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfacePatchCall {
+func (c *MockCustomResourceDefinitionInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v12.PatchOptions, ...string) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfacePatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Update mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Update(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v11.UpdateOptions) (*v1.CustomResourceDefinition, error) {
+func (m *MockCustomResourceDefinitionInterface) Update(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v12.UpdateOptions) (*v1.CustomResourceDefinition, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Update", arg0, arg1, arg2)
 	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
@@ -390,37 +470,37 @@ func (m *MockCustomResourceDefinitionInterface) Update(arg0 context.Context, arg
 }
 
 // Update indicates an expected call of Update.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Update(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceUpdateCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Update(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceUpdateCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Update), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceUpdateCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceUpdateCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceUpdateCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceUpdateCall struct {
+// MockCustomResourceDefinitionInterfaceUpdateCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceUpdateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceUpdateCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *CustomResourceDefinitionInterfaceUpdateCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceUpdateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceUpdateCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v11.UpdateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceUpdateCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v12.UpdateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceUpdateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceUpdateCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v11.UpdateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceUpdateCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v12.UpdateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceUpdateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // UpdateStatus mocks base method.
-func (m *MockCustomResourceDefinitionInterface) UpdateStatus(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v11.UpdateOptions) (*v1.CustomResourceDefinition, error) {
+func (m *MockCustomResourceDefinitionInterface) UpdateStatus(arg0 context.Context, arg1 *v1.CustomResourceDefinition, arg2 v12.UpdateOptions) (*v1.CustomResourceDefinition, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "UpdateStatus", arg0, arg1, arg2)
 	ret0, _ := ret[0].(*v1.CustomResourceDefinition)
@@ -429,37 +509,37 @@ func (m *MockCustomResourceDefinitionInterface) UpdateStatus(arg0 context.Contex
 }
 
 // UpdateStatus indicates an expected call of UpdateStatus.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *CustomResourceDefinitionInterfaceUpdateStatusCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *MockCustomResourceDefinitionInterfaceUpdateStatusCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateStatus", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).UpdateStatus), arg0, arg1, arg2)
-	return &CustomResourceDefinitionInterfaceUpdateStatusCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceUpdateStatusCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceUpdateStatusCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceUpdateStatusCall struct {
+// MockCustomResourceDefinitionInterfaceUpdateStatusCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceUpdateStatusCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceUpdateStatusCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *CustomResourceDefinitionInterfaceUpdateStatusCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateStatusCall) Return(arg0 *v1.CustomResourceDefinition, arg1 error) *MockCustomResourceDefinitionInterfaceUpdateStatusCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceUpdateStatusCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v11.UpdateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceUpdateStatusCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateStatusCall) Do(f func(context.Context, *v1.CustomResourceDefinition, v12.UpdateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceUpdateStatusCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v11.UpdateOptions) (*v1.CustomResourceDefinition, error)) *CustomResourceDefinitionInterfaceUpdateStatusCall {
+func (c *MockCustomResourceDefinitionInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *v1.CustomResourceDefinition, v12.UpdateOptions) (*v1.CustomResourceDefinition, error)) *MockCustomResourceDefinitionInterfaceUpdateStatusCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Watch mocks base method.
-func (m *MockCustomResourceDefinitionInterface) Watch(arg0 context.Context, arg1 v11.ListOptions) (watch.Interface, error) {
+func (m *MockCustomResourceDefinitionInterface) Watch(arg0 context.Context, arg1 v12.ListOptions) (watch.Interface, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Watch", arg0, arg1)
 	ret0, _ := ret[0].(watch.Interface)
@@ -468,31 +548,31 @@ func (m *MockCustomResourceDefinitionInterface) Watch(arg0 context.Context, arg1
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Watch(arg0, arg1 any) *CustomResourceDefinitionInterfaceWatchCall {
+func (mr *MockCustomResourceDefinitionInterfaceMockRecorder) Watch(arg0, arg1 any) *MockCustomResourceDefinitionInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockCustomResourceDefinitionInterface)(nil).Watch), arg0, arg1)
-	return &CustomResourceDefinitionInterfaceWatchCall{Call: call}
+	return &MockCustomResourceDefinitionInterfaceWatchCall{Call: call}
 }
 
-// CustomResourceDefinitionInterfaceWatchCall wrap *gomock.Call
-type CustomResourceDefinitionInterfaceWatchCall struct {
+// MockCustomResourceDefinitionInterfaceWatchCall wrap *gomock.Call
+type MockCustomResourceDefinitionInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CustomResourceDefinitionInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *CustomResourceDefinitionInterfaceWatchCall {
+func (c *MockCustomResourceDefinitionInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *MockCustomResourceDefinitionInterfaceWatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CustomResourceDefinitionInterfaceWatchCall) Do(f func(context.Context, v11.ListOptions) (watch.Interface, error)) *CustomResourceDefinitionInterfaceWatchCall {
+func (c *MockCustomResourceDefinitionInterfaceWatchCall) Do(f func(context.Context, v12.ListOptions) (watch.Interface, error)) *MockCustomResourceDefinitionInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CustomResourceDefinitionInterfaceWatchCall) DoAndReturn(f func(context.Context, v11.ListOptions) (watch.Interface, error)) *CustomResourceDefinitionInterfaceWatchCall {
+func (c *MockCustomResourceDefinitionInterfaceWatchCall) DoAndReturn(f func(context.Context, v12.ListOptions) (watch.Interface, error)) *MockCustomResourceDefinitionInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

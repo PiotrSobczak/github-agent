@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination rpc.go -package mock_kubernetes_api gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/rpc KubernetesApiClient,KubernetesApi_MakeRequestClient
 //
+
 // Package mock_kubernetes_api is a generated GoMock package.
 package mock_kubernetes_api
 
@@ -56,32 +57,32 @@ func (m *MockKubernetesApiClient) MakeRequest(arg0 context.Context, arg1 ...grpc
 }
 
 // MakeRequest indicates an expected call of MakeRequest.
-func (mr *MockKubernetesApiClientMockRecorder) MakeRequest(arg0 any, arg1 ...any) *KubernetesApiClientMakeRequestCall {
+func (mr *MockKubernetesApiClientMockRecorder) MakeRequest(arg0 any, arg1 ...any) *MockKubernetesApiClientMakeRequestCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MakeRequest", reflect.TypeOf((*MockKubernetesApiClient)(nil).MakeRequest), varargs...)
-	return &KubernetesApiClientMakeRequestCall{Call: call}
+	return &MockKubernetesApiClientMakeRequestCall{Call: call}
 }
 
-// KubernetesApiClientMakeRequestCall wrap *gomock.Call
-type KubernetesApiClientMakeRequestCall struct {
+// MockKubernetesApiClientMakeRequestCall wrap *gomock.Call
+type MockKubernetesApiClientMakeRequestCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApiClientMakeRequestCall) Return(arg0 rpc.KubernetesApi_MakeRequestClient, arg1 error) *KubernetesApiClientMakeRequestCall {
+func (c *MockKubernetesApiClientMakeRequestCall) Return(arg0 rpc.KubernetesApi_MakeRequestClient, arg1 error) *MockKubernetesApiClientMakeRequestCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApiClientMakeRequestCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.KubernetesApi_MakeRequestClient, error)) *KubernetesApiClientMakeRequestCall {
+func (c *MockKubernetesApiClientMakeRequestCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.KubernetesApi_MakeRequestClient, error)) *MockKubernetesApiClientMakeRequestCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApiClientMakeRequestCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.KubernetesApi_MakeRequestClient, error)) *KubernetesApiClientMakeRequestCall {
+func (c *MockKubernetesApiClientMakeRequestCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.KubernetesApi_MakeRequestClient, error)) *MockKubernetesApiClientMakeRequestCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -118,31 +119,31 @@ func (m *MockKubernetesApi_MakeRequestClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) CloseSend() *KubernetesApi_MakeRequestClientCloseSendCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) CloseSend() *MockKubernetesApi_MakeRequestClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).CloseSend))
-	return &KubernetesApi_MakeRequestClientCloseSendCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientCloseSendCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientCloseSendCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientCloseSendCall struct {
+// MockKubernetesApi_MakeRequestClientCloseSendCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientCloseSendCall) Return(arg0 error) *KubernetesApi_MakeRequestClientCloseSendCall {
+func (c *MockKubernetesApi_MakeRequestClientCloseSendCall) Return(arg0 error) *MockKubernetesApi_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientCloseSendCall) Do(f func() error) *KubernetesApi_MakeRequestClientCloseSendCall {
+func (c *MockKubernetesApi_MakeRequestClientCloseSendCall) Do(f func() error) *MockKubernetesApi_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientCloseSendCall) DoAndReturn(f func() error) *KubernetesApi_MakeRequestClientCloseSendCall {
+func (c *MockKubernetesApi_MakeRequestClientCloseSendCall) DoAndReturn(f func() error) *MockKubernetesApi_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -156,31 +157,31 @@ func (m *MockKubernetesApi_MakeRequestClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Context() *KubernetesApi_MakeRequestClientContextCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Context() *MockKubernetesApi_MakeRequestClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).Context))
-	return &KubernetesApi_MakeRequestClientContextCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientContextCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientContextCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientContextCall struct {
+// MockKubernetesApi_MakeRequestClientContextCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientContextCall) Return(arg0 context.Context) *KubernetesApi_MakeRequestClientContextCall {
+func (c *MockKubernetesApi_MakeRequestClientContextCall) Return(arg0 context.Context) *MockKubernetesApi_MakeRequestClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientContextCall) Do(f func() context.Context) *KubernetesApi_MakeRequestClientContextCall {
+func (c *MockKubernetesApi_MakeRequestClientContextCall) Do(f func() context.Context) *MockKubernetesApi_MakeRequestClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientContextCall) DoAndReturn(f func() context.Context) *KubernetesApi_MakeRequestClientContextCall {
+func (c *MockKubernetesApi_MakeRequestClientContextCall) DoAndReturn(f func() context.Context) *MockKubernetesApi_MakeRequestClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -195,31 +196,31 @@ func (m *MockKubernetesApi_MakeRequestClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Header() *KubernetesApi_MakeRequestClientHeaderCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Header() *MockKubernetesApi_MakeRequestClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).Header))
-	return &KubernetesApi_MakeRequestClientHeaderCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientHeaderCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientHeaderCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientHeaderCall struct {
+// MockKubernetesApi_MakeRequestClientHeaderCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *KubernetesApi_MakeRequestClientHeaderCall {
+func (c *MockKubernetesApi_MakeRequestClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockKubernetesApi_MakeRequestClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientHeaderCall) Do(f func() (metadata.MD, error)) *KubernetesApi_MakeRequestClientHeaderCall {
+func (c *MockKubernetesApi_MakeRequestClientHeaderCall) Do(f func() (metadata.MD, error)) *MockKubernetesApi_MakeRequestClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *KubernetesApi_MakeRequestClientHeaderCall {
+func (c *MockKubernetesApi_MakeRequestClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockKubernetesApi_MakeRequestClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -234,31 +235,31 @@ func (m *MockKubernetesApi_MakeRequestClient) Recv() (*grpctool.HttpResponse, er
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Recv() *KubernetesApi_MakeRequestClientRecvCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Recv() *MockKubernetesApi_MakeRequestClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).Recv))
-	return &KubernetesApi_MakeRequestClientRecvCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientRecvCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientRecvCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientRecvCall struct {
+// MockKubernetesApi_MakeRequestClientRecvCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientRecvCall) Return(arg0 *grpctool.HttpResponse, arg1 error) *KubernetesApi_MakeRequestClientRecvCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvCall) Return(arg0 *grpctool.HttpResponse, arg1 error) *MockKubernetesApi_MakeRequestClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientRecvCall) Do(f func() (*grpctool.HttpResponse, error)) *KubernetesApi_MakeRequestClientRecvCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvCall) Do(f func() (*grpctool.HttpResponse, error)) *MockKubernetesApi_MakeRequestClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientRecvCall) DoAndReturn(f func() (*grpctool.HttpResponse, error)) *KubernetesApi_MakeRequestClientRecvCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvCall) DoAndReturn(f func() (*grpctool.HttpResponse, error)) *MockKubernetesApi_MakeRequestClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -272,31 +273,31 @@ func (m *MockKubernetesApi_MakeRequestClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) RecvMsg(arg0 any) *KubernetesApi_MakeRequestClientRecvMsgCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) RecvMsg(arg0 any) *MockKubernetesApi_MakeRequestClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).RecvMsg), arg0)
-	return &KubernetesApi_MakeRequestClientRecvMsgCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientRecvMsgCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientRecvMsgCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientRecvMsgCall struct {
+// MockKubernetesApi_MakeRequestClientRecvMsgCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientRecvMsgCall) Return(arg0 error) *KubernetesApi_MakeRequestClientRecvMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvMsgCall) Return(arg0 error) *MockKubernetesApi_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientRecvMsgCall) Do(f func(any) error) *KubernetesApi_MakeRequestClientRecvMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvMsgCall) Do(f func(any) error) *MockKubernetesApi_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientRecvMsgCall) DoAndReturn(f func(any) error) *KubernetesApi_MakeRequestClientRecvMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientRecvMsgCall) DoAndReturn(f func(any) error) *MockKubernetesApi_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -310,31 +311,31 @@ func (m *MockKubernetesApi_MakeRequestClient) Send(arg0 *grpctool.HttpRequest) e
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Send(arg0 any) *KubernetesApi_MakeRequestClientSendCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Send(arg0 any) *MockKubernetesApi_MakeRequestClientSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).Send), arg0)
-	return &KubernetesApi_MakeRequestClientSendCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientSendCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientSendCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientSendCall struct {
+// MockKubernetesApi_MakeRequestClientSendCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientSendCall) Return(arg0 error) *KubernetesApi_MakeRequestClientSendCall {
+func (c *MockKubernetesApi_MakeRequestClientSendCall) Return(arg0 error) *MockKubernetesApi_MakeRequestClientSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientSendCall) Do(f func(*grpctool.HttpRequest) error) *KubernetesApi_MakeRequestClientSendCall {
+func (c *MockKubernetesApi_MakeRequestClientSendCall) Do(f func(*grpctool.HttpRequest) error) *MockKubernetesApi_MakeRequestClientSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientSendCall) DoAndReturn(f func(*grpctool.HttpRequest) error) *KubernetesApi_MakeRequestClientSendCall {
+func (c *MockKubernetesApi_MakeRequestClientSendCall) DoAndReturn(f func(*grpctool.HttpRequest) error) *MockKubernetesApi_MakeRequestClientSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -348,31 +349,31 @@ func (m *MockKubernetesApi_MakeRequestClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) SendMsg(arg0 any) *KubernetesApi_MakeRequestClientSendMsgCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) SendMsg(arg0 any) *MockKubernetesApi_MakeRequestClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).SendMsg), arg0)
-	return &KubernetesApi_MakeRequestClientSendMsgCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientSendMsgCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientSendMsgCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientSendMsgCall struct {
+// MockKubernetesApi_MakeRequestClientSendMsgCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientSendMsgCall) Return(arg0 error) *KubernetesApi_MakeRequestClientSendMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientSendMsgCall) Return(arg0 error) *MockKubernetesApi_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientSendMsgCall) Do(f func(any) error) *KubernetesApi_MakeRequestClientSendMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientSendMsgCall) Do(f func(any) error) *MockKubernetesApi_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientSendMsgCall) DoAndReturn(f func(any) error) *KubernetesApi_MakeRequestClientSendMsgCall {
+func (c *MockKubernetesApi_MakeRequestClientSendMsgCall) DoAndReturn(f func(any) error) *MockKubernetesApi_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -386,31 +387,31 @@ func (m *MockKubernetesApi_MakeRequestClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Trailer() *KubernetesApi_MakeRequestClientTrailerCall {
+func (mr *MockKubernetesApi_MakeRequestClientMockRecorder) Trailer() *MockKubernetesApi_MakeRequestClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockKubernetesApi_MakeRequestClient)(nil).Trailer))
-	return &KubernetesApi_MakeRequestClientTrailerCall{Call: call}
+	return &MockKubernetesApi_MakeRequestClientTrailerCall{Call: call}
 }
 
-// KubernetesApi_MakeRequestClientTrailerCall wrap *gomock.Call
-type KubernetesApi_MakeRequestClientTrailerCall struct {
+// MockKubernetesApi_MakeRequestClientTrailerCall wrap *gomock.Call
+type MockKubernetesApi_MakeRequestClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *KubernetesApi_MakeRequestClientTrailerCall) Return(arg0 metadata.MD) *KubernetesApi_MakeRequestClientTrailerCall {
+func (c *MockKubernetesApi_MakeRequestClientTrailerCall) Return(arg0 metadata.MD) *MockKubernetesApi_MakeRequestClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *KubernetesApi_MakeRequestClientTrailerCall) Do(f func() metadata.MD) *KubernetesApi_MakeRequestClientTrailerCall {
+func (c *MockKubernetesApi_MakeRequestClientTrailerCall) Do(f func() metadata.MD) *MockKubernetesApi_MakeRequestClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *KubernetesApi_MakeRequestClientTrailerCall) DoAndReturn(f func() metadata.MD) *KubernetesApi_MakeRequestClientTrailerCall {
+func (c *MockKubernetesApi_MakeRequestClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockKubernetesApi_MakeRequestClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

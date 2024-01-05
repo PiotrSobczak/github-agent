@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination mock_rpc_for_test.go -package agent gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/flux/rpc GitLabFluxClient,GitLabFlux_ReconcileProjectsClient
 //
+
 // Package agent is a generated GoMock package.
 package agent
 
@@ -55,32 +56,32 @@ func (m *MockGitLabFluxClient) ReconcileProjects(arg0 context.Context, arg1 *rpc
 }
 
 // ReconcileProjects indicates an expected call of ReconcileProjects.
-func (mr *MockGitLabFluxClientMockRecorder) ReconcileProjects(arg0, arg1 any, arg2 ...any) *GitLabFluxClientReconcileProjectsCall {
+func (mr *MockGitLabFluxClientMockRecorder) ReconcileProjects(arg0, arg1 any, arg2 ...any) *MockGitLabFluxClientReconcileProjectsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReconcileProjects", reflect.TypeOf((*MockGitLabFluxClient)(nil).ReconcileProjects), varargs...)
-	return &GitLabFluxClientReconcileProjectsCall{Call: call}
+	return &MockGitLabFluxClientReconcileProjectsCall{Call: call}
 }
 
-// GitLabFluxClientReconcileProjectsCall wrap *gomock.Call
-type GitLabFluxClientReconcileProjectsCall struct {
+// MockGitLabFluxClientReconcileProjectsCall wrap *gomock.Call
+type MockGitLabFluxClientReconcileProjectsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFluxClientReconcileProjectsCall) Return(arg0 rpc.GitLabFlux_ReconcileProjectsClient, arg1 error) *GitLabFluxClientReconcileProjectsCall {
+func (c *MockGitLabFluxClientReconcileProjectsCall) Return(arg0 rpc.GitLabFlux_ReconcileProjectsClient, arg1 error) *MockGitLabFluxClientReconcileProjectsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFluxClientReconcileProjectsCall) Do(f func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (rpc.GitLabFlux_ReconcileProjectsClient, error)) *GitLabFluxClientReconcileProjectsCall {
+func (c *MockGitLabFluxClientReconcileProjectsCall) Do(f func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (rpc.GitLabFlux_ReconcileProjectsClient, error)) *MockGitLabFluxClientReconcileProjectsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFluxClientReconcileProjectsCall) DoAndReturn(f func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (rpc.GitLabFlux_ReconcileProjectsClient, error)) *GitLabFluxClientReconcileProjectsCall {
+func (c *MockGitLabFluxClientReconcileProjectsCall) DoAndReturn(f func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (rpc.GitLabFlux_ReconcileProjectsClient, error)) *MockGitLabFluxClientReconcileProjectsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -117,31 +118,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) CloseSend() *GitLabFlux_ReconcileProjectsClientCloseSendCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) CloseSend() *MockGitLabFlux_ReconcileProjectsClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).CloseSend))
-	return &GitLabFlux_ReconcileProjectsClientCloseSendCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientCloseSendCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientCloseSendCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientCloseSendCall struct {
+// MockGitLabFlux_ReconcileProjectsClientCloseSendCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientCloseSendCall) Return(arg0 error) *GitLabFlux_ReconcileProjectsClientCloseSendCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientCloseSendCall) Return(arg0 error) *MockGitLabFlux_ReconcileProjectsClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientCloseSendCall) Do(f func() error) *GitLabFlux_ReconcileProjectsClientCloseSendCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientCloseSendCall) Do(f func() error) *MockGitLabFlux_ReconcileProjectsClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientCloseSendCall) DoAndReturn(f func() error) *GitLabFlux_ReconcileProjectsClientCloseSendCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientCloseSendCall) DoAndReturn(f func() error) *MockGitLabFlux_ReconcileProjectsClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -155,31 +156,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Context() *GitLabFlux_ReconcileProjectsClientContextCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Context() *MockGitLabFlux_ReconcileProjectsClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).Context))
-	return &GitLabFlux_ReconcileProjectsClientContextCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientContextCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientContextCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientContextCall struct {
+// MockGitLabFlux_ReconcileProjectsClientContextCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientContextCall) Return(arg0 context.Context) *GitLabFlux_ReconcileProjectsClientContextCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientContextCall) Return(arg0 context.Context) *MockGitLabFlux_ReconcileProjectsClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientContextCall) Do(f func() context.Context) *GitLabFlux_ReconcileProjectsClientContextCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientContextCall) Do(f func() context.Context) *MockGitLabFlux_ReconcileProjectsClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientContextCall) DoAndReturn(f func() context.Context) *GitLabFlux_ReconcileProjectsClientContextCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientContextCall) DoAndReturn(f func() context.Context) *MockGitLabFlux_ReconcileProjectsClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -194,31 +195,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Header() *GitLabFlux_ReconcileProjectsClientHeaderCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Header() *MockGitLabFlux_ReconcileProjectsClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).Header))
-	return &GitLabFlux_ReconcileProjectsClientHeaderCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientHeaderCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientHeaderCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientHeaderCall struct {
+// MockGitLabFlux_ReconcileProjectsClientHeaderCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *GitLabFlux_ReconcileProjectsClientHeaderCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockGitLabFlux_ReconcileProjectsClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientHeaderCall) Do(f func() (metadata.MD, error)) *GitLabFlux_ReconcileProjectsClientHeaderCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientHeaderCall) Do(f func() (metadata.MD, error)) *MockGitLabFlux_ReconcileProjectsClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *GitLabFlux_ReconcileProjectsClientHeaderCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockGitLabFlux_ReconcileProjectsClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -233,31 +234,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) Recv() (*rpc.ReconcileProjectsR
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Recv() *GitLabFlux_ReconcileProjectsClientRecvCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Recv() *MockGitLabFlux_ReconcileProjectsClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).Recv))
-	return &GitLabFlux_ReconcileProjectsClientRecvCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientRecvCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientRecvCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientRecvCall struct {
+// MockGitLabFlux_ReconcileProjectsClientRecvCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientRecvCall) Return(arg0 *rpc.ReconcileProjectsResponse, arg1 error) *GitLabFlux_ReconcileProjectsClientRecvCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvCall) Return(arg0 *rpc.ReconcileProjectsResponse, arg1 error) *MockGitLabFlux_ReconcileProjectsClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientRecvCall) Do(f func() (*rpc.ReconcileProjectsResponse, error)) *GitLabFlux_ReconcileProjectsClientRecvCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvCall) Do(f func() (*rpc.ReconcileProjectsResponse, error)) *MockGitLabFlux_ReconcileProjectsClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientRecvCall) DoAndReturn(f func() (*rpc.ReconcileProjectsResponse, error)) *GitLabFlux_ReconcileProjectsClientRecvCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvCall) DoAndReturn(f func() (*rpc.ReconcileProjectsResponse, error)) *MockGitLabFlux_ReconcileProjectsClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -271,31 +272,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) RecvMsg(arg0 any) *GitLabFlux_ReconcileProjectsClientRecvMsgCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) RecvMsg(arg0 any) *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).RecvMsg), arg0)
-	return &GitLabFlux_ReconcileProjectsClientRecvMsgCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientRecvMsgCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientRecvMsgCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientRecvMsgCall struct {
+// MockGitLabFlux_ReconcileProjectsClientRecvMsgCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientRecvMsgCall) Return(arg0 error) *GitLabFlux_ReconcileProjectsClientRecvMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall) Return(arg0 error) *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientRecvMsgCall) Do(f func(any) error) *GitLabFlux_ReconcileProjectsClientRecvMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall) Do(f func(any) error) *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientRecvMsgCall) DoAndReturn(f func(any) error) *GitLabFlux_ReconcileProjectsClientRecvMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall) DoAndReturn(f func(any) error) *MockGitLabFlux_ReconcileProjectsClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -309,31 +310,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) SendMsg(arg0 any) *GitLabFlux_ReconcileProjectsClientSendMsgCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) SendMsg(arg0 any) *MockGitLabFlux_ReconcileProjectsClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).SendMsg), arg0)
-	return &GitLabFlux_ReconcileProjectsClientSendMsgCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientSendMsgCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientSendMsgCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientSendMsgCall struct {
+// MockGitLabFlux_ReconcileProjectsClientSendMsgCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientSendMsgCall) Return(arg0 error) *GitLabFlux_ReconcileProjectsClientSendMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientSendMsgCall) Return(arg0 error) *MockGitLabFlux_ReconcileProjectsClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientSendMsgCall) Do(f func(any) error) *GitLabFlux_ReconcileProjectsClientSendMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientSendMsgCall) Do(f func(any) error) *MockGitLabFlux_ReconcileProjectsClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientSendMsgCall) DoAndReturn(f func(any) error) *GitLabFlux_ReconcileProjectsClientSendMsgCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientSendMsgCall) DoAndReturn(f func(any) error) *MockGitLabFlux_ReconcileProjectsClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -347,31 +348,31 @@ func (m *MockGitLabFlux_ReconcileProjectsClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Trailer() *GitLabFlux_ReconcileProjectsClientTrailerCall {
+func (mr *MockGitLabFlux_ReconcileProjectsClientMockRecorder) Trailer() *MockGitLabFlux_ReconcileProjectsClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockGitLabFlux_ReconcileProjectsClient)(nil).Trailer))
-	return &GitLabFlux_ReconcileProjectsClientTrailerCall{Call: call}
+	return &MockGitLabFlux_ReconcileProjectsClientTrailerCall{Call: call}
 }
 
-// GitLabFlux_ReconcileProjectsClientTrailerCall wrap *gomock.Call
-type GitLabFlux_ReconcileProjectsClientTrailerCall struct {
+// MockGitLabFlux_ReconcileProjectsClientTrailerCall wrap *gomock.Call
+type MockGitLabFlux_ReconcileProjectsClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitLabFlux_ReconcileProjectsClientTrailerCall) Return(arg0 metadata.MD) *GitLabFlux_ReconcileProjectsClientTrailerCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientTrailerCall) Return(arg0 metadata.MD) *MockGitLabFlux_ReconcileProjectsClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitLabFlux_ReconcileProjectsClientTrailerCall) Do(f func() metadata.MD) *GitLabFlux_ReconcileProjectsClientTrailerCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientTrailerCall) Do(f func() metadata.MD) *MockGitLabFlux_ReconcileProjectsClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitLabFlux_ReconcileProjectsClientTrailerCall) DoAndReturn(f func() metadata.MD) *GitLabFlux_ReconcileProjectsClientTrailerCall {
+func (c *MockGitLabFlux_ReconcileProjectsClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockGitLabFlux_ReconcileProjectsClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

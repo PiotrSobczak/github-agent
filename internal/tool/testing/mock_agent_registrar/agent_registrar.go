@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination agent_registrar.go -package mock_agent_registrar gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_registrar/rpc AgentRegistrarClient
 //
+
 // Package mock_agent_registrar is a generated GoMock package.
 package mock_agent_registrar
 
@@ -54,32 +55,32 @@ func (m *MockAgentRegistrarClient) Register(arg0 context.Context, arg1 *rpc.Regi
 }
 
 // Register indicates an expected call of Register.
-func (mr *MockAgentRegistrarClientMockRecorder) Register(arg0, arg1 any, arg2 ...any) *AgentRegistrarClientRegisterCall {
+func (mr *MockAgentRegistrarClientMockRecorder) Register(arg0, arg1 any, arg2 ...any) *MockAgentRegistrarClientRegisterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Register", reflect.TypeOf((*MockAgentRegistrarClient)(nil).Register), varargs...)
-	return &AgentRegistrarClientRegisterCall{Call: call}
+	return &MockAgentRegistrarClientRegisterCall{Call: call}
 }
 
-// AgentRegistrarClientRegisterCall wrap *gomock.Call
-type AgentRegistrarClientRegisterCall struct {
+// MockAgentRegistrarClientRegisterCall wrap *gomock.Call
+type MockAgentRegistrarClientRegisterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentRegistrarClientRegisterCall) Return(arg0 *rpc.RegisterResponse, arg1 error) *AgentRegistrarClientRegisterCall {
+func (c *MockAgentRegistrarClientRegisterCall) Return(arg0 *rpc.RegisterResponse, arg1 error) *MockAgentRegistrarClientRegisterCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentRegistrarClientRegisterCall) Do(f func(context.Context, *rpc.RegisterRequest, ...grpc.CallOption) (*rpc.RegisterResponse, error)) *AgentRegistrarClientRegisterCall {
+func (c *MockAgentRegistrarClientRegisterCall) Do(f func(context.Context, *rpc.RegisterRequest, ...grpc.CallOption) (*rpc.RegisterResponse, error)) *MockAgentRegistrarClientRegisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentRegistrarClientRegisterCall) DoAndReturn(f func(context.Context, *rpc.RegisterRequest, ...grpc.CallOption) (*rpc.RegisterResponse, error)) *AgentRegistrarClientRegisterCall {
+func (c *MockAgentRegistrarClientRegisterCall) DoAndReturn(f func(context.Context, *rpc.RegisterRequest, ...grpc.CallOption) (*rpc.RegisterResponse, error)) *MockAgentRegistrarClientRegisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

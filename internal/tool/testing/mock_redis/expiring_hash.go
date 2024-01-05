@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source ../../redistool/expiring_hash.go -destination expiring_hash.go -package mock_redis
 //
+
 // Package mock_redis is a generated GoMock package.
 package mock_redis
 
@@ -50,31 +51,31 @@ func (m *MockExpiringHash[K1, K2]) Clear(arg0 context.Context) (int, error) {
 }
 
 // Clear indicates an expected call of Clear.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Clear(arg0 any) *ExpiringHashClearCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Clear(arg0 any) *MockExpiringHashClearCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Clear", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Clear), arg0)
-	return &ExpiringHashClearCall[K1, K2]{Call: call}
+	return &MockExpiringHashClearCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashClearCall wrap *gomock.Call
-type ExpiringHashClearCall[K1 any, K2 any] struct {
+// MockExpiringHashClearCall wrap *gomock.Call
+type MockExpiringHashClearCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashClearCall[K1, K2]) Return(arg0 int, arg1 error) *ExpiringHashClearCall[K1, K2] {
+func (c *MockExpiringHashClearCall[K1, K2]) Return(arg0 int, arg1 error) *MockExpiringHashClearCall[K1, K2] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashClearCall[K1, K2]) Do(f func(context.Context) (int, error)) *ExpiringHashClearCall[K1, K2] {
+func (c *MockExpiringHashClearCall[K1, K2]) Do(f func(context.Context) (int, error)) *MockExpiringHashClearCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashClearCall[K1, K2]) DoAndReturn(f func(context.Context) (int, error)) *ExpiringHashClearCall[K1, K2] {
+func (c *MockExpiringHashClearCall[K1, K2]) DoAndReturn(f func(context.Context) (int, error)) *MockExpiringHashClearCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -86,31 +87,31 @@ func (m *MockExpiringHash[K1, K2]) Forget(key K1, hashKey K2) {
 }
 
 // Forget indicates an expected call of Forget.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Forget(key, hashKey any) *ExpiringHashForgetCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Forget(key, hashKey any) *MockExpiringHashForgetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Forget", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Forget), key, hashKey)
-	return &ExpiringHashForgetCall[K1, K2]{Call: call}
+	return &MockExpiringHashForgetCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashForgetCall wrap *gomock.Call
-type ExpiringHashForgetCall[K1 any, K2 any] struct {
+// MockExpiringHashForgetCall wrap *gomock.Call
+type MockExpiringHashForgetCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashForgetCall[K1, K2]) Return() *ExpiringHashForgetCall[K1, K2] {
+func (c *MockExpiringHashForgetCall[K1, K2]) Return() *MockExpiringHashForgetCall[K1, K2] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashForgetCall[K1, K2]) Do(f func(K1, K2)) *ExpiringHashForgetCall[K1, K2] {
+func (c *MockExpiringHashForgetCall[K1, K2]) Do(f func(K1, K2)) *MockExpiringHashForgetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashForgetCall[K1, K2]) DoAndReturn(f func(K1, K2)) *ExpiringHashForgetCall[K1, K2] {
+func (c *MockExpiringHashForgetCall[K1, K2]) DoAndReturn(f func(K1, K2)) *MockExpiringHashForgetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -124,31 +125,31 @@ func (m *MockExpiringHash[K1, K2]) GC() func(context.Context) (int, error) {
 }
 
 // GC indicates an expected call of GC.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) GC() *ExpiringHashGCCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) GC() *MockExpiringHashGCCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).GC))
-	return &ExpiringHashGCCall[K1, K2]{Call: call}
+	return &MockExpiringHashGCCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashGCCall wrap *gomock.Call
-type ExpiringHashGCCall[K1 any, K2 any] struct {
+// MockExpiringHashGCCall wrap *gomock.Call
+type MockExpiringHashGCCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashGCCall[K1, K2]) Return(arg0 func(context.Context) (int, error)) *ExpiringHashGCCall[K1, K2] {
+func (c *MockExpiringHashGCCall[K1, K2]) Return(arg0 func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashGCCall[K1, K2]) Do(f func() func(context.Context) (int, error)) *ExpiringHashGCCall[K1, K2] {
+func (c *MockExpiringHashGCCall[K1, K2]) Do(f func() func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashGCCall[K1, K2]) DoAndReturn(f func() func(context.Context) (int, error)) *ExpiringHashGCCall[K1, K2] {
+func (c *MockExpiringHashGCCall[K1, K2]) DoAndReturn(f func() func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -163,31 +164,31 @@ func (m *MockExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (int64, erro
 }
 
 // Len indicates an expected call of Len.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Len(ctx, key any) *ExpiringHashLenCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Len(ctx, key any) *MockExpiringHashLenCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Len", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Len), ctx, key)
-	return &ExpiringHashLenCall[K1, K2]{Call: call}
+	return &MockExpiringHashLenCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashLenCall wrap *gomock.Call
-type ExpiringHashLenCall[K1 any, K2 any] struct {
+// MockExpiringHashLenCall wrap *gomock.Call
+type MockExpiringHashLenCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashLenCall[K1, K2]) Return(arg0 int64, arg1 error) *ExpiringHashLenCall[K1, K2] {
+func (c *MockExpiringHashLenCall[K1, K2]) Return(arg0 int64, arg1 error) *MockExpiringHashLenCall[K1, K2] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashLenCall[K1, K2]) Do(f func(context.Context, K1) (int64, error)) *ExpiringHashLenCall[K1, K2] {
+func (c *MockExpiringHashLenCall[K1, K2]) Do(f func(context.Context, K1) (int64, error)) *MockExpiringHashLenCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashLenCall[K1, K2]) DoAndReturn(f func(context.Context, K1) (int64, error)) *ExpiringHashLenCall[K1, K2] {
+func (c *MockExpiringHashLenCall[K1, K2]) DoAndReturn(f func(context.Context, K1) (int64, error)) *MockExpiringHashLenCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -201,31 +202,31 @@ func (m *MockExpiringHash[K1, K2]) Refresh(ctx context.Context, nextRefresh time
 }
 
 // Refresh indicates an expected call of Refresh.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Refresh(ctx, nextRefresh any) *ExpiringHashRefreshCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Refresh(ctx, nextRefresh any) *MockExpiringHashRefreshCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Refresh), ctx, nextRefresh)
-	return &ExpiringHashRefreshCall[K1, K2]{Call: call}
+	return &MockExpiringHashRefreshCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashRefreshCall wrap *gomock.Call
-type ExpiringHashRefreshCall[K1 any, K2 any] struct {
+// MockExpiringHashRefreshCall wrap *gomock.Call
+type MockExpiringHashRefreshCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashRefreshCall[K1, K2]) Return(arg0 error) *ExpiringHashRefreshCall[K1, K2] {
+func (c *MockExpiringHashRefreshCall[K1, K2]) Return(arg0 error) *MockExpiringHashRefreshCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashRefreshCall[K1, K2]) Do(f func(context.Context, time.Time) error) *ExpiringHashRefreshCall[K1, K2] {
+func (c *MockExpiringHashRefreshCall[K1, K2]) Do(f func(context.Context, time.Time) error) *MockExpiringHashRefreshCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashRefreshCall[K1, K2]) DoAndReturn(f func(context.Context, time.Time) error) *ExpiringHashRefreshCall[K1, K2] {
+func (c *MockExpiringHashRefreshCall[K1, K2]) DoAndReturn(f func(context.Context, time.Time) error) *MockExpiringHashRefreshCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -240,31 +241,31 @@ func (m *MockExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb redistoo
 }
 
 // Scan indicates an expected call of Scan.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Scan(ctx, key, cb any) *ExpiringHashScanCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Scan(ctx, key, cb any) *MockExpiringHashScanCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Scan", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Scan), ctx, key, cb)
-	return &ExpiringHashScanCall[K1, K2]{Call: call}
+	return &MockExpiringHashScanCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashScanCall wrap *gomock.Call
-type ExpiringHashScanCall[K1 any, K2 any] struct {
+// MockExpiringHashScanCall wrap *gomock.Call
+type MockExpiringHashScanCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashScanCall[K1, K2]) Return(arg0 int, arg1 error) *ExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) Return(arg0 int, arg1 error) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashScanCall[K1, K2]) Do(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *ExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) Do(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *ExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -278,31 +279,31 @@ func (m *MockExpiringHash[K1, K2]) Set(ctx context.Context, key K1, hashKey K2, 
 }
 
 // Set indicates an expected call of Set.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Set(ctx, key, hashKey, value any) *ExpiringHashSetCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Set(ctx, key, hashKey, value any) *MockExpiringHashSetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Set", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Set), ctx, key, hashKey, value)
-	return &ExpiringHashSetCall[K1, K2]{Call: call}
+	return &MockExpiringHashSetCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashSetCall wrap *gomock.Call
-type ExpiringHashSetCall[K1 any, K2 any] struct {
+// MockExpiringHashSetCall wrap *gomock.Call
+type MockExpiringHashSetCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashSetCall[K1, K2]) Return(arg0 error) *ExpiringHashSetCall[K1, K2] {
+func (c *MockExpiringHashSetCall[K1, K2]) Return(arg0 error) *MockExpiringHashSetCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashSetCall[K1, K2]) Do(f func(context.Context, K1, K2, []byte) error) *ExpiringHashSetCall[K1, K2] {
+func (c *MockExpiringHashSetCall[K1, K2]) Do(f func(context.Context, K1, K2, []byte) error) *MockExpiringHashSetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashSetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2, []byte) error) *ExpiringHashSetCall[K1, K2] {
+func (c *MockExpiringHashSetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2, []byte) error) *MockExpiringHashSetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -316,31 +317,31 @@ func (m *MockExpiringHash[K1, K2]) Unset(ctx context.Context, key K1, hashKey K2
 }
 
 // Unset indicates an expected call of Unset.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Unset(ctx, key, hashKey any) *ExpiringHashUnsetCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Unset(ctx, key, hashKey any) *MockExpiringHashUnsetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unset", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Unset), ctx, key, hashKey)
-	return &ExpiringHashUnsetCall[K1, K2]{Call: call}
+	return &MockExpiringHashUnsetCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashUnsetCall wrap *gomock.Call
-type ExpiringHashUnsetCall[K1 any, K2 any] struct {
+// MockExpiringHashUnsetCall wrap *gomock.Call
+type MockExpiringHashUnsetCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashUnsetCall[K1, K2]) Return(arg0 error) *ExpiringHashUnsetCall[K1, K2] {
+func (c *MockExpiringHashUnsetCall[K1, K2]) Return(arg0 error) *MockExpiringHashUnsetCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashUnsetCall[K1, K2]) Do(f func(context.Context, K1, K2) error) *ExpiringHashUnsetCall[K1, K2] {
+func (c *MockExpiringHashUnsetCall[K1, K2]) Do(f func(context.Context, K1, K2) error) *MockExpiringHashUnsetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashUnsetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2) error) *ExpiringHashUnsetCall[K1, K2] {
+func (c *MockExpiringHashUnsetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2) error) *MockExpiringHashUnsetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

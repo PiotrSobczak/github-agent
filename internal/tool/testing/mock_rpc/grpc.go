@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination grpc.go -package mock_rpc google.golang.org/grpc ServerStream,ClientStream,ClientConnInterface,ServerTransportStream
 //
+
 // Package mock_rpc is a generated GoMock package.
 package mock_rpc
 
@@ -49,31 +50,31 @@ func (m *MockServerStream) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockServerStreamMockRecorder) Context() *ServerStreamContextCall {
+func (mr *MockServerStreamMockRecorder) Context() *MockServerStreamContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockServerStream)(nil).Context))
-	return &ServerStreamContextCall{Call: call}
+	return &MockServerStreamContextCall{Call: call}
 }
 
-// ServerStreamContextCall wrap *gomock.Call
-type ServerStreamContextCall struct {
+// MockServerStreamContextCall wrap *gomock.Call
+type MockServerStreamContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamContextCall) Return(arg0 context.Context) *ServerStreamContextCall {
+func (c *MockServerStreamContextCall) Return(arg0 context.Context) *MockServerStreamContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamContextCall) Do(f func() context.Context) *ServerStreamContextCall {
+func (c *MockServerStreamContextCall) Do(f func() context.Context) *MockServerStreamContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamContextCall) DoAndReturn(f func() context.Context) *ServerStreamContextCall {
+func (c *MockServerStreamContextCall) DoAndReturn(f func() context.Context) *MockServerStreamContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -87,31 +88,31 @@ func (m *MockServerStream) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockServerStreamMockRecorder) RecvMsg(arg0 any) *ServerStreamRecvMsgCall {
+func (mr *MockServerStreamMockRecorder) RecvMsg(arg0 any) *MockServerStreamRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockServerStream)(nil).RecvMsg), arg0)
-	return &ServerStreamRecvMsgCall{Call: call}
+	return &MockServerStreamRecvMsgCall{Call: call}
 }
 
-// ServerStreamRecvMsgCall wrap *gomock.Call
-type ServerStreamRecvMsgCall struct {
+// MockServerStreamRecvMsgCall wrap *gomock.Call
+type MockServerStreamRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamRecvMsgCall) Return(arg0 error) *ServerStreamRecvMsgCall {
+func (c *MockServerStreamRecvMsgCall) Return(arg0 error) *MockServerStreamRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamRecvMsgCall) Do(f func(any) error) *ServerStreamRecvMsgCall {
+func (c *MockServerStreamRecvMsgCall) Do(f func(any) error) *MockServerStreamRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamRecvMsgCall) DoAndReturn(f func(any) error) *ServerStreamRecvMsgCall {
+func (c *MockServerStreamRecvMsgCall) DoAndReturn(f func(any) error) *MockServerStreamRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -125,31 +126,31 @@ func (m *MockServerStream) SendHeader(arg0 metadata.MD) error {
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockServerStreamMockRecorder) SendHeader(arg0 any) *ServerStreamSendHeaderCall {
+func (mr *MockServerStreamMockRecorder) SendHeader(arg0 any) *MockServerStreamSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockServerStream)(nil).SendHeader), arg0)
-	return &ServerStreamSendHeaderCall{Call: call}
+	return &MockServerStreamSendHeaderCall{Call: call}
 }
 
-// ServerStreamSendHeaderCall wrap *gomock.Call
-type ServerStreamSendHeaderCall struct {
+// MockServerStreamSendHeaderCall wrap *gomock.Call
+type MockServerStreamSendHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamSendHeaderCall) Return(arg0 error) *ServerStreamSendHeaderCall {
+func (c *MockServerStreamSendHeaderCall) Return(arg0 error) *MockServerStreamSendHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamSendHeaderCall) Do(f func(metadata.MD) error) *ServerStreamSendHeaderCall {
+func (c *MockServerStreamSendHeaderCall) Do(f func(metadata.MD) error) *MockServerStreamSendHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *ServerStreamSendHeaderCall {
+func (c *MockServerStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockServerStreamSendHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -163,31 +164,31 @@ func (m *MockServerStream) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockServerStreamMockRecorder) SendMsg(arg0 any) *ServerStreamSendMsgCall {
+func (mr *MockServerStreamMockRecorder) SendMsg(arg0 any) *MockServerStreamSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockServerStream)(nil).SendMsg), arg0)
-	return &ServerStreamSendMsgCall{Call: call}
+	return &MockServerStreamSendMsgCall{Call: call}
 }
 
-// ServerStreamSendMsgCall wrap *gomock.Call
-type ServerStreamSendMsgCall struct {
+// MockServerStreamSendMsgCall wrap *gomock.Call
+type MockServerStreamSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamSendMsgCall) Return(arg0 error) *ServerStreamSendMsgCall {
+func (c *MockServerStreamSendMsgCall) Return(arg0 error) *MockServerStreamSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamSendMsgCall) Do(f func(any) error) *ServerStreamSendMsgCall {
+func (c *MockServerStreamSendMsgCall) Do(f func(any) error) *MockServerStreamSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamSendMsgCall) DoAndReturn(f func(any) error) *ServerStreamSendMsgCall {
+func (c *MockServerStreamSendMsgCall) DoAndReturn(f func(any) error) *MockServerStreamSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -201,31 +202,31 @@ func (m *MockServerStream) SetHeader(arg0 metadata.MD) error {
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockServerStreamMockRecorder) SetHeader(arg0 any) *ServerStreamSetHeaderCall {
+func (mr *MockServerStreamMockRecorder) SetHeader(arg0 any) *MockServerStreamSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockServerStream)(nil).SetHeader), arg0)
-	return &ServerStreamSetHeaderCall{Call: call}
+	return &MockServerStreamSetHeaderCall{Call: call}
 }
 
-// ServerStreamSetHeaderCall wrap *gomock.Call
-type ServerStreamSetHeaderCall struct {
+// MockServerStreamSetHeaderCall wrap *gomock.Call
+type MockServerStreamSetHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamSetHeaderCall) Return(arg0 error) *ServerStreamSetHeaderCall {
+func (c *MockServerStreamSetHeaderCall) Return(arg0 error) *MockServerStreamSetHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamSetHeaderCall) Do(f func(metadata.MD) error) *ServerStreamSetHeaderCall {
+func (c *MockServerStreamSetHeaderCall) Do(f func(metadata.MD) error) *MockServerStreamSetHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *ServerStreamSetHeaderCall {
+func (c *MockServerStreamSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockServerStreamSetHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -237,31 +238,31 @@ func (m *MockServerStream) SetTrailer(arg0 metadata.MD) {
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockServerStreamMockRecorder) SetTrailer(arg0 any) *ServerStreamSetTrailerCall {
+func (mr *MockServerStreamMockRecorder) SetTrailer(arg0 any) *MockServerStreamSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockServerStream)(nil).SetTrailer), arg0)
-	return &ServerStreamSetTrailerCall{Call: call}
+	return &MockServerStreamSetTrailerCall{Call: call}
 }
 
-// ServerStreamSetTrailerCall wrap *gomock.Call
-type ServerStreamSetTrailerCall struct {
+// MockServerStreamSetTrailerCall wrap *gomock.Call
+type MockServerStreamSetTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerStreamSetTrailerCall) Return() *ServerStreamSetTrailerCall {
+func (c *MockServerStreamSetTrailerCall) Return() *MockServerStreamSetTrailerCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerStreamSetTrailerCall) Do(f func(metadata.MD)) *ServerStreamSetTrailerCall {
+func (c *MockServerStreamSetTrailerCall) Do(f func(metadata.MD)) *MockServerStreamSetTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerStreamSetTrailerCall) DoAndReturn(f func(metadata.MD)) *ServerStreamSetTrailerCall {
+func (c *MockServerStreamSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockServerStreamSetTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -298,31 +299,31 @@ func (m *MockClientStream) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockClientStreamMockRecorder) CloseSend() *ClientStreamCloseSendCall {
+func (mr *MockClientStreamMockRecorder) CloseSend() *MockClientStreamCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockClientStream)(nil).CloseSend))
-	return &ClientStreamCloseSendCall{Call: call}
+	return &MockClientStreamCloseSendCall{Call: call}
 }
 
-// ClientStreamCloseSendCall wrap *gomock.Call
-type ClientStreamCloseSendCall struct {
+// MockClientStreamCloseSendCall wrap *gomock.Call
+type MockClientStreamCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamCloseSendCall) Return(arg0 error) *ClientStreamCloseSendCall {
+func (c *MockClientStreamCloseSendCall) Return(arg0 error) *MockClientStreamCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamCloseSendCall) Do(f func() error) *ClientStreamCloseSendCall {
+func (c *MockClientStreamCloseSendCall) Do(f func() error) *MockClientStreamCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamCloseSendCall) DoAndReturn(f func() error) *ClientStreamCloseSendCall {
+func (c *MockClientStreamCloseSendCall) DoAndReturn(f func() error) *MockClientStreamCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -336,31 +337,31 @@ func (m *MockClientStream) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockClientStreamMockRecorder) Context() *ClientStreamContextCall {
+func (mr *MockClientStreamMockRecorder) Context() *MockClientStreamContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockClientStream)(nil).Context))
-	return &ClientStreamContextCall{Call: call}
+	return &MockClientStreamContextCall{Call: call}
 }
 
-// ClientStreamContextCall wrap *gomock.Call
-type ClientStreamContextCall struct {
+// MockClientStreamContextCall wrap *gomock.Call
+type MockClientStreamContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamContextCall) Return(arg0 context.Context) *ClientStreamContextCall {
+func (c *MockClientStreamContextCall) Return(arg0 context.Context) *MockClientStreamContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamContextCall) Do(f func() context.Context) *ClientStreamContextCall {
+func (c *MockClientStreamContextCall) Do(f func() context.Context) *MockClientStreamContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamContextCall) DoAndReturn(f func() context.Context) *ClientStreamContextCall {
+func (c *MockClientStreamContextCall) DoAndReturn(f func() context.Context) *MockClientStreamContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -375,31 +376,31 @@ func (m *MockClientStream) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockClientStreamMockRecorder) Header() *ClientStreamHeaderCall {
+func (mr *MockClientStreamMockRecorder) Header() *MockClientStreamHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockClientStream)(nil).Header))
-	return &ClientStreamHeaderCall{Call: call}
+	return &MockClientStreamHeaderCall{Call: call}
 }
 
-// ClientStreamHeaderCall wrap *gomock.Call
-type ClientStreamHeaderCall struct {
+// MockClientStreamHeaderCall wrap *gomock.Call
+type MockClientStreamHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamHeaderCall) Return(arg0 metadata.MD, arg1 error) *ClientStreamHeaderCall {
+func (c *MockClientStreamHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockClientStreamHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamHeaderCall) Do(f func() (metadata.MD, error)) *ClientStreamHeaderCall {
+func (c *MockClientStreamHeaderCall) Do(f func() (metadata.MD, error)) *MockClientStreamHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *ClientStreamHeaderCall {
+func (c *MockClientStreamHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockClientStreamHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -413,31 +414,31 @@ func (m *MockClientStream) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockClientStreamMockRecorder) RecvMsg(arg0 any) *ClientStreamRecvMsgCall {
+func (mr *MockClientStreamMockRecorder) RecvMsg(arg0 any) *MockClientStreamRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockClientStream)(nil).RecvMsg), arg0)
-	return &ClientStreamRecvMsgCall{Call: call}
+	return &MockClientStreamRecvMsgCall{Call: call}
 }
 
-// ClientStreamRecvMsgCall wrap *gomock.Call
-type ClientStreamRecvMsgCall struct {
+// MockClientStreamRecvMsgCall wrap *gomock.Call
+type MockClientStreamRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamRecvMsgCall) Return(arg0 error) *ClientStreamRecvMsgCall {
+func (c *MockClientStreamRecvMsgCall) Return(arg0 error) *MockClientStreamRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamRecvMsgCall) Do(f func(any) error) *ClientStreamRecvMsgCall {
+func (c *MockClientStreamRecvMsgCall) Do(f func(any) error) *MockClientStreamRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamRecvMsgCall) DoAndReturn(f func(any) error) *ClientStreamRecvMsgCall {
+func (c *MockClientStreamRecvMsgCall) DoAndReturn(f func(any) error) *MockClientStreamRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -451,31 +452,31 @@ func (m *MockClientStream) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockClientStreamMockRecorder) SendMsg(arg0 any) *ClientStreamSendMsgCall {
+func (mr *MockClientStreamMockRecorder) SendMsg(arg0 any) *MockClientStreamSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockClientStream)(nil).SendMsg), arg0)
-	return &ClientStreamSendMsgCall{Call: call}
+	return &MockClientStreamSendMsgCall{Call: call}
 }
 
-// ClientStreamSendMsgCall wrap *gomock.Call
-type ClientStreamSendMsgCall struct {
+// MockClientStreamSendMsgCall wrap *gomock.Call
+type MockClientStreamSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamSendMsgCall) Return(arg0 error) *ClientStreamSendMsgCall {
+func (c *MockClientStreamSendMsgCall) Return(arg0 error) *MockClientStreamSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamSendMsgCall) Do(f func(any) error) *ClientStreamSendMsgCall {
+func (c *MockClientStreamSendMsgCall) Do(f func(any) error) *MockClientStreamSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamSendMsgCall) DoAndReturn(f func(any) error) *ClientStreamSendMsgCall {
+func (c *MockClientStreamSendMsgCall) DoAndReturn(f func(any) error) *MockClientStreamSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -489,31 +490,31 @@ func (m *MockClientStream) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockClientStreamMockRecorder) Trailer() *ClientStreamTrailerCall {
+func (mr *MockClientStreamMockRecorder) Trailer() *MockClientStreamTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockClientStream)(nil).Trailer))
-	return &ClientStreamTrailerCall{Call: call}
+	return &MockClientStreamTrailerCall{Call: call}
 }
 
-// ClientStreamTrailerCall wrap *gomock.Call
-type ClientStreamTrailerCall struct {
+// MockClientStreamTrailerCall wrap *gomock.Call
+type MockClientStreamTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientStreamTrailerCall) Return(arg0 metadata.MD) *ClientStreamTrailerCall {
+func (c *MockClientStreamTrailerCall) Return(arg0 metadata.MD) *MockClientStreamTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientStreamTrailerCall) Do(f func() metadata.MD) *ClientStreamTrailerCall {
+func (c *MockClientStreamTrailerCall) Do(f func() metadata.MD) *MockClientStreamTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientStreamTrailerCall) DoAndReturn(f func() metadata.MD) *ClientStreamTrailerCall {
+func (c *MockClientStreamTrailerCall) DoAndReturn(f func() metadata.MD) *MockClientStreamTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -554,32 +555,32 @@ func (m *MockClientConnInterface) Invoke(arg0 context.Context, arg1 string, arg2
 }
 
 // Invoke indicates an expected call of Invoke.
-func (mr *MockClientConnInterfaceMockRecorder) Invoke(arg0, arg1, arg2, arg3 any, arg4 ...any) *ClientConnInterfaceInvokeCall {
+func (mr *MockClientConnInterfaceMockRecorder) Invoke(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockClientConnInterfaceInvokeCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Invoke", reflect.TypeOf((*MockClientConnInterface)(nil).Invoke), varargs...)
-	return &ClientConnInterfaceInvokeCall{Call: call}
+	return &MockClientConnInterfaceInvokeCall{Call: call}
 }
 
-// ClientConnInterfaceInvokeCall wrap *gomock.Call
-type ClientConnInterfaceInvokeCall struct {
+// MockClientConnInterfaceInvokeCall wrap *gomock.Call
+type MockClientConnInterfaceInvokeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientConnInterfaceInvokeCall) Return(arg0 error) *ClientConnInterfaceInvokeCall {
+func (c *MockClientConnInterfaceInvokeCall) Return(arg0 error) *MockClientConnInterfaceInvokeCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientConnInterfaceInvokeCall) Do(f func(context.Context, string, any, any, ...grpc.CallOption) error) *ClientConnInterfaceInvokeCall {
+func (c *MockClientConnInterfaceInvokeCall) Do(f func(context.Context, string, any, any, ...grpc.CallOption) error) *MockClientConnInterfaceInvokeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientConnInterfaceInvokeCall) DoAndReturn(f func(context.Context, string, any, any, ...grpc.CallOption) error) *ClientConnInterfaceInvokeCall {
+func (c *MockClientConnInterfaceInvokeCall) DoAndReturn(f func(context.Context, string, any, any, ...grpc.CallOption) error) *MockClientConnInterfaceInvokeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -598,32 +599,32 @@ func (m *MockClientConnInterface) NewStream(arg0 context.Context, arg1 *grpc.Str
 }
 
 // NewStream indicates an expected call of NewStream.
-func (mr *MockClientConnInterfaceMockRecorder) NewStream(arg0, arg1, arg2 any, arg3 ...any) *ClientConnInterfaceNewStreamCall {
+func (mr *MockClientConnInterfaceMockRecorder) NewStream(arg0, arg1, arg2 any, arg3 ...any) *MockClientConnInterfaceNewStreamCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NewStream", reflect.TypeOf((*MockClientConnInterface)(nil).NewStream), varargs...)
-	return &ClientConnInterfaceNewStreamCall{Call: call}
+	return &MockClientConnInterfaceNewStreamCall{Call: call}
 }
 
-// ClientConnInterfaceNewStreamCall wrap *gomock.Call
-type ClientConnInterfaceNewStreamCall struct {
+// MockClientConnInterfaceNewStreamCall wrap *gomock.Call
+type MockClientConnInterfaceNewStreamCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ClientConnInterfaceNewStreamCall) Return(arg0 grpc.ClientStream, arg1 error) *ClientConnInterfaceNewStreamCall {
+func (c *MockClientConnInterfaceNewStreamCall) Return(arg0 grpc.ClientStream, arg1 error) *MockClientConnInterfaceNewStreamCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ClientConnInterfaceNewStreamCall) Do(f func(context.Context, *grpc.StreamDesc, string, ...grpc.CallOption) (grpc.ClientStream, error)) *ClientConnInterfaceNewStreamCall {
+func (c *MockClientConnInterfaceNewStreamCall) Do(f func(context.Context, *grpc.StreamDesc, string, ...grpc.CallOption) (grpc.ClientStream, error)) *MockClientConnInterfaceNewStreamCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ClientConnInterfaceNewStreamCall) DoAndReturn(f func(context.Context, *grpc.StreamDesc, string, ...grpc.CallOption) (grpc.ClientStream, error)) *ClientConnInterfaceNewStreamCall {
+func (c *MockClientConnInterfaceNewStreamCall) DoAndReturn(f func(context.Context, *grpc.StreamDesc, string, ...grpc.CallOption) (grpc.ClientStream, error)) *MockClientConnInterfaceNewStreamCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -660,31 +661,31 @@ func (m *MockServerTransportStream) Method() string {
 }
 
 // Method indicates an expected call of Method.
-func (mr *MockServerTransportStreamMockRecorder) Method() *ServerTransportStreamMethodCall {
+func (mr *MockServerTransportStreamMockRecorder) Method() *MockServerTransportStreamMethodCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Method", reflect.TypeOf((*MockServerTransportStream)(nil).Method))
-	return &ServerTransportStreamMethodCall{Call: call}
+	return &MockServerTransportStreamMethodCall{Call: call}
 }
 
-// ServerTransportStreamMethodCall wrap *gomock.Call
-type ServerTransportStreamMethodCall struct {
+// MockServerTransportStreamMethodCall wrap *gomock.Call
+type MockServerTransportStreamMethodCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerTransportStreamMethodCall) Return(arg0 string) *ServerTransportStreamMethodCall {
+func (c *MockServerTransportStreamMethodCall) Return(arg0 string) *MockServerTransportStreamMethodCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerTransportStreamMethodCall) Do(f func() string) *ServerTransportStreamMethodCall {
+func (c *MockServerTransportStreamMethodCall) Do(f func() string) *MockServerTransportStreamMethodCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerTransportStreamMethodCall) DoAndReturn(f func() string) *ServerTransportStreamMethodCall {
+func (c *MockServerTransportStreamMethodCall) DoAndReturn(f func() string) *MockServerTransportStreamMethodCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -698,31 +699,31 @@ func (m *MockServerTransportStream) SendHeader(arg0 metadata.MD) error {
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockServerTransportStreamMockRecorder) SendHeader(arg0 any) *ServerTransportStreamSendHeaderCall {
+func (mr *MockServerTransportStreamMockRecorder) SendHeader(arg0 any) *MockServerTransportStreamSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SendHeader), arg0)
-	return &ServerTransportStreamSendHeaderCall{Call: call}
+	return &MockServerTransportStreamSendHeaderCall{Call: call}
 }
 
-// ServerTransportStreamSendHeaderCall wrap *gomock.Call
-type ServerTransportStreamSendHeaderCall struct {
+// MockServerTransportStreamSendHeaderCall wrap *gomock.Call
+type MockServerTransportStreamSendHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerTransportStreamSendHeaderCall) Return(arg0 error) *ServerTransportStreamSendHeaderCall {
+func (c *MockServerTransportStreamSendHeaderCall) Return(arg0 error) *MockServerTransportStreamSendHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerTransportStreamSendHeaderCall) Do(f func(metadata.MD) error) *ServerTransportStreamSendHeaderCall {
+func (c *MockServerTransportStreamSendHeaderCall) Do(f func(metadata.MD) error) *MockServerTransportStreamSendHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerTransportStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *ServerTransportStreamSendHeaderCall {
+func (c *MockServerTransportStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockServerTransportStreamSendHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -736,31 +737,31 @@ func (m *MockServerTransportStream) SetHeader(arg0 metadata.MD) error {
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockServerTransportStreamMockRecorder) SetHeader(arg0 any) *ServerTransportStreamSetHeaderCall {
+func (mr *MockServerTransportStreamMockRecorder) SetHeader(arg0 any) *MockServerTransportStreamSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SetHeader), arg0)
-	return &ServerTransportStreamSetHeaderCall{Call: call}
+	return &MockServerTransportStreamSetHeaderCall{Call: call}
 }
 
-// ServerTransportStreamSetHeaderCall wrap *gomock.Call
-type ServerTransportStreamSetHeaderCall struct {
+// MockServerTransportStreamSetHeaderCall wrap *gomock.Call
+type MockServerTransportStreamSetHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerTransportStreamSetHeaderCall) Return(arg0 error) *ServerTransportStreamSetHeaderCall {
+func (c *MockServerTransportStreamSetHeaderCall) Return(arg0 error) *MockServerTransportStreamSetHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerTransportStreamSetHeaderCall) Do(f func(metadata.MD) error) *ServerTransportStreamSetHeaderCall {
+func (c *MockServerTransportStreamSetHeaderCall) Do(f func(metadata.MD) error) *MockServerTransportStreamSetHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerTransportStreamSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *ServerTransportStreamSetHeaderCall {
+func (c *MockServerTransportStreamSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockServerTransportStreamSetHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -774,31 +775,31 @@ func (m *MockServerTransportStream) SetTrailer(arg0 metadata.MD) error {
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockServerTransportStreamMockRecorder) SetTrailer(arg0 any) *ServerTransportStreamSetTrailerCall {
+func (mr *MockServerTransportStreamMockRecorder) SetTrailer(arg0 any) *MockServerTransportStreamSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockServerTransportStream)(nil).SetTrailer), arg0)
-	return &ServerTransportStreamSetTrailerCall{Call: call}
+	return &MockServerTransportStreamSetTrailerCall{Call: call}
 }
 
-// ServerTransportStreamSetTrailerCall wrap *gomock.Call
-type ServerTransportStreamSetTrailerCall struct {
+// MockServerTransportStreamSetTrailerCall wrap *gomock.Call
+type MockServerTransportStreamSetTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ServerTransportStreamSetTrailerCall) Return(arg0 error) *ServerTransportStreamSetTrailerCall {
+func (c *MockServerTransportStreamSetTrailerCall) Return(arg0 error) *MockServerTransportStreamSetTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ServerTransportStreamSetTrailerCall) Do(f func(metadata.MD) error) *ServerTransportStreamSetTrailerCall {
+func (c *MockServerTransportStreamSetTrailerCall) Do(f func(metadata.MD) error) *MockServerTransportStreamSetTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ServerTransportStreamSetTrailerCall) DoAndReturn(f func(metadata.MD) error) *ServerTransportStreamSetTrailerCall {
+func (c *MockServerTransportStreamSetTrailerCall) DoAndReturn(f func(metadata.MD) error) *MockServerTransportStreamSetTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -self_package gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/agent/manifestops -destination mock_for_test.go -package manifestops gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/agent/manifestops Applier
 //
+
 // Package manifestops is a generated GoMock package.
 package manifestops
 
@@ -51,31 +52,31 @@ func (m *MockApplier) Run(arg0 context.Context, arg1 inventory.Info, arg2 object
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockApplierMockRecorder) Run(arg0, arg1, arg2, arg3 any) *ApplierRunCall {
+func (mr *MockApplierMockRecorder) Run(arg0, arg1, arg2, arg3 any) *MockApplierRunCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockApplier)(nil).Run), arg0, arg1, arg2, arg3)
-	return &ApplierRunCall{Call: call}
+	return &MockApplierRunCall{Call: call}
 }
 
-// ApplierRunCall wrap *gomock.Call
-type ApplierRunCall struct {
+// MockApplierRunCall wrap *gomock.Call
+type MockApplierRunCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApplierRunCall) Return(arg0 <-chan event.Event) *ApplierRunCall {
+func (c *MockApplierRunCall) Return(arg0 <-chan event.Event) *MockApplierRunCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApplierRunCall) Do(f func(context.Context, inventory.Info, object.UnstructuredSet, apply.ApplierOptions) <-chan event.Event) *ApplierRunCall {
+func (c *MockApplierRunCall) Do(f func(context.Context, inventory.Info, object.UnstructuredSet, apply.ApplierOptions) <-chan event.Event) *MockApplierRunCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApplierRunCall) DoAndReturn(f func(context.Context, inventory.Info, object.UnstructuredSet, apply.ApplierOptions) <-chan event.Event) *ApplierRunCall {
+func (c *MockApplierRunCall) DoAndReturn(f func(context.Context, inventory.Info, object.UnstructuredSet, apply.ApplierOptions) <-chan event.Event) *MockApplierRunCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

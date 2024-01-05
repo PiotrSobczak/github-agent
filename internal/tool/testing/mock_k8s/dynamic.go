@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination dynamic.go -package mock_k8s k8s.io/client-go/dynamic NamespaceableResourceInterface,ResourceInterface
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -57,32 +58,32 @@ func (m *MockNamespaceableResourceInterface) Apply(arg0 context.Context, arg1 st
 }
 
 // Apply indicates an expected call of Apply.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Apply(arg0, arg1, arg2, arg3 any, arg4 ...any) *NamespaceableResourceInterfaceApplyCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Apply(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockNamespaceableResourceInterfaceApplyCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Apply", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Apply), varargs...)
-	return &NamespaceableResourceInterfaceApplyCall{Call: call}
+	return &MockNamespaceableResourceInterfaceApplyCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceApplyCall wrap *gomock.Call
-type NamespaceableResourceInterfaceApplyCall struct {
+// MockNamespaceableResourceInterfaceApplyCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceApplyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceApplyCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceApplyCall {
+func (c *MockNamespaceableResourceInterfaceApplyCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceApplyCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceApplyCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceApplyCall {
+func (c *MockNamespaceableResourceInterfaceApplyCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceApplyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceApplyCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceApplyCall {
+func (c *MockNamespaceableResourceInterfaceApplyCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceApplyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -97,31 +98,31 @@ func (m *MockNamespaceableResourceInterface) ApplyStatus(arg0 context.Context, a
 }
 
 // ApplyStatus indicates an expected call of ApplyStatus.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) ApplyStatus(arg0, arg1, arg2, arg3 any) *NamespaceableResourceInterfaceApplyStatusCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) ApplyStatus(arg0, arg1, arg2, arg3 any) *MockNamespaceableResourceInterfaceApplyStatusCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApplyStatus", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).ApplyStatus), arg0, arg1, arg2, arg3)
-	return &NamespaceableResourceInterfaceApplyStatusCall{Call: call}
+	return &MockNamespaceableResourceInterfaceApplyStatusCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceApplyStatusCall wrap *gomock.Call
-type NamespaceableResourceInterfaceApplyStatusCall struct {
+// MockNamespaceableResourceInterfaceApplyStatusCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceApplyStatusCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceApplyStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceApplyStatusCall {
+func (c *MockNamespaceableResourceInterfaceApplyStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceApplyStatusCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceApplyStatusCall {
+func (c *MockNamespaceableResourceInterfaceApplyStatusCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceApplyStatusCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceApplyStatusCall {
+func (c *MockNamespaceableResourceInterfaceApplyStatusCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -140,32 +141,32 @@ func (m *MockNamespaceableResourceInterface) Create(arg0 context.Context, arg1 *
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Create(arg0, arg1, arg2 any, arg3 ...any) *NamespaceableResourceInterfaceCreateCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Create(arg0, arg1, arg2 any, arg3 ...any) *MockNamespaceableResourceInterfaceCreateCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Create), varargs...)
-	return &NamespaceableResourceInterfaceCreateCall{Call: call}
+	return &MockNamespaceableResourceInterfaceCreateCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceCreateCall wrap *gomock.Call
-type NamespaceableResourceInterfaceCreateCall struct {
+// MockNamespaceableResourceInterfaceCreateCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceCreateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceCreateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceCreateCall {
+func (c *MockNamespaceableResourceInterfaceCreateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceCreateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceCreateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceCreateCall {
+func (c *MockNamespaceableResourceInterfaceCreateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceCreateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceCreateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceCreateCall {
+func (c *MockNamespaceableResourceInterfaceCreateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceCreateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -183,32 +184,32 @@ func (m *MockNamespaceableResourceInterface) Delete(arg0 context.Context, arg1 s
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Delete(arg0, arg1, arg2 any, arg3 ...any) *NamespaceableResourceInterfaceDeleteCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Delete(arg0, arg1, arg2 any, arg3 ...any) *MockNamespaceableResourceInterfaceDeleteCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Delete), varargs...)
-	return &NamespaceableResourceInterfaceDeleteCall{Call: call}
+	return &MockNamespaceableResourceInterfaceDeleteCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceDeleteCall wrap *gomock.Call
-type NamespaceableResourceInterfaceDeleteCall struct {
+// MockNamespaceableResourceInterfaceDeleteCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceDeleteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceDeleteCall) Return(arg0 error) *NamespaceableResourceInterfaceDeleteCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCall) Return(arg0 error) *MockNamespaceableResourceInterfaceDeleteCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceDeleteCall) Do(f func(context.Context, string, v1.DeleteOptions, ...string) error) *NamespaceableResourceInterfaceDeleteCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCall) Do(f func(context.Context, string, v1.DeleteOptions, ...string) error) *MockNamespaceableResourceInterfaceDeleteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v1.DeleteOptions, ...string) error) *NamespaceableResourceInterfaceDeleteCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v1.DeleteOptions, ...string) error) *MockNamespaceableResourceInterfaceDeleteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -222,31 +223,31 @@ func (m *MockNamespaceableResourceInterface) DeleteCollection(arg0 context.Conte
 }
 
 // DeleteCollection indicates an expected call of DeleteCollection.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *NamespaceableResourceInterfaceDeleteCollectionCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *MockNamespaceableResourceInterfaceDeleteCollectionCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCollection", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).DeleteCollection), arg0, arg1, arg2)
-	return &NamespaceableResourceInterfaceDeleteCollectionCall{Call: call}
+	return &MockNamespaceableResourceInterfaceDeleteCollectionCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceDeleteCollectionCall wrap *gomock.Call
-type NamespaceableResourceInterfaceDeleteCollectionCall struct {
+// MockNamespaceableResourceInterfaceDeleteCollectionCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceDeleteCollectionCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceDeleteCollectionCall) Return(arg0 error) *NamespaceableResourceInterfaceDeleteCollectionCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCollectionCall) Return(arg0 error) *MockNamespaceableResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceDeleteCollectionCall) Do(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *NamespaceableResourceInterfaceDeleteCollectionCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCollectionCall) Do(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *MockNamespaceableResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *NamespaceableResourceInterfaceDeleteCollectionCall {
+func (c *MockNamespaceableResourceInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *MockNamespaceableResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -265,32 +266,32 @@ func (m *MockNamespaceableResourceInterface) Get(arg0 context.Context, arg1 stri
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Get(arg0, arg1, arg2 any, arg3 ...any) *NamespaceableResourceInterfaceGetCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Get(arg0, arg1, arg2 any, arg3 ...any) *MockNamespaceableResourceInterfaceGetCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Get), varargs...)
-	return &NamespaceableResourceInterfaceGetCall{Call: call}
+	return &MockNamespaceableResourceInterfaceGetCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceGetCall wrap *gomock.Call
-type NamespaceableResourceInterfaceGetCall struct {
+// MockNamespaceableResourceInterfaceGetCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceGetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceGetCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceGetCall {
+func (c *MockNamespaceableResourceInterfaceGetCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceGetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceGetCall) Do(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceGetCall {
+func (c *MockNamespaceableResourceInterfaceGetCall) Do(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceGetCall) DoAndReturn(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceGetCall {
+func (c *MockNamespaceableResourceInterfaceGetCall) DoAndReturn(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -305,31 +306,31 @@ func (m *MockNamespaceableResourceInterface) List(arg0 context.Context, arg1 v1.
 }
 
 // List indicates an expected call of List.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) List(arg0, arg1 any) *NamespaceableResourceInterfaceListCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) List(arg0, arg1 any) *MockNamespaceableResourceInterfaceListCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).List), arg0, arg1)
-	return &NamespaceableResourceInterfaceListCall{Call: call}
+	return &MockNamespaceableResourceInterfaceListCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceListCall wrap *gomock.Call
-type NamespaceableResourceInterfaceListCall struct {
+// MockNamespaceableResourceInterfaceListCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceListCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceListCall) Return(arg0 *unstructured.UnstructuredList, arg1 error) *NamespaceableResourceInterfaceListCall {
+func (c *MockNamespaceableResourceInterfaceListCall) Return(arg0 *unstructured.UnstructuredList, arg1 error) *MockNamespaceableResourceInterfaceListCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceListCall) Do(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *NamespaceableResourceInterfaceListCall {
+func (c *MockNamespaceableResourceInterfaceListCall) Do(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *MockNamespaceableResourceInterfaceListCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceListCall) DoAndReturn(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *NamespaceableResourceInterfaceListCall {
+func (c *MockNamespaceableResourceInterfaceListCall) DoAndReturn(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *MockNamespaceableResourceInterfaceListCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -343,31 +344,31 @@ func (m *MockNamespaceableResourceInterface) Namespace(arg0 string) dynamic.Reso
 }
 
 // Namespace indicates an expected call of Namespace.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Namespace(arg0 any) *NamespaceableResourceInterfaceNamespaceCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Namespace(arg0 any) *MockNamespaceableResourceInterfaceNamespaceCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Namespace", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Namespace), arg0)
-	return &NamespaceableResourceInterfaceNamespaceCall{Call: call}
+	return &MockNamespaceableResourceInterfaceNamespaceCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceNamespaceCall wrap *gomock.Call
-type NamespaceableResourceInterfaceNamespaceCall struct {
+// MockNamespaceableResourceInterfaceNamespaceCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceNamespaceCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceNamespaceCall) Return(arg0 dynamic.ResourceInterface) *NamespaceableResourceInterfaceNamespaceCall {
+func (c *MockNamespaceableResourceInterfaceNamespaceCall) Return(arg0 dynamic.ResourceInterface) *MockNamespaceableResourceInterfaceNamespaceCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceNamespaceCall) Do(f func(string) dynamic.ResourceInterface) *NamespaceableResourceInterfaceNamespaceCall {
+func (c *MockNamespaceableResourceInterfaceNamespaceCall) Do(f func(string) dynamic.ResourceInterface) *MockNamespaceableResourceInterfaceNamespaceCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceNamespaceCall) DoAndReturn(f func(string) dynamic.ResourceInterface) *NamespaceableResourceInterfaceNamespaceCall {
+func (c *MockNamespaceableResourceInterfaceNamespaceCall) DoAndReturn(f func(string) dynamic.ResourceInterface) *MockNamespaceableResourceInterfaceNamespaceCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -386,32 +387,32 @@ func (m *MockNamespaceableResourceInterface) Patch(arg0 context.Context, arg1 st
 }
 
 // Patch indicates an expected call of Patch.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *NamespaceableResourceInterfacePatchCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *MockNamespaceableResourceInterfacePatchCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3, arg4}, arg5...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Patch", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Patch), varargs...)
-	return &NamespaceableResourceInterfacePatchCall{Call: call}
+	return &MockNamespaceableResourceInterfacePatchCall{Call: call}
 }
 
-// NamespaceableResourceInterfacePatchCall wrap *gomock.Call
-type NamespaceableResourceInterfacePatchCall struct {
+// MockNamespaceableResourceInterfacePatchCall wrap *gomock.Call
+type MockNamespaceableResourceInterfacePatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfacePatchCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfacePatchCall {
+func (c *MockNamespaceableResourceInterfacePatchCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfacePatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfacePatchCall {
+func (c *MockNamespaceableResourceInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfacePatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfacePatchCall {
+func (c *MockNamespaceableResourceInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfacePatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -430,32 +431,32 @@ func (m *MockNamespaceableResourceInterface) Update(arg0 context.Context, arg1 *
 }
 
 // Update indicates an expected call of Update.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Update(arg0, arg1, arg2 any, arg3 ...any) *NamespaceableResourceInterfaceUpdateCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Update(arg0, arg1, arg2 any, arg3 ...any) *MockNamespaceableResourceInterfaceUpdateCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Update), varargs...)
-	return &NamespaceableResourceInterfaceUpdateCall{Call: call}
+	return &MockNamespaceableResourceInterfaceUpdateCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceUpdateCall wrap *gomock.Call
-type NamespaceableResourceInterfaceUpdateCall struct {
+// MockNamespaceableResourceInterfaceUpdateCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceUpdateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceUpdateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceUpdateCall {
+func (c *MockNamespaceableResourceInterfaceUpdateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceUpdateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceUpdateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceUpdateCall {
+func (c *MockNamespaceableResourceInterfaceUpdateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceUpdateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceUpdateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceUpdateCall {
+func (c *MockNamespaceableResourceInterfaceUpdateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceUpdateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -470,31 +471,31 @@ func (m *MockNamespaceableResourceInterface) UpdateStatus(arg0 context.Context, 
 }
 
 // UpdateStatus indicates an expected call of UpdateStatus.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *NamespaceableResourceInterfaceUpdateStatusCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *MockNamespaceableResourceInterfaceUpdateStatusCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateStatus", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).UpdateStatus), arg0, arg1, arg2)
-	return &NamespaceableResourceInterfaceUpdateStatusCall{Call: call}
+	return &MockNamespaceableResourceInterfaceUpdateStatusCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceUpdateStatusCall wrap *gomock.Call
-type NamespaceableResourceInterfaceUpdateStatusCall struct {
+// MockNamespaceableResourceInterfaceUpdateStatusCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceUpdateStatusCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceUpdateStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *NamespaceableResourceInterfaceUpdateStatusCall {
+func (c *MockNamespaceableResourceInterfaceUpdateStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockNamespaceableResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceUpdateStatusCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceUpdateStatusCall {
+func (c *MockNamespaceableResourceInterfaceUpdateStatusCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *NamespaceableResourceInterfaceUpdateStatusCall {
+func (c *MockNamespaceableResourceInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *MockNamespaceableResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -509,31 +510,31 @@ func (m *MockNamespaceableResourceInterface) Watch(arg0 context.Context, arg1 v1
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockNamespaceableResourceInterfaceMockRecorder) Watch(arg0, arg1 any) *NamespaceableResourceInterfaceWatchCall {
+func (mr *MockNamespaceableResourceInterfaceMockRecorder) Watch(arg0, arg1 any) *MockNamespaceableResourceInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockNamespaceableResourceInterface)(nil).Watch), arg0, arg1)
-	return &NamespaceableResourceInterfaceWatchCall{Call: call}
+	return &MockNamespaceableResourceInterfaceWatchCall{Call: call}
 }
 
-// NamespaceableResourceInterfaceWatchCall wrap *gomock.Call
-type NamespaceableResourceInterfaceWatchCall struct {
+// MockNamespaceableResourceInterfaceWatchCall wrap *gomock.Call
+type MockNamespaceableResourceInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *NamespaceableResourceInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *NamespaceableResourceInterfaceWatchCall {
+func (c *MockNamespaceableResourceInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *MockNamespaceableResourceInterfaceWatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *NamespaceableResourceInterfaceWatchCall) Do(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *NamespaceableResourceInterfaceWatchCall {
+func (c *MockNamespaceableResourceInterfaceWatchCall) Do(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *MockNamespaceableResourceInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *NamespaceableResourceInterfaceWatchCall) DoAndReturn(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *NamespaceableResourceInterfaceWatchCall {
+func (c *MockNamespaceableResourceInterfaceWatchCall) DoAndReturn(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *MockNamespaceableResourceInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -575,32 +576,32 @@ func (m *MockResourceInterface) Apply(arg0 context.Context, arg1 string, arg2 *u
 }
 
 // Apply indicates an expected call of Apply.
-func (mr *MockResourceInterfaceMockRecorder) Apply(arg0, arg1, arg2, arg3 any, arg4 ...any) *ResourceInterfaceApplyCall {
+func (mr *MockResourceInterfaceMockRecorder) Apply(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockResourceInterfaceApplyCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Apply", reflect.TypeOf((*MockResourceInterface)(nil).Apply), varargs...)
-	return &ResourceInterfaceApplyCall{Call: call}
+	return &MockResourceInterfaceApplyCall{Call: call}
 }
 
-// ResourceInterfaceApplyCall wrap *gomock.Call
-type ResourceInterfaceApplyCall struct {
+// MockResourceInterfaceApplyCall wrap *gomock.Call
+type MockResourceInterfaceApplyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceApplyCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceApplyCall {
+func (c *MockResourceInterfaceApplyCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceApplyCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceApplyCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceApplyCall {
+func (c *MockResourceInterfaceApplyCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceApplyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceApplyCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceApplyCall {
+func (c *MockResourceInterfaceApplyCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceApplyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -615,31 +616,31 @@ func (m *MockResourceInterface) ApplyStatus(arg0 context.Context, arg1 string, a
 }
 
 // ApplyStatus indicates an expected call of ApplyStatus.
-func (mr *MockResourceInterfaceMockRecorder) ApplyStatus(arg0, arg1, arg2, arg3 any) *ResourceInterfaceApplyStatusCall {
+func (mr *MockResourceInterfaceMockRecorder) ApplyStatus(arg0, arg1, arg2, arg3 any) *MockResourceInterfaceApplyStatusCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ApplyStatus", reflect.TypeOf((*MockResourceInterface)(nil).ApplyStatus), arg0, arg1, arg2, arg3)
-	return &ResourceInterfaceApplyStatusCall{Call: call}
+	return &MockResourceInterfaceApplyStatusCall{Call: call}
 }
 
-// ResourceInterfaceApplyStatusCall wrap *gomock.Call
-type ResourceInterfaceApplyStatusCall struct {
+// MockResourceInterfaceApplyStatusCall wrap *gomock.Call
+type MockResourceInterfaceApplyStatusCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceApplyStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceApplyStatusCall {
+func (c *MockResourceInterfaceApplyStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceApplyStatusCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *ResourceInterfaceApplyStatusCall {
+func (c *MockResourceInterfaceApplyStatusCall) Do(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *MockResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceApplyStatusCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *ResourceInterfaceApplyStatusCall {
+func (c *MockResourceInterfaceApplyStatusCall) DoAndReturn(f func(context.Context, string, *unstructured.Unstructured, v1.ApplyOptions) (*unstructured.Unstructured, error)) *MockResourceInterfaceApplyStatusCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -658,32 +659,32 @@ func (m *MockResourceInterface) Create(arg0 context.Context, arg1 *unstructured.
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockResourceInterfaceMockRecorder) Create(arg0, arg1, arg2 any, arg3 ...any) *ResourceInterfaceCreateCall {
+func (mr *MockResourceInterfaceMockRecorder) Create(arg0, arg1, arg2 any, arg3 ...any) *MockResourceInterfaceCreateCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockResourceInterface)(nil).Create), varargs...)
-	return &ResourceInterfaceCreateCall{Call: call}
+	return &MockResourceInterfaceCreateCall{Call: call}
 }
 
-// ResourceInterfaceCreateCall wrap *gomock.Call
-type ResourceInterfaceCreateCall struct {
+// MockResourceInterfaceCreateCall wrap *gomock.Call
+type MockResourceInterfaceCreateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceCreateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceCreateCall {
+func (c *MockResourceInterfaceCreateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceCreateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceCreateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceCreateCall {
+func (c *MockResourceInterfaceCreateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceCreateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceCreateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceCreateCall {
+func (c *MockResourceInterfaceCreateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.CreateOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceCreateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -701,32 +702,32 @@ func (m *MockResourceInterface) Delete(arg0 context.Context, arg1 string, arg2 v
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockResourceInterfaceMockRecorder) Delete(arg0, arg1, arg2 any, arg3 ...any) *ResourceInterfaceDeleteCall {
+func (mr *MockResourceInterfaceMockRecorder) Delete(arg0, arg1, arg2 any, arg3 ...any) *MockResourceInterfaceDeleteCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockResourceInterface)(nil).Delete), varargs...)
-	return &ResourceInterfaceDeleteCall{Call: call}
+	return &MockResourceInterfaceDeleteCall{Call: call}
 }
 
-// ResourceInterfaceDeleteCall wrap *gomock.Call
-type ResourceInterfaceDeleteCall struct {
+// MockResourceInterfaceDeleteCall wrap *gomock.Call
+type MockResourceInterfaceDeleteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceDeleteCall) Return(arg0 error) *ResourceInterfaceDeleteCall {
+func (c *MockResourceInterfaceDeleteCall) Return(arg0 error) *MockResourceInterfaceDeleteCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceDeleteCall) Do(f func(context.Context, string, v1.DeleteOptions, ...string) error) *ResourceInterfaceDeleteCall {
+func (c *MockResourceInterfaceDeleteCall) Do(f func(context.Context, string, v1.DeleteOptions, ...string) error) *MockResourceInterfaceDeleteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v1.DeleteOptions, ...string) error) *ResourceInterfaceDeleteCall {
+func (c *MockResourceInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v1.DeleteOptions, ...string) error) *MockResourceInterfaceDeleteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -740,31 +741,31 @@ func (m *MockResourceInterface) DeleteCollection(arg0 context.Context, arg1 v1.D
 }
 
 // DeleteCollection indicates an expected call of DeleteCollection.
-func (mr *MockResourceInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *ResourceInterfaceDeleteCollectionCall {
+func (mr *MockResourceInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *MockResourceInterfaceDeleteCollectionCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCollection", reflect.TypeOf((*MockResourceInterface)(nil).DeleteCollection), arg0, arg1, arg2)
-	return &ResourceInterfaceDeleteCollectionCall{Call: call}
+	return &MockResourceInterfaceDeleteCollectionCall{Call: call}
 }
 
-// ResourceInterfaceDeleteCollectionCall wrap *gomock.Call
-type ResourceInterfaceDeleteCollectionCall struct {
+// MockResourceInterfaceDeleteCollectionCall wrap *gomock.Call
+type MockResourceInterfaceDeleteCollectionCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceDeleteCollectionCall) Return(arg0 error) *ResourceInterfaceDeleteCollectionCall {
+func (c *MockResourceInterfaceDeleteCollectionCall) Return(arg0 error) *MockResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceDeleteCollectionCall) Do(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *ResourceInterfaceDeleteCollectionCall {
+func (c *MockResourceInterfaceDeleteCollectionCall) Do(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *MockResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *ResourceInterfaceDeleteCollectionCall {
+func (c *MockResourceInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v1.DeleteOptions, v1.ListOptions) error) *MockResourceInterfaceDeleteCollectionCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -783,32 +784,32 @@ func (m *MockResourceInterface) Get(arg0 context.Context, arg1 string, arg2 v1.G
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockResourceInterfaceMockRecorder) Get(arg0, arg1, arg2 any, arg3 ...any) *ResourceInterfaceGetCall {
+func (mr *MockResourceInterfaceMockRecorder) Get(arg0, arg1, arg2 any, arg3 ...any) *MockResourceInterfaceGetCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockResourceInterface)(nil).Get), varargs...)
-	return &ResourceInterfaceGetCall{Call: call}
+	return &MockResourceInterfaceGetCall{Call: call}
 }
 
-// ResourceInterfaceGetCall wrap *gomock.Call
-type ResourceInterfaceGetCall struct {
+// MockResourceInterfaceGetCall wrap *gomock.Call
+type MockResourceInterfaceGetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceGetCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceGetCall {
+func (c *MockResourceInterfaceGetCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceGetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceGetCall) Do(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceGetCall {
+func (c *MockResourceInterfaceGetCall) Do(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceGetCall) DoAndReturn(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceGetCall {
+func (c *MockResourceInterfaceGetCall) DoAndReturn(f func(context.Context, string, v1.GetOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -823,31 +824,31 @@ func (m *MockResourceInterface) List(arg0 context.Context, arg1 v1.ListOptions) 
 }
 
 // List indicates an expected call of List.
-func (mr *MockResourceInterfaceMockRecorder) List(arg0, arg1 any) *ResourceInterfaceListCall {
+func (mr *MockResourceInterfaceMockRecorder) List(arg0, arg1 any) *MockResourceInterfaceListCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockResourceInterface)(nil).List), arg0, arg1)
-	return &ResourceInterfaceListCall{Call: call}
+	return &MockResourceInterfaceListCall{Call: call}
 }
 
-// ResourceInterfaceListCall wrap *gomock.Call
-type ResourceInterfaceListCall struct {
+// MockResourceInterfaceListCall wrap *gomock.Call
+type MockResourceInterfaceListCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceListCall) Return(arg0 *unstructured.UnstructuredList, arg1 error) *ResourceInterfaceListCall {
+func (c *MockResourceInterfaceListCall) Return(arg0 *unstructured.UnstructuredList, arg1 error) *MockResourceInterfaceListCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceListCall) Do(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *ResourceInterfaceListCall {
+func (c *MockResourceInterfaceListCall) Do(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *MockResourceInterfaceListCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceListCall) DoAndReturn(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *ResourceInterfaceListCall {
+func (c *MockResourceInterfaceListCall) DoAndReturn(f func(context.Context, v1.ListOptions) (*unstructured.UnstructuredList, error)) *MockResourceInterfaceListCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -866,32 +867,32 @@ func (m *MockResourceInterface) Patch(arg0 context.Context, arg1 string, arg2 ty
 }
 
 // Patch indicates an expected call of Patch.
-func (mr *MockResourceInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *ResourceInterfacePatchCall {
+func (mr *MockResourceInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *MockResourceInterfacePatchCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3, arg4}, arg5...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Patch", reflect.TypeOf((*MockResourceInterface)(nil).Patch), varargs...)
-	return &ResourceInterfacePatchCall{Call: call}
+	return &MockResourceInterfacePatchCall{Call: call}
 }
 
-// ResourceInterfacePatchCall wrap *gomock.Call
-type ResourceInterfacePatchCall struct {
+// MockResourceInterfacePatchCall wrap *gomock.Call
+type MockResourceInterfacePatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfacePatchCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfacePatchCall {
+func (c *MockResourceInterfacePatchCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfacePatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfacePatchCall {
+func (c *MockResourceInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfacePatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfacePatchCall {
+func (c *MockResourceInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v1.PatchOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfacePatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -910,32 +911,32 @@ func (m *MockResourceInterface) Update(arg0 context.Context, arg1 *unstructured.
 }
 
 // Update indicates an expected call of Update.
-func (mr *MockResourceInterfaceMockRecorder) Update(arg0, arg1, arg2 any, arg3 ...any) *ResourceInterfaceUpdateCall {
+func (mr *MockResourceInterfaceMockRecorder) Update(arg0, arg1, arg2 any, arg3 ...any) *MockResourceInterfaceUpdateCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2}, arg3...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockResourceInterface)(nil).Update), varargs...)
-	return &ResourceInterfaceUpdateCall{Call: call}
+	return &MockResourceInterfaceUpdateCall{Call: call}
 }
 
-// ResourceInterfaceUpdateCall wrap *gomock.Call
-type ResourceInterfaceUpdateCall struct {
+// MockResourceInterfaceUpdateCall wrap *gomock.Call
+type MockResourceInterfaceUpdateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceUpdateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceUpdateCall {
+func (c *MockResourceInterfaceUpdateCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceUpdateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceUpdateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceUpdateCall {
+func (c *MockResourceInterfaceUpdateCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceUpdateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceUpdateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *ResourceInterfaceUpdateCall {
+func (c *MockResourceInterfaceUpdateCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions, ...string) (*unstructured.Unstructured, error)) *MockResourceInterfaceUpdateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -950,31 +951,31 @@ func (m *MockResourceInterface) UpdateStatus(arg0 context.Context, arg1 *unstruc
 }
 
 // UpdateStatus indicates an expected call of UpdateStatus.
-func (mr *MockResourceInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *ResourceInterfaceUpdateStatusCall {
+func (mr *MockResourceInterfaceMockRecorder) UpdateStatus(arg0, arg1, arg2 any) *MockResourceInterfaceUpdateStatusCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateStatus", reflect.TypeOf((*MockResourceInterface)(nil).UpdateStatus), arg0, arg1, arg2)
-	return &ResourceInterfaceUpdateStatusCall{Call: call}
+	return &MockResourceInterfaceUpdateStatusCall{Call: call}
 }
 
-// ResourceInterfaceUpdateStatusCall wrap *gomock.Call
-type ResourceInterfaceUpdateStatusCall struct {
+// MockResourceInterfaceUpdateStatusCall wrap *gomock.Call
+type MockResourceInterfaceUpdateStatusCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceUpdateStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *ResourceInterfaceUpdateStatusCall {
+func (c *MockResourceInterfaceUpdateStatusCall) Return(arg0 *unstructured.Unstructured, arg1 error) *MockResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceUpdateStatusCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *ResourceInterfaceUpdateStatusCall {
+func (c *MockResourceInterfaceUpdateStatusCall) Do(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *MockResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *ResourceInterfaceUpdateStatusCall {
+func (c *MockResourceInterfaceUpdateStatusCall) DoAndReturn(f func(context.Context, *unstructured.Unstructured, v1.UpdateOptions) (*unstructured.Unstructured, error)) *MockResourceInterfaceUpdateStatusCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -989,31 +990,31 @@ func (m *MockResourceInterface) Watch(arg0 context.Context, arg1 v1.ListOptions)
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockResourceInterfaceMockRecorder) Watch(arg0, arg1 any) *ResourceInterfaceWatchCall {
+func (mr *MockResourceInterfaceMockRecorder) Watch(arg0, arg1 any) *MockResourceInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockResourceInterface)(nil).Watch), arg0, arg1)
-	return &ResourceInterfaceWatchCall{Call: call}
+	return &MockResourceInterfaceWatchCall{Call: call}
 }
 
-// ResourceInterfaceWatchCall wrap *gomock.Call
-type ResourceInterfaceWatchCall struct {
+// MockResourceInterfaceWatchCall wrap *gomock.Call
+type MockResourceInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResourceInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *ResourceInterfaceWatchCall {
+func (c *MockResourceInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *MockResourceInterfaceWatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResourceInterfaceWatchCall) Do(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *ResourceInterfaceWatchCall {
+func (c *MockResourceInterfaceWatchCall) Do(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *MockResourceInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResourceInterfaceWatchCall) DoAndReturn(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *ResourceInterfaceWatchCall {
+func (c *MockResourceInterfaceWatchCall) DoAndReturn(f func(context.Context, v1.ListOptions) (watch.Interface, error)) *MockResourceInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

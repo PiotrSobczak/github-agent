@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination net.go -package mock_stdlib net Conn
 //
+
 // Package mock_stdlib is a generated GoMock package.
 package mock_stdlib
 
@@ -48,31 +49,31 @@ func (m *MockConn) Close() error {
 }
 
 // Close indicates an expected call of Close.
-func (mr *MockConnMockRecorder) Close() *ConnCloseCall {
+func (mr *MockConnMockRecorder) Close() *MockConnCloseCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockConn)(nil).Close))
-	return &ConnCloseCall{Call: call}
+	return &MockConnCloseCall{Call: call}
 }
 
-// ConnCloseCall wrap *gomock.Call
-type ConnCloseCall struct {
+// MockConnCloseCall wrap *gomock.Call
+type MockConnCloseCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnCloseCall) Return(arg0 error) *ConnCloseCall {
+func (c *MockConnCloseCall) Return(arg0 error) *MockConnCloseCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnCloseCall) Do(f func() error) *ConnCloseCall {
+func (c *MockConnCloseCall) Do(f func() error) *MockConnCloseCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnCloseCall) DoAndReturn(f func() error) *ConnCloseCall {
+func (c *MockConnCloseCall) DoAndReturn(f func() error) *MockConnCloseCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -86,31 +87,31 @@ func (m *MockConn) LocalAddr() net.Addr {
 }
 
 // LocalAddr indicates an expected call of LocalAddr.
-func (mr *MockConnMockRecorder) LocalAddr() *ConnLocalAddrCall {
+func (mr *MockConnMockRecorder) LocalAddr() *MockConnLocalAddrCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LocalAddr", reflect.TypeOf((*MockConn)(nil).LocalAddr))
-	return &ConnLocalAddrCall{Call: call}
+	return &MockConnLocalAddrCall{Call: call}
 }
 
-// ConnLocalAddrCall wrap *gomock.Call
-type ConnLocalAddrCall struct {
+// MockConnLocalAddrCall wrap *gomock.Call
+type MockConnLocalAddrCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnLocalAddrCall) Return(arg0 net.Addr) *ConnLocalAddrCall {
+func (c *MockConnLocalAddrCall) Return(arg0 net.Addr) *MockConnLocalAddrCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnLocalAddrCall) Do(f func() net.Addr) *ConnLocalAddrCall {
+func (c *MockConnLocalAddrCall) Do(f func() net.Addr) *MockConnLocalAddrCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnLocalAddrCall) DoAndReturn(f func() net.Addr) *ConnLocalAddrCall {
+func (c *MockConnLocalAddrCall) DoAndReturn(f func() net.Addr) *MockConnLocalAddrCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -125,31 +126,31 @@ func (m *MockConn) Read(arg0 []byte) (int, error) {
 }
 
 // Read indicates an expected call of Read.
-func (mr *MockConnMockRecorder) Read(arg0 any) *ConnReadCall {
+func (mr *MockConnMockRecorder) Read(arg0 any) *MockConnReadCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Read", reflect.TypeOf((*MockConn)(nil).Read), arg0)
-	return &ConnReadCall{Call: call}
+	return &MockConnReadCall{Call: call}
 }
 
-// ConnReadCall wrap *gomock.Call
-type ConnReadCall struct {
+// MockConnReadCall wrap *gomock.Call
+type MockConnReadCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnReadCall) Return(arg0 int, arg1 error) *ConnReadCall {
+func (c *MockConnReadCall) Return(arg0 int, arg1 error) *MockConnReadCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnReadCall) Do(f func([]byte) (int, error)) *ConnReadCall {
+func (c *MockConnReadCall) Do(f func([]byte) (int, error)) *MockConnReadCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnReadCall) DoAndReturn(f func([]byte) (int, error)) *ConnReadCall {
+func (c *MockConnReadCall) DoAndReturn(f func([]byte) (int, error)) *MockConnReadCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -163,31 +164,31 @@ func (m *MockConn) RemoteAddr() net.Addr {
 }
 
 // RemoteAddr indicates an expected call of RemoteAddr.
-func (mr *MockConnMockRecorder) RemoteAddr() *ConnRemoteAddrCall {
+func (mr *MockConnMockRecorder) RemoteAddr() *MockConnRemoteAddrCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoteAddr", reflect.TypeOf((*MockConn)(nil).RemoteAddr))
-	return &ConnRemoteAddrCall{Call: call}
+	return &MockConnRemoteAddrCall{Call: call}
 }
 
-// ConnRemoteAddrCall wrap *gomock.Call
-type ConnRemoteAddrCall struct {
+// MockConnRemoteAddrCall wrap *gomock.Call
+type MockConnRemoteAddrCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnRemoteAddrCall) Return(arg0 net.Addr) *ConnRemoteAddrCall {
+func (c *MockConnRemoteAddrCall) Return(arg0 net.Addr) *MockConnRemoteAddrCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnRemoteAddrCall) Do(f func() net.Addr) *ConnRemoteAddrCall {
+func (c *MockConnRemoteAddrCall) Do(f func() net.Addr) *MockConnRemoteAddrCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnRemoteAddrCall) DoAndReturn(f func() net.Addr) *ConnRemoteAddrCall {
+func (c *MockConnRemoteAddrCall) DoAndReturn(f func() net.Addr) *MockConnRemoteAddrCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -201,31 +202,31 @@ func (m *MockConn) SetDeadline(arg0 time.Time) error {
 }
 
 // SetDeadline indicates an expected call of SetDeadline.
-func (mr *MockConnMockRecorder) SetDeadline(arg0 any) *ConnSetDeadlineCall {
+func (mr *MockConnMockRecorder) SetDeadline(arg0 any) *MockConnSetDeadlineCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetDeadline", reflect.TypeOf((*MockConn)(nil).SetDeadline), arg0)
-	return &ConnSetDeadlineCall{Call: call}
+	return &MockConnSetDeadlineCall{Call: call}
 }
 
-// ConnSetDeadlineCall wrap *gomock.Call
-type ConnSetDeadlineCall struct {
+// MockConnSetDeadlineCall wrap *gomock.Call
+type MockConnSetDeadlineCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnSetDeadlineCall) Return(arg0 error) *ConnSetDeadlineCall {
+func (c *MockConnSetDeadlineCall) Return(arg0 error) *MockConnSetDeadlineCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnSetDeadlineCall) Do(f func(time.Time) error) *ConnSetDeadlineCall {
+func (c *MockConnSetDeadlineCall) Do(f func(time.Time) error) *MockConnSetDeadlineCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnSetDeadlineCall) DoAndReturn(f func(time.Time) error) *ConnSetDeadlineCall {
+func (c *MockConnSetDeadlineCall) DoAndReturn(f func(time.Time) error) *MockConnSetDeadlineCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -239,31 +240,31 @@ func (m *MockConn) SetReadDeadline(arg0 time.Time) error {
 }
 
 // SetReadDeadline indicates an expected call of SetReadDeadline.
-func (mr *MockConnMockRecorder) SetReadDeadline(arg0 any) *ConnSetReadDeadlineCall {
+func (mr *MockConnMockRecorder) SetReadDeadline(arg0 any) *MockConnSetReadDeadlineCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetReadDeadline", reflect.TypeOf((*MockConn)(nil).SetReadDeadline), arg0)
-	return &ConnSetReadDeadlineCall{Call: call}
+	return &MockConnSetReadDeadlineCall{Call: call}
 }
 
-// ConnSetReadDeadlineCall wrap *gomock.Call
-type ConnSetReadDeadlineCall struct {
+// MockConnSetReadDeadlineCall wrap *gomock.Call
+type MockConnSetReadDeadlineCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnSetReadDeadlineCall) Return(arg0 error) *ConnSetReadDeadlineCall {
+func (c *MockConnSetReadDeadlineCall) Return(arg0 error) *MockConnSetReadDeadlineCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnSetReadDeadlineCall) Do(f func(time.Time) error) *ConnSetReadDeadlineCall {
+func (c *MockConnSetReadDeadlineCall) Do(f func(time.Time) error) *MockConnSetReadDeadlineCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnSetReadDeadlineCall) DoAndReturn(f func(time.Time) error) *ConnSetReadDeadlineCall {
+func (c *MockConnSetReadDeadlineCall) DoAndReturn(f func(time.Time) error) *MockConnSetReadDeadlineCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -277,31 +278,31 @@ func (m *MockConn) SetWriteDeadline(arg0 time.Time) error {
 }
 
 // SetWriteDeadline indicates an expected call of SetWriteDeadline.
-func (mr *MockConnMockRecorder) SetWriteDeadline(arg0 any) *ConnSetWriteDeadlineCall {
+func (mr *MockConnMockRecorder) SetWriteDeadline(arg0 any) *MockConnSetWriteDeadlineCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetWriteDeadline", reflect.TypeOf((*MockConn)(nil).SetWriteDeadline), arg0)
-	return &ConnSetWriteDeadlineCall{Call: call}
+	return &MockConnSetWriteDeadlineCall{Call: call}
 }
 
-// ConnSetWriteDeadlineCall wrap *gomock.Call
-type ConnSetWriteDeadlineCall struct {
+// MockConnSetWriteDeadlineCall wrap *gomock.Call
+type MockConnSetWriteDeadlineCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnSetWriteDeadlineCall) Return(arg0 error) *ConnSetWriteDeadlineCall {
+func (c *MockConnSetWriteDeadlineCall) Return(arg0 error) *MockConnSetWriteDeadlineCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnSetWriteDeadlineCall) Do(f func(time.Time) error) *ConnSetWriteDeadlineCall {
+func (c *MockConnSetWriteDeadlineCall) Do(f func(time.Time) error) *MockConnSetWriteDeadlineCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnSetWriteDeadlineCall) DoAndReturn(f func(time.Time) error) *ConnSetWriteDeadlineCall {
+func (c *MockConnSetWriteDeadlineCall) DoAndReturn(f func(time.Time) error) *MockConnSetWriteDeadlineCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -316,31 +317,31 @@ func (m *MockConn) Write(arg0 []byte) (int, error) {
 }
 
 // Write indicates an expected call of Write.
-func (mr *MockConnMockRecorder) Write(arg0 any) *ConnWriteCall {
+func (mr *MockConnMockRecorder) Write(arg0 any) *MockConnWriteCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Write", reflect.TypeOf((*MockConn)(nil).Write), arg0)
-	return &ConnWriteCall{Call: call}
+	return &MockConnWriteCall{Call: call}
 }
 
-// ConnWriteCall wrap *gomock.Call
-type ConnWriteCall struct {
+// MockConnWriteCall wrap *gomock.Call
+type MockConnWriteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConnWriteCall) Return(arg0 int, arg1 error) *ConnWriteCall {
+func (c *MockConnWriteCall) Return(arg0 int, arg1 error) *MockConnWriteCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConnWriteCall) Do(f func([]byte) (int, error)) *ConnWriteCall {
+func (c *MockConnWriteCall) Do(f func([]byte) (int, error)) *MockConnWriteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConnWriteCall) DoAndReturn(f func([]byte) (int, error)) *ConnWriteCall {
+func (c *MockConnWriteCall) DoAndReturn(f func([]byte) (int, error)) *MockConnWriteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

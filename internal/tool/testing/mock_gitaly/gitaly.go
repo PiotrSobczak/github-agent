@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination gitaly.go -package mock_gitaly gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb CommitServiceClient,CommitService_TreeEntryClient,CommitService_GetTreeEntriesClient
 //
+
 // Package mock_gitaly is a generated GoMock package.
 package mock_gitaly
 
@@ -55,32 +56,32 @@ func (m *MockCommitServiceClient) CheckObjectsExist(arg0 context.Context, arg1 .
 }
 
 // CheckObjectsExist indicates an expected call of CheckObjectsExist.
-func (mr *MockCommitServiceClientMockRecorder) CheckObjectsExist(arg0 any, arg1 ...any) *CommitServiceClientCheckObjectsExistCall {
+func (mr *MockCommitServiceClientMockRecorder) CheckObjectsExist(arg0 any, arg1 ...any) *MockCommitServiceClientCheckObjectsExistCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckObjectsExist", reflect.TypeOf((*MockCommitServiceClient)(nil).CheckObjectsExist), varargs...)
-	return &CommitServiceClientCheckObjectsExistCall{Call: call}
+	return &MockCommitServiceClientCheckObjectsExistCall{Call: call}
 }
 
-// CommitServiceClientCheckObjectsExistCall wrap *gomock.Call
-type CommitServiceClientCheckObjectsExistCall struct {
+// MockCommitServiceClientCheckObjectsExistCall wrap *gomock.Call
+type MockCommitServiceClientCheckObjectsExistCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCheckObjectsExistCall) Return(arg0 gitalypb.CommitService_CheckObjectsExistClient, arg1 error) *CommitServiceClientCheckObjectsExistCall {
+func (c *MockCommitServiceClientCheckObjectsExistCall) Return(arg0 gitalypb.CommitService_CheckObjectsExistClient, arg1 error) *MockCommitServiceClientCheckObjectsExistCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCheckObjectsExistCall) Do(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_CheckObjectsExistClient, error)) *CommitServiceClientCheckObjectsExistCall {
+func (c *MockCommitServiceClientCheckObjectsExistCall) Do(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_CheckObjectsExistClient, error)) *MockCommitServiceClientCheckObjectsExistCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCheckObjectsExistCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_CheckObjectsExistClient, error)) *CommitServiceClientCheckObjectsExistCall {
+func (c *MockCommitServiceClientCheckObjectsExistCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_CheckObjectsExistClient, error)) *MockCommitServiceClientCheckObjectsExistCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -99,32 +100,32 @@ func (m *MockCommitServiceClient) CommitIsAncestor(arg0 context.Context, arg1 *g
 }
 
 // CommitIsAncestor indicates an expected call of CommitIsAncestor.
-func (mr *MockCommitServiceClientMockRecorder) CommitIsAncestor(arg0, arg1 any, arg2 ...any) *CommitServiceClientCommitIsAncestorCall {
+func (mr *MockCommitServiceClientMockRecorder) CommitIsAncestor(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCommitIsAncestorCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CommitIsAncestor", reflect.TypeOf((*MockCommitServiceClient)(nil).CommitIsAncestor), varargs...)
-	return &CommitServiceClientCommitIsAncestorCall{Call: call}
+	return &MockCommitServiceClientCommitIsAncestorCall{Call: call}
 }
 
-// CommitServiceClientCommitIsAncestorCall wrap *gomock.Call
-type CommitServiceClientCommitIsAncestorCall struct {
+// MockCommitServiceClientCommitIsAncestorCall wrap *gomock.Call
+type MockCommitServiceClientCommitIsAncestorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCommitIsAncestorCall) Return(arg0 *gitalypb.CommitIsAncestorResponse, arg1 error) *CommitServiceClientCommitIsAncestorCall {
+func (c *MockCommitServiceClientCommitIsAncestorCall) Return(arg0 *gitalypb.CommitIsAncestorResponse, arg1 error) *MockCommitServiceClientCommitIsAncestorCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCommitIsAncestorCall) Do(f func(context.Context, *gitalypb.CommitIsAncestorRequest, ...grpc.CallOption) (*gitalypb.CommitIsAncestorResponse, error)) *CommitServiceClientCommitIsAncestorCall {
+func (c *MockCommitServiceClientCommitIsAncestorCall) Do(f func(context.Context, *gitalypb.CommitIsAncestorRequest, ...grpc.CallOption) (*gitalypb.CommitIsAncestorResponse, error)) *MockCommitServiceClientCommitIsAncestorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCommitIsAncestorCall) DoAndReturn(f func(context.Context, *gitalypb.CommitIsAncestorRequest, ...grpc.CallOption) (*gitalypb.CommitIsAncestorResponse, error)) *CommitServiceClientCommitIsAncestorCall {
+func (c *MockCommitServiceClientCommitIsAncestorCall) DoAndReturn(f func(context.Context, *gitalypb.CommitIsAncestorRequest, ...grpc.CallOption) (*gitalypb.CommitIsAncestorResponse, error)) *MockCommitServiceClientCommitIsAncestorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -143,32 +144,32 @@ func (m *MockCommitServiceClient) CommitLanguages(arg0 context.Context, arg1 *gi
 }
 
 // CommitLanguages indicates an expected call of CommitLanguages.
-func (mr *MockCommitServiceClientMockRecorder) CommitLanguages(arg0, arg1 any, arg2 ...any) *CommitServiceClientCommitLanguagesCall {
+func (mr *MockCommitServiceClientMockRecorder) CommitLanguages(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCommitLanguagesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CommitLanguages", reflect.TypeOf((*MockCommitServiceClient)(nil).CommitLanguages), varargs...)
-	return &CommitServiceClientCommitLanguagesCall{Call: call}
+	return &MockCommitServiceClientCommitLanguagesCall{Call: call}
 }
 
-// CommitServiceClientCommitLanguagesCall wrap *gomock.Call
-type CommitServiceClientCommitLanguagesCall struct {
+// MockCommitServiceClientCommitLanguagesCall wrap *gomock.Call
+type MockCommitServiceClientCommitLanguagesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCommitLanguagesCall) Return(arg0 *gitalypb.CommitLanguagesResponse, arg1 error) *CommitServiceClientCommitLanguagesCall {
+func (c *MockCommitServiceClientCommitLanguagesCall) Return(arg0 *gitalypb.CommitLanguagesResponse, arg1 error) *MockCommitServiceClientCommitLanguagesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCommitLanguagesCall) Do(f func(context.Context, *gitalypb.CommitLanguagesRequest, ...grpc.CallOption) (*gitalypb.CommitLanguagesResponse, error)) *CommitServiceClientCommitLanguagesCall {
+func (c *MockCommitServiceClientCommitLanguagesCall) Do(f func(context.Context, *gitalypb.CommitLanguagesRequest, ...grpc.CallOption) (*gitalypb.CommitLanguagesResponse, error)) *MockCommitServiceClientCommitLanguagesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCommitLanguagesCall) DoAndReturn(f func(context.Context, *gitalypb.CommitLanguagesRequest, ...grpc.CallOption) (*gitalypb.CommitLanguagesResponse, error)) *CommitServiceClientCommitLanguagesCall {
+func (c *MockCommitServiceClientCommitLanguagesCall) DoAndReturn(f func(context.Context, *gitalypb.CommitLanguagesRequest, ...grpc.CallOption) (*gitalypb.CommitLanguagesResponse, error)) *MockCommitServiceClientCommitLanguagesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -187,32 +188,32 @@ func (m *MockCommitServiceClient) CommitStats(arg0 context.Context, arg1 *gitaly
 }
 
 // CommitStats indicates an expected call of CommitStats.
-func (mr *MockCommitServiceClientMockRecorder) CommitStats(arg0, arg1 any, arg2 ...any) *CommitServiceClientCommitStatsCall {
+func (mr *MockCommitServiceClientMockRecorder) CommitStats(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCommitStatsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CommitStats", reflect.TypeOf((*MockCommitServiceClient)(nil).CommitStats), varargs...)
-	return &CommitServiceClientCommitStatsCall{Call: call}
+	return &MockCommitServiceClientCommitStatsCall{Call: call}
 }
 
-// CommitServiceClientCommitStatsCall wrap *gomock.Call
-type CommitServiceClientCommitStatsCall struct {
+// MockCommitServiceClientCommitStatsCall wrap *gomock.Call
+type MockCommitServiceClientCommitStatsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCommitStatsCall) Return(arg0 *gitalypb.CommitStatsResponse, arg1 error) *CommitServiceClientCommitStatsCall {
+func (c *MockCommitServiceClientCommitStatsCall) Return(arg0 *gitalypb.CommitStatsResponse, arg1 error) *MockCommitServiceClientCommitStatsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCommitStatsCall) Do(f func(context.Context, *gitalypb.CommitStatsRequest, ...grpc.CallOption) (*gitalypb.CommitStatsResponse, error)) *CommitServiceClientCommitStatsCall {
+func (c *MockCommitServiceClientCommitStatsCall) Do(f func(context.Context, *gitalypb.CommitStatsRequest, ...grpc.CallOption) (*gitalypb.CommitStatsResponse, error)) *MockCommitServiceClientCommitStatsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCommitStatsCall) DoAndReturn(f func(context.Context, *gitalypb.CommitStatsRequest, ...grpc.CallOption) (*gitalypb.CommitStatsResponse, error)) *CommitServiceClientCommitStatsCall {
+func (c *MockCommitServiceClientCommitStatsCall) DoAndReturn(f func(context.Context, *gitalypb.CommitStatsRequest, ...grpc.CallOption) (*gitalypb.CommitStatsResponse, error)) *MockCommitServiceClientCommitStatsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -231,32 +232,32 @@ func (m *MockCommitServiceClient) CommitsByMessage(arg0 context.Context, arg1 *g
 }
 
 // CommitsByMessage indicates an expected call of CommitsByMessage.
-func (mr *MockCommitServiceClientMockRecorder) CommitsByMessage(arg0, arg1 any, arg2 ...any) *CommitServiceClientCommitsByMessageCall {
+func (mr *MockCommitServiceClientMockRecorder) CommitsByMessage(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCommitsByMessageCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CommitsByMessage", reflect.TypeOf((*MockCommitServiceClient)(nil).CommitsByMessage), varargs...)
-	return &CommitServiceClientCommitsByMessageCall{Call: call}
+	return &MockCommitServiceClientCommitsByMessageCall{Call: call}
 }
 
-// CommitServiceClientCommitsByMessageCall wrap *gomock.Call
-type CommitServiceClientCommitsByMessageCall struct {
+// MockCommitServiceClientCommitsByMessageCall wrap *gomock.Call
+type MockCommitServiceClientCommitsByMessageCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCommitsByMessageCall) Return(arg0 gitalypb.CommitService_CommitsByMessageClient, arg1 error) *CommitServiceClientCommitsByMessageCall {
+func (c *MockCommitServiceClientCommitsByMessageCall) Return(arg0 gitalypb.CommitService_CommitsByMessageClient, arg1 error) *MockCommitServiceClientCommitsByMessageCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCommitsByMessageCall) Do(f func(context.Context, *gitalypb.CommitsByMessageRequest, ...grpc.CallOption) (gitalypb.CommitService_CommitsByMessageClient, error)) *CommitServiceClientCommitsByMessageCall {
+func (c *MockCommitServiceClientCommitsByMessageCall) Do(f func(context.Context, *gitalypb.CommitsByMessageRequest, ...grpc.CallOption) (gitalypb.CommitService_CommitsByMessageClient, error)) *MockCommitServiceClientCommitsByMessageCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCommitsByMessageCall) DoAndReturn(f func(context.Context, *gitalypb.CommitsByMessageRequest, ...grpc.CallOption) (gitalypb.CommitService_CommitsByMessageClient, error)) *CommitServiceClientCommitsByMessageCall {
+func (c *MockCommitServiceClientCommitsByMessageCall) DoAndReturn(f func(context.Context, *gitalypb.CommitsByMessageRequest, ...grpc.CallOption) (gitalypb.CommitService_CommitsByMessageClient, error)) *MockCommitServiceClientCommitsByMessageCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -275,32 +276,32 @@ func (m *MockCommitServiceClient) CountCommits(arg0 context.Context, arg1 *gital
 }
 
 // CountCommits indicates an expected call of CountCommits.
-func (mr *MockCommitServiceClientMockRecorder) CountCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientCountCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) CountCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCountCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).CountCommits), varargs...)
-	return &CommitServiceClientCountCommitsCall{Call: call}
+	return &MockCommitServiceClientCountCommitsCall{Call: call}
 }
 
-// CommitServiceClientCountCommitsCall wrap *gomock.Call
-type CommitServiceClientCountCommitsCall struct {
+// MockCommitServiceClientCountCommitsCall wrap *gomock.Call
+type MockCommitServiceClientCountCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCountCommitsCall) Return(arg0 *gitalypb.CountCommitsResponse, arg1 error) *CommitServiceClientCountCommitsCall {
+func (c *MockCommitServiceClientCountCommitsCall) Return(arg0 *gitalypb.CountCommitsResponse, arg1 error) *MockCommitServiceClientCountCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCountCommitsCall) Do(f func(context.Context, *gitalypb.CountCommitsRequest, ...grpc.CallOption) (*gitalypb.CountCommitsResponse, error)) *CommitServiceClientCountCommitsCall {
+func (c *MockCommitServiceClientCountCommitsCall) Do(f func(context.Context, *gitalypb.CountCommitsRequest, ...grpc.CallOption) (*gitalypb.CountCommitsResponse, error)) *MockCommitServiceClientCountCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCountCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.CountCommitsRequest, ...grpc.CallOption) (*gitalypb.CountCommitsResponse, error)) *CommitServiceClientCountCommitsCall {
+func (c *MockCommitServiceClientCountCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.CountCommitsRequest, ...grpc.CallOption) (*gitalypb.CountCommitsResponse, error)) *MockCommitServiceClientCountCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -319,32 +320,32 @@ func (m *MockCommitServiceClient) CountDivergingCommits(arg0 context.Context, ar
 }
 
 // CountDivergingCommits indicates an expected call of CountDivergingCommits.
-func (mr *MockCommitServiceClientMockRecorder) CountDivergingCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientCountDivergingCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) CountDivergingCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientCountDivergingCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountDivergingCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).CountDivergingCommits), varargs...)
-	return &CommitServiceClientCountDivergingCommitsCall{Call: call}
+	return &MockCommitServiceClientCountDivergingCommitsCall{Call: call}
 }
 
-// CommitServiceClientCountDivergingCommitsCall wrap *gomock.Call
-type CommitServiceClientCountDivergingCommitsCall struct {
+// MockCommitServiceClientCountDivergingCommitsCall wrap *gomock.Call
+type MockCommitServiceClientCountDivergingCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientCountDivergingCommitsCall) Return(arg0 *gitalypb.CountDivergingCommitsResponse, arg1 error) *CommitServiceClientCountDivergingCommitsCall {
+func (c *MockCommitServiceClientCountDivergingCommitsCall) Return(arg0 *gitalypb.CountDivergingCommitsResponse, arg1 error) *MockCommitServiceClientCountDivergingCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientCountDivergingCommitsCall) Do(f func(context.Context, *gitalypb.CountDivergingCommitsRequest, ...grpc.CallOption) (*gitalypb.CountDivergingCommitsResponse, error)) *CommitServiceClientCountDivergingCommitsCall {
+func (c *MockCommitServiceClientCountDivergingCommitsCall) Do(f func(context.Context, *gitalypb.CountDivergingCommitsRequest, ...grpc.CallOption) (*gitalypb.CountDivergingCommitsResponse, error)) *MockCommitServiceClientCountDivergingCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientCountDivergingCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.CountDivergingCommitsRequest, ...grpc.CallOption) (*gitalypb.CountDivergingCommitsResponse, error)) *CommitServiceClientCountDivergingCommitsCall {
+func (c *MockCommitServiceClientCountDivergingCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.CountDivergingCommitsRequest, ...grpc.CallOption) (*gitalypb.CountDivergingCommitsResponse, error)) *MockCommitServiceClientCountDivergingCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -363,32 +364,32 @@ func (m *MockCommitServiceClient) FilterShasWithSignatures(arg0 context.Context,
 }
 
 // FilterShasWithSignatures indicates an expected call of FilterShasWithSignatures.
-func (mr *MockCommitServiceClientMockRecorder) FilterShasWithSignatures(arg0 any, arg1 ...any) *CommitServiceClientFilterShasWithSignaturesCall {
+func (mr *MockCommitServiceClientMockRecorder) FilterShasWithSignatures(arg0 any, arg1 ...any) *MockCommitServiceClientFilterShasWithSignaturesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FilterShasWithSignatures", reflect.TypeOf((*MockCommitServiceClient)(nil).FilterShasWithSignatures), varargs...)
-	return &CommitServiceClientFilterShasWithSignaturesCall{Call: call}
+	return &MockCommitServiceClientFilterShasWithSignaturesCall{Call: call}
 }
 
-// CommitServiceClientFilterShasWithSignaturesCall wrap *gomock.Call
-type CommitServiceClientFilterShasWithSignaturesCall struct {
+// MockCommitServiceClientFilterShasWithSignaturesCall wrap *gomock.Call
+type MockCommitServiceClientFilterShasWithSignaturesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientFilterShasWithSignaturesCall) Return(arg0 gitalypb.CommitService_FilterShasWithSignaturesClient, arg1 error) *CommitServiceClientFilterShasWithSignaturesCall {
+func (c *MockCommitServiceClientFilterShasWithSignaturesCall) Return(arg0 gitalypb.CommitService_FilterShasWithSignaturesClient, arg1 error) *MockCommitServiceClientFilterShasWithSignaturesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientFilterShasWithSignaturesCall) Do(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_FilterShasWithSignaturesClient, error)) *CommitServiceClientFilterShasWithSignaturesCall {
+func (c *MockCommitServiceClientFilterShasWithSignaturesCall) Do(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_FilterShasWithSignaturesClient, error)) *MockCommitServiceClientFilterShasWithSignaturesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientFilterShasWithSignaturesCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_FilterShasWithSignaturesClient, error)) *CommitServiceClientFilterShasWithSignaturesCall {
+func (c *MockCommitServiceClientFilterShasWithSignaturesCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (gitalypb.CommitService_FilterShasWithSignaturesClient, error)) *MockCommitServiceClientFilterShasWithSignaturesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -407,32 +408,32 @@ func (m *MockCommitServiceClient) FindAllCommits(arg0 context.Context, arg1 *git
 }
 
 // FindAllCommits indicates an expected call of FindAllCommits.
-func (mr *MockCommitServiceClientMockRecorder) FindAllCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientFindAllCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) FindAllCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientFindAllCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindAllCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).FindAllCommits), varargs...)
-	return &CommitServiceClientFindAllCommitsCall{Call: call}
+	return &MockCommitServiceClientFindAllCommitsCall{Call: call}
 }
 
-// CommitServiceClientFindAllCommitsCall wrap *gomock.Call
-type CommitServiceClientFindAllCommitsCall struct {
+// MockCommitServiceClientFindAllCommitsCall wrap *gomock.Call
+type MockCommitServiceClientFindAllCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientFindAllCommitsCall) Return(arg0 gitalypb.CommitService_FindAllCommitsClient, arg1 error) *CommitServiceClientFindAllCommitsCall {
+func (c *MockCommitServiceClientFindAllCommitsCall) Return(arg0 gitalypb.CommitService_FindAllCommitsClient, arg1 error) *MockCommitServiceClientFindAllCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientFindAllCommitsCall) Do(f func(context.Context, *gitalypb.FindAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindAllCommitsClient, error)) *CommitServiceClientFindAllCommitsCall {
+func (c *MockCommitServiceClientFindAllCommitsCall) Do(f func(context.Context, *gitalypb.FindAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindAllCommitsClient, error)) *MockCommitServiceClientFindAllCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientFindAllCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.FindAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindAllCommitsClient, error)) *CommitServiceClientFindAllCommitsCall {
+func (c *MockCommitServiceClientFindAllCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.FindAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindAllCommitsClient, error)) *MockCommitServiceClientFindAllCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -451,32 +452,32 @@ func (m *MockCommitServiceClient) FindCommit(arg0 context.Context, arg1 *gitalyp
 }
 
 // FindCommit indicates an expected call of FindCommit.
-func (mr *MockCommitServiceClientMockRecorder) FindCommit(arg0, arg1 any, arg2 ...any) *CommitServiceClientFindCommitCall {
+func (mr *MockCommitServiceClientMockRecorder) FindCommit(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientFindCommitCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindCommit", reflect.TypeOf((*MockCommitServiceClient)(nil).FindCommit), varargs...)
-	return &CommitServiceClientFindCommitCall{Call: call}
+	return &MockCommitServiceClientFindCommitCall{Call: call}
 }
 
-// CommitServiceClientFindCommitCall wrap *gomock.Call
-type CommitServiceClientFindCommitCall struct {
+// MockCommitServiceClientFindCommitCall wrap *gomock.Call
+type MockCommitServiceClientFindCommitCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientFindCommitCall) Return(arg0 *gitalypb.FindCommitResponse, arg1 error) *CommitServiceClientFindCommitCall {
+func (c *MockCommitServiceClientFindCommitCall) Return(arg0 *gitalypb.FindCommitResponse, arg1 error) *MockCommitServiceClientFindCommitCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientFindCommitCall) Do(f func(context.Context, *gitalypb.FindCommitRequest, ...grpc.CallOption) (*gitalypb.FindCommitResponse, error)) *CommitServiceClientFindCommitCall {
+func (c *MockCommitServiceClientFindCommitCall) Do(f func(context.Context, *gitalypb.FindCommitRequest, ...grpc.CallOption) (*gitalypb.FindCommitResponse, error)) *MockCommitServiceClientFindCommitCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientFindCommitCall) DoAndReturn(f func(context.Context, *gitalypb.FindCommitRequest, ...grpc.CallOption) (*gitalypb.FindCommitResponse, error)) *CommitServiceClientFindCommitCall {
+func (c *MockCommitServiceClientFindCommitCall) DoAndReturn(f func(context.Context, *gitalypb.FindCommitRequest, ...grpc.CallOption) (*gitalypb.FindCommitResponse, error)) *MockCommitServiceClientFindCommitCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -495,32 +496,32 @@ func (m *MockCommitServiceClient) FindCommits(arg0 context.Context, arg1 *gitaly
 }
 
 // FindCommits indicates an expected call of FindCommits.
-func (mr *MockCommitServiceClientMockRecorder) FindCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientFindCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) FindCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientFindCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).FindCommits), varargs...)
-	return &CommitServiceClientFindCommitsCall{Call: call}
+	return &MockCommitServiceClientFindCommitsCall{Call: call}
 }
 
-// CommitServiceClientFindCommitsCall wrap *gomock.Call
-type CommitServiceClientFindCommitsCall struct {
+// MockCommitServiceClientFindCommitsCall wrap *gomock.Call
+type MockCommitServiceClientFindCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientFindCommitsCall) Return(arg0 gitalypb.CommitService_FindCommitsClient, arg1 error) *CommitServiceClientFindCommitsCall {
+func (c *MockCommitServiceClientFindCommitsCall) Return(arg0 gitalypb.CommitService_FindCommitsClient, arg1 error) *MockCommitServiceClientFindCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientFindCommitsCall) Do(f func(context.Context, *gitalypb.FindCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindCommitsClient, error)) *CommitServiceClientFindCommitsCall {
+func (c *MockCommitServiceClientFindCommitsCall) Do(f func(context.Context, *gitalypb.FindCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindCommitsClient, error)) *MockCommitServiceClientFindCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientFindCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.FindCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindCommitsClient, error)) *CommitServiceClientFindCommitsCall {
+func (c *MockCommitServiceClientFindCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.FindCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_FindCommitsClient, error)) *MockCommitServiceClientFindCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -539,32 +540,32 @@ func (m *MockCommitServiceClient) GetCommitMessages(arg0 context.Context, arg1 *
 }
 
 // GetCommitMessages indicates an expected call of GetCommitMessages.
-func (mr *MockCommitServiceClientMockRecorder) GetCommitMessages(arg0, arg1 any, arg2 ...any) *CommitServiceClientGetCommitMessagesCall {
+func (mr *MockCommitServiceClientMockRecorder) GetCommitMessages(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientGetCommitMessagesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCommitMessages", reflect.TypeOf((*MockCommitServiceClient)(nil).GetCommitMessages), varargs...)
-	return &CommitServiceClientGetCommitMessagesCall{Call: call}
+	return &MockCommitServiceClientGetCommitMessagesCall{Call: call}
 }
 
-// CommitServiceClientGetCommitMessagesCall wrap *gomock.Call
-type CommitServiceClientGetCommitMessagesCall struct {
+// MockCommitServiceClientGetCommitMessagesCall wrap *gomock.Call
+type MockCommitServiceClientGetCommitMessagesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientGetCommitMessagesCall) Return(arg0 gitalypb.CommitService_GetCommitMessagesClient, arg1 error) *CommitServiceClientGetCommitMessagesCall {
+func (c *MockCommitServiceClientGetCommitMessagesCall) Return(arg0 gitalypb.CommitService_GetCommitMessagesClient, arg1 error) *MockCommitServiceClientGetCommitMessagesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientGetCommitMessagesCall) Do(f func(context.Context, *gitalypb.GetCommitMessagesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitMessagesClient, error)) *CommitServiceClientGetCommitMessagesCall {
+func (c *MockCommitServiceClientGetCommitMessagesCall) Do(f func(context.Context, *gitalypb.GetCommitMessagesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitMessagesClient, error)) *MockCommitServiceClientGetCommitMessagesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientGetCommitMessagesCall) DoAndReturn(f func(context.Context, *gitalypb.GetCommitMessagesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitMessagesClient, error)) *CommitServiceClientGetCommitMessagesCall {
+func (c *MockCommitServiceClientGetCommitMessagesCall) DoAndReturn(f func(context.Context, *gitalypb.GetCommitMessagesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitMessagesClient, error)) *MockCommitServiceClientGetCommitMessagesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -583,32 +584,32 @@ func (m *MockCommitServiceClient) GetCommitSignatures(arg0 context.Context, arg1
 }
 
 // GetCommitSignatures indicates an expected call of GetCommitSignatures.
-func (mr *MockCommitServiceClientMockRecorder) GetCommitSignatures(arg0, arg1 any, arg2 ...any) *CommitServiceClientGetCommitSignaturesCall {
+func (mr *MockCommitServiceClientMockRecorder) GetCommitSignatures(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientGetCommitSignaturesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCommitSignatures", reflect.TypeOf((*MockCommitServiceClient)(nil).GetCommitSignatures), varargs...)
-	return &CommitServiceClientGetCommitSignaturesCall{Call: call}
+	return &MockCommitServiceClientGetCommitSignaturesCall{Call: call}
 }
 
-// CommitServiceClientGetCommitSignaturesCall wrap *gomock.Call
-type CommitServiceClientGetCommitSignaturesCall struct {
+// MockCommitServiceClientGetCommitSignaturesCall wrap *gomock.Call
+type MockCommitServiceClientGetCommitSignaturesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientGetCommitSignaturesCall) Return(arg0 gitalypb.CommitService_GetCommitSignaturesClient, arg1 error) *CommitServiceClientGetCommitSignaturesCall {
+func (c *MockCommitServiceClientGetCommitSignaturesCall) Return(arg0 gitalypb.CommitService_GetCommitSignaturesClient, arg1 error) *MockCommitServiceClientGetCommitSignaturesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientGetCommitSignaturesCall) Do(f func(context.Context, *gitalypb.GetCommitSignaturesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitSignaturesClient, error)) *CommitServiceClientGetCommitSignaturesCall {
+func (c *MockCommitServiceClientGetCommitSignaturesCall) Do(f func(context.Context, *gitalypb.GetCommitSignaturesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitSignaturesClient, error)) *MockCommitServiceClientGetCommitSignaturesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientGetCommitSignaturesCall) DoAndReturn(f func(context.Context, *gitalypb.GetCommitSignaturesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitSignaturesClient, error)) *CommitServiceClientGetCommitSignaturesCall {
+func (c *MockCommitServiceClientGetCommitSignaturesCall) DoAndReturn(f func(context.Context, *gitalypb.GetCommitSignaturesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetCommitSignaturesClient, error)) *MockCommitServiceClientGetCommitSignaturesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -627,32 +628,32 @@ func (m *MockCommitServiceClient) GetTreeEntries(arg0 context.Context, arg1 *git
 }
 
 // GetTreeEntries indicates an expected call of GetTreeEntries.
-func (mr *MockCommitServiceClientMockRecorder) GetTreeEntries(arg0, arg1 any, arg2 ...any) *CommitServiceClientGetTreeEntriesCall {
+func (mr *MockCommitServiceClientMockRecorder) GetTreeEntries(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientGetTreeEntriesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTreeEntries", reflect.TypeOf((*MockCommitServiceClient)(nil).GetTreeEntries), varargs...)
-	return &CommitServiceClientGetTreeEntriesCall{Call: call}
+	return &MockCommitServiceClientGetTreeEntriesCall{Call: call}
 }
 
-// CommitServiceClientGetTreeEntriesCall wrap *gomock.Call
-type CommitServiceClientGetTreeEntriesCall struct {
+// MockCommitServiceClientGetTreeEntriesCall wrap *gomock.Call
+type MockCommitServiceClientGetTreeEntriesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientGetTreeEntriesCall) Return(arg0 gitalypb.CommitService_GetTreeEntriesClient, arg1 error) *CommitServiceClientGetTreeEntriesCall {
+func (c *MockCommitServiceClientGetTreeEntriesCall) Return(arg0 gitalypb.CommitService_GetTreeEntriesClient, arg1 error) *MockCommitServiceClientGetTreeEntriesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientGetTreeEntriesCall) Do(f func(context.Context, *gitalypb.GetTreeEntriesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetTreeEntriesClient, error)) *CommitServiceClientGetTreeEntriesCall {
+func (c *MockCommitServiceClientGetTreeEntriesCall) Do(f func(context.Context, *gitalypb.GetTreeEntriesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetTreeEntriesClient, error)) *MockCommitServiceClientGetTreeEntriesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientGetTreeEntriesCall) DoAndReturn(f func(context.Context, *gitalypb.GetTreeEntriesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetTreeEntriesClient, error)) *CommitServiceClientGetTreeEntriesCall {
+func (c *MockCommitServiceClientGetTreeEntriesCall) DoAndReturn(f func(context.Context, *gitalypb.GetTreeEntriesRequest, ...grpc.CallOption) (gitalypb.CommitService_GetTreeEntriesClient, error)) *MockCommitServiceClientGetTreeEntriesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -671,32 +672,32 @@ func (m *MockCommitServiceClient) LastCommitForPath(arg0 context.Context, arg1 *
 }
 
 // LastCommitForPath indicates an expected call of LastCommitForPath.
-func (mr *MockCommitServiceClientMockRecorder) LastCommitForPath(arg0, arg1 any, arg2 ...any) *CommitServiceClientLastCommitForPathCall {
+func (mr *MockCommitServiceClientMockRecorder) LastCommitForPath(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientLastCommitForPathCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LastCommitForPath", reflect.TypeOf((*MockCommitServiceClient)(nil).LastCommitForPath), varargs...)
-	return &CommitServiceClientLastCommitForPathCall{Call: call}
+	return &MockCommitServiceClientLastCommitForPathCall{Call: call}
 }
 
-// CommitServiceClientLastCommitForPathCall wrap *gomock.Call
-type CommitServiceClientLastCommitForPathCall struct {
+// MockCommitServiceClientLastCommitForPathCall wrap *gomock.Call
+type MockCommitServiceClientLastCommitForPathCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientLastCommitForPathCall) Return(arg0 *gitalypb.LastCommitForPathResponse, arg1 error) *CommitServiceClientLastCommitForPathCall {
+func (c *MockCommitServiceClientLastCommitForPathCall) Return(arg0 *gitalypb.LastCommitForPathResponse, arg1 error) *MockCommitServiceClientLastCommitForPathCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientLastCommitForPathCall) Do(f func(context.Context, *gitalypb.LastCommitForPathRequest, ...grpc.CallOption) (*gitalypb.LastCommitForPathResponse, error)) *CommitServiceClientLastCommitForPathCall {
+func (c *MockCommitServiceClientLastCommitForPathCall) Do(f func(context.Context, *gitalypb.LastCommitForPathRequest, ...grpc.CallOption) (*gitalypb.LastCommitForPathResponse, error)) *MockCommitServiceClientLastCommitForPathCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientLastCommitForPathCall) DoAndReturn(f func(context.Context, *gitalypb.LastCommitForPathRequest, ...grpc.CallOption) (*gitalypb.LastCommitForPathResponse, error)) *CommitServiceClientLastCommitForPathCall {
+func (c *MockCommitServiceClientLastCommitForPathCall) DoAndReturn(f func(context.Context, *gitalypb.LastCommitForPathRequest, ...grpc.CallOption) (*gitalypb.LastCommitForPathResponse, error)) *MockCommitServiceClientLastCommitForPathCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -715,32 +716,32 @@ func (m *MockCommitServiceClient) ListAllCommits(arg0 context.Context, arg1 *git
 }
 
 // ListAllCommits indicates an expected call of ListAllCommits.
-func (mr *MockCommitServiceClientMockRecorder) ListAllCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientListAllCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) ListAllCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListAllCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAllCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).ListAllCommits), varargs...)
-	return &CommitServiceClientListAllCommitsCall{Call: call}
+	return &MockCommitServiceClientListAllCommitsCall{Call: call}
 }
 
-// CommitServiceClientListAllCommitsCall wrap *gomock.Call
-type CommitServiceClientListAllCommitsCall struct {
+// MockCommitServiceClientListAllCommitsCall wrap *gomock.Call
+type MockCommitServiceClientListAllCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListAllCommitsCall) Return(arg0 gitalypb.CommitService_ListAllCommitsClient, arg1 error) *CommitServiceClientListAllCommitsCall {
+func (c *MockCommitServiceClientListAllCommitsCall) Return(arg0 gitalypb.CommitService_ListAllCommitsClient, arg1 error) *MockCommitServiceClientListAllCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListAllCommitsCall) Do(f func(context.Context, *gitalypb.ListAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListAllCommitsClient, error)) *CommitServiceClientListAllCommitsCall {
+func (c *MockCommitServiceClientListAllCommitsCall) Do(f func(context.Context, *gitalypb.ListAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListAllCommitsClient, error)) *MockCommitServiceClientListAllCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListAllCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.ListAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListAllCommitsClient, error)) *CommitServiceClientListAllCommitsCall {
+func (c *MockCommitServiceClientListAllCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.ListAllCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListAllCommitsClient, error)) *MockCommitServiceClientListAllCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -759,32 +760,32 @@ func (m *MockCommitServiceClient) ListCommits(arg0 context.Context, arg1 *gitaly
 }
 
 // ListCommits indicates an expected call of ListCommits.
-func (mr *MockCommitServiceClientMockRecorder) ListCommits(arg0, arg1 any, arg2 ...any) *CommitServiceClientListCommitsCall {
+func (mr *MockCommitServiceClientMockRecorder) ListCommits(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListCommitsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCommits", reflect.TypeOf((*MockCommitServiceClient)(nil).ListCommits), varargs...)
-	return &CommitServiceClientListCommitsCall{Call: call}
+	return &MockCommitServiceClientListCommitsCall{Call: call}
 }
 
-// CommitServiceClientListCommitsCall wrap *gomock.Call
-type CommitServiceClientListCommitsCall struct {
+// MockCommitServiceClientListCommitsCall wrap *gomock.Call
+type MockCommitServiceClientListCommitsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListCommitsCall) Return(arg0 gitalypb.CommitService_ListCommitsClient, arg1 error) *CommitServiceClientListCommitsCall {
+func (c *MockCommitServiceClientListCommitsCall) Return(arg0 gitalypb.CommitService_ListCommitsClient, arg1 error) *MockCommitServiceClientListCommitsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListCommitsCall) Do(f func(context.Context, *gitalypb.ListCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsClient, error)) *CommitServiceClientListCommitsCall {
+func (c *MockCommitServiceClientListCommitsCall) Do(f func(context.Context, *gitalypb.ListCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsClient, error)) *MockCommitServiceClientListCommitsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsClient, error)) *CommitServiceClientListCommitsCall {
+func (c *MockCommitServiceClientListCommitsCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsClient, error)) *MockCommitServiceClientListCommitsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -803,32 +804,32 @@ func (m *MockCommitServiceClient) ListCommitsByOid(arg0 context.Context, arg1 *g
 }
 
 // ListCommitsByOid indicates an expected call of ListCommitsByOid.
-func (mr *MockCommitServiceClientMockRecorder) ListCommitsByOid(arg0, arg1 any, arg2 ...any) *CommitServiceClientListCommitsByOidCall {
+func (mr *MockCommitServiceClientMockRecorder) ListCommitsByOid(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListCommitsByOidCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCommitsByOid", reflect.TypeOf((*MockCommitServiceClient)(nil).ListCommitsByOid), varargs...)
-	return &CommitServiceClientListCommitsByOidCall{Call: call}
+	return &MockCommitServiceClientListCommitsByOidCall{Call: call}
 }
 
-// CommitServiceClientListCommitsByOidCall wrap *gomock.Call
-type CommitServiceClientListCommitsByOidCall struct {
+// MockCommitServiceClientListCommitsByOidCall wrap *gomock.Call
+type MockCommitServiceClientListCommitsByOidCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListCommitsByOidCall) Return(arg0 gitalypb.CommitService_ListCommitsByOidClient, arg1 error) *CommitServiceClientListCommitsByOidCall {
+func (c *MockCommitServiceClientListCommitsByOidCall) Return(arg0 gitalypb.CommitService_ListCommitsByOidClient, arg1 error) *MockCommitServiceClientListCommitsByOidCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListCommitsByOidCall) Do(f func(context.Context, *gitalypb.ListCommitsByOidRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByOidClient, error)) *CommitServiceClientListCommitsByOidCall {
+func (c *MockCommitServiceClientListCommitsByOidCall) Do(f func(context.Context, *gitalypb.ListCommitsByOidRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByOidClient, error)) *MockCommitServiceClientListCommitsByOidCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListCommitsByOidCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsByOidRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByOidClient, error)) *CommitServiceClientListCommitsByOidCall {
+func (c *MockCommitServiceClientListCommitsByOidCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsByOidRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByOidClient, error)) *MockCommitServiceClientListCommitsByOidCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -847,32 +848,32 @@ func (m *MockCommitServiceClient) ListCommitsByRefName(arg0 context.Context, arg
 }
 
 // ListCommitsByRefName indicates an expected call of ListCommitsByRefName.
-func (mr *MockCommitServiceClientMockRecorder) ListCommitsByRefName(arg0, arg1 any, arg2 ...any) *CommitServiceClientListCommitsByRefNameCall {
+func (mr *MockCommitServiceClientMockRecorder) ListCommitsByRefName(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListCommitsByRefNameCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCommitsByRefName", reflect.TypeOf((*MockCommitServiceClient)(nil).ListCommitsByRefName), varargs...)
-	return &CommitServiceClientListCommitsByRefNameCall{Call: call}
+	return &MockCommitServiceClientListCommitsByRefNameCall{Call: call}
 }
 
-// CommitServiceClientListCommitsByRefNameCall wrap *gomock.Call
-type CommitServiceClientListCommitsByRefNameCall struct {
+// MockCommitServiceClientListCommitsByRefNameCall wrap *gomock.Call
+type MockCommitServiceClientListCommitsByRefNameCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListCommitsByRefNameCall) Return(arg0 gitalypb.CommitService_ListCommitsByRefNameClient, arg1 error) *CommitServiceClientListCommitsByRefNameCall {
+func (c *MockCommitServiceClientListCommitsByRefNameCall) Return(arg0 gitalypb.CommitService_ListCommitsByRefNameClient, arg1 error) *MockCommitServiceClientListCommitsByRefNameCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListCommitsByRefNameCall) Do(f func(context.Context, *gitalypb.ListCommitsByRefNameRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByRefNameClient, error)) *CommitServiceClientListCommitsByRefNameCall {
+func (c *MockCommitServiceClientListCommitsByRefNameCall) Do(f func(context.Context, *gitalypb.ListCommitsByRefNameRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByRefNameClient, error)) *MockCommitServiceClientListCommitsByRefNameCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListCommitsByRefNameCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsByRefNameRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByRefNameClient, error)) *CommitServiceClientListCommitsByRefNameCall {
+func (c *MockCommitServiceClientListCommitsByRefNameCall) DoAndReturn(f func(context.Context, *gitalypb.ListCommitsByRefNameRequest, ...grpc.CallOption) (gitalypb.CommitService_ListCommitsByRefNameClient, error)) *MockCommitServiceClientListCommitsByRefNameCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -891,32 +892,32 @@ func (m *MockCommitServiceClient) ListFiles(arg0 context.Context, arg1 *gitalypb
 }
 
 // ListFiles indicates an expected call of ListFiles.
-func (mr *MockCommitServiceClientMockRecorder) ListFiles(arg0, arg1 any, arg2 ...any) *CommitServiceClientListFilesCall {
+func (mr *MockCommitServiceClientMockRecorder) ListFiles(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListFilesCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListFiles", reflect.TypeOf((*MockCommitServiceClient)(nil).ListFiles), varargs...)
-	return &CommitServiceClientListFilesCall{Call: call}
+	return &MockCommitServiceClientListFilesCall{Call: call}
 }
 
-// CommitServiceClientListFilesCall wrap *gomock.Call
-type CommitServiceClientListFilesCall struct {
+// MockCommitServiceClientListFilesCall wrap *gomock.Call
+type MockCommitServiceClientListFilesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListFilesCall) Return(arg0 gitalypb.CommitService_ListFilesClient, arg1 error) *CommitServiceClientListFilesCall {
+func (c *MockCommitServiceClientListFilesCall) Return(arg0 gitalypb.CommitService_ListFilesClient, arg1 error) *MockCommitServiceClientListFilesCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListFilesCall) Do(f func(context.Context, *gitalypb.ListFilesRequest, ...grpc.CallOption) (gitalypb.CommitService_ListFilesClient, error)) *CommitServiceClientListFilesCall {
+func (c *MockCommitServiceClientListFilesCall) Do(f func(context.Context, *gitalypb.ListFilesRequest, ...grpc.CallOption) (gitalypb.CommitService_ListFilesClient, error)) *MockCommitServiceClientListFilesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListFilesCall) DoAndReturn(f func(context.Context, *gitalypb.ListFilesRequest, ...grpc.CallOption) (gitalypb.CommitService_ListFilesClient, error)) *CommitServiceClientListFilesCall {
+func (c *MockCommitServiceClientListFilesCall) DoAndReturn(f func(context.Context, *gitalypb.ListFilesRequest, ...grpc.CallOption) (gitalypb.CommitService_ListFilesClient, error)) *MockCommitServiceClientListFilesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -935,32 +936,32 @@ func (m *MockCommitServiceClient) ListLastCommitsForTree(arg0 context.Context, a
 }
 
 // ListLastCommitsForTree indicates an expected call of ListLastCommitsForTree.
-func (mr *MockCommitServiceClientMockRecorder) ListLastCommitsForTree(arg0, arg1 any, arg2 ...any) *CommitServiceClientListLastCommitsForTreeCall {
+func (mr *MockCommitServiceClientMockRecorder) ListLastCommitsForTree(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientListLastCommitsForTreeCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListLastCommitsForTree", reflect.TypeOf((*MockCommitServiceClient)(nil).ListLastCommitsForTree), varargs...)
-	return &CommitServiceClientListLastCommitsForTreeCall{Call: call}
+	return &MockCommitServiceClientListLastCommitsForTreeCall{Call: call}
 }
 
-// CommitServiceClientListLastCommitsForTreeCall wrap *gomock.Call
-type CommitServiceClientListLastCommitsForTreeCall struct {
+// MockCommitServiceClientListLastCommitsForTreeCall wrap *gomock.Call
+type MockCommitServiceClientListLastCommitsForTreeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientListLastCommitsForTreeCall) Return(arg0 gitalypb.CommitService_ListLastCommitsForTreeClient, arg1 error) *CommitServiceClientListLastCommitsForTreeCall {
+func (c *MockCommitServiceClientListLastCommitsForTreeCall) Return(arg0 gitalypb.CommitService_ListLastCommitsForTreeClient, arg1 error) *MockCommitServiceClientListLastCommitsForTreeCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientListLastCommitsForTreeCall) Do(f func(context.Context, *gitalypb.ListLastCommitsForTreeRequest, ...grpc.CallOption) (gitalypb.CommitService_ListLastCommitsForTreeClient, error)) *CommitServiceClientListLastCommitsForTreeCall {
+func (c *MockCommitServiceClientListLastCommitsForTreeCall) Do(f func(context.Context, *gitalypb.ListLastCommitsForTreeRequest, ...grpc.CallOption) (gitalypb.CommitService_ListLastCommitsForTreeClient, error)) *MockCommitServiceClientListLastCommitsForTreeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientListLastCommitsForTreeCall) DoAndReturn(f func(context.Context, *gitalypb.ListLastCommitsForTreeRequest, ...grpc.CallOption) (gitalypb.CommitService_ListLastCommitsForTreeClient, error)) *CommitServiceClientListLastCommitsForTreeCall {
+func (c *MockCommitServiceClientListLastCommitsForTreeCall) DoAndReturn(f func(context.Context, *gitalypb.ListLastCommitsForTreeRequest, ...grpc.CallOption) (gitalypb.CommitService_ListLastCommitsForTreeClient, error)) *MockCommitServiceClientListLastCommitsForTreeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -979,32 +980,32 @@ func (m *MockCommitServiceClient) RawBlame(arg0 context.Context, arg1 *gitalypb.
 }
 
 // RawBlame indicates an expected call of RawBlame.
-func (mr *MockCommitServiceClientMockRecorder) RawBlame(arg0, arg1 any, arg2 ...any) *CommitServiceClientRawBlameCall {
+func (mr *MockCommitServiceClientMockRecorder) RawBlame(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientRawBlameCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RawBlame", reflect.TypeOf((*MockCommitServiceClient)(nil).RawBlame), varargs...)
-	return &CommitServiceClientRawBlameCall{Call: call}
+	return &MockCommitServiceClientRawBlameCall{Call: call}
 }
 
-// CommitServiceClientRawBlameCall wrap *gomock.Call
-type CommitServiceClientRawBlameCall struct {
+// MockCommitServiceClientRawBlameCall wrap *gomock.Call
+type MockCommitServiceClientRawBlameCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientRawBlameCall) Return(arg0 gitalypb.CommitService_RawBlameClient, arg1 error) *CommitServiceClientRawBlameCall {
+func (c *MockCommitServiceClientRawBlameCall) Return(arg0 gitalypb.CommitService_RawBlameClient, arg1 error) *MockCommitServiceClientRawBlameCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientRawBlameCall) Do(f func(context.Context, *gitalypb.RawBlameRequest, ...grpc.CallOption) (gitalypb.CommitService_RawBlameClient, error)) *CommitServiceClientRawBlameCall {
+func (c *MockCommitServiceClientRawBlameCall) Do(f func(context.Context, *gitalypb.RawBlameRequest, ...grpc.CallOption) (gitalypb.CommitService_RawBlameClient, error)) *MockCommitServiceClientRawBlameCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientRawBlameCall) DoAndReturn(f func(context.Context, *gitalypb.RawBlameRequest, ...grpc.CallOption) (gitalypb.CommitService_RawBlameClient, error)) *CommitServiceClientRawBlameCall {
+func (c *MockCommitServiceClientRawBlameCall) DoAndReturn(f func(context.Context, *gitalypb.RawBlameRequest, ...grpc.CallOption) (gitalypb.CommitService_RawBlameClient, error)) *MockCommitServiceClientRawBlameCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1023,32 +1024,32 @@ func (m *MockCommitServiceClient) TreeEntry(arg0 context.Context, arg1 *gitalypb
 }
 
 // TreeEntry indicates an expected call of TreeEntry.
-func (mr *MockCommitServiceClientMockRecorder) TreeEntry(arg0, arg1 any, arg2 ...any) *CommitServiceClientTreeEntryCall {
+func (mr *MockCommitServiceClientMockRecorder) TreeEntry(arg0, arg1 any, arg2 ...any) *MockCommitServiceClientTreeEntryCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TreeEntry", reflect.TypeOf((*MockCommitServiceClient)(nil).TreeEntry), varargs...)
-	return &CommitServiceClientTreeEntryCall{Call: call}
+	return &MockCommitServiceClientTreeEntryCall{Call: call}
 }
 
-// CommitServiceClientTreeEntryCall wrap *gomock.Call
-type CommitServiceClientTreeEntryCall struct {
+// MockCommitServiceClientTreeEntryCall wrap *gomock.Call
+type MockCommitServiceClientTreeEntryCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitServiceClientTreeEntryCall) Return(arg0 gitalypb.CommitService_TreeEntryClient, arg1 error) *CommitServiceClientTreeEntryCall {
+func (c *MockCommitServiceClientTreeEntryCall) Return(arg0 gitalypb.CommitService_TreeEntryClient, arg1 error) *MockCommitServiceClientTreeEntryCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitServiceClientTreeEntryCall) Do(f func(context.Context, *gitalypb.TreeEntryRequest, ...grpc.CallOption) (gitalypb.CommitService_TreeEntryClient, error)) *CommitServiceClientTreeEntryCall {
+func (c *MockCommitServiceClientTreeEntryCall) Do(f func(context.Context, *gitalypb.TreeEntryRequest, ...grpc.CallOption) (gitalypb.CommitService_TreeEntryClient, error)) *MockCommitServiceClientTreeEntryCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitServiceClientTreeEntryCall) DoAndReturn(f func(context.Context, *gitalypb.TreeEntryRequest, ...grpc.CallOption) (gitalypb.CommitService_TreeEntryClient, error)) *CommitServiceClientTreeEntryCall {
+func (c *MockCommitServiceClientTreeEntryCall) DoAndReturn(f func(context.Context, *gitalypb.TreeEntryRequest, ...grpc.CallOption) (gitalypb.CommitService_TreeEntryClient, error)) *MockCommitServiceClientTreeEntryCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1085,31 +1086,31 @@ func (m *MockCommitService_TreeEntryClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) CloseSend() *CommitService_TreeEntryClientCloseSendCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) CloseSend() *MockCommitService_TreeEntryClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).CloseSend))
-	return &CommitService_TreeEntryClientCloseSendCall{Call: call}
+	return &MockCommitService_TreeEntryClientCloseSendCall{Call: call}
 }
 
-// CommitService_TreeEntryClientCloseSendCall wrap *gomock.Call
-type CommitService_TreeEntryClientCloseSendCall struct {
+// MockCommitService_TreeEntryClientCloseSendCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientCloseSendCall) Return(arg0 error) *CommitService_TreeEntryClientCloseSendCall {
+func (c *MockCommitService_TreeEntryClientCloseSendCall) Return(arg0 error) *MockCommitService_TreeEntryClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientCloseSendCall) Do(f func() error) *CommitService_TreeEntryClientCloseSendCall {
+func (c *MockCommitService_TreeEntryClientCloseSendCall) Do(f func() error) *MockCommitService_TreeEntryClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientCloseSendCall) DoAndReturn(f func() error) *CommitService_TreeEntryClientCloseSendCall {
+func (c *MockCommitService_TreeEntryClientCloseSendCall) DoAndReturn(f func() error) *MockCommitService_TreeEntryClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1123,31 +1124,31 @@ func (m *MockCommitService_TreeEntryClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) Context() *CommitService_TreeEntryClientContextCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) Context() *MockCommitService_TreeEntryClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).Context))
-	return &CommitService_TreeEntryClientContextCall{Call: call}
+	return &MockCommitService_TreeEntryClientContextCall{Call: call}
 }
 
-// CommitService_TreeEntryClientContextCall wrap *gomock.Call
-type CommitService_TreeEntryClientContextCall struct {
+// MockCommitService_TreeEntryClientContextCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientContextCall) Return(arg0 context.Context) *CommitService_TreeEntryClientContextCall {
+func (c *MockCommitService_TreeEntryClientContextCall) Return(arg0 context.Context) *MockCommitService_TreeEntryClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientContextCall) Do(f func() context.Context) *CommitService_TreeEntryClientContextCall {
+func (c *MockCommitService_TreeEntryClientContextCall) Do(f func() context.Context) *MockCommitService_TreeEntryClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientContextCall) DoAndReturn(f func() context.Context) *CommitService_TreeEntryClientContextCall {
+func (c *MockCommitService_TreeEntryClientContextCall) DoAndReturn(f func() context.Context) *MockCommitService_TreeEntryClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1162,31 +1163,31 @@ func (m *MockCommitService_TreeEntryClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) Header() *CommitService_TreeEntryClientHeaderCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) Header() *MockCommitService_TreeEntryClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).Header))
-	return &CommitService_TreeEntryClientHeaderCall{Call: call}
+	return &MockCommitService_TreeEntryClientHeaderCall{Call: call}
 }
 
-// CommitService_TreeEntryClientHeaderCall wrap *gomock.Call
-type CommitService_TreeEntryClientHeaderCall struct {
+// MockCommitService_TreeEntryClientHeaderCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *CommitService_TreeEntryClientHeaderCall {
+func (c *MockCommitService_TreeEntryClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockCommitService_TreeEntryClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientHeaderCall) Do(f func() (metadata.MD, error)) *CommitService_TreeEntryClientHeaderCall {
+func (c *MockCommitService_TreeEntryClientHeaderCall) Do(f func() (metadata.MD, error)) *MockCommitService_TreeEntryClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *CommitService_TreeEntryClientHeaderCall {
+func (c *MockCommitService_TreeEntryClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockCommitService_TreeEntryClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1201,31 +1202,31 @@ func (m *MockCommitService_TreeEntryClient) Recv() (*gitalypb.TreeEntryResponse,
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) Recv() *CommitService_TreeEntryClientRecvCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) Recv() *MockCommitService_TreeEntryClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).Recv))
-	return &CommitService_TreeEntryClientRecvCall{Call: call}
+	return &MockCommitService_TreeEntryClientRecvCall{Call: call}
 }
 
-// CommitService_TreeEntryClientRecvCall wrap *gomock.Call
-type CommitService_TreeEntryClientRecvCall struct {
+// MockCommitService_TreeEntryClientRecvCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientRecvCall) Return(arg0 *gitalypb.TreeEntryResponse, arg1 error) *CommitService_TreeEntryClientRecvCall {
+func (c *MockCommitService_TreeEntryClientRecvCall) Return(arg0 *gitalypb.TreeEntryResponse, arg1 error) *MockCommitService_TreeEntryClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientRecvCall) Do(f func() (*gitalypb.TreeEntryResponse, error)) *CommitService_TreeEntryClientRecvCall {
+func (c *MockCommitService_TreeEntryClientRecvCall) Do(f func() (*gitalypb.TreeEntryResponse, error)) *MockCommitService_TreeEntryClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientRecvCall) DoAndReturn(f func() (*gitalypb.TreeEntryResponse, error)) *CommitService_TreeEntryClientRecvCall {
+func (c *MockCommitService_TreeEntryClientRecvCall) DoAndReturn(f func() (*gitalypb.TreeEntryResponse, error)) *MockCommitService_TreeEntryClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1239,31 +1240,31 @@ func (m *MockCommitService_TreeEntryClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) RecvMsg(arg0 any) *CommitService_TreeEntryClientRecvMsgCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) RecvMsg(arg0 any) *MockCommitService_TreeEntryClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).RecvMsg), arg0)
-	return &CommitService_TreeEntryClientRecvMsgCall{Call: call}
+	return &MockCommitService_TreeEntryClientRecvMsgCall{Call: call}
 }
 
-// CommitService_TreeEntryClientRecvMsgCall wrap *gomock.Call
-type CommitService_TreeEntryClientRecvMsgCall struct {
+// MockCommitService_TreeEntryClientRecvMsgCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientRecvMsgCall) Return(arg0 error) *CommitService_TreeEntryClientRecvMsgCall {
+func (c *MockCommitService_TreeEntryClientRecvMsgCall) Return(arg0 error) *MockCommitService_TreeEntryClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientRecvMsgCall) Do(f func(any) error) *CommitService_TreeEntryClientRecvMsgCall {
+func (c *MockCommitService_TreeEntryClientRecvMsgCall) Do(f func(any) error) *MockCommitService_TreeEntryClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientRecvMsgCall) DoAndReturn(f func(any) error) *CommitService_TreeEntryClientRecvMsgCall {
+func (c *MockCommitService_TreeEntryClientRecvMsgCall) DoAndReturn(f func(any) error) *MockCommitService_TreeEntryClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1277,31 +1278,31 @@ func (m *MockCommitService_TreeEntryClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) SendMsg(arg0 any) *CommitService_TreeEntryClientSendMsgCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) SendMsg(arg0 any) *MockCommitService_TreeEntryClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).SendMsg), arg0)
-	return &CommitService_TreeEntryClientSendMsgCall{Call: call}
+	return &MockCommitService_TreeEntryClientSendMsgCall{Call: call}
 }
 
-// CommitService_TreeEntryClientSendMsgCall wrap *gomock.Call
-type CommitService_TreeEntryClientSendMsgCall struct {
+// MockCommitService_TreeEntryClientSendMsgCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientSendMsgCall) Return(arg0 error) *CommitService_TreeEntryClientSendMsgCall {
+func (c *MockCommitService_TreeEntryClientSendMsgCall) Return(arg0 error) *MockCommitService_TreeEntryClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientSendMsgCall) Do(f func(any) error) *CommitService_TreeEntryClientSendMsgCall {
+func (c *MockCommitService_TreeEntryClientSendMsgCall) Do(f func(any) error) *MockCommitService_TreeEntryClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientSendMsgCall) DoAndReturn(f func(any) error) *CommitService_TreeEntryClientSendMsgCall {
+func (c *MockCommitService_TreeEntryClientSendMsgCall) DoAndReturn(f func(any) error) *MockCommitService_TreeEntryClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1315,31 +1316,31 @@ func (m *MockCommitService_TreeEntryClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockCommitService_TreeEntryClientMockRecorder) Trailer() *CommitService_TreeEntryClientTrailerCall {
+func (mr *MockCommitService_TreeEntryClientMockRecorder) Trailer() *MockCommitService_TreeEntryClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockCommitService_TreeEntryClient)(nil).Trailer))
-	return &CommitService_TreeEntryClientTrailerCall{Call: call}
+	return &MockCommitService_TreeEntryClientTrailerCall{Call: call}
 }
 
-// CommitService_TreeEntryClientTrailerCall wrap *gomock.Call
-type CommitService_TreeEntryClientTrailerCall struct {
+// MockCommitService_TreeEntryClientTrailerCall wrap *gomock.Call
+type MockCommitService_TreeEntryClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_TreeEntryClientTrailerCall) Return(arg0 metadata.MD) *CommitService_TreeEntryClientTrailerCall {
+func (c *MockCommitService_TreeEntryClientTrailerCall) Return(arg0 metadata.MD) *MockCommitService_TreeEntryClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_TreeEntryClientTrailerCall) Do(f func() metadata.MD) *CommitService_TreeEntryClientTrailerCall {
+func (c *MockCommitService_TreeEntryClientTrailerCall) Do(f func() metadata.MD) *MockCommitService_TreeEntryClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_TreeEntryClientTrailerCall) DoAndReturn(f func() metadata.MD) *CommitService_TreeEntryClientTrailerCall {
+func (c *MockCommitService_TreeEntryClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockCommitService_TreeEntryClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1376,31 +1377,31 @@ func (m *MockCommitService_GetTreeEntriesClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) CloseSend() *CommitService_GetTreeEntriesClientCloseSendCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) CloseSend() *MockCommitService_GetTreeEntriesClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).CloseSend))
-	return &CommitService_GetTreeEntriesClientCloseSendCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientCloseSendCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientCloseSendCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientCloseSendCall struct {
+// MockCommitService_GetTreeEntriesClientCloseSendCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientCloseSendCall) Return(arg0 error) *CommitService_GetTreeEntriesClientCloseSendCall {
+func (c *MockCommitService_GetTreeEntriesClientCloseSendCall) Return(arg0 error) *MockCommitService_GetTreeEntriesClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientCloseSendCall) Do(f func() error) *CommitService_GetTreeEntriesClientCloseSendCall {
+func (c *MockCommitService_GetTreeEntriesClientCloseSendCall) Do(f func() error) *MockCommitService_GetTreeEntriesClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientCloseSendCall) DoAndReturn(f func() error) *CommitService_GetTreeEntriesClientCloseSendCall {
+func (c *MockCommitService_GetTreeEntriesClientCloseSendCall) DoAndReturn(f func() error) *MockCommitService_GetTreeEntriesClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1414,31 +1415,31 @@ func (m *MockCommitService_GetTreeEntriesClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Context() *CommitService_GetTreeEntriesClientContextCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Context() *MockCommitService_GetTreeEntriesClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).Context))
-	return &CommitService_GetTreeEntriesClientContextCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientContextCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientContextCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientContextCall struct {
+// MockCommitService_GetTreeEntriesClientContextCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientContextCall) Return(arg0 context.Context) *CommitService_GetTreeEntriesClientContextCall {
+func (c *MockCommitService_GetTreeEntriesClientContextCall) Return(arg0 context.Context) *MockCommitService_GetTreeEntriesClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientContextCall) Do(f func() context.Context) *CommitService_GetTreeEntriesClientContextCall {
+func (c *MockCommitService_GetTreeEntriesClientContextCall) Do(f func() context.Context) *MockCommitService_GetTreeEntriesClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientContextCall) DoAndReturn(f func() context.Context) *CommitService_GetTreeEntriesClientContextCall {
+func (c *MockCommitService_GetTreeEntriesClientContextCall) DoAndReturn(f func() context.Context) *MockCommitService_GetTreeEntriesClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1453,31 +1454,31 @@ func (m *MockCommitService_GetTreeEntriesClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Header() *CommitService_GetTreeEntriesClientHeaderCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Header() *MockCommitService_GetTreeEntriesClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).Header))
-	return &CommitService_GetTreeEntriesClientHeaderCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientHeaderCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientHeaderCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientHeaderCall struct {
+// MockCommitService_GetTreeEntriesClientHeaderCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *CommitService_GetTreeEntriesClientHeaderCall {
+func (c *MockCommitService_GetTreeEntriesClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockCommitService_GetTreeEntriesClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientHeaderCall) Do(f func() (metadata.MD, error)) *CommitService_GetTreeEntriesClientHeaderCall {
+func (c *MockCommitService_GetTreeEntriesClientHeaderCall) Do(f func() (metadata.MD, error)) *MockCommitService_GetTreeEntriesClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *CommitService_GetTreeEntriesClientHeaderCall {
+func (c *MockCommitService_GetTreeEntriesClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockCommitService_GetTreeEntriesClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1492,31 +1493,31 @@ func (m *MockCommitService_GetTreeEntriesClient) Recv() (*gitalypb.GetTreeEntrie
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Recv() *CommitService_GetTreeEntriesClientRecvCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Recv() *MockCommitService_GetTreeEntriesClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).Recv))
-	return &CommitService_GetTreeEntriesClientRecvCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientRecvCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientRecvCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientRecvCall struct {
+// MockCommitService_GetTreeEntriesClientRecvCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientRecvCall) Return(arg0 *gitalypb.GetTreeEntriesResponse, arg1 error) *CommitService_GetTreeEntriesClientRecvCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvCall) Return(arg0 *gitalypb.GetTreeEntriesResponse, arg1 error) *MockCommitService_GetTreeEntriesClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientRecvCall) Do(f func() (*gitalypb.GetTreeEntriesResponse, error)) *CommitService_GetTreeEntriesClientRecvCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvCall) Do(f func() (*gitalypb.GetTreeEntriesResponse, error)) *MockCommitService_GetTreeEntriesClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientRecvCall) DoAndReturn(f func() (*gitalypb.GetTreeEntriesResponse, error)) *CommitService_GetTreeEntriesClientRecvCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvCall) DoAndReturn(f func() (*gitalypb.GetTreeEntriesResponse, error)) *MockCommitService_GetTreeEntriesClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1530,31 +1531,31 @@ func (m *MockCommitService_GetTreeEntriesClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) RecvMsg(arg0 any) *CommitService_GetTreeEntriesClientRecvMsgCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) RecvMsg(arg0 any) *MockCommitService_GetTreeEntriesClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).RecvMsg), arg0)
-	return &CommitService_GetTreeEntriesClientRecvMsgCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientRecvMsgCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientRecvMsgCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientRecvMsgCall struct {
+// MockCommitService_GetTreeEntriesClientRecvMsgCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientRecvMsgCall) Return(arg0 error) *CommitService_GetTreeEntriesClientRecvMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvMsgCall) Return(arg0 error) *MockCommitService_GetTreeEntriesClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientRecvMsgCall) Do(f func(any) error) *CommitService_GetTreeEntriesClientRecvMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvMsgCall) Do(f func(any) error) *MockCommitService_GetTreeEntriesClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientRecvMsgCall) DoAndReturn(f func(any) error) *CommitService_GetTreeEntriesClientRecvMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientRecvMsgCall) DoAndReturn(f func(any) error) *MockCommitService_GetTreeEntriesClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1568,31 +1569,31 @@ func (m *MockCommitService_GetTreeEntriesClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) SendMsg(arg0 any) *CommitService_GetTreeEntriesClientSendMsgCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) SendMsg(arg0 any) *MockCommitService_GetTreeEntriesClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).SendMsg), arg0)
-	return &CommitService_GetTreeEntriesClientSendMsgCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientSendMsgCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientSendMsgCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientSendMsgCall struct {
+// MockCommitService_GetTreeEntriesClientSendMsgCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientSendMsgCall) Return(arg0 error) *CommitService_GetTreeEntriesClientSendMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientSendMsgCall) Return(arg0 error) *MockCommitService_GetTreeEntriesClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientSendMsgCall) Do(f func(any) error) *CommitService_GetTreeEntriesClientSendMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientSendMsgCall) Do(f func(any) error) *MockCommitService_GetTreeEntriesClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientSendMsgCall) DoAndReturn(f func(any) error) *CommitService_GetTreeEntriesClientSendMsgCall {
+func (c *MockCommitService_GetTreeEntriesClientSendMsgCall) DoAndReturn(f func(any) error) *MockCommitService_GetTreeEntriesClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1606,31 +1607,31 @@ func (m *MockCommitService_GetTreeEntriesClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Trailer() *CommitService_GetTreeEntriesClientTrailerCall {
+func (mr *MockCommitService_GetTreeEntriesClientMockRecorder) Trailer() *MockCommitService_GetTreeEntriesClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockCommitService_GetTreeEntriesClient)(nil).Trailer))
-	return &CommitService_GetTreeEntriesClientTrailerCall{Call: call}
+	return &MockCommitService_GetTreeEntriesClientTrailerCall{Call: call}
 }
 
-// CommitService_GetTreeEntriesClientTrailerCall wrap *gomock.Call
-type CommitService_GetTreeEntriesClientTrailerCall struct {
+// MockCommitService_GetTreeEntriesClientTrailerCall wrap *gomock.Call
+type MockCommitService_GetTreeEntriesClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CommitService_GetTreeEntriesClientTrailerCall) Return(arg0 metadata.MD) *CommitService_GetTreeEntriesClientTrailerCall {
+func (c *MockCommitService_GetTreeEntriesClientTrailerCall) Return(arg0 metadata.MD) *MockCommitService_GetTreeEntriesClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CommitService_GetTreeEntriesClientTrailerCall) Do(f func() metadata.MD) *CommitService_GetTreeEntriesClientTrailerCall {
+func (c *MockCommitService_GetTreeEntriesClientTrailerCall) Do(f func() metadata.MD) *MockCommitService_GetTreeEntriesClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CommitService_GetTreeEntriesClientTrailerCall) DoAndReturn(f func() metadata.MD) *CommitService_GetTreeEntriesClientTrailerCall {
+func (c *MockCommitService_GetTreeEntriesClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockCommitService_GetTreeEntriesClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

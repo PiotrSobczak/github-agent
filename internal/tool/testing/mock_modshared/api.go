@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination api.go -package mock_modshared gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared RpcApi,Api
 //
+
 // Package mock_modshared is a generated GoMock package.
 package mock_modshared
 
@@ -49,31 +50,31 @@ func (m *MockRpcApi) HandleIoError(arg0 *zap.Logger, arg1 string, arg2 error) er
 }
 
 // HandleIoError indicates an expected call of HandleIoError.
-func (mr *MockRpcApiMockRecorder) HandleIoError(arg0, arg1, arg2 any) *RpcApiHandleIoErrorCall {
+func (mr *MockRpcApiMockRecorder) HandleIoError(arg0, arg1, arg2 any) *MockRpcApiHandleIoErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIoError", reflect.TypeOf((*MockRpcApi)(nil).HandleIoError), arg0, arg1, arg2)
-	return &RpcApiHandleIoErrorCall{Call: call}
+	return &MockRpcApiHandleIoErrorCall{Call: call}
 }
 
-// RpcApiHandleIoErrorCall wrap *gomock.Call
-type RpcApiHandleIoErrorCall struct {
+// MockRpcApiHandleIoErrorCall wrap *gomock.Call
+type MockRpcApiHandleIoErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiHandleIoErrorCall) Return(arg0 error) *RpcApiHandleIoErrorCall {
+func (c *MockRpcApiHandleIoErrorCall) Return(arg0 error) *MockRpcApiHandleIoErrorCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiHandleIoErrorCall) Do(f func(*zap.Logger, string, error) error) *RpcApiHandleIoErrorCall {
+func (c *MockRpcApiHandleIoErrorCall) Do(f func(*zap.Logger, string, error) error) *MockRpcApiHandleIoErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiHandleIoErrorCall) DoAndReturn(f func(*zap.Logger, string, error) error) *RpcApiHandleIoErrorCall {
+func (c *MockRpcApiHandleIoErrorCall) DoAndReturn(f func(*zap.Logger, string, error) error) *MockRpcApiHandleIoErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -85,31 +86,31 @@ func (m *MockRpcApi) HandleProcessingError(arg0 *zap.Logger, arg1 int64, arg2 st
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockRpcApiMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any) *RpcApiHandleProcessingErrorCall {
+func (mr *MockRpcApiMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any) *MockRpcApiHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockRpcApi)(nil).HandleProcessingError), arg0, arg1, arg2, arg3)
-	return &RpcApiHandleProcessingErrorCall{Call: call}
+	return &MockRpcApiHandleProcessingErrorCall{Call: call}
 }
 
-// RpcApiHandleProcessingErrorCall wrap *gomock.Call
-type RpcApiHandleProcessingErrorCall struct {
+// MockRpcApiHandleProcessingErrorCall wrap *gomock.Call
+type MockRpcApiHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiHandleProcessingErrorCall) Return() *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) Return() *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiHandleProcessingErrorCall) Do(f func(*zap.Logger, int64, string, error)) *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) Do(f func(*zap.Logger, int64, string, error)) *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiHandleProcessingErrorCall) DoAndReturn(f func(*zap.Logger, int64, string, error)) *RpcApiHandleProcessingErrorCall {
+func (c *MockRpcApiHandleProcessingErrorCall) DoAndReturn(f func(*zap.Logger, int64, string, error)) *MockRpcApiHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -123,31 +124,31 @@ func (m *MockRpcApi) Log() *zap.Logger {
 }
 
 // Log indicates an expected call of Log.
-func (mr *MockRpcApiMockRecorder) Log() *RpcApiLogCall {
+func (mr *MockRpcApiMockRecorder) Log() *MockRpcApiLogCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Log", reflect.TypeOf((*MockRpcApi)(nil).Log))
-	return &RpcApiLogCall{Call: call}
+	return &MockRpcApiLogCall{Call: call}
 }
 
-// RpcApiLogCall wrap *gomock.Call
-type RpcApiLogCall struct {
+// MockRpcApiLogCall wrap *gomock.Call
+type MockRpcApiLogCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiLogCall) Return(arg0 *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) Return(arg0 *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiLogCall) Do(f func() *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) Do(f func() *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiLogCall) DoAndReturn(f func() *zap.Logger) *RpcApiLogCall {
+func (c *MockRpcApiLogCall) DoAndReturn(f func() *zap.Logger) *MockRpcApiLogCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -161,31 +162,31 @@ func (m *MockRpcApi) PollWithBackoff(arg0 retry.PollConfig, arg1 retry.PollWithB
 }
 
 // PollWithBackoff indicates an expected call of PollWithBackoff.
-func (mr *MockRpcApiMockRecorder) PollWithBackoff(arg0, arg1 any) *RpcApiPollWithBackoffCall {
+func (mr *MockRpcApiMockRecorder) PollWithBackoff(arg0, arg1 any) *MockRpcApiPollWithBackoffCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollWithBackoff", reflect.TypeOf((*MockRpcApi)(nil).PollWithBackoff), arg0, arg1)
-	return &RpcApiPollWithBackoffCall{Call: call}
+	return &MockRpcApiPollWithBackoffCall{Call: call}
 }
 
-// RpcApiPollWithBackoffCall wrap *gomock.Call
-type RpcApiPollWithBackoffCall struct {
+// MockRpcApiPollWithBackoffCall wrap *gomock.Call
+type MockRpcApiPollWithBackoffCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RpcApiPollWithBackoffCall) Return(arg0 error) *RpcApiPollWithBackoffCall {
+func (c *MockRpcApiPollWithBackoffCall) Return(arg0 error) *MockRpcApiPollWithBackoffCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RpcApiPollWithBackoffCall) Do(f func(retry.PollConfig, retry.PollWithBackoffFunc) error) *RpcApiPollWithBackoffCall {
+func (c *MockRpcApiPollWithBackoffCall) Do(f func(retry.PollConfig, retry.PollWithBackoffFunc) error) *MockRpcApiPollWithBackoffCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RpcApiPollWithBackoffCall) DoAndReturn(f func(retry.PollConfig, retry.PollWithBackoffFunc) error) *RpcApiPollWithBackoffCall {
+func (c *MockRpcApiPollWithBackoffCall) DoAndReturn(f func(retry.PollConfig, retry.PollWithBackoffFunc) error) *MockRpcApiPollWithBackoffCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -220,31 +221,31 @@ func (m *MockApi) HandleProcessingError(arg0 context.Context, arg1 *zap.Logger, 
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockApiMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3, arg4 any) *ApiHandleProcessingErrorCall {
+func (mr *MockApiMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3, arg4 any) *MockApiHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockApi)(nil).HandleProcessingError), arg0, arg1, arg2, arg3, arg4)
-	return &ApiHandleProcessingErrorCall{Call: call}
+	return &MockApiHandleProcessingErrorCall{Call: call}
 }
 
-// ApiHandleProcessingErrorCall wrap *gomock.Call
-type ApiHandleProcessingErrorCall struct {
+// MockApiHandleProcessingErrorCall wrap *gomock.Call
+type MockApiHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApiHandleProcessingErrorCall) Return() *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) Return() *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApiHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApiHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

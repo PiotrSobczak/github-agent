@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source ../../../module/modserver/api.go -destination api.go -package mock_modserver
 //
+
 // Package mock_modserver is a generated GoMock package.
 package mock_modserver
 
@@ -50,31 +51,31 @@ func (m *MockApi) HandleProcessingError(ctx context.Context, log *zap.Logger, ag
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockApiMockRecorder) HandleProcessingError(ctx, log, agentId, msg, err any) *ApiHandleProcessingErrorCall {
+func (mr *MockApiMockRecorder) HandleProcessingError(ctx, log, agentId, msg, err any) *MockApiHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockApi)(nil).HandleProcessingError), ctx, log, agentId, msg, err)
-	return &ApiHandleProcessingErrorCall{Call: call}
+	return &MockApiHandleProcessingErrorCall{Call: call}
 }
 
-// ApiHandleProcessingErrorCall wrap *gomock.Call
-type ApiHandleProcessingErrorCall struct {
+// MockApiHandleProcessingErrorCall wrap *gomock.Call
+type MockApiHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApiHandleProcessingErrorCall) Return() *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) Return() *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApiHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApiHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *ApiHandleProcessingErrorCall {
+func (c *MockApiHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -86,31 +87,31 @@ func (m *MockApi) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*ev
 }
 
 // OnGitPushEvent indicates an expected call of OnGitPushEvent.
-func (mr *MockApiMockRecorder) OnGitPushEvent(ctx, cb any) *ApiOnGitPushEventCall {
+func (mr *MockApiMockRecorder) OnGitPushEvent(ctx, cb any) *MockApiOnGitPushEventCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnGitPushEvent", reflect.TypeOf((*MockApi)(nil).OnGitPushEvent), ctx, cb)
-	return &ApiOnGitPushEventCall{Call: call}
+	return &MockApiOnGitPushEventCall{Call: call}
 }
 
-// ApiOnGitPushEventCall wrap *gomock.Call
-type ApiOnGitPushEventCall struct {
+// MockApiOnGitPushEventCall wrap *gomock.Call
+type MockApiOnGitPushEventCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ApiOnGitPushEventCall) Return() *ApiOnGitPushEventCall {
+func (c *MockApiOnGitPushEventCall) Return() *MockApiOnGitPushEventCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ApiOnGitPushEventCall) Do(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *ApiOnGitPushEventCall {
+func (c *MockApiOnGitPushEventCall) Do(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockApiOnGitPushEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ApiOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *ApiOnGitPushEventCall {
+func (c *MockApiOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockApiOnGitPushEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -147,31 +148,31 @@ func (m *MockFactory) Name() string {
 }
 
 // Name indicates an expected call of Name.
-func (mr *MockFactoryMockRecorder) Name() *FactoryNameCall {
+func (mr *MockFactoryMockRecorder) Name() *MockFactoryNameCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockFactory)(nil).Name))
-	return &FactoryNameCall{Call: call}
+	return &MockFactoryNameCall{Call: call}
 }
 
-// FactoryNameCall wrap *gomock.Call
-type FactoryNameCall struct {
+// MockFactoryNameCall wrap *gomock.Call
+type MockFactoryNameCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryNameCall) Return(arg0 string) *FactoryNameCall {
+func (c *MockFactoryNameCall) Return(arg0 string) *MockFactoryNameCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryNameCall) Do(f func() string) *FactoryNameCall {
+func (c *MockFactoryNameCall) Do(f func() string) *MockFactoryNameCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryNameCall) DoAndReturn(f func() string) *FactoryNameCall {
+func (c *MockFactoryNameCall) DoAndReturn(f func() string) *MockFactoryNameCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -186,31 +187,31 @@ func (m *MockFactory) New(arg0 *modserver.Config) (modserver.Module, error) {
 }
 
 // New indicates an expected call of New.
-func (mr *MockFactoryMockRecorder) New(arg0 any) *FactoryNewCall {
+func (mr *MockFactoryMockRecorder) New(arg0 any) *MockFactoryNewCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockFactory)(nil).New), arg0)
-	return &FactoryNewCall{Call: call}
+	return &MockFactoryNewCall{Call: call}
 }
 
-// FactoryNewCall wrap *gomock.Call
-type FactoryNewCall struct {
+// MockFactoryNewCall wrap *gomock.Call
+type MockFactoryNewCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryNewCall) Return(arg0 modserver.Module, arg1 error) *FactoryNewCall {
+func (c *MockFactoryNewCall) Return(arg0 modserver.Module, arg1 error) *MockFactoryNewCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryNewCall) Do(f func(*modserver.Config) (modserver.Module, error)) *FactoryNewCall {
+func (c *MockFactoryNewCall) Do(f func(*modserver.Config) (modserver.Module, error)) *MockFactoryNewCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryNewCall) DoAndReturn(f func(*modserver.Config) (modserver.Module, error)) *FactoryNewCall {
+func (c *MockFactoryNewCall) DoAndReturn(f func(*modserver.Config) (modserver.Module, error)) *MockFactoryNewCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -224,31 +225,31 @@ func (m *MockFactory) StartStopPhase() modshared.ModuleStartStopPhase {
 }
 
 // StartStopPhase indicates an expected call of StartStopPhase.
-func (mr *MockFactoryMockRecorder) StartStopPhase() *FactoryStartStopPhaseCall {
+func (mr *MockFactoryMockRecorder) StartStopPhase() *MockFactoryStartStopPhaseCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StartStopPhase", reflect.TypeOf((*MockFactory)(nil).StartStopPhase))
-	return &FactoryStartStopPhaseCall{Call: call}
+	return &MockFactoryStartStopPhaseCall{Call: call}
 }
 
-// FactoryStartStopPhaseCall wrap *gomock.Call
-type FactoryStartStopPhaseCall struct {
+// MockFactoryStartStopPhaseCall wrap *gomock.Call
+type MockFactoryStartStopPhaseCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryStartStopPhaseCall) Return(arg0 modshared.ModuleStartStopPhase) *FactoryStartStopPhaseCall {
+func (c *MockFactoryStartStopPhaseCall) Return(arg0 modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryStartStopPhaseCall) Do(f func() modshared.ModuleStartStopPhase) *FactoryStartStopPhaseCall {
+func (c *MockFactoryStartStopPhaseCall) Do(f func() modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryStartStopPhaseCall) DoAndReturn(f func() modshared.ModuleStartStopPhase) *FactoryStartStopPhaseCall {
+func (c *MockFactoryStartStopPhaseCall) DoAndReturn(f func() modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -285,31 +286,31 @@ func (m *MockModule) Name() string {
 }
 
 // Name indicates an expected call of Name.
-func (mr *MockModuleMockRecorder) Name() *ModuleNameCall {
+func (mr *MockModuleMockRecorder) Name() *MockModuleNameCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockModule)(nil).Name))
-	return &ModuleNameCall{Call: call}
+	return &MockModuleNameCall{Call: call}
 }
 
-// ModuleNameCall wrap *gomock.Call
-type ModuleNameCall struct {
+// MockModuleNameCall wrap *gomock.Call
+type MockModuleNameCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ModuleNameCall) Return(arg0 string) *ModuleNameCall {
+func (c *MockModuleNameCall) Return(arg0 string) *MockModuleNameCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ModuleNameCall) Do(f func() string) *ModuleNameCall {
+func (c *MockModuleNameCall) Do(f func() string) *MockModuleNameCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ModuleNameCall) DoAndReturn(f func() string) *ModuleNameCall {
+func (c *MockModuleNameCall) DoAndReturn(f func() string) *MockModuleNameCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -323,31 +324,31 @@ func (m *MockModule) Run(arg0 context.Context) error {
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockModuleMockRecorder) Run(arg0 any) *ModuleRunCall {
+func (mr *MockModuleMockRecorder) Run(arg0 any) *MockModuleRunCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockModule)(nil).Run), arg0)
-	return &ModuleRunCall{Call: call}
+	return &MockModuleRunCall{Call: call}
 }
 
-// ModuleRunCall wrap *gomock.Call
-type ModuleRunCall struct {
+// MockModuleRunCall wrap *gomock.Call
+type MockModuleRunCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ModuleRunCall) Return(arg0 error) *ModuleRunCall {
+func (c *MockModuleRunCall) Return(arg0 error) *MockModuleRunCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ModuleRunCall) Do(f func(context.Context) error) *ModuleRunCall {
+func (c *MockModuleRunCall) Do(f func(context.Context) error) *MockModuleRunCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ModuleRunCall) DoAndReturn(f func(context.Context) error) *ModuleRunCall {
+func (c *MockModuleRunCall) DoAndReturn(f func(context.Context) error) *MockModuleRunCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination mock_for_test.go -package agentkapp gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd/agentk/agentkapp Runner,LeaderElector
 //
+
 // Package agentkapp is a generated GoMock package.
 package agentkapp
 
@@ -48,31 +49,31 @@ func (m *MockRunner) RunWhenLeader(arg0 context.Context, arg1 ModuleStartFunc, a
 }
 
 // RunWhenLeader indicates an expected call of RunWhenLeader.
-func (mr *MockRunnerMockRecorder) RunWhenLeader(arg0, arg1, arg2 any) *RunnerRunWhenLeaderCall {
+func (mr *MockRunnerMockRecorder) RunWhenLeader(arg0, arg1, arg2 any) *MockRunnerRunWhenLeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunWhenLeader", reflect.TypeOf((*MockRunner)(nil).RunWhenLeader), arg0, arg1, arg2)
-	return &RunnerRunWhenLeaderCall{Call: call}
+	return &MockRunnerRunWhenLeaderCall{Call: call}
 }
 
-// RunnerRunWhenLeaderCall wrap *gomock.Call
-type RunnerRunWhenLeaderCall struct {
+// MockRunnerRunWhenLeaderCall wrap *gomock.Call
+type MockRunnerRunWhenLeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RunnerRunWhenLeaderCall) Return(arg0 CancelRunWhenLeaderFunc, arg1 error) *RunnerRunWhenLeaderCall {
+func (c *MockRunnerRunWhenLeaderCall) Return(arg0 CancelRunWhenLeaderFunc, arg1 error) *MockRunnerRunWhenLeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RunnerRunWhenLeaderCall) Do(f func(context.Context, ModuleStartFunc, ModuleStopFunc) (CancelRunWhenLeaderFunc, error)) *RunnerRunWhenLeaderCall {
+func (c *MockRunnerRunWhenLeaderCall) Do(f func(context.Context, ModuleStartFunc, ModuleStopFunc) (CancelRunWhenLeaderFunc, error)) *MockRunnerRunWhenLeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RunnerRunWhenLeaderCall) DoAndReturn(f func(context.Context, ModuleStartFunc, ModuleStopFunc) (CancelRunWhenLeaderFunc, error)) *RunnerRunWhenLeaderCall {
+func (c *MockRunnerRunWhenLeaderCall) DoAndReturn(f func(context.Context, ModuleStartFunc, ModuleStopFunc) (CancelRunWhenLeaderFunc, error)) *MockRunnerRunWhenLeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -107,31 +108,31 @@ func (m *MockLeaderElector) Run(arg0 context.Context, arg1, arg2 func()) {
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockLeaderElectorMockRecorder) Run(arg0, arg1, arg2 any) *LeaderElectorRunCall {
+func (mr *MockLeaderElectorMockRecorder) Run(arg0, arg1, arg2 any) *MockLeaderElectorRunCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockLeaderElector)(nil).Run), arg0, arg1, arg2)
-	return &LeaderElectorRunCall{Call: call}
+	return &MockLeaderElectorRunCall{Call: call}
 }
 
-// LeaderElectorRunCall wrap *gomock.Call
-type LeaderElectorRunCall struct {
+// MockLeaderElectorRunCall wrap *gomock.Call
+type MockLeaderElectorRunCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *LeaderElectorRunCall) Return() *LeaderElectorRunCall {
+func (c *MockLeaderElectorRunCall) Return() *MockLeaderElectorRunCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *LeaderElectorRunCall) Do(f func(context.Context, func(), func())) *LeaderElectorRunCall {
+func (c *MockLeaderElectorRunCall) Do(f func(context.Context, func(), func())) *MockLeaderElectorRunCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *LeaderElectorRunCall) DoAndReturn(f func(context.Context, func(), func())) *LeaderElectorRunCall {
+func (c *MockLeaderElectorRunCall) DoAndReturn(f func(context.Context, func(), func())) *MockLeaderElectorRunCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

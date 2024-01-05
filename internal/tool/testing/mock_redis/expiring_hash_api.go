@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source ../../redistool/expiring_hash_api.go -destination expiring_hash_api.go -package mock_redis
 //
+
 // Package mock_redis is a generated GoMock package.
 package mock_redis
 
@@ -49,31 +50,31 @@ func (m *MockExpiringHashApi[K1, K2]) Scan(ctx context.Context, key K1, cb redis
 }
 
 // Scan indicates an expected call of Scan.
-func (mr *MockExpiringHashApiMockRecorder[K1, K2]) Scan(ctx, key, cb any) *ExpiringHashApiScanCall[K1, K2] {
+func (mr *MockExpiringHashApiMockRecorder[K1, K2]) Scan(ctx, key, cb any) *MockExpiringHashApiScanCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Scan", reflect.TypeOf((*MockExpiringHashApi[K1, K2])(nil).Scan), ctx, key, cb)
-	return &ExpiringHashApiScanCall[K1, K2]{Call: call}
+	return &MockExpiringHashApiScanCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashApiScanCall wrap *gomock.Call
-type ExpiringHashApiScanCall[K1 any, K2 any] struct {
+// MockExpiringHashApiScanCall wrap *gomock.Call
+type MockExpiringHashApiScanCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashApiScanCall[K1, K2]) Return(arg0 int, arg1 error) *ExpiringHashApiScanCall[K1, K2] {
+func (c *MockExpiringHashApiScanCall[K1, K2]) Return(arg0 int, arg1 error) *MockExpiringHashApiScanCall[K1, K2] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashApiScanCall[K1, K2]) Do(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *ExpiringHashApiScanCall[K1, K2] {
+func (c *MockExpiringHashApiScanCall[K1, K2]) Do(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *MockExpiringHashApiScanCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashApiScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *ExpiringHashApiScanCall[K1, K2] {
+func (c *MockExpiringHashApiScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) (int, error)) *MockExpiringHashApiScanCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -87,31 +88,31 @@ func (m *MockExpiringHashApi[K1, K2]) SetBuilder() redistool.SetBuilder[K1, K2] 
 }
 
 // SetBuilder indicates an expected call of SetBuilder.
-func (mr *MockExpiringHashApiMockRecorder[K1, K2]) SetBuilder() *ExpiringHashApiSetBuilderCall[K1, K2] {
+func (mr *MockExpiringHashApiMockRecorder[K1, K2]) SetBuilder() *MockExpiringHashApiSetBuilderCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetBuilder", reflect.TypeOf((*MockExpiringHashApi[K1, K2])(nil).SetBuilder))
-	return &ExpiringHashApiSetBuilderCall[K1, K2]{Call: call}
+	return &MockExpiringHashApiSetBuilderCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashApiSetBuilderCall wrap *gomock.Call
-type ExpiringHashApiSetBuilderCall[K1 any, K2 any] struct {
+// MockExpiringHashApiSetBuilderCall wrap *gomock.Call
+type MockExpiringHashApiSetBuilderCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashApiSetBuilderCall[K1, K2]) Return(arg0 redistool.SetBuilder[K1, K2]) *ExpiringHashApiSetBuilderCall[K1, K2] {
+func (c *MockExpiringHashApiSetBuilderCall[K1, K2]) Return(arg0 redistool.SetBuilder[K1, K2]) *MockExpiringHashApiSetBuilderCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashApiSetBuilderCall[K1, K2]) Do(f func() redistool.SetBuilder[K1, K2]) *ExpiringHashApiSetBuilderCall[K1, K2] {
+func (c *MockExpiringHashApiSetBuilderCall[K1, K2]) Do(f func() redistool.SetBuilder[K1, K2]) *MockExpiringHashApiSetBuilderCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashApiSetBuilderCall[K1, K2]) DoAndReturn(f func() redistool.SetBuilder[K1, K2]) *ExpiringHashApiSetBuilderCall[K1, K2] {
+func (c *MockExpiringHashApiSetBuilderCall[K1, K2]) DoAndReturn(f func() redistool.SetBuilder[K1, K2]) *MockExpiringHashApiSetBuilderCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -125,31 +126,31 @@ func (m *MockExpiringHashApi[K1, K2]) Unset(ctx context.Context, key K1, hashKey
 }
 
 // Unset indicates an expected call of Unset.
-func (mr *MockExpiringHashApiMockRecorder[K1, K2]) Unset(ctx, key, hashKey any) *ExpiringHashApiUnsetCall[K1, K2] {
+func (mr *MockExpiringHashApiMockRecorder[K1, K2]) Unset(ctx, key, hashKey any) *MockExpiringHashApiUnsetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unset", reflect.TypeOf((*MockExpiringHashApi[K1, K2])(nil).Unset), ctx, key, hashKey)
-	return &ExpiringHashApiUnsetCall[K1, K2]{Call: call}
+	return &MockExpiringHashApiUnsetCall[K1, K2]{Call: call}
 }
 
-// ExpiringHashApiUnsetCall wrap *gomock.Call
-type ExpiringHashApiUnsetCall[K1 any, K2 any] struct {
+// MockExpiringHashApiUnsetCall wrap *gomock.Call
+type MockExpiringHashApiUnsetCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ExpiringHashApiUnsetCall[K1, K2]) Return(arg0 error) *ExpiringHashApiUnsetCall[K1, K2] {
+func (c *MockExpiringHashApiUnsetCall[K1, K2]) Return(arg0 error) *MockExpiringHashApiUnsetCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ExpiringHashApiUnsetCall[K1, K2]) Do(f func(context.Context, K1, K2) error) *ExpiringHashApiUnsetCall[K1, K2] {
+func (c *MockExpiringHashApiUnsetCall[K1, K2]) Do(f func(context.Context, K1, K2) error) *MockExpiringHashApiUnsetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ExpiringHashApiUnsetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2) error) *ExpiringHashApiUnsetCall[K1, K2] {
+func (c *MockExpiringHashApiUnsetCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2) error) *MockExpiringHashApiUnsetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

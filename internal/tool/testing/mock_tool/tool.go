@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination tool.go -package mock_tool gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz ErrReporter
 //
+
 // Package mock_tool is a generated GoMock package.
 package mock_tool
 
@@ -46,31 +47,31 @@ func (m *MockErrReporter) HandleProcessingError(arg0 context.Context, arg1 *zap.
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockErrReporterMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any) *ErrReporterHandleProcessingErrorCall {
+func (mr *MockErrReporterMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any) *MockErrReporterHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockErrReporter)(nil).HandleProcessingError), arg0, arg1, arg2, arg3)
-	return &ErrReporterHandleProcessingErrorCall{Call: call}
+	return &MockErrReporterHandleProcessingErrorCall{Call: call}
 }
 
-// ErrReporterHandleProcessingErrorCall wrap *gomock.Call
-type ErrReporterHandleProcessingErrorCall struct {
+// MockErrReporterHandleProcessingErrorCall wrap *gomock.Call
+type MockErrReporterHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ErrReporterHandleProcessingErrorCall) Return() *ErrReporterHandleProcessingErrorCall {
+func (c *MockErrReporterHandleProcessingErrorCall) Return() *MockErrReporterHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ErrReporterHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, string, error)) *ErrReporterHandleProcessingErrorCall {
+func (c *MockErrReporterHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, string, error)) *MockErrReporterHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ErrReporterHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, string, error)) *ErrReporterHandleProcessingErrorCall {
+func (c *MockErrReporterHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, string, error)) *MockErrReporterHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

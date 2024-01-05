@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source ../../redistool/expiring_hash_api_set_builder.go -destination expiring_hash_api_set_builder.go -package mock_redis
 //
+
 // Package mock_redis is a generated GoMock package.
 package mock_redis
 
@@ -49,31 +50,31 @@ func (m *MockSetBuilder[K1, K2]) Do(arg0 context.Context) error {
 }
 
 // Do indicates an expected call of Do.
-func (mr *MockSetBuilderMockRecorder[K1, K2]) Do(arg0 any) *SetBuilderDoCall[K1, K2] {
+func (mr *MockSetBuilderMockRecorder[K1, K2]) Do(arg0 any) *MockSetBuilderDoCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Do", reflect.TypeOf((*MockSetBuilder[K1, K2])(nil).Do), arg0)
-	return &SetBuilderDoCall[K1, K2]{Call: call}
+	return &MockSetBuilderDoCall[K1, K2]{Call: call}
 }
 
-// SetBuilderDoCall wrap *gomock.Call
-type SetBuilderDoCall[K1 any, K2 any] struct {
+// MockSetBuilderDoCall wrap *gomock.Call
+type MockSetBuilderDoCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SetBuilderDoCall[K1, K2]) Return(arg0 error) *SetBuilderDoCall[K1, K2] {
+func (c *MockSetBuilderDoCall[K1, K2]) Return(arg0 error) *MockSetBuilderDoCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SetBuilderDoCall[K1, K2]) Do(f func(context.Context) error) *SetBuilderDoCall[K1, K2] {
+func (c *MockSetBuilderDoCall[K1, K2]) Do(f func(context.Context) error) *MockSetBuilderDoCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SetBuilderDoCall[K1, K2]) DoAndReturn(f func(context.Context) error) *SetBuilderDoCall[K1, K2] {
+func (c *MockSetBuilderDoCall[K1, K2]) DoAndReturn(f func(context.Context) error) *MockSetBuilderDoCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -89,32 +90,32 @@ func (m *MockSetBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...redistool
 }
 
 // Set indicates an expected call of Set.
-func (mr *MockSetBuilderMockRecorder[K1, K2]) Set(key, ttl any, kvs ...any) *SetBuilderSetCall[K1, K2] {
+func (mr *MockSetBuilderMockRecorder[K1, K2]) Set(key, ttl any, kvs ...any) *MockSetBuilderSetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{key, ttl}, kvs...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Set", reflect.TypeOf((*MockSetBuilder[K1, K2])(nil).Set), varargs...)
-	return &SetBuilderSetCall[K1, K2]{Call: call}
+	return &MockSetBuilderSetCall[K1, K2]{Call: call}
 }
 
-// SetBuilderSetCall wrap *gomock.Call
-type SetBuilderSetCall[K1 any, K2 any] struct {
+// MockSetBuilderSetCall wrap *gomock.Call
+type MockSetBuilderSetCall[K1 any, K2 any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SetBuilderSetCall[K1, K2]) Return() *SetBuilderSetCall[K1, K2] {
+func (c *MockSetBuilderSetCall[K1, K2]) Return() *MockSetBuilderSetCall[K1, K2] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SetBuilderSetCall[K1, K2]) Do(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *SetBuilderSetCall[K1, K2] {
+func (c *MockSetBuilderSetCall[K1, K2]) Do(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *MockSetBuilderSetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SetBuilderSetCall[K1, K2]) DoAndReturn(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *SetBuilderSetCall[K1, K2] {
+func (c *MockSetBuilderSetCall[K1, K2]) DoAndReturn(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *MockSetBuilderSetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
