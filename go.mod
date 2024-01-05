@@ -151,4 +151,4 @@ require (
 )
 
 // To match rules_go version
-replace golang.org/x/tools => golang.org/x/tools v0.14.0
+replace golang.org/x/tools => golang.org/x/tools v0.15.0
