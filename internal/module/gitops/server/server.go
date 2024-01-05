@@ -182,12 +182,12 @@ func (s *server) validateGetObjectsToSynchronizeRequest(req *rpc.ObjectsToSynchr
 	return nil
 }
 
-func (s *server) sendObjectsToSynchronizeHeader(server rpc.Gitops_GetObjectsToSynchronizeServer, commitID string, projectId int64) error {
+func (s *server) sendObjectsToSynchronizeHeader(server rpc.Gitops_GetObjectsToSynchronizeServer, commitID string, projectID int64) error {
 	return server.Send(&rpc.ObjectsToSynchronizeResponse{
 		Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 			Header: &rpc.ObjectsToSynchronizeResponse_Header{
 				CommitId:  commitID,
-				ProjectId: projectId,
+				ProjectId: projectID,
 			},
 		},
 	})
@@ -278,8 +278,8 @@ func (s *server) sendObjectsToSynchronizeTrailer(server rpc.Gitops_GetObjectsToS
 
 // getProjectInfo returns an error with code Unavailable if there was a retriable error.
 func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcApi modserver.RpcApi, agentId int64,
-	agentToken api.AgentToken, projectId string) (*api.ProjectInfo, error) {
-	projectInfo, err := s.projectInfoClient.GetProjectInfo(ctx, agentToken, projectId)
+	agentToken api.AgentToken, projectID string) (*api.ProjectInfo, error) {
+	projectInfo, err := s.projectInfoClient.GetProjectInfo(ctx, agentToken, projectID)
 	switch {
 	case err == nil:
 		return projectInfo, nil

@@ -42,7 +42,7 @@ import (
 const (
 	defaultGitOpsManifestPathGlob = "**/*.{yaml,yml,json}"
 
-	projectId        = "some/project"
+	projectID        = "some/project"
 	revision         = "507ebc6de9bcac25628aa7afd52802a91a0685d8"
 	manifestRevision = "7afd52802a91a0685d8507ebc6de9bcac25628aa"
 )
@@ -138,7 +138,7 @@ func TestGetObjectsToSynchronize_GetProjectInfo_Errors(t *testing.T) {
 				Context().
 				Return(ctx).
 				MinTimes(1)
-			err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectId}, server)
+			err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectID}, server)
 			require.Error(t, err)
 			assert.Equal(t, grpcCode, status.Code(err))
 		})
@@ -156,7 +156,7 @@ func TestGetObjectsToSynchronize_GetProjectInfo_InternalServerError(t *testing.T
 		Context().
 		Return(ctx).
 		MinTimes(1)
-	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectId}, server)
+	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectID}, server)
 	require.NoError(t, err) // no error here, it keeps trying for any other errors
 }
 
@@ -172,7 +172,7 @@ func TestGetObjectsToSynchronize_GetAgentInfo_Error(t *testing.T) {
 		Context().
 		Return(ctx).
 		MinTimes(1)
-	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectId}, server)
+	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectID}, server)
 	require.Error(t, err)
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
 }
@@ -197,7 +197,7 @@ func TestGetObjectsToSynchronize_GetAgentInfo_RetriableError(t *testing.T) {
 		Context().
 		Return(ctx).
 		MinTimes(1)
-	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectId}, server)
+	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{ProjectId: projectID}, server)
 	require.Error(t, err)
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
 	assert.True(t, wasCalled)
@@ -281,7 +281,7 @@ func TestGetObjectsToSynchronize_HappyPath(t *testing.T) {
 			}),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths: []*rpc.PathCF{
 			{
 				Path: &rpc.PathCF_Glob{
@@ -310,7 +310,7 @@ func TestGetObjectsToSynchronize_EmptyRepository(t *testing.T) {
 			}),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		CommitId:  revision,
 	}, server)
 	require.NoError(t, err)
@@ -386,7 +386,7 @@ func TestGetObjectsToSynchronize_SpecificCommit(t *testing.T) {
 			}),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		CommitId:  revision,
 		Ref: &rpc.GitRefCF{
 			Ref: &rpc.GitRefCF_Commit{Commit: manifestRevision},
@@ -468,7 +468,7 @@ func TestGetObjectsToSynchronize_HappyPath_Glob(t *testing.T) {
 			}),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths: []*rpc.PathCF{
 			{
 				Path: &rpc.PathCF_Glob{
@@ -498,7 +498,7 @@ func TestGetObjectsToSynchronize_ResumeConnection(t *testing.T) {
 			}),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		CommitId:  revision,
 	}, server)
 	require.NoError(t, err)
@@ -571,7 +571,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 					Return(tc.err),
 			)
 			err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-				ProjectId: projectId,
+				ProjectId: projectID,
 				Paths: []*rpc.PathCF{
 					{
 						Path: &rpc.PathCF_Glob{
@@ -598,7 +598,7 @@ func TestGetObjectsToSynchronize_RefNotFound(t *testing.T) {
 			Return(nil, gitaly.NewNotFoundError("Bla", "some/ref")),
 	)
 	err := s.GetObjectsToSynchronize(&rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths: []*rpc.PathCF{
 			{
 				Path: &rpc.PathCF_Glob{
@@ -646,7 +646,7 @@ func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServ
 	var traceId trace.TraceID
 	ctx, s, ctrl, mockRpcApi, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceId)
-		assert.Equal(t, projectId, r.URL.Query().Get(gapi.ProjectIdQueryParam))
+		assert.Equal(t, projectID, r.URL.Query().Get(gapi.ProjectIdQueryParam))
 		testhelpers.RespondWithJSON(t, w, projectInfoRest())
 	})
 	ctx, traceId = testhelpers.InjectSpanContext(t, ctx)
