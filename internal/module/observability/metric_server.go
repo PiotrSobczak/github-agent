@@ -30,11 +30,6 @@ const (
 // Probe is the expected type for probe functions
 type Probe func(context.Context) error
 
-// NoopProbe is a placeholder probe for convenience
-func NoopProbe(context.Context) error {
-	return nil
-}
-
 func NewProbeRegistry() *ProbeRegistry {
 	return &ProbeRegistry{
 		liveness:  make(map[string]Probe),
