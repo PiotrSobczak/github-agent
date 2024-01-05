@@ -25,15 +25,15 @@ func newServer(gitLabClient gitlab.ClientInterface) *server {
 }
 
 func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
-	rpcApi := modserver.AgentRpcApiFromContext(server.Context())
-	log := rpcApi.Log()
+	rpcAPI := modserver.AgentRpcApiFromContext(server.Context())
+	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcApi.HandleProcessingError(log, modshared.NoAgentId, msg, err)
+			rpcAPI.HandleProcessingError(log, modshared.NoAgentId, msg, err)
 		},
 		HandleIoError: func(msg string, err error) error {
-			return rpcApi.HandleIoError(log, msg, err)
+			return rpcAPI.HandleIoError(log, msg, err)
 		},
 		HttpDo: s.httpDo,
 	}
