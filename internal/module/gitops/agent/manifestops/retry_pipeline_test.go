@@ -20,7 +20,7 @@ func TestRetryPipeline_LastInputOnly(t *testing.T) {
 		ProjectId: 2,
 	}
 	out2 := applyJob{
-		commitId: "2",
+		commitID: "2",
 	}
 	p := retryPipeline[rpc.ObjectsToSynchronizeData, applyJob]{
 		inputCh:      inputCh,
@@ -56,10 +56,10 @@ func TestRetryPipeline_LastOutputOnly(t *testing.T) {
 		ProjectId: 2,
 	}
 	out1 := applyJob{
-		commitId: "1",
+		commitID: "1",
 	}
 	out2 := applyJob{
-		commitId: "2",
+		commitID: "2",
 	}
 	p := retryPipeline[rpc.ObjectsToSynchronizeData, applyJob]{
 		inputCh:      inputCh,

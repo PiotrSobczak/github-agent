@@ -17,14 +17,14 @@ import (
 
 type applyJob struct {
 	ctx      context.Context
-	commitId string
+	commitID string
 	invInfo  inventory.Info
 	objects  []*unstructured.Unstructured
 }
 
 func (w *worker) apply(jobs <-chan applyJob) {
 	for job := range jobs {
-		l := w.log.With(logz.CommitId(job.commitId))
+		l := w.log.With(logz.CommitId(job.commitID))
 		_ = retry.PollWithBackoff(job.ctx, w.applierPollConfig, func(ctx context.Context) (error, retry.AttemptResult) {
 			l.Info("Synchronizing objects")
 			err := w.applyJob(ctx, job)

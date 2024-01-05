@@ -43,7 +43,7 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 				jobCancel() // Cancel running/pending job ASAP
 			}
 			newJob := applyJob{
-				commitId: input.CommitId,
+				commitID: input.CommitId,
 				invInfo:  inventory.WrapInventoryInfoObj(invObj),
 				objects:  objs,
 			}
