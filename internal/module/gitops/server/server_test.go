@@ -303,7 +303,7 @@ func TestGetObjectsToSynchronize_EmptyRepository(t *testing.T) {
 			Return(p, nil),
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), revision, "HEAD").
-			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, refName string) (*gitaly.PollInfo, error) {
+			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName string) (*gitaly.PollInfo, error) {
 				return &gitaly.PollInfo{
 					RefNotFound: true,
 				}, nil
@@ -490,7 +490,7 @@ func TestGetObjectsToSynchronize_ResumeConnection(t *testing.T) {
 			Return(p, nil),
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), revision, "HEAD").
-			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, refName string) (*gitaly.PollInfo, error) {
+			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName string) (*gitaly.PollInfo, error) {
 				return &gitaly.PollInfo{
 					CommitId:        revision,
 					UpdateAvailable: false,
