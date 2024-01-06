@@ -12,12 +12,11 @@ import (
 )
 
 const (
-	registerAttemptInterval = 5 * time.Minute
-	registerInitBackoff     = 10 * time.Second
-	registerMaxBackoff      = 5 * time.Minute
-	registerResetDuration   = 10 * time.Minute
-	registerBackoffFactor   = 2.0
-	registerJitter          = 1.0
+	registerInitBackoff   = 10 * time.Second
+	registerMaxBackoff    = 5 * time.Minute
+	registerResetDuration = 10 * time.Minute
+	registerBackoffFactor = 2.0
+	registerJitter        = 1.0
 )
 
 type Factory struct {
@@ -42,7 +41,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		Log:       config.Log,
 		AgentMeta: config.AgentMeta,
 		PodID:     f.PodID,
-		PollConfig: retry.NewPollConfigFactory(registerAttemptInterval, retry.NewExponentialBackoffFactory(
+		PollConfig: retry.NewPollConfigFactory(agent_registrar.RegisterAttemptInterval, retry.NewExponentialBackoffFactory(
 			registerInitBackoff,
 			registerMaxBackoff,
 			registerResetDuration,

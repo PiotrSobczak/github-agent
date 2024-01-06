@@ -28,6 +28,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
 	agent_configuration_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/server"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_registrar"
 	agent_registrar_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_registrar/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/server"
@@ -427,15 +428,14 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 }
 
 func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client) *agent_tracker.RedisTracker {
-	cfg := a.Configuration
 	return agent_tracker.NewRedisTracker(
 		a.Log,
 		errRep,
 		redisClient,
-		cfg.Redis.KeyPrefix+":agent_tracker2",
-		cfg.Agent.RedisConnInfoTtl.AsDuration(),
-		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
-		cfg.Agent.RedisConnInfoGc.AsDuration(),
+		a.Configuration.Redis.KeyPrefix+":agent_tracker2",
+		agent_registrar.RegisterAttemptInterval*3, // TTL
+		agent_registrar.RegisterAttemptInterval,   // Refresh
+		agent_registrar.RegisterAttemptInterval*2, // GC
 	)
 }
 
