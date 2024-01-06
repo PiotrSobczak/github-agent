@@ -41,15 +41,15 @@ func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *ser
 }
 
 func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
-	rpcApi := modagent.RpcApiFromContext(server.Context())
-	log := rpcApi.Log()
+	rpcAPI := modagent.RpcApiFromContext(server.Context())
+	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcApi.HandleProcessingError(log, modshared.NoAgentId, msg, err)
+			rpcAPI.HandleProcessingError(log, modshared.NoAgentId, msg, err)
 		},
 		HandleIoError: func(msg string, err error) error {
-			return rpcApi.HandleIoError(log, msg, err)
+			return rpcAPI.HandleIoError(log, msg, err)
 		},
 		HttpDo: s.httpDo,
 	}
