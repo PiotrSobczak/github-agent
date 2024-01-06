@@ -146,10 +146,10 @@ func TestGetObjectsToSynchronize_GetProjectInfo_Errors(t *testing.T) {
 }
 
 func TestGetObjectsToSynchronize_GetProjectInfo_InternalServerError(t *testing.T) {
-	ctx, s, ctrl, mockRpcApi, _ := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
+	ctx, s, ctrl, mockRPCapi, _ := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	})
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		HandleProcessingError(gomock.Any(), testhelpers.AgentId, "GetProjectInfo()", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/project_info"))
 	server := mock_rpc.NewMockGitops_GetObjectsToSynchronizeServer(ctrl)
 	server.EXPECT().
@@ -161,10 +161,10 @@ func TestGetObjectsToSynchronize_GetProjectInfo_InternalServerError(t *testing.T
 }
 
 func TestGetObjectsToSynchronize_GetAgentInfo_Error(t *testing.T) {
-	ctx, s, ctrl, mockRpcApi, _ := setupServerBare(t, 1, func(w http.ResponseWriter, r *http.Request) {
+	ctx, s, ctrl, mockRPCapi, _ := setupServerBare(t, 1, func(w http.ResponseWriter, r *http.Request) {
 		t.Fail()
 	})
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.PermissionDenied, "expected err")) // code doesn't matter, we test that we return on error
 	server := mock_rpc.NewMockGitops_GetObjectsToSynchronizeServer(ctrl)
@@ -179,16 +179,16 @@ func TestGetObjectsToSynchronize_GetAgentInfo_Error(t *testing.T) {
 
 func TestGetObjectsToSynchronize_GetAgentInfo_RetriableError(t *testing.T) {
 	wasCalled := false
-	ctx, s, ctrl, mockRpcApi, _ := setupServerBare(t, 2, func(w http.ResponseWriter, r *http.Request) {
+	ctx, s, ctrl, mockRPCapi, _ := setupServerBare(t, 2, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
 		wasCalled = true
 	})
 	agentInfo := testhelpers.AgentInfoObj()
 	gomock.InOrder(
-		mockRpcApi.EXPECT().
+		mockRPCapi.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(nil, status.Error(codes.Unavailable, "unavailable")),
-		mockRpcApi.EXPECT().
+		mockRPCapi.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(agentInfo, nil),
 	)
@@ -536,7 +536,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 	}
 	for _, tc := range pathFetcherErrs {
 		t.Run(tc.errMsg, func(t *testing.T) {
-			server, s, ctrl, gitalyPool, mockRpcApi := setupServer(t)
+			server, s, ctrl, gitalyPool, mockRPCapi := setupServer(t)
 
 			projInfo := projectInfo()
 			server.EXPECT().
@@ -548,7 +548,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 						},
 					},
 				}))
-			mockRpcApi.EXPECT().
+			mockRPCapi.EXPECT().
 				HandleProcessingError(gomock.Any(), testhelpers.AgentId, "GitOps: failed to get objects to synchronize",
 					matcher.ErrorEq(tc.errMsg))
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
@@ -643,13 +643,13 @@ func projectInfo() *api.ProjectInfo {
 }
 
 func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServer, *server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_modserver.MockAgentRpcApi) {
-	var traceId trace.TraceID
-	ctx, s, ctrl, mockRpcApi, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceId)
+	var traceID trace.TraceID
+	ctx, s, ctrl, mockRPCapi, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
+		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectID, r.URL.Query().Get(gapi.ProjectIdQueryParam))
 		testhelpers.RespondWithJSON(t, w, projectInfoRest())
 	})
-	ctx, traceId = testhelpers.InjectSpanContext(t, ctx)
+	ctx, traceID = testhelpers.InjectSpanContext(t, ctx)
 
 	server := mock_rpc.NewMockGitops_GetObjectsToSynchronizeServer(ctrl)
 	server.EXPECT().
@@ -657,30 +657,30 @@ func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServ
 		Return(ctx).
 		MinTimes(1)
 
-	return server, s, ctrl, gitalyPool, mockRpcApi
+	return server, s, ctrl, gitalyPool, mockRPCapi
 }
 
 func setupServerWithAgentInfo(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRpcApi, *mock_internalgitaly.MockPoolInterface) {
-	ctx, s, ctrl, mockRpcApi, gitalyPool := setupServerBare(t, 1, handler)
+	ctx, s, ctrl, mockRPCapi, gitalyPool := setupServerBare(t, 1, handler)
 	agentInfo := testhelpers.AgentInfoObj()
-	mockRpcApi.EXPECT().
+	mockRPCapi.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(agentInfo, nil)
-	return ctx, s, ctrl, mockRpcApi, gitalyPool
+	return ctx, s, ctrl, mockRPCapi, gitalyPool
 }
 
 func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRpcApi, *mock_internalgitaly.MockPoolInterface) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
-	mockApi := mock_modserver.NewMockApi(ctrl)
-	ctx := mock_modserver.IncomingAgentCtx(t, mockRpcApi)
+	mockRPCapi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
+	mockAPI := mock_modserver.NewMockApi(ctrl)
+	ctx := mock_modserver.IncomingAgentCtx(t, mockRPCapi)
 	usageTracker := mock_usage_metrics.NewMockUsageTrackerInterface(ctrl)
 	usageTracker.EXPECT().
 		RegisterCounter(gitopsSyncCountKnownMetric).
 		Return(mock_usage_metrics.NewMockCounter(ctrl))
-	mockApi.EXPECT().OnGitPushEvent(gomock.Any(), gomock.Any()).AnyTimes()
+	mockAPI.EXPECT().OnGitPushEvent(gomock.Any(), gomock.Any()).AnyTimes()
 
 	config := &kascfg.ConfigurationFile{}
 	ApplyDefaults(config)
@@ -688,7 +688,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 	config.Agent.Gitops.ProjectInfoCacheErrorTtl = durationpb.New(0)
 	s := newServerFromConfig(&modserver.Config{
 		Log:           zaptest.NewLogger(t),
-		Api:           mockApi,
+		Api:           mockAPI,
 		Config:        config,
 		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoApiPath, handler),
 		UsageTracker:  usageTracker,
@@ -696,7 +696,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 		TraceProvider: noop.NewTracerProvider(),
 		RedisClient:   client,
 	})
-	return ctx, s, ctrl, mockRpcApi, gitalyPool
+	return ctx, s, ctrl, mockRPCapi, gitalyPool
 }
 
 func objectsYAML(t *testing.T) []byte {

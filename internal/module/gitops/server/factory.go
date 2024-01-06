@@ -46,7 +46,7 @@ func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
 func newServerFromConfig(config *modserver.Config) *server {
 	gitopsCfg := config.Config.Agent.Gitops
 	return &server{
-		serverApi:  config.Api,
+		serverAPI:  config.Api,
 		gitalyPool: config.Gitaly,
 		projectInfoClient: &projectInfoClient{
 			GitLabClient: config.GitLabClient,
