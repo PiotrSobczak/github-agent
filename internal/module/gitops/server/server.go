@@ -164,12 +164,12 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 	})
 }
 
-func (s *server) poll(ctx context.Context, projectInfo *api.ProjectInfo, commitId string, fullRefName string) (*gitaly.PollInfo, error) {
+func (s *server) poll(ctx context.Context, projectInfo *api.ProjectInfo, commitID string, fullRefName string) (*gitaly.PollInfo, error) {
 	p, err := s.gitalyPool.Poller(ctx, projectInfo.GitalyInfo)
 	if err != nil {
 		return nil, err
 	}
-	return p.Poll(ctx, projectInfo.Repository, commitId, fullRefName)
+	return p.Poll(ctx, projectInfo.Repository, commitID, fullRefName)
 }
 
 func (s *server) validateGetObjectsToSynchronizeRequest(req *rpc.ObjectsToSynchronizeRequest) error {
@@ -182,11 +182,11 @@ func (s *server) validateGetObjectsToSynchronizeRequest(req *rpc.ObjectsToSynchr
 	return nil
 }
 
-func (s *server) sendObjectsToSynchronizeHeader(server rpc.Gitops_GetObjectsToSynchronizeServer, commitId string, projectId int64) error {
+func (s *server) sendObjectsToSynchronizeHeader(server rpc.Gitops_GetObjectsToSynchronizeServer, commitID string, projectId int64) error {
 	return server.Send(&rpc.ObjectsToSynchronizeResponse{
 		Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 			Header: &rpc.ObjectsToSynchronizeResponse_Header{
-				CommitId:  commitId,
+				CommitId:  commitID,
 				ProjectId: projectId,
 			},
 		},
@@ -200,7 +200,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 	server rpc.Gitops_GetObjectsToSynchronizeServer,
 	agentId int64,
 	projectInfo *api.ProjectInfo,
-	commitId string,
+	commitID string,
 ) (uint32 /* files visited */, uint32 /* files sent */, error) {
 	ctx := server.Context()
 	pf, err := s.gitalyPool.PathFetcher(ctx, projectInfo.GitalyInfo)
@@ -237,7 +237,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 			return vCounting.FilesVisited, vCounting.FilesSent, status.Error(codes.Unavailable, "GitOps: failed to get objects to synchronize")
 		}
 	}
-	commitIdBytes := []byte(commitId)
+	commitIdBytes := []byte(commitID)
 	var files []string
 	// 1. Handle globs
 	for _, p := range req.Paths {

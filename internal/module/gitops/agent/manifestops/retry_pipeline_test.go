@@ -14,23 +14,23 @@ func TestRetryPipeline_LastInputOnly(t *testing.T) {
 	inputCh := make(chan rpc.ObjectsToSynchronizeData)
 	outputCh := make(chan applyJob)
 	in1 := rpc.ObjectsToSynchronizeData{
-		ProjectId: 1,
+		ProjectID: 1,
 	}
 	in2 := rpc.ObjectsToSynchronizeData{
-		ProjectId: 2,
+		ProjectID: 2,
 	}
 	out2 := applyJob{
-		commitId: "2",
+		commitID: "2",
 	}
 	p := retryPipeline[rpc.ObjectsToSynchronizeData, applyJob]{
 		inputCh:      inputCh,
 		outputCh:     outputCh,
 		retryBackoff: backoffMgr(),
 		process: func(input rpc.ObjectsToSynchronizeData) (applyJob, processResult) {
-			switch input.ProjectId { // we can receive either value because `select` is not deterministic.
-			case in1.ProjectId:
+			switch input.ProjectID { // we can receive either value because `select` is not deterministic.
+			case in1.ProjectID:
 				return applyJob{}, backoff // pretend there was an issue
-			case in2.ProjectId:
+			case in2.ProjectID:
 				return out2, success
 			default:
 				panic(input)
@@ -50,26 +50,26 @@ func TestRetryPipeline_LastOutputOnly(t *testing.T) {
 	outputCh := make(chan applyJob)
 	in2wait := make(chan struct{})
 	in1 := rpc.ObjectsToSynchronizeData{
-		ProjectId: 1,
+		ProjectID: 1,
 	}
 	in2 := rpc.ObjectsToSynchronizeData{
-		ProjectId: 2,
+		ProjectID: 2,
 	}
 	out1 := applyJob{
-		commitId: "1",
+		commitID: "1",
 	}
 	out2 := applyJob{
-		commitId: "2",
+		commitID: "2",
 	}
 	p := retryPipeline[rpc.ObjectsToSynchronizeData, applyJob]{
 		inputCh:      inputCh,
 		outputCh:     outputCh,
 		retryBackoff: backoffMgr(),
 		process: func(input rpc.ObjectsToSynchronizeData) (applyJob, processResult) {
-			switch input.ProjectId { // we can receive either value because `select` is not deterministic.
-			case in1.ProjectId:
+			switch input.ProjectID { // we can receive either value because `select` is not deterministic.
+			case in1.ProjectID:
 				return out1, success
-			case in2.ProjectId:
+			case in2.ProjectID:
 				close(in2wait)
 				return out2, success
 			default:
