@@ -26,15 +26,15 @@ import (
 type server struct {
 	rpc.UnimplementedKubernetesApiServer
 	restConfig *rest.Config
-	baseUrl    *url.URL
+	baseURL    *url.URL
 	userAgent  string
 	via        string
 }
 
-func newServer(restConfig *rest.Config, baseUrl *url.URL, userAgent string) *server {
+func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *server {
 	return &server{
 		restConfig: restConfig,
-		baseUrl:    baseUrl,
+		baseURL:    baseURL,
 		userAgent:  userAgent,
 		via:        "gRPC/1.0 " + userAgent,
 	}
@@ -135,7 +135,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 }
 
 func (s *server) newRequest(ctx context.Context, requestInfo *prototool.HttpRequest, body io.Reader) (*http.Request, error) {
-	u := *s.baseUrl
+	u := *s.baseURL
 	u.Path = requestInfo.UrlPath
 	u.RawQuery = requestInfo.UrlQuery().Encode()
 

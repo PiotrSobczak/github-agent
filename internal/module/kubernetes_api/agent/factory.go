@@ -28,12 +28,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	// Clients and the server already do rate limiting. agentk doesn't need to add an extra layer.
 	// See https://kubernetes.io/docs/concepts/cluster-administration/flow-control/
 	restConfig.QPS = -1
-	baseUrl, _, err := defaultServerUrlFor(restConfig)
+	baseURL, _, err := defaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err
 	}
 	userAgent := fmt.Sprintf("%s/%s/%s", config.AgentName, config.AgentMeta.Version, config.AgentMeta.CommitId)
-	s := newServer(restConfig, baseUrl, userAgent)
+	s := newServer(restConfig, baseURL, userAgent)
 	rpc.RegisterKubernetesApiServer(config.Server, s)
 	return &module{}, nil
 }
