@@ -82,7 +82,7 @@ type proxyUserCacheKey struct {
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.Api
-	kubernetesApiClient      rpc.KubernetesApiClient
+	kubernetesAPIClient      rpc.KubernetesApiClient
 	gitLabClient             gitlab.ClientInterface
 	allowedOriginURLs        []string
 	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
@@ -202,7 +202,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
 	md := metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(agentID, 10))
-	mkClient, err := p.kubernetesApiClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
+	mkClient, err := p.kubernetesAPIClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
 		p.api.HandleProcessingError(ctx, log, agentID, msg, err)

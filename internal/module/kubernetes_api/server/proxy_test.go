@@ -1121,7 +1121,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	p := kubernetesAPIProxy{
 		log:                 zaptest.NewLogger(t),
 		api:                 mockApi,
-		kubernetesApiClient: k8sClient,
+		kubernetesAPIClient: k8sClient,
 		gitLabClient:        mock_gitlab.SetupClient(t, "/", handler),
 		allowedOriginURLs:   []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
