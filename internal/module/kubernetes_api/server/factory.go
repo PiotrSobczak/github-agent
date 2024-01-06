@@ -69,7 +69,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginURLs = append(allowedOriginURLs, u)
 	}
-	allowedAgentCacheTtl := k8sAPI.AllowedAgentCacheTtl.AsDuration()
+	allowedAgentCacheTTL := k8sAPI.AllowedAgentCacheTtl.AsDuration()
 	allowedAgentCacheErrorTtl := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
 	tracer := config.TraceProvider.Tracer(kubernetes_api.ModuleName)
 	m := &module{
@@ -81,7 +81,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			gitLabClient:        config.GitLabClient,
 			allowedOriginURLs:   allowedOriginURLs,
 			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
-				allowedAgentCacheTtl,
+				allowedAgentCacheTTL,
 				allowedAgentCacheErrorTtl,
 				&redistool.ErrCacher[string]{
 					Log:          config.Log,
@@ -101,7 +101,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				gapi.IsCacheableError,
 			),
 			authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](
-				allowedAgentCacheTtl,
+				allowedAgentCacheTTL,
 				allowedAgentCacheErrorTtl,
 				&redistool.ErrCacher[proxyUserCacheKey]{
 					Log:           config.Log,
