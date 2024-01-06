@@ -14,14 +14,14 @@ type projectInfoClient struct {
 	ProjectInfoCache *cache.CacheWithErr[projectInfoCacheKey, *api.ProjectInfo]
 }
 
-func (c *projectInfoClient) GetProjectInfo(ctx context.Context, agentToken api.AgentToken, projectId string) (*api.ProjectInfo, error) {
-	key := projectInfoCacheKey{agentToken: agentToken, projectId: projectId}
+func (c *projectInfoClient) GetProjectInfo(ctx context.Context, agentToken api.AgentToken, projectID string) (*api.ProjectInfo, error) {
+	key := projectInfoCacheKey{agentToken: agentToken, projectID: projectID}
 	return c.ProjectInfoCache.GetItem(ctx, key, func() (*api.ProjectInfo, error) {
-		return gapi.GetProjectInfo(ctx, c.GitLabClient, agentToken, projectId, gitlab.WithoutRetries())
+		return gapi.GetProjectInfo(ctx, c.GitLabClient, agentToken, projectID, gitlab.WithoutRetries())
 	})
 }
 
 type projectInfoCacheKey struct {
 	agentToken api.AgentToken
-	projectId  string
+	projectID  string
 }

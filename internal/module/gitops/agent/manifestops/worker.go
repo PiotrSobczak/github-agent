@@ -14,7 +14,7 @@ import (
 
 type worker struct {
 	log               *zap.Logger
-	agentId           int64
+	agentID           int64
 	project           *agentcfg.ManifestProjectCF
 	applier           Applier
 	restClientGetter  resource.RESTClientGetter

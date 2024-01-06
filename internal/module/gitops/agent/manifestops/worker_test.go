@@ -38,7 +38,7 @@ const (
 )
 
 var (
-	projectId = "bla123/bla-1"
+	projectID = "bla123/bla-1"
 
 	_ modagent.Factory                                    = &Factory{}
 	_ modagent.Worker                                     = &worker{}
@@ -51,7 +51,7 @@ func TestRun_HappyPath_NoObjects(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	gomock.InOrder(
@@ -80,7 +80,7 @@ func TestRun_HappyPath_NoInventoryTemplate(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	objs := object.UnstructuredSet{
@@ -126,7 +126,7 @@ func TestRun_HappyPath_InventoryTemplate(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	inv := invObject("some_id", "some_ns")
@@ -166,7 +166,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	objs := object.UnstructuredSet{
@@ -232,7 +232,7 @@ func TestRun_ApplyIsRetriedOnError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	watcher.EXPECT().
@@ -275,7 +275,7 @@ func TestRun_PeriodicApply(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     configPathsToRpcPaths(w.project.Paths),
 	}
 	watcher.EXPECT().
@@ -319,7 +319,7 @@ func setupWorker(t *testing.T) (*worker, *MockApplier, *mock_rpc.MockObjectsToSy
 	w := &worker{
 		log: zaptest.NewLogger(t),
 		project: &agentcfg.ManifestProjectCF{
-			Id:               &projectId,
+			Id:               &projectID,
 			DefaultNamespace: defaultNamespace, // as if user didn't specify configuration so it's the default value
 			Paths: []*agentcfg.PathCF{
 				{

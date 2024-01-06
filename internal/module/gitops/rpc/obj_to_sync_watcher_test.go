@@ -20,7 +20,7 @@ var (
 )
 
 const (
-	projectId = "bla123/bla-1"
+	projectID = "bla123/bla-1"
 	revision  = "rev12341234"
 )
 
@@ -39,7 +39,7 @@ func TestObjectsToSynchronizeWatcherResumeConnection(t *testing.T) {
 	stream1 := mock_rpc.NewMockGitops_GetObjectsToSynchronizeClient(ctrl)
 	stream2 := mock_rpc.NewMockGitops_GetObjectsToSynchronizeClient(ctrl)
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: projectId,
+		ProjectId: projectID,
 		Paths:     pathsCfg,
 	}
 	gomock.InOrder(
@@ -67,7 +67,7 @@ func TestObjectsToSynchronizeWatcherResumeConnection(t *testing.T) {
 			Return(io.EOF),
 		client.EXPECT().
 			GetObjectsToSynchronize(gomock.Any(), matcher.ProtoEq(t, &rpc.ObjectsToSynchronizeRequest{
-				ProjectId: projectId,
+				ProjectId: projectID,
 				CommitId:  revision,
 				Paths:     pathsCfg,
 			}), gomock.Any()).
@@ -160,7 +160,7 @@ func TestObjectsToSynchronizeWatcherInvalidStream(t *testing.T) {
 			client := mock_rpc.NewMockGitopsClient(ctrl)
 			stream1 := mock_rpc.NewMockGitops_GetObjectsToSynchronizeClient(ctrl)
 			req := &rpc.ObjectsToSynchronizeRequest{
-				ProjectId: projectId,
+				ProjectId: projectID,
 				Paths: []*rpc.PathCF{
 					{
 						Path: &rpc.PathCF_Glob{

@@ -7,7 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 )
 
-func TestRpc_NewRpcRef(t *testing.T) {
+func TestRPC_NewRpcRef(t *testing.T) {
 	tcs := []struct {
 		name        string
 		ref         *agentcfg.GitRefCF
@@ -59,7 +59,7 @@ func TestRpc_NewRpcRef(t *testing.T) {
 	}
 }
 
-func TestRpc_ResolveRef(t *testing.T) {
+func TestRPC_ResolveRef(t *testing.T) {
 	tcs := []struct {
 		name                string
 		cf                  *GitRefCF

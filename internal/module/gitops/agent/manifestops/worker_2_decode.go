@@ -54,7 +54,7 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 	p.run()
 }
 
-func (w *worker) splitObjects(projectId int64, objs []*unstructured.Unstructured) (*unstructured.Unstructured, []*unstructured.Unstructured, error) {
+func (w *worker) splitObjects(projectID int64, objs []*unstructured.Unstructured) (*unstructured.Unstructured, []*unstructured.Unstructured, error) {
 	invs := make([]*unstructured.Unstructured, 0, 1)
 	resources := make([]*unstructured.Unstructured, 0, len(objs))
 	for _, obj := range objs {
@@ -66,7 +66,7 @@ func (w *worker) splitObjects(projectId int64, objs []*unstructured.Unstructured
 	}
 	switch len(invs) {
 	case 0:
-		return w.defaultInventoryObjTemplate(projectId), resources, nil
+		return w.defaultInventoryObjTemplate(projectID), resources, nil
 	case 1:
 		return invs[0], resources, nil
 	default:
@@ -74,8 +74,8 @@ func (w *worker) splitObjects(projectId int64, objs []*unstructured.Unstructured
 	}
 }
 
-func (w *worker) defaultInventoryObjTemplate(projectId int64) *unstructured.Unstructured {
-	id := inventoryId(w.agentId, projectId)
+func (w *worker) defaultInventoryObjTemplate(projectID int64) *unstructured.Unstructured {
+	id := inventoryID(w.agentID, projectID)
 	return &unstructured.Unstructured{
 		Object: map[string]interface{}{
 			"apiVersion": "v1",
@@ -91,6 +91,6 @@ func (w *worker) defaultInventoryObjTemplate(projectId int64) *unstructured.Unst
 	}
 }
 
-func inventoryId(agentId, projectId int64) string {
-	return fmt.Sprintf("%d-%d", agentId, projectId)
+func inventoryID(agentID, projectID int64) string {
+	return fmt.Sprintf("%d-%d", agentID, projectID)
 }

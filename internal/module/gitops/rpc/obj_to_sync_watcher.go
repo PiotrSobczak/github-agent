@@ -47,7 +47,7 @@ type ObjectsToSynchronizeWatcher struct {
 
 func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToSynchronizeRequest, callback ObjectsToSynchronizeCallback) {
 	sv := respVisitor.Get()
-	lastProcessedCommitId := req.CommitId
+	lastProcessedCommitID := req.CommitId
 	_ = retry.PollWithBackoff(ctx, o.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		ctx, cancel := context.WithCancel(ctx) // nolint:govet
 		defer cancel()                         // ensure streaming call is canceled
@@ -55,7 +55,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 		res, err := o.GitopsClient.GetObjectsToSynchronize(ctx, &ObjectsToSynchronizeRequest{
 			ProjectId: req.ProjectId,
 			Ref:       req.Ref,
-			CommitId:  lastProcessedCommitId,
+			CommitId:  lastProcessedCommitID,
 			Paths:     req.Paths,
 		}, grpc.WaitForReady(true))
 		if err != nil {
@@ -82,7 +82,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 			return nil, retry.ContinueImmediately
 		}
 		callback(ctx, v.objs)
-		lastProcessedCommitId = v.objs.CommitID
+		lastProcessedCommitID = v.objs.CommitID
 
 		if req.GetRef().GetCommit() != "" {
 			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until cancelled")

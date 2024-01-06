@@ -63,7 +63,7 @@ func newServerFromConfig(config *modserver.Config) *server {
 							":project_info_errs:" +
 							base64.StdEncoding.EncodeToString(api.AgentToken2key(cacheKey.agentToken)) +
 							":" +
-							cacheKey.projectId
+							cacheKey.projectID
 					},
 				},
 				config.TraceProvider.Tracer(gitops.ModuleName),

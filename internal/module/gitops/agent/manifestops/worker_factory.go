@@ -66,12 +66,12 @@ type workerFactory struct {
 	decodeRetryPolicy retry.BackoffManagerFactory
 }
 
-func (f *workerFactory) New(agentId int64, source modagent.WorkSource[*agentcfg.ManifestProjectCF]) modagent.Worker {
+func (f *workerFactory) New(agentID int64, source modagent.WorkSource[*agentcfg.ManifestProjectCF]) modagent.Worker {
 	project := source.Configuration()
 	l := f.log.With(logz.WorkerId(source.ID()))
 	return &worker{
 		log:               l,
-		agentId:           agentId,
+		agentID:           agentID,
 		project:           project,
 		applier:           f.applier,
 		restClientGetter:  f.restClientGetter,
