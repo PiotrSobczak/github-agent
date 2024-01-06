@@ -42,11 +42,11 @@ type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
-	k8sApi := config.Config.Agent.KubernetesApi
-	if k8sApi == nil {
+	k8sAPI := config.Config.Agent.KubernetesApi
+	if k8sAPI == nil {
 		return nopModule{}, nil
 	}
-	listenCfg := k8sApi.Listen
+	listenCfg := k8sAPI.Listen
 	certFile := listenCfg.CertificateFile
 	keyFile := listenCfg.KeyFile
 	var listener func() (net.Listener, error)
@@ -69,8 +69,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginUrls = append(allowedOriginUrls, u)
 	}
-	allowedAgentCacheTtl := k8sApi.AllowedAgentCacheTtl.AsDuration()
-	allowedAgentCacheErrorTtl := k8sApi.AllowedAgentCacheErrorTtl.AsDuration()
+	allowedAgentCacheTtl := k8sAPI.AllowedAgentCacheTtl.AsDuration()
+	allowedAgentCacheErrorTtl := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
 	tracer := config.TraceProvider.Tracer(kubernetes_api.ModuleName)
 	m := &module{
 		log: config.Log,
@@ -129,7 +129,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			meterProvider:            config.MeterProvider,
 			serverName:               serverName,
 			serverVia:                "gRPC/1.0 " + serverName,
-			urlPathPrefix:            k8sApi.UrlPathPrefix,
+			urlPathPrefix:            k8sAPI.UrlPathPrefix,
 			listenerGracePeriod:      listenCfg.ListenGracePeriod.AsDuration(),
 			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
 		},
