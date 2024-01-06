@@ -1118,7 +1118,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	tp := tracesdk.NewTracerProvider(tracesdk.WithSpanProcessor(tracetest.NewSpanRecorder()))
 	tracer := tp.Tracer(kubernetes_api.ModuleName)
 
-	p := kubernetesApiProxy{
+	p := kubernetesAPIProxy{
 		log:                 zaptest.NewLogger(t),
 		api:                 mockApi,
 		kubernetesApiClient: k8sClient,
@@ -1299,7 +1299,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			p := kubernetesApiProxy{
+			p := kubernetesAPIProxy{
 				// NOTE: p.serverVia is the only field accessed by the function under test
 				serverVia: "test-via",
 			}

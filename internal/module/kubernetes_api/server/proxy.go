@@ -79,7 +79,7 @@ type proxyUserCacheKey struct {
 	csrfToken  string
 }
 
-type kubernetesApiProxy struct {
+type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.Api
 	kubernetesApiClient      rpc.KubernetesApiClient
@@ -109,7 +109,7 @@ type kubernetesApiProxy struct {
 	shutdownGracePeriod time.Duration
 }
 
-func (p *kubernetesApiProxy) Run(ctx context.Context, listener net.Listener) error {
+func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
 	var handler http.Handler
 	handler = http.HandlerFunc(p.proxy)
 	handler = otelhttp.NewHandler(handler, "k8s-proxy",
@@ -129,7 +129,7 @@ func (p *kubernetesApiProxy) Run(ctx context.Context, listener net.Listener) err
 // proxy Kubernetes API calls via agentk to the cluster Kube API.
 //
 // This method also takes care of CORS preflight requests as documented [here](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request).
-func (p *kubernetesApiProxy) proxy(w http.ResponseWriter, r *http.Request) {
+func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 	// for preflight and normal requests we want to allow some configured allowed origins and
 	// support exposing the response to the client when credentials (e.g. cookies) are included in the request
 	header := w.Header()
@@ -165,7 +165,7 @@ func (p *kubernetesApiProxy) proxy(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (p *kubernetesApiProxy) isOriginAllowed(origin string) bool {
+func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	for _, v := range p.allowedOriginURLs {
 		if v == origin {
 			return true
@@ -174,7 +174,7 @@ func (p *kubernetesApiProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*zap.Logger, int64 /* agentID */, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*zap.Logger, int64 /* agentID */, *grpctool.ErrResp) {
 	ctx := r.Context()
 	log := p.log.With(logz.TraceIdFromContext(ctx))
 
@@ -217,7 +217,7 @@ func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	return log, agentID, nil
 }
 
-func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentID */ /* userId */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentID */ /* userId */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
 	agentID, creds, err := getAuthorizationInfoFromRequest(r)
 	if err != nil {
 		msg := "Unauthorized"
@@ -322,7 +322,7 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 	return log, agentID, impConfig, nil
 }
 
-func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *zap.Logger, agentID int64, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *zap.Logger, agentID int64, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
 	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJob, error) {
 		return gapi.GetAllowedAgentsForJob(ctx, p.gitLabClient, jobToken)
 	})
@@ -356,7 +356,7 @@ func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *za
 	return allowedForJob, nil
 }
 
-func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Logger, agentID int64, accessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *zap.Logger, agentID int64, accessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
 	key := proxyUserCacheKey{
 		agentID:    agentID,
 		accessType: accessType,
@@ -387,7 +387,7 @@ func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Lo
 	return auth, nil
 }
 
-func (p *kubernetesApiProxy) pipeStreams(log *zap.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
+func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
 	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig) {
 
 	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
@@ -424,7 +424,7 @@ func (p *kubernetesApiProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	http2grpc.Pipe(client, w, r, extra)
 }
 
-func (p *kubernetesApiProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {
+func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {
 	delete(inbound, httpz.ServerHeader) // remove the header we've added above. We use Via instead.
 	// remove all potential CORS headers from the proxied response
 	delete(outbound, httpz.AccessControlAllowOriginHeader)
@@ -447,7 +447,7 @@ func (p *kubernetesApiProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
 }
 
-func (p *kubernetesApiProxy) writeErrorResponse(log *zap.Logger, agentID int64) grpctool.WriteErrorResponse {
+func (p *kubernetesAPIProxy) writeErrorResponse(log *zap.Logger, agentID int64) grpctool.WriteErrorResponse {
 	return func(w http.ResponseWriter, r *http.Request, errResp *grpctool.ErrResp) {
 		_, info, err := negotiation.NegotiateOutputMediaType(r, p.responseSerializer, negotiation.DefaultEndpointRestrictions)
 		ctx := r.Context()

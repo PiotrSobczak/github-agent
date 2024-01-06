@@ -74,7 +74,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	tracer := config.TraceProvider.Tracer(kubernetes_api.ModuleName)
 	m := &module{
 		log: config.Log,
-		proxy: kubernetesApiProxy{
+		proxy: kubernetesAPIProxy{
 			log:                 config.Log,
 			api:                 config.Api,
 			kubernetesApiClient: rpc.NewKubernetesApiClient(config.AgentConn),
