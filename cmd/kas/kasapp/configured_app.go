@@ -426,7 +426,7 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 	return f.New, fAgent.New
 }
 
-func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client) agent_tracker.Tracker {
+func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client) *agent_tracker.RedisTracker {
 	cfg := a.Configuration
 	return agent_tracker.NewRedisTracker(
 		a.Log,

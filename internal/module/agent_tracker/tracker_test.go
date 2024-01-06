@@ -23,6 +23,7 @@ import (
 
 var (
 	_ Registerer                 = &RedisTracker{}
+	_ ExpiringRegisterer         = &RedisTracker{}
 	_ Querier                    = &RedisTracker{}
 	_ Tracker                    = &RedisTracker{}
 	_ ConnectedAgentInfoCallback = (&ConnectedAgentInfoCollector{}).Collect

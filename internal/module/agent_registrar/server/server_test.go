@@ -28,7 +28,7 @@ func TestRegister(t *testing.T) {
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(&api.AgentInfo{Id: 123, ProjectId: 456}, nil)
 	mockAgentTracker.EXPECT().
-		RegisterConnection(gomock.Any(), gomock.Any()).
+		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentInfo) error {
 			assert.EqualValues(t, 123, connectedAgentInfo.AgentId)
 			assert.EqualValues(t, 456, connectedAgentInfo.ProjectId)
@@ -68,7 +68,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(&api.AgentInfo{Id: 1, ProjectId: 1}, nil)
 	mockAgentTracker.EXPECT().
-		RegisterConnection(gomock.Any(), gomock.Any()).
+		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)
 	mockRPCapi.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), expectedErr)

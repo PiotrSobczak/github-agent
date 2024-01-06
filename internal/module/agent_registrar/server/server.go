@@ -13,7 +13,7 @@ import (
 
 type server struct {
 	rpc.UnimplementedAgentRegistrarServer
-	agentRegisterer agent_tracker.Registerer
+	agentRegisterer agent_tracker.ExpiringRegisterer
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
@@ -35,7 +35,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	}
 
 	// Register agent
-	err = s.agentRegisterer.RegisterConnection(ctx, connectedAgentInfo)
+	err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
 	if err != nil {
 		rpcAPI.HandleProcessingError(log, agentInfo.Id, "Failed to register agent", err)
 		return nil, status.Error(codes.Unavailable, "Failed to register agent")

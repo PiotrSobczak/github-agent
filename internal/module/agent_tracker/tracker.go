@@ -31,6 +31,12 @@ type Registerer interface {
 	UnregisterConnection(ctx context.Context, info *ConnectedAgentInfo) error
 }
 
+type ExpiringRegisterer interface {
+	// RegisterExpiring registers connection with the tracker.
+	// Registration will expire if not refreshed using this method.
+	RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error
+}
+
 type Querier interface {
 	GetConnectionsByAgentID(ctx context.Context, agentID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
@@ -39,6 +45,7 @@ type Querier interface {
 
 type Tracker interface {
 	Registerer
+	ExpiringRegisterer
 	Querier
 	Run(ctx context.Context) error
 }
@@ -46,6 +53,7 @@ type Tracker interface {
 type RedisTracker struct {
 	log           *zap.Logger
 	errRep        errz.ErrReporter
+	ttl           time.Duration
 	refreshPeriod time.Duration
 	gcPeriod      time.Duration
 
@@ -56,10 +64,12 @@ type RedisTracker struct {
 	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 }
 
-func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string, ttl, refreshPeriod, gcPeriod time.Duration) *RedisTracker {
+func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
+	ttl, refreshPeriod, gcPeriod time.Duration) *RedisTracker {
 	return &RedisTracker{
 		log:                    log,
 		errRep:                 errRep,
+		ttl:                    ttl,
 		refreshPeriod:          refreshPeriod,
 		gcPeriod:               gcPeriod,
 		connectionsByAgentID:   redistool.NewRedisExpiringHash(client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl),
@@ -121,6 +131,26 @@ func (t *RedisTracker) UnregisterConnection(ctx context.Context, info *Connected
 		return t.connectionsByAgentID.Unset(ctx, info.AgentId, info.ConnectionId)
 	})
 	t.connectedAgents.Forget(connectedAgentsKey, info.AgentId)
+	return wg.Wait()
+}
+
+func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
+	infoBytes, err := proto.Marshal(info)
+	if err != nil {
+		// This should never happen
+		return fmt.Errorf("failed to marshal object: %w", err)
+	}
+	exp := time.Now().Add(t.ttl)
+	var wg errgroup.Group
+	wg.Go(func() error {
+		return t.connectionsByProjectID.SetEX(ctx, info.ProjectId, info.ConnectionId, infoBytes, exp)
+	})
+	wg.Go(func() error {
+		return t.connectionsByAgentID.SetEX(ctx, info.AgentId, info.ConnectionId, infoBytes, exp)
+	})
+	wg.Go(func() error {
+		return t.connectedAgents.SetEX(ctx, connectedAgentsKey, info.AgentId, nil, exp)
+	})
 	return wg.Wait()
 }
 

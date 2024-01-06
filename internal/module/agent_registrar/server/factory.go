@@ -9,7 +9,7 @@ import (
 )
 
 type Factory struct {
-	AgentRegisterer agent_tracker.Registerer
+	AgentRegisterer agent_tracker.ExpiringRegisterer
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
