@@ -73,7 +73,7 @@ var (
 )
 
 type proxyUserCacheKey struct {
-	agentId    int64
+	agentID    int64
 	accessType string
 	accessKey  string
 	csrfToken  string
@@ -158,9 +158,9 @@ func (p *kubernetesApiProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
 		w.WriteHeader(http.StatusOK)
 	} else {
-		log, agentId, eResp := p.proxyInternal(w, r)
+		log, agentID, eResp := p.proxyInternal(w, r)
 		if eResp != nil {
-			p.writeErrorResponse(log, agentId)(w, r, eResp)
+			p.writeErrorResponse(log, agentID)(w, r, eResp)
 		}
 	}
 }
@@ -174,7 +174,7 @@ func (p *kubernetesApiProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*zap.Logger, int64 /* agentId */, *grpctool.ErrResp) {
+func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*zap.Logger, int64 /* agentID */, *grpctool.ErrResp) {
 	ctx := r.Context()
 	log := p.log.With(logz.TraceIdFromContext(ctx))
 
@@ -187,7 +187,7 @@ func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	log, agentId, impConfig, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
+	log, agentID, impConfig, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
 	if eResp != nil {
 		// If GitLab doesn't authorize the proxy user to make the call,
 		// we send an extra header to indicate that, so that the client
@@ -196,29 +196,29 @@ func (p *kubernetesApiProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 		if eResp.StatusCode == http.StatusUnauthorized {
 			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
-		return log, agentId, eResp
+		return log, agentID, eResp
 	}
 
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
-	md := metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(agentId, 10))
+	md := metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(agentID, 10))
 	mkClient, err := p.kubernetesApiClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
-		p.api.HandleProcessingError(ctx, log, agentId, msg, err)
-		return log, agentId, &grpctool.ErrResp{
+		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+		return log, agentID, &grpctool.ErrResp{
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
 			Err:        err,
 		}
 	}
 
-	p.pipeStreams(log, agentId, w, r, mkClient, impConfig) // nolint: contextcheck
-	return log, agentId, nil
+	p.pipeStreams(log, agentID, w, r, mkClient, impConfig) // nolint: contextcheck
+	return log, agentID, nil
 }
 
-func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentId */ /* userId */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
-	agentId, creds, err := getAuthorizationInfoFromRequest(r)
+func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentID */ /* userId */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
+	agentID, creds, err := getAuthorizationInfoFromRequest(r)
 	if err != nil {
 		msg := "Unauthorized"
 		log.Debug(msg, logz.Error(err))
@@ -228,8 +228,8 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 			Err:        err,
 		}
 	}
-	log = log.With(logz.AgentId(agentId))
-	trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIdAttr.Int64(agentId))
+	log = log.With(logz.AgentId(agentID))
+	trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIdAttr.Int64(agentID))
 
 	var (
 		userId    int64
@@ -238,17 +238,17 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 	switch c := creds.(type) {
 	case ciJobTokenAuthn:
-		allowedForJob, eResp := p.getAllowedAgentsForJob(ctx, log, agentId, c.jobToken)
+		allowedForJob, eResp := p.getAllowedAgentsForJob(ctx, log, agentID, c.jobToken)
 		if eResp != nil {
-			return log, agentId, nil, eResp
+			return log, agentID, nil, eResp
 		}
 		userId = allowedForJob.User.Id
 
-		aa := findAllowedAgent(agentId, allowedForJob)
+		aa := findAllowedAgent(agentID, allowedForJob)
 		if aa == nil {
-			msg := "Forbidden: agentId is not allowed"
+			msg := "Forbidden: agentID is not allowed"
 			log.Debug(msg)
-			return log, agentId, nil, &grpctool.ErrResp{
+			return log, agentID, nil, &grpctool.ErrResp{
 				StatusCode: http.StatusForbidden,
 				Msg:        msg,
 			}
@@ -257,8 +257,8 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		impConfig, err = constructJobImpersonationConfig(allowedForJob, aa)
 		if err != nil {
 			msg := "Failed to construct impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentId, msg, err)
-			return log, agentId, nil, &grpctool.ErrResp{
+			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			return log, agentID, nil, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
 				Err:        err,
@@ -267,19 +267,19 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for `ci_access` requests using the CI tunnel
 		p.ciAccessRequestCounter.Inc()
-		p.ciAccessAgentsCounter.Add(agentId)
+		p.ciAccessAgentsCounter.Add(agentID)
 		p.ciAccessEventTracker.EmitEvent(userId, aa.ConfigProject.Id)
 	case sessionCookieAuthn:
-		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
+		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
 		if eResp != nil {
-			return log, agentId, nil, eResp
+			return log, agentID, nil, eResp
 		}
 		userId = auth.User.Id
 		impConfig, err = constructUserImpersonationConfig(auth, "session_cookie")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentId, msg, err)
-			return log, agentId, nil, &grpctool.ErrResp{
+			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			return log, agentID, nil, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
 				Err:        err,
@@ -288,19 +288,19 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.userAccessRequestCounter.Inc()
-		p.userAccessAgentsCounter.Add(agentId)
+		p.userAccessAgentsCounter.Add(agentID)
 		p.userAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	case patAuthn:
-		auth, eResp := p.authorizeProxyUser(ctx, log, agentId, "personal_access_token", c.token, "")
+		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "personal_access_token", c.token, "")
 		if eResp != nil {
-			return log, agentId, nil, eResp
+			return log, agentID, nil, eResp
 		}
 		userId = auth.User.Id
 		impConfig, err = constructUserImpersonationConfig(auth, "personal_access_token")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentId, msg, err)
-			return log, agentId, nil, &grpctool.ErrResp{
+			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			return log, agentID, nil, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
 				Err:        err,
@@ -309,20 +309,20 @@ func (p *kubernetesApiProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 		// update usage metrics for PAT requests using the CI tunnel
 		p.patAccessRequestCounter.Inc()
-		p.patAccessAgentsCounter.Add(agentId)
+		p.patAccessAgentsCounter.Add(agentID)
 		p.patAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
 	default: // This should never happen
 		msg := "Invalid authorization type"
-		p.api.HandleProcessingError(ctx, log, agentId, msg, err)
-		return log, agentId, nil, &grpctool.ErrResp{
+		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+		return log, agentID, nil, &grpctool.ErrResp{
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
 		}
 	}
-	return log, agentId, impConfig, nil
+	return log, agentID, impConfig, nil
 }
 
-func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *zap.Logger, agentId int64, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
+func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *zap.Logger, agentID int64, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
 	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJob, error) {
 		return gapi.GetAllowedAgentsForJob(ctx, p.gitLabClient, jobToken)
 	})
@@ -345,7 +345,7 @@ func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *za
 		default:
 			status = http.StatusInternalServerError
 			msg = "Failed to get allowed agents for CI job token"
-			p.api.HandleProcessingError(ctx, log, agentId, msg, err)
+			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
 		}
 		return nil, &grpctool.ErrResp{
 			StatusCode: status,
@@ -356,15 +356,15 @@ func (p *kubernetesApiProxy) getAllowedAgentsForJob(ctx context.Context, log *za
 	return allowedForJob, nil
 }
 
-func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Logger, agentId int64, accessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
+func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Logger, agentID int64, accessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
 	key := proxyUserCacheKey{
-		agentId:    agentId,
+		agentID:    agentID,
 		accessType: accessType,
 		accessKey:  accessKey,
 		csrfToken:  csrfToken,
 	}
 	auth, err := p.authorizeProxyUserCache.GetItem(ctx, key, func() (*gapi.AuthorizeProxyUserResponse, error) {
-		return gapi.AuthorizeProxyUser(ctx, p.gitLabClient, agentId, accessType, accessKey, csrfToken)
+		return gapi.AuthorizeProxyUser(ctx, p.gitLabClient, agentID, accessType, accessKey, csrfToken)
 	})
 	if err != nil {
 		switch {
@@ -376,7 +376,7 @@ func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Lo
 			}
 		default:
 			msg := "Failed to authorize user session"
-			p.api.HandleProcessingError(ctx, log, agentId, msg, err)
+			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
 			return nil, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
@@ -387,7 +387,7 @@ func (p *kubernetesApiProxy) authorizeProxyUser(ctx context.Context, log *zap.Lo
 	return auth, nil
 }
 
-func (p *kubernetesApiProxy) pipeStreams(log *zap.Logger, agentId int64, w http.ResponseWriter, r *http.Request,
+func (p *kubernetesApiProxy) pipeStreams(log *zap.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
 	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig) {
 
 	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
@@ -410,9 +410,9 @@ func (p *kubernetesApiProxy) pipeStreams(log *zap.Logger, agentId int64, w http.
 	http2grpc := grpctool.InboundHttpToOutboundGrpc{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			p.api.HandleProcessingError(r.Context(), log, agentId, msg, err)
+			p.api.HandleProcessingError(r.Context(), log, agentID, msg, err)
 		},
-		WriteErrorResponse: p.writeErrorResponse(log, agentId),
+		WriteErrorResponse: p.writeErrorResponse(log, agentID),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
 	}
 	var extra proto.Message // don't use a concrete type here or extra will be passed as a typed nil.
@@ -447,7 +447,7 @@ func (p *kubernetesApiProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
 }
 
-func (p *kubernetesApiProxy) writeErrorResponse(log *zap.Logger, agentId int64) grpctool.WriteErrorResponse {
+func (p *kubernetesApiProxy) writeErrorResponse(log *zap.Logger, agentID int64) grpctool.WriteErrorResponse {
 	return func(w http.ResponseWriter, r *http.Request, errResp *grpctool.ErrResp) {
 		_, info, err := negotiation.NegotiateOutputMediaType(r, p.responseSerializer, negotiation.DefaultEndpointRestrictions)
 		ctx := r.Context()
@@ -474,7 +474,7 @@ func (p *kubernetesApiProxy) writeErrorResponse(log *zap.Logger, agentId int64) 
 		b := bytes.NewBuffer(buf)
 		err = info.Serializer.Encode(s, b) // encoding errors
 		if err != nil {
-			p.api.HandleProcessingError(ctx, log, agentId, "Failed to encode status response", err)
+			p.api.HandleProcessingError(ctx, log, agentID, "Failed to encode status response", err)
 			http.Error(w, message, int(errResp.StatusCode))
 			return
 		}
@@ -501,9 +501,9 @@ func formatStatusMessage(ctx context.Context, msg string, err error) string {
 	return b.String()
 }
 
-func findAllowedAgent(agentId int64, agentsForJob *gapi.AllowedAgentsForJob) *gapi.AllowedAgent {
+func findAllowedAgent(agentID int64, agentsForJob *gapi.AllowedAgentsForJob) *gapi.AllowedAgent {
 	for _, aa := range agentsForJob.AllowedAgents {
-		if aa.Id == agentId {
+		if aa.Id == agentID {
 			return aa
 		}
 	}
@@ -523,32 +523,32 @@ type sessionCookieAuthn struct {
 	csrfToken                string
 }
 
-func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentId */, any, error) {
+func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any, error) {
 	if authzHeader := r.Header[httpz.AuthorizationHeader]; len(authzHeader) >= 1 {
 		if len(authzHeader) > 1 {
 			return 0, nil, fmt.Errorf("%s header: expecting a single header, got %d", httpz.AuthorizationHeader, len(authzHeader))
 		}
-		agentId, tokenType, token, err := getAgentIdAndTokenFromHeader(authzHeader[0])
+		agentID, tokenType, token, err := getAgentIdAndTokenFromHeader(authzHeader[0])
 		if err != nil {
 			return 0, nil, err
 		}
 		switch tokenType {
 		case tokenTypeCi:
-			return agentId, ciJobTokenAuthn{
+			return agentID, ciJobTokenAuthn{
 				jobToken: token,
 			}, nil
 		case tokenTypePat:
-			return agentId, patAuthn{
+			return agentID, patAuthn{
 				token: token,
 			}, nil
 		}
 	}
 	if cookie, err := r.Cookie(gitLabKasCookieName); err == nil {
-		agentId, encryptedPublicSessionId, csrfToken, err := getSessionCookieParams(cookie, r)
+		agentID, encryptedPublicSessionId, csrfToken, err := getSessionCookieParams(cookie, r)
 		if err != nil {
 			return 0, nil, err
 		}
-		return agentId, sessionCookieAuthn{
+		return agentID, sessionCookieAuthn{
 			encryptedPublicSessionId: encryptedPublicSessionId,
 			csrfToken:                csrfToken,
 		}, nil
@@ -567,7 +567,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 		return 0, "", "", fmt.Errorf("%s invalid cookie value", gitLabKasCookieName)
 	}
 
-	agentId, err := getAgentIdForSessionCookieRequest(r)
+	agentID, err := getAgentIdForSessionCookieRequest(r)
 	if err != nil {
 		return 0, "", "", err
 	}
@@ -575,7 +575,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	if err != nil {
 		return 0, "", "", err
 	}
-	return agentId, encryptedPublicSessionId, csrfToken, nil
+	return agentID, encryptedPublicSessionId, csrfToken, nil
 }
 
 // getAgentIdForSessionCookieRequest retrieves the agent id from the request when trying to authenticate with a session cookie.
@@ -585,11 +585,11 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 // has precedence and the query parameter is silently ignored.
 func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	parseAgentId := func(agentIdStr string) (int64, error) {
-		agentId, err := strconv.ParseInt(agentIdStr, 10, 64)
+		agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
 		if err != nil {
 			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIdStr)
 		}
-		return agentId, nil
+		return agentID, nil
 	}
 	// Check the agent id header and return if it is present and a valid
 	agentIdHeader := r.Header[httpz.GitlabAgentIdHeader]
@@ -658,14 +658,14 @@ func getAgentIdAndTokenFromHeader(header string) (int64, string /* token type */
 	if !found {
 		return 0, "", "", fmt.Errorf("%s header: invalid value", httpz.AuthorizationHeader)
 	}
-	agentId, err := strconv.ParseInt(agentIdStr, 10, 64)
+	agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
 	if err != nil {
 		return 0, "", "", fmt.Errorf("%s header: failed to parse: %w", httpz.AuthorizationHeader, err)
 	}
 	if token == "" {
 		return 0, "", "", fmt.Errorf("%s header: empty token", httpz.AuthorizationHeader)
 	}
-	return agentId, tokenType, token, nil
+	return agentID, tokenType, token, nil
 }
 
 func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) (*rpc.ImpersonationConfig, error) {

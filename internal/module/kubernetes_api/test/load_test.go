@@ -16,7 +16,7 @@ import (
 
 const (
 	// Set to a correct agent id.
-	agentId = 3
+	agentID = 3
 	//kasK8sUrl = "https://gdk.test:3443/-/k8s-proxy/"
 	kasK8sUrl         = "http://gdk.test:8154/-/k8s-proxy"
 	concurrency       = 1
@@ -28,7 +28,7 @@ func TestLoadTest(t *testing.T) {
 	t.SkipNow()
 	cfg := &rest.Config{
 		Host:        kasK8sUrl,
-		BearerToken: fmt.Sprintf("ci:%d:token", agentId),
+		BearerToken: fmt.Sprintf("ci:%d:token", agentID),
 		QPS:         -1,
 		Burst:       -1,
 	}

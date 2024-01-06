@@ -419,7 +419,7 @@ func TestProxy_ForbiddenAgentId(t *testing.T) {
 		Code:   http.StatusForbidden,
 	}
 	actualStatus := readStatus(t, resp)
-	assert.True(t, strings.HasPrefix(actualStatus.Message, "GitLab Agent Server: Forbidden: agentId is not allowed. Trace ID: "))
+	assert.True(t, strings.HasPrefix(actualStatus.Message, "GitLab Agent Server: Forbidden: agentID is not allowed. Trace ID: "))
 	assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 }
 
@@ -1038,9 +1038,9 @@ func requireCorrectOutgoingMeta(t *testing.T, ctx context.Context) {
 	md, _ := metadata.FromOutgoingContext(ctx)
 	vals := md.Get(modserver.RoutingAgentIdMetadataKey)
 	require.Len(t, vals, 1)
-	agentId, err := strconv.ParseInt(vals[0], 10, 64)
+	agentID, err := strconv.ParseInt(vals[0], 10, 64)
 	require.NoError(t, err)
-	require.Equal(t, testhelpers.AgentId, agentId)
+	require.Equal(t, testhelpers.AgentId, agentID)
 }
 
 func assertToken(t *testing.T, r *http.Request) bool {

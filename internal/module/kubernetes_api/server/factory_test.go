@@ -11,7 +11,7 @@ func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
 
 	redisKeys := map[string]struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentId:    1,
+		agentID:    1,
 		accessType: "any",
 		accessKey:  "any",
 		csrfToken:  "any",
@@ -21,12 +21,12 @@ func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
 		accessKey:  "any",
 	})] = struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentId:   1,
+		agentID:   1,
 		accessKey: "any",
 		csrfToken: "any",
 	})] = struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentId:    1,
+		agentID:    1,
 		accessType: "any",
 		csrfToken:  "any",
 	})] = struct{}{}
