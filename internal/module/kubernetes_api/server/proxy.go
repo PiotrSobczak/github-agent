@@ -84,7 +84,7 @@ type kubernetesApiProxy struct {
 	api                      modserver.Api
 	kubernetesApiClient      rpc.KubernetesApiClient
 	gitLabClient             gitlab.ClientInterface
-	allowedOriginUrls        []string
+	allowedOriginURLs        []string
 	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
 	authorizeProxyUserCache  *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
 	requestCounter           usage_metrics.Counter
@@ -166,7 +166,7 @@ func (p *kubernetesApiProxy) proxy(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *kubernetesApiProxy) isOriginAllowed(origin string) bool {
-	for _, v := range p.allowedOriginUrls {
+	for _, v := range p.allowedOriginURLs {
 		if v == origin {
 			return true
 		}

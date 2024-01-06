@@ -1123,7 +1123,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		api:                 mockApi,
 		kubernetesApiClient: k8sClient,
 		gitLabClient:        mock_gitlab.SetupClient(t, "/", handler),
-		allowedOriginUrls:   []string{"kas.gitlab.example.com"},
+		allowedOriginURLs:   []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
 		authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](0, 0, proxyErrCache, tracer,

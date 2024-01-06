@@ -65,9 +65,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		}
 	}
 	serverName := fmt.Sprintf("%s/%s/%s", config.KasName, config.Version, config.CommitId)
-	var allowedOriginUrls []string
+	var allowedOriginURLs []string
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
-		allowedOriginUrls = append(allowedOriginUrls, u)
+		allowedOriginURLs = append(allowedOriginURLs, u)
 	}
 	allowedAgentCacheTtl := k8sAPI.AllowedAgentCacheTtl.AsDuration()
 	allowedAgentCacheErrorTtl := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
@@ -79,7 +79,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			api:                 config.Api,
 			kubernetesApiClient: rpc.NewKubernetesApiClient(config.AgentConn),
 			gitLabClient:        config.GitLabClient,
-			allowedOriginUrls:   allowedOriginUrls,
+			allowedOriginURLs:   allowedOriginURLs,
 			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
 				allowedAgentCacheTtl,
 				allowedAgentCacheErrorTtl,
