@@ -70,7 +70,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		allowedOriginURLs = append(allowedOriginURLs, u)
 	}
 	allowedAgentCacheTTL := k8sAPI.AllowedAgentCacheTtl.AsDuration()
-	allowedAgentCacheErrorTtl := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
+	allowedAgentCacheErrorTTL := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
 	tracer := config.TraceProvider.Tracer(kubernetes_api.ModuleName)
 	m := &module{
 		log: config.Log,
@@ -82,7 +82,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			allowedOriginURLs:   allowedOriginURLs,
 			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
 				allowedAgentCacheTTL,
-				allowedAgentCacheErrorTtl,
+				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[string]{
 					Log:          config.Log,
 					ErrRep:       modshared.ApiToErrReporter(config.Api),
@@ -102,7 +102,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			),
 			authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](
 				allowedAgentCacheTTL,
-				allowedAgentCacheErrorTtl,
+				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[proxyUserCacheKey]{
 					Log:           config.Log,
 					ErrRep:        modshared.ApiToErrReporter(config.Api),
