@@ -584,10 +584,10 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 // When both the agent id is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
 func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
-	parseAgentID := func(agentIdStr string) (int64, error) {
-		agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
+	parseAgentID := func(agentIDStr string) (int64, error) {
+		agentID, err := strconv.ParseInt(agentIDStr, 10, 64)
 		if err != nil {
-			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIdStr)
+			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIDStr)
 		}
 		return agentID, nil
 	}
@@ -653,12 +653,12 @@ func getAgentIDAndTokenFromHeader(header string) (int64, string /* token type */
 	default:
 		return 0, "", "", fmt.Errorf("%s header: unknown token type", httpz.AuthorizationHeader)
 	}
-	agentIdAndToken := tokenContents
-	agentIdStr, token, found := strings.Cut(agentIdAndToken, tokenSeparator)
+	agentIDAndToken := tokenContents
+	agentIDStr, token, found := strings.Cut(agentIDAndToken, tokenSeparator)
 	if !found {
 		return 0, "", "", fmt.Errorf("%s header: invalid value", httpz.AuthorizationHeader)
 	}
-	agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
+	agentID, err := strconv.ParseInt(agentIDStr, 10, 64)
 	if err != nil {
 		return 0, "", "", fmt.Errorf("%s header: failed to parse: %w", httpz.AuthorizationHeader, err)
 	}
