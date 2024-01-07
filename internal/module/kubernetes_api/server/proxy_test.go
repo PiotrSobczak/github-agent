@@ -1100,7 +1100,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockAPI := mock_modserver.NewMockApi(ctrl)
 	k8sClient := mock_kubernetes_api.NewMockKubernetesApiClient(ctrl)
 	requestCount := mock_usage_metrics.NewMockCounter(ctrl)
 	mockCIAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)
@@ -1120,7 +1120,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 
 	p := kubernetesAPIProxy{
 		log:                 zaptest.NewLogger(t),
-		api:                 mockApi,
+		api:                 mockAPI,
 		kubernetesAPIClient: k8sClient,
 		gitLabClient:        mock_gitlab.SetupClient(t, "/", handler),
 		allowedOriginURLs:   []string{"kas.gitlab.example.com"},
@@ -1171,7 +1171,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	)
 	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	require.NoError(t, err)
-	return mockApi, k8sClient, client, req, requestCount,
+	return mockAPI, k8sClient, client, req, requestCount,
 		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,
 		mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker
