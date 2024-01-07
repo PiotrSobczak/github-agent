@@ -1403,7 +1403,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 	testcases := []struct {
 		name              string
 		givenRequest      *http.Request
-		expectedCsrfToken string
+		expectedCSRFToken string
 		expectedErrorMsg  string
 	}{
 		{
@@ -1411,7 +1411,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 			givenRequest: &http.Request{
 				URL: &url.URL{},
 			},
-			expectedCsrfToken: "",
+			expectedCSRFToken: "",
 			expectedErrorMsg:  "exactly one CSRF token must be provided either in the \"X-Csrf-Token\" header or \"gitlab-csrf-token\" query parameter",
 		},
 		{
@@ -1421,7 +1421,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 					httpz.CsrfTokenHeader: {"csrf-token-1", "csrf-token-2"},
 				},
 			},
-			expectedCsrfToken: "",
+			expectedCSRFToken: "",
 			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CsrfTokenHeader),
 		},
 		{
@@ -1431,7 +1431,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%[1]s=csrf-token-1&%[1]s=csrf-token-2", httpz.CsrfTokenQueryParam),
 				},
 			},
-			expectedCsrfToken: "",
+			expectedCSRFToken: "",
 			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CsrfTokenHeader),
 		},
 		{
@@ -1441,7 +1441,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 					httpz.CsrfTokenHeader: {"csrf-token"},
 				},
 			},
-			expectedCsrfToken: "csrf-token",
+			expectedCSRFToken: "csrf-token",
 		},
 		{
 			name: "CSRF token in query param",
@@ -1450,7 +1450,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=csrf-token", httpz.CsrfTokenQueryParam),
 				},
 			},
-			expectedCsrfToken: "csrf-token",
+			expectedCSRFToken: "csrf-token",
 		},
 	}
 	for _, tc := range testcases {
@@ -1459,8 +1459,8 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 			actualCsrfToken, actualErr := getCsrfTokenForSessionCookieRequest(tc.givenRequest)
 
 			// THEN
-			require.Equal(t, tc.expectedCsrfToken, actualCsrfToken)
-			if tc.expectedCsrfToken == "" {
+			require.Equal(t, tc.expectedCSRFToken, actualCsrfToken)
+			if tc.expectedCSRFToken == "" {
 				require.Error(t, actualErr, tc.expectedErrorMsg)
 			}
 		})
