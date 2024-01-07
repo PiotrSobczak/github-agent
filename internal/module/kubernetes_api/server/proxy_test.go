@@ -244,28 +244,28 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 func TestProxy_AllowedAgentsError(t *testing.T) {
 	tests := []struct {
 		allowedAgentsHTTPStatus int
-		expectedHttpStatus      int
+		expectedHTTPStatus      int
 		message                 string
 		captureErr              bool
 	}{
 		{
 			allowedAgentsHTTPStatus: http.StatusUnauthorized, // token is invalid
-			expectedHttpStatus:      http.StatusUnauthorized,
+			expectedHTTPStatus:      http.StatusUnauthorized,
 			message:                 "GitLab Agent Server: Unauthorized: CI job token: HTTP status code: 401 for path /api/v4/job/allowed_agents",
 		},
 		{
 			allowedAgentsHTTPStatus: http.StatusForbidden, // token is forbidden
-			expectedHttpStatus:      http.StatusForbidden,
+			expectedHTTPStatus:      http.StatusForbidden,
 			message:                 "GitLab Agent Server: Forbidden: CI job token: HTTP status code: 403 for path /api/v4/job/allowed_agents",
 		},
 		{
 			allowedAgentsHTTPStatus: http.StatusNotFound, // agent is not found
-			expectedHttpStatus:      http.StatusNotFound,
+			expectedHTTPStatus:      http.StatusNotFound,
 			message:                 "GitLab Agent Server: Not found: agents for CI job token: HTTP status code: 404 for path /api/v4/job/allowed_agents",
 		},
 		{
 			allowedAgentsHTTPStatus: http.StatusBadGateway, // some weird error
-			expectedHttpStatus:      http.StatusInternalServerError,
+			expectedHTTPStatus:      http.StatusInternalServerError,
 			message:                 "GitLab Agent Server: Failed to get allowed agents for CI job token: HTTP status code: 502 for path /api/v4/job/allowed_agents",
 			captureErr:              true,
 		},
@@ -285,15 +285,15 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
-			assert.EqualValues(t, tc.expectedHttpStatus, resp.StatusCode)
+			assert.EqualValues(t, tc.expectedHTTPStatus, resp.StatusCode)
 			expected := metav1.Status{
 				TypeMeta: metav1.TypeMeta{
 					Kind:       "Status",
 					APIVersion: "v1",
 				},
 				Status: metav1.StatusFailure,
-				Reason: code2reason[int32(tc.expectedHttpStatus)],
-				Code:   int32(tc.expectedHttpStatus),
+				Reason: code2reason[int32(tc.expectedHTTPStatus)],
+				Code:   int32(tc.expectedHTTPStatus),
 			}
 			actualStatus := readStatus(t, resp)
 			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message+". Trace ID: "))
@@ -307,7 +307,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 		authorizeProxyUserHttpStatus    int
 		authorizeProxyUserContentType   string
 		authorizeProxyUserFailureReason []byte
-		expectedHttpStatus              int
+		expectedHTTPStatus              int
 		expectedErrReason               string
 		message                         string
 		captureErr                      bool
@@ -316,7 +316,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			authorizeProxyUserHttpStatus:    http.StatusUnauthorized, // invalid credentials
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "unauthorized"}`),
-			expectedHttpStatus:              http.StatusUnauthorized,
+			expectedHTTPStatus:              http.StatusUnauthorized,
 			expectedErrReason:               "unauthorized",
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
@@ -324,7 +324,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			authorizeProxyUserHttpStatus:    http.StatusForbidden, // user has no access to agent
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "forbidden"}`),
-			expectedHttpStatus:              http.StatusUnauthorized,
+			expectedHTTPStatus:              http.StatusUnauthorized,
 			expectedErrReason:               "forbidden",
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
@@ -332,14 +332,14 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			authorizeProxyUserHttpStatus:    http.StatusNotFound, // user or agent not found
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "not found"}`),
-			expectedHttpStatus:              http.StatusUnauthorized,
+			expectedHTTPStatus:              http.StatusUnauthorized,
 			expectedErrReason:               "not found",
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
 		{
 			authorizeProxyUserHttpStatus:  http.StatusBadGateway, // some weird error
 			authorizeProxyUserContentType: "text/plain",
-			expectedHttpStatus:            http.StatusInternalServerError,
+			expectedHTTPStatus:            http.StatusInternalServerError,
 			expectedErrReason:             "<unknown reason: expected application/json content type, but got text/plain>",
 			message:                       "GitLab Agent Server: Failed to authorize user session",
 			captureErr:                    true,
@@ -361,15 +361,15 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
-			assert.EqualValues(t, tc.expectedHttpStatus, resp.StatusCode)
+			assert.EqualValues(t, tc.expectedHTTPStatus, resp.StatusCode)
 			expected := metav1.Status{
 				TypeMeta: metav1.TypeMeta{
 					Kind:       "Status",
 					APIVersion: "v1",
 				},
 				Status: metav1.StatusFailure,
-				Reason: code2reason[int32(tc.expectedHttpStatus)],
-				Code:   int32(tc.expectedHttpStatus),
+				Reason: code2reason[int32(tc.expectedHTTPStatus)],
+				Code:   int32(tc.expectedHTTPStatus),
 			}
 			assertCorsHeaders(t, resp.Header)
 			actualStatus := readStatus(t, resp)
