@@ -243,43 +243,43 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 
 func TestProxy_AllowedAgentsError(t *testing.T) {
 	tests := []struct {
-		allowedAgentsHttpStatus int
+		allowedAgentsHTTPStatus int
 		expectedHttpStatus      int
 		message                 string
 		captureErr              bool
 	}{
 		{
-			allowedAgentsHttpStatus: http.StatusUnauthorized, // token is invalid
+			allowedAgentsHTTPStatus: http.StatusUnauthorized, // token is invalid
 			expectedHttpStatus:      http.StatusUnauthorized,
 			message:                 "GitLab Agent Server: Unauthorized: CI job token: HTTP status code: 401 for path /api/v4/job/allowed_agents",
 		},
 		{
-			allowedAgentsHttpStatus: http.StatusForbidden, // token is forbidden
+			allowedAgentsHTTPStatus: http.StatusForbidden, // token is forbidden
 			expectedHttpStatus:      http.StatusForbidden,
 			message:                 "GitLab Agent Server: Forbidden: CI job token: HTTP status code: 403 for path /api/v4/job/allowed_agents",
 		},
 		{
-			allowedAgentsHttpStatus: http.StatusNotFound, // agent is not found
+			allowedAgentsHTTPStatus: http.StatusNotFound, // agent is not found
 			expectedHttpStatus:      http.StatusNotFound,
 			message:                 "GitLab Agent Server: Not found: agents for CI job token: HTTP status code: 404 for path /api/v4/job/allowed_agents",
 		},
 		{
-			allowedAgentsHttpStatus: http.StatusBadGateway, // some weird error
+			allowedAgentsHTTPStatus: http.StatusBadGateway, // some weird error
 			expectedHttpStatus:      http.StatusInternalServerError,
 			message:                 "GitLab Agent Server: Failed to get allowed agents for CI job token: HTTP status code: 502 for path /api/v4/job/allowed_agents",
 			captureErr:              true,
 		},
 	}
 	for _, tc := range tests {
-		t.Run(strconv.Itoa(tc.allowedAgentsHttpStatus), func(t *testing.T) {
+		t.Run(strconv.Itoa(tc.allowedAgentsHTTPStatus), func(t *testing.T) {
 			api, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
 				assertToken(t, r)
-				w.WriteHeader(tc.allowedAgentsHttpStatus)
+				w.WriteHeader(tc.allowedAgentsHTTPStatus)
 			})
 			if tc.captureErr {
 				api.EXPECT().
 					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentId, gomock.Any(),
-						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHttpStatus)))
+						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)))
 			}
 			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
 			resp, err := client.Do(req)
