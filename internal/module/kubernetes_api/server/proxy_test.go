@@ -1315,7 +1315,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 	testcases := []struct {
 		name             string
 		givenRequest     *http.Request
-		expectedAgentId  int64
+		expectedAgentID  int64
 		expectedErrorMsg string
 	}{
 		{
@@ -1323,7 +1323,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			givenRequest: &http.Request{
 				URL: &url.URL{},
 			},
-			expectedAgentId:  0,
+			expectedAgentID:  0,
 			expectedErrorMsg: "exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
 		},
 		{
@@ -1333,7 +1333,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIdHeader: {"foobar"},
 				},
 			},
-			expectedAgentId:  0,
+			expectedAgentID:  0,
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1343,7 +1343,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=foobar", httpz.GitlabAgentIdQueryParam),
 				},
 			},
-			expectedAgentId:  0,
+			expectedAgentID:  0,
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1353,7 +1353,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIdHeader: {"1", "2"},
 				},
 			},
-			expectedAgentId:  0,
+			expectedAgentID:  0,
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIdHeader),
 		},
 		{
@@ -1363,7 +1363,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%[1]s=1&%[1]s=2", httpz.GitlabAgentIdQueryParam),
 				},
 			},
-			expectedAgentId:  0,
+			expectedAgentID:  0,
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIdHeader),
 		},
 		{
@@ -1373,7 +1373,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIdHeader: {"1"},
 				},
 			},
-			expectedAgentId: 1,
+			expectedAgentID: 1,
 		},
 		{
 			name: "valid agent id in query param",
@@ -1382,7 +1382,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=1", httpz.GitlabAgentIdQueryParam),
 				},
 			},
-			expectedAgentId: 1,
+			expectedAgentID: 1,
 		},
 	}
 	for _, tc := range testcases {
@@ -1391,8 +1391,8 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			actualAgentId, actualErr := getAgentIdForSessionCookieRequest(tc.givenRequest)
 
 			// THEN
-			require.Equal(t, tc.expectedAgentId, actualAgentId)
-			if tc.expectedAgentId == 0 {
+			require.Equal(t, tc.expectedAgentID, actualAgentId)
+			if tc.expectedAgentID == 0 {
 				require.Error(t, actualErr, tc.expectedErrorMsg)
 			}
 		})
