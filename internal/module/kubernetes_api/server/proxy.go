@@ -584,7 +584,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 // When both the agent id is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
 func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
-	parseAgentId := func(agentIdStr string) (int64, error) {
+	parseAgentID := func(agentIdStr string) (int64, error) {
 		agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
 		if err != nil {
 			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIdStr)
@@ -594,7 +594,7 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	// Check the agent id header and return if it is present and a valid
 	agentIDHeader := r.Header[httpz.GitlabAgentIdHeader]
 	if len(agentIDHeader) == 1 {
-		return parseAgentId(agentIDHeader[0])
+		return parseAgentID(agentIDHeader[0])
 	}
 
 	// If multiple agent id headers are given we abort with a failure
@@ -608,7 +608,7 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIdHeader, httpz.GitlabAgentIdQueryParam)
 	}
 
-	return parseAgentId(agentIdParam[0])
+	return parseAgentID(agentIdParam[0])
 }
 
 // getCsrfTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
