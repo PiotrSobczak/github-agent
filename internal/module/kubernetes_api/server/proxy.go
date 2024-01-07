@@ -684,8 +684,8 @@ func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa
 	case *agentcfg.CiAccessAsCF_CiJob:
 		return &rpc.ImpersonationConfig{
 			Username: fmt.Sprintf("gitlab:ci_job:%d", allowedForJob.Job.Id),
-			Groups:   impCiJobGroups(allowedForJob),
-			Extra:    impCiJobExtra(allowedForJob, aa),
+			Groups:   impCIJobGroups(allowedForJob),
+			Extra:    impCIJobExtra(allowedForJob, aa),
 		}, nil
 	default:
 		// Normally this should never happen
@@ -720,7 +720,7 @@ func impImpersonationExtra(in []*agentcfg.ExtraKeyValCF) []*rpc.ExtraKeyVal {
 	return out
 }
 
-func impCiJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
+func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	// 1. gitlab:ci_job to identify all requests coming from CI jobs.
 	groups := make([]string, 0, 3+len(allowedForJob.Project.Groups))
 	groups = append(groups, "gitlab:ci_job")
@@ -745,7 +745,7 @@ func impCiJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	return groups
 }
 
-func impCiJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
+func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
 	extra := []*rpc.ExtraKeyVal{
 		{
 			Key: "agent.gitlab.com/id",
