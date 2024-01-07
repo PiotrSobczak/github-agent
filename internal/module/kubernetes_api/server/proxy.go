@@ -528,7 +528,7 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 		if len(authzHeader) > 1 {
 			return 0, nil, fmt.Errorf("%s header: expecting a single header, got %d", httpz.AuthorizationHeader, len(authzHeader))
 		}
-		agentID, tokenType, token, err := getAgentIdAndTokenFromHeader(authzHeader[0])
+		agentID, tokenType, token, err := getAgentIDAndTokenFromHeader(authzHeader[0])
 		if err != nil {
 			return 0, nil, err
 		}
@@ -637,7 +637,7 @@ func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	return csrfTokenParam[0], nil
 }
 
-func getAgentIdAndTokenFromHeader(header string) (int64, string /* token type */, string /* token */, error) {
+func getAgentIDAndTokenFromHeader(header string) (int64, string /* token type */, string /* token */, error) {
 	if !strings.HasPrefix(header, authorizationHeaderBearerPrefix) {
 		// "missing" space in message - it's in the authorizationHeaderBearerPrefix constant already
 		return 0, "", "", fmt.Errorf("%s header: expecting %stoken", httpz.AuthorizationHeader, authorizationHeaderBearerPrefix)
