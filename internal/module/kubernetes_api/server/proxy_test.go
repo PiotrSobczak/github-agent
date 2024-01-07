@@ -304,7 +304,7 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 
 func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 	tests := []struct {
-		authorizeProxyUserHttpStatus    int
+		authorizeProxyUserHTTPStatus    int
 		authorizeProxyUserContentType   string
 		authorizeProxyUserFailureReason []byte
 		expectedHTTPStatus              int
@@ -313,7 +313,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 		captureErr                      bool
 	}{
 		{
-			authorizeProxyUserHttpStatus:    http.StatusUnauthorized, // invalid credentials
+			authorizeProxyUserHTTPStatus:    http.StatusUnauthorized, // invalid credentials
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "unauthorized"}`),
 			expectedHTTPStatus:              http.StatusUnauthorized,
@@ -321,7 +321,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
 		{
-			authorizeProxyUserHttpStatus:    http.StatusForbidden, // user has no access to agent
+			authorizeProxyUserHTTPStatus:    http.StatusForbidden, // user has no access to agent
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "forbidden"}`),
 			expectedHTTPStatus:              http.StatusUnauthorized,
@@ -329,7 +329,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
 		{
-			authorizeProxyUserHttpStatus:    http.StatusNotFound, // user or agent not found
+			authorizeProxyUserHTTPStatus:    http.StatusNotFound, // user or agent not found
 			authorizeProxyUserContentType:   "application/json",
 			authorizeProxyUserFailureReason: []byte(`{"message": "not found"}`),
 			expectedHTTPStatus:              http.StatusUnauthorized,
@@ -337,7 +337,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
 		{
-			authorizeProxyUserHttpStatus:  http.StatusBadGateway, // some weird error
+			authorizeProxyUserHTTPStatus:  http.StatusBadGateway, // some weird error
 			authorizeProxyUserContentType: "text/plain",
 			expectedHTTPStatus:            http.StatusInternalServerError,
 			expectedErrReason:             "<unknown reason: expected application/json content type, but got text/plain>",
@@ -346,16 +346,16 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 		},
 	}
 	for _, tc := range tests {
-		t.Run(strconv.Itoa(tc.authorizeProxyUserHttpStatus), func(t *testing.T) {
+		t.Run(strconv.Itoa(tc.authorizeProxyUserHTTPStatus), func(t *testing.T) {
 			api, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set(httpz.ContentTypeHeader, tc.authorizeProxyUserContentType)
-				w.WriteHeader(tc.authorizeProxyUserHttpStatus)
+				w.WriteHeader(tc.authorizeProxyUserHTTPStatus)
 				w.Write(tc.authorizeProxyUserFailureReason)
 			})
 			if tc.captureErr {
 				api.EXPECT().
 					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentId, gomock.Any(),
-						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHttpStatus, tc.expectedErrReason)))
+						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHTTPStatus, tc.expectedErrReason)))
 			}
 			setExpectedSessionCookieParamsInHeader(req)
 			resp, err := client.Do(req)
