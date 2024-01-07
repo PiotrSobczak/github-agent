@@ -1118,12 +1118,12 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	tp := tracesdk.NewTracerProvider(tracesdk.WithSpanProcessor(tracetest.NewSpanRecorder()))
 	tracer := tp.Tracer(kubernetes_api.ModuleName)
 
-	p := kubernetesApiProxy{
+	p := kubernetesAPIProxy{
 		log:                 zaptest.NewLogger(t),
 		api:                 mockApi,
 		kubernetesApiClient: k8sClient,
 		gitLabClient:        mock_gitlab.SetupClient(t, "/", handler),
-		allowedOriginUrls:   []string{"kas.gitlab.example.com"},
+		allowedOriginURLs:   []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
 		authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](0, 0, proxyErrCache, tracer,
@@ -1299,7 +1299,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			p := kubernetesApiProxy{
+			p := kubernetesAPIProxy{
 				// NOTE: p.serverVia is the only field accessed by the function under test
 				serverVia: "test-via",
 			}

@@ -11,7 +11,7 @@ import (
 
 type module struct {
 	log      *zap.Logger
-	proxy    kubernetesApiProxy
+	proxy    kubernetesAPIProxy
 	listener func() (net.Listener, error)
 }
 
@@ -20,7 +20,7 @@ func (m *module) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	// Error is ignored because kubernetesApiProxy.Run() closes the listener and
+	// Error is ignored because kubernetesAPIProxy.Run() closes the listener and
 	// a second close always produces an error.
 	defer lis.Close() // nolint:errcheck,gosec
 
