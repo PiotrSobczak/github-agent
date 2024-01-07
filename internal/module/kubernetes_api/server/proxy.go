@@ -217,7 +217,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	return log, agentID, nil
 }
 
-func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentID */ /* userId */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *zap.Logger, r *http.Request) (*zap.Logger, int64 /* agentID */ /* userID */, *rpc.ImpersonationConfig, *grpctool.ErrResp) {
 	agentID, creds, err := getAuthorizationInfoFromRequest(r)
 	if err != nil {
 		msg := "Unauthorized"
@@ -232,7 +232,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 	trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIdAttr.Int64(agentID))
 
 	var (
-		userId    int64
+		userID    int64
 		impConfig *rpc.ImpersonationConfig // can be nil
 	)
 
@@ -242,7 +242,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		if eResp != nil {
 			return log, agentID, nil, eResp
 		}
-		userId = allowedForJob.User.Id
+		userID = allowedForJob.User.Id
 
 		aa := findAllowedAgent(agentID, allowedForJob)
 		if aa == nil {
@@ -268,13 +268,13 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `ci_access` requests using the CI tunnel
 		p.ciAccessRequestCounter.Inc()
 		p.ciAccessAgentsCounter.Add(agentID)
-		p.ciAccessEventTracker.EmitEvent(userId, aa.ConfigProject.Id)
+		p.ciAccessEventTracker.EmitEvent(userID, aa.ConfigProject.Id)
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
 		if eResp != nil {
 			return log, agentID, nil, eResp
 		}
-		userId = auth.User.Id
+		userID = auth.User.Id
 		impConfig, err = constructUserImpersonationConfig(auth, "session_cookie")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
@@ -289,13 +289,13 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.userAccessRequestCounter.Inc()
 		p.userAccessAgentsCounter.Add(agentID)
-		p.userAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
+		p.userAccessEventTracker.EmitEvent(userID, auth.Agent.ConfigProject.Id)
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "personal_access_token", c.token, "")
 		if eResp != nil {
 			return log, agentID, nil, eResp
 		}
-		userId = auth.User.Id
+		userID = auth.User.Id
 		impConfig, err = constructUserImpersonationConfig(auth, "personal_access_token")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
@@ -310,7 +310,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for PAT requests using the CI tunnel
 		p.patAccessRequestCounter.Inc()
 		p.patAccessAgentsCounter.Add(agentID)
-		p.patAccessEventTracker.EmitEvent(userId, auth.Agent.ConfigProject.Id)
+		p.patAccessEventTracker.EmitEvent(userID, auth.Agent.ConfigProject.Id)
 	default: // This should never happen
 		msg := "Invalid authorization type"
 		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
