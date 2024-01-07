@@ -996,7 +996,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 }
 
 func TestFormatStatusMessage(t *testing.T) {
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	tests := []struct {
 		name            string
 		ctx             context.Context
@@ -1011,7 +1011,7 @@ func TestFormatStatusMessage(t *testing.T) {
 		{
 			name:            "no err, trace",
 			ctx:             ctx,
-			expectedMessage: "GitLab Agent Server: msg. Trace ID: " + traceId.String(),
+			expectedMessage: "GitLab Agent Server: msg. Trace ID: " + traceID.String(),
 		},
 		{
 			name:            "err, no trace",
@@ -1023,7 +1023,7 @@ func TestFormatStatusMessage(t *testing.T) {
 			name:            "err, trace",
 			ctx:             ctx,
 			err:             errors.New("boom"),
-			expectedMessage: "GitLab Agent Server: msg: boom. Trace ID: " + traceId.String(),
+			expectedMessage: "GitLab Agent Server: msg: boom. Trace ID: " + traceID.String(),
 		},
 	}
 	for _, test := range tests {

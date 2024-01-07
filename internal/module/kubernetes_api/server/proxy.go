@@ -493,10 +493,10 @@ func formatStatusMessage(ctx context.Context, msg string, err error) string {
 		b.WriteString(": ")
 		b.WriteString(err.Error())
 	}
-	traceId := trace.SpanContextFromContext(ctx).TraceID()
-	if traceId.IsValid() {
+	traceID := trace.SpanContextFromContext(ctx).TraceID()
+	if traceID.IsValid() {
 		b.WriteString(". Trace ID: ")
-		b.WriteString(traceId.String())
+		b.WriteString(traceID.String())
 	}
 	return b.String()
 }
