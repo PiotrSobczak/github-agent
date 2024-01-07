@@ -379,7 +379,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 	}
 }
 
-func TestProxy_NoExpectedUrlPathPrefix(t *testing.T) {
+func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/bla/", configCiAccessGitLabHandler(t, nil, nil))
 	req.URL.Path = requestPath
 	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
@@ -402,7 +402,7 @@ func TestProxy_NoExpectedUrlPathPrefix(t *testing.T) {
 	assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 }
 
-func TestProxy_ForbiddenAgentId(t *testing.T) {
+func TestProxy_ForbiddenAgentID(t *testing.T) {
 	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxy(t)
 	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, 15 /* disallowed id */, jobToken))
 	resp, err := client.Do(req)
@@ -423,7 +423,7 @@ func TestProxy_ForbiddenAgentId(t *testing.T) {
 	assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 }
 
-func TestProxy_CiAccessHappyPath(t *testing.T) {
+func TestProxy_CIAccessHappyPath(t *testing.T) {
 	tests := []struct {
 		name          string
 		urlPathPrefix string
@@ -1399,7 +1399,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 	}
 }
 
-func TestGetCsrfTokenForSessionCookieRequest(t *testing.T) {
+func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 	testcases := []struct {
 		name              string
 		givenRequest      *http.Request
