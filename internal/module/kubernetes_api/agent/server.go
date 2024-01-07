@@ -26,30 +26,30 @@ import (
 type server struct {
 	rpc.UnimplementedKubernetesApiServer
 	restConfig *rest.Config
-	baseUrl    *url.URL
+	baseURL    *url.URL
 	userAgent  string
 	via        string
 }
 
-func newServer(restConfig *rest.Config, baseUrl *url.URL, userAgent string) *server {
+func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *server {
 	return &server{
 		restConfig: restConfig,
-		baseUrl:    baseUrl,
+		baseURL:    baseURL,
 		userAgent:  userAgent,
 		via:        "gRPC/1.0 " + userAgent,
 	}
 }
 
 func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
-	rpcApi := modagent.RpcApiFromContext(server.Context())
-	log := rpcApi.Log()
+	rpcAPI := modagent.RpcApiFromContext(server.Context())
+	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcApi.HandleProcessingError(log, modshared.NoAgentId, msg, err)
+			rpcAPI.HandleProcessingError(log, modshared.NoAgentId, msg, err)
 		},
 		HandleIoError: func(msg string, err error) error {
-			return rpcApi.HandleIoError(log, msg, err)
+			return rpcAPI.HandleIoError(log, msg, err)
 		},
 		HttpDo: s.httpDo,
 	}
@@ -135,7 +135,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 }
 
 func (s *server) newRequest(ctx context.Context, requestInfo *prototool.HttpRequest, body io.Reader) (*http.Request, error) {
-	u := *s.baseUrl
+	u := *s.baseURL
 	u.Path = requestInfo.UrlPath
 	u.RawQuery = requestInfo.UrlQuery().Encode()
 
