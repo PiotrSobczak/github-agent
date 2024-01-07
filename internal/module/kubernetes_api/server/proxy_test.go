@@ -82,8 +82,8 @@ func TestProxy_CORSPreflight(t *testing.T) {
 
 	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
 
-	assertCorsHeaders(t, resp.Header)
-	assertCorsPreflightHeaders(t, resp.Header)
+	assertCORSHeaders(t, resp.Header)
+	assertCORSPreflightHeaders(t, resp.Header)
 }
 
 func TestProxy_OriginIsNotAllowed(t *testing.T) {
@@ -101,14 +101,14 @@ func TestProxy_OriginIsNotAllowed(t *testing.T) {
 	assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
 }
 
-func assertCorsHeaders(t *testing.T, header http.Header) {
+func assertCORSHeaders(t *testing.T, header http.Header) {
 	// Assert headers used for CORS preflight and normal requests
 	assert.Equal(t, []string{"kas.gitlab.example.com"}, header.Values("Access-Control-Allow-Origin"))
 	assert.Equal(t, []string{"true"}, header.Values("Access-Control-Allow-Credentials"))
 	assert.Equal(t, []string{"Origin"}, header.Values("Vary"))
 }
 
-func assertCorsPreflightHeaders(t *testing.T, header http.Header) {
+func assertCORSPreflightHeaders(t *testing.T, header http.Header) {
 	// Assert CORS preflight response headers
 	assert.Equal(t, []string{"Content-Type, Cookie, X-Csrf-Token, Gitlab-Agent-Id"}, header.Values("Access-Control-Allow-Headers"))
 	assert.Equal(t, []string{"GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH"}, header.Values("Access-Control-Allow-Methods"))
@@ -371,7 +371,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 				Reason: code2reason[int32(tc.expectedHTTPStatus)],
 				Code:   int32(tc.expectedHTTPStatus),
 			}
-			assertCorsHeaders(t, resp.Header)
+			assertCORSHeaders(t, resp.Header)
 			actualStatus := readStatus(t, resp)
 			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message+". Trace ID: "))
 			assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
