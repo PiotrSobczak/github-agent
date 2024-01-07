@@ -603,12 +603,12 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	}
 
 	// Check the query parameters for a valid agent id
-	agentIdParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
-	if len(agentIdParam) != 1 {
+	agentIDParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
+	if len(agentIDParam) != 1 {
 		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIdHeader, httpz.GitlabAgentIdQueryParam)
 	}
 
-	return parseAgentID(agentIdParam[0])
+	return parseAgentID(agentIDParam[0])
 }
 
 // getCsrfTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
