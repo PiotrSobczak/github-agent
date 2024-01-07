@@ -585,10 +585,10 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			_, k8sClient, client, req, requestCount, mockCiAccessRequestCounter, mockCiAccessAgentsCounter, mockCiAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCiAccessGitLabHandler(t, tc.config, tc.env))
-			mockCiAccessRequestCounter.EXPECT().Inc()
-			mockCiAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-			mockCiAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCiAccessGitLabHandler(t, tc.config, tc.env))
+			mockCIAccessRequestCounter.EXPECT().Inc()
+			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
+			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
 			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount)
 		})
 	}
@@ -605,10 +605,10 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 		setExpectedSessionCookieParamsInHeader(req)
 	}
 
-	_, k8sClient, client, req, requestCount, mockCiAccessRequestCounter, mockCiAccessAgentsCounter, mockCiAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCiAccessGitLabHandler(t, nil, nil))
-	mockCiAccessRequestCounter.EXPECT().Inc()
-	mockCiAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-	mockCiAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCiAccessGitLabHandler(t, nil, nil))
+	mockCIAccessRequestCounter.EXPECT().Inc()
+	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
+	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
 	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount)
 }
 
@@ -1103,9 +1103,9 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	mockApi := mock_modserver.NewMockApi(ctrl)
 	k8sClient := mock_kubernetes_api.NewMockKubernetesApiClient(ctrl)
 	requestCount := mock_usage_metrics.NewMockCounter(ctrl)
-	mockCiAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)
-	mockCiAccessAgentsCounter := mock_usage_metrics.NewMockUniqueCounter(ctrl)
-	mockCiAccessEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
+	mockCIAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)
+	mockCIAccessAgentsCounter := mock_usage_metrics.NewMockUniqueCounter(ctrl)
+	mockCIAccessEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
 	mockUserAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)
 	mockUserAccessAgentsCounter := mock_usage_metrics.NewMockUniqueCounter(ctrl)
 	mockUserAccessEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
@@ -1129,9 +1129,9 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](0, 0, proxyErrCache, tracer,
 			func(err error) bool { return false }),
 		requestCounter:           requestCount,
-		ciAccessRequestCounter:   mockCiAccessRequestCounter,
-		ciAccessAgentsCounter:    mockCiAccessAgentsCounter,
-		ciAccessEventTracker:     mockCiAccessEventTracker,
+		ciAccessRequestCounter:   mockCIAccessRequestCounter,
+		ciAccessAgentsCounter:    mockCIAccessAgentsCounter,
+		ciAccessEventTracker:     mockCIAccessEventTracker,
 		userAccessRequestCounter: mockUserAccessRequestCounter,
 		userAccessAgentsCounter:  mockUserAccessAgentsCounter,
 		userAccessEventTracker:   mockUserAccessEventTracker,
@@ -1172,7 +1172,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	require.NoError(t, err)
 	return mockApi, k8sClient, client, req, requestCount,
-		mockCiAccessRequestCounter, mockCiAccessAgentsCounter, mockCiAccessEventTracker,
+		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,
 		mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker
 }
