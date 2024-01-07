@@ -270,7 +270,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.ciAccessAgentsCounter.Add(agentID)
 		p.ciAccessEventTracker.EmitEvent(userID, aa.ConfigProject.Id)
 	case sessionCookieAuthn:
-		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionId, c.csrfToken)
+		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionID, c.csrfToken)
 		if eResp != nil {
 			return log, agentID, nil, eResp
 		}
@@ -519,7 +519,7 @@ type patAuthn struct {
 }
 
 type sessionCookieAuthn struct {
-	encryptedPublicSessionId string
+	encryptedPublicSessionID string
 	csrfToken                string
 }
 
@@ -544,12 +544,12 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 		}
 	}
 	if cookie, err := r.Cookie(gitLabKasCookieName); err == nil {
-		agentID, encryptedPublicSessionId, csrfToken, err := getSessionCookieParams(cookie, r)
+		agentID, encryptedPublicSessionID, csrfToken, err := getSessionCookieParams(cookie, r)
 		if err != nil {
 			return 0, nil, err
 		}
 		return agentID, sessionCookieAuthn{
-			encryptedPublicSessionId: encryptedPublicSessionId,
+			encryptedPublicSessionID: encryptedPublicSessionID,
 			csrfToken:                csrfToken,
 		}, nil
 	}
@@ -562,7 +562,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	}
 	// NOTE: GitLab Rails uses `rack` as the generic web server framework, which escapes the cookie values.
 	// See https://github.com/rack/rack/blob/0b26518acc4c946ca96dfe3d9e68a05ca84439f7/lib/rack/utils.rb#L300
-	encryptedPublicSessionId, err := url.QueryUnescape(cookie.Value)
+	encryptedPublicSessionID, err := url.QueryUnescape(cookie.Value)
 	if err != nil {
 		return 0, "", "", fmt.Errorf("%s invalid cookie value", gitLabKasCookieName)
 	}
@@ -575,7 +575,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	if err != nil {
 		return 0, "", "", err
 	}
-	return agentID, encryptedPublicSessionId, csrfToken, nil
+	return agentID, encryptedPublicSessionID, csrfToken, nil
 }
 
 // getAgentIdForSessionCookieRequest retrieves the agent id from the request when trying to authenticate with a session cookie.
