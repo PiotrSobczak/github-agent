@@ -45,7 +45,7 @@ const (
 	gitLabKasCookieName             = "_gitlab_kas"
 	authorizationHeaderBearerPrefix = "Bearer " // must end with a space
 	tokenSeparator                  = ":"
-	tokenTypeCi                     = "ci"
+	tokenTypeCI                     = "ci"
 	tokenTypePat                    = "pat"
 )
 
@@ -533,7 +533,7 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 			return 0, nil, err
 		}
 		switch tokenType {
-		case tokenTypeCi:
+		case tokenTypeCI:
 			return agentID, ciJobTokenAuthn{
 				jobToken: token,
 			}, nil
@@ -648,7 +648,7 @@ func getAgentIdAndTokenFromHeader(header string) (int64, string /* token type */
 		return 0, "", "", fmt.Errorf("%s header: invalid value", httpz.AuthorizationHeader)
 	}
 	switch tokenType {
-	case tokenTypeCi:
+	case tokenTypeCI:
 	case tokenTypePat:
 	default:
 		return 0, "", "", fmt.Errorf("%s header: unknown token type", httpz.AuthorizationHeader)

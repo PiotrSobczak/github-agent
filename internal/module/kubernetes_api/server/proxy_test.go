@@ -281,7 +281,7 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentId, gomock.Any(),
 						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)))
 			}
-			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
+			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
@@ -382,7 +382,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/bla/", configCIAccessGitLabHandler(t, nil, nil))
 	req.URL.Path = requestPath
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
@@ -404,7 +404,7 @@ func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 
 func TestProxy_ForbiddenAgentID(t *testing.T) {
 	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxy(t)
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, 15 /* disallowed id */, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, 15 /* disallowed id */, jobToken))
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
@@ -595,7 +595,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 }
 
 func setExpectedJobToken(req *http.Request) {
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
 }
 
 func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
