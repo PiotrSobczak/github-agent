@@ -380,7 +380,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 }
 
 func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
-	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/bla/", configCiAccessGitLabHandler(t, nil, nil))
+	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/bla/", configCIAccessGitLabHandler(t, nil, nil))
 	req.URL.Path = requestPath
 	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCi, testhelpers.AgentId, jobToken))
 	resp, err := client.Do(req)
@@ -585,7 +585,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCiAccessGitLabHandler(t, tc.config, tc.env))
+			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
@@ -605,7 +605,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 		setExpectedSessionCookieParamsInHeader(req)
 	}
 
-	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCiAccessGitLabHandler(t, nil, nil))
+	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
@@ -1052,10 +1052,10 @@ func setupProxy(t *testing.T) (
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
-	return setupProxyWithHandler(t, "/", configCiAccessGitLabHandler(t, nil, nil))
+	return setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 }
 
-func configCiAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *gapi.Environment) func(w http.ResponseWriter, r *http.Request) {
+func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *gapi.Environment) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !assertToken(t, r) {
 			w.WriteHeader(http.StatusUnauthorized)
