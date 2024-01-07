@@ -592,13 +592,13 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 		return agentID, nil
 	}
 	// Check the agent id header and return if it is present and a valid
-	agentIdHeader := r.Header[httpz.GitlabAgentIdHeader]
-	if len(agentIdHeader) == 1 {
-		return parseAgentId(agentIdHeader[0])
+	agentIDHeader := r.Header[httpz.GitlabAgentIdHeader]
+	if len(agentIDHeader) == 1 {
+		return parseAgentId(agentIDHeader[0])
 	}
 
 	// If multiple agent id headers are given we abort with a failure
-	if len(agentIdHeader) > 1 {
+	if len(agentIDHeader) > 1 {
 		return 0, fmt.Errorf("%s header must have exactly one value", httpz.GitlabAgentIdHeader)
 	}
 

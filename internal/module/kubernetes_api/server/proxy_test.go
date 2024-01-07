@@ -120,7 +120,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		name            string
 		auth            []string
 		cookie          *string
-		agentIdHeader   []string
+		agentIDHeader   []string
 		csrfTokenHeader []string
 		message         string
 	}{
@@ -171,25 +171,25 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		{
 			name:          "cookie: multiple agent ID header values",
 			cookie:        strptr("the cookie"),
-			agentIdHeader: []string{"a", "b"},
+			agentIDHeader: []string{"a", "b"},
 			message:       "GitLab Agent Server: Unauthorized: Gitlab-Agent-Id header must have exactly one value",
 		},
 		{
 			name:          "cookie: invalid agent ID value",
 			cookie:        strptr("the cookie"),
-			agentIdHeader: []string{"abcd"},
+			agentIDHeader: []string{"abcd"},
 			message:       "GitLab Agent Server: Unauthorized: agent id in request: invalid value: \"abcd\"",
 		},
 		{
 			name:          "cookie: missing CSRF token header",
 			cookie:        strptr("the cookie"),
-			agentIdHeader: []string{"1234"},
+			agentIDHeader: []string{"1234"},
 			message:       "GitLab Agent Server: Unauthorized: exactly one CSRF token must be provided either in the \"X-Csrf-Token\" header or \"gitlab-csrf-token\" query parameter",
 		},
 		{
 			name:            "cookie: multiple CSRF token header values",
 			cookie:          strptr("the cookie"),
-			agentIdHeader:   []string{"1234"},
+			agentIDHeader:   []string{"1234"},
 			csrfTokenHeader: []string{"x", "y"},
 			message:         "GitLab Agent Server: Unauthorized: X-Csrf-Token header must have exactly one value",
 		},
@@ -215,8 +215,8 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			if tc.cookie != nil {
 				req.AddCookie(&http.Cookie{Name: gitLabKasCookieName, Value: *tc.cookie})
 			}
-			if len(tc.agentIdHeader) > 0 {
-				req.Header[httpz.GitlabAgentIdHeader] = tc.agentIdHeader
+			if len(tc.agentIDHeader) > 0 {
+				req.Header[httpz.GitlabAgentIdHeader] = tc.agentIDHeader
 			}
 			if len(tc.csrfTokenHeader) > 0 {
 				req.Header[httpz.CsrfTokenHeader] = tc.csrfTokenHeader
