@@ -571,7 +571,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	if err != nil {
 		return 0, "", "", err
 	}
-	csrfToken, err := getCsrfTokenForSessionCookieRequest(r)
+	csrfToken, err := getCSRFTokenForSessionCookieRequest(r)
 	if err != nil {
 		return 0, "", "", err
 	}
@@ -611,12 +611,12 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	return parseAgentID(agentIDParam[0])
 }
 
-// getCsrfTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
+// getCSRFTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
 // First, the CSRF token is tried to be retrieved from the headers.
 // If that fails, the query parameters are tried.
 // When both the CSRF token is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
-func getCsrfTokenForSessionCookieRequest(r *http.Request) (string, error) {
+func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	// Check the CSRF token header and return if it is present
 	csrfTokenHeader := r.Header[httpz.CsrfTokenHeader]
 	if len(csrfTokenHeader) == 1 {

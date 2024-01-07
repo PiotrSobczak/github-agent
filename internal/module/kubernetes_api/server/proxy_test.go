@@ -1456,7 +1456,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualCsrfToken, actualErr := getCsrfTokenForSessionCookieRequest(tc.givenRequest)
+			actualCsrfToken, actualErr := getCSRFTokenForSessionCookieRequest(tc.givenRequest)
 
 			// THEN
 			require.Equal(t, tc.expectedCSRFToken, actualCsrfToken)
