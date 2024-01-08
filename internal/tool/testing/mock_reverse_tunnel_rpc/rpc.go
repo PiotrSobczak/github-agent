@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination rpc.go -package mock_reverse_tunnel_rpc gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc ReverseTunnel_ConnectServer,ReverseTunnel_ConnectClient,ReverseTunnelClient
 //
+
 // Package mock_reverse_tunnel_rpc is a generated GoMock package.
 package mock_reverse_tunnel_rpc
 
@@ -50,31 +51,31 @@ func (m *MockReverseTunnel_ConnectServer) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) Context() *ReverseTunnel_ConnectServerContextCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) Context() *MockReverseTunnel_ConnectServerContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).Context))
-	return &ReverseTunnel_ConnectServerContextCall{Call: call}
+	return &MockReverseTunnel_ConnectServerContextCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerContextCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerContextCall struct {
+// MockReverseTunnel_ConnectServerContextCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerContextCall) Return(arg0 context.Context) *ReverseTunnel_ConnectServerContextCall {
+func (c *MockReverseTunnel_ConnectServerContextCall) Return(arg0 context.Context) *MockReverseTunnel_ConnectServerContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerContextCall) Do(f func() context.Context) *ReverseTunnel_ConnectServerContextCall {
+func (c *MockReverseTunnel_ConnectServerContextCall) Do(f func() context.Context) *MockReverseTunnel_ConnectServerContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerContextCall) DoAndReturn(f func() context.Context) *ReverseTunnel_ConnectServerContextCall {
+func (c *MockReverseTunnel_ConnectServerContextCall) DoAndReturn(f func() context.Context) *MockReverseTunnel_ConnectServerContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -89,31 +90,31 @@ func (m *MockReverseTunnel_ConnectServer) Recv() (*rpc.ConnectRequest, error) {
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) Recv() *ReverseTunnel_ConnectServerRecvCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) Recv() *MockReverseTunnel_ConnectServerRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).Recv))
-	return &ReverseTunnel_ConnectServerRecvCall{Call: call}
+	return &MockReverseTunnel_ConnectServerRecvCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerRecvCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerRecvCall struct {
+// MockReverseTunnel_ConnectServerRecvCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerRecvCall) Return(arg0 *rpc.ConnectRequest, arg1 error) *ReverseTunnel_ConnectServerRecvCall {
+func (c *MockReverseTunnel_ConnectServerRecvCall) Return(arg0 *rpc.ConnectRequest, arg1 error) *MockReverseTunnel_ConnectServerRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerRecvCall) Do(f func() (*rpc.ConnectRequest, error)) *ReverseTunnel_ConnectServerRecvCall {
+func (c *MockReverseTunnel_ConnectServerRecvCall) Do(f func() (*rpc.ConnectRequest, error)) *MockReverseTunnel_ConnectServerRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerRecvCall) DoAndReturn(f func() (*rpc.ConnectRequest, error)) *ReverseTunnel_ConnectServerRecvCall {
+func (c *MockReverseTunnel_ConnectServerRecvCall) DoAndReturn(f func() (*rpc.ConnectRequest, error)) *MockReverseTunnel_ConnectServerRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -127,31 +128,31 @@ func (m *MockReverseTunnel_ConnectServer) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) RecvMsg(arg0 any) *ReverseTunnel_ConnectServerRecvMsgCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) RecvMsg(arg0 any) *MockReverseTunnel_ConnectServerRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).RecvMsg), arg0)
-	return &ReverseTunnel_ConnectServerRecvMsgCall{Call: call}
+	return &MockReverseTunnel_ConnectServerRecvMsgCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerRecvMsgCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerRecvMsgCall struct {
+// MockReverseTunnel_ConnectServerRecvMsgCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerRecvMsgCall) Return(arg0 error) *ReverseTunnel_ConnectServerRecvMsgCall {
+func (c *MockReverseTunnel_ConnectServerRecvMsgCall) Return(arg0 error) *MockReverseTunnel_ConnectServerRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerRecvMsgCall) Do(f func(any) error) *ReverseTunnel_ConnectServerRecvMsgCall {
+func (c *MockReverseTunnel_ConnectServerRecvMsgCall) Do(f func(any) error) *MockReverseTunnel_ConnectServerRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerRecvMsgCall) DoAndReturn(f func(any) error) *ReverseTunnel_ConnectServerRecvMsgCall {
+func (c *MockReverseTunnel_ConnectServerRecvMsgCall) DoAndReturn(f func(any) error) *MockReverseTunnel_ConnectServerRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -165,31 +166,31 @@ func (m *MockReverseTunnel_ConnectServer) Send(arg0 *rpc.ConnectResponse) error 
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) Send(arg0 any) *ReverseTunnel_ConnectServerSendCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) Send(arg0 any) *MockReverseTunnel_ConnectServerSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).Send), arg0)
-	return &ReverseTunnel_ConnectServerSendCall{Call: call}
+	return &MockReverseTunnel_ConnectServerSendCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerSendCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerSendCall struct {
+// MockReverseTunnel_ConnectServerSendCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerSendCall) Return(arg0 error) *ReverseTunnel_ConnectServerSendCall {
+func (c *MockReverseTunnel_ConnectServerSendCall) Return(arg0 error) *MockReverseTunnel_ConnectServerSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerSendCall) Do(f func(*rpc.ConnectResponse) error) *ReverseTunnel_ConnectServerSendCall {
+func (c *MockReverseTunnel_ConnectServerSendCall) Do(f func(*rpc.ConnectResponse) error) *MockReverseTunnel_ConnectServerSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerSendCall) DoAndReturn(f func(*rpc.ConnectResponse) error) *ReverseTunnel_ConnectServerSendCall {
+func (c *MockReverseTunnel_ConnectServerSendCall) DoAndReturn(f func(*rpc.ConnectResponse) error) *MockReverseTunnel_ConnectServerSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -203,31 +204,31 @@ func (m *MockReverseTunnel_ConnectServer) SendHeader(arg0 metadata.MD) error {
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) SendHeader(arg0 any) *ReverseTunnel_ConnectServerSendHeaderCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) SendHeader(arg0 any) *MockReverseTunnel_ConnectServerSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).SendHeader), arg0)
-	return &ReverseTunnel_ConnectServerSendHeaderCall{Call: call}
+	return &MockReverseTunnel_ConnectServerSendHeaderCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerSendHeaderCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerSendHeaderCall struct {
+// MockReverseTunnel_ConnectServerSendHeaderCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerSendHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerSendHeaderCall) Return(arg0 error) *ReverseTunnel_ConnectServerSendHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSendHeaderCall) Return(arg0 error) *MockReverseTunnel_ConnectServerSendHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerSendHeaderCall) Do(f func(metadata.MD) error) *ReverseTunnel_ConnectServerSendHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSendHeaderCall) Do(f func(metadata.MD) error) *MockReverseTunnel_ConnectServerSendHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *ReverseTunnel_ConnectServerSendHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockReverseTunnel_ConnectServerSendHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -241,31 +242,31 @@ func (m *MockReverseTunnel_ConnectServer) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) SendMsg(arg0 any) *ReverseTunnel_ConnectServerSendMsgCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) SendMsg(arg0 any) *MockReverseTunnel_ConnectServerSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).SendMsg), arg0)
-	return &ReverseTunnel_ConnectServerSendMsgCall{Call: call}
+	return &MockReverseTunnel_ConnectServerSendMsgCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerSendMsgCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerSendMsgCall struct {
+// MockReverseTunnel_ConnectServerSendMsgCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerSendMsgCall) Return(arg0 error) *ReverseTunnel_ConnectServerSendMsgCall {
+func (c *MockReverseTunnel_ConnectServerSendMsgCall) Return(arg0 error) *MockReverseTunnel_ConnectServerSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerSendMsgCall) Do(f func(any) error) *ReverseTunnel_ConnectServerSendMsgCall {
+func (c *MockReverseTunnel_ConnectServerSendMsgCall) Do(f func(any) error) *MockReverseTunnel_ConnectServerSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerSendMsgCall) DoAndReturn(f func(any) error) *ReverseTunnel_ConnectServerSendMsgCall {
+func (c *MockReverseTunnel_ConnectServerSendMsgCall) DoAndReturn(f func(any) error) *MockReverseTunnel_ConnectServerSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -279,31 +280,31 @@ func (m *MockReverseTunnel_ConnectServer) SetHeader(arg0 metadata.MD) error {
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) SetHeader(arg0 any) *ReverseTunnel_ConnectServerSetHeaderCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) SetHeader(arg0 any) *MockReverseTunnel_ConnectServerSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).SetHeader), arg0)
-	return &ReverseTunnel_ConnectServerSetHeaderCall{Call: call}
+	return &MockReverseTunnel_ConnectServerSetHeaderCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerSetHeaderCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerSetHeaderCall struct {
+// MockReverseTunnel_ConnectServerSetHeaderCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerSetHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerSetHeaderCall) Return(arg0 error) *ReverseTunnel_ConnectServerSetHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSetHeaderCall) Return(arg0 error) *MockReverseTunnel_ConnectServerSetHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerSetHeaderCall) Do(f func(metadata.MD) error) *ReverseTunnel_ConnectServerSetHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSetHeaderCall) Do(f func(metadata.MD) error) *MockReverseTunnel_ConnectServerSetHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *ReverseTunnel_ConnectServerSetHeaderCall {
+func (c *MockReverseTunnel_ConnectServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockReverseTunnel_ConnectServerSetHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -315,31 +316,31 @@ func (m *MockReverseTunnel_ConnectServer) SetTrailer(arg0 metadata.MD) {
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockReverseTunnel_ConnectServerMockRecorder) SetTrailer(arg0 any) *ReverseTunnel_ConnectServerSetTrailerCall {
+func (mr *MockReverseTunnel_ConnectServerMockRecorder) SetTrailer(arg0 any) *MockReverseTunnel_ConnectServerSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockReverseTunnel_ConnectServer)(nil).SetTrailer), arg0)
-	return &ReverseTunnel_ConnectServerSetTrailerCall{Call: call}
+	return &MockReverseTunnel_ConnectServerSetTrailerCall{Call: call}
 }
 
-// ReverseTunnel_ConnectServerSetTrailerCall wrap *gomock.Call
-type ReverseTunnel_ConnectServerSetTrailerCall struct {
+// MockReverseTunnel_ConnectServerSetTrailerCall wrap *gomock.Call
+type MockReverseTunnel_ConnectServerSetTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectServerSetTrailerCall) Return() *ReverseTunnel_ConnectServerSetTrailerCall {
+func (c *MockReverseTunnel_ConnectServerSetTrailerCall) Return() *MockReverseTunnel_ConnectServerSetTrailerCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectServerSetTrailerCall) Do(f func(metadata.MD)) *ReverseTunnel_ConnectServerSetTrailerCall {
+func (c *MockReverseTunnel_ConnectServerSetTrailerCall) Do(f func(metadata.MD)) *MockReverseTunnel_ConnectServerSetTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *ReverseTunnel_ConnectServerSetTrailerCall {
+func (c *MockReverseTunnel_ConnectServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockReverseTunnel_ConnectServerSetTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -376,31 +377,31 @@ func (m *MockReverseTunnel_ConnectClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) CloseSend() *ReverseTunnel_ConnectClientCloseSendCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) CloseSend() *MockReverseTunnel_ConnectClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).CloseSend))
-	return &ReverseTunnel_ConnectClientCloseSendCall{Call: call}
+	return &MockReverseTunnel_ConnectClientCloseSendCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientCloseSendCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientCloseSendCall struct {
+// MockReverseTunnel_ConnectClientCloseSendCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientCloseSendCall) Return(arg0 error) *ReverseTunnel_ConnectClientCloseSendCall {
+func (c *MockReverseTunnel_ConnectClientCloseSendCall) Return(arg0 error) *MockReverseTunnel_ConnectClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientCloseSendCall) Do(f func() error) *ReverseTunnel_ConnectClientCloseSendCall {
+func (c *MockReverseTunnel_ConnectClientCloseSendCall) Do(f func() error) *MockReverseTunnel_ConnectClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientCloseSendCall) DoAndReturn(f func() error) *ReverseTunnel_ConnectClientCloseSendCall {
+func (c *MockReverseTunnel_ConnectClientCloseSendCall) DoAndReturn(f func() error) *MockReverseTunnel_ConnectClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -414,31 +415,31 @@ func (m *MockReverseTunnel_ConnectClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) Context() *ReverseTunnel_ConnectClientContextCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) Context() *MockReverseTunnel_ConnectClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).Context))
-	return &ReverseTunnel_ConnectClientContextCall{Call: call}
+	return &MockReverseTunnel_ConnectClientContextCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientContextCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientContextCall struct {
+// MockReverseTunnel_ConnectClientContextCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientContextCall) Return(arg0 context.Context) *ReverseTunnel_ConnectClientContextCall {
+func (c *MockReverseTunnel_ConnectClientContextCall) Return(arg0 context.Context) *MockReverseTunnel_ConnectClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientContextCall) Do(f func() context.Context) *ReverseTunnel_ConnectClientContextCall {
+func (c *MockReverseTunnel_ConnectClientContextCall) Do(f func() context.Context) *MockReverseTunnel_ConnectClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientContextCall) DoAndReturn(f func() context.Context) *ReverseTunnel_ConnectClientContextCall {
+func (c *MockReverseTunnel_ConnectClientContextCall) DoAndReturn(f func() context.Context) *MockReverseTunnel_ConnectClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -453,31 +454,31 @@ func (m *MockReverseTunnel_ConnectClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) Header() *ReverseTunnel_ConnectClientHeaderCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) Header() *MockReverseTunnel_ConnectClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).Header))
-	return &ReverseTunnel_ConnectClientHeaderCall{Call: call}
+	return &MockReverseTunnel_ConnectClientHeaderCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientHeaderCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientHeaderCall struct {
+// MockReverseTunnel_ConnectClientHeaderCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *ReverseTunnel_ConnectClientHeaderCall {
+func (c *MockReverseTunnel_ConnectClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockReverseTunnel_ConnectClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientHeaderCall) Do(f func() (metadata.MD, error)) *ReverseTunnel_ConnectClientHeaderCall {
+func (c *MockReverseTunnel_ConnectClientHeaderCall) Do(f func() (metadata.MD, error)) *MockReverseTunnel_ConnectClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *ReverseTunnel_ConnectClientHeaderCall {
+func (c *MockReverseTunnel_ConnectClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockReverseTunnel_ConnectClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -492,31 +493,31 @@ func (m *MockReverseTunnel_ConnectClient) Recv() (*rpc.ConnectResponse, error) {
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) Recv() *ReverseTunnel_ConnectClientRecvCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) Recv() *MockReverseTunnel_ConnectClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).Recv))
-	return &ReverseTunnel_ConnectClientRecvCall{Call: call}
+	return &MockReverseTunnel_ConnectClientRecvCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientRecvCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientRecvCall struct {
+// MockReverseTunnel_ConnectClientRecvCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientRecvCall) Return(arg0 *rpc.ConnectResponse, arg1 error) *ReverseTunnel_ConnectClientRecvCall {
+func (c *MockReverseTunnel_ConnectClientRecvCall) Return(arg0 *rpc.ConnectResponse, arg1 error) *MockReverseTunnel_ConnectClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientRecvCall) Do(f func() (*rpc.ConnectResponse, error)) *ReverseTunnel_ConnectClientRecvCall {
+func (c *MockReverseTunnel_ConnectClientRecvCall) Do(f func() (*rpc.ConnectResponse, error)) *MockReverseTunnel_ConnectClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientRecvCall) DoAndReturn(f func() (*rpc.ConnectResponse, error)) *ReverseTunnel_ConnectClientRecvCall {
+func (c *MockReverseTunnel_ConnectClientRecvCall) DoAndReturn(f func() (*rpc.ConnectResponse, error)) *MockReverseTunnel_ConnectClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -530,31 +531,31 @@ func (m *MockReverseTunnel_ConnectClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) RecvMsg(arg0 any) *ReverseTunnel_ConnectClientRecvMsgCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) RecvMsg(arg0 any) *MockReverseTunnel_ConnectClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).RecvMsg), arg0)
-	return &ReverseTunnel_ConnectClientRecvMsgCall{Call: call}
+	return &MockReverseTunnel_ConnectClientRecvMsgCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientRecvMsgCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientRecvMsgCall struct {
+// MockReverseTunnel_ConnectClientRecvMsgCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientRecvMsgCall) Return(arg0 error) *ReverseTunnel_ConnectClientRecvMsgCall {
+func (c *MockReverseTunnel_ConnectClientRecvMsgCall) Return(arg0 error) *MockReverseTunnel_ConnectClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientRecvMsgCall) Do(f func(any) error) *ReverseTunnel_ConnectClientRecvMsgCall {
+func (c *MockReverseTunnel_ConnectClientRecvMsgCall) Do(f func(any) error) *MockReverseTunnel_ConnectClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientRecvMsgCall) DoAndReturn(f func(any) error) *ReverseTunnel_ConnectClientRecvMsgCall {
+func (c *MockReverseTunnel_ConnectClientRecvMsgCall) DoAndReturn(f func(any) error) *MockReverseTunnel_ConnectClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -568,31 +569,31 @@ func (m *MockReverseTunnel_ConnectClient) Send(arg0 *rpc.ConnectRequest) error {
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) Send(arg0 any) *ReverseTunnel_ConnectClientSendCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) Send(arg0 any) *MockReverseTunnel_ConnectClientSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).Send), arg0)
-	return &ReverseTunnel_ConnectClientSendCall{Call: call}
+	return &MockReverseTunnel_ConnectClientSendCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientSendCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientSendCall struct {
+// MockReverseTunnel_ConnectClientSendCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientSendCall) Return(arg0 error) *ReverseTunnel_ConnectClientSendCall {
+func (c *MockReverseTunnel_ConnectClientSendCall) Return(arg0 error) *MockReverseTunnel_ConnectClientSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientSendCall) Do(f func(*rpc.ConnectRequest) error) *ReverseTunnel_ConnectClientSendCall {
+func (c *MockReverseTunnel_ConnectClientSendCall) Do(f func(*rpc.ConnectRequest) error) *MockReverseTunnel_ConnectClientSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientSendCall) DoAndReturn(f func(*rpc.ConnectRequest) error) *ReverseTunnel_ConnectClientSendCall {
+func (c *MockReverseTunnel_ConnectClientSendCall) DoAndReturn(f func(*rpc.ConnectRequest) error) *MockReverseTunnel_ConnectClientSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -606,31 +607,31 @@ func (m *MockReverseTunnel_ConnectClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) SendMsg(arg0 any) *ReverseTunnel_ConnectClientSendMsgCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) SendMsg(arg0 any) *MockReverseTunnel_ConnectClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).SendMsg), arg0)
-	return &ReverseTunnel_ConnectClientSendMsgCall{Call: call}
+	return &MockReverseTunnel_ConnectClientSendMsgCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientSendMsgCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientSendMsgCall struct {
+// MockReverseTunnel_ConnectClientSendMsgCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientSendMsgCall) Return(arg0 error) *ReverseTunnel_ConnectClientSendMsgCall {
+func (c *MockReverseTunnel_ConnectClientSendMsgCall) Return(arg0 error) *MockReverseTunnel_ConnectClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientSendMsgCall) Do(f func(any) error) *ReverseTunnel_ConnectClientSendMsgCall {
+func (c *MockReverseTunnel_ConnectClientSendMsgCall) Do(f func(any) error) *MockReverseTunnel_ConnectClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientSendMsgCall) DoAndReturn(f func(any) error) *ReverseTunnel_ConnectClientSendMsgCall {
+func (c *MockReverseTunnel_ConnectClientSendMsgCall) DoAndReturn(f func(any) error) *MockReverseTunnel_ConnectClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -644,31 +645,31 @@ func (m *MockReverseTunnel_ConnectClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockReverseTunnel_ConnectClientMockRecorder) Trailer() *ReverseTunnel_ConnectClientTrailerCall {
+func (mr *MockReverseTunnel_ConnectClientMockRecorder) Trailer() *MockReverseTunnel_ConnectClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockReverseTunnel_ConnectClient)(nil).Trailer))
-	return &ReverseTunnel_ConnectClientTrailerCall{Call: call}
+	return &MockReverseTunnel_ConnectClientTrailerCall{Call: call}
 }
 
-// ReverseTunnel_ConnectClientTrailerCall wrap *gomock.Call
-type ReverseTunnel_ConnectClientTrailerCall struct {
+// MockReverseTunnel_ConnectClientTrailerCall wrap *gomock.Call
+type MockReverseTunnel_ConnectClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnel_ConnectClientTrailerCall) Return(arg0 metadata.MD) *ReverseTunnel_ConnectClientTrailerCall {
+func (c *MockReverseTunnel_ConnectClientTrailerCall) Return(arg0 metadata.MD) *MockReverseTunnel_ConnectClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnel_ConnectClientTrailerCall) Do(f func() metadata.MD) *ReverseTunnel_ConnectClientTrailerCall {
+func (c *MockReverseTunnel_ConnectClientTrailerCall) Do(f func() metadata.MD) *MockReverseTunnel_ConnectClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnel_ConnectClientTrailerCall) DoAndReturn(f func() metadata.MD) *ReverseTunnel_ConnectClientTrailerCall {
+func (c *MockReverseTunnel_ConnectClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockReverseTunnel_ConnectClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -710,32 +711,32 @@ func (m *MockReverseTunnelClient) Connect(arg0 context.Context, arg1 ...grpc.Cal
 }
 
 // Connect indicates an expected call of Connect.
-func (mr *MockReverseTunnelClientMockRecorder) Connect(arg0 any, arg1 ...any) *ReverseTunnelClientConnectCall {
+func (mr *MockReverseTunnelClientMockRecorder) Connect(arg0 any, arg1 ...any) *MockReverseTunnelClientConnectCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Connect", reflect.TypeOf((*MockReverseTunnelClient)(nil).Connect), varargs...)
-	return &ReverseTunnelClientConnectCall{Call: call}
+	return &MockReverseTunnelClientConnectCall{Call: call}
 }
 
-// ReverseTunnelClientConnectCall wrap *gomock.Call
-type ReverseTunnelClientConnectCall struct {
+// MockReverseTunnelClientConnectCall wrap *gomock.Call
+type MockReverseTunnelClientConnectCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ReverseTunnelClientConnectCall) Return(arg0 rpc.ReverseTunnel_ConnectClient, arg1 error) *ReverseTunnelClientConnectCall {
+func (c *MockReverseTunnelClientConnectCall) Return(arg0 rpc.ReverseTunnel_ConnectClient, arg1 error) *MockReverseTunnelClientConnectCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ReverseTunnelClientConnectCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error)) *ReverseTunnelClientConnectCall {
+func (c *MockReverseTunnelClientConnectCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error)) *MockReverseTunnelClientConnectCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ReverseTunnelClientConnectCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error)) *ReverseTunnelClientConnectCall {
+func (c *MockReverseTunnelClientConnectCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error)) *MockReverseTunnelClientConnectCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

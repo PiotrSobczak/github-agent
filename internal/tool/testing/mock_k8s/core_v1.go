@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination core_v1.go -package mock_k8s k8s.io/client-go/kubernetes/typed/core/v1 CoreV1Interface,SecretInterface
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -54,31 +55,31 @@ func (m *MockCoreV1Interface) ComponentStatuses() v12.ComponentStatusInterface {
 }
 
 // ComponentStatuses indicates an expected call of ComponentStatuses.
-func (mr *MockCoreV1InterfaceMockRecorder) ComponentStatuses() *CoreV1InterfaceComponentStatusesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) ComponentStatuses() *MockCoreV1InterfaceComponentStatusesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ComponentStatuses", reflect.TypeOf((*MockCoreV1Interface)(nil).ComponentStatuses))
-	return &CoreV1InterfaceComponentStatusesCall{Call: call}
+	return &MockCoreV1InterfaceComponentStatusesCall{Call: call}
 }
 
-// CoreV1InterfaceComponentStatusesCall wrap *gomock.Call
-type CoreV1InterfaceComponentStatusesCall struct {
+// MockCoreV1InterfaceComponentStatusesCall wrap *gomock.Call
+type MockCoreV1InterfaceComponentStatusesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceComponentStatusesCall) Return(arg0 v12.ComponentStatusInterface) *CoreV1InterfaceComponentStatusesCall {
+func (c *MockCoreV1InterfaceComponentStatusesCall) Return(arg0 v12.ComponentStatusInterface) *MockCoreV1InterfaceComponentStatusesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceComponentStatusesCall) Do(f func() v12.ComponentStatusInterface) *CoreV1InterfaceComponentStatusesCall {
+func (c *MockCoreV1InterfaceComponentStatusesCall) Do(f func() v12.ComponentStatusInterface) *MockCoreV1InterfaceComponentStatusesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceComponentStatusesCall) DoAndReturn(f func() v12.ComponentStatusInterface) *CoreV1InterfaceComponentStatusesCall {
+func (c *MockCoreV1InterfaceComponentStatusesCall) DoAndReturn(f func() v12.ComponentStatusInterface) *MockCoreV1InterfaceComponentStatusesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -92,31 +93,31 @@ func (m *MockCoreV1Interface) ConfigMaps(arg0 string) v12.ConfigMapInterface {
 }
 
 // ConfigMaps indicates an expected call of ConfigMaps.
-func (mr *MockCoreV1InterfaceMockRecorder) ConfigMaps(arg0 any) *CoreV1InterfaceConfigMapsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) ConfigMaps(arg0 any) *MockCoreV1InterfaceConfigMapsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ConfigMaps", reflect.TypeOf((*MockCoreV1Interface)(nil).ConfigMaps), arg0)
-	return &CoreV1InterfaceConfigMapsCall{Call: call}
+	return &MockCoreV1InterfaceConfigMapsCall{Call: call}
 }
 
-// CoreV1InterfaceConfigMapsCall wrap *gomock.Call
-type CoreV1InterfaceConfigMapsCall struct {
+// MockCoreV1InterfaceConfigMapsCall wrap *gomock.Call
+type MockCoreV1InterfaceConfigMapsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceConfigMapsCall) Return(arg0 v12.ConfigMapInterface) *CoreV1InterfaceConfigMapsCall {
+func (c *MockCoreV1InterfaceConfigMapsCall) Return(arg0 v12.ConfigMapInterface) *MockCoreV1InterfaceConfigMapsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceConfigMapsCall) Do(f func(string) v12.ConfigMapInterface) *CoreV1InterfaceConfigMapsCall {
+func (c *MockCoreV1InterfaceConfigMapsCall) Do(f func(string) v12.ConfigMapInterface) *MockCoreV1InterfaceConfigMapsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceConfigMapsCall) DoAndReturn(f func(string) v12.ConfigMapInterface) *CoreV1InterfaceConfigMapsCall {
+func (c *MockCoreV1InterfaceConfigMapsCall) DoAndReturn(f func(string) v12.ConfigMapInterface) *MockCoreV1InterfaceConfigMapsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -130,31 +131,31 @@ func (m *MockCoreV1Interface) Endpoints(arg0 string) v12.EndpointsInterface {
 }
 
 // Endpoints indicates an expected call of Endpoints.
-func (mr *MockCoreV1InterfaceMockRecorder) Endpoints(arg0 any) *CoreV1InterfaceEndpointsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Endpoints(arg0 any) *MockCoreV1InterfaceEndpointsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Endpoints", reflect.TypeOf((*MockCoreV1Interface)(nil).Endpoints), arg0)
-	return &CoreV1InterfaceEndpointsCall{Call: call}
+	return &MockCoreV1InterfaceEndpointsCall{Call: call}
 }
 
-// CoreV1InterfaceEndpointsCall wrap *gomock.Call
-type CoreV1InterfaceEndpointsCall struct {
+// MockCoreV1InterfaceEndpointsCall wrap *gomock.Call
+type MockCoreV1InterfaceEndpointsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceEndpointsCall) Return(arg0 v12.EndpointsInterface) *CoreV1InterfaceEndpointsCall {
+func (c *MockCoreV1InterfaceEndpointsCall) Return(arg0 v12.EndpointsInterface) *MockCoreV1InterfaceEndpointsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceEndpointsCall) Do(f func(string) v12.EndpointsInterface) *CoreV1InterfaceEndpointsCall {
+func (c *MockCoreV1InterfaceEndpointsCall) Do(f func(string) v12.EndpointsInterface) *MockCoreV1InterfaceEndpointsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceEndpointsCall) DoAndReturn(f func(string) v12.EndpointsInterface) *CoreV1InterfaceEndpointsCall {
+func (c *MockCoreV1InterfaceEndpointsCall) DoAndReturn(f func(string) v12.EndpointsInterface) *MockCoreV1InterfaceEndpointsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -168,31 +169,31 @@ func (m *MockCoreV1Interface) Events(arg0 string) v12.EventInterface {
 }
 
 // Events indicates an expected call of Events.
-func (mr *MockCoreV1InterfaceMockRecorder) Events(arg0 any) *CoreV1InterfaceEventsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Events(arg0 any) *MockCoreV1InterfaceEventsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Events", reflect.TypeOf((*MockCoreV1Interface)(nil).Events), arg0)
-	return &CoreV1InterfaceEventsCall{Call: call}
+	return &MockCoreV1InterfaceEventsCall{Call: call}
 }
 
-// CoreV1InterfaceEventsCall wrap *gomock.Call
-type CoreV1InterfaceEventsCall struct {
+// MockCoreV1InterfaceEventsCall wrap *gomock.Call
+type MockCoreV1InterfaceEventsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceEventsCall) Return(arg0 v12.EventInterface) *CoreV1InterfaceEventsCall {
+func (c *MockCoreV1InterfaceEventsCall) Return(arg0 v12.EventInterface) *MockCoreV1InterfaceEventsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceEventsCall) Do(f func(string) v12.EventInterface) *CoreV1InterfaceEventsCall {
+func (c *MockCoreV1InterfaceEventsCall) Do(f func(string) v12.EventInterface) *MockCoreV1InterfaceEventsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceEventsCall) DoAndReturn(f func(string) v12.EventInterface) *CoreV1InterfaceEventsCall {
+func (c *MockCoreV1InterfaceEventsCall) DoAndReturn(f func(string) v12.EventInterface) *MockCoreV1InterfaceEventsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -206,31 +207,31 @@ func (m *MockCoreV1Interface) LimitRanges(arg0 string) v12.LimitRangeInterface {
 }
 
 // LimitRanges indicates an expected call of LimitRanges.
-func (mr *MockCoreV1InterfaceMockRecorder) LimitRanges(arg0 any) *CoreV1InterfaceLimitRangesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) LimitRanges(arg0 any) *MockCoreV1InterfaceLimitRangesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LimitRanges", reflect.TypeOf((*MockCoreV1Interface)(nil).LimitRanges), arg0)
-	return &CoreV1InterfaceLimitRangesCall{Call: call}
+	return &MockCoreV1InterfaceLimitRangesCall{Call: call}
 }
 
-// CoreV1InterfaceLimitRangesCall wrap *gomock.Call
-type CoreV1InterfaceLimitRangesCall struct {
+// MockCoreV1InterfaceLimitRangesCall wrap *gomock.Call
+type MockCoreV1InterfaceLimitRangesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceLimitRangesCall) Return(arg0 v12.LimitRangeInterface) *CoreV1InterfaceLimitRangesCall {
+func (c *MockCoreV1InterfaceLimitRangesCall) Return(arg0 v12.LimitRangeInterface) *MockCoreV1InterfaceLimitRangesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceLimitRangesCall) Do(f func(string) v12.LimitRangeInterface) *CoreV1InterfaceLimitRangesCall {
+func (c *MockCoreV1InterfaceLimitRangesCall) Do(f func(string) v12.LimitRangeInterface) *MockCoreV1InterfaceLimitRangesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceLimitRangesCall) DoAndReturn(f func(string) v12.LimitRangeInterface) *CoreV1InterfaceLimitRangesCall {
+func (c *MockCoreV1InterfaceLimitRangesCall) DoAndReturn(f func(string) v12.LimitRangeInterface) *MockCoreV1InterfaceLimitRangesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -244,31 +245,31 @@ func (m *MockCoreV1Interface) Namespaces() v12.NamespaceInterface {
 }
 
 // Namespaces indicates an expected call of Namespaces.
-func (mr *MockCoreV1InterfaceMockRecorder) Namespaces() *CoreV1InterfaceNamespacesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Namespaces() *MockCoreV1InterfaceNamespacesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Namespaces", reflect.TypeOf((*MockCoreV1Interface)(nil).Namespaces))
-	return &CoreV1InterfaceNamespacesCall{Call: call}
+	return &MockCoreV1InterfaceNamespacesCall{Call: call}
 }
 
-// CoreV1InterfaceNamespacesCall wrap *gomock.Call
-type CoreV1InterfaceNamespacesCall struct {
+// MockCoreV1InterfaceNamespacesCall wrap *gomock.Call
+type MockCoreV1InterfaceNamespacesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceNamespacesCall) Return(arg0 v12.NamespaceInterface) *CoreV1InterfaceNamespacesCall {
+func (c *MockCoreV1InterfaceNamespacesCall) Return(arg0 v12.NamespaceInterface) *MockCoreV1InterfaceNamespacesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceNamespacesCall) Do(f func() v12.NamespaceInterface) *CoreV1InterfaceNamespacesCall {
+func (c *MockCoreV1InterfaceNamespacesCall) Do(f func() v12.NamespaceInterface) *MockCoreV1InterfaceNamespacesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceNamespacesCall) DoAndReturn(f func() v12.NamespaceInterface) *CoreV1InterfaceNamespacesCall {
+func (c *MockCoreV1InterfaceNamespacesCall) DoAndReturn(f func() v12.NamespaceInterface) *MockCoreV1InterfaceNamespacesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -282,31 +283,31 @@ func (m *MockCoreV1Interface) Nodes() v12.NodeInterface {
 }
 
 // Nodes indicates an expected call of Nodes.
-func (mr *MockCoreV1InterfaceMockRecorder) Nodes() *CoreV1InterfaceNodesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Nodes() *MockCoreV1InterfaceNodesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Nodes", reflect.TypeOf((*MockCoreV1Interface)(nil).Nodes))
-	return &CoreV1InterfaceNodesCall{Call: call}
+	return &MockCoreV1InterfaceNodesCall{Call: call}
 }
 
-// CoreV1InterfaceNodesCall wrap *gomock.Call
-type CoreV1InterfaceNodesCall struct {
+// MockCoreV1InterfaceNodesCall wrap *gomock.Call
+type MockCoreV1InterfaceNodesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceNodesCall) Return(arg0 v12.NodeInterface) *CoreV1InterfaceNodesCall {
+func (c *MockCoreV1InterfaceNodesCall) Return(arg0 v12.NodeInterface) *MockCoreV1InterfaceNodesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceNodesCall) Do(f func() v12.NodeInterface) *CoreV1InterfaceNodesCall {
+func (c *MockCoreV1InterfaceNodesCall) Do(f func() v12.NodeInterface) *MockCoreV1InterfaceNodesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceNodesCall) DoAndReturn(f func() v12.NodeInterface) *CoreV1InterfaceNodesCall {
+func (c *MockCoreV1InterfaceNodesCall) DoAndReturn(f func() v12.NodeInterface) *MockCoreV1InterfaceNodesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -320,31 +321,31 @@ func (m *MockCoreV1Interface) PersistentVolumeClaims(arg0 string) v12.Persistent
 }
 
 // PersistentVolumeClaims indicates an expected call of PersistentVolumeClaims.
-func (mr *MockCoreV1InterfaceMockRecorder) PersistentVolumeClaims(arg0 any) *CoreV1InterfacePersistentVolumeClaimsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) PersistentVolumeClaims(arg0 any) *MockCoreV1InterfacePersistentVolumeClaimsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PersistentVolumeClaims", reflect.TypeOf((*MockCoreV1Interface)(nil).PersistentVolumeClaims), arg0)
-	return &CoreV1InterfacePersistentVolumeClaimsCall{Call: call}
+	return &MockCoreV1InterfacePersistentVolumeClaimsCall{Call: call}
 }
 
-// CoreV1InterfacePersistentVolumeClaimsCall wrap *gomock.Call
-type CoreV1InterfacePersistentVolumeClaimsCall struct {
+// MockCoreV1InterfacePersistentVolumeClaimsCall wrap *gomock.Call
+type MockCoreV1InterfacePersistentVolumeClaimsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfacePersistentVolumeClaimsCall) Return(arg0 v12.PersistentVolumeClaimInterface) *CoreV1InterfacePersistentVolumeClaimsCall {
+func (c *MockCoreV1InterfacePersistentVolumeClaimsCall) Return(arg0 v12.PersistentVolumeClaimInterface) *MockCoreV1InterfacePersistentVolumeClaimsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfacePersistentVolumeClaimsCall) Do(f func(string) v12.PersistentVolumeClaimInterface) *CoreV1InterfacePersistentVolumeClaimsCall {
+func (c *MockCoreV1InterfacePersistentVolumeClaimsCall) Do(f func(string) v12.PersistentVolumeClaimInterface) *MockCoreV1InterfacePersistentVolumeClaimsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfacePersistentVolumeClaimsCall) DoAndReturn(f func(string) v12.PersistentVolumeClaimInterface) *CoreV1InterfacePersistentVolumeClaimsCall {
+func (c *MockCoreV1InterfacePersistentVolumeClaimsCall) DoAndReturn(f func(string) v12.PersistentVolumeClaimInterface) *MockCoreV1InterfacePersistentVolumeClaimsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -358,31 +359,31 @@ func (m *MockCoreV1Interface) PersistentVolumes() v12.PersistentVolumeInterface 
 }
 
 // PersistentVolumes indicates an expected call of PersistentVolumes.
-func (mr *MockCoreV1InterfaceMockRecorder) PersistentVolumes() *CoreV1InterfacePersistentVolumesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) PersistentVolumes() *MockCoreV1InterfacePersistentVolumesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PersistentVolumes", reflect.TypeOf((*MockCoreV1Interface)(nil).PersistentVolumes))
-	return &CoreV1InterfacePersistentVolumesCall{Call: call}
+	return &MockCoreV1InterfacePersistentVolumesCall{Call: call}
 }
 
-// CoreV1InterfacePersistentVolumesCall wrap *gomock.Call
-type CoreV1InterfacePersistentVolumesCall struct {
+// MockCoreV1InterfacePersistentVolumesCall wrap *gomock.Call
+type MockCoreV1InterfacePersistentVolumesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfacePersistentVolumesCall) Return(arg0 v12.PersistentVolumeInterface) *CoreV1InterfacePersistentVolumesCall {
+func (c *MockCoreV1InterfacePersistentVolumesCall) Return(arg0 v12.PersistentVolumeInterface) *MockCoreV1InterfacePersistentVolumesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfacePersistentVolumesCall) Do(f func() v12.PersistentVolumeInterface) *CoreV1InterfacePersistentVolumesCall {
+func (c *MockCoreV1InterfacePersistentVolumesCall) Do(f func() v12.PersistentVolumeInterface) *MockCoreV1InterfacePersistentVolumesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfacePersistentVolumesCall) DoAndReturn(f func() v12.PersistentVolumeInterface) *CoreV1InterfacePersistentVolumesCall {
+func (c *MockCoreV1InterfacePersistentVolumesCall) DoAndReturn(f func() v12.PersistentVolumeInterface) *MockCoreV1InterfacePersistentVolumesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -396,31 +397,31 @@ func (m *MockCoreV1Interface) PodTemplates(arg0 string) v12.PodTemplateInterface
 }
 
 // PodTemplates indicates an expected call of PodTemplates.
-func (mr *MockCoreV1InterfaceMockRecorder) PodTemplates(arg0 any) *CoreV1InterfacePodTemplatesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) PodTemplates(arg0 any) *MockCoreV1InterfacePodTemplatesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PodTemplates", reflect.TypeOf((*MockCoreV1Interface)(nil).PodTemplates), arg0)
-	return &CoreV1InterfacePodTemplatesCall{Call: call}
+	return &MockCoreV1InterfacePodTemplatesCall{Call: call}
 }
 
-// CoreV1InterfacePodTemplatesCall wrap *gomock.Call
-type CoreV1InterfacePodTemplatesCall struct {
+// MockCoreV1InterfacePodTemplatesCall wrap *gomock.Call
+type MockCoreV1InterfacePodTemplatesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfacePodTemplatesCall) Return(arg0 v12.PodTemplateInterface) *CoreV1InterfacePodTemplatesCall {
+func (c *MockCoreV1InterfacePodTemplatesCall) Return(arg0 v12.PodTemplateInterface) *MockCoreV1InterfacePodTemplatesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfacePodTemplatesCall) Do(f func(string) v12.PodTemplateInterface) *CoreV1InterfacePodTemplatesCall {
+func (c *MockCoreV1InterfacePodTemplatesCall) Do(f func(string) v12.PodTemplateInterface) *MockCoreV1InterfacePodTemplatesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfacePodTemplatesCall) DoAndReturn(f func(string) v12.PodTemplateInterface) *CoreV1InterfacePodTemplatesCall {
+func (c *MockCoreV1InterfacePodTemplatesCall) DoAndReturn(f func(string) v12.PodTemplateInterface) *MockCoreV1InterfacePodTemplatesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -434,31 +435,31 @@ func (m *MockCoreV1Interface) Pods(arg0 string) v12.PodInterface {
 }
 
 // Pods indicates an expected call of Pods.
-func (mr *MockCoreV1InterfaceMockRecorder) Pods(arg0 any) *CoreV1InterfacePodsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Pods(arg0 any) *MockCoreV1InterfacePodsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Pods", reflect.TypeOf((*MockCoreV1Interface)(nil).Pods), arg0)
-	return &CoreV1InterfacePodsCall{Call: call}
+	return &MockCoreV1InterfacePodsCall{Call: call}
 }
 
-// CoreV1InterfacePodsCall wrap *gomock.Call
-type CoreV1InterfacePodsCall struct {
+// MockCoreV1InterfacePodsCall wrap *gomock.Call
+type MockCoreV1InterfacePodsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfacePodsCall) Return(arg0 v12.PodInterface) *CoreV1InterfacePodsCall {
+func (c *MockCoreV1InterfacePodsCall) Return(arg0 v12.PodInterface) *MockCoreV1InterfacePodsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfacePodsCall) Do(f func(string) v12.PodInterface) *CoreV1InterfacePodsCall {
+func (c *MockCoreV1InterfacePodsCall) Do(f func(string) v12.PodInterface) *MockCoreV1InterfacePodsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfacePodsCall) DoAndReturn(f func(string) v12.PodInterface) *CoreV1InterfacePodsCall {
+func (c *MockCoreV1InterfacePodsCall) DoAndReturn(f func(string) v12.PodInterface) *MockCoreV1InterfacePodsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -472,31 +473,31 @@ func (m *MockCoreV1Interface) RESTClient() rest.Interface {
 }
 
 // RESTClient indicates an expected call of RESTClient.
-func (mr *MockCoreV1InterfaceMockRecorder) RESTClient() *CoreV1InterfaceRESTClientCall {
+func (mr *MockCoreV1InterfaceMockRecorder) RESTClient() *MockCoreV1InterfaceRESTClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTClient", reflect.TypeOf((*MockCoreV1Interface)(nil).RESTClient))
-	return &CoreV1InterfaceRESTClientCall{Call: call}
+	return &MockCoreV1InterfaceRESTClientCall{Call: call}
 }
 
-// CoreV1InterfaceRESTClientCall wrap *gomock.Call
-type CoreV1InterfaceRESTClientCall struct {
+// MockCoreV1InterfaceRESTClientCall wrap *gomock.Call
+type MockCoreV1InterfaceRESTClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceRESTClientCall) Return(arg0 rest.Interface) *CoreV1InterfaceRESTClientCall {
+func (c *MockCoreV1InterfaceRESTClientCall) Return(arg0 rest.Interface) *MockCoreV1InterfaceRESTClientCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceRESTClientCall) Do(f func() rest.Interface) *CoreV1InterfaceRESTClientCall {
+func (c *MockCoreV1InterfaceRESTClientCall) Do(f func() rest.Interface) *MockCoreV1InterfaceRESTClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceRESTClientCall) DoAndReturn(f func() rest.Interface) *CoreV1InterfaceRESTClientCall {
+func (c *MockCoreV1InterfaceRESTClientCall) DoAndReturn(f func() rest.Interface) *MockCoreV1InterfaceRESTClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -510,31 +511,31 @@ func (m *MockCoreV1Interface) ReplicationControllers(arg0 string) v12.Replicatio
 }
 
 // ReplicationControllers indicates an expected call of ReplicationControllers.
-func (mr *MockCoreV1InterfaceMockRecorder) ReplicationControllers(arg0 any) *CoreV1InterfaceReplicationControllersCall {
+func (mr *MockCoreV1InterfaceMockRecorder) ReplicationControllers(arg0 any) *MockCoreV1InterfaceReplicationControllersCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReplicationControllers", reflect.TypeOf((*MockCoreV1Interface)(nil).ReplicationControllers), arg0)
-	return &CoreV1InterfaceReplicationControllersCall{Call: call}
+	return &MockCoreV1InterfaceReplicationControllersCall{Call: call}
 }
 
-// CoreV1InterfaceReplicationControllersCall wrap *gomock.Call
-type CoreV1InterfaceReplicationControllersCall struct {
+// MockCoreV1InterfaceReplicationControllersCall wrap *gomock.Call
+type MockCoreV1InterfaceReplicationControllersCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceReplicationControllersCall) Return(arg0 v12.ReplicationControllerInterface) *CoreV1InterfaceReplicationControllersCall {
+func (c *MockCoreV1InterfaceReplicationControllersCall) Return(arg0 v12.ReplicationControllerInterface) *MockCoreV1InterfaceReplicationControllersCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceReplicationControllersCall) Do(f func(string) v12.ReplicationControllerInterface) *CoreV1InterfaceReplicationControllersCall {
+func (c *MockCoreV1InterfaceReplicationControllersCall) Do(f func(string) v12.ReplicationControllerInterface) *MockCoreV1InterfaceReplicationControllersCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceReplicationControllersCall) DoAndReturn(f func(string) v12.ReplicationControllerInterface) *CoreV1InterfaceReplicationControllersCall {
+func (c *MockCoreV1InterfaceReplicationControllersCall) DoAndReturn(f func(string) v12.ReplicationControllerInterface) *MockCoreV1InterfaceReplicationControllersCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -548,31 +549,31 @@ func (m *MockCoreV1Interface) ResourceQuotas(arg0 string) v12.ResourceQuotaInter
 }
 
 // ResourceQuotas indicates an expected call of ResourceQuotas.
-func (mr *MockCoreV1InterfaceMockRecorder) ResourceQuotas(arg0 any) *CoreV1InterfaceResourceQuotasCall {
+func (mr *MockCoreV1InterfaceMockRecorder) ResourceQuotas(arg0 any) *MockCoreV1InterfaceResourceQuotasCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceQuotas", reflect.TypeOf((*MockCoreV1Interface)(nil).ResourceQuotas), arg0)
-	return &CoreV1InterfaceResourceQuotasCall{Call: call}
+	return &MockCoreV1InterfaceResourceQuotasCall{Call: call}
 }
 
-// CoreV1InterfaceResourceQuotasCall wrap *gomock.Call
-type CoreV1InterfaceResourceQuotasCall struct {
+// MockCoreV1InterfaceResourceQuotasCall wrap *gomock.Call
+type MockCoreV1InterfaceResourceQuotasCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceResourceQuotasCall) Return(arg0 v12.ResourceQuotaInterface) *CoreV1InterfaceResourceQuotasCall {
+func (c *MockCoreV1InterfaceResourceQuotasCall) Return(arg0 v12.ResourceQuotaInterface) *MockCoreV1InterfaceResourceQuotasCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceResourceQuotasCall) Do(f func(string) v12.ResourceQuotaInterface) *CoreV1InterfaceResourceQuotasCall {
+func (c *MockCoreV1InterfaceResourceQuotasCall) Do(f func(string) v12.ResourceQuotaInterface) *MockCoreV1InterfaceResourceQuotasCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceResourceQuotasCall) DoAndReturn(f func(string) v12.ResourceQuotaInterface) *CoreV1InterfaceResourceQuotasCall {
+func (c *MockCoreV1InterfaceResourceQuotasCall) DoAndReturn(f func(string) v12.ResourceQuotaInterface) *MockCoreV1InterfaceResourceQuotasCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -586,31 +587,31 @@ func (m *MockCoreV1Interface) Secrets(arg0 string) v12.SecretInterface {
 }
 
 // Secrets indicates an expected call of Secrets.
-func (mr *MockCoreV1InterfaceMockRecorder) Secrets(arg0 any) *CoreV1InterfaceSecretsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Secrets(arg0 any) *MockCoreV1InterfaceSecretsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Secrets", reflect.TypeOf((*MockCoreV1Interface)(nil).Secrets), arg0)
-	return &CoreV1InterfaceSecretsCall{Call: call}
+	return &MockCoreV1InterfaceSecretsCall{Call: call}
 }
 
-// CoreV1InterfaceSecretsCall wrap *gomock.Call
-type CoreV1InterfaceSecretsCall struct {
+// MockCoreV1InterfaceSecretsCall wrap *gomock.Call
+type MockCoreV1InterfaceSecretsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceSecretsCall) Return(arg0 v12.SecretInterface) *CoreV1InterfaceSecretsCall {
+func (c *MockCoreV1InterfaceSecretsCall) Return(arg0 v12.SecretInterface) *MockCoreV1InterfaceSecretsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceSecretsCall) Do(f func(string) v12.SecretInterface) *CoreV1InterfaceSecretsCall {
+func (c *MockCoreV1InterfaceSecretsCall) Do(f func(string) v12.SecretInterface) *MockCoreV1InterfaceSecretsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceSecretsCall) DoAndReturn(f func(string) v12.SecretInterface) *CoreV1InterfaceSecretsCall {
+func (c *MockCoreV1InterfaceSecretsCall) DoAndReturn(f func(string) v12.SecretInterface) *MockCoreV1InterfaceSecretsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -624,31 +625,31 @@ func (m *MockCoreV1Interface) ServiceAccounts(arg0 string) v12.ServiceAccountInt
 }
 
 // ServiceAccounts indicates an expected call of ServiceAccounts.
-func (mr *MockCoreV1InterfaceMockRecorder) ServiceAccounts(arg0 any) *CoreV1InterfaceServiceAccountsCall {
+func (mr *MockCoreV1InterfaceMockRecorder) ServiceAccounts(arg0 any) *MockCoreV1InterfaceServiceAccountsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccounts", reflect.TypeOf((*MockCoreV1Interface)(nil).ServiceAccounts), arg0)
-	return &CoreV1InterfaceServiceAccountsCall{Call: call}
+	return &MockCoreV1InterfaceServiceAccountsCall{Call: call}
 }
 
-// CoreV1InterfaceServiceAccountsCall wrap *gomock.Call
-type CoreV1InterfaceServiceAccountsCall struct {
+// MockCoreV1InterfaceServiceAccountsCall wrap *gomock.Call
+type MockCoreV1InterfaceServiceAccountsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceServiceAccountsCall) Return(arg0 v12.ServiceAccountInterface) *CoreV1InterfaceServiceAccountsCall {
+func (c *MockCoreV1InterfaceServiceAccountsCall) Return(arg0 v12.ServiceAccountInterface) *MockCoreV1InterfaceServiceAccountsCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceServiceAccountsCall) Do(f func(string) v12.ServiceAccountInterface) *CoreV1InterfaceServiceAccountsCall {
+func (c *MockCoreV1InterfaceServiceAccountsCall) Do(f func(string) v12.ServiceAccountInterface) *MockCoreV1InterfaceServiceAccountsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceServiceAccountsCall) DoAndReturn(f func(string) v12.ServiceAccountInterface) *CoreV1InterfaceServiceAccountsCall {
+func (c *MockCoreV1InterfaceServiceAccountsCall) DoAndReturn(f func(string) v12.ServiceAccountInterface) *MockCoreV1InterfaceServiceAccountsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -662,31 +663,31 @@ func (m *MockCoreV1Interface) Services(arg0 string) v12.ServiceInterface {
 }
 
 // Services indicates an expected call of Services.
-func (mr *MockCoreV1InterfaceMockRecorder) Services(arg0 any) *CoreV1InterfaceServicesCall {
+func (mr *MockCoreV1InterfaceMockRecorder) Services(arg0 any) *MockCoreV1InterfaceServicesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Services", reflect.TypeOf((*MockCoreV1Interface)(nil).Services), arg0)
-	return &CoreV1InterfaceServicesCall{Call: call}
+	return &MockCoreV1InterfaceServicesCall{Call: call}
 }
 
-// CoreV1InterfaceServicesCall wrap *gomock.Call
-type CoreV1InterfaceServicesCall struct {
+// MockCoreV1InterfaceServicesCall wrap *gomock.Call
+type MockCoreV1InterfaceServicesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CoreV1InterfaceServicesCall) Return(arg0 v12.ServiceInterface) *CoreV1InterfaceServicesCall {
+func (c *MockCoreV1InterfaceServicesCall) Return(arg0 v12.ServiceInterface) *MockCoreV1InterfaceServicesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CoreV1InterfaceServicesCall) Do(f func(string) v12.ServiceInterface) *CoreV1InterfaceServicesCall {
+func (c *MockCoreV1InterfaceServicesCall) Do(f func(string) v12.ServiceInterface) *MockCoreV1InterfaceServicesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CoreV1InterfaceServicesCall) DoAndReturn(f func(string) v12.ServiceInterface) *CoreV1InterfaceServicesCall {
+func (c *MockCoreV1InterfaceServicesCall) DoAndReturn(f func(string) v12.ServiceInterface) *MockCoreV1InterfaceServicesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -724,31 +725,31 @@ func (m *MockSecretInterface) Apply(arg0 context.Context, arg1 *v11.SecretApplyC
 }
 
 // Apply indicates an expected call of Apply.
-func (mr *MockSecretInterfaceMockRecorder) Apply(arg0, arg1, arg2 any) *SecretInterfaceApplyCall {
+func (mr *MockSecretInterfaceMockRecorder) Apply(arg0, arg1, arg2 any) *MockSecretInterfaceApplyCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Apply", reflect.TypeOf((*MockSecretInterface)(nil).Apply), arg0, arg1, arg2)
-	return &SecretInterfaceApplyCall{Call: call}
+	return &MockSecretInterfaceApplyCall{Call: call}
 }
 
-// SecretInterfaceApplyCall wrap *gomock.Call
-type SecretInterfaceApplyCall struct {
+// MockSecretInterfaceApplyCall wrap *gomock.Call
+type MockSecretInterfaceApplyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceApplyCall) Return(arg0 *v1.Secret, arg1 error) *SecretInterfaceApplyCall {
+func (c *MockSecretInterfaceApplyCall) Return(arg0 *v1.Secret, arg1 error) *MockSecretInterfaceApplyCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceApplyCall) Do(f func(context.Context, *v11.SecretApplyConfiguration, v10.ApplyOptions) (*v1.Secret, error)) *SecretInterfaceApplyCall {
+func (c *MockSecretInterfaceApplyCall) Do(f func(context.Context, *v11.SecretApplyConfiguration, v10.ApplyOptions) (*v1.Secret, error)) *MockSecretInterfaceApplyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceApplyCall) DoAndReturn(f func(context.Context, *v11.SecretApplyConfiguration, v10.ApplyOptions) (*v1.Secret, error)) *SecretInterfaceApplyCall {
+func (c *MockSecretInterfaceApplyCall) DoAndReturn(f func(context.Context, *v11.SecretApplyConfiguration, v10.ApplyOptions) (*v1.Secret, error)) *MockSecretInterfaceApplyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -763,31 +764,31 @@ func (m *MockSecretInterface) Create(arg0 context.Context, arg1 *v1.Secret, arg2
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockSecretInterfaceMockRecorder) Create(arg0, arg1, arg2 any) *SecretInterfaceCreateCall {
+func (mr *MockSecretInterfaceMockRecorder) Create(arg0, arg1, arg2 any) *MockSecretInterfaceCreateCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockSecretInterface)(nil).Create), arg0, arg1, arg2)
-	return &SecretInterfaceCreateCall{Call: call}
+	return &MockSecretInterfaceCreateCall{Call: call}
 }
 
-// SecretInterfaceCreateCall wrap *gomock.Call
-type SecretInterfaceCreateCall struct {
+// MockSecretInterfaceCreateCall wrap *gomock.Call
+type MockSecretInterfaceCreateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceCreateCall) Return(arg0 *v1.Secret, arg1 error) *SecretInterfaceCreateCall {
+func (c *MockSecretInterfaceCreateCall) Return(arg0 *v1.Secret, arg1 error) *MockSecretInterfaceCreateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceCreateCall) Do(f func(context.Context, *v1.Secret, v10.CreateOptions) (*v1.Secret, error)) *SecretInterfaceCreateCall {
+func (c *MockSecretInterfaceCreateCall) Do(f func(context.Context, *v1.Secret, v10.CreateOptions) (*v1.Secret, error)) *MockSecretInterfaceCreateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceCreateCall) DoAndReturn(f func(context.Context, *v1.Secret, v10.CreateOptions) (*v1.Secret, error)) *SecretInterfaceCreateCall {
+func (c *MockSecretInterfaceCreateCall) DoAndReturn(f func(context.Context, *v1.Secret, v10.CreateOptions) (*v1.Secret, error)) *MockSecretInterfaceCreateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -801,31 +802,31 @@ func (m *MockSecretInterface) Delete(arg0 context.Context, arg1 string, arg2 v10
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockSecretInterfaceMockRecorder) Delete(arg0, arg1, arg2 any) *SecretInterfaceDeleteCall {
+func (mr *MockSecretInterfaceMockRecorder) Delete(arg0, arg1, arg2 any) *MockSecretInterfaceDeleteCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockSecretInterface)(nil).Delete), arg0, arg1, arg2)
-	return &SecretInterfaceDeleteCall{Call: call}
+	return &MockSecretInterfaceDeleteCall{Call: call}
 }
 
-// SecretInterfaceDeleteCall wrap *gomock.Call
-type SecretInterfaceDeleteCall struct {
+// MockSecretInterfaceDeleteCall wrap *gomock.Call
+type MockSecretInterfaceDeleteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceDeleteCall) Return(arg0 error) *SecretInterfaceDeleteCall {
+func (c *MockSecretInterfaceDeleteCall) Return(arg0 error) *MockSecretInterfaceDeleteCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceDeleteCall) Do(f func(context.Context, string, v10.DeleteOptions) error) *SecretInterfaceDeleteCall {
+func (c *MockSecretInterfaceDeleteCall) Do(f func(context.Context, string, v10.DeleteOptions) error) *MockSecretInterfaceDeleteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v10.DeleteOptions) error) *SecretInterfaceDeleteCall {
+func (c *MockSecretInterfaceDeleteCall) DoAndReturn(f func(context.Context, string, v10.DeleteOptions) error) *MockSecretInterfaceDeleteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -839,31 +840,31 @@ func (m *MockSecretInterface) DeleteCollection(arg0 context.Context, arg1 v10.De
 }
 
 // DeleteCollection indicates an expected call of DeleteCollection.
-func (mr *MockSecretInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *SecretInterfaceDeleteCollectionCall {
+func (mr *MockSecretInterfaceMockRecorder) DeleteCollection(arg0, arg1, arg2 any) *MockSecretInterfaceDeleteCollectionCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCollection", reflect.TypeOf((*MockSecretInterface)(nil).DeleteCollection), arg0, arg1, arg2)
-	return &SecretInterfaceDeleteCollectionCall{Call: call}
+	return &MockSecretInterfaceDeleteCollectionCall{Call: call}
 }
 
-// SecretInterfaceDeleteCollectionCall wrap *gomock.Call
-type SecretInterfaceDeleteCollectionCall struct {
+// MockSecretInterfaceDeleteCollectionCall wrap *gomock.Call
+type MockSecretInterfaceDeleteCollectionCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceDeleteCollectionCall) Return(arg0 error) *SecretInterfaceDeleteCollectionCall {
+func (c *MockSecretInterfaceDeleteCollectionCall) Return(arg0 error) *MockSecretInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceDeleteCollectionCall) Do(f func(context.Context, v10.DeleteOptions, v10.ListOptions) error) *SecretInterfaceDeleteCollectionCall {
+func (c *MockSecretInterfaceDeleteCollectionCall) Do(f func(context.Context, v10.DeleteOptions, v10.ListOptions) error) *MockSecretInterfaceDeleteCollectionCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v10.DeleteOptions, v10.ListOptions) error) *SecretInterfaceDeleteCollectionCall {
+func (c *MockSecretInterfaceDeleteCollectionCall) DoAndReturn(f func(context.Context, v10.DeleteOptions, v10.ListOptions) error) *MockSecretInterfaceDeleteCollectionCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -878,31 +879,31 @@ func (m *MockSecretInterface) Get(arg0 context.Context, arg1 string, arg2 v10.Ge
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockSecretInterfaceMockRecorder) Get(arg0, arg1, arg2 any) *SecretInterfaceGetCall {
+func (mr *MockSecretInterfaceMockRecorder) Get(arg0, arg1, arg2 any) *MockSecretInterfaceGetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockSecretInterface)(nil).Get), arg0, arg1, arg2)
-	return &SecretInterfaceGetCall{Call: call}
+	return &MockSecretInterfaceGetCall{Call: call}
 }
 
-// SecretInterfaceGetCall wrap *gomock.Call
-type SecretInterfaceGetCall struct {
+// MockSecretInterfaceGetCall wrap *gomock.Call
+type MockSecretInterfaceGetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceGetCall) Return(arg0 *v1.Secret, arg1 error) *SecretInterfaceGetCall {
+func (c *MockSecretInterfaceGetCall) Return(arg0 *v1.Secret, arg1 error) *MockSecretInterfaceGetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceGetCall) Do(f func(context.Context, string, v10.GetOptions) (*v1.Secret, error)) *SecretInterfaceGetCall {
+func (c *MockSecretInterfaceGetCall) Do(f func(context.Context, string, v10.GetOptions) (*v1.Secret, error)) *MockSecretInterfaceGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceGetCall) DoAndReturn(f func(context.Context, string, v10.GetOptions) (*v1.Secret, error)) *SecretInterfaceGetCall {
+func (c *MockSecretInterfaceGetCall) DoAndReturn(f func(context.Context, string, v10.GetOptions) (*v1.Secret, error)) *MockSecretInterfaceGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -917,31 +918,31 @@ func (m *MockSecretInterface) List(arg0 context.Context, arg1 v10.ListOptions) (
 }
 
 // List indicates an expected call of List.
-func (mr *MockSecretInterfaceMockRecorder) List(arg0, arg1 any) *SecretInterfaceListCall {
+func (mr *MockSecretInterfaceMockRecorder) List(arg0, arg1 any) *MockSecretInterfaceListCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockSecretInterface)(nil).List), arg0, arg1)
-	return &SecretInterfaceListCall{Call: call}
+	return &MockSecretInterfaceListCall{Call: call}
 }
 
-// SecretInterfaceListCall wrap *gomock.Call
-type SecretInterfaceListCall struct {
+// MockSecretInterfaceListCall wrap *gomock.Call
+type MockSecretInterfaceListCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceListCall) Return(arg0 *v1.SecretList, arg1 error) *SecretInterfaceListCall {
+func (c *MockSecretInterfaceListCall) Return(arg0 *v1.SecretList, arg1 error) *MockSecretInterfaceListCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceListCall) Do(f func(context.Context, v10.ListOptions) (*v1.SecretList, error)) *SecretInterfaceListCall {
+func (c *MockSecretInterfaceListCall) Do(f func(context.Context, v10.ListOptions) (*v1.SecretList, error)) *MockSecretInterfaceListCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceListCall) DoAndReturn(f func(context.Context, v10.ListOptions) (*v1.SecretList, error)) *SecretInterfaceListCall {
+func (c *MockSecretInterfaceListCall) DoAndReturn(f func(context.Context, v10.ListOptions) (*v1.SecretList, error)) *MockSecretInterfaceListCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -960,32 +961,32 @@ func (m *MockSecretInterface) Patch(arg0 context.Context, arg1 string, arg2 type
 }
 
 // Patch indicates an expected call of Patch.
-func (mr *MockSecretInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *SecretInterfacePatchCall {
+func (mr *MockSecretInterfaceMockRecorder) Patch(arg0, arg1, arg2, arg3, arg4 any, arg5 ...any) *MockSecretInterfacePatchCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1, arg2, arg3, arg4}, arg5...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Patch", reflect.TypeOf((*MockSecretInterface)(nil).Patch), varargs...)
-	return &SecretInterfacePatchCall{Call: call}
+	return &MockSecretInterfacePatchCall{Call: call}
 }
 
-// SecretInterfacePatchCall wrap *gomock.Call
-type SecretInterfacePatchCall struct {
+// MockSecretInterfacePatchCall wrap *gomock.Call
+type MockSecretInterfacePatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfacePatchCall) Return(arg0 *v1.Secret, arg1 error) *SecretInterfacePatchCall {
+func (c *MockSecretInterfacePatchCall) Return(arg0 *v1.Secret, arg1 error) *MockSecretInterfacePatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v10.PatchOptions, ...string) (*v1.Secret, error)) *SecretInterfacePatchCall {
+func (c *MockSecretInterfacePatchCall) Do(f func(context.Context, string, types.PatchType, []byte, v10.PatchOptions, ...string) (*v1.Secret, error)) *MockSecretInterfacePatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v10.PatchOptions, ...string) (*v1.Secret, error)) *SecretInterfacePatchCall {
+func (c *MockSecretInterfacePatchCall) DoAndReturn(f func(context.Context, string, types.PatchType, []byte, v10.PatchOptions, ...string) (*v1.Secret, error)) *MockSecretInterfacePatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1000,31 +1001,31 @@ func (m *MockSecretInterface) Update(arg0 context.Context, arg1 *v1.Secret, arg2
 }
 
 // Update indicates an expected call of Update.
-func (mr *MockSecretInterfaceMockRecorder) Update(arg0, arg1, arg2 any) *SecretInterfaceUpdateCall {
+func (mr *MockSecretInterfaceMockRecorder) Update(arg0, arg1, arg2 any) *MockSecretInterfaceUpdateCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockSecretInterface)(nil).Update), arg0, arg1, arg2)
-	return &SecretInterfaceUpdateCall{Call: call}
+	return &MockSecretInterfaceUpdateCall{Call: call}
 }
 
-// SecretInterfaceUpdateCall wrap *gomock.Call
-type SecretInterfaceUpdateCall struct {
+// MockSecretInterfaceUpdateCall wrap *gomock.Call
+type MockSecretInterfaceUpdateCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceUpdateCall) Return(arg0 *v1.Secret, arg1 error) *SecretInterfaceUpdateCall {
+func (c *MockSecretInterfaceUpdateCall) Return(arg0 *v1.Secret, arg1 error) *MockSecretInterfaceUpdateCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceUpdateCall) Do(f func(context.Context, *v1.Secret, v10.UpdateOptions) (*v1.Secret, error)) *SecretInterfaceUpdateCall {
+func (c *MockSecretInterfaceUpdateCall) Do(f func(context.Context, *v1.Secret, v10.UpdateOptions) (*v1.Secret, error)) *MockSecretInterfaceUpdateCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceUpdateCall) DoAndReturn(f func(context.Context, *v1.Secret, v10.UpdateOptions) (*v1.Secret, error)) *SecretInterfaceUpdateCall {
+func (c *MockSecretInterfaceUpdateCall) DoAndReturn(f func(context.Context, *v1.Secret, v10.UpdateOptions) (*v1.Secret, error)) *MockSecretInterfaceUpdateCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -1039,31 +1040,31 @@ func (m *MockSecretInterface) Watch(arg0 context.Context, arg1 v10.ListOptions) 
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockSecretInterfaceMockRecorder) Watch(arg0, arg1 any) *SecretInterfaceWatchCall {
+func (mr *MockSecretInterfaceMockRecorder) Watch(arg0, arg1 any) *MockSecretInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockSecretInterface)(nil).Watch), arg0, arg1)
-	return &SecretInterfaceWatchCall{Call: call}
+	return &MockSecretInterfaceWatchCall{Call: call}
 }
 
-// SecretInterfaceWatchCall wrap *gomock.Call
-type SecretInterfaceWatchCall struct {
+// MockSecretInterfaceWatchCall wrap *gomock.Call
+type MockSecretInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SecretInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *SecretInterfaceWatchCall {
+func (c *MockSecretInterfaceWatchCall) Return(arg0 watch.Interface, arg1 error) *MockSecretInterfaceWatchCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SecretInterfaceWatchCall) Do(f func(context.Context, v10.ListOptions) (watch.Interface, error)) *SecretInterfaceWatchCall {
+func (c *MockSecretInterfaceWatchCall) Do(f func(context.Context, v10.ListOptions) (watch.Interface, error)) *MockSecretInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SecretInterfaceWatchCall) DoAndReturn(f func(context.Context, v10.ListOptions) (watch.Interface, error)) *SecretInterfaceWatchCall {
+func (c *MockSecretInterfaceWatchCall) DoAndReturn(f func(context.Context, v10.ListOptions) (watch.Interface, error)) *MockSecretInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

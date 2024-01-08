@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination internalgitaly.go -package mock_internalgitaly gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly PoolInterface,FetchVisitor,PathEntryVisitor,FileVisitor,PathFetcherInterface,PollerInterface
 //
+
 // Package mock_internalgitaly is a generated GoMock package.
 package mock_internalgitaly
 
@@ -51,31 +52,31 @@ func (m *MockPoolInterface) PathFetcher(arg0 context.Context, arg1 *entity.Gital
 }
 
 // PathFetcher indicates an expected call of PathFetcher.
-func (mr *MockPoolInterfaceMockRecorder) PathFetcher(arg0, arg1 any) *PoolInterfacePathFetcherCall {
+func (mr *MockPoolInterfaceMockRecorder) PathFetcher(arg0, arg1 any) *MockPoolInterfacePathFetcherCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PathFetcher", reflect.TypeOf((*MockPoolInterface)(nil).PathFetcher), arg0, arg1)
-	return &PoolInterfacePathFetcherCall{Call: call}
+	return &MockPoolInterfacePathFetcherCall{Call: call}
 }
 
-// PoolInterfacePathFetcherCall wrap *gomock.Call
-type PoolInterfacePathFetcherCall struct {
+// MockPoolInterfacePathFetcherCall wrap *gomock.Call
+type MockPoolInterfacePathFetcherCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PoolInterfacePathFetcherCall) Return(arg0 gitaly.PathFetcherInterface, arg1 error) *PoolInterfacePathFetcherCall {
+func (c *MockPoolInterfacePathFetcherCall) Return(arg0 gitaly.PathFetcherInterface, arg1 error) *MockPoolInterfacePathFetcherCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PoolInterfacePathFetcherCall) Do(f func(context.Context, *entity.GitalyInfo) (gitaly.PathFetcherInterface, error)) *PoolInterfacePathFetcherCall {
+func (c *MockPoolInterfacePathFetcherCall) Do(f func(context.Context, *entity.GitalyInfo) (gitaly.PathFetcherInterface, error)) *MockPoolInterfacePathFetcherCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PoolInterfacePathFetcherCall) DoAndReturn(f func(context.Context, *entity.GitalyInfo) (gitaly.PathFetcherInterface, error)) *PoolInterfacePathFetcherCall {
+func (c *MockPoolInterfacePathFetcherCall) DoAndReturn(f func(context.Context, *entity.GitalyInfo) (gitaly.PathFetcherInterface, error)) *MockPoolInterfacePathFetcherCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -90,31 +91,31 @@ func (m *MockPoolInterface) Poller(arg0 context.Context, arg1 *entity.GitalyInfo
 }
 
 // Poller indicates an expected call of Poller.
-func (mr *MockPoolInterfaceMockRecorder) Poller(arg0, arg1 any) *PoolInterfacePollerCall {
+func (mr *MockPoolInterfaceMockRecorder) Poller(arg0, arg1 any) *MockPoolInterfacePollerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Poller", reflect.TypeOf((*MockPoolInterface)(nil).Poller), arg0, arg1)
-	return &PoolInterfacePollerCall{Call: call}
+	return &MockPoolInterfacePollerCall{Call: call}
 }
 
-// PoolInterfacePollerCall wrap *gomock.Call
-type PoolInterfacePollerCall struct {
+// MockPoolInterfacePollerCall wrap *gomock.Call
+type MockPoolInterfacePollerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PoolInterfacePollerCall) Return(arg0 gitaly.PollerInterface, arg1 error) *PoolInterfacePollerCall {
+func (c *MockPoolInterfacePollerCall) Return(arg0 gitaly.PollerInterface, arg1 error) *MockPoolInterfacePollerCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PoolInterfacePollerCall) Do(f func(context.Context, *entity.GitalyInfo) (gitaly.PollerInterface, error)) *PoolInterfacePollerCall {
+func (c *MockPoolInterfacePollerCall) Do(f func(context.Context, *entity.GitalyInfo) (gitaly.PollerInterface, error)) *MockPoolInterfacePollerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PoolInterfacePollerCall) DoAndReturn(f func(context.Context, *entity.GitalyInfo) (gitaly.PollerInterface, error)) *PoolInterfacePollerCall {
+func (c *MockPoolInterfacePollerCall) DoAndReturn(f func(context.Context, *entity.GitalyInfo) (gitaly.PollerInterface, error)) *MockPoolInterfacePollerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -153,31 +154,31 @@ func (m *MockFetchVisitor) Entry(arg0 *gitalypb.TreeEntry) (bool, int64, error) 
 }
 
 // Entry indicates an expected call of Entry.
-func (mr *MockFetchVisitorMockRecorder) Entry(arg0 any) *FetchVisitorEntryCall {
+func (mr *MockFetchVisitorMockRecorder) Entry(arg0 any) *MockFetchVisitorEntryCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Entry", reflect.TypeOf((*MockFetchVisitor)(nil).Entry), arg0)
-	return &FetchVisitorEntryCall{Call: call}
+	return &MockFetchVisitorEntryCall{Call: call}
 }
 
-// FetchVisitorEntryCall wrap *gomock.Call
-type FetchVisitorEntryCall struct {
+// MockFetchVisitorEntryCall wrap *gomock.Call
+type MockFetchVisitorEntryCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FetchVisitorEntryCall) Return(arg0 bool, arg1 int64, arg2 error) *FetchVisitorEntryCall {
+func (c *MockFetchVisitorEntryCall) Return(arg0 bool, arg1 int64, arg2 error) *MockFetchVisitorEntryCall {
 	c.Call = c.Call.Return(arg0, arg1, arg2)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FetchVisitorEntryCall) Do(f func(*gitalypb.TreeEntry) (bool, int64, error)) *FetchVisitorEntryCall {
+func (c *MockFetchVisitorEntryCall) Do(f func(*gitalypb.TreeEntry) (bool, int64, error)) *MockFetchVisitorEntryCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FetchVisitorEntryCall) DoAndReturn(f func(*gitalypb.TreeEntry) (bool, int64, error)) *FetchVisitorEntryCall {
+func (c *MockFetchVisitorEntryCall) DoAndReturn(f func(*gitalypb.TreeEntry) (bool, int64, error)) *MockFetchVisitorEntryCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -189,31 +190,31 @@ func (m *MockFetchVisitor) EntryDone(arg0 *gitalypb.TreeEntry, arg1 error) {
 }
 
 // EntryDone indicates an expected call of EntryDone.
-func (mr *MockFetchVisitorMockRecorder) EntryDone(arg0, arg1 any) *FetchVisitorEntryDoneCall {
+func (mr *MockFetchVisitorMockRecorder) EntryDone(arg0, arg1 any) *MockFetchVisitorEntryDoneCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EntryDone", reflect.TypeOf((*MockFetchVisitor)(nil).EntryDone), arg0, arg1)
-	return &FetchVisitorEntryDoneCall{Call: call}
+	return &MockFetchVisitorEntryDoneCall{Call: call}
 }
 
-// FetchVisitorEntryDoneCall wrap *gomock.Call
-type FetchVisitorEntryDoneCall struct {
+// MockFetchVisitorEntryDoneCall wrap *gomock.Call
+type MockFetchVisitorEntryDoneCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FetchVisitorEntryDoneCall) Return() *FetchVisitorEntryDoneCall {
+func (c *MockFetchVisitorEntryDoneCall) Return() *MockFetchVisitorEntryDoneCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FetchVisitorEntryDoneCall) Do(f func(*gitalypb.TreeEntry, error)) *FetchVisitorEntryDoneCall {
+func (c *MockFetchVisitorEntryDoneCall) Do(f func(*gitalypb.TreeEntry, error)) *MockFetchVisitorEntryDoneCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FetchVisitorEntryDoneCall) DoAndReturn(f func(*gitalypb.TreeEntry, error)) *FetchVisitorEntryDoneCall {
+func (c *MockFetchVisitorEntryDoneCall) DoAndReturn(f func(*gitalypb.TreeEntry, error)) *MockFetchVisitorEntryDoneCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -228,31 +229,31 @@ func (m *MockFetchVisitor) StreamChunk(arg0, arg1 []byte) (bool, error) {
 }
 
 // StreamChunk indicates an expected call of StreamChunk.
-func (mr *MockFetchVisitorMockRecorder) StreamChunk(arg0, arg1 any) *FetchVisitorStreamChunkCall {
+func (mr *MockFetchVisitorMockRecorder) StreamChunk(arg0, arg1 any) *MockFetchVisitorStreamChunkCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamChunk", reflect.TypeOf((*MockFetchVisitor)(nil).StreamChunk), arg0, arg1)
-	return &FetchVisitorStreamChunkCall{Call: call}
+	return &MockFetchVisitorStreamChunkCall{Call: call}
 }
 
-// FetchVisitorStreamChunkCall wrap *gomock.Call
-type FetchVisitorStreamChunkCall struct {
+// MockFetchVisitorStreamChunkCall wrap *gomock.Call
+type MockFetchVisitorStreamChunkCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FetchVisitorStreamChunkCall) Return(arg0 bool, arg1 error) *FetchVisitorStreamChunkCall {
+func (c *MockFetchVisitorStreamChunkCall) Return(arg0 bool, arg1 error) *MockFetchVisitorStreamChunkCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FetchVisitorStreamChunkCall) Do(f func([]byte, []byte) (bool, error)) *FetchVisitorStreamChunkCall {
+func (c *MockFetchVisitorStreamChunkCall) Do(f func([]byte, []byte) (bool, error)) *MockFetchVisitorStreamChunkCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FetchVisitorStreamChunkCall) DoAndReturn(f func([]byte, []byte) (bool, error)) *FetchVisitorStreamChunkCall {
+func (c *MockFetchVisitorStreamChunkCall) DoAndReturn(f func([]byte, []byte) (bool, error)) *MockFetchVisitorStreamChunkCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -290,31 +291,31 @@ func (m *MockPathEntryVisitor) Entry(arg0 *gitalypb.TreeEntry) (bool, error) {
 }
 
 // Entry indicates an expected call of Entry.
-func (mr *MockPathEntryVisitorMockRecorder) Entry(arg0 any) *PathEntryVisitorEntryCall {
+func (mr *MockPathEntryVisitorMockRecorder) Entry(arg0 any) *MockPathEntryVisitorEntryCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Entry", reflect.TypeOf((*MockPathEntryVisitor)(nil).Entry), arg0)
-	return &PathEntryVisitorEntryCall{Call: call}
+	return &MockPathEntryVisitorEntryCall{Call: call}
 }
 
-// PathEntryVisitorEntryCall wrap *gomock.Call
-type PathEntryVisitorEntryCall struct {
+// MockPathEntryVisitorEntryCall wrap *gomock.Call
+type MockPathEntryVisitorEntryCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PathEntryVisitorEntryCall) Return(arg0 bool, arg1 error) *PathEntryVisitorEntryCall {
+func (c *MockPathEntryVisitorEntryCall) Return(arg0 bool, arg1 error) *MockPathEntryVisitorEntryCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PathEntryVisitorEntryCall) Do(f func(*gitalypb.TreeEntry) (bool, error)) *PathEntryVisitorEntryCall {
+func (c *MockPathEntryVisitorEntryCall) Do(f func(*gitalypb.TreeEntry) (bool, error)) *MockPathEntryVisitorEntryCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PathEntryVisitorEntryCall) DoAndReturn(f func(*gitalypb.TreeEntry) (bool, error)) *PathEntryVisitorEntryCall {
+func (c *MockPathEntryVisitorEntryCall) DoAndReturn(f func(*gitalypb.TreeEntry) (bool, error)) *MockPathEntryVisitorEntryCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -352,31 +353,31 @@ func (m *MockFileVisitor) Chunk(arg0 []byte) (bool, error) {
 }
 
 // Chunk indicates an expected call of Chunk.
-func (mr *MockFileVisitorMockRecorder) Chunk(arg0 any) *FileVisitorChunkCall {
+func (mr *MockFileVisitorMockRecorder) Chunk(arg0 any) *MockFileVisitorChunkCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Chunk", reflect.TypeOf((*MockFileVisitor)(nil).Chunk), arg0)
-	return &FileVisitorChunkCall{Call: call}
+	return &MockFileVisitorChunkCall{Call: call}
 }
 
-// FileVisitorChunkCall wrap *gomock.Call
-type FileVisitorChunkCall struct {
+// MockFileVisitorChunkCall wrap *gomock.Call
+type MockFileVisitorChunkCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FileVisitorChunkCall) Return(arg0 bool, arg1 error) *FileVisitorChunkCall {
+func (c *MockFileVisitorChunkCall) Return(arg0 bool, arg1 error) *MockFileVisitorChunkCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FileVisitorChunkCall) Do(f func([]byte) (bool, error)) *FileVisitorChunkCall {
+func (c *MockFileVisitorChunkCall) Do(f func([]byte) (bool, error)) *MockFileVisitorChunkCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FileVisitorChunkCall) DoAndReturn(f func([]byte) (bool, error)) *FileVisitorChunkCall {
+func (c *MockFileVisitorChunkCall) DoAndReturn(f func([]byte) (bool, error)) *MockFileVisitorChunkCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -414,31 +415,31 @@ func (m *MockPathFetcherInterface) FetchFile(arg0 context.Context, arg1 *gitalyp
 }
 
 // FetchFile indicates an expected call of FetchFile.
-func (mr *MockPathFetcherInterfaceMockRecorder) FetchFile(arg0, arg1, arg2, arg3, arg4 any) *PathFetcherInterfaceFetchFileCall {
+func (mr *MockPathFetcherInterfaceMockRecorder) FetchFile(arg0, arg1, arg2, arg3, arg4 any) *MockPathFetcherInterfaceFetchFileCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FetchFile", reflect.TypeOf((*MockPathFetcherInterface)(nil).FetchFile), arg0, arg1, arg2, arg3, arg4)
-	return &PathFetcherInterfaceFetchFileCall{Call: call}
+	return &MockPathFetcherInterfaceFetchFileCall{Call: call}
 }
 
-// PathFetcherInterfaceFetchFileCall wrap *gomock.Call
-type PathFetcherInterfaceFetchFileCall struct {
+// MockPathFetcherInterfaceFetchFileCall wrap *gomock.Call
+type MockPathFetcherInterfaceFetchFileCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PathFetcherInterfaceFetchFileCall) Return(arg0 []byte, arg1 error) *PathFetcherInterfaceFetchFileCall {
+func (c *MockPathFetcherInterfaceFetchFileCall) Return(arg0 []byte, arg1 error) *MockPathFetcherInterfaceFetchFileCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PathFetcherInterfaceFetchFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64) ([]byte, error)) *PathFetcherInterfaceFetchFileCall {
+func (c *MockPathFetcherInterfaceFetchFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64) ([]byte, error)) *MockPathFetcherInterfaceFetchFileCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PathFetcherInterfaceFetchFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64) ([]byte, error)) *PathFetcherInterfaceFetchFileCall {
+func (c *MockPathFetcherInterfaceFetchFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64) ([]byte, error)) *MockPathFetcherInterfaceFetchFileCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -452,31 +453,31 @@ func (m *MockPathFetcherInterface) StreamFile(arg0 context.Context, arg1 *gitaly
 }
 
 // StreamFile indicates an expected call of StreamFile.
-func (mr *MockPathFetcherInterfaceMockRecorder) StreamFile(arg0, arg1, arg2, arg3, arg4, arg5 any) *PathFetcherInterfaceStreamFileCall {
+func (mr *MockPathFetcherInterfaceMockRecorder) StreamFile(arg0, arg1, arg2, arg3, arg4, arg5 any) *MockPathFetcherInterfaceStreamFileCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamFile", reflect.TypeOf((*MockPathFetcherInterface)(nil).StreamFile), arg0, arg1, arg2, arg3, arg4, arg5)
-	return &PathFetcherInterfaceStreamFileCall{Call: call}
+	return &MockPathFetcherInterfaceStreamFileCall{Call: call}
 }
 
-// PathFetcherInterfaceStreamFileCall wrap *gomock.Call
-type PathFetcherInterfaceStreamFileCall struct {
+// MockPathFetcherInterfaceStreamFileCall wrap *gomock.Call
+type MockPathFetcherInterfaceStreamFileCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PathFetcherInterfaceStreamFileCall) Return(arg0 error) *PathFetcherInterfaceStreamFileCall {
+func (c *MockPathFetcherInterfaceStreamFileCall) Return(arg0 error) *MockPathFetcherInterfaceStreamFileCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PathFetcherInterfaceStreamFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64, gitaly.FileVisitor) error) *PathFetcherInterfaceStreamFileCall {
+func (c *MockPathFetcherInterfaceStreamFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64, gitaly.FileVisitor) error) *MockPathFetcherInterfaceStreamFileCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PathFetcherInterfaceStreamFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64, gitaly.FileVisitor) error) *PathFetcherInterfaceStreamFileCall {
+func (c *MockPathFetcherInterfaceStreamFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, int64, gitaly.FileVisitor) error) *MockPathFetcherInterfaceStreamFileCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -490,31 +491,31 @@ func (m *MockPathFetcherInterface) Visit(arg0 context.Context, arg1 *gitalypb.Re
 }
 
 // Visit indicates an expected call of Visit.
-func (mr *MockPathFetcherInterfaceMockRecorder) Visit(arg0, arg1, arg2, arg3, arg4, arg5 any) *PathFetcherInterfaceVisitCall {
+func (mr *MockPathFetcherInterfaceMockRecorder) Visit(arg0, arg1, arg2, arg3, arg4, arg5 any) *MockPathFetcherInterfaceVisitCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Visit", reflect.TypeOf((*MockPathFetcherInterface)(nil).Visit), arg0, arg1, arg2, arg3, arg4, arg5)
-	return &PathFetcherInterfaceVisitCall{Call: call}
+	return &MockPathFetcherInterfaceVisitCall{Call: call}
 }
 
-// PathFetcherInterfaceVisitCall wrap *gomock.Call
-type PathFetcherInterfaceVisitCall struct {
+// MockPathFetcherInterfaceVisitCall wrap *gomock.Call
+type MockPathFetcherInterfaceVisitCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PathFetcherInterfaceVisitCall) Return(arg0 error) *PathFetcherInterfaceVisitCall {
+func (c *MockPathFetcherInterfaceVisitCall) Return(arg0 error) *MockPathFetcherInterfaceVisitCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PathFetcherInterfaceVisitCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, bool, gitaly.FetchVisitor) error) *PathFetcherInterfaceVisitCall {
+func (c *MockPathFetcherInterfaceVisitCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, bool, gitaly.FetchVisitor) error) *MockPathFetcherInterfaceVisitCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PathFetcherInterfaceVisitCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, bool, gitaly.FetchVisitor) error) *PathFetcherInterfaceVisitCall {
+func (c *MockPathFetcherInterfaceVisitCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, bool, gitaly.FetchVisitor) error) *MockPathFetcherInterfaceVisitCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -528,31 +529,31 @@ func (m *MockPathFetcherInterface) VisitSingleFile(arg0 context.Context, arg1 *g
 }
 
 // VisitSingleFile indicates an expected call of VisitSingleFile.
-func (mr *MockPathFetcherInterfaceMockRecorder) VisitSingleFile(arg0, arg1, arg2, arg3, arg4 any) *PathFetcherInterfaceVisitSingleFileCall {
+func (mr *MockPathFetcherInterfaceMockRecorder) VisitSingleFile(arg0, arg1, arg2, arg3, arg4 any) *MockPathFetcherInterfaceVisitSingleFileCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VisitSingleFile", reflect.TypeOf((*MockPathFetcherInterface)(nil).VisitSingleFile), arg0, arg1, arg2, arg3, arg4)
-	return &PathFetcherInterfaceVisitSingleFileCall{Call: call}
+	return &MockPathFetcherInterfaceVisitSingleFileCall{Call: call}
 }
 
-// PathFetcherInterfaceVisitSingleFileCall wrap *gomock.Call
-type PathFetcherInterfaceVisitSingleFileCall struct {
+// MockPathFetcherInterfaceVisitSingleFileCall wrap *gomock.Call
+type MockPathFetcherInterfaceVisitSingleFileCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PathFetcherInterfaceVisitSingleFileCall) Return(arg0 error) *PathFetcherInterfaceVisitSingleFileCall {
+func (c *MockPathFetcherInterfaceVisitSingleFileCall) Return(arg0 error) *MockPathFetcherInterfaceVisitSingleFileCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PathFetcherInterfaceVisitSingleFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, gitaly.FetchVisitor) error) *PathFetcherInterfaceVisitSingleFileCall {
+func (c *MockPathFetcherInterfaceVisitSingleFileCall) Do(f func(context.Context, *gitalypb.Repository, []byte, []byte, gitaly.FetchVisitor) error) *MockPathFetcherInterfaceVisitSingleFileCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PathFetcherInterfaceVisitSingleFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, gitaly.FetchVisitor) error) *PathFetcherInterfaceVisitSingleFileCall {
+func (c *MockPathFetcherInterfaceVisitSingleFileCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, []byte, []byte, gitaly.FetchVisitor) error) *MockPathFetcherInterfaceVisitSingleFileCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -590,31 +591,31 @@ func (m *MockPollerInterface) Poll(arg0 context.Context, arg1 *gitalypb.Reposito
 }
 
 // Poll indicates an expected call of Poll.
-func (mr *MockPollerInterfaceMockRecorder) Poll(arg0, arg1, arg2, arg3 any) *PollerInterfacePollCall {
+func (mr *MockPollerInterfaceMockRecorder) Poll(arg0, arg1, arg2, arg3 any) *MockPollerInterfacePollCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Poll", reflect.TypeOf((*MockPollerInterface)(nil).Poll), arg0, arg1, arg2, arg3)
-	return &PollerInterfacePollCall{Call: call}
+	return &MockPollerInterfacePollCall{Call: call}
 }
 
-// PollerInterfacePollCall wrap *gomock.Call
-type PollerInterfacePollCall struct {
+// MockPollerInterfacePollCall wrap *gomock.Call
+type MockPollerInterfacePollCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *PollerInterfacePollCall) Return(arg0 *gitaly.PollInfo, arg1 error) *PollerInterfacePollCall {
+func (c *MockPollerInterfacePollCall) Return(arg0 *gitaly.PollInfo, arg1 error) *MockPollerInterfacePollCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *PollerInterfacePollCall) Do(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *PollerInterfacePollCall {
+func (c *MockPollerInterfacePollCall) Do(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *PollerInterfacePollCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *PollerInterfacePollCall {
+func (c *MockPollerInterfacePollCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

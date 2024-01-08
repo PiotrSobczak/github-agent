@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination api.go gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/usage_metrics UsageTrackerInterface,Counter,UniqueCounter
 //
+
 // Package mock_usage_metrics is a generated GoMock package.
 package mock_usage_metrics
 
@@ -47,31 +48,31 @@ func (m *MockUsageTrackerInterface) CloneUsageData() *usage_metrics.UsageData {
 }
 
 // CloneUsageData indicates an expected call of CloneUsageData.
-func (mr *MockUsageTrackerInterfaceMockRecorder) CloneUsageData() *UsageTrackerInterfaceCloneUsageDataCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) CloneUsageData() *MockUsageTrackerInterfaceCloneUsageDataCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloneUsageData", reflect.TypeOf((*MockUsageTrackerInterface)(nil).CloneUsageData))
-	return &UsageTrackerInterfaceCloneUsageDataCall{Call: call}
+	return &MockUsageTrackerInterfaceCloneUsageDataCall{Call: call}
 }
 
-// UsageTrackerInterfaceCloneUsageDataCall wrap *gomock.Call
-type UsageTrackerInterfaceCloneUsageDataCall struct {
+// MockUsageTrackerInterfaceCloneUsageDataCall wrap *gomock.Call
+type MockUsageTrackerInterfaceCloneUsageDataCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *UsageTrackerInterfaceCloneUsageDataCall) Return(arg0 *usage_metrics.UsageData) *UsageTrackerInterfaceCloneUsageDataCall {
+func (c *MockUsageTrackerInterfaceCloneUsageDataCall) Return(arg0 *usage_metrics.UsageData) *MockUsageTrackerInterfaceCloneUsageDataCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *UsageTrackerInterfaceCloneUsageDataCall) Do(f func() *usage_metrics.UsageData) *UsageTrackerInterfaceCloneUsageDataCall {
+func (c *MockUsageTrackerInterfaceCloneUsageDataCall) Do(f func() *usage_metrics.UsageData) *MockUsageTrackerInterfaceCloneUsageDataCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *UsageTrackerInterfaceCloneUsageDataCall) DoAndReturn(f func() *usage_metrics.UsageData) *UsageTrackerInterfaceCloneUsageDataCall {
+func (c *MockUsageTrackerInterfaceCloneUsageDataCall) DoAndReturn(f func() *usage_metrics.UsageData) *MockUsageTrackerInterfaceCloneUsageDataCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -85,31 +86,31 @@ func (m *MockUsageTrackerInterface) RegisterCounter(arg0 string) usage_metrics.C
 }
 
 // RegisterCounter indicates an expected call of RegisterCounter.
-func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterCounter(arg0 any) *UsageTrackerInterfaceRegisterCounterCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterCounter(arg0 any) *MockUsageTrackerInterfaceRegisterCounterCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterCounter), arg0)
-	return &UsageTrackerInterfaceRegisterCounterCall{Call: call}
+	return &MockUsageTrackerInterfaceRegisterCounterCall{Call: call}
 }
 
-// UsageTrackerInterfaceRegisterCounterCall wrap *gomock.Call
-type UsageTrackerInterfaceRegisterCounterCall struct {
+// MockUsageTrackerInterfaceRegisterCounterCall wrap *gomock.Call
+type MockUsageTrackerInterfaceRegisterCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *UsageTrackerInterfaceRegisterCounterCall) Return(arg0 usage_metrics.Counter) *UsageTrackerInterfaceRegisterCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterCounterCall) Return(arg0 usage_metrics.Counter) *MockUsageTrackerInterfaceRegisterCounterCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *UsageTrackerInterfaceRegisterCounterCall) Do(f func(string) usage_metrics.Counter) *UsageTrackerInterfaceRegisterCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterCounterCall) Do(f func(string) usage_metrics.Counter) *MockUsageTrackerInterfaceRegisterCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *UsageTrackerInterfaceRegisterCounterCall) DoAndReturn(f func(string) usage_metrics.Counter) *UsageTrackerInterfaceRegisterCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterCounterCall) DoAndReturn(f func(string) usage_metrics.Counter) *MockUsageTrackerInterfaceRegisterCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -123,31 +124,31 @@ func (m *MockUsageTrackerInterface) RegisterUniqueCounter(arg0 string) usage_met
 }
 
 // RegisterUniqueCounter indicates an expected call of RegisterUniqueCounter.
-func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterUniqueCounter(arg0 any) *UsageTrackerInterfaceRegisterUniqueCounterCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterUniqueCounter(arg0 any) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUniqueCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterUniqueCounter), arg0)
-	return &UsageTrackerInterfaceRegisterUniqueCounterCall{Call: call}
+	return &MockUsageTrackerInterfaceRegisterUniqueCounterCall{Call: call}
 }
 
-// UsageTrackerInterfaceRegisterUniqueCounterCall wrap *gomock.Call
-type UsageTrackerInterfaceRegisterUniqueCounterCall struct {
+// MockUsageTrackerInterfaceRegisterUniqueCounterCall wrap *gomock.Call
+type MockUsageTrackerInterfaceRegisterUniqueCounterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *UsageTrackerInterfaceRegisterUniqueCounterCall) Return(arg0 usage_metrics.UniqueCounter) *UsageTrackerInterfaceRegisterUniqueCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterUniqueCounterCall) Return(arg0 usage_metrics.UniqueCounter) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *UsageTrackerInterfaceRegisterUniqueCounterCall) Do(f func(string) usage_metrics.UniqueCounter) *UsageTrackerInterfaceRegisterUniqueCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterUniqueCounterCall) Do(f func(string) usage_metrics.UniqueCounter) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *UsageTrackerInterfaceRegisterUniqueCounterCall) DoAndReturn(f func(string) usage_metrics.UniqueCounter) *UsageTrackerInterfaceRegisterUniqueCounterCall {
+func (c *MockUsageTrackerInterfaceRegisterUniqueCounterCall) DoAndReturn(f func(string) usage_metrics.UniqueCounter) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -159,31 +160,31 @@ func (m *MockUsageTrackerInterface) Subtract(arg0 *usage_metrics.UsageData) {
 }
 
 // Subtract indicates an expected call of Subtract.
-func (mr *MockUsageTrackerInterfaceMockRecorder) Subtract(arg0 any) *UsageTrackerInterfaceSubtractCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) Subtract(arg0 any) *MockUsageTrackerInterfaceSubtractCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Subtract", reflect.TypeOf((*MockUsageTrackerInterface)(nil).Subtract), arg0)
-	return &UsageTrackerInterfaceSubtractCall{Call: call}
+	return &MockUsageTrackerInterfaceSubtractCall{Call: call}
 }
 
-// UsageTrackerInterfaceSubtractCall wrap *gomock.Call
-type UsageTrackerInterfaceSubtractCall struct {
+// MockUsageTrackerInterfaceSubtractCall wrap *gomock.Call
+type MockUsageTrackerInterfaceSubtractCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *UsageTrackerInterfaceSubtractCall) Return() *UsageTrackerInterfaceSubtractCall {
+func (c *MockUsageTrackerInterfaceSubtractCall) Return() *MockUsageTrackerInterfaceSubtractCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *UsageTrackerInterfaceSubtractCall) Do(f func(*usage_metrics.UsageData)) *UsageTrackerInterfaceSubtractCall {
+func (c *MockUsageTrackerInterfaceSubtractCall) Do(f func(*usage_metrics.UsageData)) *MockUsageTrackerInterfaceSubtractCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *UsageTrackerInterfaceSubtractCall) DoAndReturn(f func(*usage_metrics.UsageData)) *UsageTrackerInterfaceSubtractCall {
+func (c *MockUsageTrackerInterfaceSubtractCall) DoAndReturn(f func(*usage_metrics.UsageData)) *MockUsageTrackerInterfaceSubtractCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -218,31 +219,31 @@ func (m *MockCounter) Inc() {
 }
 
 // Inc indicates an expected call of Inc.
-func (mr *MockCounterMockRecorder) Inc() *CounterIncCall {
+func (mr *MockCounterMockRecorder) Inc() *MockCounterIncCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Inc", reflect.TypeOf((*MockCounter)(nil).Inc))
-	return &CounterIncCall{Call: call}
+	return &MockCounterIncCall{Call: call}
 }
 
-// CounterIncCall wrap *gomock.Call
-type CounterIncCall struct {
+// MockCounterIncCall wrap *gomock.Call
+type MockCounterIncCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *CounterIncCall) Return() *CounterIncCall {
+func (c *MockCounterIncCall) Return() *MockCounterIncCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *CounterIncCall) Do(f func()) *CounterIncCall {
+func (c *MockCounterIncCall) Do(f func()) *MockCounterIncCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *CounterIncCall) DoAndReturn(f func()) *CounterIncCall {
+func (c *MockCounterIncCall) DoAndReturn(f func()) *MockCounterIncCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -277,31 +278,31 @@ func (m *MockUniqueCounter) Add(arg0 int64) {
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockUniqueCounterMockRecorder) Add(arg0 any) *UniqueCounterAddCall {
+func (mr *MockUniqueCounterMockRecorder) Add(arg0 any) *MockUniqueCounterAddCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockUniqueCounter)(nil).Add), arg0)
-	return &UniqueCounterAddCall{Call: call}
+	return &MockUniqueCounterAddCall{Call: call}
 }
 
-// UniqueCounterAddCall wrap *gomock.Call
-type UniqueCounterAddCall struct {
+// MockUniqueCounterAddCall wrap *gomock.Call
+type MockUniqueCounterAddCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *UniqueCounterAddCall) Return() *UniqueCounterAddCall {
+func (c *MockUniqueCounterAddCall) Return() *MockUniqueCounterAddCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *UniqueCounterAddCall) Do(f func(int64)) *UniqueCounterAddCall {
+func (c *MockUniqueCounterAddCall) Do(f func(int64)) *MockUniqueCounterAddCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *UniqueCounterAddCall) DoAndReturn(f func(int64)) *UniqueCounterAddCall {
+func (c *MockUniqueCounterAddCall) DoAndReturn(f func(int64)) *MockUniqueCounterAddCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source client.go -destination mock_client_for_test.go -package agent projectReconciler
 //
+
 // Package agent is a generated GoMock package.
 package agent
 
@@ -45,31 +46,31 @@ func (m *MockprojectReconciler) ReconcileIndexedProjects(ctx context.Context) {
 }
 
 // ReconcileIndexedProjects indicates an expected call of ReconcileIndexedProjects.
-func (mr *MockprojectReconcilerMockRecorder) ReconcileIndexedProjects(ctx any) *projectReconcilerReconcileIndexedProjectsCall {
+func (mr *MockprojectReconcilerMockRecorder) ReconcileIndexedProjects(ctx any) *MockprojectReconcilerReconcileIndexedProjectsCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReconcileIndexedProjects", reflect.TypeOf((*MockprojectReconciler)(nil).ReconcileIndexedProjects), ctx)
-	return &projectReconcilerReconcileIndexedProjectsCall{Call: call}
+	return &MockprojectReconcilerReconcileIndexedProjectsCall{Call: call}
 }
 
-// projectReconcilerReconcileIndexedProjectsCall wrap *gomock.Call
-type projectReconcilerReconcileIndexedProjectsCall struct {
+// MockprojectReconcilerReconcileIndexedProjectsCall wrap *gomock.Call
+type MockprojectReconcilerReconcileIndexedProjectsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *projectReconcilerReconcileIndexedProjectsCall) Return() *projectReconcilerReconcileIndexedProjectsCall {
+func (c *MockprojectReconcilerReconcileIndexedProjectsCall) Return() *MockprojectReconcilerReconcileIndexedProjectsCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *projectReconcilerReconcileIndexedProjectsCall) Do(f func(context.Context)) *projectReconcilerReconcileIndexedProjectsCall {
+func (c *MockprojectReconcilerReconcileIndexedProjectsCall) Do(f func(context.Context)) *MockprojectReconcilerReconcileIndexedProjectsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *projectReconcilerReconcileIndexedProjectsCall) DoAndReturn(f func(context.Context)) *projectReconcilerReconcileIndexedProjectsCall {
+func (c *MockprojectReconcilerReconcileIndexedProjectsCall) DoAndReturn(f func(context.Context)) *MockprojectReconcilerReconcileIndexedProjectsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

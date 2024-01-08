@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination kubectl_cmd_util.go -package mock_k8s k8s.io/kubectl/pkg/cmd/util Factory
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -57,31 +58,31 @@ func (m *MockFactory) ClientForMapping(arg0 *meta.RESTMapping) (resource.RESTCli
 }
 
 // ClientForMapping indicates an expected call of ClientForMapping.
-func (mr *MockFactoryMockRecorder) ClientForMapping(arg0 any) *FactoryClientForMappingCall {
+func (mr *MockFactoryMockRecorder) ClientForMapping(arg0 any) *MockFactoryClientForMappingCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientForMapping", reflect.TypeOf((*MockFactory)(nil).ClientForMapping), arg0)
-	return &FactoryClientForMappingCall{Call: call}
+	return &MockFactoryClientForMappingCall{Call: call}
 }
 
-// FactoryClientForMappingCall wrap *gomock.Call
-type FactoryClientForMappingCall struct {
+// MockFactoryClientForMappingCall wrap *gomock.Call
+type MockFactoryClientForMappingCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryClientForMappingCall) Return(arg0 resource.RESTClient, arg1 error) *FactoryClientForMappingCall {
+func (c *MockFactoryClientForMappingCall) Return(arg0 resource.RESTClient, arg1 error) *MockFactoryClientForMappingCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryClientForMappingCall) Do(f func(*meta.RESTMapping) (resource.RESTClient, error)) *FactoryClientForMappingCall {
+func (c *MockFactoryClientForMappingCall) Do(f func(*meta.RESTMapping) (resource.RESTClient, error)) *MockFactoryClientForMappingCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryClientForMappingCall) DoAndReturn(f func(*meta.RESTMapping) (resource.RESTClient, error)) *FactoryClientForMappingCall {
+func (c *MockFactoryClientForMappingCall) DoAndReturn(f func(*meta.RESTMapping) (resource.RESTClient, error)) *MockFactoryClientForMappingCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -96,31 +97,31 @@ func (m *MockFactory) DynamicClient() (dynamic.Interface, error) {
 }
 
 // DynamicClient indicates an expected call of DynamicClient.
-func (mr *MockFactoryMockRecorder) DynamicClient() *FactoryDynamicClientCall {
+func (mr *MockFactoryMockRecorder) DynamicClient() *MockFactoryDynamicClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DynamicClient", reflect.TypeOf((*MockFactory)(nil).DynamicClient))
-	return &FactoryDynamicClientCall{Call: call}
+	return &MockFactoryDynamicClientCall{Call: call}
 }
 
-// FactoryDynamicClientCall wrap *gomock.Call
-type FactoryDynamicClientCall struct {
+// MockFactoryDynamicClientCall wrap *gomock.Call
+type MockFactoryDynamicClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryDynamicClientCall) Return(arg0 dynamic.Interface, arg1 error) *FactoryDynamicClientCall {
+func (c *MockFactoryDynamicClientCall) Return(arg0 dynamic.Interface, arg1 error) *MockFactoryDynamicClientCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryDynamicClientCall) Do(f func() (dynamic.Interface, error)) *FactoryDynamicClientCall {
+func (c *MockFactoryDynamicClientCall) Do(f func() (dynamic.Interface, error)) *MockFactoryDynamicClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryDynamicClientCall) DoAndReturn(f func() (dynamic.Interface, error)) *FactoryDynamicClientCall {
+func (c *MockFactoryDynamicClientCall) DoAndReturn(f func() (dynamic.Interface, error)) *MockFactoryDynamicClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -135,31 +136,31 @@ func (m *MockFactory) KubernetesClientSet() (*kubernetes.Clientset, error) {
 }
 
 // KubernetesClientSet indicates an expected call of KubernetesClientSet.
-func (mr *MockFactoryMockRecorder) KubernetesClientSet() *FactoryKubernetesClientSetCall {
+func (mr *MockFactoryMockRecorder) KubernetesClientSet() *MockFactoryKubernetesClientSetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KubernetesClientSet", reflect.TypeOf((*MockFactory)(nil).KubernetesClientSet))
-	return &FactoryKubernetesClientSetCall{Call: call}
+	return &MockFactoryKubernetesClientSetCall{Call: call}
 }
 
-// FactoryKubernetesClientSetCall wrap *gomock.Call
-type FactoryKubernetesClientSetCall struct {
+// MockFactoryKubernetesClientSetCall wrap *gomock.Call
+type MockFactoryKubernetesClientSetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryKubernetesClientSetCall) Return(arg0 *kubernetes.Clientset, arg1 error) *FactoryKubernetesClientSetCall {
+func (c *MockFactoryKubernetesClientSetCall) Return(arg0 *kubernetes.Clientset, arg1 error) *MockFactoryKubernetesClientSetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryKubernetesClientSetCall) Do(f func() (*kubernetes.Clientset, error)) *FactoryKubernetesClientSetCall {
+func (c *MockFactoryKubernetesClientSetCall) Do(f func() (*kubernetes.Clientset, error)) *MockFactoryKubernetesClientSetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryKubernetesClientSetCall) DoAndReturn(f func() (*kubernetes.Clientset, error)) *FactoryKubernetesClientSetCall {
+func (c *MockFactoryKubernetesClientSetCall) DoAndReturn(f func() (*kubernetes.Clientset, error)) *MockFactoryKubernetesClientSetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -173,31 +174,31 @@ func (m *MockFactory) NewBuilder() *resource.Builder {
 }
 
 // NewBuilder indicates an expected call of NewBuilder.
-func (mr *MockFactoryMockRecorder) NewBuilder() *FactoryNewBuilderCall {
+func (mr *MockFactoryMockRecorder) NewBuilder() *MockFactoryNewBuilderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NewBuilder", reflect.TypeOf((*MockFactory)(nil).NewBuilder))
-	return &FactoryNewBuilderCall{Call: call}
+	return &MockFactoryNewBuilderCall{Call: call}
 }
 
-// FactoryNewBuilderCall wrap *gomock.Call
-type FactoryNewBuilderCall struct {
+// MockFactoryNewBuilderCall wrap *gomock.Call
+type MockFactoryNewBuilderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryNewBuilderCall) Return(arg0 *resource.Builder) *FactoryNewBuilderCall {
+func (c *MockFactoryNewBuilderCall) Return(arg0 *resource.Builder) *MockFactoryNewBuilderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryNewBuilderCall) Do(f func() *resource.Builder) *FactoryNewBuilderCall {
+func (c *MockFactoryNewBuilderCall) Do(f func() *resource.Builder) *MockFactoryNewBuilderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryNewBuilderCall) DoAndReturn(f func() *resource.Builder) *FactoryNewBuilderCall {
+func (c *MockFactoryNewBuilderCall) DoAndReturn(f func() *resource.Builder) *MockFactoryNewBuilderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -212,31 +213,31 @@ func (m *MockFactory) OpenAPISchema() (openapi0.Resources, error) {
 }
 
 // OpenAPISchema indicates an expected call of OpenAPISchema.
-func (mr *MockFactoryMockRecorder) OpenAPISchema() *FactoryOpenAPISchemaCall {
+func (mr *MockFactoryMockRecorder) OpenAPISchema() *MockFactoryOpenAPISchemaCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OpenAPISchema", reflect.TypeOf((*MockFactory)(nil).OpenAPISchema))
-	return &FactoryOpenAPISchemaCall{Call: call}
+	return &MockFactoryOpenAPISchemaCall{Call: call}
 }
 
-// FactoryOpenAPISchemaCall wrap *gomock.Call
-type FactoryOpenAPISchemaCall struct {
+// MockFactoryOpenAPISchemaCall wrap *gomock.Call
+type MockFactoryOpenAPISchemaCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryOpenAPISchemaCall) Return(arg0 openapi0.Resources, arg1 error) *FactoryOpenAPISchemaCall {
+func (c *MockFactoryOpenAPISchemaCall) Return(arg0 openapi0.Resources, arg1 error) *MockFactoryOpenAPISchemaCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryOpenAPISchemaCall) Do(f func() (openapi0.Resources, error)) *FactoryOpenAPISchemaCall {
+func (c *MockFactoryOpenAPISchemaCall) Do(f func() (openapi0.Resources, error)) *MockFactoryOpenAPISchemaCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryOpenAPISchemaCall) DoAndReturn(f func() (openapi0.Resources, error)) *FactoryOpenAPISchemaCall {
+func (c *MockFactoryOpenAPISchemaCall) DoAndReturn(f func() (openapi0.Resources, error)) *MockFactoryOpenAPISchemaCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -251,31 +252,31 @@ func (m *MockFactory) OpenAPIV3Client() (openapi.Client, error) {
 }
 
 // OpenAPIV3Client indicates an expected call of OpenAPIV3Client.
-func (mr *MockFactoryMockRecorder) OpenAPIV3Client() *FactoryOpenAPIV3ClientCall {
+func (mr *MockFactoryMockRecorder) OpenAPIV3Client() *MockFactoryOpenAPIV3ClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OpenAPIV3Client", reflect.TypeOf((*MockFactory)(nil).OpenAPIV3Client))
-	return &FactoryOpenAPIV3ClientCall{Call: call}
+	return &MockFactoryOpenAPIV3ClientCall{Call: call}
 }
 
-// FactoryOpenAPIV3ClientCall wrap *gomock.Call
-type FactoryOpenAPIV3ClientCall struct {
+// MockFactoryOpenAPIV3ClientCall wrap *gomock.Call
+type MockFactoryOpenAPIV3ClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryOpenAPIV3ClientCall) Return(arg0 openapi.Client, arg1 error) *FactoryOpenAPIV3ClientCall {
+func (c *MockFactoryOpenAPIV3ClientCall) Return(arg0 openapi.Client, arg1 error) *MockFactoryOpenAPIV3ClientCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryOpenAPIV3ClientCall) Do(f func() (openapi.Client, error)) *FactoryOpenAPIV3ClientCall {
+func (c *MockFactoryOpenAPIV3ClientCall) Do(f func() (openapi.Client, error)) *MockFactoryOpenAPIV3ClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryOpenAPIV3ClientCall) DoAndReturn(f func() (openapi.Client, error)) *FactoryOpenAPIV3ClientCall {
+func (c *MockFactoryOpenAPIV3ClientCall) DoAndReturn(f func() (openapi.Client, error)) *MockFactoryOpenAPIV3ClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -290,31 +291,31 @@ func (m *MockFactory) RESTClient() (*rest.RESTClient, error) {
 }
 
 // RESTClient indicates an expected call of RESTClient.
-func (mr *MockFactoryMockRecorder) RESTClient() *FactoryRESTClientCall {
+func (mr *MockFactoryMockRecorder) RESTClient() *MockFactoryRESTClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTClient", reflect.TypeOf((*MockFactory)(nil).RESTClient))
-	return &FactoryRESTClientCall{Call: call}
+	return &MockFactoryRESTClientCall{Call: call}
 }
 
-// FactoryRESTClientCall wrap *gomock.Call
-type FactoryRESTClientCall struct {
+// MockFactoryRESTClientCall wrap *gomock.Call
+type MockFactoryRESTClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryRESTClientCall) Return(arg0 *rest.RESTClient, arg1 error) *FactoryRESTClientCall {
+func (c *MockFactoryRESTClientCall) Return(arg0 *rest.RESTClient, arg1 error) *MockFactoryRESTClientCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryRESTClientCall) Do(f func() (*rest.RESTClient, error)) *FactoryRESTClientCall {
+func (c *MockFactoryRESTClientCall) Do(f func() (*rest.RESTClient, error)) *MockFactoryRESTClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryRESTClientCall) DoAndReturn(f func() (*rest.RESTClient, error)) *FactoryRESTClientCall {
+func (c *MockFactoryRESTClientCall) DoAndReturn(f func() (*rest.RESTClient, error)) *MockFactoryRESTClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -329,31 +330,31 @@ func (m *MockFactory) ToDiscoveryClient() (discovery.CachedDiscoveryInterface, e
 }
 
 // ToDiscoveryClient indicates an expected call of ToDiscoveryClient.
-func (mr *MockFactoryMockRecorder) ToDiscoveryClient() *FactoryToDiscoveryClientCall {
+func (mr *MockFactoryMockRecorder) ToDiscoveryClient() *MockFactoryToDiscoveryClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToDiscoveryClient", reflect.TypeOf((*MockFactory)(nil).ToDiscoveryClient))
-	return &FactoryToDiscoveryClientCall{Call: call}
+	return &MockFactoryToDiscoveryClientCall{Call: call}
 }
 
-// FactoryToDiscoveryClientCall wrap *gomock.Call
-type FactoryToDiscoveryClientCall struct {
+// MockFactoryToDiscoveryClientCall wrap *gomock.Call
+type MockFactoryToDiscoveryClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryToDiscoveryClientCall) Return(arg0 discovery.CachedDiscoveryInterface, arg1 error) *FactoryToDiscoveryClientCall {
+func (c *MockFactoryToDiscoveryClientCall) Return(arg0 discovery.CachedDiscoveryInterface, arg1 error) *MockFactoryToDiscoveryClientCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryToDiscoveryClientCall) Do(f func() (discovery.CachedDiscoveryInterface, error)) *FactoryToDiscoveryClientCall {
+func (c *MockFactoryToDiscoveryClientCall) Do(f func() (discovery.CachedDiscoveryInterface, error)) *MockFactoryToDiscoveryClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryToDiscoveryClientCall) DoAndReturn(f func() (discovery.CachedDiscoveryInterface, error)) *FactoryToDiscoveryClientCall {
+func (c *MockFactoryToDiscoveryClientCall) DoAndReturn(f func() (discovery.CachedDiscoveryInterface, error)) *MockFactoryToDiscoveryClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -368,31 +369,31 @@ func (m *MockFactory) ToRESTConfig() (*rest.Config, error) {
 }
 
 // ToRESTConfig indicates an expected call of ToRESTConfig.
-func (mr *MockFactoryMockRecorder) ToRESTConfig() *FactoryToRESTConfigCall {
+func (mr *MockFactoryMockRecorder) ToRESTConfig() *MockFactoryToRESTConfigCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToRESTConfig", reflect.TypeOf((*MockFactory)(nil).ToRESTConfig))
-	return &FactoryToRESTConfigCall{Call: call}
+	return &MockFactoryToRESTConfigCall{Call: call}
 }
 
-// FactoryToRESTConfigCall wrap *gomock.Call
-type FactoryToRESTConfigCall struct {
+// MockFactoryToRESTConfigCall wrap *gomock.Call
+type MockFactoryToRESTConfigCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryToRESTConfigCall) Return(arg0 *rest.Config, arg1 error) *FactoryToRESTConfigCall {
+func (c *MockFactoryToRESTConfigCall) Return(arg0 *rest.Config, arg1 error) *MockFactoryToRESTConfigCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryToRESTConfigCall) Do(f func() (*rest.Config, error)) *FactoryToRESTConfigCall {
+func (c *MockFactoryToRESTConfigCall) Do(f func() (*rest.Config, error)) *MockFactoryToRESTConfigCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryToRESTConfigCall) DoAndReturn(f func() (*rest.Config, error)) *FactoryToRESTConfigCall {
+func (c *MockFactoryToRESTConfigCall) DoAndReturn(f func() (*rest.Config, error)) *MockFactoryToRESTConfigCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -407,31 +408,31 @@ func (m *MockFactory) ToRESTMapper() (meta.RESTMapper, error) {
 }
 
 // ToRESTMapper indicates an expected call of ToRESTMapper.
-func (mr *MockFactoryMockRecorder) ToRESTMapper() *FactoryToRESTMapperCall {
+func (mr *MockFactoryMockRecorder) ToRESTMapper() *MockFactoryToRESTMapperCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToRESTMapper", reflect.TypeOf((*MockFactory)(nil).ToRESTMapper))
-	return &FactoryToRESTMapperCall{Call: call}
+	return &MockFactoryToRESTMapperCall{Call: call}
 }
 
-// FactoryToRESTMapperCall wrap *gomock.Call
-type FactoryToRESTMapperCall struct {
+// MockFactoryToRESTMapperCall wrap *gomock.Call
+type MockFactoryToRESTMapperCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryToRESTMapperCall) Return(arg0 meta.RESTMapper, arg1 error) *FactoryToRESTMapperCall {
+func (c *MockFactoryToRESTMapperCall) Return(arg0 meta.RESTMapper, arg1 error) *MockFactoryToRESTMapperCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryToRESTMapperCall) Do(f func() (meta.RESTMapper, error)) *FactoryToRESTMapperCall {
+func (c *MockFactoryToRESTMapperCall) Do(f func() (meta.RESTMapper, error)) *MockFactoryToRESTMapperCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryToRESTMapperCall) DoAndReturn(f func() (meta.RESTMapper, error)) *FactoryToRESTMapperCall {
+func (c *MockFactoryToRESTMapperCall) DoAndReturn(f func() (meta.RESTMapper, error)) *MockFactoryToRESTMapperCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -445,31 +446,31 @@ func (m *MockFactory) ToRawKubeConfigLoader() clientcmd.ClientConfig {
 }
 
 // ToRawKubeConfigLoader indicates an expected call of ToRawKubeConfigLoader.
-func (mr *MockFactoryMockRecorder) ToRawKubeConfigLoader() *FactoryToRawKubeConfigLoaderCall {
+func (mr *MockFactoryMockRecorder) ToRawKubeConfigLoader() *MockFactoryToRawKubeConfigLoaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToRawKubeConfigLoader", reflect.TypeOf((*MockFactory)(nil).ToRawKubeConfigLoader))
-	return &FactoryToRawKubeConfigLoaderCall{Call: call}
+	return &MockFactoryToRawKubeConfigLoaderCall{Call: call}
 }
 
-// FactoryToRawKubeConfigLoaderCall wrap *gomock.Call
-type FactoryToRawKubeConfigLoaderCall struct {
+// MockFactoryToRawKubeConfigLoaderCall wrap *gomock.Call
+type MockFactoryToRawKubeConfigLoaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryToRawKubeConfigLoaderCall) Return(arg0 clientcmd.ClientConfig) *FactoryToRawKubeConfigLoaderCall {
+func (c *MockFactoryToRawKubeConfigLoaderCall) Return(arg0 clientcmd.ClientConfig) *MockFactoryToRawKubeConfigLoaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryToRawKubeConfigLoaderCall) Do(f func() clientcmd.ClientConfig) *FactoryToRawKubeConfigLoaderCall {
+func (c *MockFactoryToRawKubeConfigLoaderCall) Do(f func() clientcmd.ClientConfig) *MockFactoryToRawKubeConfigLoaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryToRawKubeConfigLoaderCall) DoAndReturn(f func() clientcmd.ClientConfig) *FactoryToRawKubeConfigLoaderCall {
+func (c *MockFactoryToRawKubeConfigLoaderCall) DoAndReturn(f func() clientcmd.ClientConfig) *MockFactoryToRawKubeConfigLoaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -484,31 +485,31 @@ func (m *MockFactory) UnstructuredClientForMapping(arg0 *meta.RESTMapping) (reso
 }
 
 // UnstructuredClientForMapping indicates an expected call of UnstructuredClientForMapping.
-func (mr *MockFactoryMockRecorder) UnstructuredClientForMapping(arg0 any) *FactoryUnstructuredClientForMappingCall {
+func (mr *MockFactoryMockRecorder) UnstructuredClientForMapping(arg0 any) *MockFactoryUnstructuredClientForMappingCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnstructuredClientForMapping", reflect.TypeOf((*MockFactory)(nil).UnstructuredClientForMapping), arg0)
-	return &FactoryUnstructuredClientForMappingCall{Call: call}
+	return &MockFactoryUnstructuredClientForMappingCall{Call: call}
 }
 
-// FactoryUnstructuredClientForMappingCall wrap *gomock.Call
-type FactoryUnstructuredClientForMappingCall struct {
+// MockFactoryUnstructuredClientForMappingCall wrap *gomock.Call
+type MockFactoryUnstructuredClientForMappingCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryUnstructuredClientForMappingCall) Return(arg0 resource.RESTClient, arg1 error) *FactoryUnstructuredClientForMappingCall {
+func (c *MockFactoryUnstructuredClientForMappingCall) Return(arg0 resource.RESTClient, arg1 error) *MockFactoryUnstructuredClientForMappingCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryUnstructuredClientForMappingCall) Do(f func(*meta.RESTMapping) (resource.RESTClient, error)) *FactoryUnstructuredClientForMappingCall {
+func (c *MockFactoryUnstructuredClientForMappingCall) Do(f func(*meta.RESTMapping) (resource.RESTClient, error)) *MockFactoryUnstructuredClientForMappingCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryUnstructuredClientForMappingCall) DoAndReturn(f func(*meta.RESTMapping) (resource.RESTClient, error)) *FactoryUnstructuredClientForMappingCall {
+func (c *MockFactoryUnstructuredClientForMappingCall) DoAndReturn(f func(*meta.RESTMapping) (resource.RESTClient, error)) *MockFactoryUnstructuredClientForMappingCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -523,31 +524,31 @@ func (m *MockFactory) Validator(arg0 string) (validation.Schema, error) {
 }
 
 // Validator indicates an expected call of Validator.
-func (mr *MockFactoryMockRecorder) Validator(arg0 any) *FactoryValidatorCall {
+func (mr *MockFactoryMockRecorder) Validator(arg0 any) *MockFactoryValidatorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Validator", reflect.TypeOf((*MockFactory)(nil).Validator), arg0)
-	return &FactoryValidatorCall{Call: call}
+	return &MockFactoryValidatorCall{Call: call}
 }
 
-// FactoryValidatorCall wrap *gomock.Call
-type FactoryValidatorCall struct {
+// MockFactoryValidatorCall wrap *gomock.Call
+type MockFactoryValidatorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *FactoryValidatorCall) Return(arg0 validation.Schema, arg1 error) *FactoryValidatorCall {
+func (c *MockFactoryValidatorCall) Return(arg0 validation.Schema, arg1 error) *MockFactoryValidatorCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *FactoryValidatorCall) Do(f func(string) (validation.Schema, error)) *FactoryValidatorCall {
+func (c *MockFactoryValidatorCall) Do(f func(string) (validation.Schema, error)) *MockFactoryValidatorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *FactoryValidatorCall) DoAndReturn(f func(string) (validation.Schema, error)) *FactoryValidatorCall {
+func (c *MockFactoryValidatorCall) DoAndReturn(f func(string) (validation.Schema, error)) *MockFactoryValidatorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

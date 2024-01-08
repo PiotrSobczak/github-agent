@@ -1,11 +1,10 @@
---- otel.go	2023-11-29 21:42:10
-+++ otel_fixed.go	2023-11-29 21:44:41
-@@ -12,12 +12,14 @@
- 	context "context"
+--- otel.go	2024-01-06 17:12:48
++++ otel_fixed.go	2024-01-06 17:13:38
+@@ -14,11 +14,13 @@
  	reflect "reflect"
  
-+	"go.opentelemetry.io/otel/metric/embedded"
  	metric "go.opentelemetry.io/otel/metric"
++	"go.opentelemetry.io/otel/metric/embedded"
  	gomock "go.uber.org/mock/gomock"
  )
  
@@ -15,7 +14,7 @@
  	ctrl     *gomock.Controller
  	recorder *MockMeterMockRecorder
  }
-@@ -649,6 +651,7 @@
+@@ -650,6 +652,7 @@
  
  // MockInt64UpDownCounter is a mock of Int64UpDownCounter interface.
  type MockInt64UpDownCounter struct {

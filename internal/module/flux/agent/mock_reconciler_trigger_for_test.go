@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source reconcile_trigger.go -destination mock_reconciler_trigger_for_test.go -package agent reconcileTrigger
 //
+
 // Package agent is a generated GoMock package.
 package agent
 
@@ -47,31 +48,31 @@ func (m *MockreconcileTrigger) reconcile(ctx context.Context, webhookPath string
 }
 
 // reconcile indicates an expected call of reconcile.
-func (mr *MockreconcileTriggerMockRecorder) reconcile(ctx, webhookPath any) *reconcileTriggerreconcileCall {
+func (mr *MockreconcileTriggerMockRecorder) reconcile(ctx, webhookPath any) *MockreconcileTriggerreconcileCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "reconcile", reflect.TypeOf((*MockreconcileTrigger)(nil).reconcile), ctx, webhookPath)
-	return &reconcileTriggerreconcileCall{Call: call}
+	return &MockreconcileTriggerreconcileCall{Call: call}
 }
 
-// reconcileTriggerreconcileCall wrap *gomock.Call
-type reconcileTriggerreconcileCall struct {
+// MockreconcileTriggerreconcileCall wrap *gomock.Call
+type MockreconcileTriggerreconcileCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *reconcileTriggerreconcileCall) Return(arg0 error) *reconcileTriggerreconcileCall {
+func (c *MockreconcileTriggerreconcileCall) Return(arg0 error) *MockreconcileTriggerreconcileCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *reconcileTriggerreconcileCall) Do(f func(context.Context, string) error) *reconcileTriggerreconcileCall {
+func (c *MockreconcileTriggerreconcileCall) Do(f func(context.Context, string) error) *MockreconcileTriggerreconcileCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *reconcileTriggerreconcileCall) DoAndReturn(f func(context.Context, string) error) *reconcileTriggerreconcileCall {
+func (c *MockreconcileTriggerreconcileCall) DoAndReturn(f func(context.Context, string) error) *MockreconcileTriggerreconcileCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

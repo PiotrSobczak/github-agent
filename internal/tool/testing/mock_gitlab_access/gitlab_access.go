@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination gitlab_access.go -package mock_gitlab_access gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitlab_access/rpc GitlabAccessClient,GitlabAccess_MakeRequestClient
 //
+
 // Package mock_gitlab_access is a generated GoMock package.
 package mock_gitlab_access
 
@@ -56,32 +57,32 @@ func (m *MockGitlabAccessClient) MakeRequest(arg0 context.Context, arg1 ...grpc.
 }
 
 // MakeRequest indicates an expected call of MakeRequest.
-func (mr *MockGitlabAccessClientMockRecorder) MakeRequest(arg0 any, arg1 ...any) *GitlabAccessClientMakeRequestCall {
+func (mr *MockGitlabAccessClientMockRecorder) MakeRequest(arg0 any, arg1 ...any) *MockGitlabAccessClientMakeRequestCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MakeRequest", reflect.TypeOf((*MockGitlabAccessClient)(nil).MakeRequest), varargs...)
-	return &GitlabAccessClientMakeRequestCall{Call: call}
+	return &MockGitlabAccessClientMakeRequestCall{Call: call}
 }
 
-// GitlabAccessClientMakeRequestCall wrap *gomock.Call
-type GitlabAccessClientMakeRequestCall struct {
+// MockGitlabAccessClientMakeRequestCall wrap *gomock.Call
+type MockGitlabAccessClientMakeRequestCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccessClientMakeRequestCall) Return(arg0 rpc.GitlabAccess_MakeRequestClient, arg1 error) *GitlabAccessClientMakeRequestCall {
+func (c *MockGitlabAccessClientMakeRequestCall) Return(arg0 rpc.GitlabAccess_MakeRequestClient, arg1 error) *MockGitlabAccessClientMakeRequestCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccessClientMakeRequestCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.GitlabAccess_MakeRequestClient, error)) *GitlabAccessClientMakeRequestCall {
+func (c *MockGitlabAccessClientMakeRequestCall) Do(f func(context.Context, ...grpc.CallOption) (rpc.GitlabAccess_MakeRequestClient, error)) *MockGitlabAccessClientMakeRequestCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccessClientMakeRequestCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.GitlabAccess_MakeRequestClient, error)) *GitlabAccessClientMakeRequestCall {
+func (c *MockGitlabAccessClientMakeRequestCall) DoAndReturn(f func(context.Context, ...grpc.CallOption) (rpc.GitlabAccess_MakeRequestClient, error)) *MockGitlabAccessClientMakeRequestCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -118,31 +119,31 @@ func (m *MockGitlabAccess_MakeRequestClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) CloseSend() *GitlabAccess_MakeRequestClientCloseSendCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) CloseSend() *MockGitlabAccess_MakeRequestClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).CloseSend))
-	return &GitlabAccess_MakeRequestClientCloseSendCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientCloseSendCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientCloseSendCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientCloseSendCall struct {
+// MockGitlabAccess_MakeRequestClientCloseSendCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientCloseSendCall) Return(arg0 error) *GitlabAccess_MakeRequestClientCloseSendCall {
+func (c *MockGitlabAccess_MakeRequestClientCloseSendCall) Return(arg0 error) *MockGitlabAccess_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientCloseSendCall) Do(f func() error) *GitlabAccess_MakeRequestClientCloseSendCall {
+func (c *MockGitlabAccess_MakeRequestClientCloseSendCall) Do(f func() error) *MockGitlabAccess_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientCloseSendCall) DoAndReturn(f func() error) *GitlabAccess_MakeRequestClientCloseSendCall {
+func (c *MockGitlabAccess_MakeRequestClientCloseSendCall) DoAndReturn(f func() error) *MockGitlabAccess_MakeRequestClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -156,31 +157,31 @@ func (m *MockGitlabAccess_MakeRequestClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Context() *GitlabAccess_MakeRequestClientContextCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Context() *MockGitlabAccess_MakeRequestClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).Context))
-	return &GitlabAccess_MakeRequestClientContextCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientContextCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientContextCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientContextCall struct {
+// MockGitlabAccess_MakeRequestClientContextCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientContextCall) Return(arg0 context.Context) *GitlabAccess_MakeRequestClientContextCall {
+func (c *MockGitlabAccess_MakeRequestClientContextCall) Return(arg0 context.Context) *MockGitlabAccess_MakeRequestClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientContextCall) Do(f func() context.Context) *GitlabAccess_MakeRequestClientContextCall {
+func (c *MockGitlabAccess_MakeRequestClientContextCall) Do(f func() context.Context) *MockGitlabAccess_MakeRequestClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientContextCall) DoAndReturn(f func() context.Context) *GitlabAccess_MakeRequestClientContextCall {
+func (c *MockGitlabAccess_MakeRequestClientContextCall) DoAndReturn(f func() context.Context) *MockGitlabAccess_MakeRequestClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -195,31 +196,31 @@ func (m *MockGitlabAccess_MakeRequestClient) Header() (metadata.MD, error) {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Header() *GitlabAccess_MakeRequestClientHeaderCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Header() *MockGitlabAccess_MakeRequestClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).Header))
-	return &GitlabAccess_MakeRequestClientHeaderCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientHeaderCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientHeaderCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientHeaderCall struct {
+// MockGitlabAccess_MakeRequestClientHeaderCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *GitlabAccess_MakeRequestClientHeaderCall {
+func (c *MockGitlabAccess_MakeRequestClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockGitlabAccess_MakeRequestClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientHeaderCall) Do(f func() (metadata.MD, error)) *GitlabAccess_MakeRequestClientHeaderCall {
+func (c *MockGitlabAccess_MakeRequestClientHeaderCall) Do(f func() (metadata.MD, error)) *MockGitlabAccess_MakeRequestClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *GitlabAccess_MakeRequestClientHeaderCall {
+func (c *MockGitlabAccess_MakeRequestClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockGitlabAccess_MakeRequestClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -234,31 +235,31 @@ func (m *MockGitlabAccess_MakeRequestClient) Recv() (*grpctool.HttpResponse, err
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Recv() *GitlabAccess_MakeRequestClientRecvCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Recv() *MockGitlabAccess_MakeRequestClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).Recv))
-	return &GitlabAccess_MakeRequestClientRecvCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientRecvCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientRecvCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientRecvCall struct {
+// MockGitlabAccess_MakeRequestClientRecvCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientRecvCall) Return(arg0 *grpctool.HttpResponse, arg1 error) *GitlabAccess_MakeRequestClientRecvCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvCall) Return(arg0 *grpctool.HttpResponse, arg1 error) *MockGitlabAccess_MakeRequestClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientRecvCall) Do(f func() (*grpctool.HttpResponse, error)) *GitlabAccess_MakeRequestClientRecvCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvCall) Do(f func() (*grpctool.HttpResponse, error)) *MockGitlabAccess_MakeRequestClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientRecvCall) DoAndReturn(f func() (*grpctool.HttpResponse, error)) *GitlabAccess_MakeRequestClientRecvCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvCall) DoAndReturn(f func() (*grpctool.HttpResponse, error)) *MockGitlabAccess_MakeRequestClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -272,31 +273,31 @@ func (m *MockGitlabAccess_MakeRequestClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) RecvMsg(arg0 any) *GitlabAccess_MakeRequestClientRecvMsgCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) RecvMsg(arg0 any) *MockGitlabAccess_MakeRequestClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).RecvMsg), arg0)
-	return &GitlabAccess_MakeRequestClientRecvMsgCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientRecvMsgCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientRecvMsgCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientRecvMsgCall struct {
+// MockGitlabAccess_MakeRequestClientRecvMsgCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientRecvMsgCall) Return(arg0 error) *GitlabAccess_MakeRequestClientRecvMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvMsgCall) Return(arg0 error) *MockGitlabAccess_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientRecvMsgCall) Do(f func(any) error) *GitlabAccess_MakeRequestClientRecvMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvMsgCall) Do(f func(any) error) *MockGitlabAccess_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientRecvMsgCall) DoAndReturn(f func(any) error) *GitlabAccess_MakeRequestClientRecvMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientRecvMsgCall) DoAndReturn(f func(any) error) *MockGitlabAccess_MakeRequestClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -310,31 +311,31 @@ func (m *MockGitlabAccess_MakeRequestClient) Send(arg0 *grpctool.HttpRequest) er
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Send(arg0 any) *GitlabAccess_MakeRequestClientSendCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Send(arg0 any) *MockGitlabAccess_MakeRequestClientSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).Send), arg0)
-	return &GitlabAccess_MakeRequestClientSendCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientSendCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientSendCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientSendCall struct {
+// MockGitlabAccess_MakeRequestClientSendCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientSendCall) Return(arg0 error) *GitlabAccess_MakeRequestClientSendCall {
+func (c *MockGitlabAccess_MakeRequestClientSendCall) Return(arg0 error) *MockGitlabAccess_MakeRequestClientSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientSendCall) Do(f func(*grpctool.HttpRequest) error) *GitlabAccess_MakeRequestClientSendCall {
+func (c *MockGitlabAccess_MakeRequestClientSendCall) Do(f func(*grpctool.HttpRequest) error) *MockGitlabAccess_MakeRequestClientSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientSendCall) DoAndReturn(f func(*grpctool.HttpRequest) error) *GitlabAccess_MakeRequestClientSendCall {
+func (c *MockGitlabAccess_MakeRequestClientSendCall) DoAndReturn(f func(*grpctool.HttpRequest) error) *MockGitlabAccess_MakeRequestClientSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -348,31 +349,31 @@ func (m *MockGitlabAccess_MakeRequestClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) SendMsg(arg0 any) *GitlabAccess_MakeRequestClientSendMsgCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) SendMsg(arg0 any) *MockGitlabAccess_MakeRequestClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).SendMsg), arg0)
-	return &GitlabAccess_MakeRequestClientSendMsgCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientSendMsgCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientSendMsgCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientSendMsgCall struct {
+// MockGitlabAccess_MakeRequestClientSendMsgCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientSendMsgCall) Return(arg0 error) *GitlabAccess_MakeRequestClientSendMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientSendMsgCall) Return(arg0 error) *MockGitlabAccess_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientSendMsgCall) Do(f func(any) error) *GitlabAccess_MakeRequestClientSendMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientSendMsgCall) Do(f func(any) error) *MockGitlabAccess_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientSendMsgCall) DoAndReturn(f func(any) error) *GitlabAccess_MakeRequestClientSendMsgCall {
+func (c *MockGitlabAccess_MakeRequestClientSendMsgCall) DoAndReturn(f func(any) error) *MockGitlabAccess_MakeRequestClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -386,31 +387,31 @@ func (m *MockGitlabAccess_MakeRequestClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Trailer() *GitlabAccess_MakeRequestClientTrailerCall {
+func (mr *MockGitlabAccess_MakeRequestClientMockRecorder) Trailer() *MockGitlabAccess_MakeRequestClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockGitlabAccess_MakeRequestClient)(nil).Trailer))
-	return &GitlabAccess_MakeRequestClientTrailerCall{Call: call}
+	return &MockGitlabAccess_MakeRequestClientTrailerCall{Call: call}
 }
 
-// GitlabAccess_MakeRequestClientTrailerCall wrap *gomock.Call
-type GitlabAccess_MakeRequestClientTrailerCall struct {
+// MockGitlabAccess_MakeRequestClientTrailerCall wrap *gomock.Call
+type MockGitlabAccess_MakeRequestClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitlabAccess_MakeRequestClientTrailerCall) Return(arg0 metadata.MD) *GitlabAccess_MakeRequestClientTrailerCall {
+func (c *MockGitlabAccess_MakeRequestClientTrailerCall) Return(arg0 metadata.MD) *MockGitlabAccess_MakeRequestClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitlabAccess_MakeRequestClientTrailerCall) Do(f func() metadata.MD) *GitlabAccess_MakeRequestClientTrailerCall {
+func (c *MockGitlabAccess_MakeRequestClientTrailerCall) Do(f func() metadata.MD) *MockGitlabAccess_MakeRequestClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitlabAccess_MakeRequestClientTrailerCall) DoAndReturn(f func() metadata.MD) *GitlabAccess_MakeRequestClientTrailerCall {
+func (c *MockGitlabAccess_MakeRequestClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockGitlabAccess_MakeRequestClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

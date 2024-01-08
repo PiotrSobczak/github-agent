@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination resource.go -package mock_k8s k8s.io/cli-runtime/pkg/resource RESTClientGetter
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -50,31 +51,31 @@ func (m *MockRESTClientGetter) ToDiscoveryClient() (discovery.CachedDiscoveryInt
 }
 
 // ToDiscoveryClient indicates an expected call of ToDiscoveryClient.
-func (mr *MockRESTClientGetterMockRecorder) ToDiscoveryClient() *RESTClientGetterToDiscoveryClientCall {
+func (mr *MockRESTClientGetterMockRecorder) ToDiscoveryClient() *MockRESTClientGetterToDiscoveryClientCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToDiscoveryClient", reflect.TypeOf((*MockRESTClientGetter)(nil).ToDiscoveryClient))
-	return &RESTClientGetterToDiscoveryClientCall{Call: call}
+	return &MockRESTClientGetterToDiscoveryClientCall{Call: call}
 }
 
-// RESTClientGetterToDiscoveryClientCall wrap *gomock.Call
-type RESTClientGetterToDiscoveryClientCall struct {
+// MockRESTClientGetterToDiscoveryClientCall wrap *gomock.Call
+type MockRESTClientGetterToDiscoveryClientCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RESTClientGetterToDiscoveryClientCall) Return(arg0 discovery.CachedDiscoveryInterface, arg1 error) *RESTClientGetterToDiscoveryClientCall {
+func (c *MockRESTClientGetterToDiscoveryClientCall) Return(arg0 discovery.CachedDiscoveryInterface, arg1 error) *MockRESTClientGetterToDiscoveryClientCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RESTClientGetterToDiscoveryClientCall) Do(f func() (discovery.CachedDiscoveryInterface, error)) *RESTClientGetterToDiscoveryClientCall {
+func (c *MockRESTClientGetterToDiscoveryClientCall) Do(f func() (discovery.CachedDiscoveryInterface, error)) *MockRESTClientGetterToDiscoveryClientCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RESTClientGetterToDiscoveryClientCall) DoAndReturn(f func() (discovery.CachedDiscoveryInterface, error)) *RESTClientGetterToDiscoveryClientCall {
+func (c *MockRESTClientGetterToDiscoveryClientCall) DoAndReturn(f func() (discovery.CachedDiscoveryInterface, error)) *MockRESTClientGetterToDiscoveryClientCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -89,31 +90,31 @@ func (m *MockRESTClientGetter) ToRESTConfig() (*rest.Config, error) {
 }
 
 // ToRESTConfig indicates an expected call of ToRESTConfig.
-func (mr *MockRESTClientGetterMockRecorder) ToRESTConfig() *RESTClientGetterToRESTConfigCall {
+func (mr *MockRESTClientGetterMockRecorder) ToRESTConfig() *MockRESTClientGetterToRESTConfigCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToRESTConfig", reflect.TypeOf((*MockRESTClientGetter)(nil).ToRESTConfig))
-	return &RESTClientGetterToRESTConfigCall{Call: call}
+	return &MockRESTClientGetterToRESTConfigCall{Call: call}
 }
 
-// RESTClientGetterToRESTConfigCall wrap *gomock.Call
-type RESTClientGetterToRESTConfigCall struct {
+// MockRESTClientGetterToRESTConfigCall wrap *gomock.Call
+type MockRESTClientGetterToRESTConfigCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RESTClientGetterToRESTConfigCall) Return(arg0 *rest.Config, arg1 error) *RESTClientGetterToRESTConfigCall {
+func (c *MockRESTClientGetterToRESTConfigCall) Return(arg0 *rest.Config, arg1 error) *MockRESTClientGetterToRESTConfigCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RESTClientGetterToRESTConfigCall) Do(f func() (*rest.Config, error)) *RESTClientGetterToRESTConfigCall {
+func (c *MockRESTClientGetterToRESTConfigCall) Do(f func() (*rest.Config, error)) *MockRESTClientGetterToRESTConfigCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RESTClientGetterToRESTConfigCall) DoAndReturn(f func() (*rest.Config, error)) *RESTClientGetterToRESTConfigCall {
+func (c *MockRESTClientGetterToRESTConfigCall) DoAndReturn(f func() (*rest.Config, error)) *MockRESTClientGetterToRESTConfigCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -128,31 +129,31 @@ func (m *MockRESTClientGetter) ToRESTMapper() (meta.RESTMapper, error) {
 }
 
 // ToRESTMapper indicates an expected call of ToRESTMapper.
-func (mr *MockRESTClientGetterMockRecorder) ToRESTMapper() *RESTClientGetterToRESTMapperCall {
+func (mr *MockRESTClientGetterMockRecorder) ToRESTMapper() *MockRESTClientGetterToRESTMapperCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ToRESTMapper", reflect.TypeOf((*MockRESTClientGetter)(nil).ToRESTMapper))
-	return &RESTClientGetterToRESTMapperCall{Call: call}
+	return &MockRESTClientGetterToRESTMapperCall{Call: call}
 }
 
-// RESTClientGetterToRESTMapperCall wrap *gomock.Call
-type RESTClientGetterToRESTMapperCall struct {
+// MockRESTClientGetterToRESTMapperCall wrap *gomock.Call
+type MockRESTClientGetterToRESTMapperCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RESTClientGetterToRESTMapperCall) Return(arg0 meta.RESTMapper, arg1 error) *RESTClientGetterToRESTMapperCall {
+func (c *MockRESTClientGetterToRESTMapperCall) Return(arg0 meta.RESTMapper, arg1 error) *MockRESTClientGetterToRESTMapperCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RESTClientGetterToRESTMapperCall) Do(f func() (meta.RESTMapper, error)) *RESTClientGetterToRESTMapperCall {
+func (c *MockRESTClientGetterToRESTMapperCall) Do(f func() (meta.RESTMapper, error)) *MockRESTClientGetterToRESTMapperCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RESTClientGetterToRESTMapperCall) DoAndReturn(f func() (meta.RESTMapper, error)) *RESTClientGetterToRESTMapperCall {
+func (c *MockRESTClientGetterToRESTMapperCall) DoAndReturn(f func() (meta.RESTMapper, error)) *MockRESTClientGetterToRESTMapperCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

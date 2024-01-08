@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination gitops.go -package mock_rpc gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/rpc GitopsClient,Gitops_GetObjectsToSynchronizeClient,Gitops_GetObjectsToSynchronizeServer,ObjectsToSynchronizeWatcherInterface
 //
+
 // Package mock_rpc is a generated GoMock package.
 package mock_rpc
 
@@ -55,32 +56,32 @@ func (m *MockGitopsClient) GetObjectsToSynchronize(arg0 context.Context, arg1 *r
 }
 
 // GetObjectsToSynchronize indicates an expected call of GetObjectsToSynchronize.
-func (mr *MockGitopsClientMockRecorder) GetObjectsToSynchronize(arg0, arg1 any, arg2 ...any) *GitopsClientGetObjectsToSynchronizeCall {
+func (mr *MockGitopsClientMockRecorder) GetObjectsToSynchronize(arg0, arg1 any, arg2 ...any) *MockGitopsClientGetObjectsToSynchronizeCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetObjectsToSynchronize", reflect.TypeOf((*MockGitopsClient)(nil).GetObjectsToSynchronize), varargs...)
-	return &GitopsClientGetObjectsToSynchronizeCall{Call: call}
+	return &MockGitopsClientGetObjectsToSynchronizeCall{Call: call}
 }
 
-// GitopsClientGetObjectsToSynchronizeCall wrap *gomock.Call
-type GitopsClientGetObjectsToSynchronizeCall struct {
+// MockGitopsClientGetObjectsToSynchronizeCall wrap *gomock.Call
+type MockGitopsClientGetObjectsToSynchronizeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *GitopsClientGetObjectsToSynchronizeCall) Return(arg0 rpc.Gitops_GetObjectsToSynchronizeClient, arg1 error) *GitopsClientGetObjectsToSynchronizeCall {
+func (c *MockGitopsClientGetObjectsToSynchronizeCall) Return(arg0 rpc.Gitops_GetObjectsToSynchronizeClient, arg1 error) *MockGitopsClientGetObjectsToSynchronizeCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *GitopsClientGetObjectsToSynchronizeCall) Do(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, ...grpc.CallOption) (rpc.Gitops_GetObjectsToSynchronizeClient, error)) *GitopsClientGetObjectsToSynchronizeCall {
+func (c *MockGitopsClientGetObjectsToSynchronizeCall) Do(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, ...grpc.CallOption) (rpc.Gitops_GetObjectsToSynchronizeClient, error)) *MockGitopsClientGetObjectsToSynchronizeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *GitopsClientGetObjectsToSynchronizeCall) DoAndReturn(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, ...grpc.CallOption) (rpc.Gitops_GetObjectsToSynchronizeClient, error)) *GitopsClientGetObjectsToSynchronizeCall {
+func (c *MockGitopsClientGetObjectsToSynchronizeCall) DoAndReturn(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, ...grpc.CallOption) (rpc.Gitops_GetObjectsToSynchronizeClient, error)) *MockGitopsClientGetObjectsToSynchronizeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -117,31 +118,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) CloseSend() *Gitops_GetObjectsToSynchronizeClientCloseSendCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) CloseSend() *MockGitops_GetObjectsToSynchronizeClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).CloseSend))
-	return &Gitops_GetObjectsToSynchronizeClientCloseSendCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientCloseSendCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientCloseSendCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientCloseSendCall struct {
+// MockGitops_GetObjectsToSynchronizeClientCloseSendCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientCloseSendCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeClientCloseSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientCloseSendCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientCloseSendCall) Do(f func() error) *Gitops_GetObjectsToSynchronizeClientCloseSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientCloseSendCall) Do(f func() error) *MockGitops_GetObjectsToSynchronizeClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientCloseSendCall) DoAndReturn(f func() error) *Gitops_GetObjectsToSynchronizeClientCloseSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientCloseSendCall) DoAndReturn(f func() error) *MockGitops_GetObjectsToSynchronizeClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -155,31 +156,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Context() *Gitops_GetObjectsToSynchronizeClientContextCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Context() *MockGitops_GetObjectsToSynchronizeClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).Context))
-	return &Gitops_GetObjectsToSynchronizeClientContextCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientContextCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientContextCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientContextCall struct {
+// MockGitops_GetObjectsToSynchronizeClientContextCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientContextCall) Return(arg0 context.Context) *Gitops_GetObjectsToSynchronizeClientContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientContextCall) Return(arg0 context.Context) *MockGitops_GetObjectsToSynchronizeClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientContextCall) Do(f func() context.Context) *Gitops_GetObjectsToSynchronizeClientContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientContextCall) Do(f func() context.Context) *MockGitops_GetObjectsToSynchronizeClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientContextCall) DoAndReturn(f func() context.Context) *Gitops_GetObjectsToSynchronizeClientContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientContextCall) DoAndReturn(f func() context.Context) *MockGitops_GetObjectsToSynchronizeClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -194,31 +195,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) Header() (metadata.MD, error)
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Header() *Gitops_GetObjectsToSynchronizeClientHeaderCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Header() *MockGitops_GetObjectsToSynchronizeClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).Header))
-	return &Gitops_GetObjectsToSynchronizeClientHeaderCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientHeaderCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientHeaderCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientHeaderCall struct {
+// MockGitops_GetObjectsToSynchronizeClientHeaderCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *Gitops_GetObjectsToSynchronizeClientHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockGitops_GetObjectsToSynchronizeClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientHeaderCall) Do(f func() (metadata.MD, error)) *Gitops_GetObjectsToSynchronizeClientHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientHeaderCall) Do(f func() (metadata.MD, error)) *MockGitops_GetObjectsToSynchronizeClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *Gitops_GetObjectsToSynchronizeClientHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockGitops_GetObjectsToSynchronizeClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -233,31 +234,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) Recv() (*rpc.ObjectsToSynchro
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Recv() *Gitops_GetObjectsToSynchronizeClientRecvCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Recv() *MockGitops_GetObjectsToSynchronizeClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).Recv))
-	return &Gitops_GetObjectsToSynchronizeClientRecvCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientRecvCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientRecvCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientRecvCall struct {
+// MockGitops_GetObjectsToSynchronizeClientRecvCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientRecvCall) Return(arg0 *rpc.ObjectsToSynchronizeResponse, arg1 error) *Gitops_GetObjectsToSynchronizeClientRecvCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvCall) Return(arg0 *rpc.ObjectsToSynchronizeResponse, arg1 error) *MockGitops_GetObjectsToSynchronizeClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientRecvCall) Do(f func() (*rpc.ObjectsToSynchronizeResponse, error)) *Gitops_GetObjectsToSynchronizeClientRecvCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvCall) Do(f func() (*rpc.ObjectsToSynchronizeResponse, error)) *MockGitops_GetObjectsToSynchronizeClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientRecvCall) DoAndReturn(f func() (*rpc.ObjectsToSynchronizeResponse, error)) *Gitops_GetObjectsToSynchronizeClientRecvCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvCall) DoAndReturn(f func() (*rpc.ObjectsToSynchronizeResponse, error)) *MockGitops_GetObjectsToSynchronizeClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -271,31 +272,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) RecvMsg(arg0 any) *Gitops_GetObjectsToSynchronizeClientRecvMsgCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) RecvMsg(arg0 any) *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).RecvMsg), arg0)
-	return &Gitops_GetObjectsToSynchronizeClientRecvMsgCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientRecvMsgCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientRecvMsgCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientRecvMsgCall struct {
+// MockGitops_GetObjectsToSynchronizeClientRecvMsgCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientRecvMsgCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeClientRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientRecvMsgCall) Do(f func(any) error) *Gitops_GetObjectsToSynchronizeClientRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall) Do(f func(any) error) *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientRecvMsgCall) DoAndReturn(f func(any) error) *Gitops_GetObjectsToSynchronizeClientRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall) DoAndReturn(f func(any) error) *MockGitops_GetObjectsToSynchronizeClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -309,31 +310,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) SendMsg(arg0 any) *Gitops_GetObjectsToSynchronizeClientSendMsgCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) SendMsg(arg0 any) *MockGitops_GetObjectsToSynchronizeClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).SendMsg), arg0)
-	return &Gitops_GetObjectsToSynchronizeClientSendMsgCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientSendMsgCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientSendMsgCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientSendMsgCall struct {
+// MockGitops_GetObjectsToSynchronizeClientSendMsgCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientSendMsgCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeClientSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientSendMsgCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientSendMsgCall) Do(f func(any) error) *Gitops_GetObjectsToSynchronizeClientSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientSendMsgCall) Do(f func(any) error) *MockGitops_GetObjectsToSynchronizeClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientSendMsgCall) DoAndReturn(f func(any) error) *Gitops_GetObjectsToSynchronizeClientSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientSendMsgCall) DoAndReturn(f func(any) error) *MockGitops_GetObjectsToSynchronizeClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -347,31 +348,31 @@ func (m *MockGitops_GetObjectsToSynchronizeClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Trailer() *Gitops_GetObjectsToSynchronizeClientTrailerCall {
+func (mr *MockGitops_GetObjectsToSynchronizeClientMockRecorder) Trailer() *MockGitops_GetObjectsToSynchronizeClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeClient)(nil).Trailer))
-	return &Gitops_GetObjectsToSynchronizeClientTrailerCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeClientTrailerCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeClientTrailerCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeClientTrailerCall struct {
+// MockGitops_GetObjectsToSynchronizeClientTrailerCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeClientTrailerCall) Return(arg0 metadata.MD) *Gitops_GetObjectsToSynchronizeClientTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientTrailerCall) Return(arg0 metadata.MD) *MockGitops_GetObjectsToSynchronizeClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeClientTrailerCall) Do(f func() metadata.MD) *Gitops_GetObjectsToSynchronizeClientTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientTrailerCall) Do(f func() metadata.MD) *MockGitops_GetObjectsToSynchronizeClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeClientTrailerCall) DoAndReturn(f func() metadata.MD) *Gitops_GetObjectsToSynchronizeClientTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockGitops_GetObjectsToSynchronizeClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -408,31 +409,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) Context() *Gitops_GetObjectsToSynchronizeServerContextCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) Context() *MockGitops_GetObjectsToSynchronizeServerContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).Context))
-	return &Gitops_GetObjectsToSynchronizeServerContextCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerContextCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerContextCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerContextCall struct {
+// MockGitops_GetObjectsToSynchronizeServerContextCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerContextCall) Return(arg0 context.Context) *Gitops_GetObjectsToSynchronizeServerContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerContextCall) Return(arg0 context.Context) *MockGitops_GetObjectsToSynchronizeServerContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerContextCall) Do(f func() context.Context) *Gitops_GetObjectsToSynchronizeServerContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerContextCall) Do(f func() context.Context) *MockGitops_GetObjectsToSynchronizeServerContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerContextCall) DoAndReturn(f func() context.Context) *Gitops_GetObjectsToSynchronizeServerContextCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerContextCall) DoAndReturn(f func() context.Context) *MockGitops_GetObjectsToSynchronizeServerContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -446,31 +447,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) RecvMsg(arg0 any) error {
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) RecvMsg(arg0 any) *Gitops_GetObjectsToSynchronizeServerRecvMsgCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) RecvMsg(arg0 any) *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).RecvMsg), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerRecvMsgCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerRecvMsgCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerRecvMsgCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerRecvMsgCall struct {
+// MockGitops_GetObjectsToSynchronizeServerRecvMsgCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerRecvMsgCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeServerRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerRecvMsgCall) Do(f func(any) error) *Gitops_GetObjectsToSynchronizeServerRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall) Do(f func(any) error) *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerRecvMsgCall) DoAndReturn(f func(any) error) *Gitops_GetObjectsToSynchronizeServerRecvMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall) DoAndReturn(f func(any) error) *MockGitops_GetObjectsToSynchronizeServerRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -484,31 +485,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) Send(arg0 *rpc.ObjectsToSynch
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) Send(arg0 any) *Gitops_GetObjectsToSynchronizeServerSendCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) Send(arg0 any) *MockGitops_GetObjectsToSynchronizeServerSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).Send), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerSendCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerSendCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerSendCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerSendCall struct {
+// MockGitops_GetObjectsToSynchronizeServerSendCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerSendCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeServerSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeServerSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerSendCall) Do(f func(*rpc.ObjectsToSynchronizeResponse) error) *Gitops_GetObjectsToSynchronizeServerSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendCall) Do(f func(*rpc.ObjectsToSynchronizeResponse) error) *MockGitops_GetObjectsToSynchronizeServerSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerSendCall) DoAndReturn(f func(*rpc.ObjectsToSynchronizeResponse) error) *Gitops_GetObjectsToSynchronizeServerSendCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendCall) DoAndReturn(f func(*rpc.ObjectsToSynchronizeResponse) error) *MockGitops_GetObjectsToSynchronizeServerSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -522,31 +523,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) SendHeader(arg0 metadata.MD) 
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SendHeader(arg0 any) *Gitops_GetObjectsToSynchronizeServerSendHeaderCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SendHeader(arg0 any) *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).SendHeader), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerSendHeaderCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerSendHeaderCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerSendHeaderCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerSendHeaderCall struct {
+// MockGitops_GetObjectsToSynchronizeServerSendHeaderCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerSendHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerSendHeaderCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeServerSendHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerSendHeaderCall) Do(f func(metadata.MD) error) *Gitops_GetObjectsToSynchronizeServerSendHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall) Do(f func(metadata.MD) error) *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *Gitops_GetObjectsToSynchronizeServerSendHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockGitops_GetObjectsToSynchronizeServerSendHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -560,31 +561,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) SendMsg(arg0 any) error {
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SendMsg(arg0 any) *Gitops_GetObjectsToSynchronizeServerSendMsgCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SendMsg(arg0 any) *MockGitops_GetObjectsToSynchronizeServerSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).SendMsg), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerSendMsgCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerSendMsgCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerSendMsgCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerSendMsgCall struct {
+// MockGitops_GetObjectsToSynchronizeServerSendMsgCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerSendMsgCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeServerSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendMsgCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeServerSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerSendMsgCall) Do(f func(any) error) *Gitops_GetObjectsToSynchronizeServerSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendMsgCall) Do(f func(any) error) *MockGitops_GetObjectsToSynchronizeServerSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerSendMsgCall) DoAndReturn(f func(any) error) *Gitops_GetObjectsToSynchronizeServerSendMsgCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSendMsgCall) DoAndReturn(f func(any) error) *MockGitops_GetObjectsToSynchronizeServerSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -598,31 +599,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) SetHeader(arg0 metadata.MD) e
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SetHeader(arg0 any) *Gitops_GetObjectsToSynchronizeServerSetHeaderCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SetHeader(arg0 any) *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).SetHeader), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerSetHeaderCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerSetHeaderCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerSetHeaderCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerSetHeaderCall struct {
+// MockGitops_GetObjectsToSynchronizeServerSetHeaderCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerSetHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerSetHeaderCall) Return(arg0 error) *Gitops_GetObjectsToSynchronizeServerSetHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall) Return(arg0 error) *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerSetHeaderCall) Do(f func(metadata.MD) error) *Gitops_GetObjectsToSynchronizeServerSetHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall) Do(f func(metadata.MD) error) *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *Gitops_GetObjectsToSynchronizeServerSetHeaderCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockGitops_GetObjectsToSynchronizeServerSetHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -634,31 +635,31 @@ func (m *MockGitops_GetObjectsToSynchronizeServer) SetTrailer(arg0 metadata.MD) 
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SetTrailer(arg0 any) *Gitops_GetObjectsToSynchronizeServerSetTrailerCall {
+func (mr *MockGitops_GetObjectsToSynchronizeServerMockRecorder) SetTrailer(arg0 any) *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockGitops_GetObjectsToSynchronizeServer)(nil).SetTrailer), arg0)
-	return &Gitops_GetObjectsToSynchronizeServerSetTrailerCall{Call: call}
+	return &MockGitops_GetObjectsToSynchronizeServerSetTrailerCall{Call: call}
 }
 
-// Gitops_GetObjectsToSynchronizeServerSetTrailerCall wrap *gomock.Call
-type Gitops_GetObjectsToSynchronizeServerSetTrailerCall struct {
+// MockGitops_GetObjectsToSynchronizeServerSetTrailerCall wrap *gomock.Call
+type MockGitops_GetObjectsToSynchronizeServerSetTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *Gitops_GetObjectsToSynchronizeServerSetTrailerCall) Return() *Gitops_GetObjectsToSynchronizeServerSetTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall) Return() *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *Gitops_GetObjectsToSynchronizeServerSetTrailerCall) Do(f func(metadata.MD)) *Gitops_GetObjectsToSynchronizeServerSetTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall) Do(f func(metadata.MD)) *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *Gitops_GetObjectsToSynchronizeServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *Gitops_GetObjectsToSynchronizeServerSetTrailerCall {
+func (c *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockGitops_GetObjectsToSynchronizeServerSetTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -693,31 +694,31 @@ func (m *MockObjectsToSynchronizeWatcherInterface) Watch(arg0 context.Context, a
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockObjectsToSynchronizeWatcherInterfaceMockRecorder) Watch(arg0, arg1, arg2 any) *ObjectsToSynchronizeWatcherInterfaceWatchCall {
+func (mr *MockObjectsToSynchronizeWatcherInterfaceMockRecorder) Watch(arg0, arg1, arg2 any) *MockObjectsToSynchronizeWatcherInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockObjectsToSynchronizeWatcherInterface)(nil).Watch), arg0, arg1, arg2)
-	return &ObjectsToSynchronizeWatcherInterfaceWatchCall{Call: call}
+	return &MockObjectsToSynchronizeWatcherInterfaceWatchCall{Call: call}
 }
 
-// ObjectsToSynchronizeWatcherInterfaceWatchCall wrap *gomock.Call
-type ObjectsToSynchronizeWatcherInterfaceWatchCall struct {
+// MockObjectsToSynchronizeWatcherInterfaceWatchCall wrap *gomock.Call
+type MockObjectsToSynchronizeWatcherInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ObjectsToSynchronizeWatcherInterfaceWatchCall) Return() *ObjectsToSynchronizeWatcherInterfaceWatchCall {
+func (c *MockObjectsToSynchronizeWatcherInterfaceWatchCall) Return() *MockObjectsToSynchronizeWatcherInterfaceWatchCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ObjectsToSynchronizeWatcherInterfaceWatchCall) Do(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, rpc.ObjectsToSynchronizeCallback)) *ObjectsToSynchronizeWatcherInterfaceWatchCall {
+func (c *MockObjectsToSynchronizeWatcherInterfaceWatchCall) Do(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, rpc.ObjectsToSynchronizeCallback)) *MockObjectsToSynchronizeWatcherInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ObjectsToSynchronizeWatcherInterfaceWatchCall) DoAndReturn(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, rpc.ObjectsToSynchronizeCallback)) *ObjectsToSynchronizeWatcherInterfaceWatchCall {
+func (c *MockObjectsToSynchronizeWatcherInterfaceWatchCall) DoAndReturn(f func(context.Context, *rpc.ObjectsToSynchronizeRequest, rpc.ObjectsToSynchronizeCallback)) *MockObjectsToSynchronizeWatcherInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

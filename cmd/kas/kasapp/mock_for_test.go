@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination mock_for_test.go -package kasapp gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd/kas/kasapp SentryHub
 //
+
 // Package kasapp is a generated GoMock package.
 package kasapp
 
@@ -47,31 +48,31 @@ func (m *MockSentryHub) CaptureEvent(arg0 *sentry.Event) *sentry.EventID {
 }
 
 // CaptureEvent indicates an expected call of CaptureEvent.
-func (mr *MockSentryHubMockRecorder) CaptureEvent(arg0 any) *SentryHubCaptureEventCall {
+func (mr *MockSentryHubMockRecorder) CaptureEvent(arg0 any) *MockSentryHubCaptureEventCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CaptureEvent", reflect.TypeOf((*MockSentryHub)(nil).CaptureEvent), arg0)
-	return &SentryHubCaptureEventCall{Call: call}
+	return &MockSentryHubCaptureEventCall{Call: call}
 }
 
-// SentryHubCaptureEventCall wrap *gomock.Call
-type SentryHubCaptureEventCall struct {
+// MockSentryHubCaptureEventCall wrap *gomock.Call
+type MockSentryHubCaptureEventCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *SentryHubCaptureEventCall) Return(arg0 *sentry.EventID) *SentryHubCaptureEventCall {
+func (c *MockSentryHubCaptureEventCall) Return(arg0 *sentry.EventID) *MockSentryHubCaptureEventCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *SentryHubCaptureEventCall) Do(f func(*sentry.Event) *sentry.EventID) *SentryHubCaptureEventCall {
+func (c *MockSentryHubCaptureEventCall) Do(f func(*sentry.Event) *sentry.EventID) *MockSentryHubCaptureEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *SentryHubCaptureEventCall) DoAndReturn(f func(*sentry.Event) *sentry.EventID) *SentryHubCaptureEventCall {
+func (c *MockSentryHubCaptureEventCall) DoAndReturn(f func(*sentry.Event) *sentry.EventID) *MockSentryHubCaptureEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination workqueue.go -package mock_k8s -mock_names RateLimitingInterface=MockRateLimitingWorkqueue k8s.io/client-go/util/workqueue RateLimitingInterface
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -45,31 +46,31 @@ func (m *MockRateLimitingWorkqueue) Add(arg0 any) {
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Add(arg0 any) *RateLimitingInterfaceAddCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Add(arg0 any) *MockRateLimitingWorkqueueAddCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Add), arg0)
-	return &RateLimitingInterfaceAddCall{Call: call}
+	return &MockRateLimitingWorkqueueAddCall{Call: call}
 }
 
-// RateLimitingInterfaceAddCall wrap *gomock.Call
-type RateLimitingInterfaceAddCall struct {
+// MockRateLimitingWorkqueueAddCall wrap *gomock.Call
+type MockRateLimitingWorkqueueAddCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceAddCall) Return() *RateLimitingInterfaceAddCall {
+func (c *MockRateLimitingWorkqueueAddCall) Return() *MockRateLimitingWorkqueueAddCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceAddCall) Do(f func(any)) *RateLimitingInterfaceAddCall {
+func (c *MockRateLimitingWorkqueueAddCall) Do(f func(any)) *MockRateLimitingWorkqueueAddCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceAddCall) DoAndReturn(f func(any)) *RateLimitingInterfaceAddCall {
+func (c *MockRateLimitingWorkqueueAddCall) DoAndReturn(f func(any)) *MockRateLimitingWorkqueueAddCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -81,31 +82,31 @@ func (m *MockRateLimitingWorkqueue) AddAfter(arg0 any, arg1 time.Duration) {
 }
 
 // AddAfter indicates an expected call of AddAfter.
-func (mr *MockRateLimitingWorkqueueMockRecorder) AddAfter(arg0, arg1 any) *RateLimitingInterfaceAddAfterCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) AddAfter(arg0, arg1 any) *MockRateLimitingWorkqueueAddAfterCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddAfter", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddAfter), arg0, arg1)
-	return &RateLimitingInterfaceAddAfterCall{Call: call}
+	return &MockRateLimitingWorkqueueAddAfterCall{Call: call}
 }
 
-// RateLimitingInterfaceAddAfterCall wrap *gomock.Call
-type RateLimitingInterfaceAddAfterCall struct {
+// MockRateLimitingWorkqueueAddAfterCall wrap *gomock.Call
+type MockRateLimitingWorkqueueAddAfterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceAddAfterCall) Return() *RateLimitingInterfaceAddAfterCall {
+func (c *MockRateLimitingWorkqueueAddAfterCall) Return() *MockRateLimitingWorkqueueAddAfterCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceAddAfterCall) Do(f func(any, time.Duration)) *RateLimitingInterfaceAddAfterCall {
+func (c *MockRateLimitingWorkqueueAddAfterCall) Do(f func(any, time.Duration)) *MockRateLimitingWorkqueueAddAfterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceAddAfterCall) DoAndReturn(f func(any, time.Duration)) *RateLimitingInterfaceAddAfterCall {
+func (c *MockRateLimitingWorkqueueAddAfterCall) DoAndReturn(f func(any, time.Duration)) *MockRateLimitingWorkqueueAddAfterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -117,31 +118,31 @@ func (m *MockRateLimitingWorkqueue) AddRateLimited(arg0 any) {
 }
 
 // AddRateLimited indicates an expected call of AddRateLimited.
-func (mr *MockRateLimitingWorkqueueMockRecorder) AddRateLimited(arg0 any) *RateLimitingInterfaceAddRateLimitedCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) AddRateLimited(arg0 any) *MockRateLimitingWorkqueueAddRateLimitedCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddRateLimited", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddRateLimited), arg0)
-	return &RateLimitingInterfaceAddRateLimitedCall{Call: call}
+	return &MockRateLimitingWorkqueueAddRateLimitedCall{Call: call}
 }
 
-// RateLimitingInterfaceAddRateLimitedCall wrap *gomock.Call
-type RateLimitingInterfaceAddRateLimitedCall struct {
+// MockRateLimitingWorkqueueAddRateLimitedCall wrap *gomock.Call
+type MockRateLimitingWorkqueueAddRateLimitedCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceAddRateLimitedCall) Return() *RateLimitingInterfaceAddRateLimitedCall {
+func (c *MockRateLimitingWorkqueueAddRateLimitedCall) Return() *MockRateLimitingWorkqueueAddRateLimitedCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceAddRateLimitedCall) Do(f func(any)) *RateLimitingInterfaceAddRateLimitedCall {
+func (c *MockRateLimitingWorkqueueAddRateLimitedCall) Do(f func(any)) *MockRateLimitingWorkqueueAddRateLimitedCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceAddRateLimitedCall) DoAndReturn(f func(any)) *RateLimitingInterfaceAddRateLimitedCall {
+func (c *MockRateLimitingWorkqueueAddRateLimitedCall) DoAndReturn(f func(any)) *MockRateLimitingWorkqueueAddRateLimitedCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -153,31 +154,31 @@ func (m *MockRateLimitingWorkqueue) Done(arg0 any) {
 }
 
 // Done indicates an expected call of Done.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Done(arg0 any) *RateLimitingInterfaceDoneCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Done(arg0 any) *MockRateLimitingWorkqueueDoneCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Done), arg0)
-	return &RateLimitingInterfaceDoneCall{Call: call}
+	return &MockRateLimitingWorkqueueDoneCall{Call: call}
 }
 
-// RateLimitingInterfaceDoneCall wrap *gomock.Call
-type RateLimitingInterfaceDoneCall struct {
+// MockRateLimitingWorkqueueDoneCall wrap *gomock.Call
+type MockRateLimitingWorkqueueDoneCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceDoneCall) Return() *RateLimitingInterfaceDoneCall {
+func (c *MockRateLimitingWorkqueueDoneCall) Return() *MockRateLimitingWorkqueueDoneCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceDoneCall) Do(f func(any)) *RateLimitingInterfaceDoneCall {
+func (c *MockRateLimitingWorkqueueDoneCall) Do(f func(any)) *MockRateLimitingWorkqueueDoneCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceDoneCall) DoAndReturn(f func(any)) *RateLimitingInterfaceDoneCall {
+func (c *MockRateLimitingWorkqueueDoneCall) DoAndReturn(f func(any)) *MockRateLimitingWorkqueueDoneCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -189,31 +190,31 @@ func (m *MockRateLimitingWorkqueue) Forget(arg0 any) {
 }
 
 // Forget indicates an expected call of Forget.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Forget(arg0 any) *RateLimitingInterfaceForgetCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Forget(arg0 any) *MockRateLimitingWorkqueueForgetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Forget", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Forget), arg0)
-	return &RateLimitingInterfaceForgetCall{Call: call}
+	return &MockRateLimitingWorkqueueForgetCall{Call: call}
 }
 
-// RateLimitingInterfaceForgetCall wrap *gomock.Call
-type RateLimitingInterfaceForgetCall struct {
+// MockRateLimitingWorkqueueForgetCall wrap *gomock.Call
+type MockRateLimitingWorkqueueForgetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceForgetCall) Return() *RateLimitingInterfaceForgetCall {
+func (c *MockRateLimitingWorkqueueForgetCall) Return() *MockRateLimitingWorkqueueForgetCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceForgetCall) Do(f func(any)) *RateLimitingInterfaceForgetCall {
+func (c *MockRateLimitingWorkqueueForgetCall) Do(f func(any)) *MockRateLimitingWorkqueueForgetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceForgetCall) DoAndReturn(f func(any)) *RateLimitingInterfaceForgetCall {
+func (c *MockRateLimitingWorkqueueForgetCall) DoAndReturn(f func(any)) *MockRateLimitingWorkqueueForgetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -228,31 +229,31 @@ func (m *MockRateLimitingWorkqueue) Get() (any, bool) {
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Get() *RateLimitingInterfaceGetCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Get() *MockRateLimitingWorkqueueGetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Get))
-	return &RateLimitingInterfaceGetCall{Call: call}
+	return &MockRateLimitingWorkqueueGetCall{Call: call}
 }
 
-// RateLimitingInterfaceGetCall wrap *gomock.Call
-type RateLimitingInterfaceGetCall struct {
+// MockRateLimitingWorkqueueGetCall wrap *gomock.Call
+type MockRateLimitingWorkqueueGetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceGetCall) Return(arg0 any, arg1 bool) *RateLimitingInterfaceGetCall {
+func (c *MockRateLimitingWorkqueueGetCall) Return(arg0 any, arg1 bool) *MockRateLimitingWorkqueueGetCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceGetCall) Do(f func() (any, bool)) *RateLimitingInterfaceGetCall {
+func (c *MockRateLimitingWorkqueueGetCall) Do(f func() (any, bool)) *MockRateLimitingWorkqueueGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceGetCall) DoAndReturn(f func() (any, bool)) *RateLimitingInterfaceGetCall {
+func (c *MockRateLimitingWorkqueueGetCall) DoAndReturn(f func() (any, bool)) *MockRateLimitingWorkqueueGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -266,31 +267,31 @@ func (m *MockRateLimitingWorkqueue) Len() int {
 }
 
 // Len indicates an expected call of Len.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Len() *RateLimitingInterfaceLenCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Len() *MockRateLimitingWorkqueueLenCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Len", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Len))
-	return &RateLimitingInterfaceLenCall{Call: call}
+	return &MockRateLimitingWorkqueueLenCall{Call: call}
 }
 
-// RateLimitingInterfaceLenCall wrap *gomock.Call
-type RateLimitingInterfaceLenCall struct {
+// MockRateLimitingWorkqueueLenCall wrap *gomock.Call
+type MockRateLimitingWorkqueueLenCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceLenCall) Return(arg0 int) *RateLimitingInterfaceLenCall {
+func (c *MockRateLimitingWorkqueueLenCall) Return(arg0 int) *MockRateLimitingWorkqueueLenCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceLenCall) Do(f func() int) *RateLimitingInterfaceLenCall {
+func (c *MockRateLimitingWorkqueueLenCall) Do(f func() int) *MockRateLimitingWorkqueueLenCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceLenCall) DoAndReturn(f func() int) *RateLimitingInterfaceLenCall {
+func (c *MockRateLimitingWorkqueueLenCall) DoAndReturn(f func() int) *MockRateLimitingWorkqueueLenCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -304,31 +305,31 @@ func (m *MockRateLimitingWorkqueue) NumRequeues(arg0 any) int {
 }
 
 // NumRequeues indicates an expected call of NumRequeues.
-func (mr *MockRateLimitingWorkqueueMockRecorder) NumRequeues(arg0 any) *RateLimitingInterfaceNumRequeuesCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) NumRequeues(arg0 any) *MockRateLimitingWorkqueueNumRequeuesCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NumRequeues", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).NumRequeues), arg0)
-	return &RateLimitingInterfaceNumRequeuesCall{Call: call}
+	return &MockRateLimitingWorkqueueNumRequeuesCall{Call: call}
 }
 
-// RateLimitingInterfaceNumRequeuesCall wrap *gomock.Call
-type RateLimitingInterfaceNumRequeuesCall struct {
+// MockRateLimitingWorkqueueNumRequeuesCall wrap *gomock.Call
+type MockRateLimitingWorkqueueNumRequeuesCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceNumRequeuesCall) Return(arg0 int) *RateLimitingInterfaceNumRequeuesCall {
+func (c *MockRateLimitingWorkqueueNumRequeuesCall) Return(arg0 int) *MockRateLimitingWorkqueueNumRequeuesCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceNumRequeuesCall) Do(f func(any) int) *RateLimitingInterfaceNumRequeuesCall {
+func (c *MockRateLimitingWorkqueueNumRequeuesCall) Do(f func(any) int) *MockRateLimitingWorkqueueNumRequeuesCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceNumRequeuesCall) DoAndReturn(f func(any) int) *RateLimitingInterfaceNumRequeuesCall {
+func (c *MockRateLimitingWorkqueueNumRequeuesCall) DoAndReturn(f func(any) int) *MockRateLimitingWorkqueueNumRequeuesCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -340,31 +341,31 @@ func (m *MockRateLimitingWorkqueue) ShutDown() {
 }
 
 // ShutDown indicates an expected call of ShutDown.
-func (mr *MockRateLimitingWorkqueueMockRecorder) ShutDown() *RateLimitingInterfaceShutDownCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) ShutDown() *MockRateLimitingWorkqueueShutDownCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ShutDown", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).ShutDown))
-	return &RateLimitingInterfaceShutDownCall{Call: call}
+	return &MockRateLimitingWorkqueueShutDownCall{Call: call}
 }
 
-// RateLimitingInterfaceShutDownCall wrap *gomock.Call
-type RateLimitingInterfaceShutDownCall struct {
+// MockRateLimitingWorkqueueShutDownCall wrap *gomock.Call
+type MockRateLimitingWorkqueueShutDownCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceShutDownCall) Return() *RateLimitingInterfaceShutDownCall {
+func (c *MockRateLimitingWorkqueueShutDownCall) Return() *MockRateLimitingWorkqueueShutDownCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceShutDownCall) Do(f func()) *RateLimitingInterfaceShutDownCall {
+func (c *MockRateLimitingWorkqueueShutDownCall) Do(f func()) *MockRateLimitingWorkqueueShutDownCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceShutDownCall) DoAndReturn(f func()) *RateLimitingInterfaceShutDownCall {
+func (c *MockRateLimitingWorkqueueShutDownCall) DoAndReturn(f func()) *MockRateLimitingWorkqueueShutDownCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -376,31 +377,31 @@ func (m *MockRateLimitingWorkqueue) ShutDownWithDrain() {
 }
 
 // ShutDownWithDrain indicates an expected call of ShutDownWithDrain.
-func (mr *MockRateLimitingWorkqueueMockRecorder) ShutDownWithDrain() *RateLimitingInterfaceShutDownWithDrainCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) ShutDownWithDrain() *MockRateLimitingWorkqueueShutDownWithDrainCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ShutDownWithDrain", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).ShutDownWithDrain))
-	return &RateLimitingInterfaceShutDownWithDrainCall{Call: call}
+	return &MockRateLimitingWorkqueueShutDownWithDrainCall{Call: call}
 }
 
-// RateLimitingInterfaceShutDownWithDrainCall wrap *gomock.Call
-type RateLimitingInterfaceShutDownWithDrainCall struct {
+// MockRateLimitingWorkqueueShutDownWithDrainCall wrap *gomock.Call
+type MockRateLimitingWorkqueueShutDownWithDrainCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceShutDownWithDrainCall) Return() *RateLimitingInterfaceShutDownWithDrainCall {
+func (c *MockRateLimitingWorkqueueShutDownWithDrainCall) Return() *MockRateLimitingWorkqueueShutDownWithDrainCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceShutDownWithDrainCall) Do(f func()) *RateLimitingInterfaceShutDownWithDrainCall {
+func (c *MockRateLimitingWorkqueueShutDownWithDrainCall) Do(f func()) *MockRateLimitingWorkqueueShutDownWithDrainCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceShutDownWithDrainCall) DoAndReturn(f func()) *RateLimitingInterfaceShutDownWithDrainCall {
+func (c *MockRateLimitingWorkqueueShutDownWithDrainCall) DoAndReturn(f func()) *MockRateLimitingWorkqueueShutDownWithDrainCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -414,31 +415,31 @@ func (m *MockRateLimitingWorkqueue) ShuttingDown() bool {
 }
 
 // ShuttingDown indicates an expected call of ShuttingDown.
-func (mr *MockRateLimitingWorkqueueMockRecorder) ShuttingDown() *RateLimitingInterfaceShuttingDownCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) ShuttingDown() *MockRateLimitingWorkqueueShuttingDownCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ShuttingDown", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).ShuttingDown))
-	return &RateLimitingInterfaceShuttingDownCall{Call: call}
+	return &MockRateLimitingWorkqueueShuttingDownCall{Call: call}
 }
 
-// RateLimitingInterfaceShuttingDownCall wrap *gomock.Call
-type RateLimitingInterfaceShuttingDownCall struct {
+// MockRateLimitingWorkqueueShuttingDownCall wrap *gomock.Call
+type MockRateLimitingWorkqueueShuttingDownCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *RateLimitingInterfaceShuttingDownCall) Return(arg0 bool) *RateLimitingInterfaceShuttingDownCall {
+func (c *MockRateLimitingWorkqueueShuttingDownCall) Return(arg0 bool) *MockRateLimitingWorkqueueShuttingDownCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *RateLimitingInterfaceShuttingDownCall) Do(f func() bool) *RateLimitingInterfaceShuttingDownCall {
+func (c *MockRateLimitingWorkqueueShuttingDownCall) Do(f func() bool) *MockRateLimitingWorkqueueShuttingDownCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *RateLimitingInterfaceShuttingDownCall) DoAndReturn(f func() bool) *RateLimitingInterfaceShuttingDownCall {
+func (c *MockRateLimitingWorkqueueShuttingDownCall) DoAndReturn(f func() bool) *MockRateLimitingWorkqueueShuttingDownCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

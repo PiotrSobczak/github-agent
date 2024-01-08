@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination api.go gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker EventTrackerInterface,EventsInterface
 //
+
 // Package mock_event_tracker is a generated GoMock package.
 package mock_event_tracker
 
@@ -47,31 +48,31 @@ func (m *MockEventTrackerInterface) CloneEventData() *event_tracker.EventData {
 }
 
 // CloneEventData indicates an expected call of CloneEventData.
-func (mr *MockEventTrackerInterfaceMockRecorder) CloneEventData() *EventTrackerInterfaceCloneEventDataCall {
+func (mr *MockEventTrackerInterfaceMockRecorder) CloneEventData() *MockEventTrackerInterfaceCloneEventDataCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloneEventData", reflect.TypeOf((*MockEventTrackerInterface)(nil).CloneEventData))
-	return &EventTrackerInterfaceCloneEventDataCall{Call: call}
+	return &MockEventTrackerInterfaceCloneEventDataCall{Call: call}
 }
 
-// EventTrackerInterfaceCloneEventDataCall wrap *gomock.Call
-type EventTrackerInterfaceCloneEventDataCall struct {
+// MockEventTrackerInterfaceCloneEventDataCall wrap *gomock.Call
+type MockEventTrackerInterfaceCloneEventDataCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *EventTrackerInterfaceCloneEventDataCall) Return(arg0 *event_tracker.EventData) *EventTrackerInterfaceCloneEventDataCall {
+func (c *MockEventTrackerInterfaceCloneEventDataCall) Return(arg0 *event_tracker.EventData) *MockEventTrackerInterfaceCloneEventDataCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *EventTrackerInterfaceCloneEventDataCall) Do(f func() *event_tracker.EventData) *EventTrackerInterfaceCloneEventDataCall {
+func (c *MockEventTrackerInterfaceCloneEventDataCall) Do(f func() *event_tracker.EventData) *MockEventTrackerInterfaceCloneEventDataCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *EventTrackerInterfaceCloneEventDataCall) DoAndReturn(f func() *event_tracker.EventData) *EventTrackerInterfaceCloneEventDataCall {
+func (c *MockEventTrackerInterfaceCloneEventDataCall) DoAndReturn(f func() *event_tracker.EventData) *MockEventTrackerInterfaceCloneEventDataCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -85,31 +86,31 @@ func (m *MockEventTrackerInterface) RegisterEvent(arg0 string) event_tracker.Eve
 }
 
 // RegisterEvent indicates an expected call of RegisterEvent.
-func (mr *MockEventTrackerInterfaceMockRecorder) RegisterEvent(arg0 any) *EventTrackerInterfaceRegisterEventCall {
+func (mr *MockEventTrackerInterfaceMockRecorder) RegisterEvent(arg0 any) *MockEventTrackerInterfaceRegisterEventCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterEvent", reflect.TypeOf((*MockEventTrackerInterface)(nil).RegisterEvent), arg0)
-	return &EventTrackerInterfaceRegisterEventCall{Call: call}
+	return &MockEventTrackerInterfaceRegisterEventCall{Call: call}
 }
 
-// EventTrackerInterfaceRegisterEventCall wrap *gomock.Call
-type EventTrackerInterfaceRegisterEventCall struct {
+// MockEventTrackerInterfaceRegisterEventCall wrap *gomock.Call
+type MockEventTrackerInterfaceRegisterEventCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *EventTrackerInterfaceRegisterEventCall) Return(arg0 event_tracker.EventsInterface) *EventTrackerInterfaceRegisterEventCall {
+func (c *MockEventTrackerInterfaceRegisterEventCall) Return(arg0 event_tracker.EventsInterface) *MockEventTrackerInterfaceRegisterEventCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *EventTrackerInterfaceRegisterEventCall) Do(f func(string) event_tracker.EventsInterface) *EventTrackerInterfaceRegisterEventCall {
+func (c *MockEventTrackerInterfaceRegisterEventCall) Do(f func(string) event_tracker.EventsInterface) *MockEventTrackerInterfaceRegisterEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *EventTrackerInterfaceRegisterEventCall) DoAndReturn(f func(string) event_tracker.EventsInterface) *EventTrackerInterfaceRegisterEventCall {
+func (c *MockEventTrackerInterfaceRegisterEventCall) DoAndReturn(f func(string) event_tracker.EventsInterface) *MockEventTrackerInterfaceRegisterEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -121,31 +122,31 @@ func (m *MockEventTrackerInterface) Subtract(arg0 *event_tracker.EventData) {
 }
 
 // Subtract indicates an expected call of Subtract.
-func (mr *MockEventTrackerInterfaceMockRecorder) Subtract(arg0 any) *EventTrackerInterfaceSubtractCall {
+func (mr *MockEventTrackerInterfaceMockRecorder) Subtract(arg0 any) *MockEventTrackerInterfaceSubtractCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Subtract", reflect.TypeOf((*MockEventTrackerInterface)(nil).Subtract), arg0)
-	return &EventTrackerInterfaceSubtractCall{Call: call}
+	return &MockEventTrackerInterfaceSubtractCall{Call: call}
 }
 
-// EventTrackerInterfaceSubtractCall wrap *gomock.Call
-type EventTrackerInterfaceSubtractCall struct {
+// MockEventTrackerInterfaceSubtractCall wrap *gomock.Call
+type MockEventTrackerInterfaceSubtractCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *EventTrackerInterfaceSubtractCall) Return() *EventTrackerInterfaceSubtractCall {
+func (c *MockEventTrackerInterfaceSubtractCall) Return() *MockEventTrackerInterfaceSubtractCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *EventTrackerInterfaceSubtractCall) Do(f func(*event_tracker.EventData)) *EventTrackerInterfaceSubtractCall {
+func (c *MockEventTrackerInterfaceSubtractCall) Do(f func(*event_tracker.EventData)) *MockEventTrackerInterfaceSubtractCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *EventTrackerInterfaceSubtractCall) DoAndReturn(f func(*event_tracker.EventData)) *EventTrackerInterfaceSubtractCall {
+func (c *MockEventTrackerInterfaceSubtractCall) DoAndReturn(f func(*event_tracker.EventData)) *MockEventTrackerInterfaceSubtractCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -180,31 +181,31 @@ func (m *MockEventsInterface) EmitEvent(arg0, arg1 int64) {
 }
 
 // EmitEvent indicates an expected call of EmitEvent.
-func (mr *MockEventsInterfaceMockRecorder) EmitEvent(arg0, arg1 any) *EventsInterfaceEmitEventCall {
+func (mr *MockEventsInterfaceMockRecorder) EmitEvent(arg0, arg1 any) *MockEventsInterfaceEmitEventCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EmitEvent", reflect.TypeOf((*MockEventsInterface)(nil).EmitEvent), arg0, arg1)
-	return &EventsInterfaceEmitEventCall{Call: call}
+	return &MockEventsInterfaceEmitEventCall{Call: call}
 }
 
-// EventsInterfaceEmitEventCall wrap *gomock.Call
-type EventsInterfaceEmitEventCall struct {
+// MockEventsInterfaceEmitEventCall wrap *gomock.Call
+type MockEventsInterfaceEmitEventCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *EventsInterfaceEmitEventCall) Return() *EventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) Return() *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *EventsInterfaceEmitEventCall) Do(f func(int64, int64)) *EventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) Do(f func(int64, int64)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *EventsInterfaceEmitEventCall) DoAndReturn(f func(int64, int64)) *EventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) DoAndReturn(f func(int64, int64)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source ../../cache/cache_with_err.go -destination cache.go -package mock_cache
 //
+
 // Package mock_cache is a generated GoMock package.
 package mock_cache
 
@@ -46,31 +47,31 @@ func (m *MockErrCacher[K]) CacheError(ctx context.Context, key K, err error, err
 }
 
 // CacheError indicates an expected call of CacheError.
-func (mr *MockErrCacherMockRecorder[K]) CacheError(ctx, key, err, errTtl any) *ErrCacherCacheErrorCall[K] {
+func (mr *MockErrCacherMockRecorder[K]) CacheError(ctx, key, err, errTtl any) *MockErrCacherCacheErrorCall[K] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CacheError", reflect.TypeOf((*MockErrCacher[K])(nil).CacheError), ctx, key, err, errTtl)
-	return &ErrCacherCacheErrorCall[K]{Call: call}
+	return &MockErrCacherCacheErrorCall[K]{Call: call}
 }
 
-// ErrCacherCacheErrorCall wrap *gomock.Call
-type ErrCacherCacheErrorCall[K any] struct {
+// MockErrCacherCacheErrorCall wrap *gomock.Call
+type MockErrCacherCacheErrorCall[K any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ErrCacherCacheErrorCall[K]) Return() *ErrCacherCacheErrorCall[K] {
+func (c *MockErrCacherCacheErrorCall[K]) Return() *MockErrCacherCacheErrorCall[K] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ErrCacherCacheErrorCall[K]) Do(f func(context.Context, K, error, time.Duration)) *ErrCacherCacheErrorCall[K] {
+func (c *MockErrCacherCacheErrorCall[K]) Do(f func(context.Context, K, error, time.Duration)) *MockErrCacherCacheErrorCall[K] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ErrCacherCacheErrorCall[K]) DoAndReturn(f func(context.Context, K, error, time.Duration)) *ErrCacherCacheErrorCall[K] {
+func (c *MockErrCacherCacheErrorCall[K]) DoAndReturn(f func(context.Context, K, error, time.Duration)) *MockErrCacherCacheErrorCall[K] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -84,31 +85,31 @@ func (m *MockErrCacher[K]) GetError(ctx context.Context, key K) error {
 }
 
 // GetError indicates an expected call of GetError.
-func (mr *MockErrCacherMockRecorder[K]) GetError(ctx, key any) *ErrCacherGetErrorCall[K] {
+func (mr *MockErrCacherMockRecorder[K]) GetError(ctx, key any) *MockErrCacherGetErrorCall[K] {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetError", reflect.TypeOf((*MockErrCacher[K])(nil).GetError), ctx, key)
-	return &ErrCacherGetErrorCall[K]{Call: call}
+	return &MockErrCacherGetErrorCall[K]{Call: call}
 }
 
-// ErrCacherGetErrorCall wrap *gomock.Call
-type ErrCacherGetErrorCall[K any] struct {
+// MockErrCacherGetErrorCall wrap *gomock.Call
+type MockErrCacherGetErrorCall[K any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ErrCacherGetErrorCall[K]) Return(arg0 error) *ErrCacherGetErrorCall[K] {
+func (c *MockErrCacherGetErrorCall[K]) Return(arg0 error) *MockErrCacherGetErrorCall[K] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ErrCacherGetErrorCall[K]) Do(f func(context.Context, K) error) *ErrCacherGetErrorCall[K] {
+func (c *MockErrCacherGetErrorCall[K]) Do(f func(context.Context, K) error) *MockErrCacherGetErrorCall[K] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ErrCacherGetErrorCall[K]) DoAndReturn(f func(context.Context, K) error) *ErrCacherGetErrorCall[K] {
+func (c *MockErrCacherGetErrorCall[K]) DoAndReturn(f func(context.Context, K) error) *MockErrCacherGetErrorCall[K] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

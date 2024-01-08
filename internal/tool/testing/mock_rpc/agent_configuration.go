@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination agent_configuration.go -package mock_rpc gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/rpc AgentConfigurationClient,AgentConfiguration_GetConfigurationClient,AgentConfiguration_GetConfigurationServer,ConfigurationWatcherInterface
 //
+
 // Package mock_rpc is a generated GoMock package.
 package mock_rpc
 
@@ -55,32 +56,32 @@ func (m *MockAgentConfigurationClient) GetConfiguration(arg0 context.Context, ar
 }
 
 // GetConfiguration indicates an expected call of GetConfiguration.
-func (mr *MockAgentConfigurationClientMockRecorder) GetConfiguration(arg0, arg1 any, arg2 ...any) *AgentConfigurationClientGetConfigurationCall {
+func (mr *MockAgentConfigurationClientMockRecorder) GetConfiguration(arg0, arg1 any, arg2 ...any) *MockAgentConfigurationClientGetConfigurationCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConfiguration", reflect.TypeOf((*MockAgentConfigurationClient)(nil).GetConfiguration), varargs...)
-	return &AgentConfigurationClientGetConfigurationCall{Call: call}
+	return &MockAgentConfigurationClientGetConfigurationCall{Call: call}
 }
 
-// AgentConfigurationClientGetConfigurationCall wrap *gomock.Call
-type AgentConfigurationClientGetConfigurationCall struct {
+// MockAgentConfigurationClientGetConfigurationCall wrap *gomock.Call
+type MockAgentConfigurationClientGetConfigurationCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfigurationClientGetConfigurationCall) Return(arg0 rpc.AgentConfiguration_GetConfigurationClient, arg1 error) *AgentConfigurationClientGetConfigurationCall {
+func (c *MockAgentConfigurationClientGetConfigurationCall) Return(arg0 rpc.AgentConfiguration_GetConfigurationClient, arg1 error) *MockAgentConfigurationClientGetConfigurationCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfigurationClientGetConfigurationCall) Do(f func(context.Context, *rpc.ConfigurationRequest, ...grpc.CallOption) (rpc.AgentConfiguration_GetConfigurationClient, error)) *AgentConfigurationClientGetConfigurationCall {
+func (c *MockAgentConfigurationClientGetConfigurationCall) Do(f func(context.Context, *rpc.ConfigurationRequest, ...grpc.CallOption) (rpc.AgentConfiguration_GetConfigurationClient, error)) *MockAgentConfigurationClientGetConfigurationCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfigurationClientGetConfigurationCall) DoAndReturn(f func(context.Context, *rpc.ConfigurationRequest, ...grpc.CallOption) (rpc.AgentConfiguration_GetConfigurationClient, error)) *AgentConfigurationClientGetConfigurationCall {
+func (c *MockAgentConfigurationClientGetConfigurationCall) DoAndReturn(f func(context.Context, *rpc.ConfigurationRequest, ...grpc.CallOption) (rpc.AgentConfiguration_GetConfigurationClient, error)) *MockAgentConfigurationClientGetConfigurationCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -117,31 +118,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) CloseSend() error {
 }
 
 // CloseSend indicates an expected call of CloseSend.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) CloseSend() *AgentConfiguration_GetConfigurationClientCloseSendCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) CloseSend() *MockAgentConfiguration_GetConfigurationClientCloseSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CloseSend", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).CloseSend))
-	return &AgentConfiguration_GetConfigurationClientCloseSendCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientCloseSendCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientCloseSendCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientCloseSendCall struct {
+// MockAgentConfiguration_GetConfigurationClientCloseSendCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientCloseSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientCloseSendCall) Return(arg0 error) *AgentConfiguration_GetConfigurationClientCloseSendCall {
+func (c *MockAgentConfiguration_GetConfigurationClientCloseSendCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationClientCloseSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientCloseSendCall) Do(f func() error) *AgentConfiguration_GetConfigurationClientCloseSendCall {
+func (c *MockAgentConfiguration_GetConfigurationClientCloseSendCall) Do(f func() error) *MockAgentConfiguration_GetConfigurationClientCloseSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientCloseSendCall) DoAndReturn(f func() error) *AgentConfiguration_GetConfigurationClientCloseSendCall {
+func (c *MockAgentConfiguration_GetConfigurationClientCloseSendCall) DoAndReturn(f func() error) *MockAgentConfiguration_GetConfigurationClientCloseSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -155,31 +156,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) Context() context.Contex
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Context() *AgentConfiguration_GetConfigurationClientContextCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Context() *MockAgentConfiguration_GetConfigurationClientContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).Context))
-	return &AgentConfiguration_GetConfigurationClientContextCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientContextCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientContextCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientContextCall struct {
+// MockAgentConfiguration_GetConfigurationClientContextCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientContextCall) Return(arg0 context.Context) *AgentConfiguration_GetConfigurationClientContextCall {
+func (c *MockAgentConfiguration_GetConfigurationClientContextCall) Return(arg0 context.Context) *MockAgentConfiguration_GetConfigurationClientContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientContextCall) Do(f func() context.Context) *AgentConfiguration_GetConfigurationClientContextCall {
+func (c *MockAgentConfiguration_GetConfigurationClientContextCall) Do(f func() context.Context) *MockAgentConfiguration_GetConfigurationClientContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientContextCall) DoAndReturn(f func() context.Context) *AgentConfiguration_GetConfigurationClientContextCall {
+func (c *MockAgentConfiguration_GetConfigurationClientContextCall) DoAndReturn(f func() context.Context) *MockAgentConfiguration_GetConfigurationClientContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -194,31 +195,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) Header() (metadata.MD, e
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Header() *AgentConfiguration_GetConfigurationClientHeaderCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Header() *MockAgentConfiguration_GetConfigurationClientHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).Header))
-	return &AgentConfiguration_GetConfigurationClientHeaderCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientHeaderCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientHeaderCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientHeaderCall struct {
+// MockAgentConfiguration_GetConfigurationClientHeaderCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *AgentConfiguration_GetConfigurationClientHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationClientHeaderCall) Return(arg0 metadata.MD, arg1 error) *MockAgentConfiguration_GetConfigurationClientHeaderCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientHeaderCall) Do(f func() (metadata.MD, error)) *AgentConfiguration_GetConfigurationClientHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationClientHeaderCall) Do(f func() (metadata.MD, error)) *MockAgentConfiguration_GetConfigurationClientHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *AgentConfiguration_GetConfigurationClientHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationClientHeaderCall) DoAndReturn(f func() (metadata.MD, error)) *MockAgentConfiguration_GetConfigurationClientHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -233,31 +234,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) Recv() (*rpc.Configurati
 }
 
 // Recv indicates an expected call of Recv.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Recv() *AgentConfiguration_GetConfigurationClientRecvCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Recv() *MockAgentConfiguration_GetConfigurationClientRecvCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recv", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).Recv))
-	return &AgentConfiguration_GetConfigurationClientRecvCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientRecvCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientRecvCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientRecvCall struct {
+// MockAgentConfiguration_GetConfigurationClientRecvCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientRecvCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientRecvCall) Return(arg0 *rpc.ConfigurationResponse, arg1 error) *AgentConfiguration_GetConfigurationClientRecvCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvCall) Return(arg0 *rpc.ConfigurationResponse, arg1 error) *MockAgentConfiguration_GetConfigurationClientRecvCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientRecvCall) Do(f func() (*rpc.ConfigurationResponse, error)) *AgentConfiguration_GetConfigurationClientRecvCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvCall) Do(f func() (*rpc.ConfigurationResponse, error)) *MockAgentConfiguration_GetConfigurationClientRecvCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientRecvCall) DoAndReturn(f func() (*rpc.ConfigurationResponse, error)) *AgentConfiguration_GetConfigurationClientRecvCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvCall) DoAndReturn(f func() (*rpc.ConfigurationResponse, error)) *MockAgentConfiguration_GetConfigurationClientRecvCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -271,31 +272,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) RecvMsg(arg0 any) error 
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) RecvMsg(arg0 any) *AgentConfiguration_GetConfigurationClientRecvMsgCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) RecvMsg(arg0 any) *MockAgentConfiguration_GetConfigurationClientRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).RecvMsg), arg0)
-	return &AgentConfiguration_GetConfigurationClientRecvMsgCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientRecvMsgCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientRecvMsgCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientRecvMsgCall struct {
+// MockAgentConfiguration_GetConfigurationClientRecvMsgCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientRecvMsgCall) Return(arg0 error) *AgentConfiguration_GetConfigurationClientRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvMsgCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationClientRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientRecvMsgCall) Do(f func(any) error) *AgentConfiguration_GetConfigurationClientRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvMsgCall) Do(f func(any) error) *MockAgentConfiguration_GetConfigurationClientRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientRecvMsgCall) DoAndReturn(f func(any) error) *AgentConfiguration_GetConfigurationClientRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientRecvMsgCall) DoAndReturn(f func(any) error) *MockAgentConfiguration_GetConfigurationClientRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -309,31 +310,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) SendMsg(arg0 any) error 
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) SendMsg(arg0 any) *AgentConfiguration_GetConfigurationClientSendMsgCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) SendMsg(arg0 any) *MockAgentConfiguration_GetConfigurationClientSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).SendMsg), arg0)
-	return &AgentConfiguration_GetConfigurationClientSendMsgCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientSendMsgCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientSendMsgCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientSendMsgCall struct {
+// MockAgentConfiguration_GetConfigurationClientSendMsgCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientSendMsgCall) Return(arg0 error) *AgentConfiguration_GetConfigurationClientSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientSendMsgCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationClientSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientSendMsgCall) Do(f func(any) error) *AgentConfiguration_GetConfigurationClientSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientSendMsgCall) Do(f func(any) error) *MockAgentConfiguration_GetConfigurationClientSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientSendMsgCall) DoAndReturn(f func(any) error) *AgentConfiguration_GetConfigurationClientSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationClientSendMsgCall) DoAndReturn(f func(any) error) *MockAgentConfiguration_GetConfigurationClientSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -347,31 +348,31 @@ func (m *MockAgentConfiguration_GetConfigurationClient) Trailer() metadata.MD {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Trailer() *AgentConfiguration_GetConfigurationClientTrailerCall {
+func (mr *MockAgentConfiguration_GetConfigurationClientMockRecorder) Trailer() *MockAgentConfiguration_GetConfigurationClientTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationClient)(nil).Trailer))
-	return &AgentConfiguration_GetConfigurationClientTrailerCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationClientTrailerCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationClientTrailerCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationClientTrailerCall struct {
+// MockAgentConfiguration_GetConfigurationClientTrailerCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationClientTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationClientTrailerCall) Return(arg0 metadata.MD) *AgentConfiguration_GetConfigurationClientTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationClientTrailerCall) Return(arg0 metadata.MD) *MockAgentConfiguration_GetConfigurationClientTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationClientTrailerCall) Do(f func() metadata.MD) *AgentConfiguration_GetConfigurationClientTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationClientTrailerCall) Do(f func() metadata.MD) *MockAgentConfiguration_GetConfigurationClientTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationClientTrailerCall) DoAndReturn(f func() metadata.MD) *AgentConfiguration_GetConfigurationClientTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationClientTrailerCall) DoAndReturn(f func() metadata.MD) *MockAgentConfiguration_GetConfigurationClientTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -408,31 +409,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) Context() context.Contex
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) Context() *AgentConfiguration_GetConfigurationServerContextCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) Context() *MockAgentConfiguration_GetConfigurationServerContextCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).Context))
-	return &AgentConfiguration_GetConfigurationServerContextCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerContextCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerContextCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerContextCall struct {
+// MockAgentConfiguration_GetConfigurationServerContextCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerContextCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerContextCall) Return(arg0 context.Context) *AgentConfiguration_GetConfigurationServerContextCall {
+func (c *MockAgentConfiguration_GetConfigurationServerContextCall) Return(arg0 context.Context) *MockAgentConfiguration_GetConfigurationServerContextCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerContextCall) Do(f func() context.Context) *AgentConfiguration_GetConfigurationServerContextCall {
+func (c *MockAgentConfiguration_GetConfigurationServerContextCall) Do(f func() context.Context) *MockAgentConfiguration_GetConfigurationServerContextCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerContextCall) DoAndReturn(f func() context.Context) *AgentConfiguration_GetConfigurationServerContextCall {
+func (c *MockAgentConfiguration_GetConfigurationServerContextCall) DoAndReturn(f func() context.Context) *MockAgentConfiguration_GetConfigurationServerContextCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -446,31 +447,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) RecvMsg(arg0 any) error 
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) RecvMsg(arg0 any) *AgentConfiguration_GetConfigurationServerRecvMsgCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) RecvMsg(arg0 any) *MockAgentConfiguration_GetConfigurationServerRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).RecvMsg), arg0)
-	return &AgentConfiguration_GetConfigurationServerRecvMsgCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerRecvMsgCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerRecvMsgCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerRecvMsgCall struct {
+// MockAgentConfiguration_GetConfigurationServerRecvMsgCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerRecvMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerRecvMsgCall) Return(arg0 error) *AgentConfiguration_GetConfigurationServerRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerRecvMsgCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationServerRecvMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerRecvMsgCall) Do(f func(any) error) *AgentConfiguration_GetConfigurationServerRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerRecvMsgCall) Do(f func(any) error) *MockAgentConfiguration_GetConfigurationServerRecvMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerRecvMsgCall) DoAndReturn(f func(any) error) *AgentConfiguration_GetConfigurationServerRecvMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerRecvMsgCall) DoAndReturn(f func(any) error) *MockAgentConfiguration_GetConfigurationServerRecvMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -484,31 +485,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) Send(arg0 *rpc.Configura
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) Send(arg0 any) *AgentConfiguration_GetConfigurationServerSendCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) Send(arg0 any) *MockAgentConfiguration_GetConfigurationServerSendCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).Send), arg0)
-	return &AgentConfiguration_GetConfigurationServerSendCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerSendCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerSendCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerSendCall struct {
+// MockAgentConfiguration_GetConfigurationServerSendCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerSendCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerSendCall) Return(arg0 error) *AgentConfiguration_GetConfigurationServerSendCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationServerSendCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerSendCall) Do(f func(*rpc.ConfigurationResponse) error) *AgentConfiguration_GetConfigurationServerSendCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendCall) Do(f func(*rpc.ConfigurationResponse) error) *MockAgentConfiguration_GetConfigurationServerSendCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerSendCall) DoAndReturn(f func(*rpc.ConfigurationResponse) error) *AgentConfiguration_GetConfigurationServerSendCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendCall) DoAndReturn(f func(*rpc.ConfigurationResponse) error) *MockAgentConfiguration_GetConfigurationServerSendCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -522,31 +523,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) SendHeader(arg0 metadata
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SendHeader(arg0 any) *AgentConfiguration_GetConfigurationServerSendHeaderCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SendHeader(arg0 any) *MockAgentConfiguration_GetConfigurationServerSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).SendHeader), arg0)
-	return &AgentConfiguration_GetConfigurationServerSendHeaderCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerSendHeaderCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerSendHeaderCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerSendHeaderCall struct {
+// MockAgentConfiguration_GetConfigurationServerSendHeaderCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerSendHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerSendHeaderCall) Return(arg0 error) *AgentConfiguration_GetConfigurationServerSendHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendHeaderCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationServerSendHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerSendHeaderCall) Do(f func(metadata.MD) error) *AgentConfiguration_GetConfigurationServerSendHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendHeaderCall) Do(f func(metadata.MD) error) *MockAgentConfiguration_GetConfigurationServerSendHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *AgentConfiguration_GetConfigurationServerSendHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockAgentConfiguration_GetConfigurationServerSendHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -560,31 +561,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) SendMsg(arg0 any) error 
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SendMsg(arg0 any) *AgentConfiguration_GetConfigurationServerSendMsgCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SendMsg(arg0 any) *MockAgentConfiguration_GetConfigurationServerSendMsgCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).SendMsg), arg0)
-	return &AgentConfiguration_GetConfigurationServerSendMsgCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerSendMsgCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerSendMsgCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerSendMsgCall struct {
+// MockAgentConfiguration_GetConfigurationServerSendMsgCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerSendMsgCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerSendMsgCall) Return(arg0 error) *AgentConfiguration_GetConfigurationServerSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendMsgCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationServerSendMsgCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerSendMsgCall) Do(f func(any) error) *AgentConfiguration_GetConfigurationServerSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendMsgCall) Do(f func(any) error) *MockAgentConfiguration_GetConfigurationServerSendMsgCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerSendMsgCall) DoAndReturn(f func(any) error) *AgentConfiguration_GetConfigurationServerSendMsgCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSendMsgCall) DoAndReturn(f func(any) error) *MockAgentConfiguration_GetConfigurationServerSendMsgCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -598,31 +599,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) SetHeader(arg0 metadata.
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SetHeader(arg0 any) *AgentConfiguration_GetConfigurationServerSetHeaderCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SetHeader(arg0 any) *MockAgentConfiguration_GetConfigurationServerSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).SetHeader), arg0)
-	return &AgentConfiguration_GetConfigurationServerSetHeaderCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerSetHeaderCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerSetHeaderCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerSetHeaderCall struct {
+// MockAgentConfiguration_GetConfigurationServerSetHeaderCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerSetHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerSetHeaderCall) Return(arg0 error) *AgentConfiguration_GetConfigurationServerSetHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetHeaderCall) Return(arg0 error) *MockAgentConfiguration_GetConfigurationServerSetHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerSetHeaderCall) Do(f func(metadata.MD) error) *AgentConfiguration_GetConfigurationServerSetHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetHeaderCall) Do(f func(metadata.MD) error) *MockAgentConfiguration_GetConfigurationServerSetHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *AgentConfiguration_GetConfigurationServerSetHeaderCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockAgentConfiguration_GetConfigurationServerSetHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -634,31 +635,31 @@ func (m *MockAgentConfiguration_GetConfigurationServer) SetTrailer(arg0 metadata
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SetTrailer(arg0 any) *AgentConfiguration_GetConfigurationServerSetTrailerCall {
+func (mr *MockAgentConfiguration_GetConfigurationServerMockRecorder) SetTrailer(arg0 any) *MockAgentConfiguration_GetConfigurationServerSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockAgentConfiguration_GetConfigurationServer)(nil).SetTrailer), arg0)
-	return &AgentConfiguration_GetConfigurationServerSetTrailerCall{Call: call}
+	return &MockAgentConfiguration_GetConfigurationServerSetTrailerCall{Call: call}
 }
 
-// AgentConfiguration_GetConfigurationServerSetTrailerCall wrap *gomock.Call
-type AgentConfiguration_GetConfigurationServerSetTrailerCall struct {
+// MockAgentConfiguration_GetConfigurationServerSetTrailerCall wrap *gomock.Call
+type MockAgentConfiguration_GetConfigurationServerSetTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *AgentConfiguration_GetConfigurationServerSetTrailerCall) Return() *AgentConfiguration_GetConfigurationServerSetTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetTrailerCall) Return() *MockAgentConfiguration_GetConfigurationServerSetTrailerCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *AgentConfiguration_GetConfigurationServerSetTrailerCall) Do(f func(metadata.MD)) *AgentConfiguration_GetConfigurationServerSetTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetTrailerCall) Do(f func(metadata.MD)) *MockAgentConfiguration_GetConfigurationServerSetTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *AgentConfiguration_GetConfigurationServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *AgentConfiguration_GetConfigurationServerSetTrailerCall {
+func (c *MockAgentConfiguration_GetConfigurationServerSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockAgentConfiguration_GetConfigurationServerSetTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -693,31 +694,31 @@ func (m *MockConfigurationWatcherInterface) Watch(arg0 context.Context, arg1 rpc
 }
 
 // Watch indicates an expected call of Watch.
-func (mr *MockConfigurationWatcherInterfaceMockRecorder) Watch(arg0, arg1 any) *ConfigurationWatcherInterfaceWatchCall {
+func (mr *MockConfigurationWatcherInterfaceMockRecorder) Watch(arg0, arg1 any) *MockConfigurationWatcherInterfaceWatchCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Watch", reflect.TypeOf((*MockConfigurationWatcherInterface)(nil).Watch), arg0, arg1)
-	return &ConfigurationWatcherInterfaceWatchCall{Call: call}
+	return &MockConfigurationWatcherInterfaceWatchCall{Call: call}
 }
 
-// ConfigurationWatcherInterfaceWatchCall wrap *gomock.Call
-type ConfigurationWatcherInterfaceWatchCall struct {
+// MockConfigurationWatcherInterfaceWatchCall wrap *gomock.Call
+type MockConfigurationWatcherInterfaceWatchCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ConfigurationWatcherInterfaceWatchCall) Return() *ConfigurationWatcherInterfaceWatchCall {
+func (c *MockConfigurationWatcherInterfaceWatchCall) Return() *MockConfigurationWatcherInterfaceWatchCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ConfigurationWatcherInterfaceWatchCall) Do(f func(context.Context, rpc.ConfigurationCallback)) *ConfigurationWatcherInterfaceWatchCall {
+func (c *MockConfigurationWatcherInterfaceWatchCall) Do(f func(context.Context, rpc.ConfigurationCallback)) *MockConfigurationWatcherInterfaceWatchCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ConfigurationWatcherInterfaceWatchCall) DoAndReturn(f func(context.Context, rpc.ConfigurationCallback)) *ConfigurationWatcherInterfaceWatchCall {
+func (c *MockConfigurationWatcherInterfaceWatchCall) DoAndReturn(f func(context.Context, rpc.ConfigurationCallback)) *MockConfigurationWatcherInterfaceWatchCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

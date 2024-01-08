@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -self_package gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server -destination mock_for_test.go -package server gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server DataCallback,Querier,Tracker
 //
+
 // Package server is a generated GoMock package.
 package server
 
@@ -50,31 +51,31 @@ func (m *MockDataCallback) Error(arg0 *status.Status) error {
 }
 
 // Error indicates an expected call of Error.
-func (mr *MockDataCallbackMockRecorder) Error(arg0 any) *DataCallbackErrorCall {
+func (mr *MockDataCallbackMockRecorder) Error(arg0 any) *MockDataCallbackErrorCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Error", reflect.TypeOf((*MockDataCallback)(nil).Error), arg0)
-	return &DataCallbackErrorCall{Call: call}
+	return &MockDataCallbackErrorCall{Call: call}
 }
 
-// DataCallbackErrorCall wrap *gomock.Call
-type DataCallbackErrorCall struct {
+// MockDataCallbackErrorCall wrap *gomock.Call
+type MockDataCallbackErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *DataCallbackErrorCall) Return(arg0 error) *DataCallbackErrorCall {
+func (c *MockDataCallbackErrorCall) Return(arg0 error) *MockDataCallbackErrorCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *DataCallbackErrorCall) Do(f func(*status.Status) error) *DataCallbackErrorCall {
+func (c *MockDataCallbackErrorCall) Do(f func(*status.Status) error) *MockDataCallbackErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *DataCallbackErrorCall) DoAndReturn(f func(*status.Status) error) *DataCallbackErrorCall {
+func (c *MockDataCallbackErrorCall) DoAndReturn(f func(*status.Status) error) *MockDataCallbackErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -88,31 +89,31 @@ func (m *MockDataCallback) Header(arg0 map[string]*prototool.Values) error {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockDataCallbackMockRecorder) Header(arg0 any) *DataCallbackHeaderCall {
+func (mr *MockDataCallbackMockRecorder) Header(arg0 any) *MockDataCallbackHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockDataCallback)(nil).Header), arg0)
-	return &DataCallbackHeaderCall{Call: call}
+	return &MockDataCallbackHeaderCall{Call: call}
 }
 
-// DataCallbackHeaderCall wrap *gomock.Call
-type DataCallbackHeaderCall struct {
+// MockDataCallbackHeaderCall wrap *gomock.Call
+type MockDataCallbackHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *DataCallbackHeaderCall) Return(arg0 error) *DataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) Return(arg0 error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *DataCallbackHeaderCall) Do(f func(map[string]*prototool.Values) error) *DataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) Do(f func(map[string]*prototool.Values) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *DataCallbackHeaderCall) DoAndReturn(f func(map[string]*prototool.Values) error) *DataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) DoAndReturn(f func(map[string]*prototool.Values) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -126,31 +127,31 @@ func (m *MockDataCallback) Message(arg0 []byte) error {
 }
 
 // Message indicates an expected call of Message.
-func (mr *MockDataCallbackMockRecorder) Message(arg0 any) *DataCallbackMessageCall {
+func (mr *MockDataCallbackMockRecorder) Message(arg0 any) *MockDataCallbackMessageCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Message", reflect.TypeOf((*MockDataCallback)(nil).Message), arg0)
-	return &DataCallbackMessageCall{Call: call}
+	return &MockDataCallbackMessageCall{Call: call}
 }
 
-// DataCallbackMessageCall wrap *gomock.Call
-type DataCallbackMessageCall struct {
+// MockDataCallbackMessageCall wrap *gomock.Call
+type MockDataCallbackMessageCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *DataCallbackMessageCall) Return(arg0 error) *DataCallbackMessageCall {
+func (c *MockDataCallbackMessageCall) Return(arg0 error) *MockDataCallbackMessageCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *DataCallbackMessageCall) Do(f func([]byte) error) *DataCallbackMessageCall {
+func (c *MockDataCallbackMessageCall) Do(f func([]byte) error) *MockDataCallbackMessageCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *DataCallbackMessageCall) DoAndReturn(f func([]byte) error) *DataCallbackMessageCall {
+func (c *MockDataCallbackMessageCall) DoAndReturn(f func([]byte) error) *MockDataCallbackMessageCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -164,31 +165,31 @@ func (m *MockDataCallback) Trailer(arg0 map[string]*prototool.Values) error {
 }
 
 // Trailer indicates an expected call of Trailer.
-func (mr *MockDataCallbackMockRecorder) Trailer(arg0 any) *DataCallbackTrailerCall {
+func (mr *MockDataCallbackMockRecorder) Trailer(arg0 any) *MockDataCallbackTrailerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Trailer", reflect.TypeOf((*MockDataCallback)(nil).Trailer), arg0)
-	return &DataCallbackTrailerCall{Call: call}
+	return &MockDataCallbackTrailerCall{Call: call}
 }
 
-// DataCallbackTrailerCall wrap *gomock.Call
-type DataCallbackTrailerCall struct {
+// MockDataCallbackTrailerCall wrap *gomock.Call
+type MockDataCallbackTrailerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *DataCallbackTrailerCall) Return(arg0 error) *DataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) Return(arg0 error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *DataCallbackTrailerCall) Do(f func(map[string]*prototool.Values) error) *DataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) Do(f func(map[string]*prototool.Values) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *DataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.Values) error) *DataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.Values) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -226,31 +227,31 @@ func (m *MockQuerier) KasUrlsByAgentId(arg0 context.Context, arg1 int64) ([]stri
 }
 
 // KasUrlsByAgentId indicates an expected call of KasUrlsByAgentId.
-func (mr *MockQuerierMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *QuerierKasUrlsByAgentIdCall {
+func (mr *MockQuerierMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *MockQuerierKasUrlsByAgentIdCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KasUrlsByAgentId", reflect.TypeOf((*MockQuerier)(nil).KasUrlsByAgentId), arg0, arg1)
-	return &QuerierKasUrlsByAgentIdCall{Call: call}
+	return &MockQuerierKasUrlsByAgentIdCall{Call: call}
 }
 
-// QuerierKasUrlsByAgentIdCall wrap *gomock.Call
-type QuerierKasUrlsByAgentIdCall struct {
+// MockQuerierKasUrlsByAgentIdCall wrap *gomock.Call
+type MockQuerierKasUrlsByAgentIdCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *QuerierKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *QuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *MockQuerierKasUrlsByAgentIdCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *QuerierKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *QuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *MockQuerierKasUrlsByAgentIdCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *QuerierKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *QuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockQuerierKasUrlsByAgentIdCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -288,31 +289,31 @@ func (m *MockTracker) KasUrlsByAgentId(arg0 context.Context, arg1 int64) ([]stri
 }
 
 // KasUrlsByAgentId indicates an expected call of KasUrlsByAgentId.
-func (mr *MockTrackerMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *TrackerKasUrlsByAgentIdCall {
+func (mr *MockTrackerMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *MockTrackerKasUrlsByAgentIdCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KasUrlsByAgentId", reflect.TypeOf((*MockTracker)(nil).KasUrlsByAgentId), arg0, arg1)
-	return &TrackerKasUrlsByAgentIdCall{Call: call}
+	return &MockTrackerKasUrlsByAgentIdCall{Call: call}
 }
 
-// TrackerKasUrlsByAgentIdCall wrap *gomock.Call
-type TrackerKasUrlsByAgentIdCall struct {
+// MockTrackerKasUrlsByAgentIdCall wrap *gomock.Call
+type MockTrackerKasUrlsByAgentIdCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *TrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *MockTrackerKasUrlsByAgentIdCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *TrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *MockTrackerKasUrlsByAgentIdCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *TrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockTrackerKasUrlsByAgentIdCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -330,32 +331,32 @@ func (m *MockTracker) Refresh(arg0 context.Context, arg1 time.Duration, arg2 ...
 }
 
 // Refresh indicates an expected call of Refresh.
-func (mr *MockTrackerMockRecorder) Refresh(arg0, arg1 any, arg2 ...any) *TrackerRefreshCall {
+func (mr *MockTrackerMockRecorder) Refresh(arg0, arg1 any, arg2 ...any) *MockTrackerRefreshCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0, arg1}, arg2...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockTracker)(nil).Refresh), varargs...)
-	return &TrackerRefreshCall{Call: call}
+	return &MockTrackerRefreshCall{Call: call}
 }
 
-// TrackerRefreshCall wrap *gomock.Call
-type TrackerRefreshCall struct {
+// MockTrackerRefreshCall wrap *gomock.Call
+type MockTrackerRefreshCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerRefreshCall) Return(arg0 error) *TrackerRefreshCall {
+func (c *MockTrackerRefreshCall) Return(arg0 error) *MockTrackerRefreshCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerRefreshCall) Do(f func(context.Context, time.Duration, ...int64) error) *TrackerRefreshCall {
+func (c *MockTrackerRefreshCall) Do(f func(context.Context, time.Duration, ...int64) error) *MockTrackerRefreshCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerRefreshCall) DoAndReturn(f func(context.Context, time.Duration, ...int64) error) *TrackerRefreshCall {
+func (c *MockTrackerRefreshCall) DoAndReturn(f func(context.Context, time.Duration, ...int64) error) *MockTrackerRefreshCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -369,31 +370,31 @@ func (m *MockTracker) RegisterTunnel(arg0 context.Context, arg1 time.Duration, a
 }
 
 // RegisterTunnel indicates an expected call of RegisterTunnel.
-func (mr *MockTrackerMockRecorder) RegisterTunnel(arg0, arg1, arg2 any) *TrackerRegisterTunnelCall {
+func (mr *MockTrackerMockRecorder) RegisterTunnel(arg0, arg1, arg2 any) *MockTrackerRegisterTunnelCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterTunnel", reflect.TypeOf((*MockTracker)(nil).RegisterTunnel), arg0, arg1, arg2)
-	return &TrackerRegisterTunnelCall{Call: call}
+	return &MockTrackerRegisterTunnelCall{Call: call}
 }
 
-// TrackerRegisterTunnelCall wrap *gomock.Call
-type TrackerRegisterTunnelCall struct {
+// MockTrackerRegisterTunnelCall wrap *gomock.Call
+type MockTrackerRegisterTunnelCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerRegisterTunnelCall) Return(arg0 error) *TrackerRegisterTunnelCall {
+func (c *MockTrackerRegisterTunnelCall) Return(arg0 error) *MockTrackerRegisterTunnelCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerRegisterTunnelCall) Do(f func(context.Context, time.Duration, int64) error) *TrackerRegisterTunnelCall {
+func (c *MockTrackerRegisterTunnelCall) Do(f func(context.Context, time.Duration, int64) error) *MockTrackerRegisterTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerRegisterTunnelCall) DoAndReturn(f func(context.Context, time.Duration, int64) error) *TrackerRegisterTunnelCall {
+func (c *MockTrackerRegisterTunnelCall) DoAndReturn(f func(context.Context, time.Duration, int64) error) *MockTrackerRegisterTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -407,31 +408,31 @@ func (m *MockTracker) UnregisterTunnel(arg0 context.Context, arg1 int64) error {
 }
 
 // UnregisterTunnel indicates an expected call of UnregisterTunnel.
-func (mr *MockTrackerMockRecorder) UnregisterTunnel(arg0, arg1 any) *TrackerUnregisterTunnelCall {
+func (mr *MockTrackerMockRecorder) UnregisterTunnel(arg0, arg1 any) *MockTrackerUnregisterTunnelCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnregisterTunnel", reflect.TypeOf((*MockTracker)(nil).UnregisterTunnel), arg0, arg1)
-	return &TrackerUnregisterTunnelCall{Call: call}
+	return &MockTrackerUnregisterTunnelCall{Call: call}
 }
 
-// TrackerUnregisterTunnelCall wrap *gomock.Call
-type TrackerUnregisterTunnelCall struct {
+// MockTrackerUnregisterTunnelCall wrap *gomock.Call
+type MockTrackerUnregisterTunnelCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *TrackerUnregisterTunnelCall) Return(arg0 error) *TrackerUnregisterTunnelCall {
+func (c *MockTrackerUnregisterTunnelCall) Return(arg0 error) *MockTrackerUnregisterTunnelCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *TrackerUnregisterTunnelCall) Do(f func(context.Context, int64) error) *TrackerUnregisterTunnelCall {
+func (c *MockTrackerUnregisterTunnelCall) Do(f func(context.Context, int64) error) *MockTrackerUnregisterTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *TrackerUnregisterTunnelCall) DoAndReturn(f func(context.Context, int64) error) *TrackerUnregisterTunnelCall {
+func (c *MockTrackerUnregisterTunnelCall) DoAndReturn(f func(context.Context, int64) error) *MockTrackerUnregisterTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

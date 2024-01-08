@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -source module.go -destination mock_profiler_runner.go -package agent profilerRunner
 //
+
 // Package agent is a generated GoMock package.
 package agent
 
@@ -47,31 +48,31 @@ func (m *MockprofilerRunner) start(cfg *agentcfg.GoogleProfilerCF) error {
 }
 
 // start indicates an expected call of start.
-func (mr *MockprofilerRunnerMockRecorder) start(cfg any) *profilerRunnerstartCall {
+func (mr *MockprofilerRunnerMockRecorder) start(cfg any) *MockprofilerRunnerstartCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "start", reflect.TypeOf((*MockprofilerRunner)(nil).start), cfg)
-	return &profilerRunnerstartCall{Call: call}
+	return &MockprofilerRunnerstartCall{Call: call}
 }
 
-// profilerRunnerstartCall wrap *gomock.Call
-type profilerRunnerstartCall struct {
+// MockprofilerRunnerstartCall wrap *gomock.Call
+type MockprofilerRunnerstartCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *profilerRunnerstartCall) Return(arg0 error) *profilerRunnerstartCall {
+func (c *MockprofilerRunnerstartCall) Return(arg0 error) *MockprofilerRunnerstartCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *profilerRunnerstartCall) Do(f func(*agentcfg.GoogleProfilerCF) error) *profilerRunnerstartCall {
+func (c *MockprofilerRunnerstartCall) Do(f func(*agentcfg.GoogleProfilerCF) error) *MockprofilerRunnerstartCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *profilerRunnerstartCall) DoAndReturn(f func(*agentcfg.GoogleProfilerCF) error) *profilerRunnerstartCall {
+func (c *MockprofilerRunnerstartCall) DoAndReturn(f func(*agentcfg.GoogleProfilerCF) error) *MockprofilerRunnerstartCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

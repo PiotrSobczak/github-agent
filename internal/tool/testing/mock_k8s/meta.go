@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination meta.go -package mock_k8s k8s.io/apimachinery/pkg/api/meta ResettableRESTMapper
 //
+
 // Package mock_k8s is a generated GoMock package.
 package mock_k8s
 
@@ -49,31 +50,31 @@ func (m *MockResettableRESTMapper) KindFor(arg0 schema.GroupVersionResource) (sc
 }
 
 // KindFor indicates an expected call of KindFor.
-func (mr *MockResettableRESTMapperMockRecorder) KindFor(arg0 any) *ResettableRESTMapperKindForCall {
+func (mr *MockResettableRESTMapperMockRecorder) KindFor(arg0 any) *MockResettableRESTMapperKindForCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindFor), arg0)
-	return &ResettableRESTMapperKindForCall{Call: call}
+	return &MockResettableRESTMapperKindForCall{Call: call}
 }
 
-// ResettableRESTMapperKindForCall wrap *gomock.Call
-type ResettableRESTMapperKindForCall struct {
+// MockResettableRESTMapperKindForCall wrap *gomock.Call
+type MockResettableRESTMapperKindForCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperKindForCall) Return(arg0 schema.GroupVersionKind, arg1 error) *ResettableRESTMapperKindForCall {
+func (c *MockResettableRESTMapperKindForCall) Return(arg0 schema.GroupVersionKind, arg1 error) *MockResettableRESTMapperKindForCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperKindForCall) Do(f func(schema.GroupVersionResource) (schema.GroupVersionKind, error)) *ResettableRESTMapperKindForCall {
+func (c *MockResettableRESTMapperKindForCall) Do(f func(schema.GroupVersionResource) (schema.GroupVersionKind, error)) *MockResettableRESTMapperKindForCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperKindForCall) DoAndReturn(f func(schema.GroupVersionResource) (schema.GroupVersionKind, error)) *ResettableRESTMapperKindForCall {
+func (c *MockResettableRESTMapperKindForCall) DoAndReturn(f func(schema.GroupVersionResource) (schema.GroupVersionKind, error)) *MockResettableRESTMapperKindForCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -88,31 +89,31 @@ func (m *MockResettableRESTMapper) KindsFor(arg0 schema.GroupVersionResource) ([
 }
 
 // KindsFor indicates an expected call of KindsFor.
-func (mr *MockResettableRESTMapperMockRecorder) KindsFor(arg0 any) *ResettableRESTMapperKindsForCall {
+func (mr *MockResettableRESTMapperMockRecorder) KindsFor(arg0 any) *MockResettableRESTMapperKindsForCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindsFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindsFor), arg0)
-	return &ResettableRESTMapperKindsForCall{Call: call}
+	return &MockResettableRESTMapperKindsForCall{Call: call}
 }
 
-// ResettableRESTMapperKindsForCall wrap *gomock.Call
-type ResettableRESTMapperKindsForCall struct {
+// MockResettableRESTMapperKindsForCall wrap *gomock.Call
+type MockResettableRESTMapperKindsForCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperKindsForCall) Return(arg0 []schema.GroupVersionKind, arg1 error) *ResettableRESTMapperKindsForCall {
+func (c *MockResettableRESTMapperKindsForCall) Return(arg0 []schema.GroupVersionKind, arg1 error) *MockResettableRESTMapperKindsForCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperKindsForCall) Do(f func(schema.GroupVersionResource) ([]schema.GroupVersionKind, error)) *ResettableRESTMapperKindsForCall {
+func (c *MockResettableRESTMapperKindsForCall) Do(f func(schema.GroupVersionResource) ([]schema.GroupVersionKind, error)) *MockResettableRESTMapperKindsForCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperKindsForCall) DoAndReturn(f func(schema.GroupVersionResource) ([]schema.GroupVersionKind, error)) *ResettableRESTMapperKindsForCall {
+func (c *MockResettableRESTMapperKindsForCall) DoAndReturn(f func(schema.GroupVersionResource) ([]schema.GroupVersionKind, error)) *MockResettableRESTMapperKindsForCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -131,32 +132,32 @@ func (m *MockResettableRESTMapper) RESTMapping(arg0 schema.GroupKind, arg1 ...st
 }
 
 // RESTMapping indicates an expected call of RESTMapping.
-func (mr *MockResettableRESTMapperMockRecorder) RESTMapping(arg0 any, arg1 ...any) *ResettableRESTMapperRESTMappingCall {
+func (mr *MockResettableRESTMapperMockRecorder) RESTMapping(arg0 any, arg1 ...any) *MockResettableRESTMapperRESTMappingCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTMapping", reflect.TypeOf((*MockResettableRESTMapper)(nil).RESTMapping), varargs...)
-	return &ResettableRESTMapperRESTMappingCall{Call: call}
+	return &MockResettableRESTMapperRESTMappingCall{Call: call}
 }
 
-// ResettableRESTMapperRESTMappingCall wrap *gomock.Call
-type ResettableRESTMapperRESTMappingCall struct {
+// MockResettableRESTMapperRESTMappingCall wrap *gomock.Call
+type MockResettableRESTMapperRESTMappingCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperRESTMappingCall) Return(arg0 *meta.RESTMapping, arg1 error) *ResettableRESTMapperRESTMappingCall {
+func (c *MockResettableRESTMapperRESTMappingCall) Return(arg0 *meta.RESTMapping, arg1 error) *MockResettableRESTMapperRESTMappingCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperRESTMappingCall) Do(f func(schema.GroupKind, ...string) (*meta.RESTMapping, error)) *ResettableRESTMapperRESTMappingCall {
+func (c *MockResettableRESTMapperRESTMappingCall) Do(f func(schema.GroupKind, ...string) (*meta.RESTMapping, error)) *MockResettableRESTMapperRESTMappingCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperRESTMappingCall) DoAndReturn(f func(schema.GroupKind, ...string) (*meta.RESTMapping, error)) *ResettableRESTMapperRESTMappingCall {
+func (c *MockResettableRESTMapperRESTMappingCall) DoAndReturn(f func(schema.GroupKind, ...string) (*meta.RESTMapping, error)) *MockResettableRESTMapperRESTMappingCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -175,32 +176,32 @@ func (m *MockResettableRESTMapper) RESTMappings(arg0 schema.GroupKind, arg1 ...s
 }
 
 // RESTMappings indicates an expected call of RESTMappings.
-func (mr *MockResettableRESTMapperMockRecorder) RESTMappings(arg0 any, arg1 ...any) *ResettableRESTMapperRESTMappingsCall {
+func (mr *MockResettableRESTMapperMockRecorder) RESTMappings(arg0 any, arg1 ...any) *MockResettableRESTMapperRESTMappingsCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTMappings", reflect.TypeOf((*MockResettableRESTMapper)(nil).RESTMappings), varargs...)
-	return &ResettableRESTMapperRESTMappingsCall{Call: call}
+	return &MockResettableRESTMapperRESTMappingsCall{Call: call}
 }
 
-// ResettableRESTMapperRESTMappingsCall wrap *gomock.Call
-type ResettableRESTMapperRESTMappingsCall struct {
+// MockResettableRESTMapperRESTMappingsCall wrap *gomock.Call
+type MockResettableRESTMapperRESTMappingsCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperRESTMappingsCall) Return(arg0 []*meta.RESTMapping, arg1 error) *ResettableRESTMapperRESTMappingsCall {
+func (c *MockResettableRESTMapperRESTMappingsCall) Return(arg0 []*meta.RESTMapping, arg1 error) *MockResettableRESTMapperRESTMappingsCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperRESTMappingsCall) Do(f func(schema.GroupKind, ...string) ([]*meta.RESTMapping, error)) *ResettableRESTMapperRESTMappingsCall {
+func (c *MockResettableRESTMapperRESTMappingsCall) Do(f func(schema.GroupKind, ...string) ([]*meta.RESTMapping, error)) *MockResettableRESTMapperRESTMappingsCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperRESTMappingsCall) DoAndReturn(f func(schema.GroupKind, ...string) ([]*meta.RESTMapping, error)) *ResettableRESTMapperRESTMappingsCall {
+func (c *MockResettableRESTMapperRESTMappingsCall) DoAndReturn(f func(schema.GroupKind, ...string) ([]*meta.RESTMapping, error)) *MockResettableRESTMapperRESTMappingsCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -212,31 +213,31 @@ func (m *MockResettableRESTMapper) Reset() {
 }
 
 // Reset indicates an expected call of Reset.
-func (mr *MockResettableRESTMapperMockRecorder) Reset() *ResettableRESTMapperResetCall {
+func (mr *MockResettableRESTMapperMockRecorder) Reset() *MockResettableRESTMapperResetCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Reset", reflect.TypeOf((*MockResettableRESTMapper)(nil).Reset))
-	return &ResettableRESTMapperResetCall{Call: call}
+	return &MockResettableRESTMapperResetCall{Call: call}
 }
 
-// ResettableRESTMapperResetCall wrap *gomock.Call
-type ResettableRESTMapperResetCall struct {
+// MockResettableRESTMapperResetCall wrap *gomock.Call
+type MockResettableRESTMapperResetCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperResetCall) Return() *ResettableRESTMapperResetCall {
+func (c *MockResettableRESTMapperResetCall) Return() *MockResettableRESTMapperResetCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperResetCall) Do(f func()) *ResettableRESTMapperResetCall {
+func (c *MockResettableRESTMapperResetCall) Do(f func()) *MockResettableRESTMapperResetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperResetCall) DoAndReturn(f func()) *ResettableRESTMapperResetCall {
+func (c *MockResettableRESTMapperResetCall) DoAndReturn(f func()) *MockResettableRESTMapperResetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -251,31 +252,31 @@ func (m *MockResettableRESTMapper) ResourceFor(arg0 schema.GroupVersionResource)
 }
 
 // ResourceFor indicates an expected call of ResourceFor.
-func (mr *MockResettableRESTMapperMockRecorder) ResourceFor(arg0 any) *ResettableRESTMapperResourceForCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourceFor(arg0 any) *MockResettableRESTMapperResourceForCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceFor), arg0)
-	return &ResettableRESTMapperResourceForCall{Call: call}
+	return &MockResettableRESTMapperResourceForCall{Call: call}
 }
 
-// ResettableRESTMapperResourceForCall wrap *gomock.Call
-type ResettableRESTMapperResourceForCall struct {
+// MockResettableRESTMapperResourceForCall wrap *gomock.Call
+type MockResettableRESTMapperResourceForCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperResourceForCall) Return(arg0 schema.GroupVersionResource, arg1 error) *ResettableRESTMapperResourceForCall {
+func (c *MockResettableRESTMapperResourceForCall) Return(arg0 schema.GroupVersionResource, arg1 error) *MockResettableRESTMapperResourceForCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperResourceForCall) Do(f func(schema.GroupVersionResource) (schema.GroupVersionResource, error)) *ResettableRESTMapperResourceForCall {
+func (c *MockResettableRESTMapperResourceForCall) Do(f func(schema.GroupVersionResource) (schema.GroupVersionResource, error)) *MockResettableRESTMapperResourceForCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperResourceForCall) DoAndReturn(f func(schema.GroupVersionResource) (schema.GroupVersionResource, error)) *ResettableRESTMapperResourceForCall {
+func (c *MockResettableRESTMapperResourceForCall) DoAndReturn(f func(schema.GroupVersionResource) (schema.GroupVersionResource, error)) *MockResettableRESTMapperResourceForCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -290,31 +291,31 @@ func (m *MockResettableRESTMapper) ResourceSingularizer(arg0 string) (string, er
 }
 
 // ResourceSingularizer indicates an expected call of ResourceSingularizer.
-func (mr *MockResettableRESTMapperMockRecorder) ResourceSingularizer(arg0 any) *ResettableRESTMapperResourceSingularizerCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourceSingularizer(arg0 any) *MockResettableRESTMapperResourceSingularizerCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceSingularizer", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceSingularizer), arg0)
-	return &ResettableRESTMapperResourceSingularizerCall{Call: call}
+	return &MockResettableRESTMapperResourceSingularizerCall{Call: call}
 }
 
-// ResettableRESTMapperResourceSingularizerCall wrap *gomock.Call
-type ResettableRESTMapperResourceSingularizerCall struct {
+// MockResettableRESTMapperResourceSingularizerCall wrap *gomock.Call
+type MockResettableRESTMapperResourceSingularizerCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperResourceSingularizerCall) Return(arg0 string, arg1 error) *ResettableRESTMapperResourceSingularizerCall {
+func (c *MockResettableRESTMapperResourceSingularizerCall) Return(arg0 string, arg1 error) *MockResettableRESTMapperResourceSingularizerCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperResourceSingularizerCall) Do(f func(string) (string, error)) *ResettableRESTMapperResourceSingularizerCall {
+func (c *MockResettableRESTMapperResourceSingularizerCall) Do(f func(string) (string, error)) *MockResettableRESTMapperResourceSingularizerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperResourceSingularizerCall) DoAndReturn(f func(string) (string, error)) *ResettableRESTMapperResourceSingularizerCall {
+func (c *MockResettableRESTMapperResourceSingularizerCall) DoAndReturn(f func(string) (string, error)) *MockResettableRESTMapperResourceSingularizerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -329,31 +330,31 @@ func (m *MockResettableRESTMapper) ResourcesFor(arg0 schema.GroupVersionResource
 }
 
 // ResourcesFor indicates an expected call of ResourcesFor.
-func (mr *MockResettableRESTMapperMockRecorder) ResourcesFor(arg0 any) *ResettableRESTMapperResourcesForCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourcesFor(arg0 any) *MockResettableRESTMapperResourcesForCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourcesFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourcesFor), arg0)
-	return &ResettableRESTMapperResourcesForCall{Call: call}
+	return &MockResettableRESTMapperResourcesForCall{Call: call}
 }
 
-// ResettableRESTMapperResourcesForCall wrap *gomock.Call
-type ResettableRESTMapperResourcesForCall struct {
+// MockResettableRESTMapperResourcesForCall wrap *gomock.Call
+type MockResettableRESTMapperResourcesForCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResettableRESTMapperResourcesForCall) Return(arg0 []schema.GroupVersionResource, arg1 error) *ResettableRESTMapperResourcesForCall {
+func (c *MockResettableRESTMapperResourcesForCall) Return(arg0 []schema.GroupVersionResource, arg1 error) *MockResettableRESTMapperResourcesForCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResettableRESTMapperResourcesForCall) Do(f func(schema.GroupVersionResource) ([]schema.GroupVersionResource, error)) *ResettableRESTMapperResourcesForCall {
+func (c *MockResettableRESTMapperResourcesForCall) Do(f func(schema.GroupVersionResource) ([]schema.GroupVersionResource, error)) *MockResettableRESTMapperResourcesForCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResettableRESTMapperResourcesForCall) DoAndReturn(f func(schema.GroupVersionResource) ([]schema.GroupVersionResource, error)) *ResettableRESTMapperResourcesForCall {
+func (c *MockResettableRESTMapperResourcesForCall) DoAndReturn(f func(schema.GroupVersionResource) ([]schema.GroupVersionResource, error)) *MockResettableRESTMapperResourcesForCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

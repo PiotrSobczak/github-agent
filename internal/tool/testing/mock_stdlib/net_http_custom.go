@@ -5,6 +5,7 @@
 //
 //	mockgen -typed -destination net_http_custom.go -package mock_stdlib gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_stdlib ResponseWriterFlusher
 //
+
 // Package mock_stdlib is a generated GoMock package.
 package mock_stdlib
 
@@ -47,31 +48,31 @@ func (m *MockResponseWriterFlusher) Flush() {
 }
 
 // Flush indicates an expected call of Flush.
-func (mr *MockResponseWriterFlusherMockRecorder) Flush() *ResponseWriterFlusherFlushCall {
+func (mr *MockResponseWriterFlusherMockRecorder) Flush() *MockResponseWriterFlusherFlushCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Flush", reflect.TypeOf((*MockResponseWriterFlusher)(nil).Flush))
-	return &ResponseWriterFlusherFlushCall{Call: call}
+	return &MockResponseWriterFlusherFlushCall{Call: call}
 }
 
-// ResponseWriterFlusherFlushCall wrap *gomock.Call
-type ResponseWriterFlusherFlushCall struct {
+// MockResponseWriterFlusherFlushCall wrap *gomock.Call
+type MockResponseWriterFlusherFlushCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResponseWriterFlusherFlushCall) Return() *ResponseWriterFlusherFlushCall {
+func (c *MockResponseWriterFlusherFlushCall) Return() *MockResponseWriterFlusherFlushCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResponseWriterFlusherFlushCall) Do(f func()) *ResponseWriterFlusherFlushCall {
+func (c *MockResponseWriterFlusherFlushCall) Do(f func()) *MockResponseWriterFlusherFlushCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResponseWriterFlusherFlushCall) DoAndReturn(f func()) *ResponseWriterFlusherFlushCall {
+func (c *MockResponseWriterFlusherFlushCall) DoAndReturn(f func()) *MockResponseWriterFlusherFlushCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -85,31 +86,31 @@ func (m *MockResponseWriterFlusher) Header() http.Header {
 }
 
 // Header indicates an expected call of Header.
-func (mr *MockResponseWriterFlusherMockRecorder) Header() *ResponseWriterFlusherHeaderCall {
+func (mr *MockResponseWriterFlusherMockRecorder) Header() *MockResponseWriterFlusherHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Header", reflect.TypeOf((*MockResponseWriterFlusher)(nil).Header))
-	return &ResponseWriterFlusherHeaderCall{Call: call}
+	return &MockResponseWriterFlusherHeaderCall{Call: call}
 }
 
-// ResponseWriterFlusherHeaderCall wrap *gomock.Call
-type ResponseWriterFlusherHeaderCall struct {
+// MockResponseWriterFlusherHeaderCall wrap *gomock.Call
+type MockResponseWriterFlusherHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResponseWriterFlusherHeaderCall) Return(arg0 http.Header) *ResponseWriterFlusherHeaderCall {
+func (c *MockResponseWriterFlusherHeaderCall) Return(arg0 http.Header) *MockResponseWriterFlusherHeaderCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResponseWriterFlusherHeaderCall) Do(f func() http.Header) *ResponseWriterFlusherHeaderCall {
+func (c *MockResponseWriterFlusherHeaderCall) Do(f func() http.Header) *MockResponseWriterFlusherHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResponseWriterFlusherHeaderCall) DoAndReturn(f func() http.Header) *ResponseWriterFlusherHeaderCall {
+func (c *MockResponseWriterFlusherHeaderCall) DoAndReturn(f func() http.Header) *MockResponseWriterFlusherHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -125,31 +126,31 @@ func (m *MockResponseWriterFlusher) Hijack() (net.Conn, *bufio.ReadWriter, error
 }
 
 // Hijack indicates an expected call of Hijack.
-func (mr *MockResponseWriterFlusherMockRecorder) Hijack() *ResponseWriterFlusherHijackCall {
+func (mr *MockResponseWriterFlusherMockRecorder) Hijack() *MockResponseWriterFlusherHijackCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Hijack", reflect.TypeOf((*MockResponseWriterFlusher)(nil).Hijack))
-	return &ResponseWriterFlusherHijackCall{Call: call}
+	return &MockResponseWriterFlusherHijackCall{Call: call}
 }
 
-// ResponseWriterFlusherHijackCall wrap *gomock.Call
-type ResponseWriterFlusherHijackCall struct {
+// MockResponseWriterFlusherHijackCall wrap *gomock.Call
+type MockResponseWriterFlusherHijackCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResponseWriterFlusherHijackCall) Return(arg0 net.Conn, arg1 *bufio.ReadWriter, arg2 error) *ResponseWriterFlusherHijackCall {
+func (c *MockResponseWriterFlusherHijackCall) Return(arg0 net.Conn, arg1 *bufio.ReadWriter, arg2 error) *MockResponseWriterFlusherHijackCall {
 	c.Call = c.Call.Return(arg0, arg1, arg2)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResponseWriterFlusherHijackCall) Do(f func() (net.Conn, *bufio.ReadWriter, error)) *ResponseWriterFlusherHijackCall {
+func (c *MockResponseWriterFlusherHijackCall) Do(f func() (net.Conn, *bufio.ReadWriter, error)) *MockResponseWriterFlusherHijackCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResponseWriterFlusherHijackCall) DoAndReturn(f func() (net.Conn, *bufio.ReadWriter, error)) *ResponseWriterFlusherHijackCall {
+func (c *MockResponseWriterFlusherHijackCall) DoAndReturn(f func() (net.Conn, *bufio.ReadWriter, error)) *MockResponseWriterFlusherHijackCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -164,31 +165,31 @@ func (m *MockResponseWriterFlusher) Write(arg0 []byte) (int, error) {
 }
 
 // Write indicates an expected call of Write.
-func (mr *MockResponseWriterFlusherMockRecorder) Write(arg0 any) *ResponseWriterFlusherWriteCall {
+func (mr *MockResponseWriterFlusherMockRecorder) Write(arg0 any) *MockResponseWriterFlusherWriteCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Write", reflect.TypeOf((*MockResponseWriterFlusher)(nil).Write), arg0)
-	return &ResponseWriterFlusherWriteCall{Call: call}
+	return &MockResponseWriterFlusherWriteCall{Call: call}
 }
 
-// ResponseWriterFlusherWriteCall wrap *gomock.Call
-type ResponseWriterFlusherWriteCall struct {
+// MockResponseWriterFlusherWriteCall wrap *gomock.Call
+type MockResponseWriterFlusherWriteCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResponseWriterFlusherWriteCall) Return(arg0 int, arg1 error) *ResponseWriterFlusherWriteCall {
+func (c *MockResponseWriterFlusherWriteCall) Return(arg0 int, arg1 error) *MockResponseWriterFlusherWriteCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResponseWriterFlusherWriteCall) Do(f func([]byte) (int, error)) *ResponseWriterFlusherWriteCall {
+func (c *MockResponseWriterFlusherWriteCall) Do(f func([]byte) (int, error)) *MockResponseWriterFlusherWriteCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResponseWriterFlusherWriteCall) DoAndReturn(f func([]byte) (int, error)) *ResponseWriterFlusherWriteCall {
+func (c *MockResponseWriterFlusherWriteCall) DoAndReturn(f func([]byte) (int, error)) *MockResponseWriterFlusherWriteCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -200,31 +201,31 @@ func (m *MockResponseWriterFlusher) WriteHeader(arg0 int) {
 }
 
 // WriteHeader indicates an expected call of WriteHeader.
-func (mr *MockResponseWriterFlusherMockRecorder) WriteHeader(arg0 any) *ResponseWriterFlusherWriteHeaderCall {
+func (mr *MockResponseWriterFlusherMockRecorder) WriteHeader(arg0 any) *MockResponseWriterFlusherWriteHeaderCall {
 	mr.mock.ctrl.T.Helper()
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WriteHeader", reflect.TypeOf((*MockResponseWriterFlusher)(nil).WriteHeader), arg0)
-	return &ResponseWriterFlusherWriteHeaderCall{Call: call}
+	return &MockResponseWriterFlusherWriteHeaderCall{Call: call}
 }
 
-// ResponseWriterFlusherWriteHeaderCall wrap *gomock.Call
-type ResponseWriterFlusherWriteHeaderCall struct {
+// MockResponseWriterFlusherWriteHeaderCall wrap *gomock.Call
+type MockResponseWriterFlusherWriteHeaderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *ResponseWriterFlusherWriteHeaderCall) Return() *ResponseWriterFlusherWriteHeaderCall {
+func (c *MockResponseWriterFlusherWriteHeaderCall) Return() *MockResponseWriterFlusherWriteHeaderCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *ResponseWriterFlusherWriteHeaderCall) Do(f func(int)) *ResponseWriterFlusherWriteHeaderCall {
+func (c *MockResponseWriterFlusherWriteHeaderCall) Do(f func(int)) *MockResponseWriterFlusherWriteHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *ResponseWriterFlusherWriteHeaderCall) DoAndReturn(f func(int)) *ResponseWriterFlusherWriteHeaderCall {
+func (c *MockResponseWriterFlusherWriteHeaderCall) DoAndReturn(f func(int)) *MockResponseWriterFlusherWriteHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
