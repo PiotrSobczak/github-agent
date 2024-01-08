@@ -24,7 +24,14 @@ type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
 // It is not safe for concurrent use.
 type ExpiringHash[K1 any, K2 any] interface {
+	// Set sets the key -> hashKey -> value. The mapping is stored in RAM and in the backing store.
+	// Use Refresh to refresh the value in the backing store.
 	Set(ctx context.Context, key K1, hashKey K2, value []byte) error
+	// SetEX sets the key -> hashKey -> value. The value is stored in the backing store only (unlike Set).
+	// Refresh does not refresh this value in the backing store. Use this method to re-set (i.e. refresh) the value
+	// in the backing store.
+	// Safe for concurrent use.
+	SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error
 	Unset(ctx context.Context, key K1, hashKey K2) error
 	// Forget only removes the item from the in-memory map.
 	Forget(key K1, hashKey K2)
@@ -82,6 +89,18 @@ func (h *RedisExpiringHash[K1, K2]) Set(ctx context.Context, key K1, hashKey K2,
 	b.Set(key, h.ttl, BuilderKV[K2]{
 		HashKey: hashKey,
 		Value:   ev,
+	})
+	return b.Do(ctx)
+}
+
+func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error {
+	b := h.api.SetBuilder()
+	b.Set(key, h.ttl, BuilderKV[K2]{
+		HashKey: hashKey,
+		Value: &ExpiringValue{
+			ExpiresAt: expiresAt.Unix(),
+			Value:     value,
+		},
 	})
 	return b.Do(ctx)
 }

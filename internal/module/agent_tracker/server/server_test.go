@@ -17,7 +17,7 @@ import (
 )
 
 func TestServer_GetConnectedAgents_HappyPathWithProjectID(t *testing.T) {
-	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockTracker, s, ctx := setupServer(t)
 
 	req := &rpc.GetConnectedAgentsRequest{
 		Request: &rpc.GetConnectedAgentsRequest_ProjectId{
@@ -30,7 +30,7 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectID(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 
 	projectID := req.Request.(*rpc.GetConnectedAgentsRequest_ProjectId).ProjectId
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByProjectID(ctx, projectID, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -55,7 +55,7 @@ func TestServer_GetConnectedAgents_HappyPathWithProjectID(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
-	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockTracker, s, ctx := setupServer(t)
 
 	req := &rpc.GetConnectedAgentsRequest{
 		Request: &rpc.GetConnectedAgentsRequest_AgentId{
@@ -68,7 +68,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 
 	agentID := req.Request.(*rpc.GetConnectedAgentsRequest_AgentId).AgentId
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByAgentID(ctx, agentID, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -87,7 +87,7 @@ func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
-	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockTracker, s, ctx := setupServer(t)
 
 	projectID1 := int64(123)
 	projectID2 := int64(456)
@@ -99,7 +99,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 		Log().
 		Return(zaptest.NewLogger(t))
 
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByProjectID(ctx, projectID1, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -110,7 +110,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 			require.NoError(t, err)
 			return err
 		})
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByProjectID(ctx, projectID2, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -130,7 +130,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
-	mockRPCapi, mockAgentQuerier, s, ctx := setupServer(t)
+	mockRPCapi, mockTracker, s, ctx := setupServer(t)
 
 	agentID1 := int64(123)
 	agentID2 := int64(456)
@@ -142,7 +142,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		Log().
 		Return(zaptest.NewLogger(t))
 
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByAgentID(ctx, agentID1, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -153,7 +153,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 			require.NoError(t, err)
 			return err
 		})
-	mockAgentQuerier.EXPECT().
+	mockTracker.EXPECT().
 		GetConnectionsByAgentID(ctx, agentID2, gomock.Any()).
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
@@ -172,17 +172,17 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
 }
 
-func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi, *mock_agent_tracker.MockQuerier, *server, context.Context) {
+func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi, *mock_agent_tracker.MockTracker, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 
 	mockRPCapi := mock_modserver.NewMockAgentRpcApi(ctrl)
-	mockAgentQuerier := mock_agent_tracker.NewMockQuerier(ctrl)
+	mockTracker := mock_agent_tracker.NewMockTracker(ctrl)
 
 	s := &server{
-		agentQuerier: mockAgentQuerier,
+		agentQuerier: mockTracker,
 	}
 
 	ctx := modserver.InjectRpcApi(context.Background(), mockRPCapi)
 
-	return mockRPCapi, mockAgentQuerier, s, ctx
+	return mockRPCapi, mockTracker, s, ctx
 }
