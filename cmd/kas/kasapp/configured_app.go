@@ -639,7 +639,6 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		Password:         password,
 		ClientName:       kasName,
 		ConnWriteTimeout: writeTimeout,
-		MaxFlushDelay:    20 * time.Microsecond,
 		DisableCache:     true,
 		SelectDB:         int(cfg.DatabaseIndex),
 	}
