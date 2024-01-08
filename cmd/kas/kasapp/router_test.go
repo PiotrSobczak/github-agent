@@ -402,9 +402,9 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 	require.NoError(t, err)
 	defer privateApiServerListener.Close()
 
+	querier.EXPECT().
+		CachedKasUrlsByAgentId(testhelpers.AgentId)
 	gomock.InOrder(
-		querier.EXPECT().
-			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		finder.EXPECT().
 			FindTunnel(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()).
 			Return(true, fh),
