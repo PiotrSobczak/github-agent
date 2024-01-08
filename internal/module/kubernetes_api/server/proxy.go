@@ -528,7 +528,7 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 		if len(authzHeader) > 1 {
 			return 0, nil, fmt.Errorf("%s header: expecting a single header, got %d", httpz.AuthorizationHeader, len(authzHeader))
 		}
-		agentID, tokenType, token, err := getAgentIdAndTokenFromHeader(authzHeader[0])
+		agentID, tokenType, token, err := getAgentIDAndTokenFromHeader(authzHeader[0])
 		if err != nil {
 			return 0, nil, err
 		}
@@ -571,7 +571,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	if err != nil {
 		return 0, "", "", err
 	}
-	csrfToken, err := getCsrfTokenForSessionCookieRequest(r)
+	csrfToken, err := getCSRFTokenForSessionCookieRequest(r)
 	if err != nil {
 		return 0, "", "", err
 	}
@@ -584,17 +584,17 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 // When both the agent id is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
 func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
-	parseAgentId := func(agentIdStr string) (int64, error) {
-		agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
+	parseAgentID := func(agentIDStr string) (int64, error) {
+		agentID, err := strconv.ParseInt(agentIDStr, 10, 64)
 		if err != nil {
-			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIdStr)
+			return 0, fmt.Errorf("agent id in request: invalid value: %q", agentIDStr)
 		}
 		return agentID, nil
 	}
 	// Check the agent id header and return if it is present and a valid
 	agentIDHeader := r.Header[httpz.GitlabAgentIdHeader]
 	if len(agentIDHeader) == 1 {
-		return parseAgentId(agentIDHeader[0])
+		return parseAgentID(agentIDHeader[0])
 	}
 
 	// If multiple agent id headers are given we abort with a failure
@@ -603,20 +603,20 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	}
 
 	// Check the query parameters for a valid agent id
-	agentIdParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
-	if len(agentIdParam) != 1 {
+	agentIDParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
+	if len(agentIDParam) != 1 {
 		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIdHeader, httpz.GitlabAgentIdQueryParam)
 	}
 
-	return parseAgentId(agentIdParam[0])
+	return parseAgentID(agentIDParam[0])
 }
 
-// getCsrfTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
+// getCSRFTokenForSessionCookieRequest retrieves the CSRF token from the request when trying to authenticate with a session cookie.
 // First, the CSRF token is tried to be retrieved from the headers.
 // If that fails, the query parameters are tried.
 // When both the CSRF token is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
-func getCsrfTokenForSessionCookieRequest(r *http.Request) (string, error) {
+func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	// Check the CSRF token header and return if it is present
 	csrfTokenHeader := r.Header[httpz.CsrfTokenHeader]
 	if len(csrfTokenHeader) == 1 {
@@ -637,7 +637,7 @@ func getCsrfTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	return csrfTokenParam[0], nil
 }
 
-func getAgentIdAndTokenFromHeader(header string) (int64, string /* token type */, string /* token */, error) {
+func getAgentIDAndTokenFromHeader(header string) (int64, string /* token type */, string /* token */, error) {
 	if !strings.HasPrefix(header, authorizationHeaderBearerPrefix) {
 		// "missing" space in message - it's in the authorizationHeaderBearerPrefix constant already
 		return 0, "", "", fmt.Errorf("%s header: expecting %stoken", httpz.AuthorizationHeader, authorizationHeaderBearerPrefix)
@@ -653,12 +653,12 @@ func getAgentIdAndTokenFromHeader(header string) (int64, string /* token type */
 	default:
 		return 0, "", "", fmt.Errorf("%s header: unknown token type", httpz.AuthorizationHeader)
 	}
-	agentIdAndToken := tokenContents
-	agentIdStr, token, found := strings.Cut(agentIdAndToken, tokenSeparator)
+	agentIDAndToken := tokenContents
+	agentIDStr, token, found := strings.Cut(agentIDAndToken, tokenSeparator)
 	if !found {
 		return 0, "", "", fmt.Errorf("%s header: invalid value", httpz.AuthorizationHeader)
 	}
-	agentID, err := strconv.ParseInt(agentIdStr, 10, 64)
+	agentID, err := strconv.ParseInt(agentIDStr, 10, 64)
 	if err != nil {
 		return 0, "", "", fmt.Errorf("%s header: failed to parse: %w", httpz.AuthorizationHeader, err)
 	}
@@ -684,8 +684,8 @@ func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa
 	case *agentcfg.CiAccessAsCF_CiJob:
 		return &rpc.ImpersonationConfig{
 			Username: fmt.Sprintf("gitlab:ci_job:%d", allowedForJob.Job.Id),
-			Groups:   impCiJobGroups(allowedForJob),
-			Extra:    impCiJobExtra(allowedForJob, aa),
+			Groups:   impCIJobGroups(allowedForJob),
+			Extra:    impCIJobExtra(allowedForJob, aa),
 		}, nil
 	default:
 		// Normally this should never happen
@@ -720,7 +720,7 @@ func impImpersonationExtra(in []*agentcfg.ExtraKeyValCF) []*rpc.ExtraKeyVal {
 	return out
 }
 
-func impCiJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
+func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	// 1. gitlab:ci_job to identify all requests coming from CI jobs.
 	groups := make([]string, 0, 3+len(allowedForJob.Project.Groups))
 	groups = append(groups, "gitlab:ci_job")
@@ -745,7 +745,7 @@ func impCiJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	return groups
 }
 
-func impCiJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
+func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
 	extra := []*rpc.ExtraKeyVal{
 		{
 			Key: "agent.gitlab.com/id",
