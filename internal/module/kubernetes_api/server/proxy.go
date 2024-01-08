@@ -82,7 +82,7 @@ type proxyUserCacheKey struct {
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.Api
-	kubernetesApiClient      rpc.KubernetesApiClient
+	kubernetesAPIClient      rpc.KubernetesApiClient
 	gitLabClient             gitlab.ClientInterface
 	allowedOriginURLs        []string
 	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
@@ -202,7 +202,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
 	md := metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(agentID, 10))
-	mkClient, err := p.kubernetesApiClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
+	mkClient, err := p.kubernetesAPIClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
 		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
@@ -592,13 +592,13 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 		return agentID, nil
 	}
 	// Check the agent id header and return if it is present and a valid
-	agentIdHeader := r.Header[httpz.GitlabAgentIdHeader]
-	if len(agentIdHeader) == 1 {
-		return parseAgentId(agentIdHeader[0])
+	agentIDHeader := r.Header[httpz.GitlabAgentIdHeader]
+	if len(agentIDHeader) == 1 {
+		return parseAgentId(agentIDHeader[0])
 	}
 
 	// If multiple agent id headers are given we abort with a failure
-	if len(agentIdHeader) > 1 {
+	if len(agentIDHeader) > 1 {
 		return 0, fmt.Errorf("%s header must have exactly one value", httpz.GitlabAgentIdHeader)
 	}
 

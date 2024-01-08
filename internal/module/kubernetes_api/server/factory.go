@@ -77,7 +77,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		proxy: kubernetesAPIProxy{
 			log:                 config.Log,
 			api:                 config.Api,
-			kubernetesApiClient: rpc.NewKubernetesApiClient(config.AgentConn),
+			kubernetesAPIClient: rpc.NewKubernetesApiClient(config.AgentConn),
 			gitLabClient:        config.GitLabClient,
 			allowedOriginURLs:   allowedOriginURLs,
 			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
