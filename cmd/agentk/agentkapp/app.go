@@ -517,7 +517,12 @@ func NewCommand() *cobra.Command {
 	f.StringVar(&a.KasAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
 	f.StringVar(&a.TokenFile, "token-file", "", "File with access token")
 
+	// TODO: the ca-cert-file flag can be removed in %17.0, see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/451
 	f.StringVar(&a.KasCACertFile, "ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of agent server")
+	cobra.CheckErr(f.MarkDeprecated("ca-cert-file", "This option has been renamed to --kas-ca-cert-file"))
+	f.StringVar(&a.KasCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
+	c.MarkFlagsMutuallyExclusive("ca-cert-file", "kas-ca-cert-file")
+
 	f.StringArrayVar(&a.KasHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
 	f.BoolVar(&a.KasSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
 	f.StringVar(&a.KasTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
