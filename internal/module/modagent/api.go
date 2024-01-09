@@ -168,11 +168,11 @@ func WithRequestBody(body io.Reader, contentType string) GitLabRequestOption {
 	}
 }
 
-func WithJsonRequestBody(body interface{}) GitLabRequestOption {
+func WithJSONRequestBody(body interface{}) GitLabRequestOption {
 	return func(c *GitLabRequestConfig) error {
 		bodyBytes, err := json.Marshal(body)
 		if err != nil {
-			return fmt.Errorf("WithJsonRequestBody: %w", err)
+			return fmt.Errorf("WithJSONRequestBody: %w", err)
 		}
 		return WithRequestBody(bytes.NewReader(bodyBytes), "application/json")(c)
 	}

@@ -379,7 +379,7 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsApi(
 	// below code is from internal/module/starboard_vulnerability/agent/reporter.go
 	resp, err := r.api.MakeGitLabRequest(ctx, "/reconcile",
 		modagent.WithRequestMethod(http.MethodPost),
-		modagent.WithJsonRequestBody(requestPayload),
+		modagent.WithJSONRequestBody(requestPayload),
 	) // nolint: govet
 	if err != nil {
 		return nil, fmt.Errorf("error making api request: %w", err)
