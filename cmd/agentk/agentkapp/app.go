@@ -289,7 +289,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		module, err := f.New(&modagent.Config{
 			Log:       a.Log.With(logz.ModuleName(moduleName)),
 			AgentMeta: a.AgentMeta,
-			Api: &agentAPI{
+			API: &agentAPI{
 				moduleName:        moduleName,
 				agentId:           a.AgentId,
 				gitLabExternalUrl: a.GitLabExternalUrl,

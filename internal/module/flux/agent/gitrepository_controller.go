@@ -51,7 +51,7 @@ var (
 
 type gitRepositoryController struct {
 	log                                 *zap.Logger
-	api                                 modagent.Api
+	api                                 modagent.API
 	agentID                             int64
 	gitLabExternalURL                   url.URL
 	gitRepositoryInformerCacheHasSynced cache.InformerSynced
@@ -66,7 +66,7 @@ type gitRepositoryController struct {
 func newGitRepositoryController(
 	ctx context.Context,
 	log *zap.Logger,
-	api modagent.Api,
+	api modagent.API,
 	agentID int64,
 	gitLabExternalURL url.URL,
 	gitRepositoryInformer informers.GenericInformer,

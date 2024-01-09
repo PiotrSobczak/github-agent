@@ -46,7 +46,7 @@ const (
 type reconciler struct {
 	log          *zap.Logger
 	agentId      int64
-	api          modagent.Api
+	api          modagent.API
 	pollConfig   retry.PollConfigFactory
 	stateTracker *persistedStateTracker
 	informer     informer

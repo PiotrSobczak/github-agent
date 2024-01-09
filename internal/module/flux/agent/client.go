@@ -31,7 +31,7 @@ const (
 // client represents the client part of the Flux agent module.
 type client struct {
 	log                            *zap.Logger
-	agentAPI                       modagent.Api
+	agentAPI                       modagent.API
 	agentID                        int64
 	fluxGitLabClient               rpc.GitLabFluxClient
 	pollCfgFactory                 retry.PollConfigFactory
@@ -55,7 +55,7 @@ type projectReconciler interface {
 
 // newClient adds an index on the given indexer and returns a new client.
 // The added index maps GitLab project paths to receiver objects, see createProjectIndex
-func newClient(log *zap.Logger, agentAPI modagent.Api, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
+func newClient(log *zap.Logger, agentAPI modagent.API, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
 	err := addProjectIndex(receiverIndexer)
 	if err != nil {
 		return nil, err

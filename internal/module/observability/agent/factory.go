@@ -50,7 +50,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		logLevel:            f.LogLevel,
 		grpcLogLevel:        f.GrpcLogLevel,
 		defaultGrpcLogLevel: f.DefaultGrpcLogLevel,
-		api:                 config.Api,
+		api:                 config.API,
 		gatherer:            f.Gatherer,
 		registerer:          f.Registerer,
 		listener:            listener,

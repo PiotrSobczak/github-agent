@@ -27,7 +27,7 @@ import (
 )
 
 var (
-	_ modagent.Api = (*agentAPI)(nil)
+	_ modagent.API = (*agentAPI)(nil)
 )
 
 const (

@@ -12,7 +12,7 @@ import (
 // partial syncs by managing the lifecycle of a reconciler
 type worker struct {
 	log                 *zap.Logger
-	api                 modagent.Api
+	api                 modagent.API
 	fullSyncInterval    time.Duration
 	partialSyncInterval time.Duration
 	reconcilerFactory   func(ctx context.Context) (remoteDevReconciler, error)

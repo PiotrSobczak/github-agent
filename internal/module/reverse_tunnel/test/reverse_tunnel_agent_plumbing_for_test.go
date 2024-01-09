@@ -33,7 +33,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	}
 	config := &modagent.Config{
 		Log:     log,
-		Api:     agentApi,
+		API:     agentApi,
 		KasConn: kasConn,
 		Server:  internalServer,
 	}

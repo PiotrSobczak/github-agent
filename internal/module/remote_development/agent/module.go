@@ -28,7 +28,7 @@ type remoteDevReconciler interface {
 
 type module struct {
 	log               *zap.Logger
-	api               modagent.Api
+	api               modagent.API
 	reconcilerFactory func(ctx context.Context) (remoteDevReconciler, error)
 }
 
