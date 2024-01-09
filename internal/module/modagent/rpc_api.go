@@ -7,10 +7,10 @@ import (
 	"google.golang.org/grpc"
 )
 
-type rpcApiKeyType int
+type rpcAPIKeyType int
 
 const (
-	rpcApiKey rpcApiKeyType = iota
+	rpcApiKey rpcAPIKeyType = iota
 )
 
 type RpcApiFactory func(ctx context.Context, method string) RPCapi
