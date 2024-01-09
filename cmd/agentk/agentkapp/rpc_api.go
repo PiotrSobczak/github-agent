@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	_ modagent.RpcApi = (*agentRpcApi)(nil)
+	_ modagent.RPCapi = (*agentRpcApi)(nil)
 )
 
 type agentRpcApi struct {

@@ -62,7 +62,7 @@ func TestApplyRequestOptions(t *testing.T) {
 		{
 			name: "json body",
 			opts: []GitLabRequestOption{
-				WithJsonRequestBody(struct {
+				WithJSONRequestBody(struct {
 					A int
 				}{
 					A: 42,
@@ -78,9 +78,9 @@ func TestApplyRequestOptions(t *testing.T) {
 		{
 			name: "json marshaling error",
 			opts: []GitLabRequestOption{
-				WithJsonRequestBody(&invalidJson{}),
+				WithJSONRequestBody(&invalidJSON{}),
 			},
-			expectedErr: "WithJsonRequestBody: json: error calling MarshalJSON for type *modagent.invalidJson: boom",
+			expectedErr: "WithJSONRequestBody: json: error calling MarshalJSON for type *modagent.invalidJSON: boom",
 		},
 	}
 	for _, tc := range tests {
@@ -109,15 +109,15 @@ func TestApplyRequestOptions_BodyClosedOnError(t *testing.T) {
 	c := &closeableReader{}
 	_, err := ApplyRequestOptions([]GitLabRequestOption{
 		WithRequestBody(c, ""),
-		WithJsonRequestBody(&invalidJson{}),
+		WithJSONRequestBody(&invalidJSON{}),
 	})
-	assert.EqualError(t, err, "WithJsonRequestBody: json: error calling MarshalJSON for type *modagent.invalidJson: boom")
+	assert.EqualError(t, err, "WithJSONRequestBody: json: error calling MarshalJSON for type *modagent.invalidJSON: boom")
 	assert.True(t, c.closed)
 }
 
-type invalidJson struct{}
+type invalidJSON struct{}
 
-func (i *invalidJson) MarshalJSON() ([]byte, error) {
+func (i *invalidJSON) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("boom")
 }
 

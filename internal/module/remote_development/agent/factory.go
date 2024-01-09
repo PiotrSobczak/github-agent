@@ -70,9 +70,9 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	return &module{
 		log: config.Log,
-		api: config.Api,
+		api: config.API,
 		reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
-			agentId, err := config.Api.GetAgentId(ctx)
+			agentId, err := config.API.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -88,7 +88,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			r := &reconciler{
 				log:                config.Log,
 				agentId:            agentId,
-				api:                config.Api,
+				api:                config.API,
 				pollConfig:         pollFactory,
 				stateTracker:       newPersistedStateTracker(),
 				terminationTracker: newTerminationTracker(),

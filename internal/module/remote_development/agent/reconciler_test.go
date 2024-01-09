@@ -22,7 +22,7 @@ type ReconcilerTestSuite struct {
 	suite.Suite
 
 	runner        reconciler
-	mockApi       *mock_modagent.MockApi
+	mockApi       *mock_modagent.MockAPI
 	mockInformer  *mockInformer
 	mockK8sClient *MockClient
 }
@@ -426,7 +426,7 @@ func (r *ReconcilerTestSuite) generateRailsResponse(infos ...*WorkspaceRailsInfo
 	return ResponsePayload{WorkspaceRailsInfos: infos}
 }
 
-func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent.MockApi, expectedRequest RequestPayload, response ResponsePayload) {
+func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
 	extractRequestPayload := func(dataReader io.ReadCloser) RequestPayload {
 		var request RequestPayload
 
@@ -460,7 +460,7 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent
 		})
 }
 
-func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockApi *mock_modagent.MockApi, expectedRequest RequestPayload) {
+func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockApi *mock_modagent.MockAPI, expectedRequest RequestPayload) {
 	extractRequestPayload := func(dataReader io.ReadCloser) RequestPayload {
 		var request RequestPayload
 
@@ -583,7 +583,7 @@ func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(name string) *parsedWorksp
 
 func (r *ReconcilerTestSuite) SetupTest() {
 	ctrl := gomock.NewController(r.T())
-	r.mockApi = mock_modagent.NewMockApi(ctrl)
+	r.mockApi = mock_modagent.NewMockAPI(ctrl)
 
 	r.mockK8sClient = NewMockClient()
 	r.mockInformer = newMockInformer()

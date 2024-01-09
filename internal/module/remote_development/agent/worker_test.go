@@ -52,8 +52,8 @@ func TestFullSyncExecution(t *testing.T) {
 	require.EqualValues(t, expectedPartialSyncCount, partialSyncCallCounter, "partial sync call count: %d", partialSyncCallCounter)
 }
 
-func newMockApi(t *testing.T) *mock_modagent.MockApi {
-	mockApi := mock_modagent.NewMockApi(gomock.NewController(t))
+func newMockApi(t *testing.T) *mock_modagent.MockAPI {
+	mockApi := mock_modagent.NewMockAPI(gomock.NewController(t))
 	mockApi.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
 
 	return mockApi

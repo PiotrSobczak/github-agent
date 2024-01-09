@@ -132,7 +132,7 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 			ctrl := gomock.NewController(t)
 			mockReceiverIndexer := mock_k8s.NewMockIndexer(ctrl)
 			mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
-			mockAgentAPI := mock_modagent.NewMockApi(ctrl)
+			mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 			ch := make(chan []string, 1)
 			c := client{
 				log:                            zaptest.NewLogger(t),
@@ -216,7 +216,7 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
 	mockReceiverIndexer := mock_k8s.NewMockIndexer(ctrl)
-	mockAgentAPI := mock_modagent.NewMockApi(ctrl)
+	mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 	ch := make(chan []string)
 	c := client{
 		log:                            zaptest.NewLogger(t),
