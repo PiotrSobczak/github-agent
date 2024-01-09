@@ -69,7 +69,7 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 func TestGitRepositoryController_ProcessNextItemWithInvalidObject(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAgentAPI := mock_modagent.NewMockApi(ctrl)
+	mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
 	c := &gitRepositoryController{
 		log:       zaptest.NewLogger(t),
