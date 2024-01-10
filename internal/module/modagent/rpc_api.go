@@ -13,7 +13,7 @@ const (
 	rpcApiKey rpcAPIKeyType = iota
 )
 
-type RpcApiFactory func(ctx context.Context, method string) RPCapi
+type RPCapiFactory func(ctx context.Context, method string) RPCapi
 
 func InjectRpcApi(ctx context.Context, rpcApi RPCapi) context.Context {
 	return context.WithValue(ctx, rpcApiKey, rpcApi)
@@ -29,14 +29,14 @@ func RpcApiFromContext(ctx context.Context) RPCapi {
 }
 
 // UnaryRpcApiInterceptor returns a new unary server interceptor that augments connection context with a RPCapi.
-func UnaryRpcApiInterceptor(factory RpcApiFactory) grpc.UnaryServerInterceptor {
+func UnaryRpcApiInterceptor(factory RPCapiFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		return handler(augmentContextWithRpcApi(ctx, info.FullMethod, factory), req)
 	}
 }
 
 // StreamRpcApiInterceptor returns a new stream server interceptor that augments connection context with a RPCapi.
-func StreamRpcApiInterceptor(factory RpcApiFactory) grpc.StreamServerInterceptor {
+func StreamRpcApiInterceptor(factory RPCapiFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
 		wrapper.WrappedContext = augmentContextWithRpcApi(wrapper.WrappedContext, info.FullMethod, factory)
@@ -44,6 +44,6 @@ func StreamRpcApiInterceptor(factory RpcApiFactory) grpc.StreamServerInterceptor
 	}
 }
 
-func augmentContextWithRpcApi(ctx context.Context, method string, factory RpcApiFactory) context.Context {
+func augmentContextWithRpcApi(ctx context.Context, method string, factory RPCapiFactory) context.Context {
 	return InjectRpcApi(ctx, factory(ctx, method))
 }
