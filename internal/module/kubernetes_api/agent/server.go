@@ -41,7 +41,7 @@ func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *ser
 }
 
 func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
-	rpcAPI := modagent.RpcApiFromContext(server.Context())
+	rpcAPI := modagent.RPCAPIFromContext(server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,

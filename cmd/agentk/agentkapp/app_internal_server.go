@@ -60,12 +60,12 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
 				streamProm, // 1. measure all invocations
-				modagent.StreamRpcApiInterceptor(factory), // 2. inject RPC API
+				modagent.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpc_validator.StreamServerInterceptor(),  // x. wrap with validator
 			),
 			grpc.ChainUnaryInterceptor(
 				unaryProm,                                // 1. measure all invocations
-				modagent.UnaryRpcApiInterceptor(factory), // 2. inject RPC API
+				modagent.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpc_validator.UnaryServerInterceptor(),  // x. wrap with validator
 			),
 		),
