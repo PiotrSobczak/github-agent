@@ -15,11 +15,11 @@ const (
 
 type RPCapiFactory func(ctx context.Context, method string) RPCapi
 
-func InjectRpcApi(ctx context.Context, rpcAPI RPCapi) context.Context {
+func InjectRPCAPI(ctx context.Context, rpcAPI RPCapi) context.Context {
 	return context.WithValue(ctx, rpcAPIKey, rpcAPI)
 }
 
-func RpcApiFromContext(ctx context.Context) RPCapi {
+func RPCAPIFromContext(ctx context.Context) RPCapi {
 	rpcAPI, ok := ctx.Value(rpcAPIKey).(RPCapi)
 	if !ok {
 		// This is a programmer error, so panic.
@@ -28,22 +28,22 @@ func RpcApiFromContext(ctx context.Context) RPCapi {
 	return rpcAPI
 }
 
-// UnaryRpcApiInterceptor returns a new unary server interceptor that augments connection context with a RPCapi.
-func UnaryRpcApiInterceptor(factory RPCapiFactory) grpc.UnaryServerInterceptor {
+// UnaryRPCAPIInterceptor returns a new unary server interceptor that augments connection context with a RPCapi.
+func UnaryRPCAPIInterceptor(factory RPCapiFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
-		return handler(augmentContextWithRpcApi(ctx, info.FullMethod, factory), req)
+		return handler(augmentContextWithRPCAPI(ctx, info.FullMethod, factory), req)
 	}
 }
 
-// StreamRpcApiInterceptor returns a new stream server interceptor that augments connection context with a RPCapi.
-func StreamRpcApiInterceptor(factory RPCapiFactory) grpc.StreamServerInterceptor {
+// StreamRPCAPIInterceptor returns a new stream server interceptor that augments connection context with a RPCapi.
+func StreamRPCAPIInterceptor(factory RPCapiFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
-		wrapper.WrappedContext = augmentContextWithRpcApi(wrapper.WrappedContext, info.FullMethod, factory)
+		wrapper.WrappedContext = augmentContextWithRPCAPI(wrapper.WrappedContext, info.FullMethod, factory)
 		return handler(srv, wrapper)
 	}
 }
 
-func augmentContextWithRpcApi(ctx context.Context, method string, factory RPCapiFactory) context.Context {
-	return InjectRpcApi(ctx, factory(ctx, method))
+func augmentContextWithRPCAPI(ctx context.Context, method string, factory RPCapiFactory) context.Context {
+	return InjectRPCAPI(ctx, factory(ctx, method))
 }
