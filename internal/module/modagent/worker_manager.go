@@ -45,7 +45,7 @@ func (m *WorkerManager[C]) startNewWorker(agentId int64, source WorkSource[C]) {
 	worker := m.workerFactory.New(agentId, source)
 	ctx, cancel := context.WithCancel(context.Background())
 	holder := &workerHolder[C]{
-		sourceId: id,
+		sourceID: id,
 		config:   source.Configuration(),
 		stop:     cancel,
 	}
@@ -81,8 +81,8 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentId int64, cfg *agentcfg.Agent
 	}
 
 	// Stop workers for sources which have been removed from the list.
-	for sourceId, holder := range m.workers {
-		if _, ok := newSetOfSources[sourceId]; ok {
+	for sourceID, holder := range m.workers {
+		if _, ok := newSetOfSources[sourceID]; ok {
 			continue
 		}
 		workersToStop = append(workersToStop, holder)
@@ -90,16 +90,16 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentId int64, cfg *agentcfg.Agent
 
 	// Tell workers that should be stopped to stop.
 	for _, holder := range workersToStop {
-		m.log.Info("Stopping worker", logz.WorkerId(holder.sourceId))
+		m.log.Info("Stopping worker", logz.WorkerId(holder.sourceID))
 		holder.stop()
-		delete(m.workers, holder.sourceId)
+		delete(m.workers, holder.sourceID)
 	}
 
 	// Wait for stopped workers to finish.
 	for _, holder := range workersToStop {
-		m.log.Info("Waiting for worker to stop", logz.WorkerId(holder.sourceId))
+		m.log.Info("Waiting for worker to stop", logz.WorkerId(holder.sourceID))
 		holder.wg.Wait()
-		m.log.Info("Stopped worker", logz.WorkerId(holder.sourceId))
+		m.log.Info("Stopped worker", logz.WorkerId(holder.sourceID))
 	}
 
 	// Start new workers for new sources or because of updated configuration.
@@ -112,21 +112,21 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentId int64, cfg *agentcfg.Agent
 func (m *WorkerManager[C]) StopAllWorkers() {
 	// Tell all workers to stop
 	for _, holder := range m.workers {
-		m.log.Info("Stopping worker", logz.WorkerId(holder.sourceId))
+		m.log.Info("Stopping worker", logz.WorkerId(holder.sourceID))
 		holder.stop()
 	}
 	// Wait for all workers to stop
 	for k, holder := range m.workers {
-		m.log.Info("Waiting for worker to stop", logz.WorkerId(holder.sourceId))
+		m.log.Info("Waiting for worker to stop", logz.WorkerId(holder.sourceID))
 		holder.wg.Wait()
 		// we clear the workers map to allow for a proper restart of the workers.
 		delete(m.workers, k)
-		m.log.Info("Stopped worker", logz.WorkerId(holder.sourceId))
+		m.log.Info("Stopped worker", logz.WorkerId(holder.sourceID))
 	}
 }
 
 type workerHolder[C proto.Message] struct {
-	sourceId string
+	sourceID string
 	config   C
 	wg       wait.Group
 	stop     context.CancelFunc
