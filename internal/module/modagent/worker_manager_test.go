@@ -97,7 +97,7 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 	}
 }
 
-func TestErrorsOnDuplicateSourceId(t *testing.T) {
+func TestErrorsOnDuplicateSourceID(t *testing.T) {
 	wm, _, factory := setupWM(t)
 	cfg := &agentcfg.AgentConfiguration{}
 	factory.EXPECT().
