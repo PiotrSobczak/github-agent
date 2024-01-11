@@ -63,8 +63,8 @@ type API interface {
 	GetGitLabExternalUrl(ctx context.Context) (url.URL, error)
 }
 
-// RPCapi provides the API for the module's gRPC handlers to use.
-type RPCapi interface {
+// RPCAPI provides the API for the module's gRPC handlers to use.
+type RPCAPI interface {
 	modshared.RpcApi
 }
 
