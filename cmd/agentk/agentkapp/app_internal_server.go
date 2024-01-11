@@ -40,7 +40,7 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 	if err != nil {
 		return nil, err
 	}
-	factory := func(ctx context.Context, method string) modagent.RPCapi {
+	factory := func(ctx context.Context, method string) modagent.RPCAPI {
 		return &agentRpcApi{
 			RpcApiStub: modshared.RpcApiStub{
 				Logger:    log.With(logz.TraceIdFromContext(ctx)),

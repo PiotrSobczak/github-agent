@@ -61,7 +61,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	receiverClient := dynamicClient.Resource(notificationv1.GroupVersion.WithResource("receivers"))
 
-	kubeAPIurl, _, err := defaultServerUrlFor(restConfig)
+	kubeAPIURL, _, err := defaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +90,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
-			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIurl, kubeApiRoundTripper, http.DefaultTransport)
+			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIURL, kubeApiRoundTripper, http.DefaultTransport)
 			if err != nil {
 				return nil, err
 			}
