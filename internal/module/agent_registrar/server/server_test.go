@@ -19,12 +19,12 @@ import (
 )
 
 func TestRegister(t *testing.T) {
-	mockRPCapi, mockAgentTracker, s, req, ctx := setupServer(t)
+	mockRPCAPI, mockAgentTracker, s, req, ctx := setupServer(t)
 
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(&api.AgentInfo{Id: 123, ProjectId: 456}, nil)
 	mockAgentTracker.EXPECT().
@@ -42,12 +42,12 @@ func TestRegister(t *testing.T) {
 }
 
 func TestRegister_AgentInfo_Error(t *testing.T) {
-	mockRPCapi, _, s, req, ctx := setupServer(t)
+	mockRPCAPI, _, s, req, ctx := setupServer(t)
 
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.Unavailable, "Failed to register agent"))
 
@@ -57,20 +57,20 @@ func TestRegister_AgentInfo_Error(t *testing.T) {
 }
 
 func TestRegister_registerAgent_Error(t *testing.T) {
-	mockRPCapi, mockAgentTracker, s, req, ctx := setupServer(t)
+	mockRPCAPI, mockAgentTracker, s, req, ctx := setupServer(t)
 
 	expectedErr := errors.New("expected error")
 
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t))
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(&api.AgentInfo{Id: 1, ProjectId: 1}, nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)
-	mockRPCapi.EXPECT().
+	mockRPCAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), expectedErr)
 
 	resp, err := s.Register(ctx, req)
@@ -82,7 +82,7 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi,
 	*mock_agent_tracker.MockTracker, *server, *rpc.RegisterRequest, context.Context) {
 	ctrl := gomock.NewController(t)
 
-	mockRPCapi := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCAPI := mock_modserver.NewMockAgentRpcApi(ctrl)
 	mockAgentTracker := mock_agent_tracker.NewMockTracker(ctrl)
 
 	s := &server{
@@ -94,7 +94,7 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi,
 		PodId:     123456789,
 	}
 
-	ctx := modserver.InjectAgentRpcApi(context.Background(), mockRPCapi)
+	ctx := modserver.InjectAgentRpcApi(context.Background(), mockRPCAPI)
 
-	return mockRPCapi, mockAgentTracker, s, req, ctx
+	return mockRPCAPI, mockAgentTracker, s, req, ctx
 }
