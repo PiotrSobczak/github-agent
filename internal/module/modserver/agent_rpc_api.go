@@ -29,7 +29,7 @@ type AgentRpcApi interface {
 	AgentInfo(ctx context.Context, log *zap.Logger) (*api.AgentInfo, error)
 }
 
-type AgentRpcApiFactory func(ctx context.Context, fullMethodName string) (AgentRpcApi, error)
+type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRpcApi, error)
 
 func InjectAgentRpcApi(ctx context.Context, rpcApi AgentRpcApi) context.Context {
 	return context.WithValue(ctx, agentRPCAPIKey, rpcApi)
@@ -45,7 +45,7 @@ func AgentRpcApiFromContext(ctx context.Context) AgentRpcApi {
 }
 
 // UnaryAgentRpcApiInterceptor returns a new unary server interceptor that augments connection context with a AgentRpcApi.
-func UnaryAgentRpcApiInterceptor(factory AgentRpcApiFactory) grpc.UnaryServerInterceptor {
+func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		rpcApi, err := factory(ctx, info.FullMethod)
 		if err != nil {
@@ -56,7 +56,7 @@ func UnaryAgentRpcApiInterceptor(factory AgentRpcApiFactory) grpc.UnaryServerInt
 }
 
 // StreamAgentRpcApiInterceptor returns a new stream server interceptor that augments connection context with a AgentRpcApi.
-func StreamAgentRpcApiInterceptor(factory AgentRpcApiFactory) grpc.StreamServerInterceptor {
+func StreamAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
 		rpcApi, err := factory(wrapper.WrappedContext, info.FullMethod)
