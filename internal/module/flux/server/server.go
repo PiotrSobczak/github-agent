@@ -115,7 +115,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 // verifyProjectAccess verifies if the given agent has access to the given project.
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
-func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRpcApi, agentID int64,
+func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRPCAPI, agentID int64,
 	projectID string) (bool, error) {
 	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {

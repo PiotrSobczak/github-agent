@@ -67,7 +67,7 @@ type serverAgentRpcApiFactory struct {
 	agentInfoCache *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
 }
 
-func (f *serverAgentRpcApiFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRpcApi, error) {
+func (f *serverAgentRpcApiFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 	token, err := grpc_auth.AuthFromMD(ctx, "bearer")
 	if err != nil {
 		return nil, err

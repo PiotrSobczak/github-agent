@@ -158,9 +158,9 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 	}, func() {})
 }
 
-func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRpcApi) *grpc.Server {
+func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRPCAPI) *grpc.Server {
 	kp, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
-	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRpcApi, error) {
+	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return rpcApi, nil
 	}
 	return grpc.NewServer(

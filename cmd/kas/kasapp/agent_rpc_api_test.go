@@ -30,7 +30,7 @@ import (
 var (
 	_ modserver.RpcApi             = (*serverRpcApi)(nil)
 	_ modserver.RpcApiFactory      = (*serverRpcApiFactory)(nil).New
-	_ modserver.AgentRpcApi        = (*serverAgentRpcApi)(nil)
+	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
 )
 

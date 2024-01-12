@@ -858,7 +858,7 @@ var (
 )
 
 type tokenLimiterApi struct {
-	rpcApi modserver.AgentRpcApi
+	rpcApi modserver.AgentRPCAPI
 }
 
 func (a *tokenLimiterApi) Log() *zap.Logger {
