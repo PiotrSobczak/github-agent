@@ -172,10 +172,10 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
 }
 
-func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi, *mock_agent_tracker.MockTracker, *server, context.Context) {
+func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI, *mock_agent_tracker.MockTracker, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	mockTracker := mock_agent_tracker.NewMockTracker(ctrl)
 
 	s := &server{

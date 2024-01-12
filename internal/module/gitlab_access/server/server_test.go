@@ -33,7 +33,7 @@ const (
 
 func TestMakeRequest(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	server := mock_rpc.NewMockGitlabAccess_MakeRequestServer(ctrl)
 	server.EXPECT().
 		Context().

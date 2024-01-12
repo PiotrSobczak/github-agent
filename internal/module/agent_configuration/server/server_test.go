@@ -338,7 +338,7 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = PermissionDenied desc = expected err")
 }
 
-func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRpcApi, *mock_modserver.MockApi, *mock_agent_tracker.MockTracker) {
+func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockApi, *mock_agent_tracker.MockTracker) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
 	mockApi := mock_modserver.NewMockApi(ctrl)
@@ -363,7 +363,7 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockApi, agentTracker
 }
 
-func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRpcApi) {
+func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
 	s, ctrl, gitalyPool, resp, mockRPCAPI, mockApi, agentTracker := setupServerBare(t, 1)
 	agentInfo := testhelpers.AgentInfoObj()
 	connMatcher := matcher.ProtoEq(t, &agent_tracker.ConnectedAgentInfo{
