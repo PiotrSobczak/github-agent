@@ -21,17 +21,17 @@ type RpcApi interface {
 
 type RpcApiFactory func(ctx context.Context, fullMethodName string) RpcApi
 
-func InjectRpcApi(ctx context.Context, rpcApi RpcApi) context.Context {
-	return context.WithValue(ctx, rpcApiKey, rpcApi)
+func InjectRpcApi(ctx context.Context, rpcAPI RpcApi) context.Context {
+	return context.WithValue(ctx, rpcApiKey, rpcAPI)
 }
 
 func RpcApiFromContext(ctx context.Context) RpcApi {
-	rpcApi, ok := ctx.Value(rpcApiKey).(RpcApi)
+	rpcAPI, ok := ctx.Value(rpcApiKey).(RpcApi)
 	if !ok {
 		// This is a programmer error, so panic.
 		panic("modserver.RpcApi not attached to context. Make sure you are using interceptors")
 	}
-	return rpcApi
+	return rpcAPI
 }
 
 // UnaryRpcApiInterceptor returns a new unary server interceptor that augments connection context with a RpcApi.

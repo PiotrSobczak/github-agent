@@ -31,27 +31,27 @@ type AgentRPCAPI interface {
 
 type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRPCAPI, error)
 
-func InjectAgentRpcApi(ctx context.Context, rpcApi AgentRPCAPI) context.Context {
-	return context.WithValue(ctx, agentRPCAPIKey, rpcApi)
+func InjectAgentRpcApi(ctx context.Context, rpcAPI AgentRPCAPI) context.Context {
+	return context.WithValue(ctx, agentRPCAPIKey, rpcAPI)
 }
 
 func AgentRpcApiFromContext(ctx context.Context) AgentRPCAPI {
-	rpcApi, ok := ctx.Value(agentRPCAPIKey).(AgentRPCAPI)
+	rpcAPI, ok := ctx.Value(agentRPCAPIKey).(AgentRPCAPI)
 	if !ok {
 		// This is a programmer error, so panic.
 		panic("modserver.AgentRPCAPI not attached to context. Make sure you are using interceptors")
 	}
-	return rpcApi
+	return rpcAPI
 }
 
 // UnaryAgentRpcApiInterceptor returns a new unary server interceptor that augments connection context with a AgentRPCAPI.
 func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
-		rpcApi, err := factory(ctx, info.FullMethod)
+		rpcAPI, err := factory(ctx, info.FullMethod)
 		if err != nil {
 			return nil, err
 		}
-		return handler(InjectAgentRpcApi(ctx, rpcApi), req)
+		return handler(InjectAgentRpcApi(ctx, rpcAPI), req)
 	}
 }
 
@@ -59,11 +59,11 @@ func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInt
 func StreamAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
-		rpcApi, err := factory(wrapper.WrappedContext, info.FullMethod)
+		rpcAPI, err := factory(wrapper.WrappedContext, info.FullMethod)
 		if err != nil {
 			return err
 		}
-		wrapper.WrappedContext = InjectAgentRpcApi(wrapper.WrappedContext, rpcApi)
+		wrapper.WrappedContext = InjectAgentRpcApi(wrapper.WrappedContext, rpcAPI)
 		return handler(srv, wrapper)
 	}
 }
