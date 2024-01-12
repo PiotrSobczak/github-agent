@@ -10,10 +10,10 @@ import (
 	"google.golang.org/grpc"
 )
 
-type agentRpcApiKeyType int
+type agentRPCAPIKeyType int
 
 const (
-	agentRPCAPIKey agentRpcApiKeyType = iota
+	agentRPCAPIKey agentRPCAPIKeyType = iota
 )
 
 // AgentRpcApi provides the API for the module's gRPC handlers to use.
