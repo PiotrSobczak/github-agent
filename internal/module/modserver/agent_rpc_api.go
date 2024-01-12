@@ -13,7 +13,7 @@ import (
 type agentRpcApiKeyType int
 
 const (
-	agentRpcApiKey agentRpcApiKeyType = iota
+	agentRPCAPIKey agentRpcApiKeyType = iota
 )
 
 // AgentRpcApi provides the API for the module's gRPC handlers to use.
@@ -32,11 +32,11 @@ type AgentRpcApi interface {
 type AgentRpcApiFactory func(ctx context.Context, fullMethodName string) (AgentRpcApi, error)
 
 func InjectAgentRpcApi(ctx context.Context, rpcApi AgentRpcApi) context.Context {
-	return context.WithValue(ctx, agentRpcApiKey, rpcApi)
+	return context.WithValue(ctx, agentRPCAPIKey, rpcApi)
 }
 
 func AgentRpcApiFromContext(ctx context.Context) AgentRpcApi {
-	rpcApi, ok := ctx.Value(agentRpcApiKey).(AgentRpcApi)
+	rpcApi, ok := ctx.Value(agentRPCAPIKey).(AgentRpcApi)
 	if !ok {
 		// This is a programmer error, so panic.
 		panic("modserver.AgentRpcApi not attached to context. Make sure you are using interceptors")
