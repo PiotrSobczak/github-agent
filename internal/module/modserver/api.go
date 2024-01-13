@@ -24,10 +24,10 @@ const (
 	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
 	// the gateway kas instances and not passed along to agentk.
 	RoutingHopPrefix = "kas-hop-"
-	// RoutingAgentIdMetadataKey is used to pass destination agent id in request metadata
+	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
 	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
 	// that is forwarding the request to an agentk.
-	RoutingAgentIdMetadataKey = RoutingHopPrefix + "routing-agent-id"
+	RoutingAgentIDMetadataKey = RoutingHopPrefix + "routing-agent-id"
 
 	// SentryFieldTraceId is the name of the Sentry field for trace ID.
 	SentryFieldTraceId      = "trace_id"
@@ -61,7 +61,7 @@ type Config struct {
 	// RegisterAgentApi allows to register a gRPC Api endpoint that kas proxies to agentk.
 	RegisterAgentApi func(*grpc.ServiceDesc)
 	// AgentConn is a gRPC connection that can be used to send requests to an agentk instance.
-	// Agent Id must be specified in the request metadata in RoutingAgentIdMetadataKey field.
+	// Agent Id must be specified in the request metadata in RoutingAgentIDMetadataKey field.
 	// Make sure factory returns modshared.ModuleStartAfterServers if module uses this connection.
 	AgentConn       grpc.ClientConnInterface
 	Gitaly          gitaly.PoolInterface
