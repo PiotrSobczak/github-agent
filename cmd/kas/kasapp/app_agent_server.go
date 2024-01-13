@@ -105,7 +105,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
 			streamProm, // 1. measure all invocations
-			modserver.StreamAgentRpcApiInterceptor(factory), // 2. inject RPC API
+			modserver.StreamAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.StreamServerInterceptor(),        // x. wrap with validator
 			grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),

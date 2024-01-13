@@ -168,7 +168,7 @@ func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRPCAP
 		kp,
 		grpc.ChainStreamInterceptor(
 			grpc_validator.StreamServerInterceptor(),
-			modserver.StreamAgentRpcApiInterceptor(factory),
+			modserver.StreamAgentRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
 			grpc_validator.UnaryServerInterceptor(),

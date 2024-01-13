@@ -55,8 +55,8 @@ func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInt
 	}
 }
 
-// StreamAgentRpcApiInterceptor returns a new stream server interceptor that augments connection context with a AgentRPCAPI.
-func StreamAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
+// StreamAgentRPCAPIInterceptor returns a new stream server interceptor that augments connection context with a AgentRPCAPI.
+func StreamAgentRPCAPIInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
 		rpcAPI, err := factory(wrapper.WrappedContext, info.FullMethod)
