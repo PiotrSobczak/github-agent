@@ -31,7 +31,7 @@ type AgentRPCAPI interface {
 
 type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRPCAPI, error)
 
-func InjectAgentRpcApi(ctx context.Context, rpcAPI AgentRPCAPI) context.Context {
+func InjectAgentRPCAPI(ctx context.Context, rpcAPI AgentRPCAPI) context.Context {
 	return context.WithValue(ctx, agentRPCAPIKey, rpcAPI)
 }
 
@@ -51,7 +51,7 @@ func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInt
 		if err != nil {
 			return nil, err
 		}
-		return handler(InjectAgentRpcApi(ctx, rpcAPI), req)
+		return handler(InjectAgentRPCAPI(ctx, rpcAPI), req)
 	}
 }
 
@@ -63,7 +63,7 @@ func StreamAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerI
 		if err != nil {
 			return err
 		}
-		wrapper.WrappedContext = InjectAgentRpcApi(wrapper.WrappedContext, rpcAPI)
+		wrapper.WrappedContext = InjectAgentRPCAPI(wrapper.WrappedContext, rpcAPI)
 		return handler(srv, wrapper)
 	}
 }

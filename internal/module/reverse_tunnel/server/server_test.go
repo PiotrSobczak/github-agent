@@ -39,7 +39,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 	}
 	agentInfo := testhelpers.AgentInfoObj()
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRpcApi(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -69,7 +69,7 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 		getAgentInfoPollConfig: retry.NewPollConfigFactory(0, defaultRetry()),
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRpcApi(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -95,7 +95,7 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 		getAgentInfoPollConfig: retry.NewPollConfigFactory(0, defaultRetry()),
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRpcApi(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
