@@ -44,8 +44,8 @@ func AgentRPCAPIFromContext(ctx context.Context) AgentRPCAPI {
 	return rpcAPI
 }
 
-// UnaryAgentRpcApiInterceptor returns a new unary server interceptor that augments connection context with a AgentRPCAPI.
-func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
+// UnaryAgentRPCAPIInterceptor returns a new unary server interceptor that augments connection context with a AgentRPCAPI.
+func UnaryAgentRPCAPIInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		rpcAPI, err := factory(ctx, info.FullMethod)
 		if err != nil {

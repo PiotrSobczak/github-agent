@@ -112,7 +112,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		),
 		grpc.ChainUnaryInterceptor(
 			unaryProm, // 1. measure all invocations
-			modserver.UnaryAgentRpcApiInterceptor(factory), // 2. inject RPC API
+			modserver.UnaryAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.UnaryServerInterceptor(),        // x. wrap with validator
 			grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
 			grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
