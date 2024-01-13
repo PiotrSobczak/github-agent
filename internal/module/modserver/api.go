@@ -29,8 +29,8 @@ const (
 	// that is forwarding the request to an agentk.
 	RoutingAgentIDMetadataKey = RoutingHopPrefix + "routing-agent-id"
 
-	// SentryFieldTraceId is the name of the Sentry field for trace ID.
-	SentryFieldTraceId      = "trace_id"
+	// SentryFieldTraceID is the name of the Sentry field for trace ID.
+	SentryFieldTraceID      = "trace_id"
 	SentryFieldTraceSampled = "trace_sampled"
 	GrpcServiceSentryField  = "grpc.service"
 	GrpcMethodSentryField   = "grpc.method"
