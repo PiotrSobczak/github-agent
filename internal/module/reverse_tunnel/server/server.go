@@ -19,7 +19,7 @@ type server struct {
 func (s *server) Connect(server rpc.ReverseTunnel_ConnectServer) error {
 	ctx := server.Context()
 	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
-	rpcApi := modserver.AgentRpcApiFromContext(ctx)
+	rpcApi := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcApi.Log()
 	return rpcApi.PollWithBackoff(s.getAgentInfoPollConfig(), func() (error, retry.AttemptResult) {
 		agentInfo, err := rpcApi.AgentInfo(ctx, log)

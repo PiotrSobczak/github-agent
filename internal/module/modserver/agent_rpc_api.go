@@ -35,7 +35,7 @@ func InjectAgentRpcApi(ctx context.Context, rpcAPI AgentRPCAPI) context.Context 
 	return context.WithValue(ctx, agentRPCAPIKey, rpcAPI)
 }
 
-func AgentRpcApiFromContext(ctx context.Context) AgentRPCAPI {
+func AgentRPCAPIFromContext(ctx context.Context) AgentRPCAPI {
 	rpcAPI, ok := ctx.Value(agentRPCAPIKey).(AgentRPCAPI)
 	if !ok {
 		// This is a programmer error, so panic.

@@ -55,7 +55,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 	}
 	var agentInfo *api.AgentInfo
 	ctx := server.Context()
-	rpcAPI := modserver.AgentRpcApiFromContext(server.Context())
+	rpcAPI := modserver.AgentRPCAPIFromContext(server.Context())
 	agentToken := rpcAPI.AgentToken()
 	log := rpcAPI.Log().With(logz.ProjectId(req.ProjectId))
 	pollCfg := s.getObjectsPollConfig()

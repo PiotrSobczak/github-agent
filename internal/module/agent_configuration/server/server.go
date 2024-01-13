@@ -49,7 +49,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		ConnectionId: mathz.Int63(),
 	}
 	ctx := server.Context()
-	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 	defer s.maybeUnregisterAgent(log, rpcAPI, connectedAgentInfo, req.SkipRegister)
 
