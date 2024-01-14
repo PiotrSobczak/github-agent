@@ -41,7 +41,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		listener:      listener,
 		gatherer:      f.Gatherer,
 		registerer:    f.Registerer,
-		serverName:    fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitId),
+		serverName:    fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID),
 		probeRegistry: config.ProbeRegistry,
 	}, nil
 }

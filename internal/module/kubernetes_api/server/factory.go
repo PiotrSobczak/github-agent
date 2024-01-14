@@ -64,7 +64,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			return net.Listen(*listenCfg.Network, listenCfg.Address)
 		}
 	}
-	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitId)
+	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID)
 	var allowedOriginURLs []string
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginURLs = append(allowedOriginURLs, u)

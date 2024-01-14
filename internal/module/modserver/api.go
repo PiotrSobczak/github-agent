@@ -74,8 +74,8 @@ type Config struct {
 	KASName string
 	// Version is gitlab-kas version.
 	Version string
-	// CommitId is gitlab-kas commit sha.
-	CommitId string
+	// CommitID is gitlab-kas commit sha.
+	CommitID string
 	// ProbeRegistry is for registering liveness probes and readiness probes
 	ProbeRegistry *observability.ProbeRegistry
 }

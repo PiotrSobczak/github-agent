@@ -350,7 +350,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			RedisClient:      redisClient,
 			KASName:          kasName,
 			Version:          cmd.Version,
-			CommitId:         cmd.Commit,
+			CommitID:         cmd.Commit,
 			ProbeRegistry:    probeRegistry,
 		})
 		if err != nil {
