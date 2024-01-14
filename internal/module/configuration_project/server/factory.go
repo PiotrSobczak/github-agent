@@ -11,7 +11,7 @@ type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
-	rpc.RegisterConfigurationProjectServer(config.ApiServer, &server{
+	rpc.RegisterConfigurationProjectServer(config.APIServer, &server{
 		gitaly: config.Gitaly,
 	})
 	return &module{}, nil

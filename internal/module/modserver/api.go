@@ -54,10 +54,10 @@ type Config struct {
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	AgentServer *grpc.Server
-	// ApiServer is the gRPC server GitLab is talking to.
+	// APIServer is the gRPC server GitLab is talking to.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	ApiServer *grpc.Server
+	APIServer *grpc.Server
 	// RegisterAgentApi allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentApi func(*grpc.ServiceDesc)
 	// AgentConn is a gRPC connection that can be used to send requests to an agentk instance.

@@ -14,7 +14,7 @@ type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
-	rpc.RegisterNotificationsServer(config.ApiServer, newServer(f.PublishEvent))
+	rpc.RegisterNotificationsServer(config.APIServer, newServer(f.PublishEvent))
 	return &module{
 		subscribeToEvents: f.SubscribeToEvents,
 	}, nil
