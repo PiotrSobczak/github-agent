@@ -43,9 +43,9 @@ type ApplyDefaults func(*kascfg.ConfigurationFile)
 // Config holds configuration for a Module.
 type Config struct {
 	// Log can be used for logging from the module.
-	// It should not be used for logging from gRPC Api methods. Use grpctool.LoggerFromContext(ctx) instead.
+	// It should not be used for logging from gRPC API methods. Use grpctool.LoggerFromContext(ctx) instead.
 	Log          *zap.Logger
-	Api          Api
+	API          API
 	Config       *kascfg.ConfigurationFile
 	GitLabClient gitlab.ClientInterface
 	UsageTracker usage_metrics.UsageTrackerRegisterer
@@ -58,7 +58,7 @@ type Config struct {
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	ApiServer *grpc.Server
-	// RegisterAgentApi allows to register a gRPC Api endpoint that kas proxies to agentk.
+	// RegisterAgentApi allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentApi func(*grpc.ServiceDesc)
 	// AgentConn is a gRPC connection that can be used to send requests to an agentk instance.
 	// Agent Id must be specified in the request metadata in RoutingAgentIDMetadataKey field.
@@ -80,8 +80,8 @@ type Config struct {
 	ProbeRegistry *observability.ProbeRegistry
 }
 
-// Api provides the API for the module to use.
-type Api interface {
+// API provides the API for the module to use.
+type API interface {
 	modshared.Api
 	// OnGitPushEvent runs the given callback function for a received git push event.
 	// The git push event may come from any GitLab project and as such it's up to the

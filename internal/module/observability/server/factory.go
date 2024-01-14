@@ -36,7 +36,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 	return &module{
 		log:           config.Log,
-		api:           config.Api,
+		api:           config.API,
 		cfg:           config.Config.Observability,
 		listener:      listener,
 		gatherer:      f.Gatherer,

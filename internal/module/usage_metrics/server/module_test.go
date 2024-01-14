@@ -152,7 +152,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config.Observability.UsageReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
-		Api:          mockApi,
+		API:          mockApi,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingApiPath, handler),
 		UsageTracker: tracker,

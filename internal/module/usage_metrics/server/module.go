@@ -15,7 +15,7 @@ import (
 
 type module struct {
 	log                  *zap.Logger
-	api                  modserver.Api
+	api                  modserver.API
 	usageTracker         usage_metrics.UsageTrackerCollector
 	gitLabClient         gitlab.ClientInterface
 	usageReportingPeriod time.Duration

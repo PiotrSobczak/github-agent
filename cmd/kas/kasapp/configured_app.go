@@ -333,7 +333,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		moduleName := factory.Name()
 		module, err := factory.New(&modserver.Config{
 			Log:              a.Log.With(logz.ModuleName(moduleName)),
-			Api:              srvApi,
+			API:              srvApi,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
 			UsageTracker:     usageTracker,

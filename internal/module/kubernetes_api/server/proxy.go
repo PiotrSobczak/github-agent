@@ -81,7 +81,7 @@ type proxyUserCacheKey struct {
 
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
-	api                      modserver.Api
+	api                      modserver.API
 	kubernetesAPIClient      rpc.KubernetesApiClient
 	gitLabClient             gitlab.ClientInterface
 	allowedOriginURLs        []string

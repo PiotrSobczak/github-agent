@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	_ modserver.Api = (*serverApi)(nil)
+	_ modserver.API = (*serverApi)(nil)
 )
 
 func TestHandleProcessingError_UserError(t *testing.T) {

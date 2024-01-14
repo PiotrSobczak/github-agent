@@ -688,7 +688,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 	config.Agent.Gitops.ProjectInfoCacheErrorTtl = durationpb.New(0)
 	s := newServerFromConfig(&modserver.Config{
 		Log:           zaptest.NewLogger(t),
-		Api:           mockAPI,
+		API:           mockAPI,
 		Config:        config,
 		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoApiPath, handler),
 		UsageTracker:  usageTracker,

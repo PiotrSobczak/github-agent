@@ -146,7 +146,7 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config.Observability.EventReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
-		Api:          mockAPI,
+		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventApiPath, handler),
 		EventTracker: tracker,

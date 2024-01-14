@@ -26,7 +26,7 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	agentCfg := config.Config.Agent.Configuration
 	rpc.RegisterAgentConfigurationServer(config.AgentServer, &server{
-		serverAPI:                config.Api,
+		serverAPI:                config.API,
 		gitaly:                   config.Gitaly,
 		gitLabClient:             config.GitLabClient,
 		agentRegisterer:          f.AgentRegisterer,

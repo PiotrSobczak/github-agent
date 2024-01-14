@@ -76,7 +76,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
 			log:                 config.Log,
-			api:                 config.Api,
+			api:                 config.API,
 			kubernetesAPIClient: rpc.NewKubernetesApiClient(config.AgentConn),
 			gitLabClient:        config.GitLabClient,
 			allowedOriginURLs:   allowedOriginURLs,
@@ -85,7 +85,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[string]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.Api),
+					ErrRep:       modshared.ApiToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(jobToken string) string {
@@ -105,7 +105,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[proxyUserCacheKey]{
 					Log:           config.Log,
-					ErrRep:        modshared.ApiToErrReporter(config.Api),
+					ErrRep:        modshared.ApiToErrReporter(config.API),
 					Client:        config.RedisClient,
 					ErrMarshaler:  prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: getAuthorizedProxyUserCacheKey(config.Config.Redis.KeyPrefix),
