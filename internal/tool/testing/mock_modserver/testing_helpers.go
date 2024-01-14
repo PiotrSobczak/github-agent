@@ -21,7 +21,7 @@ func IncomingAgentCtx(t *testing.T, rpcApi *MockAgentRPCAPI) context.Context {
 		AnyTimes()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	ctx = modserver.InjectAgentRpcApi(ctx, rpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, rpcApi)
 
 	return ctx
 }

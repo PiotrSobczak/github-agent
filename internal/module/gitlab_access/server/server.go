@@ -25,7 +25,7 @@ func newServer(gitLabClient gitlab.ClientInterface) *server {
 }
 
 func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
-	rpcAPI := modserver.AgentRpcApiFromContext(server.Context())
+	rpcAPI := modserver.AgentRPCAPIFromContext(server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,
@@ -52,7 +52,7 @@ func (s *server) httpDo(ctx context.Context, header *grpctool.HttpRequest_Header
 	resp, err := gapi.MakeModuleRequest( // nolint: bodyclose
 		ctx,
 		s.gitLabClient,
-		modserver.AgentRpcApiFromContext(ctx).AgentToken(),
+		modserver.AgentRPCAPIFromContext(ctx).AgentToken(),
 		extra.ModuleName,
 		header.Request.Method,
 		header.Request.UrlPath,

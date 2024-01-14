@@ -135,13 +135,13 @@ func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.Ser
 }
 
 func agentIdFromMeta(md metadata.MD) (int64, error) {
-	val := md.Get(modserver.RoutingAgentIdMetadataKey)
+	val := md.Get(modserver.RoutingAgentIDMetadataKey)
 	if len(val) != 1 {
-		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", modserver.RoutingAgentIdMetadataKey, len(val))
+		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", modserver.RoutingAgentIDMetadataKey, len(val))
 	}
 	agentId, err := strconv.ParseInt(val[0], 10, 64)
 	if err != nil {
-		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", modserver.RoutingAgentIdMetadataKey)
+		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", modserver.RoutingAgentIDMetadataKey)
 	}
 	return agentId, nil
 }

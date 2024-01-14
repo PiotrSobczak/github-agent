@@ -31,11 +31,11 @@ type AgentRPCAPI interface {
 
 type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRPCAPI, error)
 
-func InjectAgentRpcApi(ctx context.Context, rpcAPI AgentRPCAPI) context.Context {
+func InjectAgentRPCAPI(ctx context.Context, rpcAPI AgentRPCAPI) context.Context {
 	return context.WithValue(ctx, agentRPCAPIKey, rpcAPI)
 }
 
-func AgentRpcApiFromContext(ctx context.Context) AgentRPCAPI {
+func AgentRPCAPIFromContext(ctx context.Context) AgentRPCAPI {
 	rpcAPI, ok := ctx.Value(agentRPCAPIKey).(AgentRPCAPI)
 	if !ok {
 		// This is a programmer error, so panic.
@@ -44,26 +44,26 @@ func AgentRpcApiFromContext(ctx context.Context) AgentRPCAPI {
 	return rpcAPI
 }
 
-// UnaryAgentRpcApiInterceptor returns a new unary server interceptor that augments connection context with a AgentRPCAPI.
-func UnaryAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
+// UnaryAgentRPCAPIInterceptor returns a new unary server interceptor that augments connection context with a AgentRPCAPI.
+func UnaryAgentRPCAPIInterceptor(factory AgentRPCAPIFactory) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		rpcAPI, err := factory(ctx, info.FullMethod)
 		if err != nil {
 			return nil, err
 		}
-		return handler(InjectAgentRpcApi(ctx, rpcAPI), req)
+		return handler(InjectAgentRPCAPI(ctx, rpcAPI), req)
 	}
 }
 
-// StreamAgentRpcApiInterceptor returns a new stream server interceptor that augments connection context with a AgentRPCAPI.
-func StreamAgentRpcApiInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
+// StreamAgentRPCAPIInterceptor returns a new stream server interceptor that augments connection context with a AgentRPCAPI.
+func StreamAgentRPCAPIInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerInterceptor {
 	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
 		rpcAPI, err := factory(wrapper.WrappedContext, info.FullMethod)
 		if err != nil {
 			return err
 		}
-		wrapper.WrappedContext = InjectAgentRpcApi(wrapper.WrappedContext, rpcAPI)
+		wrapper.WrappedContext = InjectAgentRPCAPI(wrapper.WrappedContext, rpcAPI)
 		return handler(srv, wrapper)
 	}
 }

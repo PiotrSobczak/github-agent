@@ -94,7 +94,7 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 		PodId:     123456789,
 	}
 
-	ctx := modserver.InjectAgentRpcApi(context.Background(), mockRPCAPI)
+	ctx := modserver.InjectAgentRPCAPI(context.Background(), mockRPCAPI)
 
 	return mockRPCAPI, mockAgentTracker, s, req, ctx
 }

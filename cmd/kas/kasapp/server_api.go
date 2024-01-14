@@ -185,7 +185,7 @@ func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *
 	tc := trace.SpanContextFromContext(ctx)
 	traceId := tc.TraceID()
 	if traceId.IsValid() {
-		e.Tags[modserver.SentryFieldTraceId] = traceId.String()
+		e.Tags[modserver.SentryFieldTraceID] = traceId.String()
 		sampled := "false"
 		if tc.IsSampled() {
 			sampled = "true"

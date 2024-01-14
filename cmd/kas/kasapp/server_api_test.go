@@ -40,7 +40,7 @@ func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
-			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceId])
+			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
 			assert.Equal(t, strconv.FormatInt(testhelpers.AgentId, 10), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
@@ -56,7 +56,7 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceId(t *testing.T) {
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
-			assert.NotContains(t, event.Tags, modserver.SentryFieldTraceId)
+			assert.NotContains(t, event.Tags, modserver.SentryFieldTraceID)
 			assert.Empty(t, event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)

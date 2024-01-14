@@ -39,7 +39,7 @@ type server struct {
 
 func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc.GitLabFlux_ReconcileProjectsServer) error {
 	ctx := server.Context()
-	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 	var agentInfo *api.AgentInfo
 	var err error

@@ -75,7 +75,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		uint64(listenCfg.ConnectionsPerTokenPerMinute),
 		func(ctx context.Context) redistool.RpcApi {
 			return &tokenLimiterApi{
-				rpcApi: modserver.AgentRpcApiFromContext(ctx),
+				rpcApi: modserver.AgentRPCAPIFromContext(ctx),
 			}
 		},
 	)
@@ -105,14 +105,14 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
 			streamProm, // 1. measure all invocations
-			modserver.StreamAgentRpcApiInterceptor(factory), // 2. inject RPC API
+			modserver.StreamAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.StreamServerInterceptor(),        // x. wrap with validator
 			grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 		),
 		grpc.ChainUnaryInterceptor(
 			unaryProm, // 1. measure all invocations
-			modserver.UnaryAgentRpcApiInterceptor(factory), // 2. inject RPC API
+			modserver.UnaryAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.UnaryServerInterceptor(),        // x. wrap with validator
 			grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
 			grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),

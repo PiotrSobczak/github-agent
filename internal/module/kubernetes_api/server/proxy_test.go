@@ -1036,7 +1036,7 @@ func TestFormatStatusMessage(t *testing.T) {
 
 func requireCorrectOutgoingMeta(t *testing.T, ctx context.Context) {
 	md, _ := metadata.FromOutgoingContext(ctx)
-	vals := md.Get(modserver.RoutingAgentIdMetadataKey)
+	vals := md.Get(modserver.RoutingAgentIDMetadataKey)
 	require.Len(t, vals, 1)
 	agentID, err := strconv.ParseInt(vals[0], 10, 64)
 	require.NoError(t, err)

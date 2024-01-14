@@ -497,5 +497,5 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 }
 
 func routingMetadata() metadata.MD {
-	return metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(testhelpers.AgentId, 10))
+	return metadata.Pairs(modserver.RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentId, 10))
 }

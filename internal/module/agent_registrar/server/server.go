@@ -17,7 +17,7 @@ type server struct {
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
-	rpcAPI := modserver.AgentRpcApiFromContext(ctx)
+	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 
 	// Get agent info

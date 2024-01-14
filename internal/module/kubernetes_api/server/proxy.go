@@ -201,7 +201,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
-	md := metadata.Pairs(modserver.RoutingAgentIdMetadataKey, strconv.FormatInt(agentID, 10))
+	md := metadata.Pairs(modserver.RoutingAgentIDMetadataKey, strconv.FormatInt(agentID, 10))
 	mkClient, err := p.kubernetesAPIClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
