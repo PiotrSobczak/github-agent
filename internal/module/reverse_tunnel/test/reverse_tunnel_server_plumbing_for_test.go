@@ -30,11 +30,11 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
-func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRpcApi, *mock_tunnel_server.MockTracker) {
+func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_tunnel_server.MockTracker) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	mockApi := mock_modserver.NewMockApi(ctrl)
-	serverRpcApi := mock_modserver.NewMockAgentRpcApi(ctrl)
+	serverRpcApi := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	serverRpcApi.EXPECT().
 		Log().
 		Return(log).
@@ -158,9 +158,9 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 	}, func() {})
 }
 
-func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRpcApi) *grpc.Server {
+func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRPCAPI) *grpc.Server {
 	kp, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
-	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRpcApi, error) {
+	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return rpcApi, nil
 	}
 	return grpc.NewServer(

@@ -642,7 +642,7 @@ func projectInfo() *api.ProjectInfo {
 	}
 }
 
-func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServer, *server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_modserver.MockAgentRpcApi) {
+func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServer, *server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_modserver.MockAgentRPCAPI) {
 	var traceID trace.TraceID
 	ctx, s, ctrl, mockRPCAPI, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
@@ -660,7 +660,7 @@ func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServ
 	return server, s, ctrl, gitalyPool, mockRPCAPI
 }
 
-func setupServerWithAgentInfo(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRpcApi, *mock_internalgitaly.MockPoolInterface) {
+func setupServerWithAgentInfo(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRPCAPI, *mock_internalgitaly.MockPoolInterface) {
 	ctx, s, ctrl, mockRPCAPI, gitalyPool := setupServerBare(t, 1, handler)
 	agentInfo := testhelpers.AgentInfoObj()
 	mockRPCAPI.EXPECT().
@@ -669,7 +669,7 @@ func setupServerWithAgentInfo(t *testing.T, handler func(http.ResponseWriter, *h
 	return ctx, s, ctrl, mockRPCAPI, gitalyPool
 }
 
-func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRpcApi, *mock_internalgitaly.MockPoolInterface) {
+func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWriter, *http.Request)) (context.Context, *server, *gomock.Controller, *mock_modserver.MockAgentRPCAPI, *mock_internalgitaly.MockPoolInterface) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)

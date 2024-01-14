@@ -30,8 +30,8 @@ import (
 var (
 	_ modserver.RpcApi             = (*serverRpcApi)(nil)
 	_ modserver.RpcApiFactory      = (*serverRpcApiFactory)(nil).New
-	_ modserver.AgentRpcApi        = (*serverAgentRpcApi)(nil)
-	_ modserver.AgentRpcApiFactory = (*serverAgentRpcApiFactory)(nil).New
+	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
+	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
 )
 
 func TestGetAgentInfo_Errors(t *testing.T) {

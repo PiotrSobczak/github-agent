@@ -195,7 +195,7 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 	return configFile, nil
 }
 
-func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRpcApi,
+func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRPCAPI,
 	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, agentInfo *api.AgentInfo, skipRegister bool) {
 	// Skip registering agent if skipRegister is true. The agent will call "Register" gRPC method instead.
 	if skipRegister {
@@ -213,7 +213,7 @@ func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI
 	}
 }
 
-func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcAPI modserver.AgentRpcApi,
+func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcAPI modserver.AgentRPCAPI,
 	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, skipRegister bool) {
 	// Skip unregistering agent if skipRegister is true. GC will clean up the agent from the storage.
 	if skipRegister {

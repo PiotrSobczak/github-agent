@@ -5,8 +5,8 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-func NewMockAgentRpcApiWithMockPoller(ctrl *gomock.Controller, pollTimes int) *MockAgentRpcApi {
-	mockRpcApi := NewMockAgentRpcApi(ctrl)
+func NewMockAgentRpcApiWithMockPoller(ctrl *gomock.Controller, pollTimes int) *MockAgentRPCAPI {
+	mockRpcApi := NewMockAgentRPCAPI(ctrl)
 	if pollTimes > 0 {
 		mockRpcApi.EXPECT().
 			PollWithBackoff(gomock.Any(), gomock.Any()).

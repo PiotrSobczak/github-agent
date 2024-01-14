@@ -78,11 +78,11 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 	assert.Equal(t, codes.Unavailable, status.Code(err))
 }
 
-func setupServer(t *testing.T) (*mock_modserver.MockAgentRpcApi,
+func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 	*mock_agent_tracker.MockTracker, *server, *rpc.RegisterRequest, context.Context) {
 	ctrl := gomock.NewController(t)
 
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApi(ctrl)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	mockAgentTracker := mock_agent_tracker.NewMockTracker(ctrl)
 
 	s := &server{

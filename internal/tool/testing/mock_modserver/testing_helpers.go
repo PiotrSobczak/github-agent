@@ -10,7 +10,7 @@ import (
 	"go.uber.org/zap/zaptest"
 )
 
-func IncomingAgentCtx(t *testing.T, rpcApi *MockAgentRpcApi) context.Context {
+func IncomingAgentCtx(t *testing.T, rpcApi *MockAgentRPCAPI) context.Context {
 	rpcApi.EXPECT().
 		AgentToken().
 		Return(testhelpers.AgentkToken).
