@@ -1056,7 +1056,7 @@ func assertToken(t *testing.T, r *http.Request) bool {
 }
 
 func setupProxy(t *testing.T) (
-	*mock_modserver.MockApi, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
+	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
@@ -1103,12 +1103,12 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 }
 
 func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http.ResponseWriter, *http.Request)) (
-	*mock_modserver.MockApi, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
+	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
 	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
 	ctrl := gomock.NewController(t)
-	mockAPI := mock_modserver.NewMockApi(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	k8sClient := mock_kubernetes_api.NewMockKubernetesApiClient(ctrl)
 	requestCount := mock_usage_metrics.NewMockCounter(ctrl)
 	mockCIAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)

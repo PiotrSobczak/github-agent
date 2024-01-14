@@ -134,10 +134,10 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	require.NoError(t, m.Run(ctx))
 }
 
-func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_event_tracker.MockEventTrackerInterface, *mock_modserver.MockApi) {
+func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_event_tracker.MockEventTrackerInterface, *mock_modserver.MockAPI) {
 	ctrl := gomock.NewController(t)
 	tracker := mock_event_tracker.NewMockEventTrackerInterface(ctrl)
-	mockAPI := mock_modserver.NewMockApi(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	f := Factory{
 		EventTracker: tracker,
 	}

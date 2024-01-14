@@ -23,7 +23,7 @@ func TestMetricServer(t *testing.T) {
 	require.NoError(t, err)
 	defer listener.Close()
 	logger := zaptest.NewLogger(t)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modserver.NewMockAPI(ctrl)
 	probeRegistry := observability.NewProbeRegistry()
 	metricSrv := observability.MetricServer{
 		Api:                   mockApi,
