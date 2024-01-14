@@ -38,10 +38,9 @@ entriesLoop:
 				break
 			}
 			switch status.Code(err) { // nolint:exhaustive
+			case codes.NotFound:
+				return NewNotFoundError("GetTreeEntries.Recv", string(repoPath))
 			case codes.InvalidArgument:
-				if isInvalidRevisionOrPath(err) {
-					return NewNotFoundError("GetTreeEntries.Recv", string(repoPath))
-				}
 				return NewInvalidArgument(err, "GetTreeEntries.Recv", string(repoPath))
 			default:
 				return NewRpcError(err, "GetTreeEntries.Recv", string(repoPath))
