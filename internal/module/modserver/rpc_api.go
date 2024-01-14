@@ -8,10 +8,10 @@ import (
 	"google.golang.org/grpc"
 )
 
-type rpcApiKeyType int
+type rpcAPIKeyType int
 
 const (
-	rpcApiKey rpcApiKeyType = iota
+	rpcApiKey rpcAPIKeyType = iota
 )
 
 // RpcApi provides the API for the module's gRPC handlers to use.
