@@ -135,7 +135,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 		listener: listener,
 	}
-	config.RegisterAgentApi(&rpc.KubernetesApi_ServiceDesc)
+	config.RegisterAgentAPI(&rpc.KubernetesApi_ServiceDesc)
 	return m, nil
 }
 

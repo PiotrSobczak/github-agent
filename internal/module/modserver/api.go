@@ -58,8 +58,8 @@ type Config struct {
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	APIServer *grpc.Server
-	// RegisterAgentApi allows to register a gRPC API endpoint that kas proxies to agentk.
-	RegisterAgentApi func(*grpc.ServiceDesc)
+	// RegisterAgentAPI allows to register a gRPC API endpoint that kas proxies to agentk.
+	RegisterAgentAPI func(*grpc.ServiceDesc)
 	// AgentConn is a gRPC connection that can be used to send requests to an agentk instance.
 	// Agent Id must be specified in the request metadata in RoutingAgentIDMetadataKey field.
 	// Make sure factory returns modshared.ModuleStartAfterServers if module uses this connection.
