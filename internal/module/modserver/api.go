@@ -70,8 +70,8 @@ type Config struct {
 	MeterProvider   otelmetric.MeterProvider
 	Meter           otelmetric.Meter
 	RedisClient     rueidis.Client
-	// KasName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
-	KasName string
+	// KASName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
+	KASName string
 	// Version is gitlab-kas version.
 	Version string
 	// CommitId is gitlab-kas commit sha.

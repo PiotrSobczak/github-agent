@@ -348,7 +348,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			MeterProvider:    mp,
 			Meter:            dm,
 			RedisClient:      redisClient,
-			KasName:          kasName,
+			KASName:          kasName,
 			Version:          cmd.Version,
 			CommitId:         cmd.Commit,
 			ProbeRegistry:    probeRegistry,
