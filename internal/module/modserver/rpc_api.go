@@ -11,7 +11,7 @@ import (
 type rpcAPIKeyType int
 
 const (
-	rpcApiKey rpcAPIKeyType = iota
+	rpcAPIKey rpcAPIKeyType = iota
 )
 
 // RpcApi provides the API for the module's gRPC handlers to use.
@@ -22,11 +22,11 @@ type RpcApi interface {
 type RpcApiFactory func(ctx context.Context, fullMethodName string) RpcApi
 
 func InjectRpcApi(ctx context.Context, rpcAPI RpcApi) context.Context {
-	return context.WithValue(ctx, rpcApiKey, rpcAPI)
+	return context.WithValue(ctx, rpcAPIKey, rpcAPI)
 }
 
 func RpcApiFromContext(ctx context.Context) RpcApi {
-	rpcAPI, ok := ctx.Value(rpcApiKey).(RpcApi)
+	rpcAPI, ok := ctx.Value(rpcAPIKey).(RpcApi)
 	if !ok {
 		// This is a programmer error, so panic.
 		panic("modserver.RpcApi not attached to context. Make sure you are using interceptors")
