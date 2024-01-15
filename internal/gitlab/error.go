@@ -45,3 +45,11 @@ func IsNotFound(err error) bool {
 	}
 	return e.StatusCode == http.StatusNotFound
 }
+
+func IsBadRequest(err error) bool {
+	var e *ClientError
+	if !errors.As(err, &e) {
+		return false
+	}
+	return e.StatusCode == http.StatusBadRequest
+}
