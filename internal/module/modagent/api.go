@@ -63,11 +63,6 @@ type API interface {
 	GetGitLabExternalUrl(ctx context.Context) (url.URL, error)
 }
 
-// RPCAPI provides the API for the module's gRPC handlers to use.
-type RPCAPI interface {
-	modshared.RPCAPI
-}
-
 type Factory interface {
 	modshared.Factory
 	// IsProducingLeaderModules returns if the modules that this Factory produces are leader modules or not.
