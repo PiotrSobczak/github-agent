@@ -38,7 +38,7 @@ func (s *server) ListAgentConfigFiles(ctx context.Context, req *rpc.ListAgentCon
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	pf, err := s.gitaly.PathFetcher(ctx, req.GitalyInfo)
 	if err != nil {
-		rpcAPI.HandleProcessingError(rpcAPI.Log(), modshared.NoAgentId, "PathFetcher", err)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), modshared.NoAgentID, "PathFetcher", err)
 		return nil, status.Errorf(codes.Unavailable, "PathFetcher: %v", err)
 	}
 	v := &configVisitor{}
@@ -47,7 +47,7 @@ func (s *server) ListAgentConfigFiles(ctx context.Context, req *rpc.ListAgentCon
 	if err != nil {
 		forwardErr := func() {
 			log := rpcAPI.Log().With(logz.ProjectId(req.Repository.GlProjectPath))
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentId, "PathFetcher", err)
+			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "PathFetcher", err)
 		}
 		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 		case gitaly.InvalidArgument:

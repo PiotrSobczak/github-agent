@@ -103,7 +103,7 @@ func (a *serverApi) subscribeToEvents(ctx context.Context) {
 		err := a.redisClient.Receive(ctx, subCmd, func(msg rueidis.PubSubMessage) {
 			protoMessage, err := redisProtoUnmarshal(msg.Message)
 			if err != nil {
-				a.HandleProcessingError(ctx, a.log, modshared.NoAgentId, fmt.Sprintf("receiver message in channel %q cannot be unmarshalled into proto message", eventsRedisChannel), err)
+				a.HandleProcessingError(ctx, a.log, modshared.NoAgentID, fmt.Sprintf("receiver message in channel %q cannot be unmarshalled into proto message", eventsRedisChannel), err)
 				return
 			}
 
@@ -114,7 +114,7 @@ func (a *serverApi) subscribeToEvents(ctx context.Context) {
 				a.HandleProcessingError(
 					ctx,
 					a.log,
-					modshared.NoAgentId,
+					modshared.NoAgentID,
 					"Unable to handle received event",
 					fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}
@@ -123,7 +123,7 @@ func (a *serverApi) subscribeToEvents(ctx context.Context) {
 		case nil, context.Canceled, context.DeadlineExceeded:
 			return nil, retry.ContinueImmediately
 		default:
-			a.HandleProcessingError(ctx, a.log, modshared.NoAgentId, "Error handling Redis SUBSCRIBE", err)
+			a.HandleProcessingError(ctx, a.log, modshared.NoAgentID, "Error handling Redis SUBSCRIBE", err)
 			return nil, retry.Backoff
 		}
 	})
@@ -171,7 +171,7 @@ func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()
-	if agentId != modshared.NoAgentId {
+	if agentId != modshared.NoAgentID {
 		e.User.ID = strconv.FormatInt(agentId, 10)
 	}
 	e.Level = sentry.LevelError

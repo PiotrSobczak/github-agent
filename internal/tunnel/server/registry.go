@@ -165,7 +165,7 @@ func (r *Registry) refreshRegistrations(ctx context.Context) {
 
 			err := r.stripes.Stripes[s].Refresh(refreshCtx)
 			if err != nil {
-				r.api.HandleProcessingError(refreshCtx, r.log, modshared.NoAgentId, "Failed to refresh data", err)
+				r.api.HandleProcessingError(refreshCtx, r.log, modshared.NoAgentID, "Failed to refresh data", err)
 				refreshSpan.SetStatus(otelcodes.Error, "Failed to refresh data")
 				refreshSpan.RecordError(err)
 				// fallthrough

@@ -17,7 +17,7 @@ const (
 )
 
 const (
-	NoAgentId int64 = 0
+	NoAgentID int64 = 0
 )
 
 type Factory interface {
@@ -68,5 +68,5 @@ type errReporter struct {
 }
 
 func (r *errReporter) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
-	r.Api.HandleProcessingError(ctx, log, NoAgentId, msg, err)
+	r.Api.HandleProcessingError(ctx, log, NoAgentID, msg, err)
 }

@@ -47,7 +47,7 @@ func (m *module) Run(ctx context.Context) error {
 func (m *module) sendEvents(ctx context.Context) {
 	if err := m.sendEventsInternal(ctx); err != nil {
 		if !errz.ContextDone(err) {
-			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentId, "Failed to send event data", err)
+			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentID, "Failed to send event data", err)
 		}
 	}
 }

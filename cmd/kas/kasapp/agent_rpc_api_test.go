@@ -125,7 +125,7 @@ func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	rpcApi.HandleProcessingError(log, modshared.NoAgentId, "Bla", err)
+	rpcApi.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
 }
 
 func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRpcApi, trace.TraceID) {
