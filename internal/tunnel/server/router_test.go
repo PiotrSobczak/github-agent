@@ -99,7 +99,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -181,7 +181,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -211,7 +211,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -355,8 +355,8 @@ func verifyHeaderAndTrailer(t *testing.T, stream grpc.ClientStream, responseMD, 
 	mdContains(t, trailersMD, stream.Trailer())
 }
 
-func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, RpcApi, grpc.ServerStream, DataCallback) error {
-	return func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
+func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
+	return func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 		verifyMeta(t, incomingStream, routingMetadata, payloadMD)
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)

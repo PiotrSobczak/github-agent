@@ -14,6 +14,7 @@ import (
 	reflect "reflect"
 	time "time"
 
+	modshared "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	gomock "go.uber.org/mock/gomock"
 	zap "go.uber.org/zap"
@@ -499,7 +500,7 @@ func (c *MockTunnelDoneCall) DoAndReturn(f func(context.Context)) *MockTunnelDon
 }
 
 // ForwardStream mocks base method.
-func (m *MockTunnel) ForwardStream(arg0 *zap.Logger, arg1 RpcApi, arg2 grpc.ServerStream, arg3 DataCallback) error {
+func (m *MockTunnel) ForwardStream(arg0 *zap.Logger, arg1 modshared.RPCAPI, arg2 grpc.ServerStream, arg3 DataCallback) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "ForwardStream", arg0, arg1, arg2, arg3)
 	ret0, _ := ret[0].(error)
@@ -525,13 +526,13 @@ func (c *MockTunnelForwardStreamCall) Return(arg0 error) *MockTunnelForwardStrea
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTunnelForwardStreamCall) Do(f func(*zap.Logger, RpcApi, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
+func (c *MockTunnelForwardStreamCall) Do(f func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTunnelForwardStreamCall) DoAndReturn(f func(*zap.Logger, RpcApi, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
+func (c *MockTunnelForwardStreamCall) DoAndReturn(f func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

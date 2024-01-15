@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
@@ -49,15 +50,11 @@ type DataCallback interface {
 	Error(*statuspb.Status) error
 }
 
-type RpcApi interface {
-	HandleIoError(log *zap.Logger, msg string, err error) error
-}
-
 type Tunnel interface {
 	// ForwardStream performs bi-directional message forwarding between incomingStream and the tunnel.
 	// cb is called with header, messages and trailer coming from the tunnel. It's the callers
 	// responsibility to forward them into the incomingStream.
-	ForwardStream(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error
+	ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error
 	// Done must be called when the caller is done with the Tunnel.
 	// ctx is used for tracing only.
 	Done(ctx context.Context)
@@ -75,7 +72,7 @@ type tunnelImpl struct {
 	onDone    func(context.Context, *tunnelImpl)
 }
 
-func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
+func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 	if err := t.onForward(t); err != nil {
 		return err
 	}
@@ -84,7 +81,7 @@ func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi RpcApi, incomingStrea
 	return pair.forIncomingStream
 }
 
-func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) errPair {
+func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
 	// Here we have a situation where we need to pipe one server stream into another server stream.
 	// One stream is incoming request stream and the other one is incoming tunnel stream.
 	// We need to use at least one extra goroutine in addition to the current one (or two separate ones) to
