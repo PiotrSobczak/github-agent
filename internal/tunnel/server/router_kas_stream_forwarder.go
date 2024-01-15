@@ -1,4 +1,4 @@
-package kasapp
+package server
 
 import (
 	"io"

@@ -21,14 +21,6 @@ import (
 )
 
 const (
-	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
-	// the gateway kas instances and not passed along to agentk.
-	RoutingHopPrefix = "kas-hop-"
-	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
-	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
-	// that is forwarding the request to an agentk.
-	RoutingAgentIDMetadataKey = RoutingHopPrefix + "routing-agent-id"
-
 	// SentryFieldTraceID is the name of the Sentry field for trace ID.
 	SentryFieldTraceID      = "trace_id"
 	SentryFieldTraceSampled = "trace_sampled"

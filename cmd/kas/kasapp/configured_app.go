@@ -256,7 +256,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingJitter,
 	))
 	tunnelQuerier := server.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvApi, dt, pollConfig, routingCachePeriod)
-	kasToAgentRouter, err := newRouter(
+	kasToAgentRouter, err := server.NewRouter(
 		privateApiSrv.kasPool,
 		tunnelQuerier,
 		agentSrv.tunnelRegistry,
@@ -264,6 +264,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		internalSrv.server,
 		privateApiSrv,
 		pollConfig,
+		routingTunnelFindTimeout,
+		routingTryNewKasInterval,
 		tp,
 		dm)
 	if err != nil {

@@ -1,11 +1,10 @@
-package kasapp
+package server
 
 import (
 	"io"
 	"strings"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
@@ -17,7 +16,7 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (r *router) RouteToAgentStreamHandler(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) RouteToAgentStreamHandler(srv interface{}, stream grpc.ServerStream) error {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
 	agentId, err := agentIdFromMeta(md)
@@ -76,7 +75,7 @@ func (r *router) RouteToAgentStreamHandler(srv interface{}, stream grpc.ServerSt
 func removeHopMeta(md metadata.MD) metadata.MD {
 	md = md.Copy()
 	for k := range md {
-		if strings.HasPrefix(k, modserver.RoutingHopPrefix) {
+		if strings.HasPrefix(k, routingHopPrefix) {
 			delete(md, k)
 		}
 	}

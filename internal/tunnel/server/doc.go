@@ -1,3 +1,3 @@
 package server
 
-//go:generate mockgen.sh -self_package "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server" -destination "mock_for_test.go" -package "server" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server" "DataCallback,Querier,Tracker"
+//go:generate mockgen.sh -self_package "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server" -destination "mock_for_test.go" -package "server" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server" "DataCallback,Querier,Tracker,Tunnel,Finder,FindHandle,PollingQuerier"

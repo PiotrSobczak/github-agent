@@ -1,4 +1,4 @@
-package kasapp
+package server
 
 import (
 	"context"
@@ -29,7 +29,7 @@ var (
 
 // RouteToKasStreamHandler is a gRPC handler that routes the request to another kas instance.
 // Must return a gRPC status-compatible error.
-func (r *router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
@@ -55,7 +55,7 @@ func (r *router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStre
 	return f.ForwardStream(rt.kasStream, stream)
 }
 
-func (r *router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (readyTunnel, error) {
+func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (readyTunnel, error) {
 	startRouting := time.Now()
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()

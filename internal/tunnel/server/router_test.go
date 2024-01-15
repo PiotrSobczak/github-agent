@@ -1,4 +1,4 @@
-package kasapp
+package server
 
 import (
 	"context"
@@ -8,20 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsentry/sentry-go"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	tracenoop "go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
@@ -39,9 +36,9 @@ import (
 )
 
 var (
-	_ grpc.StreamHandler  = (*router)(nil).RouteToKasStreamHandler
-	_ grpc.StreamHandler  = (*router)(nil).RouteToAgentStreamHandler
-	_ server.DataCallback = (*wrappingCallback)(nil)
+	_ grpc.StreamHandler = (*Router)(nil).RouteToKasStreamHandler
+	_ grpc.StreamHandler = (*Router)(nil).RouteToAgentStreamHandler
+	_ DataCallback       = (*wrappingCallback)(nil)
 )
 
 func TestRouter_UnaryHappyPath(t *testing.T) {
@@ -54,7 +51,7 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 		headerResp  metadata.MD
 		trailerResp metadata.MD
 	)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Do(forwardStream(t, routingMeta, payloadMD, payloadReq, unaryResponse, responseMD, trailersMD))
@@ -75,7 +72,7 @@ func TestRouter_UnaryImmediateError(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(statusWithDetails.Err())
@@ -99,10 +96,10 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 		headerResp  metadata.MD
 		trailerResp metadata.MD
 	)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi server.RpcApi, incomingStream grpc.ServerStream, cb server.DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -128,7 +125,7 @@ func TestRouter_StreamHappyPath(t *testing.T) {
 	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	payloadReq := &test.Request{S1: "123"}
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Do(forwardStream(t, routingMeta, payloadMD, payloadReq, streamResponse, responseMD, trailersMD))
@@ -157,7 +154,7 @@ func TestRouter_StreamImmediateError(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(statusWithDetails.Err())
@@ -181,10 +178,10 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi server.RpcApi, incomingStream grpc.ServerStream, cb server.DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -211,10 +208,10 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	tun := mock_tunnel_server.NewMockTunnel(ctrl)
+	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi server.RpcApi, incomingStream grpc.ServerStream, cb server.DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -237,8 +234,8 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
-	querier := mock_tunnel_server.NewMockPollingQuerier(ctrl)
-	finder := mock_tunnel_server.NewMockFinder(ctrl)
+	querier := NewMockPollingQuerier(ctrl)
+	finder := NewMockFinder(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
 	privateApiServerListener, err := net.Listen("tcp", "localhost:0")
@@ -250,18 +247,20 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb server.PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
 				<-ctx.Done()
 			}),
 	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		return &serverRpcApi{
-			RpcApiStub: modshared.RpcApiStub{
-				StreamCtx: ctx,
-				Logger:    log,
-			},
-			sentryHubRoot: sentry.NewHub(nil, sentry.NewScope()),
-		}
+		rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+		rpcApi.EXPECT().
+			Log().
+			Return(log).
+			AnyTimes()
+		rpcApi.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+			AnyTimes()
+		return rpcApi
 	}
 
 	internalServer := grpc.NewServer(
@@ -291,7 +290,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	require.NoError(t, err)
 	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
 	require.NoError(t, err)
-	r := &router{
+	r := &Router{
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
 			grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
@@ -310,7 +309,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		kasRoutingDuration: kasRoutingDuration,
 		kasRoutingTimeout:  kasRoutingTimeout,
 		tunnelFindTimeout:  100 * time.Millisecond,
-		tryNewKasInterval:  routingTryNewKasInterval,
+		tryNewKasInterval:  20 * time.Millisecond,
 	}
 	r.RegisterAgentApi(&test.Testing_ServiceDesc)
 	var wg wait.Group
@@ -356,8 +355,8 @@ func verifyHeaderAndTrailer(t *testing.T, stream grpc.ClientStream, responseMD, 
 	mdContains(t, trailersMD, stream.Trailer())
 }
 
-func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, server.RpcApi, grpc.ServerStream, server.DataCallback) error {
-	return func(log *zap.Logger, rpcApi server.RpcApi, incomingStream grpc.ServerStream, cb server.DataCallback) error {
+func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, RpcApi, grpc.ServerStream, DataCallback) error {
+	return func(log *zap.Logger, rpcApi RpcApi, incomingStream grpc.ServerStream, cb DataCallback) error {
 		verifyMeta(t, incomingStream, routingMetadata, payloadMD)
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)
@@ -389,13 +388,13 @@ func mdContains(t *testing.T, expectedMd metadata.MD, actualMd metadata.MD) {
 // test:client(default codec) --> kas:internal server(raw codec) --> router_kas handler -->
 // client from kas_pool(raw wih fallback codec) --> kas:private server(raw wih fallback codec) -->
 // router_agent handler --> tunnel finder --> tunnel.ForwardStream()
-func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest func(client test.TestingClient)) {
+func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.TestingClient)) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
-	querier := mock_tunnel_server.NewMockPollingQuerier(ctrl)
-	finder := mock_tunnel_server.NewMockFinder(ctrl)
-	fh := mock_tunnel_server.NewMockFindHandle(ctrl)
+	querier := NewMockPollingQuerier(ctrl)
+	finder := NewMockFinder(ctrl)
+	fh := NewMockFindHandle(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
 	privateApiServerListener, err := net.Listen("tcp", "localhost:0")
@@ -415,13 +414,15 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 		fh.EXPECT().Done(gomock.Any()),
 	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		return &serverRpcApi{
-			RpcApiStub: modshared.RpcApiStub{
-				StreamCtx: ctx,
-				Logger:    log,
-			},
-			sentryHubRoot: sentry.NewHub(nil, sentry.NewScope()),
-		}
+		rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+		rpcApi.EXPECT().
+			Log().
+			Return(log).
+			AnyTimes()
+		rpcApi.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+			AnyTimes()
+		return rpcApi
 	}
 
 	internalServer := grpc.NewServer(
@@ -451,7 +452,7 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 	require.NoError(t, err)
 	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
 	require.NoError(t, err)
-	r := &router{
+	r := &Router{
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
 		),
@@ -465,7 +466,7 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 		tracer:             tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		kasRoutingDuration: kasRoutingDuration,
 		kasRoutingTimeout:  kasRoutingTimeout,
-		tunnelFindTimeout:  routingTunnelFindTimeout,
+		tunnelFindTimeout:  20 * time.Second,
 		// We don't want any nondeterministic polls to other KAS
 		tryNewKasInterval: 5 * time.Second,
 	}
@@ -497,5 +498,5 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 }
 
 func routingMetadata() metadata.MD {
-	return metadata.Pairs(modserver.RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentId, 10))
+	return metadata.Pairs(RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentId, 10))
 }
