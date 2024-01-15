@@ -46,7 +46,7 @@ func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
 func newServerFromConfig(config *modserver.Config) *server {
 	gitopsCfg := config.Config.Agent.Gitops
 	return &server{
-		serverAPI:  config.Api,
+		serverAPI:  config.API,
 		gitalyPool: config.Gitaly,
 		projectInfoClient: &projectInfoClient{
 			GitLabClient: config.GitLabClient,
@@ -55,7 +55,7 @@ func newServerFromConfig(config *modserver.Config) *server {
 				gitopsCfg.ProjectInfoCacheErrorTtl.AsDuration(),
 				&redistool.ErrCacher[projectInfoCacheKey]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.Api),
+					ErrRep:       modshared.ApiToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(cacheKey projectInfoCacheKey) string {

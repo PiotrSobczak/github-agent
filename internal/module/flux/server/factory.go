@@ -50,7 +50,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 	rpc.RegisterGitLabFluxServer(config.AgentServer, &server{
-		serverAPI:               config.Api,
+		serverAPI:               config.API,
 		notifiedCounter:         promNotifiedCounter,
 		notifiedUsageCounter:    config.UsageTracker.RegisterCounter(fluxNotifiedCounterMetricName),
 		notifiedProjectsCounter: config.UsageTracker.RegisterUniqueCounter(fluxNotifiedProjectsCounterMetricName),
@@ -64,7 +64,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				projectAccessCacheErrTTL,
 				&redistool.ErrCacher[projectAccessCacheKey]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.Api),
+					ErrRep:       modshared.ApiToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(cacheKey projectAccessCacheKey) string {

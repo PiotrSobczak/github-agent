@@ -28,7 +28,7 @@ const (
 
 type server struct {
 	rpc.UnimplementedGitLabFluxServer
-	serverAPI               modserver.Api
+	serverAPI               modserver.API
 	notifiedCounter         otelmetric.Int64Counter
 	notifiedUsageCounter    usage_metrics.Counter
 	notifiedProjectsCounter usage_metrics.UniqueCounter

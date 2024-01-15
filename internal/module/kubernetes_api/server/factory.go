@@ -64,7 +64,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			return net.Listen(*listenCfg.Network, listenCfg.Address)
 		}
 	}
-	serverName := fmt.Sprintf("%s/%s/%s", config.KasName, config.Version, config.CommitId)
+	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID)
 	var allowedOriginURLs []string
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginURLs = append(allowedOriginURLs, u)
@@ -76,7 +76,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
 			log:                 config.Log,
-			api:                 config.Api,
+			api:                 config.API,
 			kubernetesAPIClient: rpc.NewKubernetesApiClient(config.AgentConn),
 			gitLabClient:        config.GitLabClient,
 			allowedOriginURLs:   allowedOriginURLs,
@@ -85,7 +85,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[string]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.Api),
+					ErrRep:       modshared.ApiToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(jobToken string) string {
@@ -105,7 +105,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[proxyUserCacheKey]{
 					Log:           config.Log,
-					ErrRep:        modshared.ApiToErrReporter(config.Api),
+					ErrRep:        modshared.ApiToErrReporter(config.API),
 					Client:        config.RedisClient,
 					ErrMarshaler:  prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: getAuthorizedProxyUserCacheKey(config.Config.Redis.KeyPrefix),
@@ -135,7 +135,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 		listener: listener,
 	}
-	config.RegisterAgentApi(&rpc.KubernetesApi_ServiceDesc)
+	config.RegisterAgentAPI(&rpc.KubernetesApi_ServiceDesc)
 	return m, nil
 }
 

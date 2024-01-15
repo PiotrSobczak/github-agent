@@ -33,7 +33,7 @@ import (
 
 type server struct {
 	rpc.UnimplementedAgentConfigurationServer
-	serverAPI                  modserver.Api
+	serverAPI                  modserver.API
 	gitaly                     gitaly.PoolInterface
 	gitLabClient               gitlab.ClientInterface
 	agentRegisterer            agent_tracker.Registerer

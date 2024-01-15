@@ -140,10 +140,10 @@ func TestSendUsageHttp(t *testing.T) {
 	require.NoError(t, m.Run(ctx))
 }
 
-func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_usage_metrics.MockUsageTrackerInterface, *mock_modserver.MockApi) {
+func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_usage_metrics.MockUsageTrackerInterface, *mock_modserver.MockAPI) {
 	ctrl := gomock.NewController(t)
 	tracker := mock_usage_metrics.NewMockUsageTrackerInterface(ctrl)
-	mockApi := mock_modserver.NewMockApi(ctrl)
+	mockApi := mock_modserver.NewMockAPI(ctrl)
 	f := Factory{
 		UsageTracker: tracker,
 	}
@@ -152,7 +152,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config.Observability.UsageReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
-		Api:          mockApi,
+		API:          mockApi,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingApiPath, handler),
 		UsageTracker: tracker,

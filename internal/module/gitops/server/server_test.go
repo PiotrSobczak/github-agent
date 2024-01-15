@@ -674,7 +674,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 	client := rmock.NewClient(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
 	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
-	mockAPI := mock_modserver.NewMockApi(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	ctx := mock_modserver.IncomingAgentCtx(t, mockRPCAPI)
 	usageTracker := mock_usage_metrics.NewMockUsageTrackerInterface(ctrl)
 	usageTracker.EXPECT().
@@ -688,7 +688,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 	config.Agent.Gitops.ProjectInfoCacheErrorTtl = durationpb.New(0)
 	s := newServerFromConfig(&modserver.Config{
 		Log:           zaptest.NewLogger(t),
-		Api:           mockAPI,
+		API:           mockAPI,
 		Config:        config,
 		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoApiPath, handler),
 		UsageTracker:  usageTracker,

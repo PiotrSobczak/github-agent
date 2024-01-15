@@ -21,97 +21,97 @@ import (
 	zap "go.uber.org/zap"
 )
 
-// MockApi is a mock of Api interface.
-type MockApi struct {
+// MockAPI is a mock of API interface.
+type MockAPI struct {
 	ctrl     *gomock.Controller
-	recorder *MockApiMockRecorder
+	recorder *MockAPIMockRecorder
 }
 
-// MockApiMockRecorder is the mock recorder for MockApi.
-type MockApiMockRecorder struct {
-	mock *MockApi
+// MockAPIMockRecorder is the mock recorder for MockAPI.
+type MockAPIMockRecorder struct {
+	mock *MockAPI
 }
 
-// NewMockApi creates a new mock instance.
-func NewMockApi(ctrl *gomock.Controller) *MockApi {
-	mock := &MockApi{ctrl: ctrl}
-	mock.recorder = &MockApiMockRecorder{mock}
+// NewMockAPI creates a new mock instance.
+func NewMockAPI(ctrl *gomock.Controller) *MockAPI {
+	mock := &MockAPI{ctrl: ctrl}
+	mock.recorder = &MockAPIMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockApi) EXPECT() *MockApiMockRecorder {
+func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 	return m.recorder
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockApi) HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) {
+func (m *MockAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "HandleProcessingError", ctx, log, agentId, msg, err)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockApiMockRecorder) HandleProcessingError(ctx, log, agentId, msg, err any) *MockApiHandleProcessingErrorCall {
+func (mr *MockAPIMockRecorder) HandleProcessingError(ctx, log, agentId, msg, err any) *MockAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockApi)(nil).HandleProcessingError), ctx, log, agentId, msg, err)
-	return &MockApiHandleProcessingErrorCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAPI)(nil).HandleProcessingError), ctx, log, agentId, msg, err)
+	return &MockAPIHandleProcessingErrorCall{Call: call}
 }
 
-// MockApiHandleProcessingErrorCall wrap *gomock.Call
-type MockApiHandleProcessingErrorCall struct {
+// MockAPIHandleProcessingErrorCall wrap *gomock.Call
+type MockAPIHandleProcessingErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockApiHandleProcessingErrorCall) Return() *MockApiHandleProcessingErrorCall {
+func (c *MockAPIHandleProcessingErrorCall) Return() *MockAPIHandleProcessingErrorCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockApiHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
+func (c *MockAPIHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, int64, string, error)) *MockAPIHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockApiHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *MockApiHandleProcessingErrorCall {
+func (c *MockAPIHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, int64, string, error)) *MockAPIHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // OnGitPushEvent mocks base method.
-func (m *MockApi) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
+func (m *MockAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "OnGitPushEvent", ctx, cb)
 }
 
 // OnGitPushEvent indicates an expected call of OnGitPushEvent.
-func (mr *MockApiMockRecorder) OnGitPushEvent(ctx, cb any) *MockApiOnGitPushEventCall {
+func (mr *MockAPIMockRecorder) OnGitPushEvent(ctx, cb any) *MockAPIOnGitPushEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnGitPushEvent", reflect.TypeOf((*MockApi)(nil).OnGitPushEvent), ctx, cb)
-	return &MockApiOnGitPushEventCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnGitPushEvent", reflect.TypeOf((*MockAPI)(nil).OnGitPushEvent), ctx, cb)
+	return &MockAPIOnGitPushEventCall{Call: call}
 }
 
-// MockApiOnGitPushEventCall wrap *gomock.Call
-type MockApiOnGitPushEventCall struct {
+// MockAPIOnGitPushEventCall wrap *gomock.Call
+type MockAPIOnGitPushEventCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockApiOnGitPushEventCall) Return() *MockApiOnGitPushEventCall {
+func (c *MockAPIOnGitPushEventCall) Return() *MockAPIOnGitPushEventCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockApiOnGitPushEventCall) Do(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockApiOnGitPushEventCall {
+func (c *MockAPIOnGitPushEventCall) Do(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockAPIOnGitPushEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockApiOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockApiOnGitPushEventCall {
+func (c *MockAPIOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockAPIOnGitPushEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

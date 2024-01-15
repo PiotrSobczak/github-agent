@@ -25,7 +25,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	rpc.RegisterAgentTrackerServer(config.ApiServer, &server{
+	rpc.RegisterAgentTrackerServer(config.APIServer, &server{
 		agentQuerier: f.AgentQuerier,
 	})
 

@@ -333,14 +333,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		moduleName := factory.Name()
 		module, err := factory.New(&modserver.Config{
 			Log:              a.Log.With(logz.ModuleName(moduleName)),
-			Api:              srvApi,
+			API:              srvApi,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
 			UsageTracker:     usageTracker,
 			EventTracker:     eventTracker,
 			AgentServer:      agentSrv.server,
-			ApiServer:        apiSrv.server,
-			RegisterAgentApi: kasToAgentRouter.RegisterAgentApi,
+			APIServer:        apiSrv.server,
+			RegisterAgentAPI: kasToAgentRouter.RegisterAgentApi,
 			AgentConn:        internalSrv.inMemConn,
 			Gitaly:           poolWrapper,
 			TraceProvider:    tp,
@@ -348,9 +348,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			MeterProvider:    mp,
 			Meter:            dm,
 			RedisClient:      redisClient,
-			KasName:          kasName,
+			KASName:          kasName,
 			Version:          cmd.Version,
-			CommitId:         cmd.Commit,
+			CommitID:         cmd.Commit,
 			ProbeRegistry:    probeRegistry,
 		})
 		if err != nil {

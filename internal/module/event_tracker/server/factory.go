@@ -13,7 +13,7 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	return &module{
 		log:                  config.Log,
-		api:                  config.Api,
+		api:                  config.API,
 		eventTracker:         f.EventTracker,
 		gitLabClient:         config.GitLabClient,
 		eventReportingPeriod: config.Config.Observability.EventReportingPeriod.AsDuration(),

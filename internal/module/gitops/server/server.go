@@ -38,7 +38,7 @@ var (
 
 type server struct {
 	rpc.UnimplementedGitopsServer
-	serverAPI                modserver.Api
+	serverAPI                modserver.API
 	gitalyPool               gitaly.PoolInterface
 	projectInfoClient        *projectInfoClient
 	syncCount                usage_metrics.Counter

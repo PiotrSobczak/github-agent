@@ -12,7 +12,7 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	return &module{
 		cfg:     config.Config.Observability.GoogleProfiler,
-		service: config.KasName,
+		service: config.KASName,
 		version: config.Version,
 	}, nil
 }

@@ -36,12 +36,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 	return &module{
 		log:           config.Log,
-		api:           config.Api,
+		api:           config.API,
 		cfg:           config.Config.Observability,
 		listener:      listener,
 		gatherer:      f.Gatherer,
 		registerer:    f.Registerer,
-		serverName:    fmt.Sprintf("%s/%s/%s", config.KasName, config.Version, config.CommitId),
+		serverName:    fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID),
 		probeRegistry: config.ProbeRegistry,
 	}, nil
 }
