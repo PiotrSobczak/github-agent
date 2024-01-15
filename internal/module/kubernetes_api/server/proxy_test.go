@@ -337,6 +337,14 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			message:                         "GitLab Agent Server: Unauthorized",
 		},
 		{
+			authorizeProxyUserHTTPStatus:    http.StatusBadRequest, // token invalid
+			authorizeProxyUserContentType:   "application/json",
+			authorizeProxyUserFailureReason: []byte(`{"message": "unable to get user from request data"}`),
+			expectedHTTPStatus:              http.StatusUnauthorized,
+			expectedErrReason:               "Unable to get user from request data",
+			message:                         "GitLab Agent Server: Unauthorized",
+		},
+		{
 			authorizeProxyUserHTTPStatus:  http.StatusBadGateway, // some weird error
 			authorizeProxyUserContentType: "text/plain",
 			expectedHTTPStatus:            http.StatusInternalServerError,

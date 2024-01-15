@@ -368,7 +368,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *zap.Lo
 	})
 	if err != nil {
 		switch {
-		case gitlab.IsUnauthorized(err), gitlab.IsForbidden(err), gitlab.IsNotFound(err):
+		case gitlab.IsUnauthorized(err), gitlab.IsForbidden(err), gitlab.IsNotFound(err), gitlab.IsBadRequest(err):
 			log.Debug("Authorize proxy user error", logz.Error(err))
 			return nil, &grpctool.ErrResp{
 				StatusCode: http.StatusUnauthorized,
