@@ -14,7 +14,7 @@ import (
 
 type module struct {
 	log           *zap.Logger
-	api           modshared.Api
+	api           modshared.API
 	cfg           *kascfg.ObservabilityCF
 	listener      func() (net.Listener, error)
 	gatherer      prometheus.Gatherer

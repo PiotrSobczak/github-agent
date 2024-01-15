@@ -102,7 +102,7 @@ func execProbeMap(ctx context.Context, probes map[string]Probe) error {
 
 type MetricServer struct {
 	Log *zap.Logger
-	Api modshared.Api
+	Api modshared.API
 	// Name is the name of the application.
 	Name                  string
 	Listener              net.Listener

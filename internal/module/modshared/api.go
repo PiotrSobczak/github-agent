@@ -27,8 +27,8 @@ type Factory interface {
 	StartStopPhase() ModuleStartStopPhase
 }
 
-// Api provides the API for the module to use.
-type Api interface {
+// API provides the API for the module to use.
+type API interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
 	HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error)
@@ -57,16 +57,16 @@ type RPCAPI interface {
 	PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error
 }
 
-func ApiToErrReporter(api Api) errz.ErrReporter {
+func ApiToErrReporter(api API) errz.ErrReporter {
 	return &errReporter{
-		Api: api,
+		API: api,
 	}
 }
 
 type errReporter struct {
-	Api Api
+	API API
 }
 
 func (r *errReporter) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
-	r.Api.HandleProcessingError(ctx, log, NoAgentID, msg, err)
+	r.API.HandleProcessingError(ctx, log, NoAgentID, msg, err)
 }

@@ -56,13 +56,13 @@ type Finder interface {
 
 type Registry struct {
 	log           *zap.Logger
-	api           modshared.Api
+	api           modshared.API
 	tracer        trace.Tracer
 	refreshPeriod time.Duration
 	stripes       syncz.StripedValue[registryStripe]
 }
 
-func NewRegistry(log *zap.Logger, api modshared.Api, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
+func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
 	tunnelTracker Tracker) (*Registry, error) {
 	tunnelStreamVisitor, err := grpctool.NewStreamVisitor(&rpc.ConnectRequest{})
 	if err != nil {

@@ -78,7 +78,7 @@ type agentId2tunInfo struct {
 
 type registryStripe struct {
 	log                 *zap.Logger
-	api                 modshared.Api
+	api                 modshared.API
 	tracer              trace.Tracer
 	tunnelStreamVisitor *grpctool.StreamVisitor
 	tunnelTracker       Tracker

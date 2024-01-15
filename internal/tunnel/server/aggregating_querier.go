@@ -75,7 +75,7 @@ func (c *pollingContext) isExpired(before time.Time) bool {
 type AggregatingQuerier struct {
 	log        *zap.Logger
 	delegate   Querier
-	api        modshared.Api
+	api        modshared.API
 	tracer     trace.Tracer
 	pollConfig retry.PollConfigFactory
 	gcPeriod   time.Duration
@@ -84,7 +84,7 @@ type AggregatingQuerier struct {
 	listeners map[int64]*pollingContext
 }
 
-func NewAggregatingQuerier(log *zap.Logger, delegate Querier, api modshared.Api, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
+func NewAggregatingQuerier(log *zap.Logger, delegate Querier, api modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
 	return &AggregatingQuerier{
 		log:        log,
 		delegate:   delegate,
