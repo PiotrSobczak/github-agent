@@ -1,14 +1,12 @@
-package kasapp
+package server
 
 import (
 	"strconv"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
@@ -18,18 +16,26 @@ import (
 )
 
 const (
+	// routingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
+	// the gateway kas instances and not passed along to agentk.
+	routingHopPrefix = "kas-hop-"
+	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
+	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
+	// that is forwarding the request to an agentk.
+	RoutingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
+
 	kasRoutingDurationMetricName = "k8s_api_proxy_routing_duration"
 	kasRoutingTimeoutMetricName  = "k8s_api_proxy_routing_timeout_total"
 
 	routerTracerName = "tunnel-router"
 )
 
-// router routes traffic from kas to another kas to agentk.
+// Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
-type router struct {
+type Router struct {
 	kasPool          grpctool.PoolInterface
-	tunnelQuerier    server.PollingQuerier
-	tunnelFinder     server.Finder
+	tunnelQuerier    PollingQuerier
+	tunnelFinder     Finder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
 	// internalServer is the internal gRPC server for use inside of kas.
@@ -46,7 +52,10 @@ type router struct {
 	tryNewKasInterval  time.Duration
 }
 
-func newRouter(kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQuerier, tunnelFinder server.Finder, ownPrivateApiUrl string, internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory, tp trace.TracerProvider, dm otelmetric.Meter) (*router, error) {
+func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder Finder, ownPrivateApiUrl string,
+	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
+	tunnelFindTimeout, tryNewKasInterval time.Duration,
+	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
 	if err != nil {
 		return nil, err
@@ -55,7 +64,7 @@ func newRouter(kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQueri
 	if err != nil {
 		return nil, err
 	}
-	return &router{
+	return &Router{
 		kasPool:            kasPool,
 		tunnelQuerier:      tunnelQuerier,
 		tunnelFinder:       tunnelFinder,
@@ -67,8 +76,8 @@ func newRouter(kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQueri
 		tracer:             tp.Tracer(routerTracerName),
 		kasRoutingDuration: routingDuration,
 		kasRoutingTimeout:  timeoutCounter,
-		tunnelFindTimeout:  routingTunnelFindTimeout,
-		tryNewKasInterval:  routingTryNewKasInterval,
+		tunnelFindTimeout:  tunnelFindTimeout,
+		tryNewKasInterval:  tryNewKasInterval,
 	}, nil
 }
 
@@ -92,7 +101,7 @@ func constructKasRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogra
 	return hist, timeoutCounter, nil
 }
 
-func (r *router) RegisterAgentApi(desc *grpc.ServiceDesc) {
+func (r *Router) RegisterAgentApi(desc *grpc.ServiceDesc) {
 	// 1. Munge the descriptor into the right shape:
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers
@@ -135,13 +144,13 @@ func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.Ser
 }
 
 func agentIdFromMeta(md metadata.MD) (int64, error) {
-	val := md.Get(modserver.RoutingAgentIDMetadataKey)
+	val := md.Get(RoutingAgentIDMetadataKey)
 	if len(val) != 1 {
-		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", modserver.RoutingAgentIDMetadataKey, len(val))
+		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", RoutingAgentIDMetadataKey, len(val))
 	}
 	agentId, err := strconv.ParseInt(val[0], 10, 64)
 	if err != nil {
-		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", modserver.RoutingAgentIDMetadataKey)
+		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", RoutingAgentIDMetadataKey)
 	}
 	return agentId, nil
 }

@@ -12,9 +12,6 @@ go_library(
     deps = [
         "//internal/api",
         "//internal/tunnel/rpc",
-        "//internal/tunnel/server",
-        "@org_golang_google_grpc//:grpc",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//:zap",
     ],
 )
