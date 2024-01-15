@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
@@ -50,7 +50,7 @@ type tunnelFinder struct {
 	log               *zap.Logger
 	kasPool           grpctool.PoolInterface
 	tunnelQuerier     server.PollingQuerier
-	rpcApi            modserver.RpcApi
+	rpcApi            modshared.RPCAPI
 	fullMethod        string // /service/method
 	ownPrivateApiUrl  string
 	agentId           int64
@@ -70,7 +70,7 @@ type tunnelFinder struct {
 }
 
 func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier server.PollingQuerier,
-	rpcApi modserver.RpcApi, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
+	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
 	pollConfig retry.PollConfigFactory, gatewayKasVisitor *grpctool.StreamVisitor, tryNewKasInterval time.Duration) *tunnelFinder {
 	return &tunnelFinder{
 		log:               log,

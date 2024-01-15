@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
@@ -167,7 +167,7 @@ func TestStreamForwarder_GatewayError(t *testing.T) {
 
 func setupForwarder(t *testing.T) (*kasStreamForwarder, *mock_rpc.MockClientStream, *mock_rpc.MockServerStream) {
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modserver.NewMockRpcApi(ctrl)
+	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasStream := mock_rpc.NewMockClientStream(ctrl)
 	stream := mock_rpc.NewMockServerStream(ctrl)
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})

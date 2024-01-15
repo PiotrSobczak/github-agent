@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/entity"
@@ -182,7 +182,7 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI, *mock_agent_tra
 		agentQuerier: mockTracker,
 	}
 
-	ctx := modserver.InjectRpcApi(context.Background(), mockRPCAPI)
+	ctx := modshared.InjectRPCAPI(context.Background(), mockRPCAPI)
 
 	return mockRPCAPI, mockTracker, s, ctx
 }

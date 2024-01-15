@@ -19,7 +19,7 @@ import (
 )
 
 type serverAgentRpcApi struct {
-	modserver.RpcApi
+	modshared.RPCAPI
 	Token           api.AgentToken
 	GitLabClient    gitlab.ClientInterface
 	AgentInfoCache  *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
@@ -62,7 +62,7 @@ func (a *serverAgentRpcApi) getAgentInfoCached(ctx context.Context) (*api.AgentI
 }
 
 type serverAgentRpcApiFactory struct {
-	rpcApiFactory  modserver.RpcApiFactory
+	rpcApiFactory  modshared.RPCAPIFactory
 	gitLabClient   gitlab.ClientInterface
 	agentInfoCache *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
 }
@@ -73,7 +73,7 @@ func (f *serverAgentRpcApiFactory) New(ctx context.Context, fullMethodName strin
 		return nil, err
 	}
 	return &serverAgentRpcApi{
-		RpcApi:         f.rpcApiFactory(ctx, fullMethodName),
+		RPCAPI:         f.rpcApiFactory(ctx, fullMethodName),
 		Token:          api.AgentToken(token),
 		GitLabClient:   f.gitLabClient,
 		AgentInfoCache: f.agentInfoCache,

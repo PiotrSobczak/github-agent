@@ -6,7 +6,6 @@ import (
 
 	"github.com/ash2k/stager"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
@@ -40,7 +39,7 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 	if err != nil {
 		return nil, err
 	}
-	factory := func(ctx context.Context, method string) modagent.RPCAPI {
+	factory := func(ctx context.Context, method string) modshared.RPCAPI {
 		return &agentRpcApi{
 			RpcApiStub: modshared.RpcApiStub{
 				Logger:    log.With(logz.TraceIdFromContext(ctx)),
@@ -60,13 +59,13 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
 				streamProm, // 1. measure all invocations
-				modagent.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
-				grpc_validator.StreamServerInterceptor(),  // x. wrap with validator
+				modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
+				grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
 			),
 			grpc.ChainUnaryInterceptor(
-				unaryProm,                                // 1. measure all invocations
-				modagent.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
-				grpc_validator.UnaryServerInterceptor(),  // x. wrap with validator
+				unaryProm, // 1. measure all invocations
+				modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
+				grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
 			),
 		),
 		conn:     conn,

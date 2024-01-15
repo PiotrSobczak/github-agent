@@ -28,8 +28,8 @@ import (
 )
 
 var (
-	_ modserver.RpcApi             = (*serverRpcApi)(nil)
-	_ modserver.RpcApiFactory      = (*serverRpcApiFactory)(nil).New
+	_ modshared.RPCAPI             = (*serverRpcApi)(nil)
+	_ modshared.RPCAPIFactory      = (*serverRpcApiFactory)(nil).New
 	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
 )
@@ -151,7 +151,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 	sra.sentryHub = hub
 
 	rpcApi := &serverAgentRpcApi{
-		RpcApi:       sra,
+		RPCAPI:       sra,
 		Token:        testhelpers.AgentkToken,
 		GitLabClient: gitLabClient,
 		AgentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](0, 0, errCacher,

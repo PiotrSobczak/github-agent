@@ -8,7 +8,7 @@ import (
 
 	"github.com/ash2k/stager"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/ioz"
@@ -33,7 +33,7 @@ type apiServer struct {
 }
 
 func newApiServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, ssh stats.Handler, factory modserver.RpcApiFactory,
+	p propagation.TextMapPropagator, ssh stats.Handler, factory modshared.RPCAPIFactory,
 	probeRegistry *observability.ProbeRegistry, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*apiServer, error) {
 	listenCfg := cfg.Api.Listen
@@ -47,7 +47,7 @@ func newApiServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 	}
 
 	jwtAuther := grpctool.NewJWTAuther(jwtSecret, "", kasName, func(ctx context.Context) *zap.Logger {
-		return modserver.RpcApiFromContext(ctx).Log()
+		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
 	auxCtx, auxCancel := context.WithCancel(context.Background())
@@ -64,14 +64,14 @@ func newApiServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
 			streamProm, // 1. measure all invocations
-			modserver.StreamRpcApiInterceptor(factory), // 2. inject RPC API
+			modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,          // 3. auth and maybe log
 			grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 		),
 		grpc.ChainUnaryInterceptor(
 			unaryProm, // 1. measure all invocations
-			modserver.UnaryRpcApiInterceptor(factory), // 2. inject RPC API
+			modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 			jwtAuther.UnaryServerInterceptor,          // 3. auth and maybe log
 			grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
 			grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),

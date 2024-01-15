@@ -1,4 +1,4 @@
-package modagent
+package modshared
 
 import (
 	"context"
@@ -23,7 +23,7 @@ func RPCAPIFromContext(ctx context.Context) RPCAPI {
 	rpcAPI, ok := ctx.Value(rpcAPIKey).(RPCAPI)
 	if !ok {
 		// This is a programmer error, so panic.
-		panic("modagent.RPCAPI not attached to context. Make sure you are using interceptors")
+		panic("RPCAPI not attached to context. Make sure you are using interceptors")
 	}
 	return rpcAPI
 }

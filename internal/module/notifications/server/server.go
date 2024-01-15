@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/notifications/rpc"
 	"google.golang.org/grpc/codes"
@@ -27,7 +26,7 @@ type server struct {
 func (s *server) GitPushEvent(ctx context.Context, req *rpc.GitPushEventRequest) (*rpc.GitPushEventResponse, error) {
 	err := s.publishEvent(ctx, req.Event)
 	if err != nil {
-		rpcApi := modserver.RpcApiFromContext(ctx)
+		rpcApi := modshared.RPCAPIFromContext(ctx)
 		rpcApi.HandleProcessingError(rpcApi.Log(), modshared.NoAgentId, "Failed to publish received git push event", err)
 		return nil, status.Errorf(codes.Unavailable, "Failed to publish received git push event: %v", err)
 	}

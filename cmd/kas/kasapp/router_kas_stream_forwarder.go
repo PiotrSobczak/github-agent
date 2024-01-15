@@ -3,7 +3,7 @@ package kasapp
 import (
 	"io"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.uber.org/zap"
@@ -23,7 +23,7 @@ const (
 
 type kasStreamForwarder struct {
 	log               *zap.Logger
-	rpcApi            modserver.RpcApi
+	rpcApi            modshared.RPCAPI
 	gatewayKasVisitor *grpctool.StreamVisitor
 }
 

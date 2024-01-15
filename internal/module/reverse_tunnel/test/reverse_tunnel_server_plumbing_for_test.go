@@ -105,7 +105,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 
 func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
 	_, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
-	factory := func(ctx context.Context, fullMethodName string) modserver.RpcApi {
+	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		return &serverRpcApiForTest{
 			RpcApiStub: modshared.RpcApiStub{
 				StreamCtx: ctx,
@@ -117,10 +117,10 @@ func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.S
 		grpc.StatsHandler(sh),
 		grpc.ForceServerCodec(grpctool.RawCodec{}),
 		grpc.ChainStreamInterceptor(
-			modserver.StreamRpcApiInterceptor(factory),
+			modshared.StreamRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			modserver.UnaryRpcApiInterceptor(factory),
+			modshared.UnaryRPCAPIInterceptor(factory),
 		),
 	)
 }

@@ -11,7 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/notifications/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/event"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
@@ -29,8 +29,8 @@ func TestServer_GitPushEvent_SuccessfulPublish(t *testing.T) {
 	// GIVEN
 	// setup test fixtures
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modserver.NewMockRpcApi(ctrl)
-	ctx := modserver.InjectRpcApi(context.Background(), rpcApi)
+	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+	ctx := modshared.InjectRPCAPI(context.Background(), rpcApi)
 
 	var gotEvent proto.Message
 	// setup server under test
@@ -56,8 +56,8 @@ func TestServer_GitPushEvent_FailedPublish(t *testing.T) {
 	// GIVEN
 	// setup test fixtures
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modserver.NewMockRpcApi(ctrl)
-	ctx := modserver.InjectRpcApi(context.Background(), rpcApi)
+	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+	ctx := modshared.InjectRPCAPI(context.Background(), rpcApi)
 	rpcApi.EXPECT().Log().Return(zap.NewNop())
 	givenErr := errors.New("some error")
 	rpcApi.EXPECT().

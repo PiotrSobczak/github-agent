@@ -34,8 +34,8 @@ type Api interface {
 	HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error)
 }
 
-// RpcApi provides the API for the module's gRPC handlers to use.
-type RpcApi interface {
+// RPCAPI provides the API for the module's gRPC handlers to use.
+type RPCAPI interface {
 	// Log returns a logger to use in the context of the request being processed.
 	Log() *zap.Logger
 	// HandleProcessingError can be used to handle errors occurring while processing a request.

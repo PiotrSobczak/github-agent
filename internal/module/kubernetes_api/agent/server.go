@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
@@ -41,7 +40,7 @@ func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *ser
 }
 
 func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
-	rpcAPI := modagent.RPCAPIFromContext(server.Context())
+	rpcAPI := modshared.RPCAPIFromContext(server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,

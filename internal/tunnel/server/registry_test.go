@@ -530,7 +530,7 @@ func TestRefreshRegistrations(t *testing.T) {
 	r.refreshRegistrations(context.Background())
 }
 
-func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRpcApi, *MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
+func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRPCAPI, *MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
 	const metaKey = "Cba"
 	meta := metadata.MD{}
 	meta.Set(metaKey, "3", "4")
@@ -539,7 +539,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
 	cb := NewMockDataCallback(ctrl)
 
-	rpcApi := mock_modshared.NewMockRpcApi(ctrl)
+	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	incomingCtx := grpc.NewContextWithServerTransportStream(context.Background(), sts)
 	incomingCtx = metadata.NewIncomingContext(incomingCtx, meta)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)

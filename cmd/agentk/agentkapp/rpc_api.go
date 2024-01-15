@@ -1,7 +1,6 @@
 package agentkapp
 
 import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
@@ -9,7 +8,7 @@ import (
 )
 
 var (
-	_ modagent.RPCAPI = (*agentRpcApi)(nil)
+	_ modshared.RPCAPI = (*agentRpcApi)(nil)
 )
 
 type agentRpcApi struct {
