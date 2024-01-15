@@ -45,15 +45,15 @@ func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) {
+func (m *MockAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "HandleProcessingError", ctx, log, agentId, msg, err)
+	m.ctrl.Call(m, "HandleProcessingError", ctx, log, agentID, msg, err)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockAPIMockRecorder) HandleProcessingError(ctx, log, agentId, msg, err any) *MockAPIHandleProcessingErrorCall {
+func (mr *MockAPIMockRecorder) HandleProcessingError(ctx, log, agentID, msg, err any) *MockAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAPI)(nil).HandleProcessingError), ctx, log, agentId, msg, err)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAPI)(nil).HandleProcessingError), ctx, log, agentID, msg, err)
 	return &MockAPIHandleProcessingErrorCall{Call: call}
 }
 
