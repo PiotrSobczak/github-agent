@@ -31,7 +31,7 @@ type Factory interface {
 type API interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error)
+	HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error)
 }
 
 // RPCAPI provides the API for the module's gRPC handlers to use.
@@ -40,7 +40,7 @@ type RPCAPI interface {
 	Log() *zap.Logger
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error)
+	HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error)
 	// HandleIoError can be used to handle I/O error produced by gRPC Send(), Recv() methods or any other I/O error.
 	// It returns an error, compatible with gRPC status package.
 	HandleIoError(log *zap.Logger, msg string, err error) error
