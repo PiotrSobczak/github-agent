@@ -85,7 +85,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[string]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.API),
+					ErrRep:       modshared.APIToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(jobToken string) string {
@@ -105,7 +105,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[proxyUserCacheKey]{
 					Log:           config.Log,
-					ErrRep:        modshared.ApiToErrReporter(config.API),
+					ErrRep:        modshared.APIToErrReporter(config.API),
 					Client:        config.RedisClient,
 					ErrMarshaler:  prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: getAuthorizedProxyUserCacheKey(config.Config.Redis.KeyPrefix),

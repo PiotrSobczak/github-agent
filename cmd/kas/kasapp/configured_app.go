@@ -213,7 +213,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
 	srvApi := newServerApi(a.Log, sentryHub, redisClient)
-	errRep := modshared.ApiToErrReporter(srvApi)
+	errRep := modshared.APIToErrReporter(srvApi)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory

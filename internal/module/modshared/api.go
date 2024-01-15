@@ -57,7 +57,7 @@ type RPCAPI interface {
 	PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error
 }
 
-func ApiToErrReporter(api API) errz.ErrReporter {
+func APIToErrReporter(api API) errz.ErrReporter {
 	return &errReporter{
 		API: api,
 	}
