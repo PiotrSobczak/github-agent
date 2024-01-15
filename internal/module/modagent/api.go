@@ -65,7 +65,7 @@ type API interface {
 
 // RPCAPI provides the API for the module's gRPC handlers to use.
 type RPCAPI interface {
-	modshared.RpcApi
+	modshared.RPCAPI
 }
 
 type Factory interface {

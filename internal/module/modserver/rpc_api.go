@@ -16,7 +16,7 @@ const (
 
 // RpcApi provides the API for the module's gRPC handlers to use.
 type RpcApi interface {
-	modshared.RpcApi
+	modshared.RPCAPI
 }
 
 type RpcApiFactory func(ctx context.Context, fullMethodName string) RpcApi
@@ -29,7 +29,7 @@ func RpcApiFromContext(ctx context.Context) RpcApi {
 	rpcAPI, ok := ctx.Value(rpcAPIKey).(RpcApi)
 	if !ok {
 		// This is a programmer error, so panic.
-		panic("modserver.RpcApi not attached to context. Make sure you are using interceptors")
+		panic("modserver.RPCAPI not attached to context. Make sure you are using interceptors")
 	}
 	return rpcAPI
 }
