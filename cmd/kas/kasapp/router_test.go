@@ -254,7 +254,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				<-ctx.Done()
 			}),
 	)
-	factory := func(ctx context.Context, fullMethodName string) modserver.RpcApi {
+	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		return &serverRpcApi{
 			RpcApiStub: modshared.RpcApiStub{
 				StreamCtx: ctx,
@@ -267,20 +267,20 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	internalServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
-			modserver.StreamRpcApiInterceptor(factory),
+			modshared.StreamRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			modserver.UnaryRpcApiInterceptor(factory),
+			modshared.UnaryRPCAPIInterceptor(factory),
 		),
 		grpc.ForceServerCodec(grpctool.RawCodec{}),
 	)
 	privateApiServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
-			modserver.StreamRpcApiInterceptor(factory),
+			modshared.StreamRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			modserver.UnaryRpcApiInterceptor(factory),
+			modshared.UnaryRPCAPIInterceptor(factory),
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
@@ -414,7 +414,7 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 		tunnel.EXPECT().Done(gomock.Any()),
 		fh.EXPECT().Done(gomock.Any()),
 	)
-	factory := func(ctx context.Context, fullMethodName string) modserver.RpcApi {
+	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		return &serverRpcApi{
 			RpcApiStub: modshared.RpcApiStub{
 				StreamCtx: ctx,
@@ -427,20 +427,20 @@ func runRouterTest(t *testing.T, tunnel *mock_tunnel_server.MockTunnel, runTest 
 	internalServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
-			modserver.StreamRpcApiInterceptor(factory),
+			modshared.StreamRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			modserver.UnaryRpcApiInterceptor(factory),
+			modshared.UnaryRPCAPIInterceptor(factory),
 		),
 		grpc.ForceServerCodec(grpctool.RawCodec{}),
 	)
 	privateApiServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
-			modserver.StreamRpcApiInterceptor(factory),
+			modshared.StreamRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			modserver.UnaryRpcApiInterceptor(factory),
+			modshared.UnaryRPCAPIInterceptor(factory),
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)

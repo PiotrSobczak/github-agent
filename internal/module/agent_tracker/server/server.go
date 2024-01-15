@@ -5,7 +5,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -17,7 +16,7 @@ type server struct {
 }
 
 func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
-	rpcAPI := modserver.RpcApiFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
 	for _, projectID := range req.ProjectIds {
@@ -38,7 +37,7 @@ func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.Ge
 }
 
 func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
-	rpcAPI := modserver.RpcApiFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 	var infos agent_tracker.ConnectedAgentInfoCollector
 	for _, agentID := range req.AgentIds {
@@ -59,7 +58,7 @@ func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetC
 }
 
 func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAgentsRequest) (*rpc.GetConnectedAgentsResponse, error) {
-	rpcAPI := modserver.RpcApiFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
 
 	switch v := req.Request.(type) {

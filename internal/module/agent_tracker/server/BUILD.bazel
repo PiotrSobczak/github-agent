@@ -28,7 +28,7 @@ go_custom_test(
     deps = [
         "//internal/module/agent_tracker",
         "//internal/module/agent_tracker/rpc",
-        "//internal/module/modserver",
+        "//internal/module/modshared",
         "//internal/tool/testing/mock_agent_tracker",
         "//internal/tool/testing/mock_modserver",
         "//pkg/entity",

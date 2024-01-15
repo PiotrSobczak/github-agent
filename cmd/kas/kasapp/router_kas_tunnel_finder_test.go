@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
@@ -181,11 +181,11 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *mock_tunnel_server.MockPollingQuerier, *mock_modserver.MockRpcApi, *mock_rpc.MockPoolInterface) {
+func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *mock_tunnel_server.MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := mock_tunnel_server.NewMockPollingQuerier(ctrl)
-	rpcApi := mock_modserver.NewMockRpcApi(ctrl)
+	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})

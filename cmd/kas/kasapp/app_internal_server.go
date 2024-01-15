@@ -5,7 +5,7 @@ import (
 	"net"
 
 	"github.com/ash2k/stager"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -24,7 +24,7 @@ type internalServer struct {
 }
 
 func newInternalServer(tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
-	factory modserver.RpcApiFactory, probeRegistry *observability.ProbeRegistry,
+	factory modshared.RPCAPIFactory, probeRegistry *observability.ProbeRegistry,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*internalServer, error) {
 
 	// In-memory gRPC client->listener pipe
@@ -62,11 +62,11 @@ func newInternalServer(tp trace.TracerProvider, mp otelmetric.MeterProvider, p p
 			grpc.StatsHandler(grpctool.ServerNoopMaxConnAgeStatsHandler{}),
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
-				modserver.StreamRpcApiInterceptor(factory), // 2. inject RPC API
+				modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 			),
 			grpc.ChainUnaryInterceptor(
-				modserver.UnaryRpcApiInterceptor(factory), // 2. inject RPC API
+				modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
 			),
 			grpc.ForceServerCodec(grpctool.RawCodec{}),

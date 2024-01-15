@@ -8,7 +8,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
@@ -312,7 +312,7 @@ type serverTestingServer struct {
 
 func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerStream) error {
 	ctx := server.Context()
-	rpcApi := modserver.RpcApiFromContext(ctx)
+	rpcApi := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGrpcMethod(sts.Method())
 	_, th := s.tunnelFinder.FindTunnel(ctx, testhelpers.AgentId, service, method)

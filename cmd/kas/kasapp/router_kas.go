@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"go.opentelemetry.io/otel/attribute"
@@ -37,7 +37,7 @@ func (r *router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStre
 	if err != nil {
 		return err
 	}
-	rpcApi := modserver.RpcApiFromContext(ctx)
+	rpcApi := modshared.RPCAPIFromContext(ctx)
 
 	// 1. find a ready, suitable tunnel
 	rt, err := r.findReadyTunnel(ctx, rpcApi, md, agentId)
@@ -55,7 +55,7 @@ func (r *router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStre
 	return f.ForwardStream(rt.kasStream, stream)
 }
 
-func (r *router) findReadyTunnel(ctx context.Context, rpcApi modserver.RpcApi, md metadata.MD, agentId int64) (readyTunnel, error) {
+func (r *router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (readyTunnel, error) {
 	startRouting := time.Now()
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()

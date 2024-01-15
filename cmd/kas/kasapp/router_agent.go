@@ -6,6 +6,7 @@ import (
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
@@ -33,7 +34,7 @@ func (r *router) RouteToAgentStreamHandler(srv interface{}, stream grpc.ServerSt
 	)
 	ctx = wrappedStream.WrappedContext
 	stream = wrappedStream
-	rpcApi := modserver.RpcApiFromContext(ctx)
+	rpcApi := modshared.RPCAPIFromContext(ctx)
 	log := rpcApi.Log().With(logz.AgentId(agentId))
 	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentId, service, method)
 	defer findHandle.Done(ctx)
@@ -84,11 +85,11 @@ func removeHopMeta(md metadata.MD) metadata.MD {
 
 type wrappingCallback struct {
 	log    *zap.Logger
-	rpcApi modserver.RpcApi
+	rpcApi modshared.RPCAPI
 	stream grpc.ServerStream
 }
 
-func newWrappingCallback(log *zap.Logger, rpcApi modserver.RpcApi, stream grpc.ServerStream) *wrappingCallback {
+func newWrappingCallback(log *zap.Logger, rpcApi modshared.RPCAPI, stream grpc.ServerStream) *wrappingCallback {
 	return &wrappingCallback{
 		log:    log,
 		rpcApi: rpcApi,

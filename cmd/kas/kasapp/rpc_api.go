@@ -60,7 +60,7 @@ type serverRpcApiFactory struct {
 	sentryHub *sentry.Hub
 }
 
-func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) modserver.RpcApi {
+func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 	service, method := grpctool.SplitGrpcMethod(fullMethodName)
 	traceID := trace.SpanContextFromContext(ctx).TraceID()
 	return &serverRpcApi{

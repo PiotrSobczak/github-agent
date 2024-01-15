@@ -397,7 +397,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modserver.RpcApiFactory, modserver.AgentRPCAPIFactory) {
+func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRpcApiFactory{
 		log:       a.Log,
@@ -879,7 +879,7 @@ var (
 
 // serverErrorReporter implements the grpctool.ServerErrorReporter interface
 // in order to report unknown grpc status code errors.
-// In this case the errz.ErrReporter is used as a proxy for the modserver.RpcApi
+// In this case the errz.ErrReporter is used as a proxy for the modshared.RPCAPI,
 // which logs and captures errors in Sentry.
 type serverErrorReporter struct {
 	log         *zap.Logger

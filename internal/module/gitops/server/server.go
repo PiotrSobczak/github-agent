@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
@@ -195,7 +196,7 @@ func (s *server) sendObjectsToSynchronizeHeader(server rpc.Gitops_GetObjectsToSy
 
 func (s *server) sendObjectsToSynchronizeBody(
 	log *zap.Logger,
-	rpcAPI modserver.RpcApi,
+	rpcAPI modshared.RPCAPI,
 	req *rpc.ObjectsToSynchronizeRequest,
 	server rpc.Gitops_GetObjectsToSynchronizeServer,
 	agentID int64,
@@ -277,7 +278,7 @@ func (s *server) sendObjectsToSynchronizeTrailer(server rpc.Gitops_GetObjectsToS
 }
 
 // getProjectInfo returns an error with code Unavailable if there was a retriable error.
-func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcAPI modserver.RpcApi, agentID int64,
+func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcAPI modshared.RPCAPI, agentID int64,
 	agentToken api.AgentToken, projectID string) (*api.ProjectInfo, error) {
 	projectInfo, err := s.projectInfoClient.GetProjectInfo(ctx, agentToken, projectID)
 	switch {
