@@ -139,7 +139,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 		w.WriteHeader(statusCode)
 	})
 	sra := &serverRpcApi{
-		RpcApiStub: modshared.RpcApiStub{
+		RPCAPIStub: modshared.RPCAPIStub{
 			Logger:    log,
 			StreamCtx: ctx,
 		},

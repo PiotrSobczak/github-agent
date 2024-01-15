@@ -14,7 +14,7 @@ import (
 )
 
 type serverRpcApi struct {
-	modshared.RpcApiStub
+	modshared.RPCAPIStub
 	sentryHubRoot *sentry.Hub
 
 	service string
@@ -64,7 +64,7 @@ func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) mo
 	service, method := grpctool.SplitGrpcMethod(fullMethodName)
 	traceID := trace.SpanContextFromContext(ctx).TraceID()
 	return &serverRpcApi{
-		RpcApiStub: modshared.RpcApiStub{
+		RPCAPIStub: modshared.RPCAPIStub{
 			Logger: f.log.With(
 				logz.TraceId(traceID),
 				logz.GrpcService(service),

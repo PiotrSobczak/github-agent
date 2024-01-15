@@ -9,12 +9,12 @@ import (
 	"go.uber.org/zap"
 )
 
-type RpcApiStub struct {
+type RPCAPIStub struct {
 	StreamCtx context.Context
 	Logger    *zap.Logger
 }
 
-func (a *RpcApiStub) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
+func (a *RPCAPIStub) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 	// this context must only be used here, not inside of f() - connection should be closed only when idle.
 	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(a.StreamCtx)
 	err := retry.PollWithBackoff(ageCtx, cfg, func(ctx context.Context) (error, retry.AttemptResult) {
@@ -26,6 +26,6 @@ func (a *RpcApiStub) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBacko
 	return err
 }
 
-func (a *RpcApiStub) Log() *zap.Logger {
+func (a *RPCAPIStub) Log() *zap.Logger {
 	return a.Logger
 }

@@ -12,7 +12,7 @@ var (
 )
 
 type agentRpcApi struct {
-	modshared.RpcApiStub
+	modshared.RPCAPIStub
 }
 
 func (a *agentRpcApi) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
