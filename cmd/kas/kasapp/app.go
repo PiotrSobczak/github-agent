@@ -123,8 +123,8 @@ func loggerWithLevel(level zapcore.LevelEnabler, sync zapcore.WriteSyncer) *zap.
 }
 
 func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.ConfigurationFile, error) {
-	genCmd := exec.CommandContext(ctx, cf.Command) // nolint: gosec
-	genCmd.Stderr = os.Stderr                      // pipe cmd's stderr into our own stderr
+	genCmd := exec.CommandContext(ctx, cf.Command, cf.CommandArguments...) // nolint: gosec
+	genCmd.Stderr = os.Stderr                                              // pipe cmd's stderr into our own stderr
 	genConfigYAML, err := genCmd.Output()
 	if err != nil {
 		return nil, err

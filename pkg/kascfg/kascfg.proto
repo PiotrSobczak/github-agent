@@ -397,6 +397,8 @@ message ConfigCF {
   // - File names without the path component (e.g. "my_script.sh") are resolved using the PATH environment
   //   variable. See https://pkg.go.dev/os/exec for the details on how that works.
   string command = 1 [json_name = "command"];
+  // Arguments to pass to the command.
+  repeated string command_arguments = 2 [json_name = "command_arguments"];
 }
 
 // ConfigurationFile represents kas configuration file.
