@@ -47,14 +47,14 @@ func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, st
 	var statusFromKasStream error
 	err := f.gatewayKasVisitor.Visit(kasStream,
 		grpctool.WithStartState(tunnelReadyFieldNumber),
-		grpctool.WithCallback(headerFieldNumber, func(header *rpc.GatewayKasResponse_Header) error {
+		grpctool.WithCallback(headerFieldNumber, func(header *rpc.GatewayResponse_Header) error {
 			err := stream.SetHeader(header.Metadata())
 			if err != nil {
 				return f.rpcApi.HandleIoError(f.log, "router kas->stream SetHeader() failed", err)
 			}
 			return nil
 		}),
-		grpctool.WithCallback(messageFieldNumber, func(message *rpc.GatewayKasResponse_Message) error {
+		grpctool.WithCallback(messageFieldNumber, func(message *rpc.GatewayResponse_Message) error {
 			err := stream.SendMsg(&grpctool.RawFrame{
 				Data: message.Data,
 			})
@@ -63,11 +63,11 @@ func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, st
 			}
 			return nil
 		}),
-		grpctool.WithCallback(trailerFieldNumber, func(trailer *rpc.GatewayKasResponse_Trailer) error {
+		grpctool.WithCallback(trailerFieldNumber, func(trailer *rpc.GatewayResponse_Trailer) error {
 			stream.SetTrailer(trailer.Metadata())
 			return nil
 		}),
-		grpctool.WithCallback(errorFieldNumber, func(err *rpc.GatewayKasResponse_Error) error {
+		grpctool.WithCallback(errorFieldNumber, func(err *rpc.GatewayResponse_Error) error {
 			statusFromKasStream = status.ErrorProto(err.Status)
 			return nil
 		}),

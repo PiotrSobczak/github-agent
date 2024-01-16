@@ -186,7 +186,7 @@ func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *MockP
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 
 	tf := newTunnelFinder(

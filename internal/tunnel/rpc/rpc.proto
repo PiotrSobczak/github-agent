@@ -17,7 +17,7 @@ import "google/rpc/status.proto";
 message StartStreaming {
 }
 
-message GatewayKasResponse {
+message GatewayResponse {
   // Tunnel is ready, can start forwarding stream.
   message TunnelReady {
   }

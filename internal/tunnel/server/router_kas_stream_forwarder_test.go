@@ -52,27 +52,27 @@ func TestStreamForwarder_VisitorErrorPreferredToGatewayError(t *testing.T) {
 	gomock.InOrder( // pipeFromKasToStream
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Header_{
-					Header: &rpc.GatewayKasResponse_Header{},
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Header_{
+					Header: &rpc.GatewayResponse_Header{},
 				},
 			})),
 		stream.EXPECT().
 			SetHeader(gomock.Any()),
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Trailer_{
-					Trailer: &rpc.GatewayKasResponse_Trailer{},
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Trailer_{
+					Trailer: &rpc.GatewayResponse_Trailer{},
 				},
 			})),
 		stream.EXPECT().
 			SetTrailer(gomock.Any()),
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Error_{
-					Error: &rpc.GatewayKasResponse_Error{
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Error_{
+					Error: &rpc.GatewayResponse_Error{
 						Status: &statuspb.Status{
 							Code:    int32(codes.NotFound),
 							Message: "something not found",
@@ -112,27 +112,27 @@ func TestStreamForwarder_GatewayError(t *testing.T) {
 	gomock.InOrder( // pipeFromKasToStream
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Header_{
-					Header: &rpc.GatewayKasResponse_Header{},
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Header_{
+					Header: &rpc.GatewayResponse_Header{},
 				},
 			})),
 		stream.EXPECT().
 			SetHeader(gomock.Any()),
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Trailer_{
-					Trailer: &rpc.GatewayKasResponse_Trailer{},
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Trailer_{
+					Trailer: &rpc.GatewayResponse_Trailer{},
 				},
 			})),
 		stream.EXPECT().
 			SetTrailer(gomock.Any()),
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(&rpc.GatewayKasResponse{
-				Msg: &rpc.GatewayKasResponse_Error_{
-					Error: &rpc.GatewayKasResponse_Error{
+			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
+				Msg: &rpc.GatewayResponse_Error_{
+					Error: &rpc.GatewayResponse_Error{
 						Status: &statuspb.Status{
 							Code:    int32(codes.NotFound),
 							Message: "something not found",
@@ -170,7 +170,7 @@ func setupForwarder(t *testing.T) (*kasStreamForwarder, *mock_rpc.MockClientStre
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasStream := mock_rpc.NewMockClientStream(ctrl)
 	stream := mock_rpc.NewMockServerStream(ctrl)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 	f := &kasStreamForwarder{
 		log:               zaptest.NewLogger(t),

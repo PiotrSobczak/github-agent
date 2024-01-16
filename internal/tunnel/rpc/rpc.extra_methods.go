@@ -17,10 +17,10 @@ func (x *Trailer) Metadata() metadata.MD {
 	return grpctool.ValuesMapToMeta(x.Meta)
 }
 
-func (x *GatewayKasResponse_Header) Metadata() metadata.MD {
+func (x *GatewayResponse_Header) Metadata() metadata.MD {
 	return grpctool.ValuesMapToMeta(x.Meta)
 }
 
-func (x *GatewayKasResponse_Trailer) Metadata() metadata.MD {
+func (x *GatewayResponse_Trailer) Metadata() metadata.MD {
 	return grpctool.ValuesMapToMeta(x.Meta)
 }

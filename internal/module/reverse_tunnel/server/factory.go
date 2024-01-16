@@ -8,7 +8,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
-	server2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
+	tunserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
 )
 
 const (
@@ -20,7 +20,7 @@ const (
 )
 
 type Factory struct {
-	TunnelHandler server2.Handler
+	TunnelHandler tunserver.Handler
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
