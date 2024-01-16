@@ -56,7 +56,7 @@ func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tun
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	if err != nil {
 		return nil, err
 	}

@@ -135,22 +135,22 @@ var _ interface {
 	ErrorName() string
 } = StartStreamingValidationError{}
 
-// Validate checks the field values on GatewayKasResponse with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse) Validate() error {
+// Validate checks the field values on GatewayResponse with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *GatewayResponse) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse with the rules
+// ValidateAll checks the field values on GatewayResponse with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponseMultiError, or nil if none found.
-func (m *GatewayKasResponse) ValidateAll() error {
+// GatewayResponseMultiError, or nil if none found.
+func (m *GatewayResponse) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse) validate(all bool) error {
+func (m *GatewayResponse) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -159,9 +159,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 
 	oneofMsgPresent := false
 	switch v := m.Msg.(type) {
-	case *GatewayKasResponse_TunnelReady_:
+	case *GatewayResponse_TunnelReady_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -173,7 +173,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetTunnelReady() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "TunnelReady",
 				reason: "value is required",
 			}
@@ -187,7 +187,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetTunnelReady()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "TunnelReady",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -195,7 +195,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "TunnelReady",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -204,7 +204,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetTunnelReady()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "TunnelReady",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -212,9 +212,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		}
 
-	case *GatewayKasResponse_Header_:
+	case *GatewayResponse_Header_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -226,7 +226,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetHeader() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Header",
 				reason: "value is required",
 			}
@@ -240,7 +240,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetHeader()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Header",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -248,7 +248,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Header",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -257,7 +257,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetHeader()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "Header",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -265,9 +265,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		}
 
-	case *GatewayKasResponse_Message_:
+	case *GatewayResponse_Message_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -279,7 +279,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetMessage() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Message",
 				reason: "value is required",
 			}
@@ -293,7 +293,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetMessage()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Message",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -301,7 +301,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Message",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -310,7 +310,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetMessage()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "Message",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -318,9 +318,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		}
 
-	case *GatewayKasResponse_Trailer_:
+	case *GatewayResponse_Trailer_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -332,7 +332,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetTrailer() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Trailer",
 				reason: "value is required",
 			}
@@ -346,7 +346,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetTrailer()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Trailer",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -354,7 +354,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Trailer",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -363,7 +363,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetTrailer()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "Trailer",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -371,9 +371,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		}
 
-	case *GatewayKasResponse_Error_:
+	case *GatewayResponse_Error_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -385,7 +385,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetError() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Error",
 				reason: "value is required",
 			}
@@ -399,7 +399,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetError()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Error",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -407,7 +407,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "Error",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -416,7 +416,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetError()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "Error",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -424,9 +424,9 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		}
 
-	case *GatewayKasResponse_NoTunnel_:
+	case *GatewayResponse_NoTunnel_:
 		if v == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "Msg",
 				reason: "oneof value cannot be a typed-nil",
 			}
@@ -438,7 +438,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		oneofMsgPresent = true
 
 		if m.GetNoTunnel() == nil {
-			err := GatewayKasResponseValidationError{
+			err := GatewayResponseValidationError{
 				field:  "NoTunnel",
 				reason: "value is required",
 			}
@@ -452,7 +452,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			switch v := interface{}(m.GetNoTunnel()).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "NoTunnel",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -460,7 +460,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, GatewayKasResponseValidationError{
+					errors = append(errors, GatewayResponseValidationError{
 						field:  "NoTunnel",
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -469,7 +469,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(m.GetNoTunnel()).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return GatewayKasResponseValidationError{
+				return GatewayResponseValidationError{
 					field:  "NoTunnel",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -481,7 +481,7 @@ func (m *GatewayKasResponse) validate(all bool) error {
 		_ = v // ensures v is used
 	}
 	if !oneofMsgPresent {
-		err := GatewayKasResponseValidationError{
+		err := GatewayResponseValidationError{
 			field:  "Msg",
 			reason: "value is required",
 		}
@@ -492,19 +492,19 @@ func (m *GatewayKasResponse) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GatewayKasResponseMultiError(errors)
+		return GatewayResponseMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponseMultiError is an error wrapping multiple validation errors
-// returned by GatewayKasResponse.ValidateAll() if the designated constraints
+// GatewayResponseMultiError is an error wrapping multiple validation errors
+// returned by GatewayResponse.ValidateAll() if the designated constraints
 // aren't met.
-type GatewayKasResponseMultiError []error
+type GatewayResponseMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponseMultiError) Error() string {
+func (m GatewayResponseMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -513,11 +513,11 @@ func (m GatewayKasResponseMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponseMultiError) AllErrors() []error { return m }
+func (m GatewayResponseMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponseValidationError is the validation error returned by
-// GatewayKasResponse.Validate if the designated constraints aren't met.
-type GatewayKasResponseValidationError struct {
+// GatewayResponseValidationError is the validation error returned by
+// GatewayResponse.Validate if the designated constraints aren't met.
+type GatewayResponseValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -525,24 +525,22 @@ type GatewayKasResponseValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponseValidationError) Field() string { return e.field }
+func (e GatewayResponseValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponseValidationError) Reason() string { return e.reason }
+func (e GatewayResponseValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponseValidationError) Cause() error { return e.cause }
+func (e GatewayResponseValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponseValidationError) Key() bool { return e.key }
+func (e GatewayResponseValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponseValidationError) ErrorName() string {
-	return "GatewayKasResponseValidationError"
-}
+func (e GatewayResponseValidationError) ErrorName() string { return "GatewayResponseValidationError" }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponseValidationError) Error() string {
+func (e GatewayResponseValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -554,14 +552,14 @@ func (e GatewayKasResponseValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse.%s: %s%s",
+		"invalid %sGatewayResponse.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponseValidationError{}
+var _ error = GatewayResponseValidationError{}
 
 var _ interface {
 	Field() string
@@ -569,7 +567,7 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponseValidationError{}
+} = GatewayResponseValidationError{}
 
 // Validate checks the field values on Descriptor with the rules defined in the
 // proto definition for this message. If any rules are violated, the first
@@ -2138,125 +2136,22 @@ var _ interface {
 	ErrorName() string
 } = ConnectResponseValidationError{}
 
-// Validate checks the field values on GatewayKasResponse_TunnelReady with the
+// Validate checks the field values on GatewayResponse_TunnelReady with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_TunnelReady) Validate() error {
+func (m *GatewayResponse_TunnelReady) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse_TunnelReady with
-// the rules defined in the proto definition for this message. If any rules
-// are violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_TunnelReadyMultiError, or nil if none found.
-func (m *GatewayKasResponse_TunnelReady) ValidateAll() error {
-	return m.validate(true)
-}
-
-func (m *GatewayKasResponse_TunnelReady) validate(all bool) error {
-	if m == nil {
-		return nil
-	}
-
-	var errors []error
-
-	if len(errors) > 0 {
-		return GatewayKasResponse_TunnelReadyMultiError(errors)
-	}
-
-	return nil
-}
-
-// GatewayKasResponse_TunnelReadyMultiError is an error wrapping multiple
-// validation errors returned by GatewayKasResponse_TunnelReady.ValidateAll()
-// if the designated constraints aren't met.
-type GatewayKasResponse_TunnelReadyMultiError []error
-
-// Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_TunnelReadyMultiError) Error() string {
-	var msgs []string
-	for _, err := range m {
-		msgs = append(msgs, err.Error())
-	}
-	return strings.Join(msgs, "; ")
-}
-
-// AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_TunnelReadyMultiError) AllErrors() []error { return m }
-
-// GatewayKasResponse_TunnelReadyValidationError is the validation error
-// returned by GatewayKasResponse_TunnelReady.Validate if the designated
-// constraints aren't met.
-type GatewayKasResponse_TunnelReadyValidationError struct {
-	field  string
-	reason string
-	cause  error
-	key    bool
-}
-
-// Field function returns field value.
-func (e GatewayKasResponse_TunnelReadyValidationError) Field() string { return e.field }
-
-// Reason function returns reason value.
-func (e GatewayKasResponse_TunnelReadyValidationError) Reason() string { return e.reason }
-
-// Cause function returns cause value.
-func (e GatewayKasResponse_TunnelReadyValidationError) Cause() error { return e.cause }
-
-// Key function returns key value.
-func (e GatewayKasResponse_TunnelReadyValidationError) Key() bool { return e.key }
-
-// ErrorName returns error name.
-func (e GatewayKasResponse_TunnelReadyValidationError) ErrorName() string {
-	return "GatewayKasResponse_TunnelReadyValidationError"
-}
-
-// Error satisfies the builtin error interface
-func (e GatewayKasResponse_TunnelReadyValidationError) Error() string {
-	cause := ""
-	if e.cause != nil {
-		cause = fmt.Sprintf(" | caused by: %v", e.cause)
-	}
-
-	key := ""
-	if e.key {
-		key = "key for "
-	}
-
-	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_TunnelReady.%s: %s%s",
-		key,
-		e.field,
-		e.reason,
-		cause)
-}
-
-var _ error = GatewayKasResponse_TunnelReadyValidationError{}
-
-var _ interface {
-	Field() string
-	Reason() string
-	Key() bool
-	Cause() error
-	ErrorName() string
-} = GatewayKasResponse_TunnelReadyValidationError{}
-
-// Validate checks the field values on GatewayKasResponse_NoTunnel with the
-// rules defined in the proto definition for this message. If any rules are
-// violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_NoTunnel) Validate() error {
-	return m.validate(false)
-}
-
-// ValidateAll checks the field values on GatewayKasResponse_NoTunnel with the
+// ValidateAll checks the field values on GatewayResponse_TunnelReady with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_NoTunnelMultiError, or nil if none found.
-func (m *GatewayKasResponse_NoTunnel) ValidateAll() error {
+// GatewayResponse_TunnelReadyMultiError, or nil if none found.
+func (m *GatewayResponse_TunnelReady) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse_NoTunnel) validate(all bool) error {
+func (m *GatewayResponse_TunnelReady) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2264,19 +2159,19 @@ func (m *GatewayKasResponse_NoTunnel) validate(all bool) error {
 	var errors []error
 
 	if len(errors) > 0 {
-		return GatewayKasResponse_NoTunnelMultiError(errors)
+		return GatewayResponse_TunnelReadyMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponse_NoTunnelMultiError is an error wrapping multiple
-// validation errors returned by GatewayKasResponse_NoTunnel.ValidateAll() if
+// GatewayResponse_TunnelReadyMultiError is an error wrapping multiple
+// validation errors returned by GatewayResponse_TunnelReady.ValidateAll() if
 // the designated constraints aren't met.
-type GatewayKasResponse_NoTunnelMultiError []error
+type GatewayResponse_TunnelReadyMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_NoTunnelMultiError) Error() string {
+func (m GatewayResponse_TunnelReadyMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2285,12 +2180,12 @@ func (m GatewayKasResponse_NoTunnelMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_NoTunnelMultiError) AllErrors() []error { return m }
+func (m GatewayResponse_TunnelReadyMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponse_NoTunnelValidationError is the validation error returned
-// by GatewayKasResponse_NoTunnel.Validate if the designated constraints
+// GatewayResponse_TunnelReadyValidationError is the validation error returned
+// by GatewayResponse_TunnelReady.Validate if the designated constraints
 // aren't met.
-type GatewayKasResponse_NoTunnelValidationError struct {
+type GatewayResponse_TunnelReadyValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2298,24 +2193,24 @@ type GatewayKasResponse_NoTunnelValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponse_NoTunnelValidationError) Field() string { return e.field }
+func (e GatewayResponse_TunnelReadyValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponse_NoTunnelValidationError) Reason() string { return e.reason }
+func (e GatewayResponse_TunnelReadyValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponse_NoTunnelValidationError) Cause() error { return e.cause }
+func (e GatewayResponse_TunnelReadyValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponse_NoTunnelValidationError) Key() bool { return e.key }
+func (e GatewayResponse_TunnelReadyValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponse_NoTunnelValidationError) ErrorName() string {
-	return "GatewayKasResponse_NoTunnelValidationError"
+func (e GatewayResponse_TunnelReadyValidationError) ErrorName() string {
+	return "GatewayResponse_TunnelReadyValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponse_NoTunnelValidationError) Error() string {
+func (e GatewayResponse_TunnelReadyValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2327,14 +2222,14 @@ func (e GatewayKasResponse_NoTunnelValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_NoTunnel.%s: %s%s",
+		"invalid %sGatewayResponse_TunnelReady.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponse_NoTunnelValidationError{}
+var _ error = GatewayResponse_TunnelReadyValidationError{}
 
 var _ interface {
 	Field() string
@@ -2342,24 +2237,126 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponse_NoTunnelValidationError{}
+} = GatewayResponse_TunnelReadyValidationError{}
 
-// Validate checks the field values on GatewayKasResponse_Header with the rules
+// Validate checks the field values on GatewayResponse_NoTunnel with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_Header) Validate() error {
+func (m *GatewayResponse_NoTunnel) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse_Header with the
+// ValidateAll checks the field values on GatewayResponse_NoTunnel with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_HeaderMultiError, or nil if none found.
-func (m *GatewayKasResponse_Header) ValidateAll() error {
+// GatewayResponse_NoTunnelMultiError, or nil if none found.
+func (m *GatewayResponse_NoTunnel) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse_Header) validate(all bool) error {
+func (m *GatewayResponse_NoTunnel) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(errors) > 0 {
+		return GatewayResponse_NoTunnelMultiError(errors)
+	}
+
+	return nil
+}
+
+// GatewayResponse_NoTunnelMultiError is an error wrapping multiple validation
+// errors returned by GatewayResponse_NoTunnel.ValidateAll() if the designated
+// constraints aren't met.
+type GatewayResponse_NoTunnelMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GatewayResponse_NoTunnelMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GatewayResponse_NoTunnelMultiError) AllErrors() []error { return m }
+
+// GatewayResponse_NoTunnelValidationError is the validation error returned by
+// GatewayResponse_NoTunnel.Validate if the designated constraints aren't met.
+type GatewayResponse_NoTunnelValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GatewayResponse_NoTunnelValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GatewayResponse_NoTunnelValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GatewayResponse_NoTunnelValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GatewayResponse_NoTunnelValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GatewayResponse_NoTunnelValidationError) ErrorName() string {
+	return "GatewayResponse_NoTunnelValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GatewayResponse_NoTunnelValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGatewayResponse_NoTunnel.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GatewayResponse_NoTunnelValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GatewayResponse_NoTunnelValidationError{}
+
+// Validate checks the field values on GatewayResponse_Header with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GatewayResponse_Header) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GatewayResponse_Header with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GatewayResponse_HeaderMultiError, or nil if none found.
+func (m *GatewayResponse_Header) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GatewayResponse_Header) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2384,7 +2381,7 @@ func (m *GatewayKasResponse_Header) validate(all bool) error {
 				switch v := interface{}(val).(type) {
 				case interface{ ValidateAll() error }:
 					if err := v.ValidateAll(); err != nil {
-						errors = append(errors, GatewayKasResponse_HeaderValidationError{
+						errors = append(errors, GatewayResponse_HeaderValidationError{
 							field:  fmt.Sprintf("Meta[%v]", key),
 							reason: "embedded message failed validation",
 							cause:  err,
@@ -2392,7 +2389,7 @@ func (m *GatewayKasResponse_Header) validate(all bool) error {
 					}
 				case interface{ Validate() error }:
 					if err := v.Validate(); err != nil {
-						errors = append(errors, GatewayKasResponse_HeaderValidationError{
+						errors = append(errors, GatewayResponse_HeaderValidationError{
 							field:  fmt.Sprintf("Meta[%v]", key),
 							reason: "embedded message failed validation",
 							cause:  err,
@@ -2401,7 +2398,7 @@ func (m *GatewayKasResponse_Header) validate(all bool) error {
 				}
 			} else if v, ok := interface{}(val).(interface{ Validate() error }); ok {
 				if err := v.Validate(); err != nil {
-					return GatewayKasResponse_HeaderValidationError{
+					return GatewayResponse_HeaderValidationError{
 						field:  fmt.Sprintf("Meta[%v]", key),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -2413,19 +2410,19 @@ func (m *GatewayKasResponse_Header) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GatewayKasResponse_HeaderMultiError(errors)
+		return GatewayResponse_HeaderMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponse_HeaderMultiError is an error wrapping multiple validation
-// errors returned by GatewayKasResponse_Header.ValidateAll() if the
-// designated constraints aren't met.
-type GatewayKasResponse_HeaderMultiError []error
+// GatewayResponse_HeaderMultiError is an error wrapping multiple validation
+// errors returned by GatewayResponse_Header.ValidateAll() if the designated
+// constraints aren't met.
+type GatewayResponse_HeaderMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_HeaderMultiError) Error() string {
+func (m GatewayResponse_HeaderMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2434,11 +2431,11 @@ func (m GatewayKasResponse_HeaderMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_HeaderMultiError) AllErrors() []error { return m }
+func (m GatewayResponse_HeaderMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponse_HeaderValidationError is the validation error returned by
-// GatewayKasResponse_Header.Validate if the designated constraints aren't met.
-type GatewayKasResponse_HeaderValidationError struct {
+// GatewayResponse_HeaderValidationError is the validation error returned by
+// GatewayResponse_Header.Validate if the designated constraints aren't met.
+type GatewayResponse_HeaderValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2446,24 +2443,24 @@ type GatewayKasResponse_HeaderValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponse_HeaderValidationError) Field() string { return e.field }
+func (e GatewayResponse_HeaderValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponse_HeaderValidationError) Reason() string { return e.reason }
+func (e GatewayResponse_HeaderValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponse_HeaderValidationError) Cause() error { return e.cause }
+func (e GatewayResponse_HeaderValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponse_HeaderValidationError) Key() bool { return e.key }
+func (e GatewayResponse_HeaderValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponse_HeaderValidationError) ErrorName() string {
-	return "GatewayKasResponse_HeaderValidationError"
+func (e GatewayResponse_HeaderValidationError) ErrorName() string {
+	return "GatewayResponse_HeaderValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponse_HeaderValidationError) Error() string {
+func (e GatewayResponse_HeaderValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2475,14 +2472,14 @@ func (e GatewayKasResponse_HeaderValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_Header.%s: %s%s",
+		"invalid %sGatewayResponse_Header.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponse_HeaderValidationError{}
+var _ error = GatewayResponse_HeaderValidationError{}
 
 var _ interface {
 	Field() string
@@ -2490,24 +2487,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponse_HeaderValidationError{}
+} = GatewayResponse_HeaderValidationError{}
 
-// Validate checks the field values on GatewayKasResponse_Message with the
-// rules defined in the proto definition for this message. If any rules are
+// Validate checks the field values on GatewayResponse_Message with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_Message) Validate() error {
+func (m *GatewayResponse_Message) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse_Message with the
+// ValidateAll checks the field values on GatewayResponse_Message with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_MessageMultiError, or nil if none found.
-func (m *GatewayKasResponse_Message) ValidateAll() error {
+// GatewayResponse_MessageMultiError, or nil if none found.
+func (m *GatewayResponse_Message) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse_Message) validate(all bool) error {
+func (m *GatewayResponse_Message) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2517,19 +2514,19 @@ func (m *GatewayKasResponse_Message) validate(all bool) error {
 	// no validation rules for Data
 
 	if len(errors) > 0 {
-		return GatewayKasResponse_MessageMultiError(errors)
+		return GatewayResponse_MessageMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponse_MessageMultiError is an error wrapping multiple
-// validation errors returned by GatewayKasResponse_Message.ValidateAll() if
-// the designated constraints aren't met.
-type GatewayKasResponse_MessageMultiError []error
+// GatewayResponse_MessageMultiError is an error wrapping multiple validation
+// errors returned by GatewayResponse_Message.ValidateAll() if the designated
+// constraints aren't met.
+type GatewayResponse_MessageMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_MessageMultiError) Error() string {
+func (m GatewayResponse_MessageMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2538,11 +2535,11 @@ func (m GatewayKasResponse_MessageMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_MessageMultiError) AllErrors() []error { return m }
+func (m GatewayResponse_MessageMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponse_MessageValidationError is the validation error returned
-// by GatewayKasResponse_Message.Validate if the designated constraints aren't met.
-type GatewayKasResponse_MessageValidationError struct {
+// GatewayResponse_MessageValidationError is the validation error returned by
+// GatewayResponse_Message.Validate if the designated constraints aren't met.
+type GatewayResponse_MessageValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2550,24 +2547,24 @@ type GatewayKasResponse_MessageValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponse_MessageValidationError) Field() string { return e.field }
+func (e GatewayResponse_MessageValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponse_MessageValidationError) Reason() string { return e.reason }
+func (e GatewayResponse_MessageValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponse_MessageValidationError) Cause() error { return e.cause }
+func (e GatewayResponse_MessageValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponse_MessageValidationError) Key() bool { return e.key }
+func (e GatewayResponse_MessageValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponse_MessageValidationError) ErrorName() string {
-	return "GatewayKasResponse_MessageValidationError"
+func (e GatewayResponse_MessageValidationError) ErrorName() string {
+	return "GatewayResponse_MessageValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponse_MessageValidationError) Error() string {
+func (e GatewayResponse_MessageValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2579,14 +2576,14 @@ func (e GatewayKasResponse_MessageValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_Message.%s: %s%s",
+		"invalid %sGatewayResponse_Message.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponse_MessageValidationError{}
+var _ error = GatewayResponse_MessageValidationError{}
 
 var _ interface {
 	Field() string
@@ -2594,24 +2591,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponse_MessageValidationError{}
+} = GatewayResponse_MessageValidationError{}
 
-// Validate checks the field values on GatewayKasResponse_Trailer with the
-// rules defined in the proto definition for this message. If any rules are
+// Validate checks the field values on GatewayResponse_Trailer with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_Trailer) Validate() error {
+func (m *GatewayResponse_Trailer) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse_Trailer with the
+// ValidateAll checks the field values on GatewayResponse_Trailer with the
 // rules defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_TrailerMultiError, or nil if none found.
-func (m *GatewayKasResponse_Trailer) ValidateAll() error {
+// GatewayResponse_TrailerMultiError, or nil if none found.
+func (m *GatewayResponse_Trailer) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse_Trailer) validate(all bool) error {
+func (m *GatewayResponse_Trailer) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2636,7 +2633,7 @@ func (m *GatewayKasResponse_Trailer) validate(all bool) error {
 				switch v := interface{}(val).(type) {
 				case interface{ ValidateAll() error }:
 					if err := v.ValidateAll(); err != nil {
-						errors = append(errors, GatewayKasResponse_TrailerValidationError{
+						errors = append(errors, GatewayResponse_TrailerValidationError{
 							field:  fmt.Sprintf("Meta[%v]", key),
 							reason: "embedded message failed validation",
 							cause:  err,
@@ -2644,7 +2641,7 @@ func (m *GatewayKasResponse_Trailer) validate(all bool) error {
 					}
 				case interface{ Validate() error }:
 					if err := v.Validate(); err != nil {
-						errors = append(errors, GatewayKasResponse_TrailerValidationError{
+						errors = append(errors, GatewayResponse_TrailerValidationError{
 							field:  fmt.Sprintf("Meta[%v]", key),
 							reason: "embedded message failed validation",
 							cause:  err,
@@ -2653,7 +2650,7 @@ func (m *GatewayKasResponse_Trailer) validate(all bool) error {
 				}
 			} else if v, ok := interface{}(val).(interface{ Validate() error }); ok {
 				if err := v.Validate(); err != nil {
-					return GatewayKasResponse_TrailerValidationError{
+					return GatewayResponse_TrailerValidationError{
 						field:  fmt.Sprintf("Meta[%v]", key),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -2665,19 +2662,19 @@ func (m *GatewayKasResponse_Trailer) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GatewayKasResponse_TrailerMultiError(errors)
+		return GatewayResponse_TrailerMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponse_TrailerMultiError is an error wrapping multiple
-// validation errors returned by GatewayKasResponse_Trailer.ValidateAll() if
-// the designated constraints aren't met.
-type GatewayKasResponse_TrailerMultiError []error
+// GatewayResponse_TrailerMultiError is an error wrapping multiple validation
+// errors returned by GatewayResponse_Trailer.ValidateAll() if the designated
+// constraints aren't met.
+type GatewayResponse_TrailerMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_TrailerMultiError) Error() string {
+func (m GatewayResponse_TrailerMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2686,11 +2683,11 @@ func (m GatewayKasResponse_TrailerMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_TrailerMultiError) AllErrors() []error { return m }
+func (m GatewayResponse_TrailerMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponse_TrailerValidationError is the validation error returned
-// by GatewayKasResponse_Trailer.Validate if the designated constraints aren't met.
-type GatewayKasResponse_TrailerValidationError struct {
+// GatewayResponse_TrailerValidationError is the validation error returned by
+// GatewayResponse_Trailer.Validate if the designated constraints aren't met.
+type GatewayResponse_TrailerValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2698,24 +2695,24 @@ type GatewayKasResponse_TrailerValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponse_TrailerValidationError) Field() string { return e.field }
+func (e GatewayResponse_TrailerValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponse_TrailerValidationError) Reason() string { return e.reason }
+func (e GatewayResponse_TrailerValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponse_TrailerValidationError) Cause() error { return e.cause }
+func (e GatewayResponse_TrailerValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponse_TrailerValidationError) Key() bool { return e.key }
+func (e GatewayResponse_TrailerValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponse_TrailerValidationError) ErrorName() string {
-	return "GatewayKasResponse_TrailerValidationError"
+func (e GatewayResponse_TrailerValidationError) ErrorName() string {
+	return "GatewayResponse_TrailerValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponse_TrailerValidationError) Error() string {
+func (e GatewayResponse_TrailerValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2727,14 +2724,14 @@ func (e GatewayKasResponse_TrailerValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_Trailer.%s: %s%s",
+		"invalid %sGatewayResponse_Trailer.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponse_TrailerValidationError{}
+var _ error = GatewayResponse_TrailerValidationError{}
 
 var _ interface {
 	Field() string
@@ -2742,24 +2739,24 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponse_TrailerValidationError{}
+} = GatewayResponse_TrailerValidationError{}
 
-// Validate checks the field values on GatewayKasResponse_Error with the rules
+// Validate checks the field values on GatewayResponse_Error with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
-func (m *GatewayKasResponse_Error) Validate() error {
+func (m *GatewayResponse_Error) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on GatewayKasResponse_Error with the
-// rules defined in the proto definition for this message. If any rules are
+// ValidateAll checks the field values on GatewayResponse_Error with the rules
+// defined in the proto definition for this message. If any rules are
 // violated, the result is a list of violation errors wrapped in
-// GatewayKasResponse_ErrorMultiError, or nil if none found.
-func (m *GatewayKasResponse_Error) ValidateAll() error {
+// GatewayResponse_ErrorMultiError, or nil if none found.
+func (m *GatewayResponse_Error) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *GatewayKasResponse_Error) validate(all bool) error {
+func (m *GatewayResponse_Error) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -2767,7 +2764,7 @@ func (m *GatewayKasResponse_Error) validate(all bool) error {
 	var errors []error
 
 	if m.GetStatus() == nil {
-		err := GatewayKasResponse_ErrorValidationError{
+		err := GatewayResponse_ErrorValidationError{
 			field:  "Status",
 			reason: "value is required",
 		}
@@ -2781,7 +2778,7 @@ func (m *GatewayKasResponse_Error) validate(all bool) error {
 		switch v := interface{}(m.GetStatus()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, GatewayKasResponse_ErrorValidationError{
+				errors = append(errors, GatewayResponse_ErrorValidationError{
 					field:  "Status",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2789,7 +2786,7 @@ func (m *GatewayKasResponse_Error) validate(all bool) error {
 			}
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
-				errors = append(errors, GatewayKasResponse_ErrorValidationError{
+				errors = append(errors, GatewayResponse_ErrorValidationError{
 					field:  "Status",
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -2798,7 +2795,7 @@ func (m *GatewayKasResponse_Error) validate(all bool) error {
 		}
 	} else if v, ok := interface{}(m.GetStatus()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
-			return GatewayKasResponse_ErrorValidationError{
+			return GatewayResponse_ErrorValidationError{
 				field:  "Status",
 				reason: "embedded message failed validation",
 				cause:  err,
@@ -2807,19 +2804,19 @@ func (m *GatewayKasResponse_Error) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return GatewayKasResponse_ErrorMultiError(errors)
+		return GatewayResponse_ErrorMultiError(errors)
 	}
 
 	return nil
 }
 
-// GatewayKasResponse_ErrorMultiError is an error wrapping multiple validation
-// errors returned by GatewayKasResponse_Error.ValidateAll() if the designated
+// GatewayResponse_ErrorMultiError is an error wrapping multiple validation
+// errors returned by GatewayResponse_Error.ValidateAll() if the designated
 // constraints aren't met.
-type GatewayKasResponse_ErrorMultiError []error
+type GatewayResponse_ErrorMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m GatewayKasResponse_ErrorMultiError) Error() string {
+func (m GatewayResponse_ErrorMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -2828,11 +2825,11 @@ func (m GatewayKasResponse_ErrorMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m GatewayKasResponse_ErrorMultiError) AllErrors() []error { return m }
+func (m GatewayResponse_ErrorMultiError) AllErrors() []error { return m }
 
-// GatewayKasResponse_ErrorValidationError is the validation error returned by
-// GatewayKasResponse_Error.Validate if the designated constraints aren't met.
-type GatewayKasResponse_ErrorValidationError struct {
+// GatewayResponse_ErrorValidationError is the validation error returned by
+// GatewayResponse_Error.Validate if the designated constraints aren't met.
+type GatewayResponse_ErrorValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -2840,24 +2837,24 @@ type GatewayKasResponse_ErrorValidationError struct {
 }
 
 // Field function returns field value.
-func (e GatewayKasResponse_ErrorValidationError) Field() string { return e.field }
+func (e GatewayResponse_ErrorValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e GatewayKasResponse_ErrorValidationError) Reason() string { return e.reason }
+func (e GatewayResponse_ErrorValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e GatewayKasResponse_ErrorValidationError) Cause() error { return e.cause }
+func (e GatewayResponse_ErrorValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e GatewayKasResponse_ErrorValidationError) Key() bool { return e.key }
+func (e GatewayResponse_ErrorValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e GatewayKasResponse_ErrorValidationError) ErrorName() string {
-	return "GatewayKasResponse_ErrorValidationError"
+func (e GatewayResponse_ErrorValidationError) ErrorName() string {
+	return "GatewayResponse_ErrorValidationError"
 }
 
 // Error satisfies the builtin error interface
-func (e GatewayKasResponse_ErrorValidationError) Error() string {
+func (e GatewayResponse_ErrorValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -2869,14 +2866,14 @@ func (e GatewayKasResponse_ErrorValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sGatewayKasResponse_Error.%s: %s%s",
+		"invalid %sGatewayResponse_Error.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = GatewayKasResponse_ErrorValidationError{}
+var _ error = GatewayResponse_ErrorValidationError{}
 
 var _ interface {
 	Field() string
@@ -2884,4 +2881,4 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = GatewayKasResponse_ErrorValidationError{}
+} = GatewayResponse_ErrorValidationError{}

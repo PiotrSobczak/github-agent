@@ -232,7 +232,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 
 		// 3. Wait for the other kas to say it's ready to start streaming i.e. has a suitable tunnel to an agent
 		err = f.gatewayKasVisitor.Visit(kasStream,
-			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayKasResponse_NoTunnel) error {
+			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
 				if !noTunnelSent {                                               // send only once
 					noTunnelSent = true
@@ -245,7 +245,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 				}
 				return nil
 			}),
-			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayKasResponse_TunnelReady) error {
+			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("Ready")
 				return tunnelReadySentinelError
 			}),
@@ -258,7 +258,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 		case tunnelReadySentinelError:
 			// fallthrough
 		default:
-			f.rpcApi.HandleProcessingError(log, f.agentId, "RecvMsg(GatewayKasResponse)", err)
+			f.rpcApi.HandleProcessingError(log, f.agentId, "RecvMsg(GatewayResponse)", err)
 			return nil, retry.Backoff
 		}
 

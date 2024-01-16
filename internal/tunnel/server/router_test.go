@@ -283,7 +283,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
@@ -445,7 +445,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayKasResponse{})
+	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)

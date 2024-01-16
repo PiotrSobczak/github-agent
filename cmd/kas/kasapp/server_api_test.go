@@ -106,7 +106,7 @@ func TestRemoveRandomPort(t *testing.T) {
 }
 
 func TestRedisMarshalAndUnmarshal(t *testing.T) {
-	mIn := &rpc.GatewayKasResponse_Header{
+	mIn := &rpc.GatewayResponse_Header{
 		Meta: map[string]*prototool.Values{
 			"key": {Value: []string{"1", "2"}},
 		},
