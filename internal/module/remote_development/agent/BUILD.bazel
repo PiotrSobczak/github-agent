@@ -50,6 +50,7 @@ go_custom_test(
     name = "agent_test",
     srcs = [
         "error_details_tracker_test.go",
+        "flaky_test.go",
         "mock_test.go",
         "module_test.go",
         "persisted_state_test.go",
