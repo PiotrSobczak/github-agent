@@ -74,7 +74,7 @@ type Config struct {
 
 // API provides the API for the module to use.
 type API interface {
-	modshared.Api
+	modshared.API
 	// OnGitPushEvent runs the given callback function for a received git push event.
 	// The git push event may come from any GitLab project and as such it's up to the
 	// callback to filter out the events that it's interested in.

@@ -55,7 +55,7 @@ func newServerFromConfig(config *modserver.Config) *server {
 				gitopsCfg.ProjectInfoCacheErrorTtl.AsDuration(),
 				&redistool.ErrCacher[projectInfoCacheKey]{
 					Log:          config.Log,
-					ErrRep:       modshared.ApiToErrReporter(config.API),
+					ErrRep:       modshared.APIToErrReporter(config.API),
 					Client:       config.RedisClient,
 					ErrMarshaler: prototool.ProtoErrMarshaler{},
 					KeyToRedisKey: func(cacheKey projectInfoCacheKey) string {

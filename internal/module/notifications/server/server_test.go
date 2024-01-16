@@ -61,7 +61,7 @@ func TestServer_GitPushEvent_FailedPublish(t *testing.T) {
 	rpcApi.EXPECT().Log().Return(zap.NewNop())
 	givenErr := errors.New("some error")
 	rpcApi.EXPECT().
-		HandleProcessingError(gomock.Any(), modshared.NoAgentId, gomock.Any(), givenErr)
+		HandleProcessingError(gomock.Any(), modshared.NoAgentID, gomock.Any(), givenErr)
 
 	// setup server under test
 	s := newServer(func(ctx context.Context, e proto.Message) error {

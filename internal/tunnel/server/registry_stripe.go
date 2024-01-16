@@ -78,7 +78,7 @@ type agentId2tunInfo struct {
 
 type registryStripe struct {
 	log                 *zap.Logger
-	api                 modshared.Api
+	api                 modshared.API
 	tracer              trace.Tracer
 	tunnelStreamVisitor *grpctool.StreamVisitor
 	tunnelTracker       Tracker
@@ -450,7 +450,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	}
 
 	if stoppedTun > 0 || abortedFtr > 0 {
-		r.api.HandleProcessingError(ctx, r.log, modshared.NoAgentId, "Stopped tunnels and aborted find requests", fmt.Errorf("num_tunnels=%d, num_find_requests=%d", stoppedTun, abortedFtr))
+		r.api.HandleProcessingError(ctx, r.log, modshared.NoAgentID, "Stopped tunnels and aborted find requests", fmt.Errorf("num_tunnels=%d, num_find_requests=%d", stoppedTun, abortedFtr))
 	}
 	return stoppedTun, abortedFtr
 }

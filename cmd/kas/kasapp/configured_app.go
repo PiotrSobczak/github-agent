@@ -213,7 +213,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
 	srvApi := newServerApi(a.Log, sentryHub, redisClient)
-	errRep := modshared.ApiToErrReporter(srvApi)
+	errRep := modshared.APIToErrReporter(srvApi)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
@@ -868,7 +868,7 @@ func (a *tokenLimiterApi) Log() *zap.Logger {
 }
 
 func (a *tokenLimiterApi) HandleProcessingError(msg string, err error) {
-	a.rpcApi.HandleProcessingError(a.rpcApi.Log(), modshared.NoAgentId, msg, err)
+	a.rpcApi.HandleProcessingError(a.rpcApi.Log(), modshared.NoAgentID, msg, err)
 }
 
 func (a *tokenLimiterApi) RequestKey() []byte {

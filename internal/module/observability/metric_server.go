@@ -102,7 +102,7 @@ func execProbeMap(ctx context.Context, probes map[string]Probe) error {
 
 type MetricServer struct {
 	Log *zap.Logger
-	Api modshared.Api
+	Api modshared.API
 	// Name is the name of the application.
 	Name                  string
 	Listener              net.Listener
@@ -201,5 +201,5 @@ func (s *MetricServer) pprofHandler(mux *http.ServeMux) {
 }
 
 func (s *MetricServer) logAndCapture(ctx context.Context, msg string, err error) {
-	s.Api.HandleProcessingError(ctx, s.Log, modshared.NoAgentId, msg, err)
+	s.Api.HandleProcessingError(ctx, s.Log, modshared.NoAgentID, msg, err)
 }

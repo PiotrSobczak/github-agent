@@ -63,7 +63,7 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceId(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	apiObj.HandleProcessingError(context.Background(), log, modshared.NoAgentId, "Bla", err)
+	apiObj.HandleProcessingError(context.Background(), log, modshared.NoAgentID, "Bla", err)
 }
 
 func setupApi(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverApi, trace.TraceID) {

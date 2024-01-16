@@ -17,7 +17,7 @@ const (
 )
 
 const (
-	NoAgentId int64 = 0
+	NoAgentID int64 = 0
 )
 
 type Factory interface {
@@ -27,11 +27,11 @@ type Factory interface {
 	StartStopPhase() ModuleStartStopPhase
 }
 
-// Api provides the API for the module to use.
-type Api interface {
+// API provides the API for the module to use.
+type API interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error)
+	HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error)
 }
 
 // RPCAPI provides the API for the module's gRPC handlers to use.
@@ -40,7 +40,7 @@ type RPCAPI interface {
 	Log() *zap.Logger
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error)
+	HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error)
 	// HandleIoError can be used to handle I/O error produced by gRPC Send(), Recv() methods or any other I/O error.
 	// It returns an error, compatible with gRPC status package.
 	HandleIoError(log *zap.Logger, msg string, err error) error
@@ -57,16 +57,16 @@ type RPCAPI interface {
 	PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error
 }
 
-func ApiToErrReporter(api Api) errz.ErrReporter {
+func APIToErrReporter(api API) errz.ErrReporter {
 	return &errReporter{
-		Api: api,
+		API: api,
 	}
 }
 
 type errReporter struct {
-	Api Api
+	API API
 }
 
 func (r *errReporter) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
-	r.Api.HandleProcessingError(ctx, log, NoAgentId, msg, err)
+	r.API.HandleProcessingError(ctx, log, NoAgentID, msg, err)
 }

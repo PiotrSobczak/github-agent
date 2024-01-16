@@ -20,7 +20,7 @@ type module struct {
 	logLevel            zap.AtomicLevel
 	grpcLogLevel        zap.AtomicLevel
 	defaultGrpcLogLevel agentcfg.LogLevelEnum
-	api                 modshared.Api
+	api                 modshared.API
 	gatherer            prometheus.Gatherer
 	registerer          prometheus.Registerer
 	listener            func() (net.Listener, error)

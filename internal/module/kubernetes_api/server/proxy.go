@@ -182,7 +182,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
 		log.Debug(msg, logz.UrlPath(r.URL.Path), logz.UrlPathPrefix(p.urlPathPrefix))
-		return log, modshared.NoAgentId, &grpctool.ErrResp{
+		return log, modshared.NoAgentID, &grpctool.ErrResp{
 			StatusCode: http.StatusBadRequest,
 			Msg:        msg,
 		}
@@ -223,7 +223,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 	if err != nil {
 		msg := "Unauthorized"
 		log.Debug(msg, logz.Error(err))
-		return log, modshared.NoAgentId, nil, &grpctool.ErrResp{
+		return log, modshared.NoAgentID, nil, &grpctool.ErrResp{
 			StatusCode: http.StatusUnauthorized,
 			Msg:        msg,
 			Err:        err,

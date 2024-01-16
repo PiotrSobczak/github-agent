@@ -45,7 +45,7 @@ func (m *module) Run(ctx context.Context) error {
 func (m *module) sendUsage(ctx context.Context) {
 	if err := m.sendUsageInternal(ctx); err != nil {
 		if !errz.ContextDone(err) {
-			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentId, "Failed to send usage data", err)
+			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentID, "Failed to send usage data", err)
 		}
 	}
 }

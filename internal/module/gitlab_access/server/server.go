@@ -30,7 +30,7 @@ func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
 	grpc2http := grpctool.InboundGrpcToOutboundHttp{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentId, msg, err)
+			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, msg, err)
 		},
 		HandleIoError: func(msg string, err error) error {
 			return rpcAPI.HandleIoError(log, msg, err)
