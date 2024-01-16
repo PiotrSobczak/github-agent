@@ -6,8 +6,10 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
 	protoenc "google.golang.org/grpc/encoding/proto"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -56,7 +58,12 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		Revision:   []byte(fullRefName),
 	}, grpc.ForceCodec(pollingCodec{}))
 	if err != nil {
-		return nil, err // don't wrap
+		switch status.Code(err) { // nolint:exhaustive
+		case codes.NotFound:
+			return nil, NewNotFoundError("FindCommit", fullRefName)
+		default:
+			return nil, NewRpcError(err, "FindCommit", fullRefName)
+		}
 	}
 	if commit.Commit == nil {
 		return &PollInfo{
