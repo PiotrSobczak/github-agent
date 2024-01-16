@@ -111,6 +111,7 @@
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | command | [string](#string) |  | Command to run to get configuration YAML that is merged on top of this configuration file. File path resolution: - Absolute file paths (e.g. &#34;/opt/my_script.sh&#34;) are used as is. - Relative file paths (e.g. &#34;./my_script.sh&#34;) are resolved against the working directory of kas (not kas&#39; binary directory). - File names without the path component (e.g. &#34;my_script.sh&#34;) are resolved using the PATH environment variable. See https://pkg.go.dev/os/exec for the details on how that works. |
+| command_arguments | [string](#string) | repeated | Arguments to pass to the command. |
 
 
 
