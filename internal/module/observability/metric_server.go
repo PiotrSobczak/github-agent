@@ -106,7 +106,7 @@ type MetricServer struct {
 	// Name is the name of the application.
 	Name                  string
 	Listener              net.Listener
-	PrometheusUrlPath     string
+	PrometheusURLPath     string
 	LivenessProbeUrlPath  string
 	ReadinessProbeUrlPath string
 	Gatherer              prometheus.Gatherer
@@ -180,7 +180,7 @@ func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 
 func (s *MetricServer) prometheusHandler(mux *http.ServeMux) {
 	mux.Handle(
-		s.PrometheusUrlPath,
+		s.PrometheusURLPath,
 		s.setHeader(promhttp.InstrumentMetricHandler(s.Registerer, promhttp.HandlerFor(s.Gatherer, promhttp.HandlerOpts{
 			Timeout: defaultMaxRequestDuration,
 		}))),

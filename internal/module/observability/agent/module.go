@@ -75,7 +75,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 					Api:                   m.api,
 					Name:                  m.serverName,
 					Listener:              lis,
-					PrometheusUrlPath:     prometheusURLPath,
+					PrometheusURLPath:     prometheusURLPath,
 					LivenessProbeUrlPath:  livenessProbeURLPath,
 					ReadinessProbeUrlPath: readinessProbeURLPath,
 					Gatherer:              m.gatherer,
