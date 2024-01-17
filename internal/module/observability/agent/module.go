@@ -29,7 +29,7 @@ type module struct {
 
 const (
 	prometheusURLPath     = "/metrics"
-	livenessProbeUrlPath  = "/liveness"
+	livenessProbeURLPath  = "/liveness"
 	readinessProbeUrlPath = "/readiness"
 )
 
@@ -76,7 +76,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 					Name:                  m.serverName,
 					Listener:              lis,
 					PrometheusUrlPath:     prometheusURLPath,
-					LivenessProbeUrlPath:  livenessProbeUrlPath,
+					LivenessProbeUrlPath:  livenessProbeURLPath,
 					ReadinessProbeUrlPath: readinessProbeUrlPath,
 					Gatherer:              m.gatherer,
 					Registerer:            m.registerer,
