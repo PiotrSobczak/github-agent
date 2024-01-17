@@ -10,7 +10,7 @@ const (
 	defaultObservabilityListenAddress         = "127.0.0.1:8151"
 	defaultObservabilityPrometheusURLPath     = "/metrics"
 	defaultObservabilityLivenessProbeURLPath  = "/liveness"
-	defaultObservabilityReadinessProbeUrlPath = "/readiness"
+	defaultObservabilityReadinessProbeURLPath = "/readiness"
 
 	defaultGRPCLogLevel = kascfg.LogLevelEnum_error
 )
@@ -38,5 +38,5 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	prototool.String(&o.LivenessProbe.UrlPath, defaultObservabilityLivenessProbeURLPath)
 
 	prototool.NotNil(&o.ReadinessProbe)
-	prototool.String(&o.ReadinessProbe.UrlPath, defaultObservabilityReadinessProbeUrlPath)
+	prototool.String(&o.ReadinessProbe.UrlPath, defaultObservabilityReadinessProbeURLPath)
 }
