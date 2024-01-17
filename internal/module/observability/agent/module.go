@@ -19,7 +19,7 @@ type module struct {
 	log                 *zap.Logger
 	logLevel            zap.AtomicLevel
 	grpcLogLevel        zap.AtomicLevel
-	defaultGrpcLogLevel agentcfg.LogLevelEnum
+	defaultGRPCLogLevel agentcfg.LogLevelEnum
 	api                 modshared.API
 	gatherer            prometheus.Gatherer
 	registerer          prometheus.Registerer
@@ -105,7 +105,7 @@ func (m *module) Name() string {
 
 func (m *module) defaultAndValidateLogging(logging *agentcfg.LoggingCF) error {
 	if logging.GrpcLevel == nil {
-		logging.GrpcLevel = &m.defaultGrpcLogLevel
+		logging.GrpcLevel = &m.defaultGRPCLogLevel
 	}
 	_, err := logz.LevelFromString(logging.Level.String())
 	if err != nil {

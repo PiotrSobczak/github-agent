@@ -12,7 +12,7 @@ const (
 	defaultObservabilityLivenessProbeUrlPath  = "/liveness"
 	defaultObservabilityReadinessProbeUrlPath = "/readiness"
 
-	defaultGrpcLogLevel = kascfg.LogLevelEnum_error
+	defaultGRPCLogLevel = kascfg.LogLevelEnum_error
 )
 
 func ApplyDefaults(config *kascfg.ConfigurationFile) {
@@ -30,7 +30,7 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 
 	prototool.NotNil(&o.Logging)
 	if o.Logging.GrpcLevel == nil {
-		x := defaultGrpcLogLevel
+		x := defaultGRPCLogLevel
 		o.Logging.GrpcLevel = &x
 	}
 
