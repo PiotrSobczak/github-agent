@@ -16,7 +16,7 @@ import (
 
 type Factory struct {
 	LogLevel            zap.AtomicLevel
-	GrpcLogLevel        zap.AtomicLevel
+	GRPCLogLevel        zap.AtomicLevel
 	DefaultGrpcLogLevel agentcfg.LogLevelEnum
 	Gatherer            prometheus.Gatherer
 	Registerer          prometheus.Registerer
@@ -48,7 +48,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	return &module{
 		log:                 config.Log,
 		logLevel:            f.LogLevel,
-		grpcLogLevel:        f.GrpcLogLevel,
+		grpcLogLevel:        f.GRPCLogLevel,
 		defaultGrpcLogLevel: f.DefaultGrpcLogLevel,
 		api:                 config.API,
 		gatherer:            f.Gatherer,
