@@ -34,12 +34,12 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
-	serverRpcApi := mock_modserver.NewMockAgentRPCAPI(ctrl)
-	serverRpcApi.EXPECT().
+	serverRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	serverRPCAPI.EXPECT().
 		Log().
 		Return(log).
 		AnyTimes()
-	serverRpcApi.EXPECT().
+	serverRPCAPI.EXPECT().
 		PollWithBackoff(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 			for {
@@ -50,8 +50,9 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 			}
 		}).
 		MinTimes(1)
+
 	tunnelTracker := mock_tunnel_tunserver.NewMockTracker(ctrl)
-	agentServer := serverConstructAgentServer(ctx, serverRpcApi)
+	agentServer := serverConstructAgentServer(ctx, serverRPCAPI)
 	agentServerListener := grpctool.NewDialListener()
 
 	internalListener := grpctool.NewDialListener()
@@ -100,7 +101,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 				serverStartInternalServer(stage, internalServer, internalListener)
 			},
 		)
-	}, kasConn, internalServerConn, serverRpcApi, tunnelTracker
+	}, kasConn, internalServerConn, serverRPCAPI, tunnelTracker
 }
 
 func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
