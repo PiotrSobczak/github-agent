@@ -91,7 +91,7 @@ func TestConfigChange(t *testing.T) {
 
 			mod := module{
 				log: zaptest.NewLogger(t),
-				api: newMockApi(t),
+				api: newMockAPI(t),
 				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
 					return mock, nil
 				},

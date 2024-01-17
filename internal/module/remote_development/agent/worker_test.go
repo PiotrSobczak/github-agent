@@ -13,7 +13,7 @@ import (
 
 func TestFullSyncExecution(t *testing.T) {
 	logger := zaptest.NewLogger(t)
-	mockAPI := newMockApi(t)
+	mockAPI := newMockAPI(t)
 
 	// the following section is being run as a flaky test as it relies on real timers and hence
 	// the test results can be flaky. Running the test via runFlakyTest allows the wrapped section
@@ -60,7 +60,7 @@ func TestFullSyncExecution(t *testing.T) {
 	})
 }
 
-func newMockApi(t *testing.T) *mock_modagent.MockAPI {
+func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
 	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
 	mockAPI.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
 
