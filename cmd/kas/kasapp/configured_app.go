@@ -140,6 +140,7 @@ func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
 }
 
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
+	a.Log.Sugar().Infof("Running KAS %s", kasServerName())
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
 	goCollector := collectors.NewGoCollector()
