@@ -30,7 +30,7 @@ type module struct {
 const (
 	prometheusURLPath     = "/metrics"
 	livenessProbeURLPath  = "/liveness"
-	readinessProbeUrlPath = "/readiness"
+	readinessProbeURLPath = "/readiness"
 )
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
@@ -77,7 +77,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 					Listener:              lis,
 					PrometheusUrlPath:     prometheusURLPath,
 					LivenessProbeUrlPath:  livenessProbeURLPath,
-					ReadinessProbeUrlPath: readinessProbeUrlPath,
+					ReadinessProbeUrlPath: readinessProbeURLPath,
 					Gatherer:              m.gatherer,
 					Registerer:            m.registerer,
 					ProbeRegistry:         observability.NewProbeRegistry(),
