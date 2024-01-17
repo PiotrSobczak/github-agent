@@ -261,8 +261,8 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 	factories := []modagent.Factory{
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
-			GrpcLogLevel:        a.GrpcLogLevel,
-			DefaultGrpcLogLevel: defaultGrpcLogLevel,
+			GRPCLogLevel:        a.GrpcLogLevel,
+			DefaultGRPCLogLevel: defaultGrpcLogLevel,
 			Gatherer:            reg,
 			Registerer:          reg,
 			ListenNetwork:       a.ObservabilityListenNetwork,

@@ -19,7 +19,7 @@ type module struct {
 	log                 *zap.Logger
 	logLevel            zap.AtomicLevel
 	grpcLogLevel        zap.AtomicLevel
-	defaultGrpcLogLevel agentcfg.LogLevelEnum
+	defaultGRPCLogLevel agentcfg.LogLevelEnum
 	api                 modshared.API
 	gatherer            prometheus.Gatherer
 	registerer          prometheus.Registerer
@@ -28,9 +28,9 @@ type module struct {
 }
 
 const (
-	prometheusUrlPath     = "/metrics"
-	livenessProbeUrlPath  = "/liveness"
-	readinessProbeUrlPath = "/readiness"
+	prometheusURLPath     = "/metrics"
+	livenessProbeURLPath  = "/liveness"
+	readinessProbeURLPath = "/readiness"
 )
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
@@ -72,12 +72,12 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 
 				metricSrv := observability.MetricServer{
 					Log:                   m.log,
-					Api:                   m.api,
+					API:                   m.api,
 					Name:                  m.serverName,
 					Listener:              lis,
-					PrometheusUrlPath:     prometheusUrlPath,
-					LivenessProbeUrlPath:  livenessProbeUrlPath,
-					ReadinessProbeUrlPath: readinessProbeUrlPath,
+					PrometheusURLPath:     prometheusURLPath,
+					LivenessProbeURLPath:  livenessProbeURLPath,
+					ReadinessProbeURLPath: readinessProbeURLPath,
 					Gatherer:              m.gatherer,
 					Registerer:            m.registerer,
 					ProbeRegistry:         observability.NewProbeRegistry(),
@@ -105,7 +105,7 @@ func (m *module) Name() string {
 
 func (m *module) defaultAndValidateLogging(logging *agentcfg.LoggingCF) error {
 	if logging.GrpcLevel == nil {
-		logging.GrpcLevel = &m.defaultGrpcLogLevel
+		logging.GrpcLevel = &m.defaultGRPCLogLevel
 	}
 	_, err := logz.LevelFromString(logging.Level.String())
 	if err != nil {

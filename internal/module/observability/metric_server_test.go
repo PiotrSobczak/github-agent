@@ -23,16 +23,16 @@ func TestMetricServer(t *testing.T) {
 	require.NoError(t, err)
 	defer listener.Close()
 	logger := zaptest.NewLogger(t)
-	mockApi := mock_modserver.NewMockAPI(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	probeRegistry := observability.NewProbeRegistry()
 	metricSrv := observability.MetricServer{
-		Api:                   mockApi,
+		API:                   mockAPI,
 		Log:                   logger,
 		Name:                  "test-server",
 		Listener:              listener,
-		PrometheusUrlPath:     "/metrics",
-		LivenessProbeUrlPath:  "/liveness",
-		ReadinessProbeUrlPath: "/readiness",
+		PrometheusURLPath:     "/metrics",
+		LivenessProbeURLPath:  "/liveness",
+		ReadinessProbeURLPath: "/readiness",
 		Gatherer:              prometheus.DefaultGatherer,
 		Registerer:            prometheus.DefaultRegisterer,
 		ProbeRegistry:         probeRegistry,
@@ -69,7 +69,7 @@ func TestMetricServer(t *testing.T) {
 		probeRegistry.RegisterLivenessProbe("test-liveness", func(ctx context.Context) error {
 			return probeErr
 		})
-		mockApi.EXPECT().
+		mockAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "LivenessProbe failed", expectedErr)
 		rec = httpGet(t, "/liveness")
 		httpResponse = rec.Result()
@@ -83,7 +83,7 @@ func TestMetricServer(t *testing.T) {
 
 		// fails when toggle has not been called
 		expectedErr := fmt.Errorf("test-readiness-toggle: %w", fmt.Errorf("not ready yet"))
-		mockApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "ReadinessProbe failed", expectedErr)
+		mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "ReadinessProbe failed", expectedErr)
 		rec := httpGet(t, "/readiness")
 		httpResponse := rec.Result()
 		require.Equal(t, http.StatusInternalServerError, httpResponse.StatusCode)
@@ -104,7 +104,7 @@ func TestMetricServer(t *testing.T) {
 		probeRegistry.RegisterReadinessProbe("test-readiness", func(ctx context.Context) error {
 			return probeErr
 		})
-		mockApi.EXPECT().
+		mockAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "ReadinessProbe failed", expectedErr)
 
 		rec = httpGet(t, "/readiness")

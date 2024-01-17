@@ -29,8 +29,8 @@ func TestServer_GitPushEvent_SuccessfulPublish(t *testing.T) {
 	// GIVEN
 	// setup test fixtures
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
-	ctx := modshared.InjectRPCAPI(context.Background(), rpcApi)
+	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
+	ctx := modshared.InjectRPCAPI(context.Background(), rpcAPI)
 
 	var gotEvent proto.Message
 	// setup server under test
@@ -56,11 +56,11 @@ func TestServer_GitPushEvent_FailedPublish(t *testing.T) {
 	// GIVEN
 	// setup test fixtures
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
-	ctx := modshared.InjectRPCAPI(context.Background(), rpcApi)
-	rpcApi.EXPECT().Log().Return(zap.NewNop())
+	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
+	ctx := modshared.InjectRPCAPI(context.Background(), rpcAPI)
+	rpcAPI.EXPECT().Log().Return(zap.NewNop())
 	givenErr := errors.New("some error")
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), modshared.NoAgentID, gomock.Any(), givenErr)
 
 	// setup server under test

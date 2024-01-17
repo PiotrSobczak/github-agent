@@ -102,13 +102,13 @@ func execProbeMap(ctx context.Context, probes map[string]Probe) error {
 
 type MetricServer struct {
 	Log *zap.Logger
-	Api modshared.API
+	API modshared.API
 	// Name is the name of the application.
 	Name                  string
 	Listener              net.Listener
-	PrometheusUrlPath     string
-	LivenessProbeUrlPath  string
-	ReadinessProbeUrlPath string
+	PrometheusURLPath     string
+	LivenessProbeURLPath  string
+	ReadinessProbeURLPath string
 	Gatherer              prometheus.Gatherer
 	Registerer            prometheus.Registerer
 	ProbeRegistry         *ProbeRegistry
@@ -153,7 +153,7 @@ func (s *MetricServer) setPprofTimeout(next http.Handler) http.Handler {
 
 func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 	mux.Handle(
-		s.LivenessProbeUrlPath,
+		s.LivenessProbeURLPath,
 		s.setHeader(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 			err := s.ProbeRegistry.Liveness(request.Context())
 			if err != nil {
@@ -165,7 +165,7 @@ func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 		})),
 	)
 	mux.Handle(
-		s.ReadinessProbeUrlPath,
+		s.ReadinessProbeURLPath,
 		s.setHeader(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 			err := s.ProbeRegistry.Readiness(request.Context())
 			if err != nil {
@@ -180,7 +180,7 @@ func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 
 func (s *MetricServer) prometheusHandler(mux *http.ServeMux) {
 	mux.Handle(
-		s.PrometheusUrlPath,
+		s.PrometheusURLPath,
 		s.setHeader(promhttp.InstrumentMetricHandler(s.Registerer, promhttp.HandlerFor(s.Gatherer, promhttp.HandlerOpts{
 			Timeout: defaultMaxRequestDuration,
 		}))),
@@ -201,5 +201,5 @@ func (s *MetricServer) pprofHandler(mux *http.ServeMux) {
 }
 
 func (s *MetricServer) logAndCapture(ctx context.Context, msg string, err error) {
-	s.Api.HandleProcessingError(ctx, s.Log, modshared.NoAgentID, msg, err)
+	s.API.HandleProcessingError(ctx, s.Log, modshared.NoAgentID, msg, err)
 }

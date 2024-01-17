@@ -39,12 +39,12 @@ func (m *module) Run(ctx context.Context) (retErr error) {
 
 	metricSrv := observability.MetricServer{
 		Log:                   m.log,
-		Api:                   m.api,
+		API:                   m.api,
 		Name:                  m.serverName,
 		Listener:              lis,
-		PrometheusUrlPath:     m.cfg.Prometheus.UrlPath,
-		LivenessProbeUrlPath:  m.cfg.LivenessProbe.UrlPath,
-		ReadinessProbeUrlPath: m.cfg.ReadinessProbe.UrlPath,
+		PrometheusURLPath:     m.cfg.Prometheus.UrlPath,
+		LivenessProbeURLPath:  m.cfg.LivenessProbe.UrlPath,
+		ReadinessProbeURLPath: m.cfg.ReadinessProbe.UrlPath,
 		Gatherer:              m.gatherer,
 		Registerer:            m.registerer,
 		ProbeRegistry:         m.probeRegistry,
