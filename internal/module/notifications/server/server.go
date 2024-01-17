@@ -26,8 +26,8 @@ type server struct {
 func (s *server) GitPushEvent(ctx context.Context, req *rpc.GitPushEventRequest) (*rpc.GitPushEventResponse, error) {
 	err := s.publishEvent(ctx, req.Event)
 	if err != nil {
-		rpcApi := modshared.RPCAPIFromContext(ctx)
-		rpcApi.HandleProcessingError(rpcApi.Log(), modshared.NoAgentID, "Failed to publish received git push event", err)
+		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), modshared.NoAgentID, "Failed to publish received git push event", err)
 		return nil, status.Errorf(codes.Unavailable, "Failed to publish received git push event: %v", err)
 	}
 	return &rpc.GitPushEventResponse{}, nil
