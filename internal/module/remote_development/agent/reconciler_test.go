@@ -597,7 +597,7 @@ func (r *ReconcilerTestSuite) SetupTest() {
 
 	r.runner = reconciler{
 		log:                zaptest.NewLogger(r.T()),
-		agentId:            testhelpers.AgentId,
+		agentID:            testhelpers.AgentId,
 		api:                r.mockApi,
 		pollConfig:         testhelpers.NewPollConfig(time.Second),
 		stateTracker:       newPersistedStateTracker(),

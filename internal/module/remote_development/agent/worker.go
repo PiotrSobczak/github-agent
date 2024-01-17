@@ -19,7 +19,7 @@ type worker struct {
 }
 
 func (w *worker) Run(ctx context.Context) error {
-	agentId, err := w.api.GetAgentId(ctx)
+	agentID, err := w.api.GetAgentId(ctx)
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func (w *worker) Run(ctx context.Context) error {
 			execError := activeReconciler.Run(ctx)
 			if execError != nil {
 				w.api.HandleProcessingError(
-					ctx, w.log, agentId,
+					ctx, w.log, agentID,
 					"Remote Dev - full sync cycle ended with error", execError,
 				)
 			}
@@ -97,7 +97,7 @@ func (w *worker) Run(ctx context.Context) error {
 			execError := activeReconciler.Run(ctx)
 			if execError != nil {
 				w.api.HandleProcessingError(
-					ctx, w.log, agentId,
+					ctx, w.log, agentID,
 					"Remote Dev - partial sync cycle ended with error", execError,
 				)
 			}

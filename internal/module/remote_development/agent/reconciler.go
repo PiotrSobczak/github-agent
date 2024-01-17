@@ -45,7 +45,7 @@ const (
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
 	log          *zap.Logger
-	agentId      int64
+	agentID      int64
 	api          modagent.API
 	pollConfig   retry.PollConfigFactory
 	stateTracker *persistedStateTracker
