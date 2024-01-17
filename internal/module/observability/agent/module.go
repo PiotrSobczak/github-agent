@@ -77,7 +77,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 					Listener:              lis,
 					PrometheusURLPath:     prometheusURLPath,
 					LivenessProbeURLPath:  livenessProbeURLPath,
-					ReadinessProbeUrlPath: readinessProbeURLPath,
+					ReadinessProbeURLPath: readinessProbeURLPath,
 					Gatherer:              m.gatherer,
 					Registerer:            m.registerer,
 					ProbeRegistry:         observability.NewProbeRegistry(),

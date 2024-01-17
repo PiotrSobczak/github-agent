@@ -44,7 +44,7 @@ func (m *module) Run(ctx context.Context) (retErr error) {
 		Listener:              lis,
 		PrometheusURLPath:     m.cfg.Prometheus.UrlPath,
 		LivenessProbeURLPath:  m.cfg.LivenessProbe.UrlPath,
-		ReadinessProbeUrlPath: m.cfg.ReadinessProbe.UrlPath,
+		ReadinessProbeURLPath: m.cfg.ReadinessProbe.UrlPath,
 		Gatherer:              m.gatherer,
 		Registerer:            m.registerer,
 		ProbeRegistry:         m.probeRegistry,

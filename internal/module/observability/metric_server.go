@@ -108,7 +108,7 @@ type MetricServer struct {
 	Listener              net.Listener
 	PrometheusURLPath     string
 	LivenessProbeURLPath  string
-	ReadinessProbeUrlPath string
+	ReadinessProbeURLPath string
 	Gatherer              prometheus.Gatherer
 	Registerer            prometheus.Registerer
 	ProbeRegistry         *ProbeRegistry
@@ -165,7 +165,7 @@ func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 		})),
 	)
 	mux.Handle(
-		s.ReadinessProbeUrlPath,
+		s.ReadinessProbeURLPath,
 		s.setHeader(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 			err := s.ProbeRegistry.Readiness(request.Context())
 			if err != nil {

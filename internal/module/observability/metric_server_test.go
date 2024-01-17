@@ -32,7 +32,7 @@ func TestMetricServer(t *testing.T) {
 		Listener:              listener,
 		PrometheusURLPath:     "/metrics",
 		LivenessProbeURLPath:  "/liveness",
-		ReadinessProbeUrlPath: "/readiness",
+		ReadinessProbeURLPath: "/readiness",
 		Gatherer:              prometheus.DefaultGatherer,
 		Registerer:            prometheus.DefaultRegisterer,
 		ProbeRegistry:         probeRegistry,
