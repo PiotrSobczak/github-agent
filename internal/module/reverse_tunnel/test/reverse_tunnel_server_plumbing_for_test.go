@@ -188,7 +188,7 @@ type serverRPCAPIForTest struct {
 	modshared.RPCAPIStub
 }
 
-func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
+func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
 	log.Error(msg, logz.Error(err))
 }
 
