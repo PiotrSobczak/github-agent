@@ -230,11 +230,11 @@ switched_rules_by_language(
 # Images are managed by https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/-/tree/main/renovate/projects/gitlab-agent.config.js
 # DO NOT EDIT ================ START
 
-# nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian11
+# nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian12
 oci_pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:112a87f19e83c83711cc81ce8ed0b4d79acd65789682a6a272df57c4a0858534",
-    image = "gcr.io/distroless/static-debian11",
+    digest = "sha256:39ae7f0201fee13b777a3e4a5a9326a8889269172c8b4f4289d9f19c831f45f4",
+    image = "gcr.io/distroless/static-debian12",
     platforms = [
         "linux/amd64",
         "linux/arm/v7",
@@ -242,11 +242,11 @@ oci_pull(
     ],
 )
 
-# debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian11
+# debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian12
 oci_pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:2482afe69bed977063bfe29ac52bc3ef1a11b6794e3b28539bc91d7b9c2fcb7d",
-    image = "gcr.io/distroless/base-debian11",
+    digest = "sha256:8548e3041a2cc583998c6a6beabf13ae93e6b006a5f6a6194966b4327ea741f5",
+    image = "gcr.io/distroless/base-debian12",
     platforms = [
         "linux/amd64",
         "linux/arm/v7",
