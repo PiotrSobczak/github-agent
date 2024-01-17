@@ -8,7 +8,7 @@ import (
 const (
 	defaultObservabilityListenNetwork         = "tcp"
 	defaultObservabilityListenAddress         = "127.0.0.1:8151"
-	defaultObservabilityPrometheusUrlPath     = "/metrics"
+	defaultObservabilityPrometheusURLPath     = "/metrics"
 	defaultObservabilityLivenessProbeUrlPath  = "/liveness"
 	defaultObservabilityReadinessProbeUrlPath = "/readiness"
 
@@ -24,7 +24,7 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	prototool.String(&o.Listen.Address, defaultObservabilityListenAddress)
 
 	prototool.NotNil(&o.Prometheus)
-	prototool.String(&o.Prometheus.UrlPath, defaultObservabilityPrometheusUrlPath)
+	prototool.String(&o.Prometheus.UrlPath, defaultObservabilityPrometheusURLPath)
 
 	prototool.NotNil(&o.Sentry)
 
