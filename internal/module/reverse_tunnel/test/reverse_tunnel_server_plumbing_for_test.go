@@ -33,7 +33,7 @@ import (
 func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_tunnel_tunserver.MockTracker) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockAPI(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	serverRpcApi := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	serverRpcApi.EXPECT().
 		Log().
@@ -56,7 +56,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 
 	internalListener := grpctool.NewDialListener()
 	tr := noop.NewTracerProvider().Tracer("test")
-	tunnelRegistry, err := tunserver.NewRegistry(log, mockApi, tr, time.Minute, time.Minute, tunnelTracker)
+	tunnelRegistry, err := tunserver.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
 
 	internalServer := serverConstructInternalServer(ctx, log)
