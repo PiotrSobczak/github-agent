@@ -312,7 +312,7 @@ type serverTestingServer struct {
 
 func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerStream) error {
 	ctx := server.Context()
-	rpcApi := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGrpcMethod(sts.Method())
 	_, th := s.tunnelFinder.FindTunnel(ctx, testhelpers.AgentId, service, method)
@@ -322,7 +322,7 @@ func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerS
 		return status.FromContextError(err).Err()
 	}
 	defer tun.Done(ctx)
-	return tun.ForwardStream(rpcApi.Log(), rpcApi, server, streamingCallback{incomingStream: server})
+	return tun.ForwardStream(rpcAPI.Log(), rpcAPI, server, streamingCallback{incomingStream: server})
 }
 
 // registerTestingServer is a test.RegisterTestingServer clone that's been modified to be compatible with
