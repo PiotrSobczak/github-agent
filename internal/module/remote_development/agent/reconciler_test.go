@@ -22,7 +22,7 @@ type ReconcilerTestSuite struct {
 	suite.Suite
 
 	runner        reconciler
-	mockApi       *mock_modagent.MockAPI
+	mockAPI       *mock_modagent.MockAPI
 	mockInformer  *mockInformer
 	mockK8sClient *MockClient
 }
@@ -49,7 +49,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
 
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 	err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
@@ -62,7 +62,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	// info with termination progress as Terminating
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Terminating")
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminating)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
@@ -75,7 +75,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	// agent will no longer report its termination progress to Rails as it has been already reported
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial),
 		r.generateRailsResponse(),
 	)
@@ -89,7 +89,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
@@ -100,7 +100,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 
 	// In the next cycle, no more information for the terminated workspace will be shared with rails as there is
 	// no information about this workspace either in agent's internal state nor in the cluster
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
 	err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
@@ -127,7 +127,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 
 	// in the first cycle, rails shares intent terminate the running workspace
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 	err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
@@ -137,7 +137,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	// However, due to API error when communicating with Rails, the reporting fails and will be retried in the subsequent partial sync
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
 	r.expectRequestAndReturnError(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 	)
 	err = r.runner.Run(ctx)
@@ -148,7 +148,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	// Finally, agent will retry reporting the termination progress for workspace which will succeed now
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
@@ -170,7 +170,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	}
 
 	// step1: expect nothing in rails req, get creation req in rails resp => expect changes to be applied
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace)))
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace)))
 	err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
@@ -184,7 +184,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoForNonTerminatedWorkspace(currentWorkspaceState)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
@@ -199,7 +199,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoForNonTerminatedWorkspace(currentWorkspaceState)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
@@ -209,7 +209,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
 
 	// step4: nothing changes in resource, expect rails req to not contain workspace metadata, expect metadata to be present in tracker (but not in terminated tracker)
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
 	err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
@@ -226,7 +226,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 
 	// step1: expect nothing in rails req, get creation req in rails resp => changes should FAIL to apply
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypeFull),
 		r.generateRailsResponse(
 			r.generateInfoForWorkspaceChanges(
@@ -251,7 +251,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	// step 2: expect applier error details in Rails request and ensure tracked error is purged
 	// from the tracker
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(
 			WorkspaceUpdateTypePartial,
 			r.agentInfoWithApplierErrors(currentWorkspaceState, applierError),
@@ -287,7 +287,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 
 	// In the first cycle, the terminated workspace will be tracked by terminationTracker
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, "Running")
-	r.expectRequestAndReturnReply(r.mockApi, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 
 	err := r.runner.Run(ctx)
 	r.NoError(err)
@@ -296,7 +296,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	// In the next partial sync, agent is expected to not find the workspace in the cluster and consequently
 	// inform Rails that the workspace has already been deleted
 	r.expectRequestAndReturnReply(
-		r.mockApi,
+		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(terminatedWorkspace, TerminationProgressTerminated)),
 		r.generateRailsResponse(r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)),
 	)
@@ -426,7 +426,7 @@ func (r *ReconcilerTestSuite) generateRailsResponse(infos ...*WorkspaceRailsInfo
 	return ResponsePayload{WorkspaceRailsInfos: infos}
 }
 
-func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
+func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockAPI *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
 	extractRequestPayload := func(dataReader io.ReadCloser) RequestPayload {
 		var request RequestPayload
 
@@ -439,7 +439,7 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent
 		return request
 	}
 
-	mockApi.EXPECT().
+	mockAPI.EXPECT().
 		MakeGitLabRequest(gomock.Any(), "/reconcile", gomock.Any()).Times(1).
 		DoAndReturn(func(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
 			requestConfig, err := modagent.ApplyRequestOptions(opts)
@@ -460,7 +460,7 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockApi *mock_modagent
 		})
 }
 
-func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockApi *mock_modagent.MockAPI, expectedRequest RequestPayload) {
+func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockAPI *mock_modagent.MockAPI, expectedRequest RequestPayload) {
 	extractRequestPayload := func(dataReader io.ReadCloser) RequestPayload {
 		var request RequestPayload
 
@@ -473,7 +473,7 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockApi *mock_modagent
 		return request
 	}
 
-	mockApi.EXPECT().
+	mockAPI.EXPECT().
 		MakeGitLabRequest(gomock.Any(), "/reconcile", gomock.Any()).Times(1).
 		DoAndReturn(func(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
 			requestConfig, err := modagent.ApplyRequestOptions(opts)
@@ -583,22 +583,22 @@ func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(name string) *parsedWorksp
 
 func (r *ReconcilerTestSuite) SetupTest() {
 	ctrl := gomock.NewController(r.T())
-	r.mockApi = mock_modagent.NewMockAPI(ctrl)
+	r.mockAPI = mock_modagent.NewMockAPI(ctrl)
 
 	r.mockK8sClient = NewMockClient()
 	r.mockInformer = newMockInformer()
 
 	// this should ideally be called once per run
 	//  however, since each test may have multiple runs, this is just put here for simplicity
-	r.mockApi.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
+	r.mockAPI.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
 
 	// this may be called in cases where the reconciliation loop results in applier errors
-	r.mockApi.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	r.runner = reconciler{
 		log:                zaptest.NewLogger(r.T()),
 		agentID:            testhelpers.AgentId,
-		api:                r.mockApi,
+		api:                r.mockAPI,
 		pollConfig:         testhelpers.NewPollConfig(time.Second),
 		stateTracker:       newPersistedStateTracker(),
 		informer:           r.mockInformer,
