@@ -107,7 +107,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
 	_, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		return &serverRpcApiForTest{
+		return &serverRPCAPIForTest{
 			RPCAPIStub: modshared.RPCAPIStub{
 				StreamCtx: ctx,
 				Logger:    log,
@@ -184,15 +184,15 @@ func serverStartAgentServer(stage stager.Stage, agentServer *grpc.Server, agentS
 	}, func() {})
 }
 
-type serverRpcApiForTest struct {
+type serverRPCAPIForTest struct {
 	modshared.RPCAPIStub
 }
 
-func (a *serverRpcApiForTest) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
+func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
 	log.Error(msg, logz.Error(err))
 }
 
-func (a *serverRpcApiForTest) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPIForTest) HandleIoError(log *zap.Logger, msg string, err error) error {
 	log.Debug(msg, logz.Error(err))
 	return grpctool.HandleIoError(msg, err)
 }
