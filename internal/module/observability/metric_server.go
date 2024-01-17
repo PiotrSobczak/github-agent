@@ -107,7 +107,7 @@ type MetricServer struct {
 	Name                  string
 	Listener              net.Listener
 	PrometheusURLPath     string
-	LivenessProbeUrlPath  string
+	LivenessProbeURLPath  string
 	ReadinessProbeUrlPath string
 	Gatherer              prometheus.Gatherer
 	Registerer            prometheus.Registerer
@@ -153,7 +153,7 @@ func (s *MetricServer) setPprofTimeout(next http.Handler) http.Handler {
 
 func (s *MetricServer) probesHandler(mux *http.ServeMux) {
 	mux.Handle(
-		s.LivenessProbeUrlPath,
+		s.LivenessProbeURLPath,
 		s.setHeader(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 			err := s.ProbeRegistry.Liveness(request.Context())
 			if err != nil {

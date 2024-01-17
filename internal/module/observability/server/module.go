@@ -43,7 +43,7 @@ func (m *module) Run(ctx context.Context) (retErr error) {
 		Name:                  m.serverName,
 		Listener:              lis,
 		PrometheusURLPath:     m.cfg.Prometheus.UrlPath,
-		LivenessProbeUrlPath:  m.cfg.LivenessProbe.UrlPath,
+		LivenessProbeURLPath:  m.cfg.LivenessProbe.UrlPath,
 		ReadinessProbeUrlPath: m.cfg.ReadinessProbe.UrlPath,
 		Gatherer:              m.gatherer,
 		Registerer:            m.registerer,
