@@ -26,7 +26,7 @@ func TestMetricServer(t *testing.T) {
 	mockApi := mock_modserver.NewMockAPI(ctrl)
 	probeRegistry := observability.NewProbeRegistry()
 	metricSrv := observability.MetricServer{
-		Api:                   mockApi,
+		API:                   mockApi,
 		Log:                   logger,
 		Name:                  "test-server",
 		Listener:              listener,

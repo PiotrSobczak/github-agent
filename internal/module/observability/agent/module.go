@@ -72,7 +72,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 
 				metricSrv := observability.MetricServer{
 					Log:                   m.log,
-					Api:                   m.api,
+					API:                   m.api,
 					Name:                  m.serverName,
 					Listener:              lis,
 					PrometheusURLPath:     prometheusURLPath,
