@@ -37,9 +37,9 @@ const (
 )
 
 var (
-	_ Handler = &Registry{}
-	_ Finder  = &Registry{}
-	_ Querier = &Registry{}
+	_ Handler      = &Registry{}
+	_ TunnelFinder = &Registry{}
+	_ Querier      = &Registry{}
 )
 
 func TestStopUnregistersAllConnections(t *testing.T) {

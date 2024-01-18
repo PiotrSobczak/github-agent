@@ -41,7 +41,7 @@ type FindHandle interface {
 	Done(ctx context.Context)
 }
 
-type Finder interface {
+type TunnelFinder interface {
 	// FindTunnel starts searching for a tunnel to a matching agentk.
 	// Found tunnel is:
 	// - to an agent with provided id.
@@ -56,7 +56,7 @@ type Finder interface {
 type Router struct {
 	kasPool          grpctool.PoolInterface
 	tunnelQuerier    PollingQuerier
-	tunnelFinder     Finder
+	tunnelFinder     TunnelFinder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
 	// internalServer is the internal gRPC server for use inside of kas.
@@ -73,7 +73,7 @@ type Router struct {
 	tryNewKasInterval  time.Duration
 }
 
-func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder Finder, ownPrivateApiUrl string,
+func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
