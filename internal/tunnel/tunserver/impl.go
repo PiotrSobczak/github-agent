@@ -23,16 +23,16 @@ type StateType int
 const (
 	// zero value is invalid to catch initialization bugs.
 	_ StateType = iota
-	// stateReady - tunnel is owned by the registry and is ready to be found and used for forwarding.
-	stateReady
-	// stateFound - tunnel is not owned by registry, was found and about to be used for forwarding.
-	stateFound
-	// stateForwarding - tunnel is not owned by registry, is being used for forwarding.
-	stateForwarding
-	// stateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
-	stateDone
-	// stateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
-	stateContextDone
+	// StateReady - tunnel is owned by the registry and is ready to be found and used for forwarding.
+	StateReady
+	// StateFound - tunnel is not owned by registry, was found and about to be used for forwarding.
+	StateFound
+	// StateForwarding - tunnel is not owned by registry, is being used for forwarding.
+	StateForwarding
+	// StateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
+	StateDone
+	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
+	StateContextDone
 )
 
 const (

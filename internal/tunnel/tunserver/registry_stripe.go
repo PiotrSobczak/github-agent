@@ -143,7 +143,7 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 				continue
 			}
 			// Suitable tunnel found!
-			tun.State = stateFound
+			tun.State = StateFound
 			retTun <- tun // must not block because the reception is below
 			found = true
 			r.unregisterTunnelLocked(ctx, tun)
@@ -196,7 +196,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		TunnelRetErr: retErr,
 		AgentID:      agentId,
 		Descriptor:   descriptor.Descriptor_.ApiDescriptor,
-		State:        stateReady,
+		State:        StateReady,
 		OnForward:    r.onTunnelForward,
 		OnDone:       r.onTunnelDone,
 	}
@@ -208,26 +208,26 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		// Context canceled
 		r.mu.Lock()
 		switch tun.State {
-		case stateReady:
-			tun.State = stateContextDone
+		case StateReady:
+			tun.State = StateContextDone
 			r.unregisterTunnelLocked(ctx, tun) // nolint: contextcheck
 			r.mu.Unlock()
 			return nil
-		case stateFound:
+		case StateFound:
 			// Tunnel was found but hasn't been used yet, Done() hasn't been called.
-			// Set State to stateContextDone so that ForwardStream() errors out without doing any I/O.
-			tun.State = stateContextDone
+			// Set State to StateContextDone so that ForwardStream() errors out without doing any I/O.
+			tun.State = StateContextDone
 			r.mu.Unlock()
 			return nil
-		case stateForwarding:
+		case StateForwarding:
 			// I/O on the stream will error out, just wait for the return value.
 			r.mu.Unlock()
 			return <-retErr
-		case stateDone:
+		case StateDone:
 			// Forwarding has finished and then ctx signaled done. Return the result value from forwarding.
 			r.mu.Unlock()
 			return <-retErr
-		case stateContextDone:
+		case StateContextDone:
 			// Cannot happen twice.
 			r.mu.Unlock()
 			panic(errors.New("unreachable"))
@@ -256,7 +256,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *Tunnel
 			continue
 		}
 		// Waiting request found!
-		toReg.State = stateFound
+		toReg.State = StateFound
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
@@ -264,7 +264,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *Tunnel
 
 	// 2. Register the tunnel
 	shouldRegister := false
-	toReg.State = stateReady
+	toReg.State = StateReady
 	info, ok := r.tunsByAgentId[agentId]
 	if ok {
 		if len(info.tuns) == 0 { // no tunnels
@@ -345,16 +345,16 @@ func (r *registryStripe) onTunnelForward(tun *TunnelImpl) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	switch tun.State {
-	case stateReady:
+	case StateReady:
 		return status.Error(codes.Internal, "unreachable: ready -> forwarding should never happen")
-	case stateFound:
-		tun.State = stateForwarding
+	case StateFound:
+		tun.State = StateForwarding
 		return nil
-	case stateForwarding:
+	case StateForwarding:
 		return status.Error(codes.Internal, "ForwardStream() called more than once")
-	case stateDone:
+	case StateDone:
 		return status.Error(codes.Internal, "ForwardStream() called after Done()")
-	case stateContextDone:
+	case StateContextDone:
 		return status.Error(codes.Canceled, "ForwardStream() called on done stream")
 	default:
 		return status.Errorf(codes.Internal, "unreachable: invalid State: %d", tun.State)
@@ -372,16 +372,16 @@ func (r *registryStripe) onTunnelDone(ctx context.Context, tun *TunnelImpl) {
 
 func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *TunnelImpl) {
 	switch tun.State {
-	case stateReady:
+	case StateReady:
 		panic(errors.New("unreachable: ready -> done should never happen"))
-	case stateFound:
+	case StateFound:
 		// Tunnel was found but was not used, Done() was called. Just put it back.
 		r.registerTunnelLocked(ctx, tun)
-	case stateForwarding:
-		tun.State = stateDone
-	case stateDone:
+	case StateForwarding:
+		tun.State = StateDone
+	case StateDone:
 		panic(errors.New("Done() called more than once"))
-	case stateContextDone:
+	case StateContextDone:
 	// Done() called after cancelled context in HandleTunnel(). Nothing to do.
 	default:
 		// Should never happen
@@ -432,7 +432,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		} else {
 			for tun := range info.tuns {
 				stoppedTun++
-				tun.State = stateDone
+				tun.State = StateDone
 				tun.TunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
 			}
 			waitForIOs = append(waitForIOs, info.waitForIO)

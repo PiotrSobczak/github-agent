@@ -307,7 +307,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	assert.Eventually(t, func() bool {
 		agentStripe.mu.Lock()
 		defer agentStripe.mu.Unlock()
-		return tun.(*TunnelImpl).State == stateContextDone
+		return tun.(*TunnelImpl).State == StateContextDone
 	}, time.Second, 10*time.Millisecond)
 	tun.Done(context.Background())
 	th.Done(context.Background())
