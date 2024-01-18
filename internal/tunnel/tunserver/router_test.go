@@ -286,9 +286,9 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
-	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
+	routingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
-	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
+	routingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
 	require.NoError(t, err)
 	r := &Router{
 		kasPool: grpctool.NewPool(log, rep,
@@ -298,18 +298,18 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		),
-		tunnelQuerier:      querier,
-		tunnelFinder:       finder,
-		ownPrivateApiUrl:   "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:         testhelpers.NewPollConfig(time.Minute),
-		internalServer:     internalServer,
-		privateApiServer:   privateApiServer,
-		gatewayKasVisitor:  gatewayKasVisitor,
-		tracer:             tracenoop.NewTracerProvider().Tracer(routerTracerName),
-		kasRoutingDuration: kasRoutingDuration,
-		kasRoutingTimeout:  kasRoutingTimeout,
-		tunnelFindTimeout:  100 * time.Millisecond,
-		tryNewKasInterval:  20 * time.Millisecond,
+		tunnelQuerier:     querier,
+		tunnelFinder:      finder,
+		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
+		pollConfig:        testhelpers.NewPollConfig(time.Minute),
+		internalServer:    internalServer,
+		privateApiServer:  privateApiServer,
+		gatewayKasVisitor: gatewayKasVisitor,
+		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:   routingDuration,
+		routingTimeout:    routingTimeout,
+		tunnelFindTimeout: 100 * time.Millisecond,
+		tryNewKasInterval: 20 * time.Millisecond,
 	}
 	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group
@@ -448,25 +448,25 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
 	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
-	kasRoutingDuration, err := tm.Float64Histogram(kasRoutingDurationMetricName)
+	kasRoutingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
-	kasRoutingTimeout, err := tm.Int64Counter(kasRoutingTimeoutMetricName)
+	kasRoutingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
 	require.NoError(t, err)
 	r := &Router{
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
 		),
-		tunnelQuerier:      querier,
-		tunnelFinder:       finder,
-		ownPrivateApiUrl:   "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:         testhelpers.NewPollConfig(time.Minute),
-		internalServer:     internalServer,
-		privateApiServer:   privateApiServer,
-		gatewayKasVisitor:  gatewayKasVisitor,
-		tracer:             tracenoop.NewTracerProvider().Tracer(routerTracerName),
-		kasRoutingDuration: kasRoutingDuration,
-		kasRoutingTimeout:  kasRoutingTimeout,
-		tunnelFindTimeout:  20 * time.Second,
+		tunnelQuerier:     querier,
+		tunnelFinder:      finder,
+		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
+		pollConfig:        testhelpers.NewPollConfig(time.Minute),
+		internalServer:    internalServer,
+		privateApiServer:  privateApiServer,
+		gatewayKasVisitor: gatewayKasVisitor,
+		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:   kasRoutingDuration,
+		routingTimeout:    kasRoutingTimeout,
+		tunnelFindTimeout: 20 * time.Second,
 		// We don't want any nondeterministic polls to other KAS
 		tryNewKasInterval: 5 * time.Second,
 	}
