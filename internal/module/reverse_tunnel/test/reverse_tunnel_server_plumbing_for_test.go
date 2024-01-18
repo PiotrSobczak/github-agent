@@ -33,13 +33,13 @@ import (
 func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_tunnel_tunserver.MockTracker) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
-	mockApi := mock_modserver.NewMockAPI(ctrl)
-	serverRpcApi := mock_modserver.NewMockAgentRPCAPI(ctrl)
-	serverRpcApi.EXPECT().
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	serverRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	serverRPCAPI.EXPECT().
 		Log().
 		Return(log).
 		AnyTimes()
-	serverRpcApi.EXPECT().
+	serverRPCAPI.EXPECT().
 		PollWithBackoff(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 			for {
@@ -50,13 +50,14 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 			}
 		}).
 		MinTimes(1)
+
 	tunnelTracker := mock_tunnel_tunserver.NewMockTracker(ctrl)
-	agentServer := serverConstructAgentServer(ctx, serverRpcApi)
+	agentServer := serverConstructAgentServer(ctx, serverRPCAPI)
 	agentServerListener := grpctool.NewDialListener()
 
 	internalListener := grpctool.NewDialListener()
 	tr := noop.NewTracerProvider().Tracer("test")
-	tunnelRegistry, err := tunserver.NewRegistry(log, mockApi, tr, time.Minute, time.Minute, tunnelTracker)
+	tunnelRegistry, err := tunserver.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
 
 	internalServer := serverConstructInternalServer(ctx, log)
@@ -100,13 +101,13 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 				serverStartInternalServer(stage, internalServer, internalListener)
 			},
 		)
-	}, kasConn, internalServerConn, serverRpcApi, tunnelTracker
+	}, kasConn, internalServerConn, serverRPCAPI, tunnelTracker
 }
 
 func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
 	_, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		return &serverRpcApiForTest{
+		return &serverRPCAPIForTest{
 			RPCAPIStub: modshared.RPCAPIStub{
 				StreamCtx: ctx,
 				Logger:    log,
@@ -158,10 +159,10 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 	}, func() {})
 }
 
-func serverConstructAgentServer(ctx context.Context, rpcApi modserver.AgentRPCAPI) *grpc.Server {
+func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
 	kp, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
-		return rpcApi, nil
+		return rpcAPI, nil
 	}
 	return grpc.NewServer(
 		grpc.StatsHandler(sh),
@@ -183,15 +184,15 @@ func serverStartAgentServer(stage stager.Stage, agentServer *grpc.Server, agentS
 	}, func() {})
 }
 
-type serverRpcApiForTest struct {
+type serverRPCAPIForTest struct {
 	modshared.RPCAPIStub
 }
 
-func (a *serverRpcApiForTest) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
+func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
 	log.Error(msg, logz.Error(err))
 }
 
-func (a *serverRpcApiForTest) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPIForTest) HandleIoError(log *zap.Logger, msg string, err error) error {
 	log.Debug(msg, logz.Error(err))
 	return grpctool.HandleIoError(msg, err)
 }

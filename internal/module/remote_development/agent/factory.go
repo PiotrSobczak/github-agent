@@ -25,7 +25,7 @@ const (
 	backoffFactor = 2.0
 	jitter        = 1.0
 
-	agentIdLabelSelector = "agent.gitlab.com/id"
+	agentIDLabelSelector = "agent.gitlab.com/id"
 	resyncDuration       = 5 * time.Minute
 )
 
@@ -72,13 +72,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		log: config.Log,
 		api: config.API,
 		reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
-			agentId, err := config.API.GetAgentId(ctx)
+			agentID, err := config.API.GetAgentId(ctx)
 			if err != nil {
 				return nil, err
 			}
 
 			factory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(client, resyncDuration, corev1.NamespaceAll, func(opts *metav1.ListOptions) {
-				opts.LabelSelector = fmt.Sprintf("%s=%d", agentIdLabelSelector, agentId)
+				opts.LabelSelector = fmt.Sprintf("%s=%d", agentIDLabelSelector, agentID)
 			})
 			inf, err := newK8sInformer(config.Log, factory.ForResource(deploymentGVR).Informer())
 			if err != nil {
@@ -87,7 +87,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 			r := &reconciler{
 				log:                config.Log,
-				agentId:            agentId,
+				agentID:            agentID,
 				api:                config.API,
 				pollConfig:         pollFactory,
 				stateTracker:       newPersistedStateTracker(),

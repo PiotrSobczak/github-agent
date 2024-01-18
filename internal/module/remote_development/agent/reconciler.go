@@ -45,7 +45,7 @@ const (
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
 	log          *zap.Logger
-	agentId      int64
+	agentID      int64
 	api          modagent.API
 	pollConfig   retry.PollConfigFactory
 	stateTracker *persistedStateTracker
@@ -130,7 +130,7 @@ func (r *reconciler) Run(ctx context.Context) error {
 
 	// Submit the workspace update request to the Rails API. Sends the latest AgentInfos in the request,
 	// and receives the latest RailsInfos in the response.
-	workspaceRailsInfos, err := r.performWorkspaceUpdateRequestToRailsApi(ctx, updateType, workspaceAgentInfos)
+	workspaceRailsInfos, err := r.performWorkspaceUpdateRequestToRailsAPI(ctx, updateType, workspaceAgentInfos)
 	if err != nil {
 		return err
 	}
@@ -356,7 +356,7 @@ func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload 
 	}
 }
 
-func (r *reconciler) performWorkspaceUpdateRequestToRailsApi(
+func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	ctx context.Context,
 	updateType WorkspaceUpdateType,
 	workspaceAgentInfos []WorkspaceAgentInfo,

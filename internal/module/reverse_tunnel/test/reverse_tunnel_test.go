@@ -265,7 +265,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 	ctx, cancel := context.WithCancel(ctx)
 
 	// Construct server and agent components
-	runServer, kasConn, serverInternalServerConn, serverRpcApi, tunnelRegisterer := serverConstructComponents(ctx, t)
+	runServer, kasConn, serverInternalServerConn, serverRPCAPI, tunnelRegisterer := serverConstructComponents(ctx, t)
 	defer func() {
 		assert.NoError(t, kasConn.Close())
 		assert.NoError(t, serverInternalServerConn.Close())
@@ -275,11 +275,11 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 	}()
 	defer cancel()
 
-	agentApi := mock_modagent.NewMockAPI(gomock.NewController(t))
-	runAgent, agentInternalServer := agentConstructComponents(ctx, t, kasConn, agentApi)
+	agentAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
+	runAgent, agentInternalServer := agentConstructComponents(ctx, t, kasConn, agentAPI)
 	agentInfo := testhelpers.AgentInfoObj()
 
-	serverRpcApi.EXPECT().
+	serverRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(agentInfo, nil).
 		MinTimes(1)
@@ -312,7 +312,7 @@ type serverTestingServer struct {
 
 func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerStream) error {
 	ctx := server.Context()
-	rpcApi := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGrpcMethod(sts.Method())
 	_, th := s.tunnelFinder.FindTunnel(ctx, testhelpers.AgentId, service, method)
@@ -322,7 +322,7 @@ func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerS
 		return status.FromContextError(err).Err()
 	}
 	defer tun.Done(ctx)
-	return tun.ForwardStream(rpcApi.Log(), rpcApi, server, streamingCallback{incomingStream: server})
+	return tun.ForwardStream(rpcAPI.Log(), rpcAPI, server, streamingCallback{incomingStream: server})
 }
 
 // registerTestingServer is a test.RegisterTestingServer clone that's been modified to be compatible with

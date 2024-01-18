@@ -13,7 +13,7 @@ import (
 
 func TestFullSyncExecution(t *testing.T) {
 	logger := zaptest.NewLogger(t)
-	mockApi := newMockApi(t)
+	mockAPI := newMockAPI(t)
 
 	// the following section is being run as a flaky test as it relies on real timers and hence
 	// the test results can be flaky. Running the test via runFlakyTest allows the wrapped section
@@ -35,7 +35,7 @@ func TestFullSyncExecution(t *testing.T) {
 
 		w := &worker{
 			log:                 logger,
-			api:                 mockApi,
+			api:                 mockAPI,
 			partialSyncInterval: 30 * time.Millisecond,
 			fullSyncInterval:    70 * time.Millisecond,
 			reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
@@ -60,9 +60,9 @@ func TestFullSyncExecution(t *testing.T) {
 	})
 }
 
-func newMockApi(t *testing.T) *mock_modagent.MockAPI {
-	mockApi := mock_modagent.NewMockAPI(gomock.NewController(t))
-	mockApi.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
+func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
+	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
+	mockAPI.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
 
-	return mockApi
+	return mockAPI
 }

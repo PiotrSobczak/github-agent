@@ -28,8 +28,8 @@ var (
 func TestConnectAllowsValidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_tunserver.NewMockHandler(ctrl)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
-	mockRpcApi.EXPECT().
+	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
 		AnyTimes()
@@ -39,14 +39,14 @@ func TestConnectAllowsValidToken(t *testing.T) {
 	}
 	agentInfo := testhelpers.AgentInfoObj()
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(ctx).
 		MinTimes(1)
 	gomock.InOrder(
-		mockRpcApi.EXPECT().
+		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(agentInfo, nil),
 		h.EXPECT().
@@ -59,8 +59,8 @@ func TestConnectAllowsValidToken(t *testing.T) {
 func TestConnectRejectsInvalidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_tunserver.NewMockHandler(ctrl)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
-	mockRpcApi.EXPECT().
+	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
 		AnyTimes()
@@ -69,13 +69,13 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 		getAgentInfoPollConfig: retry.NewPollConfigFactory(0, defaultRetry()),
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(ctx).
 		MinTimes(1)
-	mockRpcApi.EXPECT().
+	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, errors.New("expected err"))
 	err := s.Connect(connectServer)
@@ -85,8 +85,8 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_tunserver.NewMockHandler(ctrl)
-	mockRpcApi := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 2)
-	mockRpcApi.EXPECT().
+	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 2)
+	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
 		AnyTimes()
@@ -95,7 +95,7 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 		getAgentInfoPollConfig: retry.NewPollConfigFactory(0, defaultRetry()),
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
-	ctx = modserver.InjectAgentRPCAPI(ctx, mockRpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -103,10 +103,10 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 		MinTimes(1)
 	agentInfo := testhelpers.AgentInfoObj()
 	gomock.InOrder(
-		mockRpcApi.EXPECT().
+		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(nil, status.Error(codes.Unavailable, "unavailable")),
-		mockRpcApi.EXPECT().
+		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(agentInfo, nil),
 		h.EXPECT().

@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.ClientConnInterface, agentApi *mock_modagent.MockAPI) (func(context.Context) error, *grpc.Server) {
+func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.ClientConnInterface, agentAPI *mock_modagent.MockAPI) (func(context.Context) error, *grpc.Server) {
 	log := zaptest.NewLogger(t)
 	internalListener := grpctool.NewDialListener()
 	internalServer := agentConstructInternalServer(ctx)
@@ -33,7 +33,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	}
 	config := &modagent.Config{
 		Log:     log,
-		API:     agentApi,
+		API:     agentAPI,
 		KasConn: kasConn,
 		Server:  internalServer,
 	}
