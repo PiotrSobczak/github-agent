@@ -19,12 +19,12 @@ import (
 )
 
 const (
-	kasRoutingStatusLabelName attribute.Key = "status"
+	routingStatusAttributeName attribute.Key = "status"
 )
 
 var (
-	kasRoutingStatusSuccessAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("success"))
-	kasRoutingStatusAbortedAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("aborted"))
+	routingStatusSuccessAttrSet = attribute.NewSet(routingStatusAttributeName.String("success"))
+	routingStatusAbortedAttrSet = attribute.NewSet(routingStatusAttributeName.String("aborted"))
 )
 
 // routeToGatewayTunserver is a gRPC handler that routes the request to another kas instance.
@@ -83,7 +83,7 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 			r.kasRoutingDuration.Record( // nolint: contextcheck
 				context.Background(),
 				float64(time.Since(startRouting))/float64(time.Second),
-				otelmetric.WithAttributeSet(kasRoutingStatusAbortedAttrSet),
+				otelmetric.WithAttributeSet(routingStatusAbortedAttrSet),
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
@@ -104,7 +104,7 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 	r.kasRoutingDuration.Record( // nolint: contextcheck
 		context.Background(),
 		float64(time.Since(startRouting))/float64(time.Second),
-		otelmetric.WithAttributeSet(kasRoutingStatusSuccessAttrSet),
+		otelmetric.WithAttributeSet(routingStatusSuccessAttrSet),
 	)
 	span.SetStatus(otelcodes.Ok, "")
 	return rt, nil
