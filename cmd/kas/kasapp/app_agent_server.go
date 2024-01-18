@@ -18,7 +18,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/wstunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -41,7 +41,7 @@ type agentServer struct {
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
 	server         *grpc.Server
-	tunnelRegistry *server.Registry
+	tunnelRegistry *tunserver.Registry
 	auxCancel      context.CancelFunc
 	ready          func()
 }
@@ -57,13 +57,13 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		return nil, err
 	}
 	// Tunnel registry
-	tunnelRegistry, err := server.NewRegistry(
+	tunnelRegistry, err := tunserver.NewRegistry(
 		log,
 		srvApi,
 		dt,
 		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),
-		server.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateApiUrl),
+		tunserver.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateApiUrl),
 	)
 	if err != nil {
 		return nil, err

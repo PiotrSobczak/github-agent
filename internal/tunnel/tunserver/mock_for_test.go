@@ -7,7 +7,7 @@
 //
 
 // Package server is a generated GoMock package.
-package server
+package tunserver
 
 import (
 	context "context"

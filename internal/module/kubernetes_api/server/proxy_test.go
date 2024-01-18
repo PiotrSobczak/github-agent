@@ -32,7 +32,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.opentelemetry.io/otel/propagation"
 	tracesdk "go.opentelemetry.io/otel/sdk/trace"
@@ -1044,7 +1044,7 @@ func TestFormatStatusMessage(t *testing.T) {
 
 func requireCorrectOutgoingMeta(t *testing.T, ctx context.Context) {
 	md, _ := metadata.FromOutgoingContext(ctx)
-	vals := md.Get(server.RoutingAgentIDMetadataKey)
+	vals := md.Get(tunserver.RoutingAgentIDMetadataKey)
 	require.Len(t, vals, 1)
 	agentID, err := strconv.ParseInt(vals[0], 10, 64)
 	require.NoError(t, err)
