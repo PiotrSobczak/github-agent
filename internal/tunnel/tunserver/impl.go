@@ -36,11 +36,11 @@ const (
 )
 
 const (
-	agentDescriptorNumber protoreflect.FieldNumber = 1
-	headerNumber          protoreflect.FieldNumber = 2
-	messageNumber         protoreflect.FieldNumber = 3
-	trailerNumber         protoreflect.FieldNumber = 4
-	errorNumber           protoreflect.FieldNumber = 5
+	descriptorNumber protoreflect.FieldNumber = 1
+	headerNumber     protoreflect.FieldNumber = 2
+	messageNumber    protoreflect.FieldNumber = 3
+	trailerNumber    protoreflect.FieldNumber = 4
+	errorNumber      protoreflect.FieldNumber = 5
 )
 
 type DataCallback interface {
@@ -65,7 +65,7 @@ type tunnelImpl struct {
 	tunnelStreamVisitor *grpctool.StreamVisitor
 	tunnelRetErr        chan<- error
 	agentId             int64
-	agentDescriptor     *info.AgentDescriptor
+	descriptor          *info.APIDescriptor
 	state               stateType
 
 	onForward func(*tunnelImpl) error
@@ -152,7 +152,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		var forTunnel, forIncomingStream error
 		fromVisitor := t.tunnelStreamVisitor.Visit(t.tunnel,
-			grpctool.WithStartState(agentDescriptorNumber),
+			grpctool.WithStartState(descriptorNumber),
 			grpctool.WithCallback(headerNumber, func(header *rpc.Header) error {
 				return cb.Header(header.Meta)
 			}),

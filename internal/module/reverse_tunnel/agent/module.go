@@ -28,7 +28,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		m.maxConnections,
 		m.scaleUpStep,
 		m.maxIdleTime,
-		tunclient.Descriptor(m.server),
+		tunclient.APIDescriptor(m.server),
 		m.connectionFactory,
 	)
 	cm.Run(ctx)

@@ -140,7 +140,7 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 
 		// 1. Check if we have a suitable tunnel
 		for tun := range r.tunsByAgentId[agentId].tuns {
-			if !tun.agentDescriptor.SupportsServiceAndMethod(service, method) {
+			if !tun.descriptor.SupportsServiceAndMethod(service, method) {
 				continue
 			}
 			// Suitable tunnel found!
@@ -197,7 +197,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		tunnelStreamVisitor: r.tunnelStreamVisitor,
 		tunnelRetErr:        retErr,
 		agentId:             agentId,
-		agentDescriptor:     descriptor.Descriptor_.AgentDescriptor,
+		descriptor:          descriptor.Descriptor_.ApiDescriptor,
 		state:               stateReady,
 		onForward:           r.onTunnelForward,
 		onDone:              r.onTunnelDone,
@@ -254,7 +254,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunnel
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
 	findRequestsForAgentID := r.findRequestsByAgentID[agentId]
 	for ftr := range findRequestsForAgentID {
-		if !toReg.agentDescriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
+		if !toReg.descriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
 			continue
 		}
 		// Waiting request found!

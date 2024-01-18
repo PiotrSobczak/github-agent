@@ -7,7 +7,7 @@ import (
 )
 
 func TestSupportsServiceAndMethod(t *testing.T) {
-	ti := &AgentDescriptor{
+	ti := &APIDescriptor{
 		Services: []*Service{
 			{
 				Name: "empire.fleet.DeathStar",

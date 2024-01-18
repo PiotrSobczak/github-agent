@@ -55,7 +55,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
+		connectionFactory: func(descriptor *info.APIDescriptor, onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
 			return &tunclient.Connection{
 				Log:                config.Log,
 				Descriptor:         descriptor,

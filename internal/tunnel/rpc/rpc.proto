@@ -86,7 +86,7 @@ message GatewayResponse {
 }
 
 message Descriptor {
-  info.AgentDescriptor agent_descriptor = 1 [(validate.rules).message.required = true];
+  info.APIDescriptor api_descriptor = 1 [(validate.rules).message.required = true];
 }
 
 // Header is a gRPC metadata.

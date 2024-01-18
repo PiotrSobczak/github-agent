@@ -23,7 +23,7 @@ const (
 )
 
 // ConnectionFactory helps to inject fake connections for testing.
-type ConnectionFactory func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface
+type ConnectionFactory func(descriptor *info.APIDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface
 
 type connectionInfo struct {
 	pollCancel context.CancelFunc
@@ -49,19 +49,19 @@ type ConnectionManager struct {
 	scaleUpStep int32
 	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
 	maxIdleTime       time.Duration
-	agentDescriptor   *info.AgentDescriptor
+	descriptor        *info.APIDescriptor
 	connectionFactory ConnectionFactory
 }
 
 func NewConnectionManager(minIdleConnections, maxConnections, scaleUpStep int32, maxIdleTime time.Duration,
-	agentDescriptor *info.AgentDescriptor, connectionFactory ConnectionFactory) *ConnectionManager {
+	descriptor *info.APIDescriptor, connectionFactory ConnectionFactory) *ConnectionManager {
 	return &ConnectionManager{
 		connections:        make(map[ConnectionInterface]connectionInfo),
 		minIdleConnections: minIdleConnections,
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		agentDescriptor:    agentDescriptor,
+		descriptor:         descriptor,
 		connectionFactory:  connectionFactory,
 	}
 }
@@ -77,7 +77,7 @@ func (m *ConnectionManager) Run(ctx context.Context) {
 
 func (m *ConnectionManager) startConnectionLocked(rootCtx context.Context) {
 	m.idleConnections++
-	c := m.connectionFactory(m.agentDescriptor,
+	c := m.connectionFactory(m.descriptor,
 		func(c ConnectionInterface) {
 			m.onActive(rootCtx, c)
 		},
@@ -167,7 +167,7 @@ func (m *ConnectionManager) onStop(c ConnectionInterface) {
 	}
 }
 
-func Descriptor(server *grpc.Server) *info.AgentDescriptor {
+func APIDescriptor(server *grpc.Server) *info.APIDescriptor {
 	serverInfo := server.GetServiceInfo()
 	services := make([]*info.Service, 0, len(serverInfo))
 	for svcName, svcInfo := range serverInfo {
@@ -182,7 +182,7 @@ func Descriptor(server *grpc.Server) *info.AgentDescriptor {
 			Methods: methods,
 		})
 	}
-	return &info.AgentDescriptor{
+	return &info.APIDescriptor{
 		Services: services,
 	}
 }

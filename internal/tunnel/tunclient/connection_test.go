@@ -435,7 +435,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 	require.EqualError(t, err, "expected err")
 }
 
-func TestAgentDescriptorIsSent(t *testing.T) {
+func TestAPIDescriptorIsSent(t *testing.T) {
 	client, _, tunnel, c := setupConnection(t)
 	gomock.InOrder(
 		client.EXPECT().
@@ -445,7 +445,7 @@ func TestAgentDescriptorIsSent(t *testing.T) {
 			Send(matcher.ProtoEq(t, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Descriptor_{
 					Descriptor_: &rpc.Descriptor{
-						AgentDescriptor: descriptor(),
+						ApiDescriptor: descriptor(),
 					},
 				},
 			})).
@@ -562,8 +562,8 @@ func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelCl
 	return client, conn, tunnel, c
 }
 
-func descriptor() *info.AgentDescriptor {
-	return &info.AgentDescriptor{
+func descriptor() *info.APIDescriptor {
+	return &info.APIDescriptor{
 		Services: []*info.Service{
 			{
 				Name: "bla",

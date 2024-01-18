@@ -1,6 +1,6 @@
 package info
 
-func (x *AgentDescriptor) SupportsServiceAndMethod(service, method string) bool {
+func (x *APIDescriptor) SupportsServiceAndMethod(service, method string) bool {
 	for _, s := range x.GetServices() {
 		if s.Name != service {
 			continue
