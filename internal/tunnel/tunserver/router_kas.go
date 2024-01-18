@@ -27,9 +27,9 @@ var (
 	kasRoutingStatusAbortedAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("aborted"))
 )
 
-// RouteToKasStreamHandler is a gRPC handler that routes the request to another kas instance.
+// routeToGatewayTunserver is a gRPC handler that routes the request to another kas instance.
 // Must return a gRPC status-compatible error.
-func (r *Router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
@@ -87,7 +87,7 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "RouteToKasStreamHandler request aborted")
+			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			r.kasRoutingTimeout.Add(context.Background(), 1) // nolint: contextcheck
 			findCtxErr := findCtx.Err()

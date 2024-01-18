@@ -36,8 +36,8 @@ import (
 )
 
 var (
-	_ grpc.StreamHandler = (*Router)(nil).RouteToKasStreamHandler
-	_ grpc.StreamHandler = (*Router)(nil).RouteToAgentStreamHandler
+	_ grpc.StreamHandler = (*Router)(nil).routeToGatewayTunserver
+	_ grpc.StreamHandler = (*Router)(nil).routeToTunclient
 	_ DataCallback       = (*wrappingCallback)(nil)
 )
 
