@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "aggregating_querier.go",
         "doc.go",
-        "impl.go",
         "registry.go",
         "registry_stripe.go",
         "router.go",
@@ -15,6 +14,7 @@ go_library(
         "router_to_gateway_tunserver.go",
         "router_to_tunclient.go",
         "tracker.go",
+        "tunnel.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver",
     visibility = ["//:__subpackages__"],
@@ -51,13 +51,13 @@ go_custom_test(
     name = "tunserver_test",
     srcs = [
         "aggregating_querier_test.go",
-        "impl_test.go",
         "mock_for_test.go",
         "registry_test.go",
         "router_kas_stream_forwarder_test.go",
         "router_kas_tunnel_finder_test.go",
         "router_test.go",
         "tracker_test.go",
+        "tunnel_test.go",
     ],
     embed = [":tunserver"],
     deps = [
