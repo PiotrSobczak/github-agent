@@ -311,7 +311,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		tunnelFindTimeout:  100 * time.Millisecond,
 		tryNewKasInterval:  20 * time.Millisecond,
 	}
-	r.RegisterAgentApi(&test.Testing_ServiceDesc)
+	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group
 	defer wg.Wait()
 	defer internalServer.GracefulStop()
@@ -470,7 +470,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		// We don't want any nondeterministic polls to other KAS
 		tryNewKasInterval: 5 * time.Second,
 	}
-	r.RegisterAgentApi(&test.Testing_ServiceDesc)
+	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group
 	defer wg.Wait()
 	defer internalServer.GracefulStop()

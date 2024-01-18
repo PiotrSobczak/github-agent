@@ -343,7 +343,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			EventTracker:     eventTracker,
 			AgentServer:      agentSrv.server,
 			APIServer:        apiSrv.server,
-			RegisterAgentAPI: kasToAgentRouter.RegisterAgentApi,
+			RegisterAgentAPI: kasToAgentRouter.RegisterTunclientAPI,
 			AgentConn:        internalSrv.inMemConn,
 			Gitaly:           poolWrapper,
 			TraceProvider:    tp,

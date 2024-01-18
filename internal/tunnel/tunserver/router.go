@@ -122,7 +122,7 @@ func constructKasRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogra
 	return hist, timeoutCounter, nil
 }
 
-func (r *Router) RegisterAgentApi(desc *grpc.ServiceDesc) {
+func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 	// 1. Munge the descriptor into the right shape:
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers
