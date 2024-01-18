@@ -20,6 +20,7 @@ go_library(
         "rpc.pb.go",
         "rpc.pb.validate.go",
         "rpc_grpc.pb.go",
+        "visitor.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc",
     visibility = ["//:__subpackages__"],

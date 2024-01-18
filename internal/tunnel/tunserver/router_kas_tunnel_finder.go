@@ -229,7 +229,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 		}
 
 		// 3. Wait for the other kas to say it's ready to start streaming i.e. has a suitable tunnel to an agent
-		err = gatewayVisitor.Get().Visit(kasStream,
+		err = rpc.GatewayResponseVisitor.Get().Visit(kasStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
 				if !noTunnelSent {                                               // send only once

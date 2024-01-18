@@ -7,7 +7,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
@@ -29,10 +28,6 @@ const (
 	routingTimeoutMetricName  = "tunnel_routing_timeout_total"
 
 	routerTracerName = "tunnel-router"
-)
-
-var (
-	gatewayVisitor = grpctool.NewLazyStreamVisitor(&rpc.GatewayResponse{})
 )
 
 type FindHandle interface {
