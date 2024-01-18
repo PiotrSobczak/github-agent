@@ -50,6 +50,14 @@ type TunnelFinder interface {
 	FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle)
 }
 
+// PollKasUrlsByAgentIdCallback is called periodically with found kas URLs for a particular agent id.
+type PollKasUrlsByAgentIdCallback func(kasUrls []string)
+
+type PollingQuerier interface {
+	PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback)
+	CachedKasUrlsByAgentId(agentId int64) []string
+}
+
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {

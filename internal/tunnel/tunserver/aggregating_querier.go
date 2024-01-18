@@ -20,14 +20,6 @@ const (
 	running
 )
 
-// PollKasUrlsByAgentIdCallback is called periodically with found kas URLs for a particular agent id.
-type PollKasUrlsByAgentIdCallback func(kasUrls []string)
-
-type PollingQuerier interface {
-	PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback)
-	CachedKasUrlsByAgentId(agentId int64) []string
-}
-
 type pollConsumer struct {
 	ctxDone  <-chan struct{}
 	kasUrlsC chan<- []string
