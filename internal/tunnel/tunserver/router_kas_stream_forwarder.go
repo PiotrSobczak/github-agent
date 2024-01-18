@@ -22,9 +22,8 @@ const (
 )
 
 type kasStreamForwarder struct {
-	log               *zap.Logger
-	rpcApi            modshared.RPCAPI
-	gatewayKasVisitor *grpctool.StreamVisitor
+	log    *zap.Logger
+	rpcApi modshared.RPCAPI
 }
 
 // ForwardStream does bi-directional stream forwarding.
@@ -45,7 +44,7 @@ func (f *kasStreamForwarder) ForwardStream(kasStream grpc.ClientStream, stream g
 
 func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
 	var statusFromKasStream error
-	err := f.gatewayKasVisitor.Visit(kasStream,
+	err := gatewayVisitor.Get().Visit(kasStream,
 		grpctool.WithStartState(tunnelReadyFieldNumber),
 		grpctool.WithCallback(headerFieldNumber, func(header *rpc.GatewayResponse_Header) error {
 			err := stream.SetHeader(header.Metadata())

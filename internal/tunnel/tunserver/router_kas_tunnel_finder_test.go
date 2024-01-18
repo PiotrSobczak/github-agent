@@ -8,13 +8,11 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 )
@@ -186,9 +184,6 @@ func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *MockP
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	require.NoError(t, err)
-
 	tf := newTunnelFinder(
 		zaptest.NewLogger(t),
 		kasPool,
@@ -199,7 +194,6 @@ func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *MockP
 		testhelpers.AgentId,
 		ctx,
 		testhelpers.NewPollConfig(100*time.Millisecond),
-		gatewayKasVisitor,
 		10*time.Millisecond,
 	)
 	return tf, querier, rpcApi, kasPool

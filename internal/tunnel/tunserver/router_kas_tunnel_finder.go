@@ -55,7 +55,6 @@ type tunnelFinder struct {
 	agentId           int64
 	outgoingCtx       context.Context
 	pollConfig        retry.PollConfigFactory
-	gatewayKasVisitor *grpctool.StreamVisitor
 	foundTunnel       chan readyTunnel
 	noTunnel          chan struct{}
 	wg                wait.Group
@@ -70,7 +69,7 @@ type tunnelFinder struct {
 
 func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
 	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
-	pollConfig retry.PollConfigFactory, gatewayKasVisitor *grpctool.StreamVisitor, tryNewKasInterval time.Duration) *tunnelFinder {
+	pollConfig retry.PollConfigFactory, tryNewKasInterval time.Duration) *tunnelFinder {
 	return &tunnelFinder{
 		log:               log,
 		kasPool:           kasPool,
@@ -81,7 +80,6 @@ func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuer
 		agentId:           agentId,
 		outgoingCtx:       outgoingCtx,
 		pollConfig:        pollConfig,
-		gatewayKasVisitor: gatewayKasVisitor,
 		tryNewKasInterval: tryNewKasInterval,
 		foundTunnel:       make(chan readyTunnel),
 		noTunnel:          make(chan struct{}),
@@ -231,7 +229,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 		}
 
 		// 3. Wait for the other kas to say it's ready to start streaming i.e. has a suitable tunnel to an agent
-		err = f.gatewayKasVisitor.Visit(kasStream,
+		err = gatewayVisitor.Get().Visit(kasStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
 				if !noTunnelSent {                                               // send only once

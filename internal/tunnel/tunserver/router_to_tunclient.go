@@ -16,7 +16,7 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (r *Router) RouteToAgentStreamHandler(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
 	agentId, err := agentIdFromMeta(md)

@@ -25,10 +25,14 @@ const (
 	// that is forwarding the request to an agentk.
 	RoutingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
 
-	kasRoutingDurationMetricName = "k8s_api_proxy_routing_duration"
-	kasRoutingTimeoutMetricName  = "k8s_api_proxy_routing_timeout_total"
+	routingDurationMetricName = "tunnel_routing_duration"
+	routingTimeoutMetricName  = "tunnel_routing_timeout_total"
 
 	routerTracerName = "tunnel-router"
+)
+
+var (
+	gatewayVisitor = grpctool.NewLazyStreamVisitor(&rpc.GatewayResponse{})
 )
 
 type FindHandle interface {
@@ -41,7 +45,7 @@ type FindHandle interface {
 	Done(ctx context.Context)
 }
 
-type Finder interface {
+type TunnelFinder interface {
 	// FindTunnel starts searching for a tunnel to a matching agentk.
 	// Found tunnel is:
 	// - to an agent with provided id.
@@ -56,7 +60,7 @@ type Finder interface {
 type Router struct {
 	kasPool          grpctool.PoolInterface
 	tunnelQuerier    PollingQuerier
-	tunnelFinder     Finder
+	tunnelFinder     TunnelFinder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
 	// internalServer is the internal gRPC server for use inside of kas.
@@ -64,57 +68,51 @@ type Router struct {
 	internalServer grpc.ServiceRegistrar
 	// privateApiServer is the gRPC server that other kas instances can talk to.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	privateApiServer   grpc.ServiceRegistrar
-	gatewayKasVisitor  *grpctool.StreamVisitor
-	tracer             trace.Tracer
-	kasRoutingDuration otelmetric.Float64Histogram
-	kasRoutingTimeout  otelmetric.Int64Counter
-	tunnelFindTimeout  time.Duration
-	tryNewKasInterval  time.Duration
+	privateApiServer  grpc.ServiceRegistrar
+	tracer            trace.Tracer
+	routingDuration   otelmetric.Float64Histogram
+	routingTimeout    otelmetric.Int64Counter
+	tunnelFindTimeout time.Duration
+	tryNewKasInterval time.Duration
 }
 
-func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder Finder, ownPrivateApiUrl string,
+func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	if err != nil {
-		return nil, err
-	}
 	routingDuration, timeoutCounter, err := constructKasRoutingMetrics(dm)
 	if err != nil {
 		return nil, err
 	}
 	return &Router{
-		kasPool:            kasPool,
-		tunnelQuerier:      tunnelQuerier,
-		tunnelFinder:       tunnelFinder,
-		ownPrivateApiUrl:   ownPrivateApiUrl,
-		pollConfig:         pollConfig,
-		internalServer:     internalServer,
-		privateApiServer:   privateApiServer,
-		gatewayKasVisitor:  gatewayKasVisitor,
-		tracer:             tp.Tracer(routerTracerName),
-		kasRoutingDuration: routingDuration,
-		kasRoutingTimeout:  timeoutCounter,
-		tunnelFindTimeout:  tunnelFindTimeout,
-		tryNewKasInterval:  tryNewKasInterval,
+		kasPool:           kasPool,
+		tunnelQuerier:     tunnelQuerier,
+		tunnelFinder:      tunnelFinder,
+		ownPrivateApiUrl:  ownPrivateApiUrl,
+		pollConfig:        pollConfig,
+		internalServer:    internalServer,
+		privateApiServer:  privateApiServer,
+		tracer:            tp.Tracer(routerTracerName),
+		routingDuration:   routingDuration,
+		routingTimeout:    timeoutCounter,
+		tunnelFindTimeout: tunnelFindTimeout,
+		tryNewKasInterval: tryNewKasInterval,
 	}, nil
 }
 
 func constructKasRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, error) {
 	hist, err := dm.Float64Histogram(
-		kasRoutingDurationMetricName,
+		routingDurationMetricName,
 		otelmetric.WithUnit("s"),
-		otelmetric.WithDescription("The time it takes the routing kas to find a suitable tunnel in seconds"),
+		otelmetric.WithDescription("The time it takes the tunnel router to find a suitable tunnel in seconds"),
 		otelmetric.WithExplicitBucketBoundaries(0.001, 0.004, 0.016, 0.064, 0.256, 1.024, 4.096, 16.384),
 	)
 	if err != nil {
 		return nil, nil, err
 	}
 	timeoutCounter, err := dm.Int64Counter(
-		kasRoutingTimeoutMetricName,
-		otelmetric.WithDescription("The total number of times routing timed out i.e. didn't find a suitable agent connection within allocated time"),
+		routingTimeoutMetricName,
+		otelmetric.WithDescription("The total number of times routing timed out i.e. didn't find a suitable tunnel within allocated time"),
 	)
 	if err != nil {
 		return nil, nil, err
@@ -122,12 +120,12 @@ func constructKasRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogra
 	return hist, timeoutCounter, nil
 }
 
-func (r *Router) RegisterAgentApi(desc *grpc.ServiceDesc) {
+func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 	// 1. Munge the descriptor into the right shape:
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers
-	internalServerDesc := mungeDescriptor(desc, r.RouteToKasStreamHandler)
-	privateApiServerDesc := mungeDescriptor(desc, r.RouteToAgentStreamHandler)
+	internalServerDesc := mungeDescriptor(desc, r.routeToGatewayTunserver)
+	privateApiServerDesc := mungeDescriptor(desc, r.routeToTunclient)
 
 	// 2. Register on InternalServer gRPC server so that ReverseTunnelClient can be used in kas to send data to
 	//    this API within this kas instance. This kas instance then routes the stream to the gateway kas instance.

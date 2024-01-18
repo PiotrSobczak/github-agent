@@ -19,17 +19,17 @@ import (
 )
 
 const (
-	kasRoutingStatusLabelName attribute.Key = "status"
+	routingStatusAttributeName attribute.Key = "status"
 )
 
 var (
-	kasRoutingStatusSuccessAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("success"))
-	kasRoutingStatusAbortedAttrSet = attribute.NewSet(kasRoutingStatusLabelName.String("aborted"))
+	routingStatusSuccessAttrSet = attribute.NewSet(routingStatusAttributeName.String("success"))
+	routingStatusAbortedAttrSet = attribute.NewSet(routingStatusAttributeName.String("aborted"))
 )
 
-// RouteToKasStreamHandler is a gRPC handler that routes the request to another kas instance.
+// routeToGatewayTunserver is a gRPC handler that routes the request to a gateway tunserver instance.
 // Must return a gRPC status-compatible error.
-func (r *Router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
@@ -48,9 +48,8 @@ func (r *Router) RouteToKasStreamHandler(srv interface{}, stream grpc.ServerStre
 
 	// 2. start streaming via the found tunnel
 	f := kasStreamForwarder{
-		log:               rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.kasUrl)),
-		rpcApi:            rpcApi,
-		gatewayKasVisitor: r.gatewayKasVisitor,
+		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.kasUrl)),
+		rpcApi: rpcApi,
 	}
 	return f.ForwardStream(rt.kasStream, stream)
 }
@@ -70,7 +69,6 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 		agentId,
 		metadata.NewOutgoingContext(ctx, md),
 		r.pollConfig,
-		r.gatewayKasVisitor,
 		r.tryNewKasInterval,
 	)
 	findCtx, findCancel := context.WithTimeout(findCtx, r.tunnelFindTimeout)
@@ -80,16 +78,16 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 	if err != nil {
 		switch { // Order is important here.
 		case ctx.Err() != nil: // Incoming stream cancelled.
-			r.kasRoutingDuration.Record( // nolint: contextcheck
+			r.routingDuration.Record( // nolint: contextcheck
 				context.Background(),
 				float64(time.Since(startRouting))/float64(time.Second),
-				otelmetric.WithAttributeSet(kasRoutingStatusAbortedAttrSet),
+				otelmetric.WithAttributeSet(routingStatusAbortedAttrSet),
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "RouteToKasStreamHandler request aborted")
+			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
-			r.kasRoutingTimeout.Add(context.Background(), 1) // nolint: contextcheck
+			r.routingTimeout.Add(context.Background(), 1) // nolint: contextcheck
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
@@ -101,10 +99,10 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 			return readyTunnel{}, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
 		}
 	}
-	r.kasRoutingDuration.Record( // nolint: contextcheck
+	r.routingDuration.Record( // nolint: contextcheck
 		context.Background(),
 		float64(time.Since(startRouting))/float64(time.Second),
-		otelmetric.WithAttributeSet(kasRoutingStatusSuccessAttrSet),
+		otelmetric.WithAttributeSet(routingStatusSuccessAttrSet),
 	)
 	span.SetStatus(otelcodes.Ok, "")
 	return rt, nil
