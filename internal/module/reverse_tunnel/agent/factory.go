@@ -8,9 +8,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/client"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunclient"
 	"google.golang.org/grpc"
 )
 
@@ -55,8 +55,8 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(descriptor *info.AgentDescriptor, onActive, onIdle func(c client.ConnectionInterface)) client.ConnectionInterface {
-			return &client.Connection{
+		connectionFactory: func(descriptor *info.APIDescriptor, onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
+			return &tunclient.Connection{
 				Log:                config.Log,
 				Descriptor:         descriptor,
 				Client:             rtClient,

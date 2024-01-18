@@ -287,22 +287,22 @@ var _ interface {
 	ErrorName() string
 } = ServiceValidationError{}
 
-// Validate checks the field values on AgentDescriptor with the rules defined
-// in the proto definition for this message. If any rules are violated, the
-// first error encountered is returned, or nil if there are no violations.
-func (m *AgentDescriptor) Validate() error {
+// Validate checks the field values on APIDescriptor with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *APIDescriptor) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on AgentDescriptor with the rules
-// defined in the proto definition for this message. If any rules are
-// violated, the result is a list of violation errors wrapped in
-// AgentDescriptorMultiError, or nil if none found.
-func (m *AgentDescriptor) ValidateAll() error {
+// ValidateAll checks the field values on APIDescriptor with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in APIDescriptorMultiError, or
+// nil if none found.
+func (m *APIDescriptor) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *AgentDescriptor) validate(all bool) error {
+func (m *APIDescriptor) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
@@ -316,7 +316,7 @@ func (m *AgentDescriptor) validate(all bool) error {
 			switch v := interface{}(item).(type) {
 			case interface{ ValidateAll() error }:
 				if err := v.ValidateAll(); err != nil {
-					errors = append(errors, AgentDescriptorValidationError{
+					errors = append(errors, APIDescriptorValidationError{
 						field:  fmt.Sprintf("Services[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -324,7 +324,7 @@ func (m *AgentDescriptor) validate(all bool) error {
 				}
 			case interface{ Validate() error }:
 				if err := v.Validate(); err != nil {
-					errors = append(errors, AgentDescriptorValidationError{
+					errors = append(errors, APIDescriptorValidationError{
 						field:  fmt.Sprintf("Services[%v]", idx),
 						reason: "embedded message failed validation",
 						cause:  err,
@@ -333,7 +333,7 @@ func (m *AgentDescriptor) validate(all bool) error {
 			}
 		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
 			if err := v.Validate(); err != nil {
-				return AgentDescriptorValidationError{
+				return APIDescriptorValidationError{
 					field:  fmt.Sprintf("Services[%v]", idx),
 					reason: "embedded message failed validation",
 					cause:  err,
@@ -344,19 +344,19 @@ func (m *AgentDescriptor) validate(all bool) error {
 	}
 
 	if len(errors) > 0 {
-		return AgentDescriptorMultiError(errors)
+		return APIDescriptorMultiError(errors)
 	}
 
 	return nil
 }
 
-// AgentDescriptorMultiError is an error wrapping multiple validation errors
-// returned by AgentDescriptor.ValidateAll() if the designated constraints
+// APIDescriptorMultiError is an error wrapping multiple validation errors
+// returned by APIDescriptor.ValidateAll() if the designated constraints
 // aren't met.
-type AgentDescriptorMultiError []error
+type APIDescriptorMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m AgentDescriptorMultiError) Error() string {
+func (m APIDescriptorMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -365,11 +365,11 @@ func (m AgentDescriptorMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m AgentDescriptorMultiError) AllErrors() []error { return m }
+func (m APIDescriptorMultiError) AllErrors() []error { return m }
 
-// AgentDescriptorValidationError is the validation error returned by
-// AgentDescriptor.Validate if the designated constraints aren't met.
-type AgentDescriptorValidationError struct {
+// APIDescriptorValidationError is the validation error returned by
+// APIDescriptor.Validate if the designated constraints aren't met.
+type APIDescriptorValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -377,22 +377,22 @@ type AgentDescriptorValidationError struct {
 }
 
 // Field function returns field value.
-func (e AgentDescriptorValidationError) Field() string { return e.field }
+func (e APIDescriptorValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e AgentDescriptorValidationError) Reason() string { return e.reason }
+func (e APIDescriptorValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e AgentDescriptorValidationError) Cause() error { return e.cause }
+func (e APIDescriptorValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e AgentDescriptorValidationError) Key() bool { return e.key }
+func (e APIDescriptorValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e AgentDescriptorValidationError) ErrorName() string { return "AgentDescriptorValidationError" }
+func (e APIDescriptorValidationError) ErrorName() string { return "APIDescriptorValidationError" }
 
 // Error satisfies the builtin error interface
-func (e AgentDescriptorValidationError) Error() string {
+func (e APIDescriptorValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -404,14 +404,14 @@ func (e AgentDescriptorValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sAgentDescriptor.%s: %s%s",
+		"invalid %sAPIDescriptor.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = AgentDescriptorValidationError{}
+var _ error = APIDescriptorValidationError{}
 
 var _ interface {
 	Field() string
@@ -419,4 +419,4 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = AgentDescriptorValidationError{}
+} = APIDescriptorValidationError{}

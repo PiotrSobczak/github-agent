@@ -1,4 +1,4 @@
-package server
+package tunserver
 
 import (
 	"context"
@@ -663,7 +663,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 
 func descriptor() *rpc.Descriptor {
 	return &rpc.Descriptor{
-		AgentDescriptor: &info.AgentDescriptor{
+		ApiDescriptor: &info.APIDescriptor{
 			Services: []*info.Service{
 				{
 					Name: serviceName,

@@ -591,9 +591,9 @@ func (m *Descriptor) validate(all bool) error {
 
 	var errors []error
 
-	if m.GetAgentDescriptor() == nil {
+	if m.GetApiDescriptor() == nil {
 		err := DescriptorValidationError{
-			field:  "AgentDescriptor",
+			field:  "ApiDescriptor",
 			reason: "value is required",
 		}
 		if !all {
@@ -603,11 +603,11 @@ func (m *Descriptor) validate(all bool) error {
 	}
 
 	if all {
-		switch v := interface{}(m.GetAgentDescriptor()).(type) {
+		switch v := interface{}(m.GetApiDescriptor()).(type) {
 		case interface{ ValidateAll() error }:
 			if err := v.ValidateAll(); err != nil {
 				errors = append(errors, DescriptorValidationError{
-					field:  "AgentDescriptor",
+					field:  "ApiDescriptor",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
@@ -615,16 +615,16 @@ func (m *Descriptor) validate(all bool) error {
 		case interface{ Validate() error }:
 			if err := v.Validate(); err != nil {
 				errors = append(errors, DescriptorValidationError{
-					field:  "AgentDescriptor",
+					field:  "ApiDescriptor",
 					reason: "embedded message failed validation",
 					cause:  err,
 				})
 			}
 		}
-	} else if v, ok := interface{}(m.GetAgentDescriptor()).(interface{ Validate() error }); ok {
+	} else if v, ok := interface{}(m.GetApiDescriptor()).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {
 			return DescriptorValidationError{
-				field:  "AgentDescriptor",
+				field:  "ApiDescriptor",
 				reason: "embedded message failed validation",
 				cause:  err,
 			}

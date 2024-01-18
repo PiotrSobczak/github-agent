@@ -1,4 +1,4 @@
-package client
+package tunclient
 
 import (
 	"context"
@@ -90,7 +90,7 @@ func setupConnManager(t *testing.T) (*ConnectionManager, *[]*mockConnection, *sy
 		maxConnections:     100,
 		scaleUpStep:        2,
 		maxIdleTime:        time.Minute,
-		connectionFactory: func(agentDescriptor *info.AgentDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
+		connectionFactory: func(descriptor *info.APIDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
 			c := &mockConnection{
 				onActive: onActive,
 				onIdle:   onIdle,

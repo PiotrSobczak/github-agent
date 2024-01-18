@@ -1,4 +1,4 @@
-package client
+package tunclient
 
 import (
 	"context"
@@ -37,7 +37,7 @@ type ConnectionInterface interface {
 
 type Connection struct {
 	Log                *zap.Logger
-	Descriptor         *info.AgentDescriptor
+	Descriptor         *info.APIDescriptor
 	Client             rpc.ReverseTunnelClient
 	InternalServerConn grpc.ClientConnInterface
 	StreamVisitor      *grpctool.StreamVisitor
@@ -75,7 +75,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 	err = tunnel.Send(&rpc.ConnectRequest{
 		Msg: &rpc.ConnectRequest_Descriptor_{
 			Descriptor_: &rpc.Descriptor{
-				AgentDescriptor: c.Descriptor,
+				ApiDescriptor: c.Descriptor,
 			},
 		},
 	})

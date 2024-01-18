@@ -2,12 +2,12 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 
 go_library(
-    name = "client",
+    name = "tunclient",
     srcs = [
         "connection.go",
         "connection_manager.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/client",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunclient",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/grpctool",
@@ -26,12 +26,12 @@ go_library(
 )
 
 go_custom_test(
-    name = "client_test",
+    name = "tunclient_test",
     srcs = [
         "connection_manager_test.go",
         "connection_test.go",
     ],
-    embed = [":client"],
+    embed = [":tunclient"],
     deps = [
         "//internal/tool/grpctool",
         "//internal/tool/prototool",

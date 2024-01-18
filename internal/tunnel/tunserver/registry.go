@@ -1,4 +1,4 @@
-package server
+package tunserver
 
 import (
 	"context"
@@ -32,26 +32,6 @@ type Handler interface {
 	// The method returns the error value to return to gRPC framework.
 	// ageCtx can be used to unblock the method if the tunnel is not being used already.
 	HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server rpc.ReverseTunnel_ConnectServer) error
-}
-
-type FindHandle interface {
-	// Get finds a tunnel to an agentk.
-	// It waits for a matching tunnel to proxy a connection through. When a matching tunnel is found, it is returned.
-	// It returns gRPC status errors only, ready to return from RPC handler.
-	Get(ctx context.Context) (Tunnel, error)
-	// Done must be called to free resources of this FindHandle instance.
-	// ctx is used for tracing only.
-	Done(ctx context.Context)
-}
-
-type Finder interface {
-	// FindTunnel starts searching for a tunnel to a matching agentk.
-	// Found tunnel is:
-	// - to an agent with provided id.
-	// - supports handling provided gRPC service and method.
-	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
-	// returned FindHandle object.
-	FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle)
 }
 
 type Registry struct {

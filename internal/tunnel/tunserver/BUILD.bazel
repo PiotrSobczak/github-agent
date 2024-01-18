@@ -2,7 +2,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 
 go_library(
-    name = "server",
+    name = "tunserver",
     srcs = [
         "aggregating_querier.go",
         "doc.go",
@@ -16,7 +16,7 @@ go_library(
         "router_kas_tunnel_finder.go",
         "tracker.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/server",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
@@ -48,7 +48,7 @@ go_library(
 )
 
 go_custom_test(
-    name = "server_test",
+    name = "tunserver_test",
     srcs = [
         "aggregating_querier_test.go",
         "impl_test.go",
@@ -59,7 +59,7 @@ go_custom_test(
         "router_test.go",
         "tracker_test.go",
     ],
-    embed = [":server"],
+    embed = [":tunserver"],
     deps = [
         "//internal/module/modshared",
         "//internal/tool/grpctool",
