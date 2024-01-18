@@ -27,7 +27,7 @@ var (
 	routingStatusAbortedAttrSet = attribute.NewSet(routingStatusAttributeName.String("aborted"))
 )
 
-// routeToGatewayTunserver is a gRPC handler that routes the request to another kas instance.
+// routeToGatewayTunserver is a gRPC handler that routes the request to a gateway tunserver instance.
 // Must return a gRPC status-compatible error.
 func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
