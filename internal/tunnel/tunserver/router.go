@@ -31,6 +31,10 @@ const (
 	routerTracerName = "tunnel-router"
 )
 
+var (
+	gatewayVisitor = grpctool.NewLazyStreamVisitor(&rpc.GatewayResponse{})
+)
+
 type FindHandle interface {
 	// Get finds a tunnel to an agentk.
 	// It waits for a matching tunnel to proxy a connection through. When a matching tunnel is found, it is returned.
@@ -65,7 +69,6 @@ type Router struct {
 	// privateApiServer is the gRPC server that other kas instances can talk to.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	privateApiServer  grpc.ServiceRegistrar
-	gatewayKasVisitor *grpctool.StreamVisitor
 	tracer            trace.Tracer
 	routingDuration   otelmetric.Float64Histogram
 	routingTimeout    otelmetric.Int64Counter
@@ -77,10 +80,6 @@ func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tun
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	if err != nil {
-		return nil, err
-	}
 	routingDuration, timeoutCounter, err := constructKasRoutingMetrics(dm)
 	if err != nil {
 		return nil, err
@@ -93,7 +92,6 @@ func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tun
 		pollConfig:        pollConfig,
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
-		gatewayKasVisitor: gatewayKasVisitor,
 		tracer:            tp.Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    timeoutCounter,

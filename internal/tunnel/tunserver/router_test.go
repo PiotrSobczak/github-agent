@@ -18,7 +18,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	tracenoop "go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
@@ -283,8 +282,6 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	routingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
@@ -304,7 +301,6 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		pollConfig:        testhelpers.NewPollConfig(time.Minute),
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
-		gatewayKasVisitor: gatewayKasVisitor,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    routingTimeout,
@@ -445,8 +441,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
 	)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	require.NoError(t, err)
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
@@ -462,7 +456,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		pollConfig:        testhelpers.NewPollConfig(time.Minute),
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
-		gatewayKasVisitor: gatewayKasVisitor,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   kasRoutingDuration,
 		routingTimeout:    kasRoutingTimeout,

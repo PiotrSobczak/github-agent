@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
@@ -170,12 +169,9 @@ func setupForwarder(t *testing.T) (*kasStreamForwarder, *mock_rpc.MockClientStre
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasStream := mock_rpc.NewMockClientStream(ctrl)
 	stream := mock_rpc.NewMockServerStream(ctrl)
-	gatewayKasVisitor, err := grpctool.NewStreamVisitor(&rpc.GatewayResponse{})
-	require.NoError(t, err)
 	f := &kasStreamForwarder{
-		log:               zaptest.NewLogger(t),
-		rpcApi:            rpcApi,
-		gatewayKasVisitor: gatewayKasVisitor,
+		log:    zaptest.NewLogger(t),
+		rpcApi: rpcApi,
 	}
 	return f, kasStream, stream
 }

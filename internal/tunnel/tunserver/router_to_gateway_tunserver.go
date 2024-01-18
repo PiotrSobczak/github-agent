@@ -48,9 +48,8 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 
 	// 2. start streaming via the found tunnel
 	f := kasStreamForwarder{
-		log:               rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.kasUrl)),
-		rpcApi:            rpcApi,
-		gatewayKasVisitor: r.gatewayKasVisitor,
+		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.kasUrl)),
+		rpcApi: rpcApi,
 	}
 	return f.ForwardStream(rt.kasStream, stream)
 }
@@ -70,7 +69,6 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 		agentId,
 		metadata.NewOutgoingContext(ctx, md),
 		r.pollConfig,
-		r.gatewayKasVisitor,
 		r.tryNewKasInterval,
 	)
 	findCtx, findCancel := context.WithTimeout(findCtx, r.tunnelFindTimeout)
