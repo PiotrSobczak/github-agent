@@ -21,7 +21,7 @@ import (
 )
 
 var (
-	_ Tunnel = &tunnelImpl{}
+	_ Tunnel = &TunnelImpl{}
 )
 
 func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t *testing.T) {
@@ -71,13 +71,13 @@ func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t
 			RecvMsg(gomock.Any()).
 			Return(errors.New("correct error")),
 	)
-	c := tunnelImpl{
+	c := TunnelImpl{
 		tunnel:       connectServer,
 		tunnelRetErr: tunnelRetErr,
-		onForward: func(t *tunnelImpl) error {
+		onForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *tunnelImpl) {},
+		onDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
 	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "correct error")
@@ -120,13 +120,13 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCancelledAft
 			return status.Error(codes.DataLoss, "boom")
 		})
 
-	c := tunnelImpl{
+	c := TunnelImpl{
 		tunnel:       connectServer,
 		tunnelRetErr: tunnelRetErr,
-		onForward: func(t *tunnelImpl) error {
+		onForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *tunnelImpl) {},
+		onDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
 	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = Incoming stream closed: context deadline exceeded")

@@ -27,12 +27,12 @@ const (
 type findTunnelRequest struct {
 	agentId         int64
 	service, method string
-	retTun          chan<- *tunnelImpl
+	retTun          chan<- *TunnelImpl
 }
 
 type findHandle struct {
 	tracer    trace.Tracer
-	retTun    <-chan *tunnelImpl
+	retTun    <-chan *TunnelImpl
 	done      func(context.Context)
 	gotTunnel bool
 }
@@ -69,7 +69,7 @@ func (h *findHandle) Done(ctx context.Context) {
 }
 
 type agentId2tunInfo struct {
-	tuns      map[*tunnelImpl]struct{}
+	tuns      map[*TunnelImpl]struct{}
 	waitForIO chan struct{}
 	// stopIO can be called to stop a pending (un)registration if it hasn't started yet
 	stopIO        func() bool
@@ -125,7 +125,7 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 	defer span.End()
 
 	// Buffer 1 to not block on send when a tunnel is found before find request is registered.
-	retTun := make(chan *tunnelImpl, 1) // can receive nil from it if Stop() is called
+	retTun := make(chan *TunnelImpl, 1) // can receive nil from it if Stop() is called
 	ftr := &findTunnelRequest{
 		agentId: agentId,
 		service: service,
@@ -191,7 +191,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	}
 	retErr := make(chan error, 1)
 	agentId := agentInfo.Id
-	tun := &tunnelImpl{
+	tun := &TunnelImpl{
 		tunnel:       server,
 		tunnelRetErr: retErr,
 		agentId:      agentId,
@@ -241,13 +241,13 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	}
 }
 
-func (r *registryStripe) registerTunnel(ctx context.Context, toReg *tunnelImpl) {
+func (r *registryStripe) registerTunnel(ctx context.Context, toReg *TunnelImpl) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.registerTunnelLocked(ctx, toReg)
 }
 
-func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunnelImpl) {
+func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *TunnelImpl) {
 	agentId := toReg.agentId
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
 	findRequestsForAgentID := r.findRequestsByAgentID[agentId]
@@ -282,7 +282,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunnel
 	} else {
 		shouldRegister = true
 		info = agentId2tunInfo{
-			tuns: make(map[*tunnelImpl]struct{}),
+			tuns: make(map[*TunnelImpl]struct{}),
 		}
 	}
 	info.tuns[toReg] = struct{}{}
@@ -309,7 +309,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentId i
 	}, waitForIO
 }
 
-func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tunnelImpl) {
+func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *TunnelImpl) {
 	agentId := toUnreg.agentId
 	info := r.tunsByAgentId[agentId]
 	delete(info.tuns, toUnreg)
@@ -341,7 +341,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentId int64) 
 	}, waitForIO
 }
 
-func (r *registryStripe) onTunnelForward(tun *tunnelImpl) error {
+func (r *registryStripe) onTunnelForward(tun *TunnelImpl) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	switch tun.state {
@@ -361,7 +361,7 @@ func (r *registryStripe) onTunnelForward(tun *tunnelImpl) error {
 	}
 }
 
-func (r *registryStripe) onTunnelDone(ctx context.Context, tun *tunnelImpl) {
+func (r *registryStripe) onTunnelDone(ctx context.Context, tun *TunnelImpl) {
 	ctx, span := r.tracer.Start(ctx, "registryStripe.onTunnelDone", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
@@ -370,7 +370,7 @@ func (r *registryStripe) onTunnelDone(ctx context.Context, tun *tunnelImpl) {
 	r.onTunnelDoneLocked(ctx, tun)
 }
 
-func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *tunnelImpl) {
+func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *TunnelImpl) {
 	switch tun.state {
 	case stateReady:
 		panic(errors.New("unreachable: ready -> done should never happen"))

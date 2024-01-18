@@ -60,18 +60,18 @@ type Tunnel interface {
 	Done(ctx context.Context)
 }
 
-type tunnelImpl struct {
+type TunnelImpl struct {
 	tunnel       rpc.ReverseTunnel_ConnectServer
 	tunnelRetErr chan<- error
 	agentId      int64
 	descriptor   *info.APIDescriptor
 	state        stateType
 
-	onForward func(*tunnelImpl) error
-	onDone    func(context.Context, *tunnelImpl)
+	onForward func(*TunnelImpl) error
+	onDone    func(context.Context, *TunnelImpl)
 }
 
-func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+func (t *TunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 	if err := t.onForward(t); err != nil {
 		return err
 	}
@@ -80,7 +80,7 @@ func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	return pair.forIncomingStream
 }
 
-func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
+func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
 	// Here we have a situation where we need to pipe one server stream into another server stream.
 	// One stream is incoming request stream and the other one is incoming tunnel stream.
 	// We need to use at least one extra goroutine in addition to the current one (or two separate ones) to
@@ -193,7 +193,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	return pair
 }
 
-func (t *tunnelImpl) Done(ctx context.Context) {
+func (t *TunnelImpl) Done(ctx context.Context) {
 	t.onDone(ctx, t)
 }
 

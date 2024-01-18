@@ -296,7 +296,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
 	// cancel context for the found tunnel
-	switch tun.(*tunnelImpl).tunnel {
+	switch tun.(*TunnelImpl).tunnel {
 	case connectServer1:
 		cancel1()
 	case connectServer2:
@@ -307,7 +307,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	assert.Eventually(t, func() bool {
 		agentStripe.mu.Lock()
 		defer agentStripe.mu.Unlock()
-		return tun.(*tunnelImpl).state == stateContextDone
+		return tun.(*TunnelImpl).state == stateContextDone
 	}, time.Second, 10*time.Millisecond)
 	tun.Done(context.Background())
 	th.Done(context.Background())
