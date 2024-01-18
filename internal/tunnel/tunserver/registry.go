@@ -7,7 +7,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/attribute"
@@ -44,10 +43,6 @@ type Registry struct {
 
 func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
 	tunnelTracker Tracker) (*Registry, error) {
-	tunnelStreamVisitor, err := grpctool.NewStreamVisitor(&rpc.ConnectRequest{})
-	if err != nil {
-		return nil, err
-	}
 	return &Registry{
 		log:           log,
 		api:           api,
@@ -58,7 +53,6 @@ func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refres
 				log:                   log,
 				api:                   api,
 				tracer:                tracer,
-				tunnelStreamVisitor:   tunnelStreamVisitor,
 				tunnelTracker:         tunnelTracker,
 				ttl:                   ttl,
 				tunsByAgentId:         make(map[int64]agentId2tunInfo),

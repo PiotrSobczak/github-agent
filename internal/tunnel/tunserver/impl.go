@@ -61,12 +61,11 @@ type Tunnel interface {
 }
 
 type tunnelImpl struct {
-	tunnel              rpc.ReverseTunnel_ConnectServer
-	tunnelStreamVisitor *grpctool.StreamVisitor
-	tunnelRetErr        chan<- error
-	agentId             int64
-	descriptor          *info.APIDescriptor
-	state               stateType
+	tunnel       rpc.ReverseTunnel_ConnectServer
+	tunnelRetErr chan<- error
+	agentId      int64
+	descriptor   *info.APIDescriptor
+	state        stateType
 
 	onForward func(*tunnelImpl) error
 	onDone    func(context.Context, *tunnelImpl)
@@ -151,7 +150,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// Pipe tunnel stream (i.e. data agentk is sending us) into the incoming stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		var forTunnel, forIncomingStream error
-		fromVisitor := t.tunnelStreamVisitor.Visit(t.tunnel,
+		fromVisitor := rpc.ConnectRequestVisitor.Get().Visit(t.tunnel,
 			grpctool.WithStartState(descriptorNumber),
 			grpctool.WithCallback(headerNumber, func(header *rpc.Header) error {
 				return cb.Header(header.Meta)

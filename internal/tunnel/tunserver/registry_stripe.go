@@ -77,12 +77,11 @@ type agentId2tunInfo struct {
 }
 
 type registryStripe struct {
-	log                 *zap.Logger
-	api                 modshared.API
-	tracer              trace.Tracer
-	tunnelStreamVisitor *grpctool.StreamVisitor
-	tunnelTracker       Tracker
-	ttl                 time.Duration
+	log           *zap.Logger
+	api           modshared.API
+	tracer        trace.Tracer
+	tunnelTracker Tracker
+	ttl           time.Duration
 
 	mu                    sync.Mutex
 	tunsByAgentId         map[int64]agentId2tunInfo
@@ -193,14 +192,13 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	retErr := make(chan error, 1)
 	agentId := agentInfo.Id
 	tun := &tunnelImpl{
-		tunnel:              server,
-		tunnelStreamVisitor: r.tunnelStreamVisitor,
-		tunnelRetErr:        retErr,
-		agentId:             agentId,
-		descriptor:          descriptor.Descriptor_.ApiDescriptor,
-		state:               stateReady,
-		onForward:           r.onTunnelForward,
-		onDone:              r.onTunnelDone,
+		tunnel:       server,
+		tunnelRetErr: retErr,
+		agentId:      agentId,
+		descriptor:   descriptor.Descriptor_.ApiDescriptor,
+		state:        stateReady,
+		onForward:    r.onTunnelForward,
+		onDone:       r.onTunnelDone,
 	}
 	// Register
 	r.registerTunnel(ctx, tun) // nolint: contextcheck
