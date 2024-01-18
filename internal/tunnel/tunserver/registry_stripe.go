@@ -139,11 +139,11 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentId int64, service,
 
 		// 1. Check if we have a suitable tunnel
 		for tun := range r.tunsByAgentId[agentId].tuns {
-			if !tun.descriptor.SupportsServiceAndMethod(service, method) {
+			if !tun.Descriptor.SupportsServiceAndMethod(service, method) {
 				continue
 			}
 			// Suitable tunnel found!
-			tun.state = stateFound
+			tun.State = stateFound
 			retTun <- tun // must not block because the reception is below
 			found = true
 			r.unregisterTunnelLocked(ctx, tun)
@@ -192,13 +192,13 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	retErr := make(chan error, 1)
 	agentId := agentInfo.Id
 	tun := &TunnelImpl{
-		tunnel:       server,
-		tunnelRetErr: retErr,
-		agentId:      agentId,
-		descriptor:   descriptor.Descriptor_.ApiDescriptor,
-		state:        stateReady,
-		onForward:    r.onTunnelForward,
-		onDone:       r.onTunnelDone,
+		Tunnel:       server,
+		TunnelRetErr: retErr,
+		AgentID:      agentId,
+		Descriptor:   descriptor.Descriptor_.ApiDescriptor,
+		State:        stateReady,
+		OnForward:    r.onTunnelForward,
+		OnDone:       r.onTunnelDone,
 	}
 	// Register
 	r.registerTunnel(ctx, tun) // nolint: contextcheck
@@ -207,16 +207,16 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	case <-ageCtx.Done():
 		// Context canceled
 		r.mu.Lock()
-		switch tun.state {
+		switch tun.State {
 		case stateReady:
-			tun.state = stateContextDone
+			tun.State = stateContextDone
 			r.unregisterTunnelLocked(ctx, tun) // nolint: contextcheck
 			r.mu.Unlock()
 			return nil
 		case stateFound:
 			// Tunnel was found but hasn't been used yet, Done() hasn't been called.
-			// Set state to stateContextDone so that ForwardStream() errors out without doing any I/O.
-			tun.state = stateContextDone
+			// Set State to stateContextDone so that ForwardStream() errors out without doing any I/O.
+			tun.State = stateContextDone
 			r.mu.Unlock()
 			return nil
 		case stateForwarding:
@@ -234,7 +234,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		default:
 			// Should never happen
 			r.mu.Unlock()
-			panic(fmt.Errorf("invalid state: %d", tun.state))
+			panic(fmt.Errorf("invalid State: %d", tun.State))
 		}
 	case err = <-retErr:
 		return err
@@ -248,15 +248,15 @@ func (r *registryStripe) registerTunnel(ctx context.Context, toReg *TunnelImpl) 
 }
 
 func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *TunnelImpl) {
-	agentId := toReg.agentId
+	agentId := toReg.AgentID
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
 	findRequestsForAgentID := r.findRequestsByAgentID[agentId]
 	for ftr := range findRequestsForAgentID {
-		if !toReg.descriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
+		if !toReg.Descriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
 			continue
 		}
 		// Waiting request found!
-		toReg.state = stateFound
+		toReg.State = stateFound
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
@@ -264,7 +264,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *Tunnel
 
 	// 2. Register the tunnel
 	shouldRegister := false
-	toReg.state = stateReady
+	toReg.State = stateReady
 	info, ok := r.tunsByAgentId[agentId]
 	if ok {
 		if len(info.tuns) == 0 { // no tunnels
@@ -310,7 +310,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentId i
 }
 
 func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *TunnelImpl) {
-	agentId := toUnreg.agentId
+	agentId := toUnreg.AgentID
 	info := r.tunsByAgentId[agentId]
 	delete(info.tuns, toUnreg)
 	if len(info.tuns) == 0 {
@@ -344,11 +344,11 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentId int64) 
 func (r *registryStripe) onTunnelForward(tun *TunnelImpl) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	switch tun.state {
+	switch tun.State {
 	case stateReady:
 		return status.Error(codes.Internal, "unreachable: ready -> forwarding should never happen")
 	case stateFound:
-		tun.state = stateForwarding
+		tun.State = stateForwarding
 		return nil
 	case stateForwarding:
 		return status.Error(codes.Internal, "ForwardStream() called more than once")
@@ -357,7 +357,7 @@ func (r *registryStripe) onTunnelForward(tun *TunnelImpl) error {
 	case stateContextDone:
 		return status.Error(codes.Canceled, "ForwardStream() called on done stream")
 	default:
-		return status.Errorf(codes.Internal, "unreachable: invalid state: %d", tun.state)
+		return status.Errorf(codes.Internal, "unreachable: invalid State: %d", tun.State)
 	}
 }
 
@@ -371,21 +371,21 @@ func (r *registryStripe) onTunnelDone(ctx context.Context, tun *TunnelImpl) {
 }
 
 func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *TunnelImpl) {
-	switch tun.state {
+	switch tun.State {
 	case stateReady:
 		panic(errors.New("unreachable: ready -> done should never happen"))
 	case stateFound:
 		// Tunnel was found but was not used, Done() was called. Just put it back.
 		r.registerTunnelLocked(ctx, tun)
 	case stateForwarding:
-		tun.state = stateDone
+		tun.State = stateDone
 	case stateDone:
 		panic(errors.New("Done() called more than once"))
 	case stateContextDone:
 	// Done() called after cancelled context in HandleTunnel(). Nothing to do.
 	default:
 		// Should never happen
-		panic(fmt.Errorf("invalid state: %d", tun.state))
+		panic(fmt.Errorf("invalid State: %d", tun.State))
 	}
 }
 
@@ -432,8 +432,8 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		} else {
 			for tun := range info.tuns {
 				stoppedTun++
-				tun.state = stateDone
-				tun.tunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
+				tun.State = stateDone
+				tun.TunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
 			}
 			waitForIOs = append(waitForIOs, info.waitForIO)
 		}

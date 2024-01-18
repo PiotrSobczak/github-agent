@@ -72,12 +72,12 @@ func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t
 			Return(errors.New("correct error")),
 	)
 	c := TunnelImpl{
-		tunnel:       connectServer,
-		tunnelRetErr: tunnelRetErr,
-		onForward: func(t *TunnelImpl) error {
+		Tunnel:       connectServer,
+		TunnelRetErr: tunnelRetErr,
+		OnForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *TunnelImpl) {},
+		OnDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
 	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "correct error")
@@ -121,12 +121,12 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCancelledAft
 		})
 
 	c := TunnelImpl{
-		tunnel:       connectServer,
-		tunnelRetErr: tunnelRetErr,
-		onForward: func(t *TunnelImpl) error {
+		Tunnel:       connectServer,
+		TunnelRetErr: tunnelRetErr,
+		OnForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *TunnelImpl) {},
+		OnDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
 	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = Incoming stream closed: context deadline exceeded")

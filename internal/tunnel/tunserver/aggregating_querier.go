@@ -176,7 +176,7 @@ func (q *AggregatingQuerier) registerConsumerLocked(agentId int64, pc *pollingCo
 	case running:
 		// Already polling, nothing to do.
 	default:
-		panic(fmt.Sprintf("invalid state value: %d", pc.state))
+		panic(fmt.Sprintf("invalid State value: %d", pc.state))
 	}
 }
 

@@ -18,11 +18,11 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-type stateType int
+type StateType int
 
 const (
 	// zero value is invalid to catch initialization bugs.
-	_ stateType = iota
+	_ StateType = iota
 	// stateReady - tunnel is owned by the registry and is ready to be found and used for forwarding.
 	stateReady
 	// stateFound - tunnel is not owned by registry, was found and about to be used for forwarding.
@@ -61,22 +61,22 @@ type Tunnel interface {
 }
 
 type TunnelImpl struct {
-	tunnel       rpc.ReverseTunnel_ConnectServer
-	tunnelRetErr chan<- error
-	agentId      int64
-	descriptor   *info.APIDescriptor
-	state        stateType
+	Tunnel       rpc.ReverseTunnel_ConnectServer
+	TunnelRetErr chan<- error
+	AgentID      int64
+	Descriptor   *info.APIDescriptor
+	State        StateType
 
-	onForward func(*TunnelImpl) error
-	onDone    func(context.Context, *TunnelImpl)
+	OnForward func(*TunnelImpl) error
+	OnDone    func(context.Context, *TunnelImpl)
 }
 
 func (t *TunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-	if err := t.onForward(t); err != nil {
+	if err := t.OnForward(t); err != nil {
 		return err
 	}
 	pair := t.forwardStream(log, rpcApi, incomingStream, cb)
-	t.tunnelRetErr <- pair.forTunnel
+	t.TunnelRetErr <- pair.forTunnel
 	return pair.forIncomingStream
 }
 
@@ -93,7 +93,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// To implement this, we read and write in both directions in separate goroutines and return from both
 	// handlers whenever there is an error, aborting both connections:
 	// - Returning from this function means returning from the incoming request handler.
-	// - Sending to c.tunnelRetErr leads to returning that value from the tunnel handler.
+	// - Sending to c.TunnelRetErr leads to returning that value from the tunnel handler.
 
 	// Channel of size 1 to ensure that if we return early, the second goroutine has space for the value.
 	// We don't care about the second value if the first one has at least one non-nil error.
@@ -102,7 +102,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// Pipe incoming stream (i.e. data a client is sending us) into the tunnel stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		md, _ := metadata.FromIncomingContext(incomingCtx)
-		err := t.tunnel.Send(&rpc.ConnectResponse{
+		err := t.Tunnel.Send(&rpc.ConnectResponse{
 			Msg: &rpc.ConnectResponse_RequestInfo{
 				RequestInfo: &rpc.RequestInfo{
 					MethodName: grpc.ServerTransportStreamFromContext(incomingCtx).Method(),
@@ -124,7 +124,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 				}
 				return status.Error(codes.Canceled, "read from incoming stream"), err
 			}
-			err = t.tunnel.Send(&rpc.ConnectResponse{
+			err = t.Tunnel.Send(&rpc.ConnectResponse{
 				Msg: &rpc.ConnectResponse_Message{
 					Message: &rpc.Message{
 						Data: frame.Data,
@@ -136,7 +136,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 				return err, err
 			}
 		}
-		err = t.tunnel.Send(&rpc.ConnectResponse{
+		err = t.Tunnel.Send(&rpc.ConnectResponse{
 			Msg: &rpc.ConnectResponse_CloseSend{
 				CloseSend: &rpc.CloseSend{},
 			},
@@ -150,7 +150,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// Pipe tunnel stream (i.e. data agentk is sending us) into the incoming stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		var forTunnel, forIncomingStream error
-		fromVisitor := rpc.ConnectRequestVisitor.Get().Visit(t.tunnel,
+		fromVisitor := rpc.ConnectRequestVisitor.Get().Visit(t.Tunnel,
 			grpctool.WithStartState(descriptorNumber),
 			grpctool.WithCallback(headerNumber, func(header *rpc.Header) error {
 				return cb.Header(header.Meta)
@@ -194,7 +194,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 }
 
 func (t *TunnelImpl) Done(ctx context.Context) {
-	t.onDone(ctx, t)
+	t.OnDone(ctx, t)
 }
 
 type errPair struct {
