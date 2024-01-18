@@ -1,4 +1,4 @@
-package tunserver
+package kas
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 )
@@ -113,7 +114,7 @@ func (q *AggregatingQuerier) runGc() {
 	}
 }
 
-func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
+func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb tunserver.PollKasUrlsByAgentIdCallback) {
 	kasUrlsC := make(chan []string)
 	ctxDone := ctx.Done()
 	h := &pollConsumer{

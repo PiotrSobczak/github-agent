@@ -1,4 +1,4 @@
-package tunserver
+package kas
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
@@ -62,7 +63,7 @@ func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refres
 	}
 }
 
-func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle) {
+func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, tunserver.FindHandle) {
 	// Use GetPointer() to avoid copying the embedded mutex.
 	return r.stripes.GetPointer(agentId).FindTunnel(ctx, agentId, service, method)
 }

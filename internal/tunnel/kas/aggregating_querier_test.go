@@ -1,4 +1,4 @@
-package tunserver
+package kas
 
 import (
 	"context"
@@ -7,19 +7,21 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 var (
-	_ PollingQuerier = (*AggregatingQuerier)(nil)
+	_ tunserver.PollingQuerier = (*AggregatingQuerier)(nil)
 )
 
 func TestPollKasUrlsByAgentId_OnlyStartsSinglePoll(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := NewMockQuerier(ctrl)
+	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
 		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId)
 	api := mock_modshared.NewMockAPI(ctrl)
@@ -36,7 +38,7 @@ func TestPollKasUrlsByAgentId_OnlyStartsSinglePoll(t *testing.T) {
 
 func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := NewMockQuerier(ctrl)
+	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
 		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId).
 		Return([]string{"url1", "url2"}, nil)
@@ -58,7 +60,7 @@ func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
 
 func TestPollKasUrlsByAgentId_CacheAfterStopped(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := NewMockQuerier(ctrl)
+	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	gomock.InOrder(
 		q.EXPECT().
 			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId).
@@ -85,7 +87,7 @@ func TestPollKasUrlsByAgentId_CacheAfterStopped(t *testing.T) {
 
 func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := NewMockQuerier(ctrl)
+	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Second), time.Minute)
 	start1 := make(chan struct{})
@@ -140,7 +142,7 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 
 func TestPollKasUrlsByAgentId_GcRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := NewMockQuerier(ctrl)
+	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
 		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId).
 		Return([]string{"url1"}, nil)
