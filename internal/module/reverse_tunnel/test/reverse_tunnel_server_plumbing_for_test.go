@@ -57,8 +57,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 
 	internalListener := grpctool.NewDialListener()
 	tr := noop.NewTracerProvider().Tracer("test")
-	tunnelRegistry, err := tunserver.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
-	require.NoError(t, err)
+	tunnelRegistry := tunserver.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
 
 	internalServer := serverConstructInternalServer(ctx, log)
 	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) // nolint: contextcheck

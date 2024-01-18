@@ -57,7 +57,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		return nil, err
 	}
 	// Tunnel registry
-	tunnelRegistry, err := tunserver.NewRegistry(
+	tunnelRegistry := tunserver.NewRegistry(
 		log,
 		srvApi,
 		dt,
@@ -65,9 +65,6 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),
 		tunserver.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateApiUrl),
 	)
-	if err != nil {
-		return nil, err
-	}
 	var agentConnectionLimiter grpctool.ServerLimiter
 	agentConnectionLimiter = redistool.NewTokenLimiter(
 		redisClient,

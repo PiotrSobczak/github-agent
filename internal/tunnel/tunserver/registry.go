@@ -42,7 +42,7 @@ type Registry struct {
 }
 
 func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
-	tunnelTracker Tracker) (*Registry, error) {
+	tunnelTracker Tracker) *Registry {
 	return &Registry{
 		log:           log,
 		api:           api,
@@ -59,7 +59,7 @@ func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refres
 				findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
 			}
 		}),
-	}, nil
+	}
 }
 
 func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle) {
