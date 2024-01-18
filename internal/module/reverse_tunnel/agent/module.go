@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/client"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunclient"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"google.golang.org/grpc"
 )
@@ -19,16 +19,16 @@ type module struct {
 	scaleUpStep    int32
 	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
 	maxIdleTime       time.Duration
-	connectionFactory client.ConnectionFactory
+	connectionFactory tunclient.ConnectionFactory
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
-	cm := client.NewConnectionManager(
+	cm := tunclient.NewConnectionManager(
 		m.minIdleConnections,
 		m.maxConnections,
 		m.scaleUpStep,
 		m.maxIdleTime,
-		client.Descriptor(m.server),
+		tunclient.Descriptor(m.server),
 		m.connectionFactory,
 	)
 	cm.Run(ctx)
