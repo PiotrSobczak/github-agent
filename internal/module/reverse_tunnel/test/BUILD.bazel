@@ -21,7 +21,7 @@ go_custom_test(
         "//internal/tool/retry",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/mock_modserver",
-        "//internal/tool/testing/mock_tunnel_server",
+        "//internal/tool/testing/mock_tunnel_tunserver",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/tunserver",
         "//pkg/kascfg",
