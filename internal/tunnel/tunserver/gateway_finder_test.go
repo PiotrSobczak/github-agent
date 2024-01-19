@@ -166,7 +166,7 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			defer wg.Done()
 			tf.mu.Lock()
 			defer tf.mu.Unlock()
-			tf.kasUrls = nil // remove kasUrlPipe from the list
+			tf.gatewayURLs = nil // remove kasUrlPipe from the list
 			return nil, errors.New("boom")
 		})
 	rpcApi.EXPECT().

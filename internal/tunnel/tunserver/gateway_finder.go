@@ -63,7 +63,7 @@ type GatewayFinder struct {
 
 	mu          sync.Mutex             // protects the fields below
 	connections map[string]connAttempt // kas URL -> conn info
-	kasUrls     []string               // current known kas URLs for the agent id
+	gatewayURLs []string               // currently known gateway tunserver URLs for the agent id
 	done        bool                   // successfully done searching
 }
 
@@ -108,7 +108,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	t := time.NewTimer(f.tryNewKasInterval)
 	defer t.Stop()
 	kasUrlsC := make(chan []string)
-	f.kasUrls = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
+	f.gatewayURLs = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
 	done := ctx.Done()
 
 	// Timer must have been stopped or has fired when this function is called
@@ -146,7 +146,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			tryNextKasWhenTimerNotRunning()
 		case kasUrls := <-kasUrlsC:
 			f.mu.Lock()
-			f.kasUrls = kasUrls
+			f.gatewayURLs = kasUrls
 			f.mu.Unlock()
 			if !needToTryNewKas {
 				continue
@@ -169,7 +169,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 func (f *GatewayFinder) tryNextKas() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, kasUrl := range f.kasUrls {
+	for _, kasUrl := range f.gatewayURLs {
 		if _, ok := f.connections[kasUrl]; ok {
 			continue // skip tunnel via kas that we have connected to already
 		}
@@ -301,7 +301,7 @@ func (f *GatewayFinder) maybeStopTrying(tryingKasUrl string) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, kasUrl := range f.kasUrls {
+	for _, kasUrl := range f.gatewayURLs {
 		if kasUrl == tryingKasUrl {
 			return // known URLs still contain this URL so keep trying it.
 		}
