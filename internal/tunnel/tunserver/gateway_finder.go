@@ -94,7 +94,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	defer f.pollCancel()
 
 	// Unconditionally connect to self ASAP.
-	f.tryKasLocked(f.ownPrivateApiUrl) // nolint: contextcheck
+	f.tryGatewayLocked(f.ownPrivateApiUrl) // nolint: contextcheck
 	startedPolling := false
 	// This flag is set when we've run out of kas URLs to try. When a new set of URLs is received, if this is set,
 	// we try to connect to one of those URLs.
@@ -173,13 +173,13 @@ func (f *GatewayFinder) tryNextKas() bool {
 		if _, ok := f.connections[kasUrl]; ok {
 			continue // skip tunnel via kas that we have connected to already
 		}
-		f.tryKasLocked(kasUrl)
+		f.tryGatewayLocked(kasUrl)
 		return true
 	}
 	return false
 }
 
-func (f *GatewayFinder) tryKasLocked(kasUrl string) {
+func (f *GatewayFinder) tryGatewayLocked(kasUrl string) {
 	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
 	f.connections[kasUrl] = connAttempt{
 		cancel: connCancel,
