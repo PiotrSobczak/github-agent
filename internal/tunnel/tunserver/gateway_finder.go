@@ -98,7 +98,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	startedPolling := false
 	// This flag is set when we've run out of kas URLs to try. When a new set of URLs is received, if this is set,
 	// we try to connect to one of those URLs.
-	needToTryNewKas := false
+	needToTryNewGateway := false
 
 	// Timer is used to wake up the loop below after a certain amount of time has passed but there has been no activity,
 	// in particular, a recently connected to kas didn't reply with noTunnel. If it's not replying, we need to try
@@ -115,11 +115,11 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	tryNextKasWhenTimerNotRunning := func() {
 		if f.tryNewGateway() { // nolint: contextcheck
 			// Connected to an instance.
-			needToTryNewKas = false
+			needToTryNewGateway = false
 			t.Reset(f.tryNewGatewayInterval)
 		} else {
 			// Couldn't find a kas instance we haven't connected to already.
-			needToTryNewKas = true
+			needToTryNewGateway = true
 			if !startedPolling {
 				startedPolling = true
 				// No more cached instances, start polling for kas instances.
@@ -148,12 +148,12 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			f.mu.Lock()
 			f.gatewayURLs = kasUrls
 			f.mu.Unlock()
-			if !needToTryNewKas {
+			if !needToTryNewGateway {
 				continue
 			}
 			if f.tryNewGateway() { // nolint: contextcheck
 				// Connected to a new gateway instance.
-				needToTryNewKas = false
+				needToTryNewGateway = false
 				stopAndDrain(t)
 				t.Reset(f.tryNewGatewayInterval)
 			}
