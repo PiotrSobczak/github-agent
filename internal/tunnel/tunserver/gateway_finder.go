@@ -179,13 +179,13 @@ func (f *GatewayFinder) tryNewGateway() bool {
 	return false
 }
 
-func (f *GatewayFinder) tryGatewayLocked(kasUrl string) {
+func (f *GatewayFinder) tryGatewayLocked(gatewayURL string) {
 	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
-	f.connections[kasUrl] = connAttempt{
+	f.connections[gatewayURL] = connAttempt{
 		cancel: connCancel,
 	}
 	f.wg.Start(func() {
-		f.tryGatewayAsync(connCtx, connCancel, kasUrl)
+		f.tryGatewayAsync(connCtx, connCancel, gatewayURL)
 	})
 }
 
