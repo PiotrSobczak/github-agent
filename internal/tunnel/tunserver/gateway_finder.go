@@ -47,7 +47,7 @@ func (g ReadyGateway) Done() {
 
 type GatewayFinder struct {
 	log               *zap.Logger
-	kasPool           grpctool.PoolInterface
+	gatewayPool       grpctool.PoolInterface
 	tunnelQuerier     PollingQuerier
 	rpcApi            modshared.RPCAPI
 	fullMethod        string // /service/method
@@ -67,12 +67,12 @@ type GatewayFinder struct {
 	done        bool                   // successfully done searching
 }
 
-func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
+func newTunnelFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
 	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
 	pollConfig retry.PollConfigFactory, tryNewKasInterval time.Duration) *GatewayFinder {
 	return &GatewayFinder{
 		log:               log,
-		kasPool:           kasPool,
+		gatewayPool:       gatewayPool,
 		tunnelQuerier:     tunnelQuerier,
 		rpcApi:            rpcApi,
 		fullMethod:        fullMethod,
@@ -204,7 +204,7 @@ func (f *GatewayFinder) tryKasAsync(ctx context.Context, cancel context.CancelFu
 				f.maybeStopTrying(kasUrl)
 			}
 		}()
-		kasConn, err := f.kasPool.Dial(attemptCtx, kasUrl)
+		kasConn, err := f.gatewayPool.Dial(attemptCtx, kasUrl)
 		if err != nil {
 			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial kas", err)
 			return nil, retry.Backoff
