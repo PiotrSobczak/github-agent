@@ -177,7 +177,7 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
+func setupTunnelFinder(ctx context.Context, t *testing.T) (*GatewayFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingQuerier(ctrl)

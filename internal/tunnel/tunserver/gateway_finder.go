@@ -45,7 +45,7 @@ func (g ReadyGateway) Done() {
 	g.Conn.Done()
 }
 
-type tunnelFinder struct {
+type GatewayFinder struct {
 	log               *zap.Logger
 	kasPool           grpctool.PoolInterface
 	tunnelQuerier     PollingQuerier
@@ -69,8 +69,8 @@ type tunnelFinder struct {
 
 func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
 	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
-	pollConfig retry.PollConfigFactory, tryNewKasInterval time.Duration) *tunnelFinder {
-	return &tunnelFinder{
+	pollConfig retry.PollConfigFactory, tryNewKasInterval time.Duration) *GatewayFinder {
+	return &GatewayFinder{
 		log:               log,
 		kasPool:           kasPool,
 		tunnelQuerier:     tunnelQuerier,
@@ -87,7 +87,7 @@ func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuer
 	}
 }
 
-func (f *tunnelFinder) Find(ctx context.Context) (ReadyGateway, error) {
+func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	defer f.wg.Wait()
 	var pollCtx context.Context
 	pollCtx, f.pollCancel = context.WithCancel(ctx)
@@ -166,7 +166,7 @@ func (f *tunnelFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	}
 }
 
-func (f *tunnelFinder) tryNextKas() bool {
+func (f *GatewayFinder) tryNextKas() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, kasUrl := range f.kasUrls {
@@ -179,7 +179,7 @@ func (f *tunnelFinder) tryNextKas() bool {
 	return false
 }
 
-func (f *tunnelFinder) tryKasLocked(kasUrl string) {
+func (f *GatewayFinder) tryKasLocked(kasUrl string) {
 	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
 	f.connections[kasUrl] = connAttempt{
 		cancel: connCancel,
@@ -189,7 +189,7 @@ func (f *tunnelFinder) tryKasLocked(kasUrl string) {
 	})
 }
 
-func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFunc, kasUrl string) {
+func (f *GatewayFinder) tryKasAsync(ctx context.Context, cancel context.CancelFunc, kasUrl string) {
 	log := f.log.With(logz.KasUrl(kasUrl)) // nolint:govet
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
@@ -295,7 +295,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 	})
 }
 
-func (f *tunnelFinder) maybeStopTrying(tryingKasUrl string) {
+func (f *GatewayFinder) maybeStopTrying(tryingKasUrl string) {
 	if tryingKasUrl == f.ownPrivateApiUrl {
 		return // keep trying the own URL
 	}
@@ -311,7 +311,7 @@ func (f *tunnelFinder) maybeStopTrying(tryingKasUrl string) {
 	attempt.cancel()
 }
 
-func (f *tunnelFinder) stopAllConnectionAttemptsExcept(kasUrl string) {
+func (f *GatewayFinder) stopAllConnectionAttemptsExcept(kasUrl string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for url, c := range f.connections {
@@ -321,7 +321,7 @@ func (f *tunnelFinder) stopAllConnectionAttemptsExcept(kasUrl string) {
 	}
 }
 
-func (f *tunnelFinder) stopAllConnectionAttempts() {
+func (f *GatewayFinder) stopAllConnectionAttempts() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, c := range f.connections {
