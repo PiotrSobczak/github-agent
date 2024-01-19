@@ -185,11 +185,11 @@ func (f *GatewayFinder) tryGatewayLocked(kasUrl string) {
 		cancel: connCancel,
 	}
 	f.wg.Start(func() {
-		f.tryKasAsync(connCtx, connCancel, kasUrl)
+		f.tryGatewayAsync(connCtx, connCancel, kasUrl)
 	})
 }
 
-func (f *GatewayFinder) tryKasAsync(ctx context.Context, cancel context.CancelFunc, kasUrl string) {
+func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, kasUrl string) {
 	log := f.log.With(logz.KasUrl(kasUrl)) // nolint:govet
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
