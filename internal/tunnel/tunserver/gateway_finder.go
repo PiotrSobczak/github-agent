@@ -295,27 +295,27 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 	})
 }
 
-func (f *GatewayFinder) maybeStopTrying(tryingKasUrl string) {
-	if tryingKasUrl == f.ownPrivateApiUrl {
+func (f *GatewayFinder) maybeStopTrying(tryingGatewayURL string) {
+	if tryingGatewayURL == f.ownPrivateApiUrl {
 		return // keep trying the own URL
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, kasUrl := range f.gatewayURLs {
-		if kasUrl == tryingKasUrl {
+	for _, gatewayURL := range f.gatewayURLs {
+		if gatewayURL == tryingGatewayURL {
 			return // known URLs still contain this URL so keep trying it.
 		}
 	}
-	attempt := f.connections[tryingKasUrl]
-	delete(f.connections, tryingKasUrl)
+	attempt := f.connections[tryingGatewayURL]
+	delete(f.connections, tryingGatewayURL)
 	attempt.cancel()
 }
 
-func (f *GatewayFinder) stopAllConnectionAttemptsExcept(kasUrl string) {
+func (f *GatewayFinder) stopAllConnectionAttemptsExcept(gatewayURL string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for url, c := range f.connections {
-		if url != kasUrl {
+		if url != gatewayURL {
 			c.cancel()
 		}
 	}
