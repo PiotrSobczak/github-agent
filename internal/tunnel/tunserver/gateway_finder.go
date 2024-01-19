@@ -216,7 +216,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}()
 
 		// 2. Open a stream to the desired service/method
-		kasStream, err := gatewayConn.NewStream(
+		gatewayStream, err := gatewayConn.NewStream(
 			attemptCtx,
 			&proxyStreamDesc,
 			f.fullMethod,
@@ -229,10 +229,10 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}
 
 		// 3. Wait for the gateway tunserver to say it's ready to start streaming i.e. has a suitable tunnel to an agent
-		err = rpc.GatewayResponseVisitor.Get().Visit(kasStream,
+		err = rpc.GatewayResponseVisitor.Get().Visit(gatewayStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
-				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
-				if !noTunnelSent {                                               // send only once
+				trace.SpanFromContext(gatewayStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
+				if !noTunnelSent {                                                   // send only once
 					noTunnelSent = true
 					// Let Find() know there is no tunnel available from that gateway tunserver instantaneously.
 					// A tunnel may still be found when a suitable agent connects later, but none available immediately.
@@ -244,7 +244,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				return nil
 			}),
 			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error {
-				trace.SpanFromContext(kasStream.Context()).AddEvent("Ready")
+				trace.SpanFromContext(gatewayStream.Context()).AddEvent("Ready")
 				return tunnelReadySentinelError
 			}),
 			grpctool.WithNotExpectingToGet(codes.Internal, headerFieldNumber, messageFieldNumber, trailerFieldNumber, errorFieldNumber),
@@ -267,12 +267,12 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			return nil, retry.Done
 		}
 		// 5. Tell the gateway tunserver we are starting streaming
-		err = kasStream.SendMsg(&rpc.StartStreaming{})
+		err = gatewayStream.SendMsg(&rpc.StartStreaming{})
 		if err != nil {
 			f.mu.Unlock()
 			if err == io.EOF { // nolint:errorlint
 				var frame grpctool.RawFrame
-				err = kasStream.RecvMsg(&frame) // get the real error
+				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
 			_ = f.rpcApi.HandleIoError(log, "SendMsg(StartStreaming)", err)
 			return nil, retry.Backoff
@@ -282,7 +282,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		f.pollCancel()
 		rt := ReadyGateway{
 			URL:          gatewayURL,
-			Stream:       kasStream,
+			Stream:       gatewayStream,
 			Conn:         gatewayConn,
 			StreamCancel: cancel,
 		}
