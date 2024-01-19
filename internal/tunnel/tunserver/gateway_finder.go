@@ -195,7 +195,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false
 
-		// 1. Dial another kas
+		// 1. Dial another gateway tunserver
 		log.Debug("Trying tunnel")
 		attemptCtx, attemptCancel := context.WithCancel(ctx)
 		defer func() {
@@ -206,7 +206,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}()
 		kasConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
 		if err != nil {
-			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial kas", err)
+			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial gateway tunserver", err)
 			return nil, retry.Backoff
 		}
 		defer func() {
