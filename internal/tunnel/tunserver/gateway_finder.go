@@ -112,7 +112,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	done := ctx.Done()
 
 	// Timer must have been stopped or has fired when this function is called
-	tryNextKasWhenTimerNotRunning := func() {
+	tryNewGatewayWhenTimerNotRunning := func() {
 		if f.tryNewGateway() { // nolint: contextcheck
 			// Connected to an instance.
 			needToTryNewGateway = false
@@ -143,7 +143,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			return ReadyGateway{}, ctx.Err()
 		case <-f.noTunnel:
 			stopAndDrain(t)
-			tryNextKasWhenTimerNotRunning()
+			tryNewGatewayWhenTimerNotRunning()
 		case kasUrls := <-gatewayURLsC:
 			f.mu.Lock()
 			f.gatewayURLs = kasUrls
@@ -158,7 +158,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 				t.Reset(f.tryNewGatewayInterval)
 			}
 		case <-t.C:
-			tryNextKasWhenTimerNotRunning()
+			tryNewGatewayWhenTimerNotRunning()
 		case rt := <-f.foundGateway:
 			f.stopAllConnectionAttemptsExcept(rt.URL)
 			return rt, nil
