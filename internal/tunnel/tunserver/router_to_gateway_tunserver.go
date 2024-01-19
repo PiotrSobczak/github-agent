@@ -39,14 +39,14 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 	}
 	rpcApi := modshared.RPCAPIFromContext(ctx)
 
-	// 1. find a ready, suitable tunnel
-	rt, err := r.findReadyTunnel(ctx, rpcApi, md, agentId)
+	// 1. find a ready, suitable gateway tunserver
+	rt, err := r.findReadyGateway(ctx, rpcApi, md, agentId)
 	if err != nil {
 		return err
 	}
 	defer rt.Done()
 
-	// 2. start streaming via the found tunnel
+	// 2. start streaming via the found gateway tunserver
 	f := kasStreamForwarder{
 		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.URL)),
 		rpcApi: rpcApi,
@@ -54,9 +54,9 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 	return f.ForwardStream(rt.Stream, stream)
 }
 
-func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (ReadyGateway, error) {
+func (r *Router) findReadyGateway(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (ReadyGateway, error) {
 	startRouting := time.Now()
-	findCtx, span := r.tracer.Start(ctx, "router.findReadyTunnel", trace.WithSpanKind(trace.SpanKindInternal))
+	findCtx, span := r.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 	log := rpcApi.Log().With(logz.AgentId(agentId))
 	tf := NewGatewayFinder(
