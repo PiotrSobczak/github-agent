@@ -18,21 +18,21 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-type stateType int
+type StateType int
 
 const (
 	// zero value is invalid to catch initialization bugs.
-	_ stateType = iota
-	// stateReady - tunnel is owned by the registry and is ready to be found and used for forwarding.
-	stateReady
-	// stateFound - tunnel is not owned by registry, was found and about to be used for forwarding.
-	stateFound
-	// stateForwarding - tunnel is not owned by registry, is being used for forwarding.
-	stateForwarding
-	// stateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
-	stateDone
-	// stateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
-	stateContextDone
+	_ StateType = iota
+	// StateReady - tunnel is owned by the registry and is ready to be found and used for forwarding.
+	StateReady
+	// StateFound - tunnel is not owned by registry, was found and about to be used for forwarding.
+	StateFound
+	// StateForwarding - tunnel is not owned by registry, is being used for forwarding.
+	StateForwarding
+	// StateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
+	StateDone
+	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
+	StateContextDone
 )
 
 const (
@@ -60,28 +60,27 @@ type Tunnel interface {
 	Done(ctx context.Context)
 }
 
-type tunnelImpl struct {
-	tunnel              rpc.ReverseTunnel_ConnectServer
-	tunnelStreamVisitor *grpctool.StreamVisitor
-	tunnelRetErr        chan<- error
-	agentId             int64
-	descriptor          *info.APIDescriptor
-	state               stateType
+type TunnelImpl struct {
+	Tunnel       rpc.ReverseTunnel_ConnectServer
+	TunnelRetErr chan<- error
+	AgentID      int64
+	Descriptor   *info.APIDescriptor
+	State        StateType
 
-	onForward func(*tunnelImpl) error
-	onDone    func(context.Context, *tunnelImpl)
+	OnForward func(*TunnelImpl) error
+	OnDone    func(context.Context, *TunnelImpl)
 }
 
-func (t *tunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-	if err := t.onForward(t); err != nil {
+func (t *TunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+	if err := t.OnForward(t); err != nil {
 		return err
 	}
 	pair := t.forwardStream(log, rpcApi, incomingStream, cb)
-	t.tunnelRetErr <- pair.forTunnel
+	t.TunnelRetErr <- pair.forTunnel
 	return pair.forIncomingStream
 }
 
-func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
+func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
 	// Here we have a situation where we need to pipe one server stream into another server stream.
 	// One stream is incoming request stream and the other one is incoming tunnel stream.
 	// We need to use at least one extra goroutine in addition to the current one (or two separate ones) to
@@ -94,7 +93,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// To implement this, we read and write in both directions in separate goroutines and return from both
 	// handlers whenever there is an error, aborting both connections:
 	// - Returning from this function means returning from the incoming request handler.
-	// - Sending to c.tunnelRetErr leads to returning that value from the tunnel handler.
+	// - Sending to c.TunnelRetErr leads to returning that value from the tunnel handler.
 
 	// Channel of size 1 to ensure that if we return early, the second goroutine has space for the value.
 	// We don't care about the second value if the first one has at least one non-nil error.
@@ -103,7 +102,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// Pipe incoming stream (i.e. data a client is sending us) into the tunnel stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		md, _ := metadata.FromIncomingContext(incomingCtx)
-		err := t.tunnel.Send(&rpc.ConnectResponse{
+		err := t.Tunnel.Send(&rpc.ConnectResponse{
 			Msg: &rpc.ConnectResponse_RequestInfo{
 				RequestInfo: &rpc.RequestInfo{
 					MethodName: grpc.ServerTransportStreamFromContext(incomingCtx).Method(),
@@ -125,7 +124,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 				}
 				return status.Error(codes.Canceled, "read from incoming stream"), err
 			}
-			err = t.tunnel.Send(&rpc.ConnectResponse{
+			err = t.Tunnel.Send(&rpc.ConnectResponse{
 				Msg: &rpc.ConnectResponse_Message{
 					Message: &rpc.Message{
 						Data: frame.Data,
@@ -137,7 +136,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 				return err, err
 			}
 		}
-		err = t.tunnel.Send(&rpc.ConnectResponse{
+		err = t.Tunnel.Send(&rpc.ConnectResponse{
 			Msg: &rpc.ConnectResponse_CloseSend{
 				CloseSend: &rpc.CloseSend{},
 			},
@@ -151,7 +150,7 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	// Pipe tunnel stream (i.e. data agentk is sending us) into the incoming stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		var forTunnel, forIncomingStream error
-		fromVisitor := t.tunnelStreamVisitor.Visit(t.tunnel,
+		fromVisitor := rpc.ConnectRequestVisitor.Get().Visit(t.Tunnel,
 			grpctool.WithStartState(descriptorNumber),
 			grpctool.WithCallback(headerNumber, func(header *rpc.Header) error {
 				return cb.Header(header.Meta)
@@ -194,8 +193,8 @@ func (t *tunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 	return pair
 }
 
-func (t *tunnelImpl) Done(ctx context.Context) {
-	t.onDone(ctx, t)
+func (t *TunnelImpl) Done(ctx context.Context) {
+	t.OnDone(ctx, t)
 }
 
 type errPair struct {

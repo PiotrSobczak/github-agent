@@ -17,9 +17,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_tunserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
@@ -30,7 +30,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
-func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_tunnel_tunserver.MockTracker) {
+func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_tunnel_kas.MockTracker) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
@@ -51,14 +51,13 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 		}).
 		MinTimes(1)
 
-	tunnelTracker := mock_tunnel_tunserver.NewMockTracker(ctrl)
+	tunnelTracker := mock_tunnel_kas.NewMockTracker(ctrl)
 	agentServer := serverConstructAgentServer(ctx, serverRPCAPI)
 	agentServerListener := grpctool.NewDialListener()
 
 	internalListener := grpctool.NewDialListener()
 	tr := noop.NewTracerProvider().Tracer("test")
-	tunnelRegistry, err := tunserver.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
-	require.NoError(t, err)
+	tunnelRegistry := kas.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
 
 	internalServer := serverConstructInternalServer(ctx, log)
 	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) // nolint: contextcheck

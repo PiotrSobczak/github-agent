@@ -1,4 +1,4 @@
-package tunserver
+package kas
 
 import (
 	"context"
@@ -7,9 +7,9 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
@@ -43,11 +43,7 @@ type Registry struct {
 }
 
 func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
-	tunnelTracker Tracker) (*Registry, error) {
-	tunnelStreamVisitor, err := grpctool.NewStreamVisitor(&rpc.ConnectRequest{})
-	if err != nil {
-		return nil, err
-	}
+	tunnelTracker Tracker) *Registry {
 	return &Registry{
 		log:           log,
 		api:           api,
@@ -58,17 +54,16 @@ func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refres
 				log:                   log,
 				api:                   api,
 				tracer:                tracer,
-				tunnelStreamVisitor:   tunnelStreamVisitor,
 				tunnelTracker:         tunnelTracker,
 				ttl:                   ttl,
 				tunsByAgentId:         make(map[int64]agentId2tunInfo),
 				findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
 			}
 		}),
-	}, nil
+	}
 }
 
-func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle) {
+func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, tunserver.FindHandle) {
 	// Use GetPointer() to avoid copying the embedded mutex.
 	return r.stripes.GetPointer(agentId).FindTunnel(ctx, agentId, service, method)
 }

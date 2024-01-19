@@ -9,8 +9,8 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/api",
-        "//internal/tunnel/rpc",
+        "//internal/tool/prototool",
+        "@org_golang_google_genproto_googleapis_rpc//status",
         "@org_uber_go_mock//gomock",
     ],
 )

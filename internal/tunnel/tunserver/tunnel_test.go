@@ -8,8 +8,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
@@ -23,14 +21,12 @@ import (
 )
 
 var (
-	_ Tunnel = &tunnelImpl{}
+	_ Tunnel = &TunnelImpl{}
 )
 
 func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	tunnelRetErr := make(chan error)
-	tunnelStreamVisitor, err := grpctool.NewStreamVisitor(&rpc.ConnectRequest{})
-	require.NoError(t, err)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
@@ -75,16 +71,15 @@ func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t
 			RecvMsg(gomock.Any()).
 			Return(errors.New("correct error")),
 	)
-	c := tunnelImpl{
-		tunnel:              connectServer,
-		tunnelStreamVisitor: tunnelStreamVisitor,
-		tunnelRetErr:        tunnelRetErr,
-		onForward: func(t *tunnelImpl) error {
+	c := TunnelImpl{
+		Tunnel:       connectServer,
+		TunnelRetErr: tunnelRetErr,
+		OnForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *tunnelImpl) {},
+		OnDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
-	err = c.ForwardStream(nil, nil, incomingStream, cb)
+	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "correct error")
 }
 
@@ -92,8 +87,6 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCancelledAft
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	tunnelRetErr := make(chan error, 1)
-	tunnelStreamVisitor, err := grpctool.NewStreamVisitor(&rpc.ConnectRequest{})
-	require.NoError(t, err)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
@@ -127,16 +120,15 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCancelledAft
 			return status.Error(codes.DataLoss, "boom")
 		})
 
-	c := tunnelImpl{
-		tunnel:              connectServer,
-		tunnelStreamVisitor: tunnelStreamVisitor,
-		tunnelRetErr:        tunnelRetErr,
-		onForward: func(t *tunnelImpl) error {
+	c := TunnelImpl{
+		Tunnel:       connectServer,
+		TunnelRetErr: tunnelRetErr,
+		OnForward: func(t *TunnelImpl) error {
 			return nil
 		},
-		onDone: func(ctx context.Context, t *tunnelImpl) {},
+		OnDone: func(ctx context.Context, t *TunnelImpl) {},
 	}
-	err = c.ForwardStream(nil, nil, incomingStream, cb)
+	err := c.ForwardStream(nil, nil, incomingStream, cb)
 	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = Incoming stream closed: context deadline exceeded")
 	err = <-tunnelRetErr
 	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = Incoming stream closed: context deadline exceeded")

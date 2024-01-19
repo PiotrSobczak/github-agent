@@ -7,7 +7,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
@@ -31,10 +30,6 @@ const (
 	routerTracerName = "tunnel-router"
 )
 
-var (
-	gatewayVisitor = grpctool.NewLazyStreamVisitor(&rpc.GatewayResponse{})
-)
-
 type FindHandle interface {
 	// Get finds a tunnel to an agentk.
 	// It waits for a matching tunnel to proxy a connection through. When a matching tunnel is found, it is returned.
@@ -53,6 +48,14 @@ type TunnelFinder interface {
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
 	FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle)
+}
+
+// PollKasUrlsByAgentIdCallback is called periodically with found kas URLs for a particular agent id.
+type PollKasUrlsByAgentIdCallback func(kasUrls []string)
+
+type PollingQuerier interface {
+	PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback)
+	CachedKasUrlsByAgentId(agentId int64) []string
 }
 
 // Router routes traffic from kas to another kas to agentk.
