@@ -29,7 +29,7 @@ var (
 	tunnelReadySentinelError = errors.New("")
 )
 
-type kasConnAttempt struct {
+type connAttempt struct {
 	cancel context.CancelFunc
 }
 
@@ -61,10 +61,10 @@ type tunnelFinder struct {
 	pollCancel        context.CancelFunc
 	tryNewKasInterval time.Duration
 
-	mu          sync.Mutex                // protects the fields below
-	connections map[string]kasConnAttempt // kas URL -> conn info
-	kasUrls     []string                  // current known kas URLs for the agent id
-	done        bool                      // successfully done searching
+	mu          sync.Mutex             // protects the fields below
+	connections map[string]connAttempt // kas URL -> conn info
+	kasUrls     []string               // current known kas URLs for the agent id
+	done        bool                   // successfully done searching
 }
 
 func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
@@ -83,7 +83,7 @@ func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuer
 		tryNewKasInterval: tryNewKasInterval,
 		foundTunnel:       make(chan ReadyGateway),
 		noTunnel:          make(chan struct{}),
-		connections:       make(map[string]kasConnAttempt),
+		connections:       make(map[string]connAttempt),
 	}
 }
 
@@ -181,7 +181,7 @@ func (f *tunnelFinder) tryNextKas() bool {
 
 func (f *tunnelFinder) tryKasLocked(kasUrl string) {
 	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
-	f.connections[kasUrl] = kasConnAttempt{
+	f.connections[kasUrl] = connAttempt{
 		cancel: connCancel,
 	}
 	f.wg.Start(func() {
