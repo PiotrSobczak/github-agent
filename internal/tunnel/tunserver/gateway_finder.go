@@ -46,20 +46,20 @@ func (g ReadyGateway) Done() {
 }
 
 type GatewayFinder struct {
-	log               *zap.Logger
-	gatewayPool       grpctool.PoolInterface
-	tunnelQuerier     PollingQuerier
-	rpcApi            modshared.RPCAPI
-	fullMethod        string // /service/method
-	ownPrivateApiUrl  string
-	agentId           int64
-	outgoingCtx       context.Context
-	pollConfig        retry.PollConfigFactory
-	foundTunnel       chan ReadyGateway
-	noTunnel          chan struct{}
-	wg                wait.Group
-	pollCancel        context.CancelFunc
-	tryNewKasInterval time.Duration
+	log                   *zap.Logger
+	gatewayPool           grpctool.PoolInterface
+	tunnelQuerier         PollingQuerier
+	rpcApi                modshared.RPCAPI
+	fullMethod            string // /service/method
+	ownPrivateApiUrl      string
+	agentId               int64
+	outgoingCtx           context.Context
+	pollConfig            retry.PollConfigFactory
+	foundTunnel           chan ReadyGateway
+	noTunnel              chan struct{}
+	wg                    wait.Group
+	pollCancel            context.CancelFunc
+	tryNewGatewayInterval time.Duration
 
 	mu          sync.Mutex             // protects the fields below
 	connections map[string]connAttempt // kas URL -> conn info
@@ -69,21 +69,21 @@ type GatewayFinder struct {
 
 func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
 	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
-	pollConfig retry.PollConfigFactory, tryNewKasInterval time.Duration) *GatewayFinder {
+	pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) *GatewayFinder {
 	return &GatewayFinder{
-		log:               log,
-		gatewayPool:       gatewayPool,
-		tunnelQuerier:     tunnelQuerier,
-		rpcApi:            rpcApi,
-		fullMethod:        fullMethod,
-		ownPrivateApiUrl:  ownPrivateApiUrl,
-		agentId:           agentId,
-		outgoingCtx:       outgoingCtx,
-		pollConfig:        pollConfig,
-		tryNewKasInterval: tryNewKasInterval,
-		foundTunnel:       make(chan ReadyGateway),
-		noTunnel:          make(chan struct{}),
-		connections:       make(map[string]connAttempt),
+		log:                   log,
+		gatewayPool:           gatewayPool,
+		tunnelQuerier:         tunnelQuerier,
+		rpcApi:                rpcApi,
+		fullMethod:            fullMethod,
+		ownPrivateApiUrl:      ownPrivateApiUrl,
+		agentId:               agentId,
+		outgoingCtx:           outgoingCtx,
+		pollConfig:            pollConfig,
+		tryNewGatewayInterval: tryNewGatewayInterval,
+		foundTunnel:           make(chan ReadyGateway),
+		noTunnel:              make(chan struct{}),
+		connections:           make(map[string]connAttempt),
 	}
 }
 
@@ -105,7 +105,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	// another instance if it has been discovered.
 	// If, for some reason, our own private API server doesn't respond with noTunnel/startStreaming in time, we
 	// want to proceed with normal flow too.
-	t := time.NewTimer(f.tryNewKasInterval)
+	t := time.NewTimer(f.tryNewGatewayInterval)
 	defer t.Stop()
 	kasUrlsC := make(chan []string)
 	f.gatewayURLs = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
@@ -116,7 +116,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		if f.tryNextKas() { // nolint: contextcheck
 			// Connected to an instance.
 			needToTryNewKas = false
-			t.Reset(f.tryNewKasInterval)
+			t.Reset(f.tryNewGatewayInterval)
 		} else {
 			// Couldn't find a kas instance we haven't connected to already.
 			needToTryNewKas = true
@@ -155,7 +155,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 				// Connected to a new kas instance.
 				needToTryNewKas = false
 				stopAndDrain(t)
-				t.Reset(f.tryNewKasInterval)
+				t.Reset(f.tryNewGatewayInterval)
 			}
 		case <-t.C:
 			tryNextKasWhenTimerNotRunning()
