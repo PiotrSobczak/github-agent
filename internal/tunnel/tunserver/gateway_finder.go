@@ -113,7 +113,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 
 	// Timer must have been stopped or has fired when this function is called
 	tryNextKasWhenTimerNotRunning := func() {
-		if f.tryNextKas() { // nolint: contextcheck
+		if f.tryNewGateway() { // nolint: contextcheck
 			// Connected to an instance.
 			needToTryNewKas = false
 			t.Reset(f.tryNewGatewayInterval)
@@ -151,8 +151,8 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			if !needToTryNewKas {
 				continue
 			}
-			if f.tryNextKas() { // nolint: contextcheck
-				// Connected to a new kas instance.
+			if f.tryNewGateway() { // nolint: contextcheck
+				// Connected to a new gateway instance.
 				needToTryNewKas = false
 				stopAndDrain(t)
 				t.Reset(f.tryNewGatewayInterval)
@@ -166,7 +166,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	}
 }
 
-func (f *GatewayFinder) tryNextKas() bool {
+func (f *GatewayFinder) tryNewGateway() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, kasUrl := range f.gatewayURLs {
