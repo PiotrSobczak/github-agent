@@ -169,11 +169,11 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 func (f *GatewayFinder) tryNewGateway() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, kasUrl := range f.gatewayURLs {
-		if _, ok := f.connections[kasUrl]; ok {
+	for _, gatewayURL := range f.gatewayURLs {
+		if _, ok := f.connections[gatewayURL]; ok {
 			continue // skip tunnel via kas that we have connected to already
 		}
-		f.tryGatewayLocked(kasUrl)
+		f.tryGatewayLocked(gatewayURL)
 		return true
 	}
 	return false
