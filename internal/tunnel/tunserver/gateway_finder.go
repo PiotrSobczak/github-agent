@@ -189,8 +189,8 @@ func (f *GatewayFinder) tryGatewayLocked(gatewayURL string) {
 	})
 }
 
-func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, kasUrl string) {
-	log := f.log.With(logz.KasUrl(kasUrl)) // nolint:govet
+func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
+	log := f.log.With(logz.KasUrl(gatewayURL)) // nolint:govet
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false
@@ -201,10 +201,10 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		defer func() {
 			if !success {
 				attemptCancel()
-				f.maybeStopTrying(kasUrl)
+				f.maybeStopTrying(gatewayURL)
 			}
 		}()
-		kasConn, err := f.gatewayPool.Dial(attemptCtx, kasUrl)
+		kasConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
 		if err != nil {
 			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial kas", err)
 			return nil, retry.Backoff
@@ -281,7 +281,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		f.mu.Unlock()
 		f.pollCancel()
 		rt := ReadyGateway{
-			URL:          kasUrl,
+			URL:          gatewayURL,
 			Stream:       kasStream,
 			Conn:         kasConn,
 			StreamCancel: cancel,
