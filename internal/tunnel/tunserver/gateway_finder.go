@@ -107,7 +107,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	// want to proceed with normal flow too.
 	t := time.NewTimer(f.tryNewGatewayInterval)
 	defer t.Stop()
-	kasUrlsC := make(chan []string)
+	gatewayURLsC := make(chan []string)
 	f.gatewayURLs = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
 	done := ctx.Done()
 
@@ -128,7 +128,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(kasUrls []string) {
 						select {
 						case <-pollDone:
-						case kasUrlsC <- kasUrls:
+						case gatewayURLsC <- kasUrls:
 						}
 					})
 				})
@@ -144,7 +144,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		case <-f.noTunnel:
 			stopAndDrain(t)
 			tryNextKasWhenTimerNotRunning()
-		case kasUrls := <-kasUrlsC:
+		case kasUrls := <-gatewayURLsC:
 			f.mu.Lock()
 			f.gatewayURLs = kasUrls
 			f.mu.Unlock()
