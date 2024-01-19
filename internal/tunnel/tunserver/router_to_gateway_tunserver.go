@@ -59,7 +59,7 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 	log := rpcApi.Log().With(logz.AgentId(agentId))
-	tf := newTunnelFinder(
+	tf := NewGatewayFinder(
 		log,
 		r.kasPool,
 		r.tunnelQuerier,

@@ -184,7 +184,7 @@ func setupTunnelFinder(ctx context.Context, t *testing.T) (*GatewayFinder, *Mock
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
-	tf := newTunnelFinder(
+	tf := NewGatewayFinder(
 		zaptest.NewLogger(t),
 		kasPool,
 		querier,
