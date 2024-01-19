@@ -33,16 +33,16 @@ type kasConnAttempt struct {
 	cancel context.CancelFunc
 }
 
-type readyTunnel struct {
+type ReadyGateway struct {
 	kasUrl          string
 	kasStream       grpc.ClientStream
 	kasConn         grpctool.PoolConn
 	kasStreamCancel context.CancelFunc
 }
 
-func (t readyTunnel) Done() {
-	t.kasStreamCancel()
-	t.kasConn.Done()
+func (g ReadyGateway) Done() {
+	g.kasStreamCancel()
+	g.kasConn.Done()
 }
 
 type tunnelFinder struct {
@@ -55,7 +55,7 @@ type tunnelFinder struct {
 	agentId           int64
 	outgoingCtx       context.Context
 	pollConfig        retry.PollConfigFactory
-	foundTunnel       chan readyTunnel
+	foundTunnel       chan ReadyGateway
 	noTunnel          chan struct{}
 	wg                wait.Group
 	pollCancel        context.CancelFunc
@@ -81,13 +81,13 @@ func newTunnelFinder(log *zap.Logger, kasPool grpctool.PoolInterface, tunnelQuer
 		outgoingCtx:       outgoingCtx,
 		pollConfig:        pollConfig,
 		tryNewKasInterval: tryNewKasInterval,
-		foundTunnel:       make(chan readyTunnel),
+		foundTunnel:       make(chan ReadyGateway),
 		noTunnel:          make(chan struct{}),
 		connections:       make(map[string]kasConnAttempt),
 	}
 }
 
-func (f *tunnelFinder) Find(ctx context.Context) (readyTunnel, error) {
+func (f *tunnelFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	defer f.wg.Wait()
 	var pollCtx context.Context
 	pollCtx, f.pollCancel = context.WithCancel(ctx)
@@ -140,7 +140,7 @@ func (f *tunnelFinder) Find(ctx context.Context) (readyTunnel, error) {
 		select {
 		case <-done:
 			f.stopAllConnectionAttempts()
-			return readyTunnel{}, ctx.Err()
+			return ReadyGateway{}, ctx.Err()
 		case <-f.noTunnel:
 			stopAndDrain(t)
 			tryNextKasWhenTimerNotRunning()
@@ -280,7 +280,7 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 		f.done = true
 		f.mu.Unlock()
 		f.pollCancel()
-		rt := readyTunnel{
+		rt := ReadyGateway{
 			kasUrl:          kasUrl,
 			kasStream:       kasStream,
 			kasConn:         kasConn,
