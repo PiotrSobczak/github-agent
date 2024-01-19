@@ -166,7 +166,7 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			defer wg.Done()
 			tf.mu.Lock()
 			defer tf.mu.Unlock()
-			tf.kasUrls = nil // remove kasUrlPipe from the list
+			tf.gatewayURLs = nil // remove kasUrlPipe from the list
 			return nil, errors.New("boom")
 		})
 	rpcApi.EXPECT().
@@ -177,14 +177,14 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupTunnelFinder(ctx context.Context, t *testing.T) (*tunnelFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
+func setupTunnelFinder(ctx context.Context, t *testing.T) (*GatewayFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingQuerier(ctrl)
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
-	tf := newTunnelFinder(
+	tf := NewGatewayFinder(
 		zaptest.NewLogger(t),
 		kasPool,
 		querier,

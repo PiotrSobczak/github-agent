@@ -5,9 +5,9 @@ go_library(
     name = "tunserver",
     srcs = [
         "doc.go",
+        "gateway_finder.go",
         "router.go",
         "router_kas_stream_forwarder.go",
-        "router_kas_tunnel_finder.go",
         "router_to_gateway_tunserver.go",
         "router_to_tunclient.go",
         "tunnel.go",
@@ -41,9 +41,9 @@ go_library(
 go_custom_test(
     name = "tunserver_test",
     srcs = [
+        "gateway_finder_test.go",
         "mock_for_test.go",
         "router_kas_stream_forwarder_test.go",
-        "router_kas_tunnel_finder_test.go",
         "router_test.go",
         "tunnel_test.go",
     ],

@@ -48,18 +48,18 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 
 	// 2. start streaming via the found tunnel
 	f := kasStreamForwarder{
-		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.kasUrl)),
+		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.URL)),
 		rpcApi: rpcApi,
 	}
-	return f.ForwardStream(rt.kasStream, stream)
+	return f.ForwardStream(rt.Stream, stream)
 }
 
-func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (readyTunnel, error) {
+func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (ReadyGateway, error) {
 	startRouting := time.Now()
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 	log := rpcApi.Log().With(logz.AgentId(agentId))
-	tf := newTunnelFinder(
+	tf := NewGatewayFinder(
 		log,
 		r.kasPool,
 		r.tunnelQuerier,
@@ -85,18 +85,18 @@ func (r *Router) findReadyTunnel(ctx context.Context, rpcApi modshared.RPCAPI, m
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return readyTunnel{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
+			return ReadyGateway{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			r.routingTimeout.Add(context.Background(), 1) // nolint: contextcheck
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
 			rpcApi.HandleProcessingError(log, agentId, "Agent connection not found", errors.New(findCtxErr.Error()))
-			return readyTunnel{}, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
+			return ReadyGateway{}, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
-			return readyTunnel{}, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
+			return ReadyGateway{}, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
 		}
 	}
 	r.routingDuration.Record( // nolint: contextcheck

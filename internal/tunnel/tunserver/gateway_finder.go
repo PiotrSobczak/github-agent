@@ -1,0 +1,339 @@
+package tunserver
+
+import (
+	"context"
+	"errors"
+	"io"
+	"sync"
+	"time"
+
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
+	"go.opentelemetry.io/otel/trace"
+	"go.uber.org/zap"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"k8s.io/apimachinery/pkg/util/wait"
+)
+
+var (
+	proxyStreamDesc = grpc.StreamDesc{
+		ServerStreams: true,
+		ClientStreams: true,
+	}
+
+	// tunnelReadySentinelError is a sentinel error value to make stream visitor exit early.
+	tunnelReadySentinelError = errors.New("")
+)
+
+type connAttempt struct {
+	cancel context.CancelFunc
+}
+
+type ReadyGateway struct {
+	URL          string
+	Stream       grpc.ClientStream
+	Conn         grpctool.PoolConn
+	StreamCancel context.CancelFunc
+}
+
+func (g ReadyGateway) Done() {
+	g.StreamCancel()
+	g.Conn.Done()
+}
+
+type GatewayFinder struct {
+	log                   *zap.Logger
+	gatewayPool           grpctool.PoolInterface
+	tunnelQuerier         PollingQuerier
+	rpcApi                modshared.RPCAPI
+	fullMethod            string // /service/method
+	ownPrivateApiUrl      string
+	agentId               int64
+	outgoingCtx           context.Context
+	pollConfig            retry.PollConfigFactory
+	foundGateway          chan ReadyGateway
+	noTunnel              chan struct{}
+	wg                    wait.Group
+	pollCancel            context.CancelFunc
+	tryNewGatewayInterval time.Duration
+
+	mu          sync.Mutex             // protects the fields below
+	connections map[string]connAttempt // gateway tunserver URL -> conn info
+	gatewayURLs []string               // currently known gateway tunserver URLs for the agent id
+	done        bool                   // successfully done searching
+}
+
+func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
+	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
+	pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) *GatewayFinder {
+	return &GatewayFinder{
+		log:                   log,
+		gatewayPool:           gatewayPool,
+		tunnelQuerier:         tunnelQuerier,
+		rpcApi:                rpcApi,
+		fullMethod:            fullMethod,
+		ownPrivateApiUrl:      ownPrivateApiUrl,
+		agentId:               agentId,
+		outgoingCtx:           outgoingCtx,
+		pollConfig:            pollConfig,
+		tryNewGatewayInterval: tryNewGatewayInterval,
+		foundGateway:          make(chan ReadyGateway),
+		noTunnel:              make(chan struct{}),
+		connections:           make(map[string]connAttempt),
+	}
+}
+
+func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
+	defer f.wg.Wait()
+	var pollCtx context.Context
+	pollCtx, f.pollCancel = context.WithCancel(ctx)
+	defer f.pollCancel()
+
+	// Unconditionally connect to self ASAP.
+	f.tryGatewayLocked(f.ownPrivateApiUrl) // nolint: contextcheck
+	startedPolling := false
+	// This flag is set when we've run out of gateway tunserver URLs to try. When a new set of URLs is received, if this is set,
+	// we try to connect to one of those URLs.
+	needToTryNewGateway := false
+
+	// Timer is used to wake up the loop below after a certain amount of time has passed but there has been no activity,
+	// in particular, a recently connected to gateway tunserver didn't reply with noTunnel. If it's not replying, we
+	// need to try another instance if it has been discovered.
+	// If, for some reason, our own private API server doesn't respond with noTunnel/startStreaming in time, we
+	// want to proceed with normal flow too.
+	t := time.NewTimer(f.tryNewGatewayInterval)
+	defer t.Stop()
+	gatewayURLsC := make(chan []string)
+	f.gatewayURLs = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
+	done := ctx.Done()
+
+	// Timer must have been stopped or has fired when this function is called
+	tryNewGatewayWhenTimerNotRunning := func() {
+		if f.tryNewGateway() { // nolint: contextcheck
+			// Connected to an instance.
+			needToTryNewGateway = false
+			t.Reset(f.tryNewGatewayInterval)
+		} else {
+			// Couldn't find a gateway tunserver instance we haven't connected to already.
+			needToTryNewGateway = true
+			if !startedPolling {
+				startedPolling = true
+				// No more cached instances, start polling for gateway tunserver instances.
+				f.wg.Start(func() {
+					pollDone := pollCtx.Done()
+					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(gatewayURLs []string) {
+						select {
+						case <-pollDone:
+						case gatewayURLsC <- gatewayURLs:
+						}
+					})
+				})
+			}
+		}
+	}
+
+	for {
+		select {
+		case <-done:
+			f.stopAllConnectionAttempts()
+			return ReadyGateway{}, ctx.Err()
+		case <-f.noTunnel:
+			stopAndDrain(t)
+			tryNewGatewayWhenTimerNotRunning()
+		case gatewayURLs := <-gatewayURLsC:
+			f.mu.Lock()
+			f.gatewayURLs = gatewayURLs
+			f.mu.Unlock()
+			if !needToTryNewGateway {
+				continue
+			}
+			if f.tryNewGateway() { // nolint: contextcheck
+				// Connected to a new gateway instance.
+				needToTryNewGateway = false
+				stopAndDrain(t)
+				t.Reset(f.tryNewGatewayInterval)
+			}
+		case <-t.C:
+			tryNewGatewayWhenTimerNotRunning()
+		case rt := <-f.foundGateway:
+			f.stopAllConnectionAttemptsExcept(rt.URL)
+			return rt, nil
+		}
+	}
+}
+
+func (f *GatewayFinder) tryNewGateway() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, gatewayURL := range f.gatewayURLs {
+		if _, ok := f.connections[gatewayURL]; ok {
+			continue // skip gateway tunserver that we have connected to already
+		}
+		f.tryGatewayLocked(gatewayURL)
+		return true
+	}
+	return false
+}
+
+func (f *GatewayFinder) tryGatewayLocked(gatewayURL string) {
+	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
+	f.connections[gatewayURL] = connAttempt{
+		cancel: connCancel,
+	}
+	f.wg.Start(func() {
+		f.tryGatewayAsync(connCtx, connCancel, gatewayURL)
+	})
+}
+
+func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
+	log := f.log.With(logz.KasUrl(gatewayURL)) // nolint:govet
+	noTunnelSent := false
+	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
+		success := false
+
+		// 1. Dial another gateway tunserver
+		log.Debug("Trying tunnel")
+		attemptCtx, attemptCancel := context.WithCancel(ctx)
+		defer func() {
+			if !success {
+				attemptCancel()
+				f.maybeStopTrying(gatewayURL)
+			}
+		}()
+		gatewayConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
+		if err != nil {
+			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial gateway tunserver", err)
+			return nil, retry.Backoff
+		}
+		defer func() {
+			if !success {
+				gatewayConn.Done()
+			}
+		}()
+
+		// 2. Open a stream to the desired service/method
+		gatewayStream, err := gatewayConn.NewStream(
+			attemptCtx,
+			&proxyStreamDesc,
+			f.fullMethod,
+			grpc.ForceCodec(grpctool.RawCodecWithProtoFallback{}),
+			grpc.WaitForReady(true),
+		)
+		if err != nil {
+			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to open a new stream to gateway tunserver", err)
+			return nil, retry.Backoff
+		}
+
+		// 3. Wait for the gateway tunserver to say it's ready to start streaming i.e. has a suitable tunnel to an agent
+		err = rpc.GatewayResponseVisitor.Get().Visit(gatewayStream,
+			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
+				trace.SpanFromContext(gatewayStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
+				if !noTunnelSent {                                                   // send only once
+					noTunnelSent = true
+					// Let Find() know there is no tunnel available from that gateway tunserver instantaneously.
+					// A tunnel may still be found when a suitable agent connects later, but none available immediately.
+					select {
+					case <-attemptCtx.Done():
+					case f.noTunnel <- struct{}{}:
+					}
+				}
+				return nil
+			}),
+			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error {
+				trace.SpanFromContext(gatewayStream.Context()).AddEvent("Ready")
+				return tunnelReadySentinelError
+			}),
+			grpctool.WithNotExpectingToGet(codes.Internal, headerFieldNumber, messageFieldNumber, trailerFieldNumber, errorFieldNumber),
+		)
+		switch err { // nolint:errorlint
+		case nil:
+			// Gateway tunserver closed the connection cleanly, perhaps it's been open for too long
+			return nil, retry.ContinueImmediately
+		case tunnelReadySentinelError:
+			// fallthrough
+		default:
+			f.rpcApi.HandleProcessingError(log, f.agentId, "RecvMsg(GatewayResponse)", err)
+			return nil, retry.Backoff
+		}
+
+		// 4. Check if another goroutine has found a suitable tunnel already
+		f.mu.Lock() // Ensure only one gateway tunserver gets StartStreaming message
+		if f.done {
+			f.mu.Unlock()
+			return nil, retry.Done
+		}
+		// 5. Tell the gateway tunserver we are starting streaming
+		err = gatewayStream.SendMsg(&rpc.StartStreaming{})
+		if err != nil {
+			f.mu.Unlock()
+			if err == io.EOF { // nolint:errorlint
+				var frame grpctool.RawFrame
+				err = gatewayStream.RecvMsg(&frame) // get the real error
+			}
+			_ = f.rpcApi.HandleIoError(log, "SendMsg(StartStreaming)", err)
+			return nil, retry.Backoff
+		}
+		f.done = true
+		f.mu.Unlock()
+		f.pollCancel()
+		rt := ReadyGateway{
+			URL:          gatewayURL,
+			Stream:       gatewayStream,
+			Conn:         gatewayConn,
+			StreamCancel: cancel,
+		}
+		select {
+		case <-attemptCtx.Done():
+		case f.foundGateway <- rt:
+			success = true
+		}
+		return nil, retry.Done
+	})
+}
+
+func (f *GatewayFinder) maybeStopTrying(tryingGatewayURL string) {
+	if tryingGatewayURL == f.ownPrivateApiUrl {
+		return // keep trying the own URL
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, gatewayURL := range f.gatewayURLs {
+		if gatewayURL == tryingGatewayURL {
+			return // known URLs still contain this URL so keep trying it.
+		}
+	}
+	attempt := f.connections[tryingGatewayURL]
+	delete(f.connections, tryingGatewayURL)
+	attempt.cancel()
+}
+
+func (f *GatewayFinder) stopAllConnectionAttemptsExcept(gatewayURL string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for url, c := range f.connections {
+		if url != gatewayURL {
+			c.cancel()
+		}
+	}
+}
+
+func (f *GatewayFinder) stopAllConnectionAttempts() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, c := range f.connections {
+		c.cancel()
+	}
+}
+
+func stopAndDrain(t *time.Timer) {
+	if !t.Stop() {
+		select {
+		case <-t.C:
+		default:
+		}
+	}
+}
