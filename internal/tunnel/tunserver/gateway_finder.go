@@ -34,15 +34,15 @@ type kasConnAttempt struct {
 }
 
 type ReadyGateway struct {
-	kasUrl          string
-	kasStream       grpc.ClientStream
-	kasConn         grpctool.PoolConn
-	kasStreamCancel context.CancelFunc
+	URL          string
+	Stream       grpc.ClientStream
+	Conn         grpctool.PoolConn
+	StreamCancel context.CancelFunc
 }
 
 func (g ReadyGateway) Done() {
-	g.kasStreamCancel()
-	g.kasConn.Done()
+	g.StreamCancel()
+	g.Conn.Done()
 }
 
 type tunnelFinder struct {
@@ -160,7 +160,7 @@ func (f *tunnelFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		case <-t.C:
 			tryNextKasWhenTimerNotRunning()
 		case rt := <-f.foundTunnel:
-			f.stopAllConnectionAttemptsExcept(rt.kasUrl)
+			f.stopAllConnectionAttemptsExcept(rt.URL)
 			return rt, nil
 		}
 	}
@@ -281,10 +281,10 @@ func (f *tunnelFinder) tryKasAsync(ctx context.Context, cancel context.CancelFun
 		f.mu.Unlock()
 		f.pollCancel()
 		rt := ReadyGateway{
-			kasUrl:          kasUrl,
-			kasStream:       kasStream,
-			kasConn:         kasConn,
-			kasStreamCancel: cancel,
+			URL:          kasUrl,
+			Stream:       kasStream,
+			Conn:         kasConn,
+			StreamCancel: cancel,
 		}
 		select {
 		case <-attemptCtx.Done():
