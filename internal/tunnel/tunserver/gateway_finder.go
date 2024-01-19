@@ -62,7 +62,7 @@ type GatewayFinder struct {
 	tryNewGatewayInterval time.Duration
 
 	mu          sync.Mutex             // protects the fields below
-	connections map[string]connAttempt // kas URL -> conn info
+	connections map[string]connAttempt // gateway tunserver URL -> conn info
 	gatewayURLs []string               // currently known gateway tunserver URLs for the agent id
 	done        bool                   // successfully done searching
 }
@@ -96,13 +96,13 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	// Unconditionally connect to self ASAP.
 	f.tryGatewayLocked(f.ownPrivateApiUrl) // nolint: contextcheck
 	startedPolling := false
-	// This flag is set when we've run out of kas URLs to try. When a new set of URLs is received, if this is set,
+	// This flag is set when we've run out of gateway tunserver URLs to try. When a new set of URLs is received, if this is set,
 	// we try to connect to one of those URLs.
 	needToTryNewGateway := false
 
 	// Timer is used to wake up the loop below after a certain amount of time has passed but there has been no activity,
-	// in particular, a recently connected to kas didn't reply with noTunnel. If it's not replying, we need to try
-	// another instance if it has been discovered.
+	// in particular, a recently connected to gateway tunserver didn't reply with noTunnel. If it's not replying, we
+	// need to try another instance if it has been discovered.
 	// If, for some reason, our own private API server doesn't respond with noTunnel/startStreaming in time, we
 	// want to proceed with normal flow too.
 	t := time.NewTimer(f.tryNewGatewayInterval)
@@ -118,11 +118,11 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			needToTryNewGateway = false
 			t.Reset(f.tryNewGatewayInterval)
 		} else {
-			// Couldn't find a kas instance we haven't connected to already.
+			// Couldn't find a gateway tunserver instance we haven't connected to already.
 			needToTryNewGateway = true
 			if !startedPolling {
 				startedPolling = true
-				// No more cached instances, start polling for kas instances.
+				// No more cached instances, start polling for gateway tunserver instances.
 				f.wg.Start(func() {
 					pollDone := pollCtx.Done()
 					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(kasUrls []string) {
@@ -171,7 +171,7 @@ func (f *GatewayFinder) tryNewGateway() bool {
 	defer f.mu.Unlock()
 	for _, gatewayURL := range f.gatewayURLs {
 		if _, ok := f.connections[gatewayURL]; ok {
-			continue // skip tunnel via kas that we have connected to already
+			continue // skip gateway tunserver that we have connected to already
 		}
 		f.tryGatewayLocked(gatewayURL)
 		return true
@@ -224,17 +224,17 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			grpc.WaitForReady(true),
 		)
 		if err != nil {
-			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to open new stream to kas", err)
+			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to open a new stream to gateway tunserver", err)
 			return nil, retry.Backoff
 		}
 
-		// 3. Wait for the other kas to say it's ready to start streaming i.e. has a suitable tunnel to an agent
+		// 3. Wait for the gateway tunserver to say it's ready to start streaming i.e. has a suitable tunnel to an agent
 		err = rpc.GatewayResponseVisitor.Get().Visit(kasStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
 				trace.SpanFromContext(kasStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
 				if !noTunnelSent {                                               // send only once
 					noTunnelSent = true
-					// Let Find() know there is no tunnel available from that kas instantaneously.
+					// Let Find() know there is no tunnel available from that gateway tunserver instantaneously.
 					// A tunnel may still be found when a suitable agent connects later, but none available immediately.
 					select {
 					case <-attemptCtx.Done():
@@ -251,7 +251,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		)
 		switch err { // nolint:errorlint
 		case nil:
-			// Gateway kas closed the connection cleanly, perhaps it's been open for too long
+			// Gateway tunserver closed the connection cleanly, perhaps it's been open for too long
 			return nil, retry.ContinueImmediately
 		case tunnelReadySentinelError:
 			// fallthrough
@@ -261,12 +261,12 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}
 
 		// 4. Check if another goroutine has found a suitable tunnel already
-		f.mu.Lock() // Ensure only one kas gets StartStreaming message
+		f.mu.Lock() // Ensure only one gateway tunserver gets StartStreaming message
 		if f.done {
 			f.mu.Unlock()
 			return nil, retry.Done
 		}
-		// 5. Tell the other kas we are starting streaming
+		// 5. Tell the gateway tunserver we are starting streaming
 		err = kasStream.SendMsg(&rpc.StartStreaming{})
 		if err != nil {
 			f.mu.Unlock()
