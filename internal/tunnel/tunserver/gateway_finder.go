@@ -204,19 +204,19 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				f.maybeStopTrying(gatewayURL)
 			}
 		}()
-		kasConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
+		gatewayConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
 		if err != nil {
 			f.rpcApi.HandleProcessingError(log, f.agentId, "Failed to dial gateway tunserver", err)
 			return nil, retry.Backoff
 		}
 		defer func() {
 			if !success {
-				kasConn.Done()
+				gatewayConn.Done()
 			}
 		}()
 
 		// 2. Open a stream to the desired service/method
-		kasStream, err := kasConn.NewStream(
+		kasStream, err := gatewayConn.NewStream(
 			attemptCtx,
 			&proxyStreamDesc,
 			f.fullMethod,
@@ -283,7 +283,7 @@ func (f *GatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		rt := ReadyGateway{
 			URL:          gatewayURL,
 			Stream:       kasStream,
-			Conn:         kasConn,
+			Conn:         gatewayConn,
 			StreamCancel: cancel,
 		}
 		select {
