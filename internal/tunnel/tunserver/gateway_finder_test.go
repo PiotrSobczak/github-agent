@@ -22,10 +22,10 @@ const (
 	kasUrlPipe = "grpc://pipe"
 )
 
-func TestTunnelFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupTunnelFinder(ctx, t)
+	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -73,10 +73,10 @@ func TestTunnelFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, kasUrlPipe)
 }
 
-func TestTunnelFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupTunnelFinder(ctx, t)
+	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(3)
@@ -129,10 +129,10 @@ func TestTunnelFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, "grpc://pipe2")
 }
 
-func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
+func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupTunnelFinder(ctx, t)
+	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -177,7 +177,7 @@ func TestTunnelFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupTunnelFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
+func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingQuerier(ctrl)
