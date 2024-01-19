@@ -125,10 +125,10 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 				// No more cached instances, start polling for gateway tunserver instances.
 				f.wg.Start(func() {
 					pollDone := pollCtx.Done()
-					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(kasUrls []string) {
+					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(gatewayURLs []string) {
 						select {
 						case <-pollDone:
-						case gatewayURLsC <- kasUrls:
+						case gatewayURLsC <- gatewayURLs:
 						}
 					})
 				})
@@ -144,9 +144,9 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		case <-f.noTunnel:
 			stopAndDrain(t)
 			tryNewGatewayWhenTimerNotRunning()
-		case kasUrls := <-gatewayURLsC:
+		case gatewayURLs := <-gatewayURLsC:
 			f.mu.Lock()
-			f.gatewayURLs = kasUrls
+			f.gatewayURLs = gatewayURLs
 			f.mu.Unlock()
 			if !needToTryNewGateway {
 				continue
