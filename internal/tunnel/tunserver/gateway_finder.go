@@ -55,7 +55,7 @@ type GatewayFinder struct {
 	agentId               int64
 	outgoingCtx           context.Context
 	pollConfig            retry.PollConfigFactory
-	foundTunnel           chan ReadyGateway
+	foundGateway          chan ReadyGateway
 	noTunnel              chan struct{}
 	wg                    wait.Group
 	pollCancel            context.CancelFunc
@@ -81,7 +81,7 @@ func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunne
 		outgoingCtx:           outgoingCtx,
 		pollConfig:            pollConfig,
 		tryNewGatewayInterval: tryNewGatewayInterval,
-		foundTunnel:           make(chan ReadyGateway),
+		foundGateway:          make(chan ReadyGateway),
 		noTunnel:              make(chan struct{}),
 		connections:           make(map[string]connAttempt),
 	}
@@ -159,7 +159,7 @@ func (f *GatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			}
 		case <-t.C:
 			tryNextKasWhenTimerNotRunning()
-		case rt := <-f.foundTunnel:
+		case rt := <-f.foundGateway:
 			f.stopAllConnectionAttemptsExcept(rt.URL)
 			return rt, nil
 		}
@@ -288,7 +288,7 @@ func (f *GatewayFinder) tryKasAsync(ctx context.Context, cancel context.CancelFu
 		}
 		select {
 		case <-attemptCtx.Done():
-		case f.foundTunnel <- rt:
+		case f.foundGateway <- rt:
 			success = true
 		}
 		return nil, retry.Done
