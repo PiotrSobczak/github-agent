@@ -31,7 +31,7 @@ type PollerInterface interface {
 	// revision can be a branch name or a tag.
 	// Poll returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
 	// Poll returns *Error when an error occurs.
-	Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, refName string) (*PollInfo, error)
+	Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName string) (*PollInfo, error)
 }
 
 type Poller struct {
@@ -51,7 +51,7 @@ type PollInfo struct {
 // * `refs/heads/*` => for branches
 // * `refs/tags/*` => for tags
 // * `HEAD` => for the repository's default branch
-func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitId, fullRefName string) (*PollInfo, error) {
+func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, fullRefName string) (*PollInfo, error) {
 	ctx = appendFeatureFlagsToContext(ctx, p.Features)
 	commit, err := p.Client.FindCommit(ctx, &gitalypb.FindCommitRequest{
 		Repository: repo,
@@ -72,7 +72,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 	}
 	return &PollInfo{
 		CommitID:        commit.Commit.Id,
-		UpdateAvailable: commit.Commit.Id != lastProcessedCommitId,
+		UpdateAvailable: commit.Commit.Id != lastProcessedCommitID,
 	}, nil
 }
 
