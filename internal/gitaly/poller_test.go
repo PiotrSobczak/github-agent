@@ -72,7 +72,7 @@ func TestPoller_HappyPath(t *testing.T) {
 			pollInfo, err := p.Poll(context.Background(), r, tc.lastProcessedCommit, DefaultBranch)
 			require.NoError(t, err)
 			assert.Equal(t, tc.expectedInfoUpdate, pollInfo.UpdateAvailable)
-			assert.Equal(t, tc.expectedInfoCommit, pollInfo.CommitId)
+			assert.Equal(t, tc.expectedInfoCommit, pollInfo.CommitID)
 		})
 	}
 }

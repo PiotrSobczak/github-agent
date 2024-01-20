@@ -40,7 +40,7 @@ type Poller struct {
 }
 
 type PollInfo struct {
-	CommitId        string
+	CommitID        string
 	UpdateAvailable bool
 	// RefNotFound is true when no commits were found for the provided ref.
 	RefNotFound bool
@@ -71,7 +71,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		}, nil
 	}
 	return &PollInfo{
-		CommitId:        commit.Commit.Id,
+		CommitID:        commit.Commit.Id,
 		UpdateAvailable: commit.Commit.Id != lastProcessedCommitId,
 	}, nil
 }

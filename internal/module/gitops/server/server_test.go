@@ -253,7 +253,7 @@ func TestGetObjectsToSynchronize_HappyPath(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), "", "HEAD").
 			Return(&gitaly.PollInfo{
-				CommitId:        revision,
+				CommitID:        revision,
 				UpdateAvailable: true,
 			}, nil),
 		gitalyPool.EXPECT().
@@ -443,7 +443,7 @@ func TestGetObjectsToSynchronize_HappyPath_Glob(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), "", "HEAD").
 			Return(&gitaly.PollInfo{
-				CommitId:        revision,
+				CommitID:        revision,
 				UpdateAvailable: true,
 			}, nil),
 		gitalyPool.EXPECT().
@@ -492,7 +492,7 @@ func TestGetObjectsToSynchronize_ResumeConnection(t *testing.T) {
 			Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), revision, "HEAD").
 			DoAndReturn(func(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName string) (*gitaly.PollInfo, error) {
 				return &gitaly.PollInfo{
-					CommitId:        revision,
+					CommitID:        revision,
 					UpdateAvailable: false,
 				}, nil
 			}),
@@ -560,7 +560,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 				p.EXPECT().
 					Poll(gomock.Any(), matcher.ProtoEq(nil, projInfo.Repository), "", "HEAD").
 					Return(&gitaly.PollInfo{
-						CommitId:        revision,
+						CommitID:        revision,
 						UpdateAvailable: true,
 					}, nil),
 				gitalyPool.EXPECT().
