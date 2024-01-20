@@ -3154,7 +3154,7 @@ type ExtractCommitSignatureRequest struct {
 	unknownFields protoimpl.UnknownFields
 
 	Repository *Repository `protobuf:"bytes,1,opt,name=repository,proto3" json:"repository,omitempty"`
-	CommitID   string      `protobuf:"bytes,2,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
+	CommitId   string      `protobuf:"bytes,2,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
 }
 
 func (x *ExtractCommitSignatureRequest) Reset() {
@@ -3198,7 +3198,7 @@ func (x *ExtractCommitSignatureRequest) GetRepository() *Repository {
 
 func (x *ExtractCommitSignatureRequest) GetCommitId() string {
 	if x != nil {
-		return x.CommitID
+		return x.CommitId
 	}
 	return ""
 }
@@ -3318,7 +3318,7 @@ type GetCommitSignaturesResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	CommitID   string                             `protobuf:"bytes,1,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
+	CommitId   string                             `protobuf:"bytes,1,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
 	Signature  []byte                             `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
 	SignedText []byte                             `protobuf:"bytes,3,opt,name=signed_text,json=signedText,proto3" json:"signed_text,omitempty"`
 	Signer     GetCommitSignaturesResponse_Signer `protobuf:"varint,4,opt,name=signer,proto3,enum=gitaly.GetCommitSignaturesResponse_Signer" json:"signer,omitempty"`
@@ -3358,7 +3358,7 @@ func (*GetCommitSignaturesResponse) Descriptor() ([]byte, []int) {
 
 func (x *GetCommitSignaturesResponse) GetCommitId() string {
 	if x != nil {
-		return x.CommitID
+		return x.CommitId
 	}
 	return ""
 }
@@ -3444,7 +3444,7 @@ type GetCommitMessagesResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	CommitID string `protobuf:"bytes,1,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
+	CommitId string `protobuf:"bytes,1,opt,name=commit_id,json=commitId,proto3" json:"commit_id,omitempty"`
 	Message  []byte `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 }
 
@@ -3482,7 +3482,7 @@ func (*GetCommitMessagesResponse) Descriptor() ([]byte, []int) {
 
 func (x *GetCommitMessagesResponse) GetCommitId() string {
 	if x != nil {
-		return x.CommitID
+		return x.CommitId
 	}
 	return ""
 }
