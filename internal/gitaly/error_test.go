@@ -19,7 +19,7 @@ var (
 
 func TestErrorUnwrap(t *testing.T) {
 	e := &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   context.Canceled,
 		Message: "bla",
 	}
@@ -29,56 +29,56 @@ func TestErrorUnwrap(t *testing.T) {
 
 func TestErrorString(t *testing.T) {
 	e := &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Message: "bla",
 	}
-	assert.EqualError(t, e, "RpcError: bla")
+	assert.EqualError(t, e, "RPCError: bla")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   context.Canceled,
 		Message: "bla",
 	}
-	assert.EqualError(t, e, "RpcError: bla: context canceled")
+	assert.EqualError(t, e, "RPCError: bla: context canceled")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   context.Canceled,
 		Message: "bla",
 		Path:    "path",
 	}
-	assert.EqualError(t, e, "RpcError: bla: path: context canceled")
+	assert.EqualError(t, e, "RPCError: bla: path: context canceled")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Message: "bla",
 		Path:    "path",
 	}
-	assert.EqualError(t, e, "RpcError: bla: path")
+	assert.EqualError(t, e, "RPCError: bla: path")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   context.Canceled,
 		Message: "bla",
 		RPCName: "GetFoo",
 		Path:    "path",
 	}
-	assert.EqualError(t, e, "RpcError: GetFoo: bla: path: context canceled")
+	assert.EqualError(t, e, "RPCError: GetFoo: bla: path: context canceled")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Message: "bla",
 		RPCName: "GetFoo",
 		Path:    "path",
 	}
-	assert.EqualError(t, e, "RpcError: GetFoo: bla: path")
+	assert.EqualError(t, e, "RPCError: GetFoo: bla: path")
 
 	e = &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Message: "bla",
 		Path:    "path",
 	}
-	assert.EqualError(t, e, "RpcError: bla: path")
+	assert.EqualError(t, e, "RPCError: bla: path")
 }
 
 func TestUnknownErrorCode(t *testing.T) {
@@ -88,12 +88,12 @@ func TestUnknownErrorCode(t *testing.T) {
 
 func TestErrorCodeFromError(t *testing.T) {
 	e := &Error{
-		Code: RpcError,
+		Code: RPCError,
 	}
-	assert.Equal(t, RpcError, ErrorCodeFromError(e))
+	assert.Equal(t, RPCError, ErrorCodeFromError(e))
 
 	err := fmt.Errorf("%w", e)
-	assert.Equal(t, RpcError, ErrorCodeFromError(err))
+	assert.Equal(t, RPCError, ErrorCodeFromError(err))
 
 	err = errors.New("bla")
 	assert.Equal(t, UnknownError, ErrorCodeFromError(err))
@@ -101,7 +101,7 @@ func TestErrorCodeFromError(t *testing.T) {
 
 func TestErrorToGrpcError(t *testing.T) {
 	e := &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   status.Error(codes.DataLoss, "oh no"),
 		Message: "msg",
 		RPCName: test.Testing_RequestResponse_FullMethodName,
@@ -111,6 +111,6 @@ func TestErrorToGrpcError(t *testing.T) {
 	s, ok := status.FromError(e)
 	require.True(t, ok)
 	assert.Equal(t, codes.DataLoss, s.Code())
-	assert.Equal(t, "RpcError: /gitlab.agent.grpctool.test.Testing/RequestResponse: msg: path: rpc error: code = DataLoss desc = oh no", s.Message())
-	assert.EqualError(t, s.Err(), "rpc error: code = DataLoss desc = RpcError: /gitlab.agent.grpctool.test.Testing/RequestResponse: msg: path: rpc error: code = DataLoss desc = oh no")
+	assert.Equal(t, "RPCError: /gitlab.agent.grpctool.test.Testing/RequestResponse: msg: path: rpc error: code = DataLoss desc = oh no", s.Message())
+	assert.EqualError(t, s.Err(), "rpc error: code = DataLoss desc = RPCError: /gitlab.agent.grpctool.test.Testing/RequestResponse: msg: path: rpc error: code = DataLoss desc = oh no")
 }

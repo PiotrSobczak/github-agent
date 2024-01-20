@@ -14,8 +14,8 @@ const (
 	NotFound
 	// FileTooBig - file is too big
 	FileTooBig
-	// RpcError - gRPC returned an error
-	RpcError
+	// RPCError - gRPC returned an error
+	RPCError
 	// ProtocolError - protocol violation, an unexpected situation occurred.
 	ProtocolError
 	// UnexpectedTreeEntryType - returned when TreeEntryResponse has an unexpected type.
@@ -32,8 +32,8 @@ func (e ErrorCode) String() string {
 		return "NotFound"
 	case FileTooBig:
 		return "FileTooBig"
-	case RpcError:
-		return "RpcError"
+	case RPCError:
+		return "RPCError"
 	case ProtocolError:
 		return "ProtocolError"
 	case UnexpectedTreeEntryType:
@@ -85,7 +85,7 @@ func NewUnexpectedTreeEntryTypeError(rpcName, path string) error {
 
 func NewRpcError(err error, rpcName, path string) error {
 	return &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   err,
 		Message: "RPC failed",
 		RPCName: rpcName,
