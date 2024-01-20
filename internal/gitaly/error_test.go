@@ -60,7 +60,7 @@ func TestErrorString(t *testing.T) {
 		Code:    RpcError,
 		Cause:   context.Canceled,
 		Message: "bla",
-		RpcName: "GetFoo",
+		RPCName: "GetFoo",
 		Path:    "path",
 	}
 	assert.EqualError(t, e, "RpcError: GetFoo: bla: path: context canceled")
@@ -68,7 +68,7 @@ func TestErrorString(t *testing.T) {
 	e = &Error{
 		Code:    RpcError,
 		Message: "bla",
-		RpcName: "GetFoo",
+		RPCName: "GetFoo",
 		Path:    "path",
 	}
 	assert.EqualError(t, e, "RpcError: GetFoo: bla: path")
@@ -104,7 +104,7 @@ func TestErrorToGrpcError(t *testing.T) {
 		Code:    RpcError,
 		Cause:   status.Error(codes.DataLoss, "oh no"),
 		Message: "msg",
-		RpcName: test.Testing_RequestResponse_FullMethodName,
+		RPCName: test.Testing_RequestResponse_FullMethodName,
 		Path:    "path",
 	}
 
