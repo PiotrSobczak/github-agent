@@ -111,7 +111,7 @@ func TestSendUsageFailureAndRetry(t *testing.T) {
 	require.NoError(t, m.Run(ctx))
 }
 
-func TestSendUsageHttp(t *testing.T) {
+func TestSendUsageHTTP(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
