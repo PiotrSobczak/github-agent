@@ -62,7 +62,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		case codes.NotFound:
 			return nil, NewNotFoundError("FindCommit", fullRefName)
 		default:
-			return nil, NewRpcError(err, "FindCommit", fullRefName)
+			return nil, NewRPCError(err, "FindCommit", fullRefName)
 		}
 	}
 	if commit.Commit == nil {

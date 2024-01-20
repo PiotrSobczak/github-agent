@@ -83,7 +83,7 @@ func NewUnexpectedTreeEntryTypeError(rpcName, path string) error {
 	}
 }
 
-func NewRpcError(err error, rpcName, path string) error {
+func NewRPCError(err error, rpcName, path string) error {
 	return &Error{
 		Code:    RPCError,
 		Cause:   err,
