@@ -16,7 +16,7 @@ type EventData struct {
 }
 
 type Event struct {
-	UserId    int64 `json:"user_id"`
+	UserID    int64 `json:"user_id"`
 	ProjectId int64 `json:"project_id"`
 }
 
