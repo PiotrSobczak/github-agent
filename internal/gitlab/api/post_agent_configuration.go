@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	AgentConfigurationApiPath = "/api/v4/internal/kubernetes/agent_configuration"
+	AgentConfigurationAPIPath = "/api/v4/internal/kubernetes/agent_configuration"
 )
 
 func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, agentID int64,
@@ -17,7 +17,7 @@ func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, 
 	return client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
-			gitlab.WithPath(AgentConfigurationApiPath),
+			gitlab.WithPath(AgentConfigurationAPIPath),
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJsonRequestBody(&AgentConfigurationRequest{
 				AgentId:     agentID,
