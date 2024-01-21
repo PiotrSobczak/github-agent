@@ -29,5 +29,5 @@ func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentTok
 	if err != nil {
 		return nil, err
 	}
-	return response.ToApiProjectInfo(), nil
+	return response.ToAPIProjectInfo(), nil
 }
