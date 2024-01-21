@@ -18,7 +18,7 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(AuthorizeProxyUserAPIPath),
 			gitlab.WithJWT(true),
-			gitlab.WithProtoJsonRequestBody(&AuthorizeProxyUserRequest{
+			gitlab.WithProtoJSONRequestBody(&AuthorizeProxyUserRequest{
 				AgentId:    agentID,
 				AccessType: accessType,
 				AccessKey:  accessKey,
