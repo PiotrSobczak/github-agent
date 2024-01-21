@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	UsagePingApiPath = "/api/v4/internal/kubernetes/usage_metrics"
+	UsagePingAPIPath = "/api/v4/internal/kubernetes/usage_metrics"
 )
 
 type UsagePingData struct {
@@ -20,7 +20,7 @@ func SendUsagePing(ctx context.Context, client gitlab.ClientInterface, data Usag
 	return client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
-			gitlab.WithPath(UsagePingApiPath),
+			gitlab.WithPath(UsagePingAPIPath),
 			gitlab.WithJsonRequestBody(data),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 			gitlab.WithJWT(true),
