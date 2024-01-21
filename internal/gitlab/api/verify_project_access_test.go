@@ -15,7 +15,7 @@ func TestVerifyProjectAccess_Success(t *testing.T) {
 	// GIVEN
 	projectID := "bla/foo"
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
+	gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 		testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
@@ -39,7 +39,7 @@ func TestVerifyProjectAccess_NoAccessFailure(t *testing.T) {
 			// GIVEN
 			projectID := "bla/foo"
 			ctx, traceID := testhelpers.CtxWithSpanContext(t)
-			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
+			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessAPIPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 				assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
@@ -65,7 +65,7 @@ func TestVerifyProjectAccess_ApiFailure(t *testing.T) {
 			// GIVEN
 			projectID := "bla/foo"
 			ctx, traceID := testhelpers.CtxWithSpanContext(t)
-			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
+			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessAPIPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 				assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
