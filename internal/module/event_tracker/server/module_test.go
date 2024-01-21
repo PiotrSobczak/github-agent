@@ -188,11 +188,11 @@ func setUpPayload() (payload map[string]interface{}) {
 	payloadEvents["eventName"] = []*gapi.Event{
 		{
 			UserID:    1,
-			ProjectId: 2,
+			ProjectID: 2,
 		},
 		{
 			UserID:    4,
-			ProjectId: 5,
+			ProjectID: 5,
 		},
 	}
 	payload["events"] = payloadEvents

@@ -17,7 +17,7 @@ type EventData struct {
 
 type Event struct {
 	UserID    int64 `json:"user_id"`
-	ProjectId int64 `json:"project_id"`
+	ProjectID int64 `json:"project_id"`
 }
 
 func SendEvent(ctx context.Context, client gitlab.ClientInterface, data EventData, opts ...gitlab.DoOption) error {
