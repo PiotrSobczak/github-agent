@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	ModuleRequestApiPath = "/api/v4/internal/kubernetes/modules/"
+	ModuleRequestAPIPath = "/api/v4/internal/kubernetes/modules/"
 )
 
 func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken,
@@ -21,7 +21,7 @@ func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agent
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(method),
-			gitlab.WithPath(ModuleRequestApiPath+url.PathEscape(moduleName)+urlPath),
+			gitlab.WithPath(ModuleRequestAPIPath+url.PathEscape(moduleName)+urlPath),
 			gitlab.WithQuery(query),
 			gitlab.WithHeader(header),
 			gitlab.WithAgentToken(agentToken),
