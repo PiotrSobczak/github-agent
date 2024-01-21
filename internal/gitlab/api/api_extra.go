@@ -4,7 +4,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 )
 
-func (a *GetAgentInfoResponse) ToApiAgentInfo() *api.AgentInfo {
+func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 	return &api.AgentInfo{
 		Id:            a.AgentId,
 		ProjectId:     a.ProjectId,

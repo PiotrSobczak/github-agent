@@ -24,5 +24,5 @@ func GetAgentInfo(ctx context.Context, client gitlab.ClientInterface, agentToken
 	if err != nil {
 		return nil, err
 	}
-	return response.ToApiAgentInfo(), nil
+	return response.ToAPIAgentInfo(), nil
 }
