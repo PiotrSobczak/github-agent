@@ -159,13 +159,13 @@ func WithProtoJSONRequestBody(body ValidatableMessage) DoOption {
 	}
 }
 
-// WithJsonRequestBody specifies the object to marshal to JSON and use as request body.
+// WithJSONRequestBody specifies the object to marshal to JSON and use as request body.
 // Do NOT use this method with proto messages, use WithProtoJSONRequestBody instead.
-func WithJsonRequestBody(body interface{}) DoOption {
+func WithJSONRequestBody(body interface{}) DoOption {
 	return func(config *doConfig) error {
 		bodyBytes, err := json.Marshal(body)
 		if err != nil {
-			return fmt.Errorf("WithJsonRequestBody: %w", err)
+			return fmt.Errorf("WithJSONRequestBody: %w", err)
 		}
 		return WithRequestBody(bytes.NewReader(bodyBytes), "application/json")(config)
 	}

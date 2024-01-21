@@ -21,7 +21,7 @@ func SendUsagePing(ctx context.Context, client gitlab.ClientInterface, data Usag
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(UsagePingAPIPath),
-			gitlab.WithJsonRequestBody(data),
+			gitlab.WithJSONRequestBody(data),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 			gitlab.WithJWT(true),
 		)...,

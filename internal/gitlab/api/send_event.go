@@ -25,7 +25,7 @@ func SendEvent(ctx context.Context, client gitlab.ClientInterface, data EventDat
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(EventAPIPath),
-			gitlab.WithJsonRequestBody(data),
+			gitlab.WithJSONRequestBody(data),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 			gitlab.WithJWT(true),
 		)...,
