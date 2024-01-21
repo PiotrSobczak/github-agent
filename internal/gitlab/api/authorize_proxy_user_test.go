@@ -16,7 +16,7 @@ import (
 
 func TestAuthorizeProxyUser(t *testing.T) {
 	const (
-		configProjectId int64  = 21
+		configProjectID int64  = 21
 		agentId         int64  = 42
 		accessType      string = "session_cookie"
 		accessKey       string = "damndeliciouscookie"
@@ -26,7 +26,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 	response := &AuthorizeProxyUserResponse{
 		Agent: &AuthorizedAgentForUser{
 			Id:            agentId,
-			ConfigProject: &ConfigProject{Id: configProjectId},
+			ConfigProject: &ConfigProject{Id: configProjectID},
 		},
 		User: &User{
 			Id:       1234,
@@ -37,7 +37,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 				User: &AccessAsUserAuthorization{
 					Projects: []*ProjectAccessCF{
 						{
-							Id:    configProjectId,
+							Id:    configProjectID,
 							Roles: []string{"Developer"},
 						},
 					},
