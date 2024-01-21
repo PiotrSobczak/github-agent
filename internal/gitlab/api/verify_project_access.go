@@ -17,7 +17,7 @@ func VerifyProjectAccess(ctx context.Context, client gitlab.ClientInterface, age
 		joinOpts(opts,
 			gitlab.WithPath(VerifyProjectAccessAPIPath),
 			gitlab.WithQuery(url.Values{
-				ProjectIdQueryParam: []string{projectID},
+				ProjectIDQueryParam: []string{projectID},
 			}),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
