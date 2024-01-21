@@ -13,18 +13,18 @@ import (
 
 func TestVerifyProjectAccess_Success(t *testing.T) {
 	// GIVEN
-	projectId := "bla/foo"
+	projectID := "bla/foo"
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 		testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
-		assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
+		assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
 
 		w.WriteHeader(http.StatusNoContent)
 	})
 
 	// WHEN
-	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectId)
+	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
 
 	// THEN
 	require.NoError(t, err)
@@ -37,18 +37,18 @@ func TestVerifyProjectAccess_NoAccessFailure(t *testing.T) {
 	for _, statusCode := range testcases {
 		t.Run(fmt.Sprintf("response status code %d", statusCode), func(t *testing.T) {
 			// GIVEN
-			projectId := "bla/foo"
+			projectID := "bla/foo"
 			ctx, traceID := testhelpers.CtxWithSpanContext(t)
 			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
-				assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
+				assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
 
 				w.WriteHeader(statusCode)
 			})
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectId)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
 
 			// THEN
 			require.NoError(t, err)
@@ -63,18 +63,18 @@ func TestVerifyProjectAccess_ApiFailure(t *testing.T) {
 	for _, statusCode := range testcases {
 		t.Run(fmt.Sprintf("response status code %d", statusCode), func(t *testing.T) {
 			// GIVEN
-			projectId := "bla/foo"
+			projectID := "bla/foo"
 			ctx, traceID := testhelpers.CtxWithSpanContext(t)
 			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
-				assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
+				assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
 
 				w.WriteHeader(statusCode)
 			})
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectId)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
 
 			// THEN
 			require.Error(t, err)

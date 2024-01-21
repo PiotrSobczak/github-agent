@@ -13,7 +13,7 @@ import (
 
 func TestGetProjectInfo(t *testing.T) {
 	const (
-		projectId = "bla/bla"
+		projectID = "bla/bla"
 	)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	response := &GetProjectInfoResponse{
@@ -38,12 +38,12 @@ func TestGetProjectInfo(t *testing.T) {
 	gitLabClient := mock_gitlab.SetupClient(t, ProjectInfoApiPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
 		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
-		assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
+		assert.Equal(t, projectID, r.URL.Query().Get(ProjectIdQueryParam))
 
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 
-	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentkToken, projectId)
+	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.ProjectId, projInfo.ProjectId)
