@@ -58,7 +58,7 @@ func ProtoJSONResponseHandler(response ValidatableMessage) ResponseHandler {
 	})
 }
 
-func ProtoJsonResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
+func ProtoJSONResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
 	return ProtoJsonResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
 }
 
