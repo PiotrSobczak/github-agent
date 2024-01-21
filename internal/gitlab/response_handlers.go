@@ -52,7 +52,7 @@ func JSONResponseHandler(response interface{}) ResponseHandler {
 	}
 }
 
-func ProtoJsonResponseHandler(response ValidatableMessage) ResponseHandler {
+func ProtoJSONResponseHandler(response ValidatableMessage) ResponseHandler {
 	return ProtoJsonResponseHandlerWithErr(response, func(resp *http.Response) error {
 		return defaultErrorHandler(resp)
 	})

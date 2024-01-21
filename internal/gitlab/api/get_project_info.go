@@ -22,7 +22,7 @@ func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentTok
 				ProjectIdQueryParam: []string{projectID},
 			}),
 			gitlab.WithAgentToken(agentToken),
-			gitlab.WithResponseHandler(gitlab.ProtoJsonResponseHandler(response)),
+			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(response)),
 			gitlab.WithJWT(true),
 		)...,
 	)

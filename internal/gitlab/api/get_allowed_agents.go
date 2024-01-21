@@ -16,7 +16,7 @@ func GetAllowedAgentsForJob(ctx context.Context, client gitlab.ClientInterface, 
 		joinOpts(opts,
 			gitlab.WithPath(AllowedAgentsAPIPath),
 			gitlab.WithJobToken(jobToken),
-			gitlab.WithResponseHandler(gitlab.ProtoJsonResponseHandler(aa)),
+			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(aa)),
 		)...,
 	)
 	if err != nil {
