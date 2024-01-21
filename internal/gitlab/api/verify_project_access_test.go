@@ -14,10 +14,10 @@ import (
 func TestVerifyProjectAccess_Success(t *testing.T) {
 	// GIVEN
 	projectId := "bla/foo"
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
-		testhelpers.AssertGetRequestIsCorrect(t, r, traceId)
+		testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
 
 		w.WriteHeader(http.StatusNoContent)
@@ -38,10 +38,10 @@ func TestVerifyProjectAccess_NoAccessFailure(t *testing.T) {
 		t.Run(fmt.Sprintf("response status code %d", statusCode), func(t *testing.T) {
 			// GIVEN
 			projectId := "bla/foo"
-			ctx, traceId := testhelpers.CtxWithSpanContext(t)
+			ctx, traceID := testhelpers.CtxWithSpanContext(t)
 			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
-				testhelpers.AssertGetRequestIsCorrect(t, r, traceId)
+				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 				assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
 
 				w.WriteHeader(statusCode)
@@ -64,10 +64,10 @@ func TestVerifyProjectAccess_ApiFailure(t *testing.T) {
 		t.Run(fmt.Sprintf("response status code %d", statusCode), func(t *testing.T) {
 			// GIVEN
 			projectId := "bla/foo"
-			ctx, traceId := testhelpers.CtxWithSpanContext(t)
+			ctx, traceID := testhelpers.CtxWithSpanContext(t)
 			gitLabClient := mock_gitlab.SetupClient(t, VerifyProjectAccessApiPath, func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertRequestMethod(t, r, http.MethodGet)
-				testhelpers.AssertGetRequestIsCorrect(t, r, traceId)
+				testhelpers.AssertGetRequestIsCorrect(t, r, traceID)
 				assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
 
 				w.WriteHeader(statusCode)

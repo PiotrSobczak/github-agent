@@ -15,7 +15,7 @@ func TestGetProjectInfo(t *testing.T) {
 	const (
 		projectId = "bla/bla"
 	)
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	response := &GetProjectInfoResponse{
 		ProjectId: 234,
 		GitalyInfo: &entity.GitalyInfo{
@@ -37,7 +37,7 @@ func TestGetProjectInfo(t *testing.T) {
 	}
 	gitLabClient := mock_gitlab.SetupClient(t, ProjectInfoApiPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
-		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceId)
+		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectId, r.URL.Query().Get(ProjectIdQueryParam))
 
 		testhelpers.RespondWithJSON(t, w, response)
