@@ -38,7 +38,7 @@ func NakedResponseHandler(response **http.Response) ResponseHandler {
 	}
 }
 
-func JsonResponseHandler(response interface{}) ResponseHandler {
+func JSONResponseHandler(response interface{}) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
 		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose

@@ -222,7 +222,7 @@ func TestJsonResponseHandler_Errors(t *testing.T) {
 
 			err := c.Do(context.Background(),
 				gitlab.WithPath("/bla"),
-				gitlab.WithResponseHandler(gitlab.JsonResponseHandler(&resp)),
+				gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
 			)
 			require.Error(t, err)
 			assert.True(t, f(err))
@@ -241,7 +241,7 @@ func TestJsonResponseHandler_HappyPath(t *testing.T) {
 
 	err := c.Do(context.Background(),
 		gitlab.WithPath("/ok"),
-		gitlab.WithResponseHandler(gitlab.JsonResponseHandler(&resp)),
+		gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
 	)
 	require.NoError(t, err)
 	assert.EqualValues(t, 42, resp)
@@ -261,7 +261,7 @@ func TestJsonResponseHandler_Cancellation(t *testing.T) {
 
 	err := c.Do(ctxClient,
 		gitlab.WithPath("/cancel"),
-		gitlab.WithResponseHandler(gitlab.JsonResponseHandler(&resp)),
+		gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
 	)
 	close(cancelServer) // unblock server
 	require.Error(t, err)
