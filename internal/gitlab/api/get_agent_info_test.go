@@ -34,7 +34,7 @@ func TestGetAgentInfo(t *testing.T) {
 		},
 		DefaultBranch: "main",
 	}
-	c := mock_gitlab.SetupClient(t, AgentInfoApiPath, func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceId)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
