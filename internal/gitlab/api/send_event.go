@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	EventApiPath = "/api/v4/internal/kubernetes/agent_events"
+	EventAPIPath = "/api/v4/internal/kubernetes/agent_events"
 )
 
 type EventData struct {
@@ -24,7 +24,7 @@ func SendEvent(ctx context.Context, client gitlab.ClientInterface, data EventDat
 	return client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
-			gitlab.WithPath(EventApiPath),
+			gitlab.WithPath(EventAPIPath),
 			gitlab.WithJsonRequestBody(data),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 			gitlab.WithJWT(true),
