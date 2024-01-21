@@ -53,16 +53,16 @@ func JSONResponseHandler(response interface{}) ResponseHandler {
 }
 
 func ProtoJSONResponseHandler(response ValidatableMessage) ResponseHandler {
-	return ProtoJsonResponseHandlerWithErr(response, func(resp *http.Response) error {
+	return ProtoJSONResponseHandlerWithErr(response, func(resp *http.Response) error {
 		return defaultErrorHandler(resp)
 	})
 }
 
 func ProtoJSONResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
-	return ProtoJsonResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
+	return ProtoJSONResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
 }
 
-func ProtoJsonResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
+func ProtoJSONResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
 		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose
