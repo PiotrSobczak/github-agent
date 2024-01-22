@@ -515,7 +515,7 @@ func (c *MockPollingQuerierCachedKasUrlsByAgentIdCall) DoAndReturn(f func(int64)
 }
 
 // PollKasUrlsByAgentId mocks base method.
-func (m *MockPollingQuerier) PollKasUrlsByAgentId(arg0 context.Context, arg1 int64, arg2 PollKasUrlsByAgentIdCallback) {
+func (m *MockPollingQuerier) PollKasUrlsByAgentId(arg0 context.Context, arg1 int64, arg2 PollGatewayURLsCallback) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "PollKasUrlsByAgentId", arg0, arg1, arg2)
 }
@@ -539,13 +539,13 @@ func (c *MockPollingQuerierPollKasUrlsByAgentIdCall) Return() *MockPollingQuerie
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollingQuerierPollKasUrlsByAgentIdCall) Do(f func(context.Context, int64, PollKasUrlsByAgentIdCallback)) *MockPollingQuerierPollKasUrlsByAgentIdCall {
+func (c *MockPollingQuerierPollKasUrlsByAgentIdCall) Do(f func(context.Context, int64, PollGatewayURLsCallback)) *MockPollingQuerierPollKasUrlsByAgentIdCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollingQuerierPollKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64, PollKasUrlsByAgentIdCallback)) *MockPollingQuerierPollKasUrlsByAgentIdCall {
+func (c *MockPollingQuerierPollKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64, PollGatewayURLsCallback)) *MockPollingQuerierPollKasUrlsByAgentIdCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

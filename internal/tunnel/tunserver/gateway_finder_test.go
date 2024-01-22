@@ -46,7 +46,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				cb([]string{kasUrlPipe}) // same thing two times
 				wg.Wait()
@@ -97,7 +97,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe, "grpc://pipe2"})
 				wg.Wait()
 				cancel()
@@ -153,7 +153,7 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				wg.Wait()
 				cancel()

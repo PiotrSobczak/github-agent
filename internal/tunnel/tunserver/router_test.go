@@ -246,7 +246,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 			CachedKasUrlsByAgentId(testhelpers.AgentId),
 		querier.EXPECT().
 			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback) {
+			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				<-ctx.Done()
 			}),
 	)

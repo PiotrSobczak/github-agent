@@ -114,7 +114,7 @@ func (q *AggregatingQuerier) runGc() {
 	}
 }
 
-func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb tunserver.PollKasUrlsByAgentIdCallback) {
+func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb tunserver.PollGatewayURLsCallback) {
 	kasUrlsC := make(chan []string)
 	ctxDone := ctx.Done()
 	h := &pollConsumer{
