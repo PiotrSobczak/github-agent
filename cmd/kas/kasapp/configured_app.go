@@ -637,13 +637,14 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		Dialer: net.Dialer{
 			Timeout: dialTimeout,
 		},
-		TLSConfig:        tlsConfig,
-		Username:         cfg.Username,
-		Password:         password,
-		ClientName:       kasName,
-		ConnWriteTimeout: writeTimeout,
-		DisableCache:     true,
-		SelectDB:         int(cfg.DatabaseIndex),
+		TLSConfig:         tlsConfig,
+		Username:          cfg.Username,
+		Password:          password,
+		ClientName:        kasName,
+		ConnWriteTimeout:  writeTimeout,
+		DisableCache:      true,
+		SelectDB:          int(cfg.DatabaseIndex),
+		PipelineMultiplex: int(cfg.PipelineMultiplex),
 	}
 	if cfg.Network == "unix" {
 		opts.DialFn = redistool.UnixDialer

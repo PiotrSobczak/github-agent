@@ -307,6 +307,10 @@ message RedisCF {
   // or the User Password when connecting to a Redis 6.0 instance, or greater,
   // that is using the Redis ACL system.
   string password = 15 [json_name = "password"];
+  // The number of tcp connections used to pipeline commands to one redis instance.
+  // The default for single and sentinel clients is 2, which means 4 connections (2^2).
+  // The default for cluster clients is 0, which means 1 connection (2^0).
+  uint32 pipeline_multiplex = 16 [json_name = "pipeline_multiplex"];
 }
 
 message RedisTLSCF {
