@@ -14,8 +14,8 @@ const (
 	NotFound
 	// FileTooBig - file is too big
 	FileTooBig
-	// RpcError - gRPC returned an error
-	RpcError
+	// RPCError - gRPC returned an error
+	RPCError
 	// ProtocolError - protocol violation, an unexpected situation occurred.
 	ProtocolError
 	// UnexpectedTreeEntryType - returned when TreeEntryResponse has an unexpected type.
@@ -32,8 +32,8 @@ func (e ErrorCode) String() string {
 		return "NotFound"
 	case FileTooBig:
 		return "FileTooBig"
-	case RpcError:
-		return "RpcError"
+	case RPCError:
+		return "RPCError"
 	case ProtocolError:
 		return "ProtocolError"
 	case UnexpectedTreeEntryType:
@@ -49,8 +49,8 @@ type Error struct {
 	Code    ErrorCode
 	Cause   error
 	Message string
-	// RpcName is the name of gRPC method that failed.
-	RpcName string
+	// RPCName is the name of gRPC method that failed.
+	RPCName string
 	// Path contains name of the file or directory the operation was being carried on.
 	Path string
 }
@@ -59,7 +59,7 @@ func NewNotFoundError(rpcName, path string) error {
 	return &Error{
 		Code:    NotFound,
 		Message: "file/directory/ref not found",
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
@@ -69,7 +69,7 @@ func NewFileTooBigError(err error, rpcName, path string) error {
 		Code:    FileTooBig,
 		Cause:   err,
 		Message: "file is too big",
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
@@ -78,17 +78,17 @@ func NewUnexpectedTreeEntryTypeError(rpcName, path string) error {
 	return &Error{
 		Code:    UnexpectedTreeEntryType,
 		Message: "file is not a usual file",
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
 
-func NewRpcError(err error, rpcName, path string) error {
+func NewRPCError(err error, rpcName, path string) error {
 	return &Error{
-		Code:    RpcError,
+		Code:    RPCError,
 		Cause:   err,
 		Message: "RPC failed",
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
@@ -98,7 +98,7 @@ func NewProtocolError(err error, message, rpcName, path string) error {
 		Code:    ProtocolError,
 		Cause:   err,
 		Message: message,
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
@@ -108,7 +108,7 @@ func NewInvalidArgument(err error, rpcName, path string) error {
 		Code:    InvalidArgument,
 		Cause:   err,
 		Message: "invalid argument",
-		RpcName: rpcName,
+		RPCName: rpcName,
 		Path:    path,
 	}
 }
@@ -116,9 +116,9 @@ func NewInvalidArgument(err error, rpcName, path string) error {
 func (e *Error) Error() string {
 	format := "%s"
 	args := []interface{}{e.Code}
-	if e.RpcName != "" {
+	if e.RPCName != "" {
 		format += ": %s"
-		args = append(args, e.RpcName)
+		args = append(args, e.RPCName)
 	}
 	format += ": %s"
 	args = append(args, e.Message)

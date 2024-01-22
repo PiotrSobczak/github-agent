@@ -103,8 +103,8 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitID))
 			return nil, retry.Continue
 		}
-		log.Info("Config: new commit", logz.CommitId(info.CommitId))
-		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitId)
+		log.Info("Config: new commit", logz.CommitId(info.CommitID))
+		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitID)
 		if err != nil {
 			rpcAPI.HandleProcessingError(log, agentInfo.Id, "Config: failed to fetch", err)
 			var ue errz.UserError
@@ -128,11 +128,11 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 				rpcAPI.HandleProcessingError(log, agentInfo.Id, "Failed to notify GitLab of new agent configuration", err)
 			}
 		})
-		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitId)
+		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)
 		if err != nil {
 			return rpcAPI.HandleIoError(log, "Config: failed to send config", err), retry.Done
 		}
-		lastProcessedCommitID = info.CommitId
+		lastProcessedCommitID = info.CommitID
 		return nil, retry.Continue
 	})
 }

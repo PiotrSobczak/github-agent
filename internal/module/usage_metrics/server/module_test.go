@@ -74,7 +74,7 @@ func TestSendUsageFailureAndRetry(t *testing.T) {
 	counters2, uniqueCounters2, payload2 := setUpPayload(10, uniqueCounter2)
 	ud2 := &usage_metrics.UsageData{Counters: counters2, UniqueCounters: uniqueCounters2}
 	var call int
-	m, tracker, mockApi := setupModule(t, func(w http.ResponseWriter, r *http.Request) {
+	m, tracker, mockAPI := setupModule(t, func(w http.ResponseWriter, r *http.Request) {
 		call++
 		switch call {
 		case 1:
@@ -91,7 +91,7 @@ func TestSendUsageFailureAndRetry(t *testing.T) {
 		tracker.EXPECT().
 			CloneUsageData().
 			Return(ud1),
-		mockApi.EXPECT().
+		mockAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "Failed to send usage data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/usage_metrics")),
 		tracker.EXPECT().
 			CloneUsageData().
@@ -111,7 +111,7 @@ func TestSendUsageFailureAndRetry(t *testing.T) {
 	require.NoError(t, m.Run(ctx))
 }
 
-func TestSendUsageHttp(t *testing.T) {
+func TestSendUsageHTTP(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -143,7 +143,7 @@ func TestSendUsageHttp(t *testing.T) {
 func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_usage_metrics.MockUsageTrackerInterface, *mock_modserver.MockAPI) {
 	ctrl := gomock.NewController(t)
 	tracker := mock_usage_metrics.NewMockUsageTrackerInterface(ctrl)
-	mockApi := mock_modserver.NewMockAPI(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	f := Factory{
 		UsageTracker: tracker,
 	}
@@ -152,13 +152,13 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config.Observability.UsageReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
-		API:          mockApi,
+		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingApiPath, handler),
 		UsageTracker: tracker,
 	})
 	require.NoError(t, err)
-	return m.(*module), tracker, mockApi
+	return m.(*module), tracker, mockAPI
 }
 
 func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload interface{}) {

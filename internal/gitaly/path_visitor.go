@@ -28,7 +28,7 @@ func (v *PathVisitor) Visit(ctx context.Context, repo *gitalypb.Repository, revi
 		Recursive:  recursive,
 	})
 	if err != nil {
-		return NewRpcError(err, "GetTreeEntries", string(repoPath))
+		return NewRPCError(err, "GetTreeEntries", string(repoPath))
 	}
 entriesLoop:
 	for {
@@ -43,7 +43,7 @@ entriesLoop:
 			case codes.InvalidArgument:
 				return NewInvalidArgument(err, "GetTreeEntries.Recv", string(repoPath))
 			default:
-				return NewRpcError(err, "GetTreeEntries.Recv", string(repoPath))
+				return NewRPCError(err, "GetTreeEntries.Recv", string(repoPath))
 			}
 		}
 		for _, entry := range resp.Entries {

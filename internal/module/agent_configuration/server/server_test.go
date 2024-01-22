@@ -162,7 +162,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
 			Return(&gitaly.PollInfo{
-				CommitId:        revision,
+				CommitID:        revision,
 				UpdateAvailable: true,
 			}, nil),
 		gitalyPool.EXPECT().
@@ -188,7 +188,7 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), revision, branchPrefix+agentInfo.DefaultBranch).
 			Return(&gitaly.PollInfo{
-				CommitId:        revision,
+				CommitID:        revision,
 				UpdateAvailable: false,
 			}, nil),
 	)
@@ -237,7 +237,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 		p.EXPECT().
 			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
 			Return(&gitaly.PollInfo{
-				CommitId:        revision,
+				CommitID:        revision,
 				UpdateAvailable: true,
 			}, nil),
 		gitalyPool.EXPECT().
@@ -290,7 +290,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 				p.EXPECT().
 					Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
 					Return(&gitaly.PollInfo{
-						CommitId:        revision,
+						CommitID:        revision,
 						UpdateAvailable: true,
 					}, nil),
 				gitalyPool.EXPECT().

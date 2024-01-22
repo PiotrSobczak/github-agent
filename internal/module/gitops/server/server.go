@@ -124,7 +124,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 					return nil, retry.Backoff
 				}
 			}
-			commitToSynchronize = info.CommitId
+			commitToSynchronize = info.CommitID
 			log = log.With(logz.CommitId(commitToSynchronize), logz.GitRef(fullRefName))
 
 			if info.RefNotFound {

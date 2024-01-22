@@ -91,7 +91,7 @@ func (f *PathFetcher) StreamFile(ctx context.Context, repo *gitalypb.Repository,
 		MaxSize:    sizeLimit,
 	})
 	if err != nil {
-		return NewRpcError(err, "TreeEntry", string(repoPath))
+		return NewRPCError(err, "TreeEntry", string(repoPath))
 	}
 	firstMessage := true
 	for {
@@ -106,7 +106,7 @@ func (f *PathFetcher) StreamFile(ctx context.Context, repo *gitalypb.Repository,
 			case err == io.EOF: // nolint:errorlint
 				return nil
 			default:
-				return NewRpcError(err, "TreeEntry.Recv", string(repoPath))
+				return NewRPCError(err, "TreeEntry.Recv", string(repoPath))
 			}
 		}
 		if firstMessage {
