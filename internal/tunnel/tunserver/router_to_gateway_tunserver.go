@@ -62,7 +62,7 @@ func (r *Router) findReadyGateway(ctx context.Context, rpcApi modshared.RPCAPI, 
 	tf := NewGatewayFinder(
 		log,
 		r.kasPool,
-		r.tunnelQuerier,
+		r.gatewayQuerier,
 		rpcApi,
 		grpc.ServerTransportStreamFromContext(ctx).Method(),
 		r.ownPrivateApiUrl,

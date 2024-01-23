@@ -295,7 +295,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		),
-		tunnelQuerier:     querier,
+		gatewayQuerier:    querier,
 		tunnelFinder:      finder,
 		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
 		pollConfig:        testhelpers.NewPollConfig(time.Minute),
@@ -450,7 +450,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		kasPool: grpctool.NewPool(log, rep,
 			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
 		),
-		tunnelQuerier:     querier,
+		gatewayQuerier:    querier,
 		tunnelFinder:      finder,
 		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
 		pollConfig:        testhelpers.NewPollConfig(time.Minute),

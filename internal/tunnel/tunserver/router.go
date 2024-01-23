@@ -62,7 +62,7 @@ type PollingGatewayURLQuerier interface {
 // routing kas -> gateway kas -> agentk
 type Router struct {
 	kasPool          grpctool.PoolInterface
-	tunnelQuerier    PollingGatewayURLQuerier
+	gatewayQuerier   PollingGatewayURLQuerier
 	tunnelFinder     TunnelFinder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
@@ -79,7 +79,7 @@ type Router struct {
 	tryNewKasInterval time.Duration
 }
 
-func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingGatewayURLQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
+func NewRouter(kasPool grpctool.PoolInterface, gatewayQuerier PollingGatewayURLQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
@@ -89,7 +89,7 @@ func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingGatewayURLQu
 	}
 	return &Router{
 		kasPool:           kasPool,
-		tunnelQuerier:     tunnelQuerier,
+		gatewayQuerier:    gatewayQuerier,
 		tunnelFinder:      tunnelFinder,
 		ownPrivateApiUrl:  ownPrivateApiUrl,
 		pollConfig:        pollConfig,
