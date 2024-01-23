@@ -227,3 +227,7 @@ func InventoryName(name string) zap.Field {
 func InventoryNamespace(namespace string) zap.Field {
 	return zap.String("inventory_namespace", namespace)
 }
+
+func TunnelsByAgent(numTunnels int) zap.Field {
+	return zap.Int("tunnels_by_agent", numTunnels)
+}

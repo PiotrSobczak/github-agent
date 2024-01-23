@@ -245,6 +245,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 func (r *registryStripe) registerTunnel(ctx context.Context, toReg *tunserver.TunnelImpl) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
 	r.registerTunnelLocked(ctx, toReg)
 }
 
@@ -258,10 +259,14 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		}
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
+		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentId(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
+
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
 	}
+
+	r.log.Debug("Registering agent tunnel", logz.AgentId(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
 
 	// 2. Register the tunnel
 	shouldRegister := false
@@ -314,6 +319,8 @@ func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tu
 	agentId := toUnreg.AgentID
 	info := r.tunsByAgentId[agentId]
 	delete(info.tuns, toUnreg)
+
+	r.log.Debug("Unregistering agent tunnel", logz.AgentId(agentId), logz.TunnelsByAgent(len(info.tuns)))
 	if len(info.tuns) == 0 {
 		// Last tunnel for this agentId had been used. However, don't unregister it immediately. Agentk will
 		// almost certainly establish more connections to compensate for the lack of available ones. If we
