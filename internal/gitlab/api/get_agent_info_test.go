@@ -12,7 +12,7 @@ import (
 )
 
 func TestGetAgentInfo(t *testing.T) {
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	response := &GetAgentInfoResponse{
 		ProjectId: 234,
 		AgentId:   555,
@@ -34,8 +34,8 @@ func TestGetAgentInfo(t *testing.T) {
 		},
 		DefaultBranch: "main",
 	}
-	c := mock_gitlab.SetupClient(t, AgentInfoApiPath, func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceId)
+	c := mock_gitlab.SetupClient(t, AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
+		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 	agentInfo, err := GetAgentInfo(ctx, c, testhelpers.AgentkToken)

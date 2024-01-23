@@ -8,14 +8,14 @@ import (
 )
 
 const (
-	AgentInfoApiPath = "/api/v4/internal/kubernetes/agent_info"
+	AgentInfoAPIPath = "/api/v4/internal/kubernetes/agent_info"
 )
 
 func GetAgentInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, opts ...gitlab.DoOption) (*api.AgentInfo, error) {
 	response := &GetAgentInfoResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
-			gitlab.WithPath(AgentInfoApiPath),
+			gitlab.WithPath(AgentInfoAPIPath),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithJWT(true),
 			gitlab.WithResponseHandler(gitlab.ProtoJsonResponseHandler(response)),

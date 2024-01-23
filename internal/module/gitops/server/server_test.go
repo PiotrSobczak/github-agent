@@ -690,7 +690,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 		Log:           zaptest.NewLogger(t),
 		API:           mockAPI,
 		Config:        config,
-		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoApiPath, handler),
+		GitLabClient:  mock_gitlab.SetupClient(t, gapi.ProjectInfoAPIPath, handler),
 		UsageTracker:  usageTracker,
 		Gitaly:        gitalyPool,
 		TraceProvider: noop.NewTracerProvider(),

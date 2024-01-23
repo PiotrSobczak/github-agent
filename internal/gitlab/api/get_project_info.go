@@ -9,17 +9,17 @@ import (
 )
 
 const (
-	ProjectInfoApiPath  = "/api/v4/internal/kubernetes/project_info"
+	ProjectInfoAPIPath  = "/api/v4/internal/kubernetes/project_info"
 	ProjectIdQueryParam = "id"
 )
 
-func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, projectId string, opts ...gitlab.DoOption) (*api.ProjectInfo, error) {
+func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, projectID string, opts ...gitlab.DoOption) (*api.ProjectInfo, error) {
 	response := &GetProjectInfoResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
-			gitlab.WithPath(ProjectInfoApiPath),
+			gitlab.WithPath(ProjectInfoAPIPath),
 			gitlab.WithQuery(url.Values{
-				ProjectIdQueryParam: []string{projectId},
+				ProjectIdQueryParam: []string{projectID},
 			}),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithResponseHandler(gitlab.ProtoJsonResponseHandler(response)),

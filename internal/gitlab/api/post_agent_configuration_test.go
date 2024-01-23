@@ -27,12 +27,12 @@ func TestPostAgentConfiguration(t *testing.T) {
 		},
 		// don't need to test all fields, some is good enough
 	}
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
-	c := mock_gitlab.SetupClient(t, AgentConfigurationApiPath, func(w http.ResponseWriter, r *http.Request) {
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
+	c := mock_gitlab.SetupClient(t, AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertJWTSignature(t, r)
 		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 		testhelpers.AssertRequestContentTypeJson(t, r)
-		testhelpers.AssertCommonRequestParams(t, r, traceId)
+		testhelpers.AssertCommonRequestParams(t, r, traceID)
 		data, err := io.ReadAll(r.Body)
 		if !assert.NoError(t, err) {
 			return

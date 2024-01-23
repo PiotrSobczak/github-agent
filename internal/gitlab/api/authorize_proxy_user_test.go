@@ -16,8 +16,8 @@ import (
 
 func TestAuthorizeProxyUser(t *testing.T) {
 	const (
-		configProjectId int64  = 21
-		agentId         int64  = 42
+		configProjectID int64  = 21
+		agentID         int64  = 42
 		accessType      string = "session_cookie"
 		accessKey       string = "damndeliciouscookie"
 		csrfToken       string = "token"
@@ -25,8 +25,8 @@ func TestAuthorizeProxyUser(t *testing.T) {
 	ctx, _ := testhelpers.CtxWithSpanContext(t)
 	response := &AuthorizeProxyUserResponse{
 		Agent: &AuthorizedAgentForUser{
-			Id:            agentId,
-			ConfigProject: &ConfigProject{Id: configProjectId},
+			Id:            agentID,
+			ConfigProject: &ConfigProject{Id: configProjectID},
 		},
 		User: &User{
 			Id:       1234,
@@ -37,7 +37,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 				User: &AccessAsUserAuthorization{
 					Projects: []*ProjectAccessCF{
 						{
-							Id:    configProjectId,
+							Id:    configProjectID,
 							Roles: []string{"Developer"},
 						},
 					},
@@ -45,7 +45,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 			},
 		},
 	}
-	gitLabClient := mock_gitlab.SetupClient(t, AuthorizeProxyUserApiPath, func(w http.ResponseWriter, r *http.Request) {
+	gitLabClient := mock_gitlab.SetupClient(t, AuthorizeProxyUserAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 
 		data, err := io.ReadAll(r.Body)
@@ -58,7 +58,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 			return
 		}
 		expected := &AuthorizeProxyUserRequest{
-			AgentId:    agentId,
+			AgentId:    agentID,
 			AccessType: accessType,
 			AccessKey:  accessKey,
 			CsrfToken:  csrfToken,
@@ -68,7 +68,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 
-	auth, err := AuthorizeProxyUser(ctx, gitLabClient, agentId, accessType, accessKey, csrfToken)
+	auth, err := AuthorizeProxyUser(ctx, gitLabClient, agentID, accessType, accessKey, csrfToken)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.Agent.Id, auth.Agent.Id)
