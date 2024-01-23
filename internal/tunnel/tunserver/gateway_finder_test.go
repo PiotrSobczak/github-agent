@@ -43,9 +43,9 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedKasUrlsByAgentId(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentId),
 		querier.EXPECT().
-			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				cb([]string{kasUrlPipe}) // same thing two times
@@ -94,9 +94,9 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedKasUrlsByAgentId(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentId),
 		querier.EXPECT().
-			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe, "grpc://pipe2"})
 				wg.Wait()
@@ -150,9 +150,9 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedKasUrlsByAgentId(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentId),
 		querier.EXPECT().
-			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				wg.Wait()
@@ -177,10 +177,10 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, selfAddr)
 }
 
-func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *MockPollingQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
+func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *MockPollingGatewayURLQuerier, *mock_modshared.MockRPCAPI, *mock_rpc.MockPoolInterface) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
-	querier := NewMockPollingQuerier(ctrl)
+	querier := NewMockPollingGatewayURLQuerier(ctrl)
 	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 

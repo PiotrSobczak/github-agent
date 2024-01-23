@@ -114,7 +114,7 @@ func (q *AggregatingQuerier) runGc() {
 	}
 }
 
-func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb tunserver.PollGatewayURLsCallback) {
+func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64, cb tunserver.PollGatewayURLsCallback) {
 	kasUrlsC := make(chan []string)
 	ctxDone := ctx.Done()
 	h := &pollConsumer{
@@ -133,7 +133,7 @@ func (q *AggregatingQuerier) PollKasUrlsByAgentId(ctx context.Context, agentId i
 	}
 }
 
-func (q *AggregatingQuerier) CachedKasUrlsByAgentId(agentId int64) []string {
+func (q *AggregatingQuerier) CachedGatewayURLs(agentId int64) []string {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	pc := q.listeners[agentId]
@@ -218,7 +218,7 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollin
 			for _, h := range consumers {
 				select {
 				case <-h.ctxDone:
-					// This PollKasUrlsByAgentId() invocation is no longer interested in being called. Ignore it.
+					// This PollGatewayURLs() invocation is no longer interested in being called. Ignore it.
 				case h.kasUrlsC <- kasUrls:
 					// Data sent.
 				}

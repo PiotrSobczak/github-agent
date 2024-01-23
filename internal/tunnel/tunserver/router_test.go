@@ -233,7 +233,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
-	querier := NewMockPollingQuerier(ctrl)
+	querier := NewMockPollingGatewayURLQuerier(ctrl)
 	finder := NewMockTunnelFinder(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
@@ -243,9 +243,9 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedKasUrlsByAgentId(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentId),
 		querier.EXPECT().
-			PollKasUrlsByAgentId(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				<-ctx.Done()
 			}),
@@ -388,7 +388,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
-	querier := NewMockPollingQuerier(ctrl)
+	querier := NewMockPollingGatewayURLQuerier(ctrl)
 	finder := NewMockTunnelFinder(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	internalServerListener := grpctool.NewDialListener()
@@ -398,7 +398,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	defer privateApiServerListener.Close()
 
 	querier.EXPECT().
-		CachedKasUrlsByAgentId(testhelpers.AgentId)
+		CachedGatewayURLs(testhelpers.AgentId)
 	gomock.InOrder(
 		finder.EXPECT().
 			FindTunnel(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()).

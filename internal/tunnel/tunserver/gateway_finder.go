@@ -52,7 +52,7 @@ type GatewayFinder interface {
 type gatewayFinder struct {
 	log                   *zap.Logger
 	gatewayPool           grpctool.PoolInterface
-	tunnelQuerier         PollingQuerier
+	tunnelQuerier         PollingGatewayURLQuerier
 	rpcApi                modshared.RPCAPI
 	fullMethod            string // /service/method
 	ownPrivateApiUrl      string
@@ -71,7 +71,7 @@ type gatewayFinder struct {
 	done        bool                   // successfully done searching
 }
 
-func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunnelQuerier PollingQuerier,
+func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, tunnelQuerier PollingGatewayURLQuerier,
 	rpcApi modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentId int64, outgoingCtx context.Context,
 	pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
 	return &gatewayFinder{
@@ -112,7 +112,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	t := time.NewTimer(f.tryNewGatewayInterval)
 	defer t.Stop()
 	gatewayURLsC := make(chan []string)
-	f.gatewayURLs = f.tunnelQuerier.CachedKasUrlsByAgentId(f.agentId)
+	f.gatewayURLs = f.tunnelQuerier.CachedGatewayURLs(f.agentId)
 	done := ctx.Done()
 
 	// Timer must have been stopped or has fired when this function is called
@@ -129,7 +129,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 				// No more cached instances, start polling for gateway tunserver instances.
 				f.wg.Start(func() {
 					pollDone := pollCtx.Done()
-					f.tunnelQuerier.PollKasUrlsByAgentId(pollCtx, f.agentId, func(gatewayURLs []string) {
+					f.tunnelQuerier.PollGatewayURLs(pollCtx, f.agentId, func(gatewayURLs []string) {
 						select {
 						case <-pollDone:
 						case gatewayURLsC <- gatewayURLs:

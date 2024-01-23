@@ -53,16 +53,16 @@ type TunnelFinder interface {
 // PollGatewayURLsCallback is called periodically with found kas URLs for a particular agent id.
 type PollGatewayURLsCallback func(kasUrls []string)
 
-type PollingQuerier interface {
-	PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollGatewayURLsCallback)
-	CachedKasUrlsByAgentId(agentId int64) []string
+type PollingGatewayURLQuerier interface {
+	PollGatewayURLs(ctx context.Context, agentId int64, cb PollGatewayURLsCallback)
+	CachedGatewayURLs(agentId int64) []string
 }
 
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
 	kasPool          grpctool.PoolInterface
-	tunnelQuerier    PollingQuerier
+	tunnelQuerier    PollingGatewayURLQuerier
 	tunnelFinder     TunnelFinder
 	ownPrivateApiUrl string
 	pollConfig       retry.PollConfigFactory
@@ -79,7 +79,7 @@ type Router struct {
 	tryNewKasInterval time.Duration
 }
 
-func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
+func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingGatewayURLQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
 	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
 	tunnelFindTimeout, tryNewKasInterval time.Duration,
 	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
