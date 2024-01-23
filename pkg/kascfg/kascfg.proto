@@ -396,9 +396,9 @@ message ConfigCF {
   // - Relative file paths (e.g. "./my_script.sh") are resolved against the working directory of kas (not kas' binary directory).
   // - File names without the path component (e.g. "my_script.sh") are resolved using the PATH environment
   //   variable. See https://pkg.go.dev/os/exec for the details on how that works.
+  // Command is split into pieces (binary and args) by splitting on the space character.
+  // No quoting or escaping is supported.
   string command = 1 [json_name = "command"];
-  // Arguments to pass to the command.
-  repeated string command_arguments = 2 [json_name = "command_arguments"];
 }
 
 // ConfigurationFile represents kas configuration file.

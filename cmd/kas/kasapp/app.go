@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/go-logr/zapr"
 	"github.com/spf13/cobra"
@@ -123,8 +124,9 @@ func loggerWithLevel(level zapcore.LevelEnabler, sync zapcore.WriteSyncer) *zap.
 }
 
 func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.ConfigurationFile, error) {
-	genCmd := exec.CommandContext(ctx, cf.Command, cf.CommandArguments...) // nolint: gosec
-	genCmd.Stderr = os.Stderr                                              // pipe cmd's stderr into our own stderr
+	cmd, args := splitCommand(cf.Command)
+	genCmd := exec.CommandContext(ctx, cmd, args...) // nolint: gosec
+	genCmd.Stderr = os.Stderr                        // pipe cmd's stderr into our own stderr
 	genConfigYAML, err := genCmd.Output()
 	if err != nil {
 		return nil, err
@@ -143,4 +145,9 @@ func yamlToConfig(configYAML []byte) (*kascfg.ConfigurationFile, error) {
 		return nil, fmt.Errorf("protojson.Unmarshal: %w", err)
 	}
 	return cfg, nil
+}
+
+func splitCommand(cmd string) (string, []string) {
+	cmdAndArgs := strings.Split(cmd, " ")
+	return cmdAndArgs[0], cmdAndArgs[1:]
 }

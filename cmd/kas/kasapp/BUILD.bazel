@@ -116,6 +116,7 @@ go_custom_test(
     srcs = [
         "agent_rpc_api_test.go",
         "app_private_api_server_test.go",
+        "app_test.go",
         "configured_app_test.go",
         "mock_for_test.go",
         "server_api_test.go",
