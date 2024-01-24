@@ -13,16 +13,18 @@ import (
 
 func TestDefaultErrorHandlerWithReason_DiscardUnknownFields(t *testing.T) {
 	// GIVEN
-	url, _ := url.Parse("https://gitlab.example.com/api/v4/anything")
+	u, err := url.Parse("https://gitlab.example.com/api/v4/anything")
+	require.NoError(t, err)
+
 	resp := &http.Response{
-		Request:    &http.Request{URL: url},
+		Request:    &http.Request{URL: u},
 		StatusCode: http.StatusUnauthorized,
 		Header:     map[string][]string{httpz.ContentTypeHeader: {"application/json"}},
 		Body:       io.NopCloser(strings.NewReader(`{"message": "anything", "ignored": "ignored"}`)),
 	}
 
 	// WHEN
-	err := defaultErrorHandlerWithReason(resp)
+	err = defaultErrorHandlerWithReason(resp)
 
 	// THEN
 	require.EqualError(t, err, "HTTP status code: 401 for path /api/v4/anything with reason anything")
