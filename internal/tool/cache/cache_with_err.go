@@ -10,7 +10,7 @@ import (
 
 const (
 	ttlJitterPercent    = 80
-	errTtlJitterPercent = 30
+	errTTLJitterPercent = 30
 )
 
 type GetItemDirectly[V any] func() (V, error)
@@ -84,7 +84,7 @@ func (c *CacheWithErr[K, V]) GetItem(ctx context.Context, key K, f GetItemDirect
 		if err != nil {
 			if c.isCacheable(err) {
 				// cacheable error
-				c.errCacher.CacheError(ctx, key, err, mathz.DurationWithPositiveJitter(c.errTtl, errTtlJitterPercent))
+				c.errCacher.CacheError(ctx, key, err, mathz.DurationWithPositiveJitter(c.errTtl, errTTLJitterPercent))
 			}
 			var v V
 			return v, err
