@@ -3468,6 +3468,8 @@ func (m *RedisCF) validate(all bool) error {
 
 	// no validation rules for Password
 
+	// no validation rules for PipelineMultiplex
+
 	oneofRedisConfigPresent := false
 	switch v := m.RedisConfig.(type) {
 	case *RedisCF_Server:

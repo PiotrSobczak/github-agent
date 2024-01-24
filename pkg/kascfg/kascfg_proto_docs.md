@@ -456,6 +456,7 @@ ConfigurationFile represents kas configuration file.
 | tls | [RedisTLSCF](#gitlab-agent-kascfg-RedisTLSCF) |  |  |
 | database_index | [int32](#int32) |  | The logical zero-based numeric database index. |
 | password | [string](#string) |  | Optional password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
+| pipeline_multiplex | [uint32](#uint32) |  | The number of tcp connections used to pipeline commands to one redis instance. The default for single and sentinel clients is 2, which means 4 connections (2^2). The default for cluster clients is 0, which means 1 connection (2^0). |
 
 
 
