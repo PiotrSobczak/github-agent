@@ -19,19 +19,11 @@ func NewUserError(msg string) error {
 	}
 }
 
-func NewUserErrorf(format string, args ...interface{}) error {
-	return NewUserError(fmt.Sprintf(format, args...))
-}
-
 func NewUserErrorWithCause(cause error, msg string) error {
 	return UserError{
 		Message: msg,
 		Cause:   cause,
 	}
-}
-
-func NewUserErrorWithCausef(cause error, format string, args ...interface{}) error {
-	return NewUserErrorWithCause(cause, fmt.Sprintf(format, args...))
 }
 
 func (e UserError) Error() string {
