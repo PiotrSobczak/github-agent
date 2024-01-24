@@ -20,8 +20,8 @@ type AgentToken string
 type AgentInfo struct {
 	// ID is the agent's id in the database.
 	ID int64
-	// ProjectId is the id of the configuration project of the agent.
-	ProjectId int64
+	// ProjectID is the id of the configuration project of the agent.
+	ProjectID int64
 
 	// Name is the agent's name.
 	// Can contain only /a-z\d-/
@@ -33,7 +33,7 @@ type AgentInfo struct {
 }
 
 type ProjectInfo struct {
-	ProjectId  int64
+	ProjectID  int64
 	GitalyInfo *entity.GitalyInfo
 	Repository *gitalypb.Repository
 	// DefaultBranch is the name of the default branch in a repository.

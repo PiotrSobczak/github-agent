@@ -31,7 +31,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		ConnectedAt:  timestamppb.Now(),
 		ConnectionId: req.PodId,
 		AgentId:      agentInfo.ID,
-		ProjectId:    agentInfo.ProjectId,
+		ProjectId:    agentInfo.ProjectID,
 	}
 
 	// Register agent

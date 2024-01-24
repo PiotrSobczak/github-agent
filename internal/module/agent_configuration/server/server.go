@@ -152,7 +152,7 @@ func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurati
 			Gitops:            configFile.Gitops,
 			Observability:     configFile.Observability,
 			AgentId:           agentInfo.ID,
-			ProjectId:         agentInfo.ProjectId,
+			ProjectId:         agentInfo.ProjectID,
 			ProjectPath:       agentInfo.Repository.GlProjectPath,
 			CiAccess:          configFile.CiAccess,
 			ContainerScanning: configFile.ContainerScanning,
@@ -206,7 +206,7 @@ func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI
 		return
 	}
 	connectedAgentInfo.AgentId = agentInfo.ID
-	connectedAgentInfo.ProjectId = agentInfo.ProjectId
+	connectedAgentInfo.ProjectId = agentInfo.ProjectID
 	err := s.agentRegisterer.RegisterConnection(ctx, connectedAgentInfo)
 	if err != nil {
 		rpcAPI.HandleProcessingError(log, agentInfo.ID, "Failed to register agent", err)

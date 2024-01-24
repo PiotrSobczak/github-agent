@@ -46,7 +46,7 @@ func TestGetProjectInfo(t *testing.T) {
 	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
 	require.NoError(t, err)
 
-	assert.Equal(t, response.ProjectId, projInfo.ProjectId)
+	assert.Equal(t, response.ProjectId, projInfo.ProjectID)
 	AssertGitalyInfo(t, response.GitalyInfo, projInfo.GitalyInfo)
 	AssertGitalyRepository(t, response.GitalyRepository, projInfo.Repository)
 	assert.Equal(t, response.DefaultBranch, projInfo.DefaultBranch)

@@ -147,7 +147,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		}
 
 		log.Info("GitOps: new commit")
-		err = s.sendObjectsToSynchronizeHeader(server, commitToSynchronize, projectInfo.ProjectId)
+		err = s.sendObjectsToSynchronizeHeader(server, commitToSynchronize, projectInfo.ProjectID)
 		if err != nil {
 			return rpcAPI.HandleIoError(log, "GitOps: failed to send header for objects to synchronize", err), retry.Done
 		}

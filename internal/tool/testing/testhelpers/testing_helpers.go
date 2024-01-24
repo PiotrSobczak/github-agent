@@ -133,7 +133,7 @@ func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trac
 func AgentInfoObj() *api.AgentInfo {
 	return &api.AgentInfo{
 		ID:        AgentId,
-		ProjectId: ProjectId,
+		ProjectID: ProjectId,
 		Name:      "agent1",
 		GitalyInfo: &entity.GitalyInfo{
 			Address: "127.0.0.1:123123",

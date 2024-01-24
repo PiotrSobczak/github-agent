@@ -215,7 +215,7 @@ func TestGetObjectsToSynchronize_HappyPath(t *testing.T) {
 				Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 					Header: &rpc.ObjectsToSynchronizeResponse_Header{
 						CommitId:  revision,
-						ProjectId: projInfo.ProjectId,
+						ProjectId: projInfo.ProjectID,
 					},
 				},
 			})),
@@ -328,7 +328,7 @@ func TestGetObjectsToSynchronize_SpecificCommit(t *testing.T) {
 				Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 					Header: &rpc.ObjectsToSynchronizeResponse_Header{
 						CommitId:  manifestRevision,
-						ProjectId: projInfo.ProjectId,
+						ProjectId: projInfo.ProjectID,
 					},
 				},
 			})),
@@ -414,7 +414,7 @@ func TestGetObjectsToSynchronize_HappyPath_Glob(t *testing.T) {
 				Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 					Header: &rpc.ObjectsToSynchronizeResponse_Header{
 						CommitId:  revision,
-						ProjectId: projInfo.ProjectId,
+						ProjectId: projInfo.ProjectID,
 					},
 				},
 			})),
@@ -544,7 +544,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 					Message: &rpc.ObjectsToSynchronizeResponse_Header_{
 						Header: &rpc.ObjectsToSynchronizeResponse_Header{
 							CommitId:  revision,
-							ProjectId: projInfo.ProjectId,
+							ProjectId: projInfo.ProjectID,
 						},
 					},
 				}))
@@ -635,7 +635,7 @@ func projectInfoRest() *gapi.GetProjectInfoResponse {
 func projectInfo() *api.ProjectInfo {
 	rest := projectInfoRest()
 	return &api.ProjectInfo{
-		ProjectId:     rest.ProjectId,
+		ProjectID:     rest.ProjectId,
 		GitalyInfo:    rest.GitalyInfo,
 		Repository:    rest.GitalyRepository.ToGitalyRepository(),
 		DefaultBranch: rest.DefaultBranch,
