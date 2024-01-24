@@ -101,13 +101,6 @@ func WithCallback(transitionTo protoreflect.FieldNumber, cb MessageCallback) Str
 	}
 }
 
-func WithInvalidTransitionCallback(cb InvalidTransitionCallback) StreamVisitorOption {
-	return func(c *config) error {
-		c.invalidTransitionCallback = cb
-		return nil
-	}
-}
-
 // WithStartState allows to specify a custom automata start state.
 // The visitor then acts as if it has just visited field with startState number.
 func WithStartState(startState protoreflect.FieldNumber) StreamVisitorOption {
