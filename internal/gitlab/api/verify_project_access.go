@@ -9,15 +9,15 @@ import (
 )
 
 const (
-	VerifyProjectAccessApiPath = "/api/v4/internal/kubernetes/verify_project_access"
+	VerifyProjectAccessAPIPath = "/api/v4/internal/kubernetes/verify_project_access"
 )
 
 func VerifyProjectAccess(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, projectID string, opts ...gitlab.DoOption) (bool, error) {
 	err := client.Do(ctx,
 		joinOpts(opts,
-			gitlab.WithPath(VerifyProjectAccessApiPath),
+			gitlab.WithPath(VerifyProjectAccessAPIPath),
 			gitlab.WithQuery(url.Values{
-				ProjectIdQueryParam: []string{projectID},
+				ProjectIDQueryParam: []string{projectID},
 			}),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),

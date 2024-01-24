@@ -148,7 +148,7 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 		Log:          zaptest.NewLogger(t),
 		API:          mockAPI,
 		Config:       config,
-		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventApiPath, handler),
+		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventAPIPath, handler),
 		EventTracker: tracker,
 	})
 	require.NoError(t, err)
@@ -187,12 +187,12 @@ func setUpPayload() (payload map[string]interface{}) {
 	payloadEvents := make(map[string][]*gapi.Event)
 	payloadEvents["eventName"] = []*gapi.Event{
 		{
-			UserId:    1,
-			ProjectId: 2,
+			UserID:    1,
+			ProjectID: 2,
 		},
 		{
-			UserId:    4,
-			ProjectId: 5,
+			UserID:    4,
+			ProjectID: 5,
 		},
 	}
 	payload["events"] = payloadEvents

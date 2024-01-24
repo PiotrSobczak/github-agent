@@ -38,7 +38,7 @@ func NakedResponseHandler(response **http.Response) ResponseHandler {
 	}
 }
 
-func JsonResponseHandler(response interface{}) ResponseHandler {
+func JSONResponseHandler(response interface{}) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
 		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose
@@ -52,17 +52,17 @@ func JsonResponseHandler(response interface{}) ResponseHandler {
 	}
 }
 
-func ProtoJsonResponseHandler(response ValidatableMessage) ResponseHandler {
-	return ProtoJsonResponseHandlerWithErr(response, func(resp *http.Response) error {
+func ProtoJSONResponseHandler(response ValidatableMessage) ResponseHandler {
+	return ProtoJSONResponseHandlerWithErr(response, func(resp *http.Response) error {
 		return defaultErrorHandler(resp)
 	})
 }
 
-func ProtoJsonResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
-	return ProtoJsonResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
+func ProtoJSONResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
+	return ProtoJSONResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
 }
 
-func ProtoJsonResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
+func ProtoJSONResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
 		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose

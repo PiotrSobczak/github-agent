@@ -646,7 +646,7 @@ func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServ
 	var traceID trace.TraceID
 	ctx, s, ctrl, mockRPCAPI, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
-		assert.Equal(t, projectID, r.URL.Query().Get(gapi.ProjectIdQueryParam))
+		assert.Equal(t, projectID, r.URL.Query().Get(gapi.ProjectIDQueryParam))
 		testhelpers.RespondWithJSON(t, w, projectInfoRest())
 	})
 	ctx, traceID = testhelpers.InjectSpanContext(t, ctx)

@@ -19,7 +19,7 @@ func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, 
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(AgentConfigurationAPIPath),
 			gitlab.WithJWT(true),
-			gitlab.WithProtoJsonRequestBody(&AgentConfigurationRequest{
+			gitlab.WithProtoJSONRequestBody(&AgentConfigurationRequest{
 				AgentId:     agentID,
 				AgentConfig: config,
 			}),

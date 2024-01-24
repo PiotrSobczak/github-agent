@@ -18,11 +18,11 @@ func GetAgentInfo(ctx context.Context, client gitlab.ClientInterface, agentToken
 			gitlab.WithPath(AgentInfoAPIPath),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithJWT(true),
-			gitlab.WithResponseHandler(gitlab.ProtoJsonResponseHandler(response)),
+			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(response)),
 		)...,
 	)
 	if err != nil {
 		return nil, err
 	}
-	return response.ToApiAgentInfo(), nil
+	return response.ToAPIAgentInfo(), nil
 }

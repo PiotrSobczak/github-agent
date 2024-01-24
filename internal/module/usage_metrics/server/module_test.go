@@ -154,7 +154,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 		Log:          zaptest.NewLogger(t),
 		API:          mockAPI,
 		Config:       config,
-		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingApiPath, handler),
+		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingAPIPath, handler),
 		UsageTracker: tracker,
 	})
 	require.NoError(t, err)
