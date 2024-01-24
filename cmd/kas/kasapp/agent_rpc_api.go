@@ -35,7 +35,7 @@ func (a *serverAgentRpcApi) AgentInfo(ctx context.Context, log *zap.Logger) (*ap
 	switch {
 	case err == nil:
 		a.agentIdAttrOnce.Do(func() {
-			trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIdAttr.Int64(agentInfo.Id))
+			trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIDAttr.Int64(agentInfo.Id))
 		})
 		return agentInfo, nil
 	case errors.Is(err, context.Canceled):

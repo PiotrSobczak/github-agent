@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	// TraceAgentIdAttr is tracing attribute that holds an agent id.
-	TraceAgentIdAttr attribute.Key = "agent_id"
+	// TraceAgentIDAttr is tracing attribute that holds an agent id.
+	TraceAgentIDAttr attribute.Key = "agent_id"
 )
 
 // AgentToken is agentk's bearer access token.
