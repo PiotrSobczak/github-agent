@@ -191,7 +191,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		return status.Errorf(codes.InvalidArgument, "Invalid oneof value type: %T", recv.Msg)
 	}
 	retErr := make(chan error, 1)
-	agentId := agentInfo.Id
+	agentId := agentInfo.ID
 	tun := &tunserver.TunnelImpl{
 		Tunnel:       server,
 		TunnelRetErr: retErr,

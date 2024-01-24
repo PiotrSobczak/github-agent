@@ -202,7 +202,7 @@ func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext, h *pol
 func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollingContext) {
 	ctx, span := q.tracer.Start(ctx, "AggregatingQuerier.poll",
 		trace.WithSpanKind(trace.SpanKindInternal),
-		trace.WithAttributes(api.TraceAgentIdAttr.Int64(agentId)),
+		trace.WithAttributes(api.TraceAgentIDAttr.Int64(agentId)),
 	)
 	defer span.End()
 

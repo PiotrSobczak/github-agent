@@ -41,15 +41,15 @@ func (m *MockErrCacher[K]) EXPECT() *MockErrCacherMockRecorder[K] {
 }
 
 // CacheError mocks base method.
-func (m *MockErrCacher[K]) CacheError(ctx context.Context, key K, err error, errTtl time.Duration) {
+func (m *MockErrCacher[K]) CacheError(ctx context.Context, key K, err error, errTTL time.Duration) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "CacheError", ctx, key, err, errTtl)
+	m.ctrl.Call(m, "CacheError", ctx, key, err, errTTL)
 }
 
 // CacheError indicates an expected call of CacheError.
-func (mr *MockErrCacherMockRecorder[K]) CacheError(ctx, key, err, errTtl any) *MockErrCacherCacheErrorCall[K] {
+func (mr *MockErrCacherMockRecorder[K]) CacheError(ctx, key, err, errTTL any) *MockErrCacherCacheErrorCall[K] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CacheError", reflect.TypeOf((*MockErrCacher[K])(nil).CacheError), ctx, key, err, errTtl)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CacheError", reflect.TypeOf((*MockErrCacher[K])(nil).CacheError), ctx, key, err, errTTL)
 	return &MockErrCacherCacheErrorCall[K]{Call: call}
 }
 

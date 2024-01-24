@@ -26,7 +26,7 @@ func TestRegister(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(&api.AgentInfo{Id: 123, ProjectId: 456}, nil)
+		Return(&api.AgentInfo{ID: 123, ProjectID: 456}, nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentInfo) error {
@@ -66,7 +66,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(&api.AgentInfo{Id: 1, ProjectId: 1}, nil)
+		Return(&api.AgentInfo{ID: 1, ProjectID: 1}, nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)

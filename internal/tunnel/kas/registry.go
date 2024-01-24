@@ -70,7 +70,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, metho
 
 func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server rpc.ReverseTunnel_ConnectServer) error {
 	// Use GetPointer() to avoid copying the embedded mutex.
-	return r.stripes.GetPointer(agentInfo.Id).HandleTunnel(ageCtx, agentInfo, server)
+	return r.stripes.GetPointer(agentInfo.ID).HandleTunnel(ageCtx, agentInfo, server)
 }
 
 func (r *Registry) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error) {

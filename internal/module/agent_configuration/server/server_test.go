@@ -146,8 +146,8 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 						},
 					},
 				},
-				AgentId:     agentInfo.Id,
-				ProjectId:   agentInfo.ProjectId,
+				AgentId:     agentInfo.ID,
+				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
 			CommitId: revision,
@@ -221,8 +221,8 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
-				AgentId:     agentInfo.Id,
-				ProjectId:   agentInfo.ProjectId,
+				AgentId:     agentInfo.ID,
+				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
 			CommitId: revision,
@@ -368,8 +368,8 @@ func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mo
 	agentInfo := testhelpers.AgentInfoObj()
 	connMatcher := matcher.ProtoEq(t, &agent_tracker.ConnectedAgentInfo{
 		AgentMeta: mock_modserver.AgentMeta(),
-		AgentId:   agentInfo.Id,
-		ProjectId: agentInfo.ProjectId,
+		AgentId:   agentInfo.ID,
+		ProjectId: agentInfo.ProjectID,
 	}, protocmp.IgnoreFields(&agent_tracker.ConnectedAgentInfo{}, "connected_at", "connection_id"))
 	gomock.InOrder(
 		mockRPCAPI.EXPECT().

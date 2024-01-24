@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	// TraceAgentIdAttr is tracing attribute that holds an agent id.
-	TraceAgentIdAttr attribute.Key = "agent_id"
+	// TraceAgentIDAttr is tracing attribute that holds an agent id.
+	TraceAgentIDAttr attribute.Key = "agent_id"
 )
 
 // AgentToken is agentk's bearer access token.
@@ -18,10 +18,10 @@ type AgentToken string
 
 // AgentInfo contains information about an agentk.
 type AgentInfo struct {
-	// Id is the agent's id in the database.
-	Id int64
-	// ProjectId is the id of the configuration project of the agent.
-	ProjectId int64
+	// ID is the agent's id in the database.
+	ID int64
+	// ProjectID is the id of the configuration project of the agent.
+	ProjectID int64
 
 	// Name is the agent's name.
 	// Can contain only /a-z\d-/
@@ -33,7 +33,7 @@ type AgentInfo struct {
 }
 
 type ProjectInfo struct {
-	ProjectId  int64
+	ProjectID  int64
 	GitalyInfo *entity.GitalyInfo
 	Repository *gitalypb.Repository
 	// DefaultBranch is the name of the default branch in a repository.

@@ -10,7 +10,7 @@ import (
 
 const (
 	ttlJitterPercent    = 80
-	errTtlJitterPercent = 30
+	errTTLJitterPercent = 30
 )
 
 type GetItemDirectly[V any] func() (V, error)
@@ -20,13 +20,13 @@ type ErrCacher[K any] interface {
 	// Returns nil if no cached error found or if there was a problem accessing the cache.
 	GetError(ctx context.Context, key K) error
 	// CacheError puts error into the cache.
-	CacheError(ctx context.Context, key K, err error, errTtl time.Duration)
+	CacheError(ctx context.Context, key K, err error, errTTL time.Duration)
 }
 
 type CacheWithErr[K comparable, V any] struct {
 	cache     *Cache[K, V]
 	ttl       time.Duration
-	errTtl    time.Duration
+	errTTL    time.Duration
 	errCacher ErrCacher[K]
 	tracer    trace.Tracer
 	// isCacheable determines whether an error is cacheable or not.
@@ -34,12 +34,12 @@ type CacheWithErr[K comparable, V any] struct {
 	isCacheable func(error) bool
 }
 
-func NewWithError[K comparable, V any](ttl, errTtl time.Duration, errCacher ErrCacher[K], tracer trace.Tracer,
+func NewWithError[K comparable, V any](ttl, errTTL time.Duration, errCacher ErrCacher[K], tracer trace.Tracer,
 	isCacheableFunc func(error) bool) *CacheWithErr[K, V] {
 	return &CacheWithErr[K, V]{
 		cache:       New[K, V](ttl),
 		ttl:         ttl,
-		errTtl:      errTtl,
+		errTTL:      errTTL,
 		errCacher:   errCacher,
 		tracer:      tracer,
 		isCacheable: isCacheableFunc,
@@ -84,7 +84,7 @@ func (c *CacheWithErr[K, V]) GetItem(ctx context.Context, key K, f GetItemDirect
 		if err != nil {
 			if c.isCacheable(err) {
 				// cacheable error
-				c.errCacher.CacheError(ctx, key, err, mathz.DurationWithPositiveJitter(c.errTtl, errTtlJitterPercent))
+				c.errCacher.CacheError(ctx, key, err, mathz.DurationWithPositiveJitter(c.errTTL, errTTLJitterPercent))
 			}
 			var v V
 			return v, err

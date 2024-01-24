@@ -6,8 +6,8 @@ import (
 
 func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 	return &api.AgentInfo{
-		Id:            a.AgentId,
-		ProjectId:     a.ProjectId,
+		ID:            a.AgentId,
+		ProjectID:     a.ProjectId,
 		Name:          a.AgentName,
 		GitalyInfo:    a.GitalyInfo,
 		Repository:    a.GitalyRepository.ToGitalyRepository(),
@@ -17,7 +17,7 @@ func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 
 func (p *GetProjectInfoResponse) ToAPIProjectInfo() *api.ProjectInfo {
 	return &api.ProjectInfo{
-		ProjectId:     p.ProjectId,
+		ProjectID:     p.ProjectId,
 		GitalyInfo:    p.GitalyInfo,
 		Repository:    p.GitalyRepository.ToGitalyRepository(),
 		DefaultBranch: p.DefaultBranch,
