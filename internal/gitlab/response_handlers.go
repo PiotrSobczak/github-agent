@@ -1,7 +1,6 @@
 package gitlab
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -35,20 +34,6 @@ func NakedResponseHandler(response **http.Response) ResponseHandler {
 			*response = r
 			return nil
 		},
-	}
-}
-
-func JSONResponseHandler(response interface{}) ResponseHandler {
-	return ResponseHandlerStruct{
-		AcceptHeader: "application/json",
-		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose
-			if err := json.Unmarshal(body, response); err != nil {
-				return fmt.Errorf("json.Unmarshal: %w", err)
-			}
-			return nil
-		}, func(resp *http.Response) error {
-			return defaultErrorHandler(resp)
-		}),
 	}
 }
 

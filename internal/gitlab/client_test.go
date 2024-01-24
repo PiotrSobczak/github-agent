@@ -8,12 +8,15 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"google.golang.org/protobuf/testing/protocmp"
 )
 
 var (
@@ -205,7 +208,7 @@ func TestDoMasksQueryParametersInReturnedError(t *testing.T) {
 	assert.Equal(t, "http://example.com:0/abc?a=x&b=x", ue.URL)
 }
 
-func TestJsonResponseHandler_Errors(t *testing.T) {
+func TestProtoJSONResponseHandler_Errors(t *testing.T) {
 	tests := map[int]func(error) bool{
 		http.StatusForbidden:    gitlab.IsForbidden,
 		http.StatusUnauthorized: gitlab.IsUnauthorized,
@@ -218,11 +221,11 @@ func TestJsonResponseHandler_Errors(t *testing.T) {
 				w.WriteHeader(statusCode)
 			})
 
-			var resp interface{}
+			var resp api.Environment
 
 			err := c.Do(context.Background(),
 				gitlab.WithPath("/bla"),
-				gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
+				gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(&resp)),
 			)
 			require.Error(t, err)
 			assert.True(t, f(err))
@@ -231,23 +234,27 @@ func TestJsonResponseHandler_Errors(t *testing.T) {
 	}
 }
 
-func TestJsonResponseHandler_HappyPath(t *testing.T) {
+func TestProtoJSONResponseHandler_HappyPath(t *testing.T) {
+	response := &api.Environment{
+		Slug: "123",
+		Tier: "sdsdf",
+	}
 	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJsonRequest(t, r)
-		testhelpers.RespondWithJSON(t, w, 42)
+		testhelpers.RespondWithJSON(t, w, response)
 	})
 
-	var resp interface{}
+	var resp api.Environment
 
 	err := c.Do(context.Background(),
 		gitlab.WithPath("/ok"),
-		gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
+		gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(&resp)),
 	)
 	require.NoError(t, err)
-	assert.EqualValues(t, 42, resp)
+	assert.Empty(t, cmp.Diff(response, &resp, protocmp.Transform()))
 }
 
-func TestJsonResponseHandler_Cancellation(t *testing.T) {
+func TestProtoJSONResponseHandler_Cancellation(t *testing.T) {
 	ctxClient, cancelClient := context.WithCancel(context.Background())
 	defer cancelClient()
 	cancelServer := make(chan struct{})
@@ -257,11 +264,11 @@ func TestJsonResponseHandler_Cancellation(t *testing.T) {
 		<-cancelServer // wait for client to get the error and unblock server
 	})
 
-	var resp interface{}
+	var resp api.Environment
 
 	err := c.Do(ctxClient,
 		gitlab.WithPath("/cancel"),
-		gitlab.WithResponseHandler(gitlab.JSONResponseHandler(&resp)),
+		gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(&resp)),
 	)
 	close(cancelServer) // unblock server
 	require.Error(t, err)
