@@ -132,7 +132,7 @@ func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trac
 
 func AgentInfoObj() *api.AgentInfo {
 	return &api.AgentInfo{
-		Id:        AgentId,
+		ID:        AgentId,
 		ProjectId: ProjectId,
 		Name:      "agent1",
 		GitalyInfo: &entity.GitalyInfo{

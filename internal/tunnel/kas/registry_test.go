@@ -131,13 +131,13 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 		assert.NoError(t, err)
 	})
 	<-reg
-	found, th := r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
 	tun.Done(context.Background())
 	th.Done(context.Background())
-	found, th = r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+	found, th = r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
 	tun, err = th.Get(context.Background())
 	require.NoError(t, err)
@@ -185,7 +185,7 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 		assert.NoError(t, err)
 	})
 	<-reg
-	found, th := r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
@@ -288,13 +288,13 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		assert.NoError(t, r.HandleTunnel(ctx2, agentInfo, connectServer2))
 	})
 	// wait for both to register
-	agentStripe := r.stripes.GetPointer(agentInfo.Id)
+	agentStripe := r.stripes.GetPointer(agentInfo.ID)
 	assert.Eventually(t, func() bool {
 		agentStripe.mu.Lock()
 		defer agentStripe.mu.Unlock()
-		return len(agentStripe.tunsByAgentId[agentInfo.Id].tuns) == 2
+		return len(agentStripe.tunsByAgentId[agentInfo.ID].tuns) == 2
 	}, time.Second, 10*time.Millisecond)
-	found, th := r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
@@ -369,7 +369,7 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 		assert.NoError(t, r.HandleTunnel(context.Background(), agentInfo, tunnel))
 	})
 	time.Sleep(50 * time.Millisecond)
-	found, th := r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	defer th.Done(context.Background())
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
@@ -415,7 +415,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 	time.Sleep(50 * time.Millisecond)
 	ctx2, cancel2 := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel2()
-	found, th := r.FindTunnel(context.Background(), agentInfo.Id, "missing_service", "missing_method")
+	found, th := r.FindTunnel(context.Background(), agentInfo.ID, "missing_service", "missing_method")
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err := th.Get(ctx2)
@@ -434,7 +434,7 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 		assert.Zero(t, fl)
 	}()
 	wg.Start(func() {
-		_, th := r.FindTunnel(context.Background(), agentInfo.Id, serviceName, methodName)
+		_, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 		defer th.Done(context.Background())
 		tun, err := th.Get(context.Background())
 		if !assert.NoError(t, err) {
@@ -480,7 +480,7 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 	defer wg.Wait()
 	defer r.stopInternal(context.Background())
 	wg.Start(func() {
-		found, th := r.FindTunnel(context.Background(), agentInfo.Id, "missing_service", "missing_method")
+		found, th := r.FindTunnel(context.Background(), agentInfo.ID, "missing_service", "missing_method")
 		defer th.Done(context.Background())
 		assert.False(t, found)
 		_, findErr := th.Get(context.Background())

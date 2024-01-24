@@ -18,8 +18,8 @@ type AgentToken string
 
 // AgentInfo contains information about an agentk.
 type AgentInfo struct {
-	// Id is the agent's id in the database.
-	Id int64
+	// ID is the agent's id in the database.
+	ID int64
 	// ProjectId is the id of the configuration project of the agent.
 	ProjectId int64
 

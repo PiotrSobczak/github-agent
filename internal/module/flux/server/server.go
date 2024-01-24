@@ -58,7 +58,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 		return err // ctx done, err may be nil but must return
 	}
 
-	log = log.With(logz.AgentId(agentInfo.Id))
+	log = log.With(logz.AgentId(agentInfo.ID))
 
 	pipe := make(chan *event.Project, maxBufferedNotifications)
 	var wg wait.Group
@@ -66,9 +66,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 	defer close(pipe)
 	wg.Start(func() {
 		for project := range pipe {
-			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.Id, project.FullPath)
+			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.ID, project.FullPath)
 			if err != nil {
-				rpcAPI.HandleProcessingError(log, agentInfo.Id, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err)
+				rpcAPI.HandleProcessingError(log, agentInfo.ID, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err)
 				continue
 			}
 			if !hasAccess {

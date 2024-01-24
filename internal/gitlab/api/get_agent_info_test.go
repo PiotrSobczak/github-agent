@@ -42,7 +42,7 @@ func TestGetAgentInfo(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, response.ProjectId, agentInfo.ProjectId)
-	assert.Equal(t, response.AgentId, agentInfo.Id)
+	assert.Equal(t, response.AgentId, agentInfo.ID)
 	assert.Equal(t, response.AgentName, agentInfo.Name)
 
 	AssertGitalyInfo(t, response.GitalyInfo, agentInfo.GitalyInfo)

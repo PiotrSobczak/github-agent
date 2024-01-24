@@ -91,12 +91,12 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 				}
 				return err, retry.Done // no wrap
 			}
-			log = log.With(logz.AgentId(agentInfo.Id))
+			log = log.With(logz.AgentId(agentInfo.ID))
 		}
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid
 		// - repository location in Gitaly might have changed
-		projectInfo, err := s.getProjectInfo(ctx, log, rpcAPI, agentInfo.Id, agentToken, req.ProjectId)
+		projectInfo, err := s.getProjectInfo(ctx, log, rpcAPI, agentInfo.ID, agentToken, req.ProjectId)
 		if err != nil {
 			if status.Code(err) == codes.Unavailable {
 				return nil, retry.Backoff
@@ -120,7 +120,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 				case gitaly.NotFound: // ref not found
 					return status.Errorf(codes.NotFound, "GitOps: repository poll failed: %v", err), retry.Done
 				default:
-					rpcAPI.HandleProcessingError(log, agentInfo.Id, "GitOps: repository poll failed", err)
+					rpcAPI.HandleProcessingError(log, agentInfo.ID, "GitOps: repository poll failed", err)
 					return nil, retry.Backoff
 				}
 			}
@@ -151,7 +151,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		if err != nil {
 			return rpcAPI.HandleIoError(log, "GitOps: failed to send header for objects to synchronize", err), retry.Done
 		}
-		filesVisited, filesSent, err := s.sendObjectsToSynchronizeBody(log, rpcAPI, req, server, agentInfo.Id, projectInfo, commitToSynchronize) // nolint: contextcheck
+		filesVisited, filesSent, err := s.sendObjectsToSynchronizeBody(log, rpcAPI, req, server, agentInfo.ID, projectInfo, commitToSynchronize) // nolint: contextcheck
 		if err != nil {
 			return err, retry.Done // no wrap
 		}

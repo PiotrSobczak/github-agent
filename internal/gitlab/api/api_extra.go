@@ -6,7 +6,7 @@ import (
 
 func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 	return &api.AgentInfo{
-		Id:            a.AgentId,
+		ID:            a.AgentId,
 		ProjectId:     a.ProjectId,
 		Name:          a.AgentName,
 		GitalyInfo:    a.GitalyInfo,
