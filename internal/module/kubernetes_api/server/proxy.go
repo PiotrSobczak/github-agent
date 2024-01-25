@@ -408,7 +408,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
-	http2grpc := grpctool.InboundHttpToOutboundGrpc{
+	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
 			p.api.HandleProcessingError(r.Context(), log, agentID, msg, err)

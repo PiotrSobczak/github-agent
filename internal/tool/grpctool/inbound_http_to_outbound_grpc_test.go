@@ -441,7 +441,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 	})
 }
 
-func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *mock_stdlib.MockResponseWriterFlusher, *http.Request, grpctool.InboundHttpToOutboundGrpc) {
+func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *mock_stdlib.MockResponseWriterFlusher, *http.Request, grpctool.InboundHTTPToOutboundGRPC) {
 	ctrl := gomock.NewController(t)
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(ctrl)
 	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
@@ -464,7 +464,7 @@ func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 		r.Header[httpz.UpgradeHeader] = []string{"http/x"}
 	}
 
-	x := grpctool.InboundHttpToOutboundGrpc{
+	x := grpctool.InboundHTTPToOutboundGRPC{
 		Log: zaptest.NewLogger(t),
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
