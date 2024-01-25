@@ -25,7 +25,7 @@ import (
 func TestGrpcErrors_ClientCancel_NilErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -41,7 +41,7 @@ func TestGrpcErrors_ClientCancel_NilErrReturn(t *testing.T) {
 func TestGrpcErrors_ClientCancel_CustomErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -57,7 +57,7 @@ func TestGrpcErrors_ClientCancel_CustomErrReturn(t *testing.T) {
 func TestGrpcErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -73,7 +73,7 @@ func TestGrpcErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
 func TestGrpcErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -115,7 +115,7 @@ func TestGrpcErrors_AbruptConnectionDrop(t *testing.T) {
 	require.NoError(t, err)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			assert.NoError(t, conn.Close()) // drop client connection
 			_, recvErr := server.Recv()
@@ -155,7 +155,7 @@ func TestGrpcErrors_ErrorReadingRequest(t *testing.T) {
 
 	s := grpc.NewServer()
 	isBroken := make(chan struct{})
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			bc.BreakRead(errors.New("read failed, boom"))
 			close(isBroken)
@@ -197,7 +197,7 @@ func TestGrpcErrors_ErrorWritingResponse(t *testing.T) {
 	bc := newBrokenConn(sConn)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			bc.BreakWrite(errors.New("write failed, boom"))
 			sendErr := server.Send(&test.Response{})
@@ -227,7 +227,7 @@ func TestGrpcErrors_ErrorWritingResponse(t *testing.T) {
 func TestGrpcErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			return status.Error(codes.NotFound, "not found")
 		},

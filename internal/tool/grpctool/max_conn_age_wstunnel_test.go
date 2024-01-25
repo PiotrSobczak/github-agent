@@ -44,7 +44,7 @@ func TestMaxConnectionAgeValues(t *testing.T) {
 func TestMaxConnectionAge(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
-	srv := &test.GrpcTestingServer{
+	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			//start := time.Now()
 			//ctx := server.Context()
@@ -80,7 +80,7 @@ func TestMaxConnectionAge(t *testing.T) {
 func TestMaxConnectionAgeAndMaxPollDuration(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
-	srv := &test.GrpcTestingServer{
+	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			<-MaxConnectionAgeContextFromStreamContext(server.Context()).Done()
 			return nil
@@ -112,7 +112,7 @@ func TestMaxConnectionAgeAndMaxPollDuration(t *testing.T) {
 func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
-	srv := &test.GrpcTestingServer{
+	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
@@ -146,7 +146,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
-	srv := &test.GrpcTestingServer{
+	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
@@ -189,7 +189,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 	const maxAge = time.Minute
 	var ageCtx context.Context
-	srv := &test.GrpcTestingServer{
+	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			ageCtx = MaxConnectionAgeContextFromStreamContext(server.Context())
 			return nil
@@ -226,7 +226,7 @@ func TestWSTunnel_TLS(t *testing.T) {
 	l = lisWrapper.Wrap(l, true)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, r *test.Request) (*test.Response, error) {
 			return &test.Response{Message: &test.Response_Scalar{Scalar: 42}}, nil
 		},
@@ -284,7 +284,7 @@ func TestWSTunnel_Cleartext(t *testing.T) {
 	l = lisWrapper.Wrap(l, false)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, r *test.Request) (*test.Response, error) {
 			return &test.Response{Message: &test.Response_Scalar{Scalar: 42}}, nil
 		},

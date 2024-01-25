@@ -39,7 +39,7 @@ const (
 func TestStreamHappyPath(t *testing.T) {
 	trailer := metadata.MD{}
 	trailer.Set(trailerKey, "1", "2")
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			recv, err := server.Recv()
 			if err != nil {
@@ -164,7 +164,7 @@ func testStreamHappyPath(ctx context.Context, t *testing.T, client test.TestingC
 }
 
 func TestUnaryHappyPath(t *testing.T) {
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			val, err := strconv.ParseInt(request.S1, 10, 64)
 			if err != nil {
@@ -221,7 +221,7 @@ func TestStreamError(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			return statusWithDetails.Err()
 		},
@@ -242,7 +242,7 @@ func TestUnaryError(t *testing.T) {
 	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			return nil, statusWithDetails.Err()
 		},

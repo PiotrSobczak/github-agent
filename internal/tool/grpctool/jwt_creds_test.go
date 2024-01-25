@@ -45,7 +45,7 @@ func TestJwtCredentialsProducesValidToken(t *testing.T) {
 			auther.UnaryServerInterceptor,
 		),
 	)
-	test.RegisterTestingServer(srv, &test.GrpcTestingServer{
+	test.RegisterTestingServer(srv, &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			return &test.Response{
 				Message: &test.Response_Scalar{Scalar: 123},

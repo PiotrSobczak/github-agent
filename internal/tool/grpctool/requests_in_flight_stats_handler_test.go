@@ -40,7 +40,7 @@ func TestRequestsInFlightStatsHandler(t *testing.T) {
 		attrs := ocfg.Attributes()
 		assert.True(t, attrs.Equals(&expectedAttrs))
 	}
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			return &test.Response{}, nil
 		},
