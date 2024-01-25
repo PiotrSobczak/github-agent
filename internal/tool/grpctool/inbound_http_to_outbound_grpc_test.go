@@ -30,7 +30,7 @@ const (
 	requestPath = "/test"
 )
 
-func TestHttp2Grpc_HappyPath(t *testing.T) {
+func TestHTTP2GRPC_HappyPath(t *testing.T) {
 	mrClient, w, r, x := setupHttp2grpc(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
@@ -96,7 +96,7 @@ func TestHttp2Grpc_HappyPath(t *testing.T) {
 	x.Pipe(mrClient, w, r, headerExtra)
 }
 
-func TestHttp2Grpc_UpgradeHappyPath(t *testing.T) {
+func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mrClient, w, r, x := setupHttp2grpc(t, true)
 	conn := mock_stdlib.NewMockConn(ctrl)
@@ -214,7 +214,7 @@ func TestHttp2Grpc_UpgradeHappyPath(t *testing.T) {
 	x.Pipe(mrClient, w, r, headerExtra)
 }
 
-func TestHttp2Grpc_ServerRefusesToUpgrade(t *testing.T) {
+func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 	mrClient, w, r, x := setupHttp2grpc(t, true)
 	headerExtra := &test.Request{}
 	wh := make(http.Header)
@@ -312,7 +312,7 @@ func TestHttp2Grpc_ServerRefusesToUpgrade(t *testing.T) {
 	x.Pipe(mrClient, w, r, headerExtra)
 }
 
-func TestHttp2Grpc_HeaderRecvError(t *testing.T) {
+func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
 	mrClient, w, r, x := setupHttp2grpc(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
@@ -330,7 +330,7 @@ func TestHttp2Grpc_HeaderRecvError(t *testing.T) {
 	x.Pipe(mrClient, w, r, headerExtra)
 }
 
-func TestHttp2Grpc_ErrorAfterHeaderWritten(t *testing.T) {
+func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 	mrClient, w, r, x := setupHttp2grpc(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
@@ -379,7 +379,7 @@ func TestHttp2Grpc_ErrorAfterHeaderWritten(t *testing.T) {
 	})
 }
 
-func TestHttp2Grpc_ErrorAfterBodyWritten(t *testing.T) {
+func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 	mrClient, w, r, x := setupHttp2grpc(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
