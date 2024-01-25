@@ -177,10 +177,10 @@ func TestGRPCErrors_ErrorReadingRequest(t *testing.T) {
 	resp, err := client.StreamingRequestResponse(context.Background())
 	assert.NoError(t, err)
 	<-isBroken
-	gotEof := false
-	for !gotEof { // should eventually get an io.EOF when sending over a broken connection
+	gotEOF := false
+	for !gotEOF { // should eventually get an io.EOF when sending over a broken connection
 		err = resp.Send(&test.Request{})
-		gotEof = err == io.EOF // nolint:errorlint
+		gotEOF = err == io.EOF // nolint:errorlint
 	}
 	_, err = resp.Recv()
 	assert.EqualError(t, err, "rpc error: code = Unavailable desc = error reading from server: EOF")
@@ -236,11 +236,11 @@ func TestGRPCErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	client := test.NewTestingClient(conn)
 	resp, err := client.StreamingRequestResponse(ctx)
 	require.NoError(t, err)
-	gotEof := false
-	for !gotEof { // should eventually get an io.EOF when sending over a broken connection
+	gotEOF := false
+	for !gotEOF { // should eventually get an io.EOF when sending over a broken connection
 		// protocol error - trying to send something when the server has responded already.
 		err = resp.Send(&test.Request{})
-		gotEof = err == io.EOF // nolint:errorlint
+		gotEOF = err == io.EOF // nolint:errorlint
 	}
 	_, err = resp.Recv()
 	assert.EqualError(t, err, "rpc error: code = NotFound desc = not found")
