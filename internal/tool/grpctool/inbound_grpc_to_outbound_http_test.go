@@ -36,7 +36,7 @@ const (
 	responseUpgradeBodyData = "upgrade_response_asdfasdfadsf"
 )
 
-func TestGrpc2Http_HappyPath(t *testing.T) {
+func TestGRPC2HTTP_HappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -121,7 +121,7 @@ func TestGrpc2Http_HappyPath(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGrpc2Http_HappyPathNoBody(t *testing.T) {
+func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -188,7 +188,7 @@ func TestGrpc2Http_HappyPathNoBody(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGrpc2Http_UpgradeHappyPathWithBody(t *testing.T) {
+func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -302,7 +302,7 @@ func TestGrpc2Http_UpgradeHappyPathWithBody(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGrpc2Http_UpgradeHappyPathNoBody(t *testing.T) {
+func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -373,7 +373,7 @@ func TestGrpc2Http_UpgradeHappyPathNoBody(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGrpc2Http_ServerRefusesToUpgrade(t *testing.T) {
+func TestGRPC2HTTP_ServerRefusesToUpgrade(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -422,7 +422,7 @@ func TestGrpc2Http_ServerRefusesToUpgrade(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGrpc2Http_UpgradeMessageForNonUpgradeRequest(t *testing.T) {
+func TestGRPC2HTTP_UpgradeMessageForNonUpgradeRequest(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -478,7 +478,7 @@ func TestGrpc2Http_UpgradeMessageForNonUpgradeRequest(t *testing.T) {
 	require.EqualError(t, err, "rpc error: code = Internal desc = unexpected HttpRequest_UpgradeData message for non-upgrade request")
 }
 
-func TestGrpc2Http_FailureWhenDataWasSentForRequestNotExpectingData(t *testing.T) {
+func TestGRPC2HTTP_FailureWhenDataWasSentForRequestNotExpectingData(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -532,7 +532,7 @@ func TestGrpc2Http_FailureWhenDataWasSentForRequestNotExpectingData(t *testing.T
 	require.EqualError(t, err, "rpc error: code = Internal desc = unexpected HttpRequest_Data message received")
 }
 
-func TestGrpc2Http_UpgradeMessageWhenServerRefusesToUpgrade(t *testing.T) {
+func TestGRPC2HTTP_UpgradeMessageWhenServerRefusesToUpgrade(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -589,7 +589,7 @@ func TestGrpc2Http_UpgradeMessageWhenServerRefusesToUpgrade(t *testing.T) {
 }
 
 // This test ensures PipeOutboundToInbound goroutine is unblocked on error in PipeInboundToOutbound.
-func TestGrpc2Http_ErrorReceivingHeader(t *testing.T) {
+func TestGRPC2HTTP_ErrorReceivingHeader(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
@@ -618,7 +618,7 @@ func TestGrpc2Http_ErrorReceivingHeader(t *testing.T) {
 }
 
 // This test ensures PipeInboundToOutbound goroutine is unblocked on error in PipeOutboundToInbound.
-func TestGrpc2Http_ErrorReceivingHttpResponse(t *testing.T) {
+func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGrpcToOutboundHttpStream(ctrl)
 	server.EXPECT().
