@@ -608,7 +608,7 @@ func TestGRPC2HTTP_ErrorReceivingHeader(t *testing.T) {
 			t.Error(msg, err)
 			return nil
 		},
-		HttpDo: func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+		HTTPDo: func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 			t.FailNow()
 			return grpctool.DoResponse{}, nil
 		},
@@ -663,7 +663,7 @@ func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
 	<-block // wait for the last recv to avoid a race
 }
 
-func makeGRPC2http(t *testing.T, f grpctool.HttpDo) *grpctool.InboundGrpcToOutboundHttp {
+func makeGRPC2http(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGrpcToOutboundHttp {
 	return &grpctool.InboundGrpcToOutboundHttp{
 		Log: zaptest.NewLogger(t),
 		HandleProcessingError: func(msg string, err error) {
@@ -673,7 +673,7 @@ func makeGRPC2http(t *testing.T, f grpctool.HttpDo) *grpctool.InboundGrpcToOutbo
 			t.Error(msg, err)
 			return nil
 		},
-		HttpDo: f,
+		HTTPDo: f,
 	}
 }
 

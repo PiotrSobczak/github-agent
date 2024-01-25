@@ -50,7 +50,7 @@ func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
 		HandleIoError: func(msg string, err error) error {
 			return rpcAPI.HandleIoError(log, msg, err)
 		},
-		HttpDo: s.httpDo,
+		HTTPDo: s.httpDo,
 	}
 	return grpc2http.Pipe(server)
 }
