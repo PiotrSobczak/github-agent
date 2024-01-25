@@ -17,7 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type InboundGrpcToOutboundHttpStream interface {
+type InboundGRPCToOutboundHTTPStream interface {
 	Send(*HttpResponse) error
 	grpc.ServerStream
 }
@@ -48,7 +48,7 @@ type InboundGrpcToOutboundHttp struct {
 	HttpDo                HttpDo
 }
 
-func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGrpcToOutboundHttpStream) (retErr error) {
+func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGRPCToOutboundHTTPStream) (retErr error) {
 	var upgradeConn net.Conn
 	defer func() {
 		if upgradeConn != nil {
@@ -135,7 +135,7 @@ func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGrpcToOutboundHttpStream
 	return err
 }
 
-func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGrpcToOutboundHttpStream,
+func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGRPCToOutboundHTTPStream,
 	headerC chan<- *HttpRequest_Header, respC <-chan DoResponse, pw *io.PipeWriter) error {
 	var isUpgrade bool
 	var notExpectingBody bool
@@ -213,7 +213,7 @@ func (x *InboundGrpcToOutboundHttp) logRequest(header *HttpRequest_Header) {
 	}
 }
 
-func (x *InboundGrpcToOutboundHttp) pipeOutboundToInbound(inbound InboundGrpcToOutboundHttpStream, r DoResponse, isUpgrade bool) error {
+func (x *InboundGrpcToOutboundHttp) pipeOutboundToInbound(inbound InboundGRPCToOutboundHTTPStream, r DoResponse, isUpgrade bool) error {
 	err := x.sendResponseHeaderAndBody(inbound, r.Resp)
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (x *InboundGrpcToOutboundHttp) pipeOutboundToInbound(inbound InboundGrpcToO
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) sendResponseHeaderAndBody(inbound InboundGrpcToOutboundHttpStream, resp *http.Response) (retErr error) {
+func (x *InboundGrpcToOutboundHttp) sendResponseHeaderAndBody(inbound InboundGRPCToOutboundHTTPStream, resp *http.Response) (retErr error) {
 	defer func() {
 		err := resp.Body.Close()
 		if retErr == nil {
@@ -282,7 +282,7 @@ func (x *InboundGrpcToOutboundHttp) sendResponseHeaderAndBody(inbound InboundGrp
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) sendUpgradeResponseStream(inbound InboundGrpcToOutboundHttpStream, upgradeConn *bufio.Reader) error {
+func (x *InboundGrpcToOutboundHttp) sendUpgradeResponseStream(inbound InboundGRPCToOutboundHTTPStream, upgradeConn *bufio.Reader) error {
 	buffer := memz.Get32k()
 	defer memz.Put32k(buffer)
 	for {
