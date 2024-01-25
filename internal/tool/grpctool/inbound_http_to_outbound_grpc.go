@@ -42,7 +42,7 @@ var (
 	earlyExitError = errors.New("")
 )
 
-type HttpRequestClient interface {
+type HTTPRequestClient interface {
 	Send(*HttpRequest) error
 	Recv() (*HttpResponse, error)
 	grpc.ClientStream
@@ -65,7 +65,7 @@ type InboundHttpToOutboundGrpc struct {
 	MergeHeaders          MergeHeadersFunc
 }
 
-func (x *InboundHttpToOutboundGrpc) Pipe(outboundClient HttpRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) {
+func (x *InboundHttpToOutboundGrpc) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) {
 	// headerExtra can be nil.
 	headerWritten, eResp := x.pipe(outboundClient, w, r, headerExtra)
 	if eResp != nil {
@@ -82,7 +82,7 @@ func (x *InboundHttpToOutboundGrpc) Pipe(outboundClient HttpRequestClient, w htt
 	}
 }
 
-func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HttpRequestClient, w http.ResponseWriter, r *http.Request,
+func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request,
 	headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
 	// http.ResponseWriter does not support concurrent request body reads and response writes so
 	// consume the request body first and then write the response from remote.
@@ -117,7 +117,7 @@ func (x *InboundHttpToOutboundGrpc) pipe(outboundClient HttpRequestClient, w htt
 	return true, x.pipeUpgradedConnection(outboundClient, w)
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
+func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
 	writeFailed := false
 	headerWritten := false
 	var responseStatusCode int32
@@ -177,7 +177,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 	return headerWritten, responseStatusCode, nil
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeInboundToOutbound(outboundClient HttpRequestClient, r *http.Request, headerExtra proto.Message) *ErrResp {
+func (x *InboundHttpToOutboundGrpc) pipeInboundToOutbound(outboundClient HTTPRequestClient, r *http.Request, headerExtra proto.Message) *ErrResp {
 	var extra *anypb.Any
 	if headerExtra != nil {
 		var err error
@@ -215,7 +215,7 @@ func (x *InboundHttpToOutboundGrpc) pipeInboundToOutbound(outboundClient HttpReq
 	})
 }
 
-func (x *InboundHttpToOutboundGrpc) sendRequestBody(outboundClient HttpRequestClient, body io.Reader) *ErrResp {
+func (x *InboundHttpToOutboundGrpc) sendRequestBody(outboundClient HTTPRequestClient, body io.Reader) *ErrResp {
 	buffer := memz.Get32k()
 	defer memz.Put32k(buffer)
 	for {
@@ -243,7 +243,7 @@ func (x *InboundHttpToOutboundGrpc) sendRequestBody(outboundClient HttpRequestCl
 	return nil
 }
 
-func (x *InboundHttpToOutboundGrpc) sendCloseSend(outboundClient HttpRequestClient) *ErrResp {
+func (x *InboundHttpToOutboundGrpc) sendCloseSend(outboundClient HTTPRequestClient) *ErrResp {
 	err := outboundClient.CloseSend()
 	if err != nil {
 		return x.handleIoError("failed to send close frame", err)
@@ -251,7 +251,7 @@ func (x *InboundHttpToOutboundGrpc) sendCloseSend(outboundClient HttpRequestClie
 	return nil
 }
 
-func (x *InboundHttpToOutboundGrpc) send(client HttpRequestClient, errMsg string, msg *HttpRequest) *ErrResp {
+func (x *InboundHttpToOutboundGrpc) send(client HTTPRequestClient, errMsg string, msg *HttpRequest) *ErrResp {
 	err := client.Send(msg)
 	if err != nil {
 		if err == io.EOF { // nolint:errorlint
@@ -284,7 +284,7 @@ func (x *InboundHttpToOutboundGrpc) handleInternalError(msg string, err error) *
 	}
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeUpgradedConnection(outboundClient HttpRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
+func (x *InboundHttpToOutboundGrpc) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
 	// Connection upgrade requested. For that ResponseWriter must support hijacking.
 	conn, bufrw, err := http.NewResponseController(w).Hijack() // nolint:bodyclose
 	if err != nil {
@@ -327,7 +327,7 @@ func (x *InboundHttpToOutboundGrpc) pipeUpgradedConnection(outboundClient HttpRe
 	return nil
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeInboundToOutboundUpgraded(outboundClient HttpRequestClient, inboundStream io.Reader) error {
+func (x *InboundHttpToOutboundGrpc) pipeInboundToOutboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Reader) error {
 	buffer := memz.Get32k()
 	defer memz.Put32k(buffer)
 	for {
@@ -362,7 +362,7 @@ func (x *InboundHttpToOutboundGrpc) pipeInboundToOutboundUpgraded(outboundClient
 	return nil
 }
 
-func (x *InboundHttpToOutboundGrpc) pipeOutboundToInboundUpgraded(outboundClient HttpRequestClient, inboundStream io.Writer) error {
+func (x *InboundHttpToOutboundGrpc) pipeOutboundToInboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Writer) error {
 	var writeFailed bool
 	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithStartState(HTTPResponseTrailerFieldNumber),
