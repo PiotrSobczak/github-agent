@@ -47,7 +47,7 @@ const (
 	_ uint = 100 - maxConnectionAgeGracePercent - maxConnectionAgeGrpcJitterPercent - maxConnectionAgeJitterPercent
 )
 
-func MaxConnectionAge2GrpcKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (grpc.ServerOption, stats.Handler) {
+func MaxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (grpc.ServerOption, stats.Handler) {
 	kp, sh := maxConnectionAge2GrpcKeepalive(auxCtx, maxConnectionAge)
 	return grpc.KeepaliveParams(kp), sh
 }
