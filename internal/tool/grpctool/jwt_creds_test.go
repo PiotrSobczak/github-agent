@@ -25,7 +25,7 @@ const (
 	issuer   = "cbcxvbvxbxb"
 )
 
-func TestJwtCredentialsProducesValidToken(t *testing.T) {
+func TestJWTCredentialsProducesValidToken(t *testing.T) {
 	c := &JwtCredentials{
 		Secret:   []byte(secret),
 		Audience: audience,
