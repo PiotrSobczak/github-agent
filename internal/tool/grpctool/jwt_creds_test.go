@@ -16,7 +16,7 @@ import (
 )
 
 var (
-	_ credentials.PerRPCCredentials = &JwtCredentials{}
+	_ credentials.PerRPCCredentials = &JWTCredentials{}
 )
 
 const (
@@ -26,7 +26,7 @@ const (
 )
 
 func TestJWTCredentialsProducesValidToken(t *testing.T) {
-	c := &JwtCredentials{
+	c := &JWTCredentials{
 		Secret:   []byte(secret),
 		Audience: audience,
 		Issuer:   issuer,

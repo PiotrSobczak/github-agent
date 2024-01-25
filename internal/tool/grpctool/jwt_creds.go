@@ -12,14 +12,14 @@ const (
 	jwtNotBefore = 5 * time.Second
 )
 
-type JwtCredentials struct {
+type JWTCredentials struct {
 	Secret   []byte
 	Audience string
 	Issuer   string
 	Insecure bool
 }
 
-func (c *JwtCredentials) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
+func (c *JWTCredentials) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
 	now := time.Now()
 	claims := jwt.RegisteredClaims{
 		Issuer:    c.Issuer,
@@ -38,6 +38,6 @@ func (c *JwtCredentials) GetRequestMetadata(ctx context.Context, uri ...string) 
 	}, nil
 }
 
-func (c *JwtCredentials) RequireTransportSecurity() bool {
+func (c *JWTCredentials) RequireTransportSecurity() bool {
 	return !c.Insecure
 }

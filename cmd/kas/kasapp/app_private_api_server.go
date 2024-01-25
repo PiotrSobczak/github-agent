@@ -227,7 +227,7 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			Time:                55 * time.Second,
 			PermitWithoutStream: true,
 		}),
-		grpc.WithPerRPCCredentials(&grpctool.JwtCredentials{
+		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			Secret:   jwtSecret,
 			Audience: kasName,
 			Issuer:   kasName,
