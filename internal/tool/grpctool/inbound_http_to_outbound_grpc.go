@@ -191,7 +191,7 @@ func (x *InboundHttpToOutboundGrpc) pipeInboundToOutbound(outboundClient HttpReq
 			Header: &HttpRequest_Header{
 				Request: &prototool.HttpRequest{
 					Method:  r.Method,
-					Header:  headerFromHttpRequestHeader(r.Header),
+					Header:  headerFromHTTPRequestHeader(r.Header),
 					UrlPath: r.URL.Path,
 					Query:   prototool.UrlValuesToValuesMap(r.URL.Query()),
 				},
@@ -399,7 +399,7 @@ func decoupleReader(r *bufio.Reader, conn net.Conn) (io.Reader, error) {
 }
 
 // header may be nil.
-func headerFromHttpRequestHeader(header http.Header) map[string]*prototool.Values {
+func headerFromHTTPRequestHeader(header http.Header) map[string]*prototool.Values {
 	header = header.Clone()
 	delete(header, httpz.HostHeader) // Use the destination host name
 	cleanHeader(header)

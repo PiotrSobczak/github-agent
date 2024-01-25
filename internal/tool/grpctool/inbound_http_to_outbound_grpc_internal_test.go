@@ -7,5 +7,5 @@ func TestCleanHeader(t *testing.T) {
 }
 
 func TestHeaderFromHTTPRequestHeader(t *testing.T) {
-	headerFromHttpRequestHeader(nil) // does not crash
+	headerFromHTTPRequestHeader(nil) // does not crash
 }
