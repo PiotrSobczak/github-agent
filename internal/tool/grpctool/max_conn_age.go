@@ -48,11 +48,11 @@ const (
 )
 
 func MaxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (grpc.ServerOption, stats.Handler) {
-	kp, sh := maxConnectionAge2GrpcKeepalive(auxCtx, maxConnectionAge)
+	kp, sh := maxConnectionAge2GRPCKeepalive(auxCtx, maxConnectionAge)
 	return grpc.KeepaliveParams(kp), sh
 }
 
-func maxConnectionAge2GrpcKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (keepalive.ServerParameters, stats.Handler) {
+func maxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (keepalive.ServerParameters, stats.Handler) {
 	// See https://github.com/grpc/grpc-go/blob/v1.33.1/internal/transport/http2_server.go#L949-L1047
 	// to better understand how keepalive works.
 	kp := keepalive.ServerParameters{
