@@ -314,7 +314,7 @@ func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerS
 	ctx := server.Context()
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
-	service, method := grpctool.SplitGrpcMethod(sts.Method())
+	service, method := grpctool.SplitGRPCMethod(sts.Method())
 	_, th := s.tunnelFinder.FindTunnel(ctx, testhelpers.AgentId, service, method)
 	defer th.Done(ctx)
 	tun, err := th.Get(ctx)

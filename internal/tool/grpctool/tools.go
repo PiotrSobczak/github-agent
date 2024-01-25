@@ -139,7 +139,7 @@ func ValuesMapToMeta(vals map[string]*prototool.Values) metadata.MD {
 	)
 }
 
-func SplitGrpcMethod(fullMethodName string) (string /* service */, string /* method */) {
+func SplitGRPCMethod(fullMethodName string) (string /* service */, string /* method */) {
 	if fullMethodName != "" && fullMethodName[0] == '/' {
 		fullMethodName = fullMethodName[1:]
 	}

@@ -24,7 +24,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		return err
 	}
 	sts := grpc.ServerTransportStreamFromContext(ctx)
-	service, method := grpctool.SplitGrpcMethod(sts.Method())
+	service, method := grpctool.SplitGRPCMethod(sts.Method())
 	// Overwrite incoming MD with sanitized MD
 	wrappedStream := grpc_middleware.WrapServerStream(stream)
 	wrappedStream.WrappedContext = metadata.NewIncomingContext(
