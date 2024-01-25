@@ -599,7 +599,7 @@ func TestGRPC2HTTP_ErrorReceivingHeader(t *testing.T) {
 	server.EXPECT().
 		RecvMsg(gomock.Any()).
 		Return(status.Error(codes.DataLoss, "recv failed"))
-	grpc2http := grpctool.InboundGrpcToOutboundHttp{
+	grpc2http := grpctool.InboundGRPCToOutboundHTTP{
 		Log: zaptest.NewLogger(t),
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
@@ -663,8 +663,8 @@ func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
 	<-block // wait for the last recv to avoid a race
 }
 
-func makeGRPC2http(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGrpcToOutboundHttp {
-	return &grpctool.InboundGrpcToOutboundHttp{
+func makeGRPC2http(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGRPCToOutboundHTTP {
+	return &grpctool.InboundGRPCToOutboundHTTP{
 		Log: zaptest.NewLogger(t),
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
