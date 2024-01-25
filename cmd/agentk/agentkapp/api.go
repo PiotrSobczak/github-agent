@@ -77,7 +77,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 	// Read response
 	wg.Start(func() {
 		readErr := grpctool.HttpResponseStreamVisitor.Get().Visit(client,
-			grpctool.WithCallback(grpctool.HttpResponseHeaderFieldNumber, func(header *grpctool.HttpResponse_Header) error {
+			grpctool.WithCallback(grpctool.HTTPResponseHeaderFieldNumber, func(header *grpctool.HttpResponse_Header) error {
 				val.SetValue(&modagent.GitLabResponse{
 					Status:     header.Response.Status,
 					StatusCode: header.Response.StatusCode,
@@ -89,15 +89,15 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 				})
 				return nil
 			}),
-			grpctool.WithCallback(grpctool.HttpResponseDataFieldNumber, func(data *grpctool.HttpResponse_Data) error {
+			grpctool.WithCallback(grpctool.HTTPResponseDataFieldNumber, func(data *grpctool.HttpResponse_Data) error {
 				_, pwErr := pw.Write(data.Data)
 				return pwErr
 			}),
-			grpctool.WithCallback(grpctool.HttpResponseTrailerFieldNumber, func(trailer *grpctool.HttpResponse_Trailer) error {
+			grpctool.WithCallback(grpctool.HTTPResponseTrailerFieldNumber, func(trailer *grpctool.HttpResponse_Trailer) error {
 				return nil
 			}),
 			grpctool.WithEOFCallback(pw.Close),
-			grpctool.WithNotExpectingToGet(codes.Internal, grpctool.HttpResponseUpgradeDataFieldNumber),
+			grpctool.WithNotExpectingToGet(codes.Internal, grpctool.HTTPResponseUpgradeDataFieldNumber),
 		)
 		if readErr != nil {
 			val.SetError(readErr)

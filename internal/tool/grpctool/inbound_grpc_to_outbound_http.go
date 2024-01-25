@@ -141,7 +141,7 @@ func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGrpcToO
 	var notExpectingBody bool
 	var upgradeConn net.Conn
 	return HttpRequestStreamVisitor.Get().Visit(inbound,
-		WithCallback(HttpRequestHeaderFieldNumber, func(header *HttpRequest_Header) error {
+		WithCallback(HTTPRequestHeaderFieldNumber, func(header *HttpRequest_Header) error {
 			x.logRequest(header)
 			isUpgrade = header.Request.IsUpgrade()
 			notExpectingBody = header.IsRequestWithoutBody()
@@ -153,14 +153,14 @@ func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGrpcToO
 				return nil
 			}
 		}),
-		WithCallback(HttpRequestDataFieldNumber, func(data *HttpRequest_Data) error {
+		WithCallback(HTTPRequestDataFieldNumber, func(data *HttpRequest_Data) error {
 			if notExpectingBody {
 				return status.Errorf(codes.Internal, "unexpected HttpRequest_Data message received")
 			}
 			_, err := pw.Write(data.Data)
 			return x.maybeHandleIoError("request body write", err)
 		}),
-		WithCallback(HttpRequestTrailerFieldNumber, func(trailer *HttpRequest_Trailer) error {
+		WithCallback(HTTPRequestTrailerFieldNumber, func(trailer *HttpRequest_Trailer) error {
 			if isUpgrade {
 				// Nothing more to send, close the write end of the pipe
 				err := pw.Close()
@@ -169,7 +169,7 @@ func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGrpcToO
 			// Nothing to do
 			return nil
 		}),
-		WithCallback(HttpRequestUpgradeDataFieldNumber, func(data *HttpRequest_UpgradeData) error {
+		WithCallback(HTTPRequestUpgradeDataFieldNumber, func(data *HttpRequest_UpgradeData) error {
 			if !isUpgrade {
 				// Inbound client didn't request a connection upgrade but sent an upgrade data frame.
 				return status.Error(codes.Internal, "unexpected HttpRequest_UpgradeData message for non-upgrade request")

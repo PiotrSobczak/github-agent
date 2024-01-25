@@ -126,7 +126,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 	// they are flushed to the inbound stream ASAP.
 	flush := http.NewResponseController(w).Flush // nolint:bodyclose
 	err := HttpResponseStreamVisitor.Get().Visit(outboundClient,
-		WithCallback(HttpResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
+		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
 			outboundResponse := header.Response.HttpHeader()
 			cleanHeader(outboundResponse)
@@ -143,7 +143,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 			}
 			return err
 		}),
-		WithCallback(HttpResponseDataFieldNumber, func(data *HttpResponse_Data) error {
+		WithCallback(HTTPResponseDataFieldNumber, func(data *HttpResponse_Data) error {
 			_, err := w.Write(data.Data)
 			if err != nil {
 				writeFailed = true
@@ -156,7 +156,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 			}
 			return nil
 		}),
-		WithCallback(HttpResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
+		WithCallback(HTTPResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
 			if isUpgrade && responseStatusCode == http.StatusSwitchingProtocols {
 				// Successful upgrade.
 				return earlyExitError
@@ -165,7 +165,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 		}),
 		// if it's a successful upgrade, then this field is unreachable because of the early exit above.
 		// otherwise, (unsuccessful upgrade or not an upgrade) the remote must not send this field.
-		WithNotExpectingToGet(codes.Internal, HttpResponseUpgradeDataFieldNumber),
+		WithNotExpectingToGet(codes.Internal, HTTPResponseUpgradeDataFieldNumber),
 	)
 	if err != nil && err != earlyExitError { // nolint: errorlint
 		if writeFailed {
@@ -365,8 +365,8 @@ func (x *InboundHttpToOutboundGrpc) pipeInboundToOutboundUpgraded(outboundClient
 func (x *InboundHttpToOutboundGrpc) pipeOutboundToInboundUpgraded(outboundClient HttpRequestClient, inboundStream io.Writer) error {
 	var writeFailed bool
 	err := HttpResponseStreamVisitor.Get().Visit(outboundClient,
-		WithStartState(HttpResponseTrailerFieldNumber),
-		WithCallback(HttpResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
+		WithStartState(HTTPResponseTrailerFieldNumber),
+		WithCallback(HTTPResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
 			_, err := inboundStream.Write(data.Data)
 			if err != nil {
 				writeFailed = true
