@@ -125,7 +125,7 @@ func (x *InboundHttpToOutboundGrpc) pipeOutboundToInbound(outboundClient HttpReq
 	// Flusher is used so that when HTTP headers and response body chunks are received from the outbound connection,
 	// they are flushed to the inbound stream ASAP.
 	flush := http.NewResponseController(w).Flush // nolint:bodyclose
-	err := HttpResponseStreamVisitor.Get().Visit(outboundClient,
+	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
 			outboundResponse := header.Response.HttpHeader()
@@ -364,7 +364,7 @@ func (x *InboundHttpToOutboundGrpc) pipeInboundToOutboundUpgraded(outboundClient
 
 func (x *InboundHttpToOutboundGrpc) pipeOutboundToInboundUpgraded(outboundClient HttpRequestClient, inboundStream io.Writer) error {
 	var writeFailed bool
-	err := HttpResponseStreamVisitor.Get().Visit(outboundClient,
+	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithStartState(HTTPResponseTrailerFieldNumber),
 		WithCallback(HTTPResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
 			_, err := inboundStream.Write(data.Data)

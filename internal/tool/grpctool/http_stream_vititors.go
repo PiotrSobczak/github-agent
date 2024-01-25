@@ -17,6 +17,6 @@ const (
 )
 
 var (
-	HttpRequestStreamVisitor  = NewLazyStreamVisitor(&HttpRequest{})
-	HttpResponseStreamVisitor = NewLazyStreamVisitor(&HttpResponse{})
+	HTTPRequestStreamVisitor  = NewLazyStreamVisitor(&HttpRequest{})
+	HTTPResponseStreamVisitor = NewLazyStreamVisitor(&HttpResponse{})
 )
