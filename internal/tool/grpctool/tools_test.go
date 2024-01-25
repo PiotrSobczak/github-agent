@@ -275,7 +275,7 @@ func BenchmarkValuesMapToMeta(b *testing.B) {
 	_ = sink
 }
 
-func TestGrpcHostWithPort(t *testing.T) {
+func TestGRPCHostWithPort(t *testing.T) {
 	tests := []struct {
 		inUrl               string
 		expectedOutHostPort string
