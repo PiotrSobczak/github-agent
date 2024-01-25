@@ -10,7 +10,7 @@ func makePtr(x int64) *int64 {
 	return &x
 }
 
-func TestHttpRequest_Header_IsRequestWithoutBody(t *testing.T) {
+func TestHTTPRequest_Header_IsRequestWithoutBody(t *testing.T) {
 	testcases := []struct {
 		name                  string
 		contentLength         *int64
