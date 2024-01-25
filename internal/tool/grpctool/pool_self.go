@@ -23,11 +23,11 @@ func NewPoolSelf(delegate PoolInterface, selfURL string, selfConn grpc.ClientCon
 	}
 }
 
-func (p *PoolSelf) Dial(ctx context.Context, targetUrl string) (PoolConn, error) {
-	if targetUrl == p.selfURL {
+func (p *PoolSelf) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
+	if targetURL == p.selfURL {
 		return &p.conn, nil
 	}
-	return p.delegate.Dial(ctx, targetUrl)
+	return p.delegate.Dial(ctx, targetURL)
 }
 
 func (p *PoolSelf) Close() error {

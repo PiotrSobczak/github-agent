@@ -28,7 +28,7 @@ type PoolConn interface {
 }
 
 type PoolInterface interface {
-	Dial(ctx context.Context, targetUrl string) (PoolConn, error)
+	Dial(ctx context.Context, targetURL string) (PoolConn, error)
 	io.Closer
 }
 
@@ -53,12 +53,12 @@ func NewPool(log *zap.Logger, errRep errz.ErrReporter, tlsCreds credentials.Tran
 	}
 }
 
-func (p *Pool) Dial(ctx context.Context, targetUrl string) (PoolConn, error) {
+func (p *Pool) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	conn := p.conns[targetUrl]
+	conn := p.conns[targetURL]
 	if conn == nil {
-		u, err := url.Parse(targetUrl)
+		u, err := url.Parse(targetURL)
 		if err != nil {
 			return nil, err
 		}
@@ -75,10 +75,10 @@ func (p *Pool) Dial(ctx context.Context, targetUrl string) (PoolConn, error) {
 			creds = p.tlsCreds
 		case "unix":
 			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
-			target = targetUrl
+			target = targetURL
 			creds = insecure.NewCredentials()
 		default:
-			return nil, fmt.Errorf("unsupported URL scheme in %s", targetUrl)
+			return nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
 		}
 		opts := make([]grpc.DialOption, 0, len(p.dialOpts)+1)
 		opts = append(opts, grpc.WithTransportCredentials(creds))
@@ -90,7 +90,7 @@ func (p *Pool) Dial(ctx context.Context, targetUrl string) (PoolConn, error) {
 		conn = &connHolder{
 			ClientConn: grpcConn,
 		}
-		p.conns[targetUrl] = conn
+		p.conns[targetURL] = conn
 	}
 	conn.numUsers++
 	return &poolConn{
@@ -102,9 +102,9 @@ func (p *Pool) Dial(ctx context.Context, targetUrl string) (PoolConn, error) {
 func (p *Pool) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	for targetUrl, conn := range p.conns {
-		delete(p.conns, targetUrl)
-		log := p.log.With(logz.PoolConnectionUrl(targetUrl))
+	for targetURL, conn := range p.conns {
+		delete(p.conns, targetURL)
+		log := p.log.With(logz.PoolConnectionUrl(targetURL))
 		if conn.numUsers > 0 {
 			log.Sugar().Warnf("Closing pool connection that is being used by %d callers", conn.numUsers)
 		}
@@ -128,14 +128,14 @@ func (p *Pool) connDone(conn *connHolder) {
 
 func (p *Pool) runGcLocked() {
 	expireAt := p.clk.Now().Add(-evictIdleConnAfter)
-	for targetUrl, conn := range p.conns {
+	for targetURL, conn := range p.conns {
 		if conn.numUsers == 0 && conn.lastUsed.Before(expireAt) {
-			delete(p.conns, targetUrl)
+			delete(p.conns, targetURL)
 			err := conn.Close()
 			if err != nil {
-				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionUrl(targetUrl)), "Error closing idle pool connection", err)
+				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionUrl(targetURL)), "Error closing idle pool connection", err)
 			} else {
-				p.log.Debug("Closed idle pool connection", logz.PoolConnectionUrl(targetUrl))
+				p.log.Debug("Closed idle pool connection", logz.PoolConnectionUrl(targetURL))
 			}
 		}
 	}
