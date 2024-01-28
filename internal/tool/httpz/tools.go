@@ -30,7 +30,7 @@ const (
 	GitlabAgentIdHeader                 = "Gitlab-Agent-Id"
 	GitlabAgentIdQueryParam             = "gitlab-agent-id"
 	GitlabUnauthorizedHeader            = "Gitlab-Unauthorized"
-	CsrfTokenHeader                     = "X-Csrf-Token"                     // nolint: gosec
+	CSRFTokenHeader                     = "X-Csrf-Token"                     // nolint: gosec
 	CsrfTokenQueryParam                 = "gitlab-csrf-token"                // nolint: gosec
 	AccessControlAllowOriginHeader      = "Access-Control-Allow-Origin"      // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin
 	AccessControlAllowHeadersHeader     = "Access-Control-Allow-Headers"     // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Headers

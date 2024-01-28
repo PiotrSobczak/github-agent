@@ -219,7 +219,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				req.Header[httpz.GitlabAgentIdHeader] = tc.agentIDHeader
 			}
 			if len(tc.csrfTokenHeader) > 0 {
-				req.Header[httpz.CsrfTokenHeader] = tc.csrfTokenHeader
+				req.Header[httpz.CSRFTokenHeader] = tc.csrfTokenHeader
 			}
 			resp, err := client.Do(req)
 			require.NoError(t, err)
@@ -743,7 +743,7 @@ func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 		},
 	)
 	req.Header[httpz.GitlabAgentIdHeader] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
-	req.Header[httpz.CsrfTokenHeader] = []string{"the-csrf-token"}
+	req.Header[httpz.CSRFTokenHeader] = []string{"the-csrf-token"}
 }
 
 func setExpectedSessionCookieParamsInQuery(req *http.Request) {
@@ -1426,11 +1426,11 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 			name: "multiple CSRF tokens in headers",
 			givenRequest: &http.Request{
 				Header: map[string][]string{
-					httpz.CsrfTokenHeader: {"csrf-token-1", "csrf-token-2"},
+					httpz.CSRFTokenHeader: {"csrf-token-1", "csrf-token-2"},
 				},
 			},
 			expectedCSRFToken: "",
-			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CsrfTokenHeader),
+			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CSRFTokenHeader),
 		},
 		{
 			name: "multiple CSRF tokens in query params",
@@ -1440,13 +1440,13 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 				},
 			},
 			expectedCSRFToken: "",
-			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CsrfTokenHeader),
+			expectedErrorMsg:  fmt.Sprintf("%s: header must have exactly one value", httpz.CSRFTokenHeader),
 		},
 		{
 			name: "CSRF token in header",
 			givenRequest: &http.Request{
 				Header: map[string][]string{
-					httpz.CsrfTokenHeader: {"csrf-token"},
+					httpz.CSRFTokenHeader: {"csrf-token"},
 				},
 			},
 			expectedCSRFToken: "csrf-token",

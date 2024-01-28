@@ -399,7 +399,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	delete(r.Header, httpz.AuthorizationHeader)
 	delete(r.Header, httpz.CookieHeader)
 	delete(r.Header, httpz.GitlabAgentIdHeader)
-	delete(r.Header, httpz.CsrfTokenHeader)
+	delete(r.Header, httpz.CSRFTokenHeader)
 	// remove GitLab authorization query parameters
 	query := r.URL.Query()
 	delete(query, httpz.GitlabAgentIdQueryParam)
@@ -619,20 +619,20 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 // has precedence and the query parameter is silently ignored.
 func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	// Check the CSRF token header and return if it is present
-	csrfTokenHeader := r.Header[httpz.CsrfTokenHeader]
+	csrfTokenHeader := r.Header[httpz.CSRFTokenHeader]
 	if len(csrfTokenHeader) == 1 {
 		return csrfTokenHeader[0], nil
 	}
 
 	// If multiple CSRF tokens headers are given we abort with a failure
 	if len(csrfTokenHeader) > 1 {
-		return "", fmt.Errorf("%s header must have exactly one value", httpz.CsrfTokenHeader)
+		return "", fmt.Errorf("%s header must have exactly one value", httpz.CSRFTokenHeader)
 	}
 
 	// Check the query parameters for a valid CSRF token
 	csrfTokenParam := r.URL.Query()[httpz.CsrfTokenQueryParam]
 	if len(csrfTokenParam) != 1 {
-		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CsrfTokenHeader, httpz.CsrfTokenQueryParam)
+		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CSRFTokenHeader, httpz.CsrfTokenQueryParam)
 	}
 
 	return csrfTokenParam[0], nil
