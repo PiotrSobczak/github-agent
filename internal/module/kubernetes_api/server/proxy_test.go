@@ -755,7 +755,7 @@ func setExpectedSessionCookieParamsInQuery(req *http.Request) {
 	)
 	query := req.URL.Query()
 	query[httpz.GitlabAgentIdQueryParam] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
-	query[httpz.CsrfTokenQueryParam] = []string{"the-csrf-token"}
+	query[httpz.CSRFTokenQueryParam] = []string{"the-csrf-token"}
 	req.URL.RawQuery = query.Encode()
 }
 
@@ -1436,7 +1436,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 			name: "multiple CSRF tokens in query params",
 			givenRequest: &http.Request{
 				URL: &url.URL{
-					RawQuery: fmt.Sprintf("%[1]s=csrf-token-1&%[1]s=csrf-token-2", httpz.CsrfTokenQueryParam),
+					RawQuery: fmt.Sprintf("%[1]s=csrf-token-1&%[1]s=csrf-token-2", httpz.CSRFTokenQueryParam),
 				},
 			},
 			expectedCSRFToken: "",
@@ -1455,7 +1455,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 			name: "CSRF token in query param",
 			givenRequest: &http.Request{
 				URL: &url.URL{
-					RawQuery: fmt.Sprintf("%s=csrf-token", httpz.CsrfTokenQueryParam),
+					RawQuery: fmt.Sprintf("%s=csrf-token", httpz.CSRFTokenQueryParam),
 				},
 			},
 			expectedCSRFToken: "csrf-token",

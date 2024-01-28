@@ -403,7 +403,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	// remove GitLab authorization query parameters
 	query := r.URL.Query()
 	delete(query, httpz.GitlabAgentIdQueryParam)
-	delete(query, httpz.CsrfTokenQueryParam)
+	delete(query, httpz.CSRFTokenQueryParam)
 	r.URL.RawQuery = query.Encode()
 
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
@@ -630,9 +630,9 @@ func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	}
 
 	// Check the query parameters for a valid CSRF token
-	csrfTokenParam := r.URL.Query()[httpz.CsrfTokenQueryParam]
+	csrfTokenParam := r.URL.Query()[httpz.CSRFTokenQueryParam]
 	if len(csrfTokenParam) != 1 {
-		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CSRFTokenHeader, httpz.CsrfTokenQueryParam)
+		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CSRFTokenHeader, httpz.CSRFTokenQueryParam)
 	}
 
 	return csrfTokenParam[0], nil
