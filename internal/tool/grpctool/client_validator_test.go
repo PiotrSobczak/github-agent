@@ -16,7 +16,7 @@ func TestValidator(t *testing.T) {
 	defer lis.Close()
 	server := grpc.NewServer()
 	defer server.GracefulStop()
-	test.RegisterTestingServer(server, &test.GrpcTestingServer{
+	test.RegisterTestingServer(server, &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			return &test.Response{
 				// invalid response because Message is not set

@@ -22,10 +22,10 @@ import (
 
 // These tests explore various gRPC error scenarios and other poorly documented things.
 
-func TestGrpcErrors_ClientCancel_NilErrReturn(t *testing.T) {
+func TestGRPCErrors_ClientCancel_NilErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -38,10 +38,10 @@ func TestGrpcErrors_ClientCancel_NilErrReturn(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = Canceled desc = context canceled")
 }
 
-func TestGrpcErrors_ClientCancel_CustomErrReturn(t *testing.T) {
+func TestGRPCErrors_ClientCancel_CustomErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -54,10 +54,10 @@ func TestGrpcErrors_ClientCancel_CustomErrReturn(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = Canceled desc = context canceled")
 }
 
-func TestGrpcErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
+func TestGRPCErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -70,10 +70,10 @@ func TestGrpcErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = Canceled desc = context canceled")
 }
 
-func TestGrpcErrors_InterceptorVsStatsHandlerError(t *testing.T) {
+func TestGRPCErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
@@ -103,7 +103,7 @@ func TestGrpcErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 	assert.EqualError(t, sh.err, "rpc error: code = Unavailable desc = Unavailable :(") // StatsHandler too sees error from the handler
 }
 
-func TestGrpcErrors_AbruptConnectionDrop(t *testing.T) {
+func TestGRPCErrors_AbruptConnectionDrop(t *testing.T) {
 	l := NewDialListener()
 	defer func() {
 		assert.NoError(t, l.Close())
@@ -115,7 +115,7 @@ func TestGrpcErrors_AbruptConnectionDrop(t *testing.T) {
 	require.NoError(t, err)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			assert.NoError(t, conn.Close()) // drop client connection
 			_, recvErr := server.Recv()
@@ -143,7 +143,7 @@ func TestGrpcErrors_AbruptConnectionDrop(t *testing.T) {
 	}
 }
 
-func TestGrpcErrors_ErrorReadingRequest(t *testing.T) {
+func TestGRPCErrors_ErrorReadingRequest(t *testing.T) {
 	cConn, sConn := net.Pipe()
 	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
 		grpc.WithContextDialer(onceDialer(cConn)),
@@ -155,7 +155,7 @@ func TestGrpcErrors_ErrorReadingRequest(t *testing.T) {
 
 	s := grpc.NewServer()
 	isBroken := make(chan struct{})
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			bc.BreakRead(errors.New("read failed, boom"))
 			close(isBroken)
@@ -177,16 +177,16 @@ func TestGrpcErrors_ErrorReadingRequest(t *testing.T) {
 	resp, err := client.StreamingRequestResponse(context.Background())
 	assert.NoError(t, err)
 	<-isBroken
-	gotEof := false
-	for !gotEof { // should eventually get an io.EOF when sending over a broken connection
+	gotEOF := false
+	for !gotEOF { // should eventually get an io.EOF when sending over a broken connection
 		err = resp.Send(&test.Request{})
-		gotEof = err == io.EOF // nolint:errorlint
+		gotEOF = err == io.EOF // nolint:errorlint
 	}
 	_, err = resp.Recv()
 	assert.EqualError(t, err, "rpc error: code = Unavailable desc = error reading from server: EOF")
 }
 
-func TestGrpcErrors_ErrorWritingResponse(t *testing.T) {
+func TestGRPCErrors_ErrorWritingResponse(t *testing.T) {
 	cConn, sConn := net.Pipe()
 	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
 		grpc.WithContextDialer(onceDialer(cConn)),
@@ -197,7 +197,7 @@ func TestGrpcErrors_ErrorWritingResponse(t *testing.T) {
 	bc := newBrokenConn(sConn)
 
 	s := grpc.NewServer()
-	test.RegisterTestingServer(s, &test.GrpcTestingServer{
+	test.RegisterTestingServer(s, &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			bc.BreakWrite(errors.New("write failed, boom"))
 			sendErr := server.Send(&test.Response{})
@@ -224,10 +224,10 @@ func TestGrpcErrors_ErrorWritingResponse(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = Unavailable desc = error reading from server: EOF")
 }
 
-func TestGrpcErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
+func TestGRPCErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	ats := &test.GrpcTestingServer{
+	ats := &test.GRPCTestingServer{
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			return status.Error(codes.NotFound, "not found")
 		},
@@ -236,11 +236,11 @@ func TestGrpcErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	client := test.NewTestingClient(conn)
 	resp, err := client.StreamingRequestResponse(ctx)
 	require.NoError(t, err)
-	gotEof := false
-	for !gotEof { // should eventually get an io.EOF when sending over a broken connection
+	gotEOF := false
+	for !gotEOF { // should eventually get an io.EOF when sending over a broken connection
 		// protocol error - trying to send something when the server has responded already.
 		err = resp.Send(&test.Request{})
-		gotEof = err == io.EOF // nolint:errorlint
+		gotEOF = err == io.EOF // nolint:errorlint
 	}
 	_, err = resp.Recv()
 	assert.EqualError(t, err, "rpc error: code = NotFound desc = not found")

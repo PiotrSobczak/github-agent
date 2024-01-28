@@ -5,19 +5,19 @@ import (
 )
 
 var (
-	_ TestingServer = &GrpcTestingServer{}
+	_ TestingServer = &GRPCTestingServer{}
 )
 
-type GrpcTestingServer struct {
+type GRPCTestingServer struct {
 	UnimplementedTestingServer
 	UnaryFunc     func(context.Context, *Request) (*Response, error)
 	StreamingFunc func(Testing_StreamingRequestResponseServer) error
 }
 
-func (s *GrpcTestingServer) RequestResponse(ctx context.Context, request *Request) (*Response, error) {
+func (s *GRPCTestingServer) RequestResponse(ctx context.Context, request *Request) (*Response, error) {
 	return s.UnaryFunc(ctx, request)
 }
 
-func (s *GrpcTestingServer) StreamingRequestResponse(server Testing_StreamingRequestResponseServer) error {
+func (s *GRPCTestingServer) StreamingRequestResponse(server Testing_StreamingRequestResponseServer) error {
 	return s.StreamingFunc(server)
 }

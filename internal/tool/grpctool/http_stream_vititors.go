@@ -5,18 +5,18 @@ import (
 )
 
 const (
-	HttpRequestHeaderFieldNumber      protoreflect.FieldNumber = 1
-	HttpRequestDataFieldNumber        protoreflect.FieldNumber = 2
-	HttpRequestTrailerFieldNumber     protoreflect.FieldNumber = 3
-	HttpRequestUpgradeDataFieldNumber protoreflect.FieldNumber = 4
+	HTTPRequestHeaderFieldNumber      protoreflect.FieldNumber = 1
+	HTTPRequestDataFieldNumber        protoreflect.FieldNumber = 2
+	HTTPRequestTrailerFieldNumber     protoreflect.FieldNumber = 3
+	HTTPRequestUpgradeDataFieldNumber protoreflect.FieldNumber = 4
 
-	HttpResponseHeaderFieldNumber      protoreflect.FieldNumber = 1
-	HttpResponseDataFieldNumber        protoreflect.FieldNumber = 2
-	HttpResponseTrailerFieldNumber     protoreflect.FieldNumber = 3
-	HttpResponseUpgradeDataFieldNumber protoreflect.FieldNumber = 4
+	HTTPResponseHeaderFieldNumber      protoreflect.FieldNumber = 1
+	HTTPResponseDataFieldNumber        protoreflect.FieldNumber = 2
+	HTTPResponseTrailerFieldNumber     protoreflect.FieldNumber = 3
+	HTTPResponseUpgradeDataFieldNumber protoreflect.FieldNumber = 4
 )
 
 var (
-	HttpRequestStreamVisitor  = NewLazyStreamVisitor(&HttpRequest{})
-	HttpResponseStreamVisitor = NewLazyStreamVisitor(&HttpResponse{})
+	HTTPRequestStreamVisitor  = NewLazyStreamVisitor(&HttpRequest{})
+	HTTPResponseStreamVisitor = NewLazyStreamVisitor(&HttpResponse{})
 )
