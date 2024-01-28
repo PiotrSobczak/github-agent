@@ -386,7 +386,7 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	}
 	r.log.Debug("Made request to the Rails API",
 		logz.StatusCode(resp.StatusCode),
-		logz.RequestId(resp.Header.Get(httpz.RequestIdHeader)),
+		logz.RequestId(resp.Header.Get(httpz.RequestIDHeader)),
 		logz.DurationInMilliseconds(time.Since(startTime)),
 	)
 
