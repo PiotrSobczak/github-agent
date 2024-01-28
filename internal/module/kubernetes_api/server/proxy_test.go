@@ -754,7 +754,7 @@ func setExpectedSessionCookieParamsInQuery(req *http.Request) {
 		},
 	)
 	query := req.URL.Query()
-	query[httpz.GitlabAgentIdQueryParam] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
+	query[httpz.GitlabAgentIDQueryParam] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
 	query[httpz.CSRFTokenQueryParam] = []string{"the-csrf-token"}
 	req.URL.RawQuery = query.Encode()
 }
@@ -1348,7 +1348,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			name: "invalid agent id in query param",
 			givenRequest: &http.Request{
 				URL: &url.URL{
-					RawQuery: fmt.Sprintf("%s=foobar", httpz.GitlabAgentIdQueryParam),
+					RawQuery: fmt.Sprintf("%s=foobar", httpz.GitlabAgentIDQueryParam),
 				},
 			},
 			expectedAgentID:  0,
@@ -1368,7 +1368,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			name: "multiple agent ids in query params",
 			givenRequest: &http.Request{
 				URL: &url.URL{
-					RawQuery: fmt.Sprintf("%[1]s=1&%[1]s=2", httpz.GitlabAgentIdQueryParam),
+					RawQuery: fmt.Sprintf("%[1]s=1&%[1]s=2", httpz.GitlabAgentIDQueryParam),
 				},
 			},
 			expectedAgentID:  0,
@@ -1387,7 +1387,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			name: "valid agent id in query param",
 			givenRequest: &http.Request{
 				URL: &url.URL{
-					RawQuery: fmt.Sprintf("%s=1", httpz.GitlabAgentIdQueryParam),
+					RawQuery: fmt.Sprintf("%s=1", httpz.GitlabAgentIDQueryParam),
 				},
 			},
 			expectedAgentID: 1,

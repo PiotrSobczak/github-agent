@@ -402,7 +402,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	delete(r.Header, httpz.CSRFTokenHeader)
 	// remove GitLab authorization query parameters
 	query := r.URL.Query()
-	delete(query, httpz.GitlabAgentIdQueryParam)
+	delete(query, httpz.GitlabAgentIDQueryParam)
 	delete(query, httpz.CSRFTokenQueryParam)
 	r.URL.RawQuery = query.Encode()
 
@@ -604,9 +604,9 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 	}
 
 	// Check the query parameters for a valid agent id
-	agentIDParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
+	agentIDParam := r.URL.Query()[httpz.GitlabAgentIDQueryParam]
 	if len(agentIDParam) != 1 {
-		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIDHeader, httpz.GitlabAgentIdQueryParam)
+		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIDHeader, httpz.GitlabAgentIDQueryParam)
 	}
 
 	return parseAgentID(agentIDParam[0])
