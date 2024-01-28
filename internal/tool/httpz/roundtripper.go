@@ -19,8 +19,8 @@ type UpgradeRoundTripper struct {
 	// Dialer is the dialer used to connect.
 	Dialer *net.Dialer
 
-	// TlsDialer is the dialer used to connect over TLS.
-	TlsDialer *tls.Dialer
+	// TLSDialer is the dialer used to connect over TLS.
+	TLSDialer *tls.Dialer
 
 	// Conn is the underlying network connection to the remote server.
 	Conn net.Conn
@@ -72,7 +72,7 @@ func (u *UpgradeRoundTripper) dial(req *http.Request) (net.Conn, error) {
 	case "http":
 		return u.Dialer.DialContext(ctx, "tcp", dialAddr)
 	case "https":
-		return u.TlsDialer.DialContext(ctx, "tcp", dialAddr)
+		return u.TLSDialer.DialContext(ctx, "tcp", dialAddr)
 	default:
 		return nil, fmt.Errorf("unsupported URL scheme: %s", req.URL.Scheme)
 	}

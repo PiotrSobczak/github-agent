@@ -98,7 +98,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 		}
 		upgradeRT = &httpz.UpgradeRoundTripper{
 			Dialer: dialer,
-			TlsDialer: &tls.Dialer{
+			TLSDialer: &tls.Dialer{
 				NetDialer: dialer,
 				Config:    tlsConfig,
 			},
