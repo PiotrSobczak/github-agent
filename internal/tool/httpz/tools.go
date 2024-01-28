@@ -27,7 +27,7 @@ const (
 	AcceptHeader                        = "Accept"        // https://datatracker.ietf.org/doc/html/rfc9110#section-12.5.1
 	ServerHeader                        = "Server"        // https://datatracker.ietf.org/doc/html/rfc9110#section-10.2.4
 	ViaHeader                           = "Via"           // https://datatracker.ietf.org/doc/html/rfc9110#section-7.6.3
-	GitlabAgentIdHeader                 = "Gitlab-Agent-Id"
+	GitlabAgentIDHeader                 = "Gitlab-Agent-Id"
 	GitlabAgentIdQueryParam             = "gitlab-agent-id"
 	GitlabUnauthorizedHeader            = "Gitlab-Unauthorized"
 	CSRFTokenHeader                     = "X-Csrf-Token"                     // nolint: gosec

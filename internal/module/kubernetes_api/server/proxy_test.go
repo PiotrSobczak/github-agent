@@ -216,7 +216,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				req.AddCookie(&http.Cookie{Name: gitLabKasCookieName, Value: *tc.cookie})
 			}
 			if len(tc.agentIDHeader) > 0 {
-				req.Header[httpz.GitlabAgentIdHeader] = tc.agentIDHeader
+				req.Header[httpz.GitlabAgentIDHeader] = tc.agentIDHeader
 			}
 			if len(tc.csrfTokenHeader) > 0 {
 				req.Header[httpz.CSRFTokenHeader] = tc.csrfTokenHeader
@@ -742,7 +742,7 @@ func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 			Value: "encrypted-session-cookie",
 		},
 	)
-	req.Header[httpz.GitlabAgentIdHeader] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
+	req.Header[httpz.GitlabAgentIDHeader] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
 	req.Header[httpz.CSRFTokenHeader] = []string{"the-csrf-token"}
 }
 
@@ -1338,7 +1338,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			name: "invalid agent id in header",
 			givenRequest: &http.Request{
 				Header: map[string][]string{
-					httpz.GitlabAgentIdHeader: {"foobar"},
+					httpz.GitlabAgentIDHeader: {"foobar"},
 				},
 			},
 			expectedAgentID:  0,
@@ -1358,11 +1358,11 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			name: "multiple agent ids in headers",
 			givenRequest: &http.Request{
 				Header: map[string][]string{
-					httpz.GitlabAgentIdHeader: {"1", "2"},
+					httpz.GitlabAgentIDHeader: {"1", "2"},
 				},
 			},
 			expectedAgentID:  0,
-			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIdHeader),
+			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
 			name: "multiple agent ids in query params",
@@ -1372,13 +1372,13 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 				},
 			},
 			expectedAgentID:  0,
-			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIdHeader),
+			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
 			name: "valid agent id in header",
 			givenRequest: &http.Request{
 				Header: map[string][]string{
-					httpz.GitlabAgentIdHeader: {"1"},
+					httpz.GitlabAgentIDHeader: {"1"},
 				},
 			},
 			expectedAgentID: 1,
