@@ -115,7 +115,7 @@ func URL(url string) zap.Field {
 	return zap.String("url", url)
 }
 
-func UrlPath(url string) zap.Field {
+func URLPath(url string) zap.Field {
 	return zap.String("url_path", url)
 }
 
