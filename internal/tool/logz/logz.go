@@ -198,7 +198,7 @@ func ProjectsToReconcile(p []string) zap.Field {
 	return zap.Strings("projects_to_reconcile", p)
 }
 
-func GitRepositoryUrl(url string) zap.Field {
+func GitRepositoryURL(url string) zap.Field {
 	return zap.String("gitrepository_url", url)
 }
 
