@@ -46,7 +46,7 @@ agent:
   redis_conn_info_refresh: "240s"
   redis_conn_info_gc: "600s"
 observability:
-  usage_reporting_period: "60s"
+  usage_reporting_period: "10s"
   listen:
     network: tcp
     address: 127.0.0.1:8151
@@ -71,7 +71,7 @@ observability:
     url_path: /liveness
   readiness_probe:
     url_path: /readiness
-  event_reporting_period: "60s"
+  event_reporting_period: "10s"
 gitaly:
   global_api_rate_limit:
     refill_rate_per_second: 30.0
