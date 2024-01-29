@@ -107,7 +107,7 @@ func PoolConnectionURL(poolConnURL string) zap.Field {
 	return zap.String("pool_conn_url", poolConnURL)
 }
 
-func UrlPathPrefix(urlPrefix string) zap.Field {
+func URLPathPrefix(urlPrefix string) zap.Field {
 	return zap.String("url_path_prefix", urlPrefix)
 }
 

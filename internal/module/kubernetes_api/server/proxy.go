@@ -181,7 +181,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
-		log.Debug(msg, logz.UrlPath(r.URL.Path), logz.UrlPathPrefix(p.urlPathPrefix))
+		log.Debug(msg, logz.UrlPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
 		return log, modshared.NoAgentID, &grpctool.ErrResp{
 			StatusCode: http.StatusBadRequest,
 			Msg:        msg,
