@@ -100,10 +100,10 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			return nil, retry.Continue
 		}
 		if !info.UpdateAvailable {
-			log.Debug("Config: no updates", logz.CommitId(lastProcessedCommitID))
+			log.Debug("Config: no updates", logz.CommitID(lastProcessedCommitID))
 			return nil, retry.Continue
 		}
-		log.Info("Config: new commit", logz.CommitId(info.CommitID))
+		log.Info("Config: new commit", logz.CommitID(info.CommitID))
 		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitID)
 		if err != nil {
 			rpcAPI.HandleProcessingError(log, agentInfo.ID, "Config: failed to fetch", err)

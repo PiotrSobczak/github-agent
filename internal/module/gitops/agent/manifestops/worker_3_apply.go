@@ -24,7 +24,7 @@ type applyJob struct {
 
 func (w *worker) apply(jobs <-chan applyJob) {
 	for job := range jobs {
-		l := w.log.With(logz.CommitId(job.commitID))
+		l := w.log.With(logz.CommitID(job.commitID))
 		_ = retry.PollWithBackoff(job.ctx, w.applierPollConfig, func(ctx context.Context) (error, retry.AttemptResult) {
 			l.Info("Synchronizing objects")
 			err := w.applyJob(ctx, job)

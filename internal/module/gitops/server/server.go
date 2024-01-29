@@ -110,7 +110,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		if synchronizingCommit {
 			// no need to poll, because we already have an immutable commit sha
 			commitToSynchronize = req.GetRef().GetCommit()
-			log = log.With(logz.CommitId(commitToSynchronize))
+			log = log.With(logz.CommitID(commitToSynchronize))
 		} else {
 			// Resolve the ref provided by the agent to a full ref which can be used to unambiguously find a Git ref.
 			fullRefName := req.GetRef().GetResolvedRef()
@@ -125,7 +125,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 				}
 			}
 			commitToSynchronize = info.CommitID
-			log = log.With(logz.CommitId(commitToSynchronize), logz.GitRef(fullRefName))
+			log = log.With(logz.CommitID(commitToSynchronize), logz.GitRef(fullRefName))
 
 			if info.RefNotFound {
 				log.Debug("GitOps: ref not found")

@@ -39,8 +39,8 @@ func AgentID(agentID int64) zap.Field {
 	return zap.Int64("agent_id", agentID)
 }
 
-func CommitId(commitId string) zap.Field {
-	return zap.String("commit_id", commitId)
+func CommitID(commitID string) zap.Field {
+	return zap.String("commit_id", commitID)
 }
 
 func GitRef(gitRef string) zap.Field {
