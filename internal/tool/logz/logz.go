@@ -103,8 +103,8 @@ func KASURL(kasURL string) zap.Field {
 	return zap.String("kas_url", kasURL)
 }
 
-func PoolConnectionUrl(poolConnUrl string) zap.Field {
-	return zap.String("pool_conn_url", poolConnUrl)
+func PoolConnectionURL(poolConnURL string) zap.Field {
+	return zap.String("pool_conn_url", poolConnURL)
 }
 
 func UrlPathPrefix(urlPrefix string) zap.Field {
