@@ -163,7 +163,7 @@ func WorkspaceDataCount(count int) zap.Field {
 	return zap.Int("workspace_data_count", count)
 }
 
-func ProtoJsonValue(key string, value proto.Message) zap.Field {
+func ProtoJSONValue(key string, value proto.Message) zap.Field {
 	return zap.Inline(zapcore.ObjectMarshalerFunc(func(encoder zapcore.ObjectEncoder) error {
 		data, err := protojson.Marshal(value)
 		if err != nil {
