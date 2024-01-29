@@ -35,9 +35,9 @@ var (
 
 // TestMaxConnectionAgeValues just prints the values for debugging purposes.
 func TestMaxConnectionAgeValues(t *testing.T) {
-	grpcKeepalive, _ := maxConnectionAge2GrpcKeepalive(context.Background(), 30*time.Minute)
+	grpcKeepalive, _ := maxConnectionAge2GRPCKeepalive(context.Background(), 30*time.Minute)
 	t.Logf("30 minute MaxConnectionAge: %v, MaxConnectionAgeGrace: %v", grpcKeepalive.MaxConnectionAge, grpcKeepalive.MaxConnectionAgeGrace)
-	grpcKeepalive, _ = maxConnectionAge2GrpcKeepalive(context.Background(), 2*time.Hour)
+	grpcKeepalive, _ = maxConnectionAge2GRPCKeepalive(context.Background(), 2*time.Hour)
 	t.Logf("2 hour MaxConnectionAge: %v, MaxConnectionAgeGrace: %v", grpcKeepalive.MaxConnectionAge, grpcKeepalive.MaxConnectionAgeGrace)
 }
 
@@ -97,7 +97,7 @@ func TestMaxConnectionAgeAndMaxPollDuration(t *testing.T) {
 		}
 	}
 
-	kp, sh := maxConnectionAge2GrpcKeepalive(context.Background(), maxAge)
+	kp, sh := maxConnectionAge2GRPCKeepalive(context.Background(), maxAge)
 	t.Run("gRPC", func(t *testing.T) {
 		testKeepalive(t, false, false, kp, sh, srv, testClient)
 	})
@@ -131,7 +131,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 		}
 	}
 
-	kp, sh := maxConnectionAge2GrpcKeepalive(context.Background(), maxAge)
+	kp, sh := maxConnectionAge2GRPCKeepalive(context.Background(), maxAge)
 	t.Run("gRPC", func(t *testing.T) {
 		testKeepalive(t, false, false, kp, sh, srv, testClient)
 	})
@@ -174,7 +174,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 		}
 	}
 
-	kp, sh := maxConnectionAge2GrpcKeepalive(context.Background(), maxAge)
+	kp, sh := maxConnectionAge2GRPCKeepalive(context.Background(), maxAge)
 	t.Run("gRPC", func(t *testing.T) {
 		testKeepalive(t, false, false, kp, sh, srv, testClient)
 	})
@@ -195,7 +195,7 @@ func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 			return nil
 		},
 	}
-	kp, sh := maxConnectionAge2GrpcKeepalive(context.Background(), maxAge)
+	kp, sh := maxConnectionAge2GRPCKeepalive(context.Background(), maxAge)
 	testKeepalive(t, false, false, kp, sh, srv, func(t *testing.T, client test.TestingClient) {
 		resp, err := client.StreamingRequestResponse(context.Background()) // nolint: contextcheck
 		require.NoError(t, err)

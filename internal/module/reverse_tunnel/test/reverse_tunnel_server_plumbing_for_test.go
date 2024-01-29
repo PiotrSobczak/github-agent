@@ -104,7 +104,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 }
 
 func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
-	_, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
+	_, sh := grpctool.MaxConnectionAge2GRPCKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		return &serverRPCAPIForTest{
 			RPCAPIStub: modshared.RPCAPIStub{
@@ -159,7 +159,7 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 }
 
 func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
-	kp, sh := grpctool.MaxConnectionAge2GrpcKeepalive(ctx, time.Minute)
+	kp, sh := grpctool.MaxConnectionAge2GRPCKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return rpcAPI, nil
 	}

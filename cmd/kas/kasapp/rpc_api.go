@@ -61,7 +61,7 @@ type serverRpcApiFactory struct {
 }
 
 func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-	service, method := grpctool.SplitGrpcMethod(fullMethodName)
+	service, method := grpctool.SplitGRPCMethod(fullMethodName)
 	traceID := trace.SpanContextFromContext(ctx).TraceID()
 	return &serverRpcApi{
 		RPCAPIStub: modshared.RPCAPIStub{

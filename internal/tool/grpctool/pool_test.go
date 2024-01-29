@@ -30,7 +30,7 @@ var (
 	_ PoolConn      = (*selfPoolConn)(nil)
 )
 
-func TestKasPool_DialConnDifferentPort(t *testing.T) {
+func TestKASPool_DialConnDifferentPort(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
@@ -44,7 +44,7 @@ func TestKasPool_DialConnDifferentPort(t *testing.T) {
 	c2.Done()
 }
 
-func TestKasPool_DialConnSequentialReuse(t *testing.T) {
+func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
@@ -58,7 +58,7 @@ func TestKasPool_DialConnSequentialReuse(t *testing.T) {
 	c2.Done()
 }
 
-func TestKasPool_DialConnConcurrentReuse(t *testing.T) {
+func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
@@ -72,7 +72,7 @@ func TestKasPool_DialConnConcurrentReuse(t *testing.T) {
 	c2.Done()
 }
 
-func TestKasPool_CloseClosesAllConnections(t *testing.T) {
+func TestKASPool_CloseClosesAllConnections(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
@@ -83,7 +83,7 @@ func TestKasPool_CloseClosesAllConnections(t *testing.T) {
 	assert.Empty(t, p.conns)
 }
 
-func TestKasPool_DonePanicsOnMultipleInvocations(t *testing.T) {
+func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
@@ -96,7 +96,7 @@ func TestKasPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 	})
 }
 
-func TestKasPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
+func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 	start := time.Now()
 	tClock := clocktesting.NewFakePassiveClock(start)
 	p := &Pool{

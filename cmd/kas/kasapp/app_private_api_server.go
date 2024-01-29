@@ -164,7 +164,7 @@ func newPrivateApiServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
-	keepaliveOpt, sh := grpctool.MaxConnectionAge2GrpcKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
+	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
 	sharedOpts := []grpc.ServerOption{
 		keepaliveOpt,
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
@@ -227,7 +227,7 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			Time:                55 * time.Second,
 			PermitWithoutStream: true,
 		}),
-		grpc.WithPerRPCCredentials(&grpctool.JwtCredentials{
+		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			Secret:   jwtSecret,
 			Audience: kasName,
 			Issuer:   kasName,

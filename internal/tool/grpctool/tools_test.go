@@ -275,47 +275,47 @@ func BenchmarkValuesMapToMeta(b *testing.B) {
 	_ = sink
 }
 
-func TestGrpcHostWithPort(t *testing.T) {
+func TestGRPCHostWithPort(t *testing.T) {
 	tests := []struct {
-		inUrl               string
+		inURL               string
 		expectedOutHostPort string
 	}{
 		{
-			inUrl:               "grpc://test.test",
+			inURL:               "grpc://test.test",
 			expectedOutHostPort: "test.test:80",
 		},
 		{
-			inUrl:               "grpcs://test.test",
+			inURL:               "grpcs://test.test",
 			expectedOutHostPort: "test.test:443",
 		},
 		{
-			inUrl:               "grpc://test.test:123",
+			inURL:               "grpc://test.test:123",
 			expectedOutHostPort: "test.test:123",
 		},
 		{
-			inUrl:               "grpcs://test.test:123",
+			inURL:               "grpcs://test.test:123",
 			expectedOutHostPort: "test.test:123",
 		},
 		{
-			inUrl:               "grpc://1.2.3.4",
+			inURL:               "grpc://1.2.3.4",
 			expectedOutHostPort: "1.2.3.4:80",
 		},
 		{
-			inUrl:               "grpcs://1.2.3.4",
+			inURL:               "grpcs://1.2.3.4",
 			expectedOutHostPort: "1.2.3.4:443",
 		},
 		{
-			inUrl:               "grpc://[123::123]:123",
+			inURL:               "grpc://[123::123]:123",
 			expectedOutHostPort: "[123::123]:123",
 		},
 		{
-			inUrl:               "grpcs://[123::123]:123",
+			inURL:               "grpcs://[123::123]:123",
 			expectedOutHostPort: "[123::123]:123",
 		},
 	}
 	for _, test := range tests {
-		t.Run(test.inUrl, func(t *testing.T) {
-			u, err := url.Parse(test.inUrl)
+		t.Run(test.inURL, func(t *testing.T) {
+			u, err := url.Parse(test.inURL)
 			require.NoError(t, err)
 			hostAndPort := grpctool.HostWithPort(u)
 			assert.Equal(t, test.expectedOutHostPort, hostAndPort)

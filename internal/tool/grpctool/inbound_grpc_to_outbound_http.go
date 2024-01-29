@@ -37,18 +37,18 @@ type DoResponse struct {
 	ConnReader *bufio.Reader
 }
 
-// HttpDo makes an HTTP request and returns a response. If an HTTP upgrade was requested, the underlying network
+// HTTPDo makes an HTTP request and returns a response. If an HTTP upgrade was requested, the underlying network
 // connection is also returned. Implementations that don't support Upgrade should return an error.
-type HttpDo func(ctx context.Context, header *HttpRequest_Header, body io.Reader) (DoResponse, error)
+type HTTPDo func(ctx context.Context, header *HttpRequest_Header, body io.Reader) (DoResponse, error)
 
-type InboundGrpcToOutboundHttp struct {
+type InboundGRPCToOutboundHTTP struct {
 	Log                   *zap.Logger
 	HandleProcessingError HandleProcessingErrorFunc
 	HandleIoError         HandleIoErrorFunc
-	HttpDo                HttpDo
+	HTTPDo                HTTPDo
 }
 
-func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGRPCToOutboundHTTPStream) (retErr error) {
+func (x *InboundGRPCToOutboundHTTP) Pipe(inbound InboundGRPCToOutboundHTTPStream) (retErr error) {
 	var upgradeConn net.Conn
 	defer func() {
 		if upgradeConn != nil {
@@ -105,7 +105,7 @@ func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGRPCToOutboundHTTPStream
 				} else {
 					body = pr
 				}
-				r, err := x.HttpDo(ctx, header, body)
+				r, err := x.HTTPDo(ctx, header, body)
 				if err != nil {
 					return err
 				}
@@ -135,7 +135,7 @@ func (x *InboundGrpcToOutboundHttp) Pipe(inbound InboundGRPCToOutboundHTTPStream
 	return err
 }
 
-func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGRPCToOutboundHTTPStream,
+func (x *InboundGRPCToOutboundHTTP) pipeInboundToOutbound(inbound InboundGRPCToOutboundHTTPStream,
 	headerC chan<- *HttpRequest_Header, respC <-chan DoResponse, pw *io.PipeWriter) error {
 	var isUpgrade bool
 	var notExpectingBody bool
@@ -200,7 +200,7 @@ func (x *InboundGrpcToOutboundHttp) pipeInboundToOutbound(inbound InboundGRPCToO
 	)
 }
 
-func (x *InboundGrpcToOutboundHttp) logRequest(header *HttpRequest_Header) {
+func (x *InboundGRPCToOutboundHTTP) logRequest(header *HttpRequest_Header) {
 	if !x.Log.Core().Enabled(zap.DebugLevel) {
 		return
 	}
@@ -213,7 +213,7 @@ func (x *InboundGrpcToOutboundHttp) logRequest(header *HttpRequest_Header) {
 	}
 }
 
-func (x *InboundGrpcToOutboundHttp) pipeOutboundToInbound(inbound InboundGRPCToOutboundHTTPStream, r DoResponse, isUpgrade bool) error {
+func (x *InboundGRPCToOutboundHTTP) pipeOutboundToInbound(inbound InboundGRPCToOutboundHTTPStream, r DoResponse, isUpgrade bool) error {
 	err := x.sendResponseHeaderAndBody(inbound, r.Resp)
 	if err != nil {
 		return err
@@ -234,7 +234,7 @@ func (x *InboundGrpcToOutboundHttp) pipeOutboundToInbound(inbound InboundGRPCToO
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) sendResponseHeaderAndBody(inbound InboundGRPCToOutboundHTTPStream, resp *http.Response) (retErr error) {
+func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRPCToOutboundHTTPStream, resp *http.Response) (retErr error) {
 	defer func() {
 		err := resp.Body.Close()
 		if retErr == nil {
@@ -282,7 +282,7 @@ func (x *InboundGrpcToOutboundHttp) sendResponseHeaderAndBody(inbound InboundGRP
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) sendUpgradeResponseStream(inbound InboundGRPCToOutboundHTTPStream, upgradeConn *bufio.Reader) error {
+func (x *InboundGRPCToOutboundHTTP) sendUpgradeResponseStream(inbound InboundGRPCToOutboundHTTPStream, upgradeConn *bufio.Reader) error {
 	buffer := memz.Get32k()
 	defer memz.Put32k(buffer)
 	for {
@@ -309,13 +309,13 @@ func (x *InboundGrpcToOutboundHttp) sendUpgradeResponseStream(inbound InboundGRP
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) maybeHandleIoError(msg string, err error) error {
+func (x *InboundGRPCToOutboundHTTP) maybeHandleIoError(msg string, err error) error {
 	if err != nil {
 		return x.handleIoError(msg, err)
 	}
 	return nil
 }
 
-func (x *InboundGrpcToOutboundHttp) handleIoError(msg string, err error) error {
+func (x *InboundGRPCToOutboundHTTP) handleIoError(msg string, err error) error {
 	return x.HandleIoError("gRPC -> HTTP: "+msg, err)
 }
