@@ -147,8 +147,8 @@ func StatusCode(code int32) zap.Field {
 	return zap.Int32("status_code", code)
 }
 
-func RequestId(requestId string) zap.Field {
-	return zap.String("request_id", requestId)
+func RequestID(requestID string) zap.Field {
+	return zap.String("request_id", requestID)
 }
 
 func DurationInMilliseconds(duration time.Duration) zap.Field {
