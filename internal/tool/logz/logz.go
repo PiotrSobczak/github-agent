@@ -64,7 +64,7 @@ func WorkerID(workerID string) zap.Field {
 	return zap.String("worker_id", workerID)
 }
 
-func TraceIdFromContext(ctx context.Context) zap.Field {
+func TraceIDFromContext(ctx context.Context) zap.Field {
 	return TraceId(trace.SpanContextFromContext(ctx).TraceID())
 }
 

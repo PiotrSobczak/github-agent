@@ -177,7 +177,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 
 func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*zap.Logger, int64 /* agentID */, *grpctool.ErrResp) {
 	ctx := r.Context()
-	log := p.log.With(logz.TraceIdFromContext(ctx))
+	log := p.log.With(logz.TraceIDFromContext(ctx))
 
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
