@@ -34,7 +34,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	ctx = wrappedStream.WrappedContext
 	stream = wrappedStream
 	rpcApi := modshared.RPCAPIFromContext(ctx)
-	log := rpcApi.Log().With(logz.AgentId(agentId))
+	log := rpcApi.Log().With(logz.AgentID(agentId))
 	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentId, service, method)
 	defer findHandle.Done(ctx)
 	if !tunnelFound {

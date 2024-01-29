@@ -91,7 +91,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 				}
 				return err, retry.Done // no wrap
 			}
-			log = log.With(logz.AgentId(agentInfo.ID))
+			log = log.With(logz.AgentID(agentInfo.ID))
 		}
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid

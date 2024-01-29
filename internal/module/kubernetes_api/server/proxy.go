@@ -229,7 +229,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 			Err:        err,
 		}
 	}
-	log = log.With(logz.AgentId(agentID))
+	log = log.With(logz.AgentID(agentID))
 	trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIDAttr.Int64(agentID))
 
 	var (

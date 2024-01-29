@@ -39,7 +39,7 @@ func (e *agentIdEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field
 		l := len(fields)
 		f := make([]zapcore.Field, l+1)
 		copy(f, fields)
-		f[l] = logz.AgentId(id)
+		f[l] = logz.AgentID(id)
 		fields = f
 	}
 	return e.Encoder.EncodeEntry(entry, fields)

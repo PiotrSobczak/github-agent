@@ -35,8 +35,8 @@ func IsWebSocket(isWebSocket bool) zap.Field {
 	return zap.Bool("is_websocket", isWebSocket)
 }
 
-func AgentId(agentId int64) zap.Field {
-	return zap.Int64("agent_id", agentId)
+func AgentID(agentID int64) zap.Field {
+	return zap.Int64("agent_id", agentID)
 }
 
 func CommitId(commitId string) zap.Field {

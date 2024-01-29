@@ -83,7 +83,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		}
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
-		log := log.With(logz.AgentId(agentInfo.ID), logz.ProjectId(agentInfo.Repository.GlProjectPath)) // nolint:govet
+		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectId(agentInfo.Repository.GlProjectPath)) // nolint:govet
 		s.maybeRegisterAgent(ctx, log, rpcAPI, connectedAgentInfo, agentInfo, req.SkipRegister)
 		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
 		if err != nil {

@@ -58,7 +58,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 		return err // ctx done, err may be nil but must return
 	}
 
-	log = log.With(logz.AgentId(agentInfo.ID))
+	log = log.With(logz.AgentID(agentInfo.ID))
 
 	pipe := make(chan *event.Project, maxBufferedNotifications)
 	var wg wait.Group
