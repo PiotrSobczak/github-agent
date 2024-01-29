@@ -99,8 +99,8 @@ func ModuleName(name string) zap.Field {
 	return zap.String("mod_name", name)
 }
 
-func KasUrl(kasUrl string) zap.Field {
-	return zap.String("kas_url", kasUrl)
+func KASURL(kasURL string) zap.Field {
+	return zap.String("kas_url", kasURL)
 }
 
 func PoolConnectionUrl(poolConnUrl string) zap.Field {

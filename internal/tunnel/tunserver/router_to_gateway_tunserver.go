@@ -43,7 +43,7 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 
 	// 2. start streaming via the found gateway tunserver
 	f := kasStreamForwarder{
-		log:    log.With(logz.KasUrl(rg.URL)),
+		log:    log.With(logz.KASURL(rg.URL)),
 		rpcApi: rpcApi,
 	}
 	return f.ForwardStream(rg.Stream, stream)
