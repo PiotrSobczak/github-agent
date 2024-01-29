@@ -280,7 +280,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to extract GitLab project path from URL: %w", err)}
 	}
 
-	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryUrl(gitRepository.Spec.URL), logz.ProjectId(gitRepositoryGitLabPath))
+	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryUrl(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
 	secret := newWebhookReceiverSecret(c.agentID, &gitRepository)

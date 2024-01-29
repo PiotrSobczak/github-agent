@@ -226,7 +226,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 // - a webhook path
 // ... in order to be triggered.
 func (c *client) reconcileProject(ctx context.Context, project string) {
-	log := c.log.With(logz.ProjectId(project))
+	log := c.log.With(logz.ProjectID(project))
 	objs, err := c.receiverIndexer.ByIndex(projectReceiverIndex, project)
 	if err != nil {
 		log.Error("Unable to get Receivers for project", logz.Error(err))

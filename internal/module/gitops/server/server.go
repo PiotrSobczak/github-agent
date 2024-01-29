@@ -58,7 +58,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 	ctx := server.Context()
 	rpcAPI := modserver.AgentRPCAPIFromContext(server.Context())
 	agentToken := rpcAPI.AgentToken()
-	log := rpcAPI.Log().With(logz.ProjectId(req.ProjectId))
+	log := rpcAPI.Log().With(logz.ProjectID(req.ProjectId))
 	pollCfg := s.getObjectsPollConfig()
 
 	// is true if the current synchronization is for a commit

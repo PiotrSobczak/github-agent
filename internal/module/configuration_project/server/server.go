@@ -46,7 +46,7 @@ func (s *server) ListAgentConfigFiles(ctx context.Context, req *rpc.ListAgentCon
 	err = pf.Visit(ctx, req.Repository.ToGitalyRepository(), []byte(ref), []byte(agent_configuration.Directory), true, v)
 	if err != nil {
 		forwardErr := func() {
-			log := rpcAPI.Log().With(logz.ProjectId(req.Repository.GlProjectPath))
+			log := rpcAPI.Log().With(logz.ProjectID(req.Repository.GlProjectPath))
 			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "PathFetcher", err)
 		}
 		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive

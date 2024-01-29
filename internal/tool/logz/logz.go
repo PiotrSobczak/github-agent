@@ -54,9 +54,9 @@ func NumberOfFilesSent(n uint32) zap.Field {
 	return zap.Uint32("files_sent", n)
 }
 
-// ProjectId is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
-func ProjectId(projectId string) zap.Field {
-	return zap.String("project_id", projectId)
+// ProjectID is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
+func ProjectID(projectID string) zap.Field {
+	return zap.String("project_id", projectID)
 }
 
 // WorkerId is an id of the work source such as project id or chart name. (e.g. gitlab-org/gitlab).
