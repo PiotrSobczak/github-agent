@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	defaultObservabilityUsageReportingPeriod = 1 * time.Minute
+	defaultObservabilityUsageReportingPeriod = 10 * time.Second
 )
 
 func ApplyDefaults(config *kascfg.ConfigurationFile) {
