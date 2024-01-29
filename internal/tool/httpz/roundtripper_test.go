@@ -73,7 +73,7 @@ func TestUpgradeRoundTripper_HappyPath(t *testing.T) {
 	require.NoError(t, err)
 	rt := UpgradeRoundTripper{
 		Dialer:    &net.Dialer{},
-		TlsDialer: &tls.Dialer{},
+		TLSDialer: &tls.Dialer{},
 	}
 	resp, err := rt.RoundTrip(req)
 	require.NoError(t, err)

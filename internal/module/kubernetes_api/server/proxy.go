@@ -398,12 +398,12 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	// remove GitLab authorization headers (job token, session cookie etc)
 	delete(r.Header, httpz.AuthorizationHeader)
 	delete(r.Header, httpz.CookieHeader)
-	delete(r.Header, httpz.GitlabAgentIdHeader)
-	delete(r.Header, httpz.CsrfTokenHeader)
+	delete(r.Header, httpz.GitlabAgentIDHeader)
+	delete(r.Header, httpz.CSRFTokenHeader)
 	// remove GitLab authorization query parameters
 	query := r.URL.Query()
-	delete(query, httpz.GitlabAgentIdQueryParam)
-	delete(query, httpz.CsrfTokenQueryParam)
+	delete(query, httpz.GitlabAgentIDQueryParam)
+	delete(query, httpz.CSRFTokenQueryParam)
 	r.URL.RawQuery = query.Encode()
 
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
@@ -593,20 +593,20 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 		return agentID, nil
 	}
 	// Check the agent id header and return if it is present and a valid
-	agentIDHeader := r.Header[httpz.GitlabAgentIdHeader]
+	agentIDHeader := r.Header[httpz.GitlabAgentIDHeader]
 	if len(agentIDHeader) == 1 {
 		return parseAgentID(agentIDHeader[0])
 	}
 
 	// If multiple agent id headers are given we abort with a failure
 	if len(agentIDHeader) > 1 {
-		return 0, fmt.Errorf("%s header must have exactly one value", httpz.GitlabAgentIdHeader)
+		return 0, fmt.Errorf("%s header must have exactly one value", httpz.GitlabAgentIDHeader)
 	}
 
 	// Check the query parameters for a valid agent id
-	agentIDParam := r.URL.Query()[httpz.GitlabAgentIdQueryParam]
+	agentIDParam := r.URL.Query()[httpz.GitlabAgentIDQueryParam]
 	if len(agentIDParam) != 1 {
-		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIdHeader, httpz.GitlabAgentIdQueryParam)
+		return 0, fmt.Errorf("exactly one agent id must be provided either in the %q header or %q query parameter", httpz.GitlabAgentIDHeader, httpz.GitlabAgentIDQueryParam)
 	}
 
 	return parseAgentID(agentIDParam[0])
@@ -619,20 +619,20 @@ func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
 // has precedence and the query parameter is silently ignored.
 func getCSRFTokenForSessionCookieRequest(r *http.Request) (string, error) {
 	// Check the CSRF token header and return if it is present
-	csrfTokenHeader := r.Header[httpz.CsrfTokenHeader]
+	csrfTokenHeader := r.Header[httpz.CSRFTokenHeader]
 	if len(csrfTokenHeader) == 1 {
 		return csrfTokenHeader[0], nil
 	}
 
 	// If multiple CSRF tokens headers are given we abort with a failure
 	if len(csrfTokenHeader) > 1 {
-		return "", fmt.Errorf("%s header must have exactly one value", httpz.CsrfTokenHeader)
+		return "", fmt.Errorf("%s header must have exactly one value", httpz.CSRFTokenHeader)
 	}
 
 	// Check the query parameters for a valid CSRF token
-	csrfTokenParam := r.URL.Query()[httpz.CsrfTokenQueryParam]
+	csrfTokenParam := r.URL.Query()[httpz.CSRFTokenQueryParam]
 	if len(csrfTokenParam) != 1 {
-		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CsrfTokenHeader, httpz.CsrfTokenQueryParam)
+		return "", fmt.Errorf("exactly one CSRF token must be provided either in the %q header or %q query parameter", httpz.CSRFTokenHeader, httpz.CSRFTokenQueryParam)
 	}
 
 	return csrfTokenParam[0], nil
