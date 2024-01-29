@@ -59,9 +59,9 @@ func ProjectID(projectID string) zap.Field {
 	return zap.String("project_id", projectID)
 }
 
-// WorkerId is an id of the work source such as project id or chart name. (e.g. gitlab-org/gitlab).
-func WorkerId(workerId string) zap.Field {
-	return zap.String("worker_id", workerId)
+// WorkerID is an id of the work source such as project id or chart name. (e.g. gitlab-org/gitlab).
+func WorkerID(workerID string) zap.Field {
+	return zap.String("worker_id", workerID)
 }
 
 func TraceIdFromContext(ctx context.Context) zap.Field {

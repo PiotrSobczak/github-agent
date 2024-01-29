@@ -68,7 +68,7 @@ type workerFactory struct {
 
 func (f *workerFactory) New(agentID int64, source modagent.WorkSource[*agentcfg.ManifestProjectCF]) modagent.Worker {
 	project := source.Configuration()
-	l := f.log.With(logz.WorkerId(source.ID()))
+	l := f.log.With(logz.WorkerID(source.ID()))
 	return &worker{
 		log:               l,
 		agentID:           agentID,
