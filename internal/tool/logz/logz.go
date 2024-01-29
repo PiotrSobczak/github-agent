@@ -119,7 +119,7 @@ func URLPath(url string) zap.Field {
 	return zap.String("url_path", url)
 }
 
-func GrpcService(service string) zap.Field {
+func GRPCService(service string) zap.Field {
 	return zap.String("grpc_service", service)
 }
 
