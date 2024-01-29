@@ -123,7 +123,7 @@ func GRPCService(service string) zap.Field {
 	return zap.String("grpc_service", service)
 }
 
-func GrpcMethod(method string) zap.Field {
+func GRPCMethod(method string) zap.Field {
 	return zap.String("grpc_method", method)
 }
 

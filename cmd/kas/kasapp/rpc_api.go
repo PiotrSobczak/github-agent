@@ -68,7 +68,7 @@ func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) mo
 			Logger: f.log.With(
 				logz.TraceID(traceID),
 				logz.GRPCService(service),
-				logz.GrpcMethod(method),
+				logz.GRPCMethod(method),
 			),
 			StreamCtx: ctx,
 		},
