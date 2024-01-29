@@ -111,7 +111,7 @@ func URLPathPrefix(urlPrefix string) zap.Field {
 	return zap.String("url_path_prefix", urlPrefix)
 }
 
-func Url(url string) zap.Field {
+func URL(url string) zap.Field {
 	return zap.String("url", url)
 }
 

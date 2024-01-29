@@ -271,7 +271,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	}
 
 	if c.gitLabExternalURL.Hostname() != grUrl.Hostname() {
-		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.Url(c.gitLabExternalURL.Hostname()), logz.Url(grUrl.Hostname()))
+		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grUrl.Hostname()))
 		return reconciliationResult{status: Success}
 	}
 
