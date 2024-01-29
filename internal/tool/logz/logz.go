@@ -65,14 +65,14 @@ func WorkerID(workerID string) zap.Field {
 }
 
 func TraceIDFromContext(ctx context.Context) zap.Field {
-	return TraceId(trace.SpanContextFromContext(ctx).TraceID())
+	return TraceID(trace.SpanContextFromContext(ctx).TraceID())
 }
 
-func TraceId(traceId trace.TraceID) zap.Field {
-	if !traceId.IsValid() {
+func TraceID(traceID trace.TraceID) zap.Field {
+	if !traceID.IsValid() {
 		return zap.Skip()
 	}
-	return zap.String("trace_id", traceId.String())
+	return zap.String("trace_id", traceID.String())
 }
 
 // Use for any keys in Redis.
