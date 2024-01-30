@@ -16,10 +16,10 @@ import (
 )
 
 var (
-	_ tunserver.PollingQuerier = (*AggregatingQuerier)(nil)
+	_ tunserver.PollingGatewayURLQuerier = (*AggregatingQuerier)(nil)
 )
 
-func TestPollKasUrlsByAgentId_OnlyStartsSinglePoll(t *testing.T) {
+func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
@@ -28,15 +28,15 @@ func TestPollKasUrlsByAgentId_OnlyStartsSinglePoll(t *testing.T) {
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	go aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	go aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		assert.Fail(t, "unexpected call")
 	})
-	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		assert.Fail(t, "unexpected call")
 	})
 }
 
-func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
+func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
@@ -47,7 +47,7 @@ func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
 	call := 0
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		switch call {
 		case 0:
 			assert.Equal(t, []string{"url1", "url2"}, kasUrls)
@@ -58,7 +58,7 @@ func TestPollKasUrlsByAgentId_PollingCycle(t *testing.T) {
 	})
 }
 
-func TestPollKasUrlsByAgentId_CacheAfterStopped(t *testing.T) {
+func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	gomock.InOrder(
@@ -72,20 +72,20 @@ func TestPollKasUrlsByAgentId_CacheAfterStopped(t *testing.T) {
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithCancel(context.Background())
-	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		assert.Equal(t, []string{"url1"}, kasUrls)
 		cancel()
 	})
-	kasUrls := aq.CachedKasUrlsByAgentId(testhelpers.AgentId) // from cache
+	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentId) // from cache
 	assert.Equal(t, []string{"url1"}, kasUrls)
 	ctx, cancel = context.WithCancel(context.Background())
-	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		assert.Equal(t, []string{"url2"}, kasUrls) // from redis
 		cancel()
 	})
 }
 
-func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
+func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
@@ -99,7 +99,7 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentId).
 			DoAndReturn(func(ctx context.Context, agentId int64) ([]string, error) {
 				close(start1)                      // start concurrent query
-				assert.Eventually(t, func() bool { // wait for aq.PollKasUrlsByAgentId() to register second callback
+				assert.Eventually(t, func() bool { // wait for aq.PollGatewayURLs() to register second callback
 					aq.mu.Lock()
 					defer aq.mu.Unlock()
 					return len(aq.listeners[agentId].consumers) == 2
@@ -110,7 +110,7 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	count1 := 0
-	go aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	go aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		switch count1 {
 		case 0:
 			assert.Equal(t, []string{"url1"}, kasUrls) // first call
@@ -122,12 +122,12 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 		count1++
 	})
 	<-start1
-	kasUrls := aq.CachedKasUrlsByAgentId(testhelpers.AgentId)
+	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentId)
 	assert.Equal(t, []string{"url1"}, kasUrls) // from cache
 	count2 := 0
 	ctx2, cancel2 := context.WithCancel(context.Background())
 	defer cancel2()
-	aq.PollKasUrlsByAgentId(ctx2, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx2, testhelpers.AgentId, func(kasUrls []string) {
 		switch count2 {
 		case 0:
 			assert.Equal(t, []string{"url2"}, kasUrls) // from redis
@@ -140,7 +140,7 @@ func TestPollKasUrlsByAgentId_CacheWhenRunning(t *testing.T) {
 	assert.EqualValues(t, 1, count2)
 }
 
-func TestPollKasUrlsByAgentId_GcRemovesExpiredCache(t *testing.T) {
+func TestPollGatewayURLs_GcRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
@@ -151,7 +151,7 @@ func TestPollKasUrlsByAgentId_GcRemovesExpiredCache(t *testing.T) {
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), gcPeriod)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	aq.PollKasUrlsByAgentId(ctx, testhelpers.AgentId, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentId, func(kasUrls []string) {
 		cancel()
 	})
 	ctx, cancel = context.WithCancel(context.Background())
@@ -162,6 +162,6 @@ func TestPollKasUrlsByAgentId_GcRemovesExpiredCache(t *testing.T) {
 		_ = aq.Run(ctx)
 	})
 	time.Sleep(gcPeriod * 2)
-	kasUrls := aq.CachedKasUrlsByAgentId(testhelpers.AgentId)
+	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentId)
 	assert.Empty(t, kasUrls)
 }

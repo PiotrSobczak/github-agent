@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
+	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -22,6 +22,7 @@ const (
 	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
 	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
 	// that is forwarding the request to an agentk.
+	// TODO move to ../kas
 	RoutingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
 
 	routingDurationMetricName = "tunnel_routing_duration"
@@ -50,22 +51,17 @@ type TunnelFinder interface {
 	FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle)
 }
 
-// PollKasUrlsByAgentIdCallback is called periodically with found kas URLs for a particular agent id.
-type PollKasUrlsByAgentIdCallback func(kasUrls []string)
-
-type PollingQuerier interface {
-	PollKasUrlsByAgentId(ctx context.Context, agentId int64, cb PollKasUrlsByAgentIdCallback)
-	CachedKasUrlsByAgentId(agentId int64) []string
+type GatewayFinderFactory interface {
+	// GatewayFinderForStream
+	// It returns an error, compatible with gRPC status package.
+	GatewayFinderForStream(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
 }
 
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
-	kasPool          grpctool.PoolInterface
-	tunnelQuerier    PollingQuerier
-	tunnelFinder     TunnelFinder
-	ownPrivateApiUrl string
-	pollConfig       retry.PollConfigFactory
+	gatewayFinder GatewayFinderFactory
+	tunnelFinder  TunnelFinder
 	// internalServer is the internal gRPC server for use inside of kas.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	internalServer grpc.ServiceRegistrar
@@ -76,30 +72,24 @@ type Router struct {
 	routingDuration   otelmetric.Float64Histogram
 	routingTimeout    otelmetric.Int64Counter
 	tunnelFindTimeout time.Duration
-	tryNewKasInterval time.Duration
 }
 
-func NewRouter(kasPool grpctool.PoolInterface, tunnelQuerier PollingQuerier, tunnelFinder TunnelFinder, ownPrivateApiUrl string,
-	internalServer, privateApiServer grpc.ServiceRegistrar, pollConfig retry.PollConfigFactory,
-	tunnelFindTimeout, tryNewKasInterval time.Duration,
-	tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
+func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
+	internalServer, privateApiServer grpc.ServiceRegistrar,
+	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	routingDuration, timeoutCounter, err := constructKasRoutingMetrics(dm)
 	if err != nil {
 		return nil, err
 	}
 	return &Router{
-		kasPool:           kasPool,
-		tunnelQuerier:     tunnelQuerier,
+		gatewayFinder:     gatewayFinder,
 		tunnelFinder:      tunnelFinder,
-		ownPrivateApiUrl:  ownPrivateApiUrl,
-		pollConfig:        pollConfig,
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
 		tracer:            tp.Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    timeoutCounter,
 		tunnelFindTimeout: tunnelFindTimeout,
-		tryNewKasInterval: tryNewKasInterval,
 	}, nil
 }
 
@@ -165,6 +155,7 @@ func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.Ser
 	}
 }
 
+// TODO: this will be removed once the refactoring is done.
 func agentIdFromMeta(md metadata.MD) (int64, error) {
 	val := md.Get(RoutingAgentIDMetadataKey)
 	if len(val) != 1 {
