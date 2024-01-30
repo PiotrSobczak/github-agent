@@ -287,25 +287,48 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	require.NoError(t, err)
 	routingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
 	require.NoError(t, err)
+
+	kasPool := grpctool.NewPool(log, rep,
+		credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}),
+	)
+	defer func() {
+		assert.NoError(t, kasPool.Close())
+	}()
+	gff := NewMockGatewayFinderFactory(ctrl)
+	gff.EXPECT().
+		GatewayFinderForStream(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
+			ctx := stream.Context()
+			l := rpcAPI.Log()
+			md, _ := metadata.FromIncomingContext(ctx)
+			gf := NewGatewayFinder(
+				l,
+				kasPool,
+				querier,
+				rpcAPI,
+				grpc.ServerTransportStreamFromContext(ctx).Method(),
+				"grpc://"+privateApiServerListener.Addr().String(),
+				testhelpers.AgentId,
+				metadata.NewOutgoingContext(ctx, md),
+				testhelpers.NewPollConfig(time.Minute),
+				20*time.Millisecond,
+			)
+			return gf, l, testhelpers.AgentId, nil
+		})
+
 	r := &Router{
-		kasPool: grpctool.NewPool(log, rep,
-			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
-			grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
-				<-ctx.Done()
-				return nil, ctx.Err()
-			}),
-		),
-		gatewayQuerier:    querier,
+		gatewayFinder:     gff,
 		tunnelFinder:      finder,
-		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:        testhelpers.NewPollConfig(time.Minute),
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    routingTimeout,
 		tunnelFindTimeout: 100 * time.Millisecond,
-		tryNewKasInterval: 20 * time.Millisecond,
 	}
 	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group
@@ -446,22 +469,45 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	require.NoError(t, err)
 	kasRoutingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
 	require.NoError(t, err)
+
+	kasPool := grpctool.NewPool(log, rep,
+		credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
+	)
+	defer func() {
+		assert.NoError(t, kasPool.Close())
+	}()
+	gff := NewMockGatewayFinderFactory(ctrl)
+	gff.EXPECT().
+		GatewayFinderForStream(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
+			ctx := stream.Context()
+			l := rpcAPI.Log()
+			md, _ := metadata.FromIncomingContext(ctx)
+			gf := NewGatewayFinder(
+				l,
+				kasPool,
+				querier,
+				rpcAPI,
+				grpc.ServerTransportStreamFromContext(ctx).Method(),
+				"grpc://"+privateApiServerListener.Addr().String(),
+				testhelpers.AgentId,
+				metadata.NewOutgoingContext(ctx, md),
+				testhelpers.NewPollConfig(time.Minute),
+				// We don't want any nondeterministic polls to other KAS
+				5*time.Second,
+			)
+			return gf, l, testhelpers.AgentId, nil
+		})
+
 	r := &Router{
-		kasPool: grpctool.NewPool(log, rep,
-			credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
-		),
-		gatewayQuerier:    querier,
+		gatewayFinder:     gff,
 		tunnelFinder:      finder,
-		ownPrivateApiUrl:  "grpc://" + privateApiServerListener.Addr().String(),
-		pollConfig:        testhelpers.NewPollConfig(time.Minute),
 		internalServer:    internalServer,
 		privateApiServer:  privateApiServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   kasRoutingDuration,
 		routingTimeout:    kasRoutingTimeout,
 		tunnelFindTimeout: 20 * time.Second,
-		// We don't want any nondeterministic polls to other KAS
-		tryNewKasInterval: 5 * time.Second,
 	}
 	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group

@@ -259,15 +259,17 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	))
 	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvApi, dt, pollConfig, routingCachePeriod)
 	kasToAgentRouter, err := tunserver.NewRouter(
-		privateApiSrv.kasPool,
-		gatewayQuerier,
+		&kas.GatewayFinderFactory{
+			KasPool:               privateApiSrv.kasPool,
+			GatewayQuerier:        gatewayQuerier,
+			OwnPrivateAPIURL:      privateApiSrv.ownUrl,
+			PollConfig:            pollConfig,
+			TryNewGatewayInterval: routingTryNewKasInterval,
+		},
 		agentSrv.tunnelRegistry,
-		privateApiSrv.ownUrl,
 		internalSrv.server,
 		privateApiSrv,
-		pollConfig,
 		routingTunnelFindTimeout,
-		routingTryNewKasInterval,
 		tp,
 		dm)
 	if err != nil {

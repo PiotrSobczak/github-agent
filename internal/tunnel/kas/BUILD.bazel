@@ -5,6 +5,7 @@ go_library(
     name = "kas",
     srcs = [
         "aggregating_querier.go",
+        "gateway_finder_factory.go",
         "registry.go",
         "registry_stripe.go",
         "tracker.go",
@@ -27,7 +28,9 @@ go_library(
         "@io_opentelemetry_go_otel//attribute",
         "@io_opentelemetry_go_otel//codes",
         "@io_opentelemetry_go_otel_trace//:trace",
+        "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//status",
         "@org_uber_go_zap//:zap",
     ],

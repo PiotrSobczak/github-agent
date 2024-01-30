@@ -12,9 +12,9 @@ import (
 	otelcodes "go.opentelemetry.io/otel/codes"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
+	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -32,49 +32,36 @@ var (
 func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
 	ctx := stream.Context()
-	md, _ := metadata.FromIncomingContext(ctx)
-	agentId, err := agentIdFromMeta(md)
-	if err != nil {
-		return err
-	}
 	rpcApi := modshared.RPCAPIFromContext(ctx)
 
 	// 1. find a ready, suitable gateway tunserver
-	rt, err := r.findReadyGateway(ctx, rpcApi, md, agentId)
+	rg, log, err := r.findReadyGateway(ctx, stream, rpcApi)
 	if err != nil {
 		return err
 	}
-	defer rt.Done()
+	defer rg.Done()
 
 	// 2. start streaming via the found gateway tunserver
 	f := kasStreamForwarder{
-		log:    rpcApi.Log().With(logz.AgentId(agentId), logz.KasUrl(rt.URL)),
+		log:    log.With(logz.KasUrl(rg.URL)),
 		rpcApi: rpcApi,
 	}
-	return f.ForwardStream(rt.Stream, stream)
+	return f.ForwardStream(rg.Stream, stream)
 }
 
-func (r *Router) findReadyGateway(ctx context.Context, rpcApi modshared.RPCAPI, md metadata.MD, agentId int64) (ReadyGateway, error) {
+func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream, rpcApi modshared.RPCAPI) (ReadyGateway, *zap.Logger, error) {
 	startRouting := time.Now()
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
-	log := rpcApi.Log().With(logz.AgentId(agentId))
-	tf := NewGatewayFinder(
-		log,
-		r.kasPool,
-		r.gatewayQuerier,
-		rpcApi,
-		grpc.ServerTransportStreamFromContext(ctx).Method(),
-		r.ownPrivateApiUrl,
-		agentId,
-		metadata.NewOutgoingContext(ctx, md),
-		r.pollConfig,
-		r.tryNewKasInterval,
-	)
+
+	gf, log, agentID, err := r.gatewayFinder.GatewayFinderForStream(stream, rpcApi)
+	if err != nil {
+		return ReadyGateway{}, nil, err
+	}
 	findCtx, findCancel := context.WithTimeout(findCtx, r.tunnelFindTimeout)
 	defer findCancel()
 
-	rt, err := tf.Find(findCtx)
+	rg, err := gf.Find(findCtx)
 	if err != nil {
 		switch { // Order is important here.
 		case ctx.Err() != nil: // Incoming stream cancelled.
@@ -85,18 +72,18 @@ func (r *Router) findReadyGateway(ctx context.Context, rpcApi modshared.RPCAPI, 
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return ReadyGateway{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
+			return ReadyGateway{}, nil, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			r.routingTimeout.Add(context.Background(), 1) // nolint: contextcheck
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
-			rpcApi.HandleProcessingError(log, agentId, "Agent connection not found", errors.New(findCtxErr.Error()))
-			return ReadyGateway{}, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
+			rpcApi.HandleProcessingError(log, agentID, "Agent connection not found", errors.New(findCtxErr.Error()))
+			return ReadyGateway{}, nil, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
-			return ReadyGateway{}, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
+			return ReadyGateway{}, nil, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
 		}
 	}
 	r.routingDuration.Record( // nolint: contextcheck
@@ -105,5 +92,5 @@ func (r *Router) findReadyGateway(ctx context.Context, rpcApi modshared.RPCAPI, 
 		otelmetric.WithAttributeSet(routingStatusSuccessAttrSet),
 	)
 	span.SetStatus(otelcodes.Ok, "")
-	return rt, nil
+	return rg, log, nil
 }
