@@ -5,7 +5,6 @@ go_library(
     name = "server",
     srcs = [
         "factory.go",
-        "module.go",
         "server.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/server",
@@ -26,7 +25,7 @@ go_library(
 go_custom_test(
     name = "server_test",
     srcs = [
-        "module_test.go",
+        "factory_test.go",
         "server_test.go",
     ],
     embed = [":server"],

@@ -29,7 +29,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		agentQuerier: f.AgentQuerier,
 	})
 
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: agent_tracker.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {

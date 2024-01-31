@@ -40,7 +40,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		)),
 		gitLabExternalURL: config.Config.Gitlab.GetExternalUrl(),
 	})
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: agent_configuration.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {

@@ -13,7 +13,9 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	s := newServer(config.GitLabClient)
 	rpc.RegisterGitlabAccessServer(config.AgentServer, s)
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: gitlab_access.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {

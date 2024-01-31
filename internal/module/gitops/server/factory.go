@@ -32,7 +32,9 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	s := newServerFromConfig(config)
 	rpc.RegisterGitopsServer(config.AgentServer, s)
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: gitops.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {

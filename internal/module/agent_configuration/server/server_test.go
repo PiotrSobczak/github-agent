@@ -46,7 +46,6 @@ const (
 var (
 	projectID = "some/project"
 
-	_ modserver.Module             = (*module)(nil)
 	_ modserver.Factory            = (*Factory)(nil)
 	_ modserver.ApplyDefaults      = ApplyDefaults
 	_ rpc.AgentConfigurationServer = (*server)(nil)

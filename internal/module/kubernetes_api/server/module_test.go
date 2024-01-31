@@ -6,7 +6,6 @@ import (
 
 var (
 	_ modserver.Module        = &module{}
-	_ modserver.Module        = &nopModule{}
 	_ modserver.Factory       = &Factory{}
 	_ modserver.ApplyDefaults = ApplyDefaults
 )

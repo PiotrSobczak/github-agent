@@ -27,7 +27,6 @@ import (
 )
 
 var (
-	_ modserver.Module               = &module{}
 	_ modserver.Factory              = &Factory{}
 	_ rpc.ConfigurationProjectServer = &server{}
 	_ gitaly.FetchVisitor            = (*configVisitor)(nil)

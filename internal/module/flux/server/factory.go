@@ -80,7 +80,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			),
 		},
 	})
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: flux.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {
