@@ -34,7 +34,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			getAgentInfoJitter,
 		)),
 	})
-	return &module{}, nil
+	return &modserver.NopModule{
+		ModuleName: reverse_tunnel.ModuleName,
+	}, nil
 }
 
 func (f *Factory) Name() string {

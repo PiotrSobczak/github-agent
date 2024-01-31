@@ -44,7 +44,9 @@ type Factory struct {
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	k8sAPI := config.Config.Agent.KubernetesApi
 	if k8sAPI == nil {
-		return nopModule{}, nil
+		return &modserver.NopModule{
+			ModuleName: kubernetes_api.ModuleName,
+		}, nil
 	}
 	listenCfg := k8sAPI.Listen
 	certFile := listenCfg.CertificateFile

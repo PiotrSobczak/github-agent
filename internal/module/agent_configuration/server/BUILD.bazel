@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "defaulting.go",
         "factory.go",
-        "module.go",
         "server.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/server",

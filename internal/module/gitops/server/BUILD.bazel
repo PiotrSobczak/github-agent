@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "defaulting.go",
         "factory.go",
-        "module.go",
         "project_info_client.go",
         "server.go",
         "visitor.go",

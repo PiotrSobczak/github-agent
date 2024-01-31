@@ -5,6 +5,5 @@ import (
 )
 
 var (
-	_ modserver.Module  = &module{}
 	_ modserver.Factory = &Factory{}
 )

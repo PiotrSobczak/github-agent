@@ -34,14 +34,3 @@ func (m *module) Run(ctx context.Context) error {
 func (m *module) Name() string {
 	return kubernetes_api.ModuleName
 }
-
-type nopModule struct {
-}
-
-func (m nopModule) Run(ctx context.Context) error {
-	return nil
-}
-
-func (m nopModule) Name() string {
-	return kubernetes_api.ModuleName
-}

@@ -18,6 +18,10 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+var (
+	_ modserver.Factory = (*Factory)(nil)
+)
+
 func TestRegister(t *testing.T) {
 	mockRPCAPI, mockAgentTracker, s, req, ctx := setupServer(t)
 
