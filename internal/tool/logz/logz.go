@@ -35,12 +35,12 @@ func IsWebSocket(isWebSocket bool) zap.Field {
 	return zap.Bool("is_websocket", isWebSocket)
 }
 
-func AgentId(agentId int64) zap.Field {
-	return zap.Int64("agent_id", agentId)
+func AgentID(agentID int64) zap.Field {
+	return zap.Int64("agent_id", agentID)
 }
 
-func CommitId(commitId string) zap.Field {
-	return zap.String("commit_id", commitId)
+func CommitID(commitID string) zap.Field {
+	return zap.String("commit_id", commitID)
 }
 
 func GitRef(gitRef string) zap.Field {
@@ -54,25 +54,25 @@ func NumberOfFilesSent(n uint32) zap.Field {
 	return zap.Uint32("files_sent", n)
 }
 
-// ProjectId is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
-func ProjectId(projectId string) zap.Field {
-	return zap.String("project_id", projectId)
+// ProjectID is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
+func ProjectID(projectID string) zap.Field {
+	return zap.String("project_id", projectID)
 }
 
-// WorkerId is an id of the work source such as project id or chart name. (e.g. gitlab-org/gitlab).
-func WorkerId(workerId string) zap.Field {
-	return zap.String("worker_id", workerId)
+// WorkerID is an id of the work source such as project id or chart name. (e.g. gitlab-org/gitlab).
+func WorkerID(workerID string) zap.Field {
+	return zap.String("worker_id", workerID)
 }
 
-func TraceIdFromContext(ctx context.Context) zap.Field {
-	return TraceId(trace.SpanContextFromContext(ctx).TraceID())
+func TraceIDFromContext(ctx context.Context) zap.Field {
+	return TraceID(trace.SpanContextFromContext(ctx).TraceID())
 }
 
-func TraceId(traceId trace.TraceID) zap.Field {
-	if !traceId.IsValid() {
+func TraceID(traceID trace.TraceID) zap.Field {
+	if !traceID.IsValid() {
 		return zap.Skip()
 	}
-	return zap.String("trace_id", traceId.String())
+	return zap.String("trace_id", traceID.String())
 }
 
 // Use for any keys in Redis.
@@ -99,31 +99,31 @@ func ModuleName(name string) zap.Field {
 	return zap.String("mod_name", name)
 }
 
-func KasUrl(kasUrl string) zap.Field {
-	return zap.String("kas_url", kasUrl)
+func KASURL(kasURL string) zap.Field {
+	return zap.String("kas_url", kasURL)
 }
 
-func PoolConnectionUrl(poolConnUrl string) zap.Field {
-	return zap.String("pool_conn_url", poolConnUrl)
+func PoolConnectionURL(poolConnURL string) zap.Field {
+	return zap.String("pool_conn_url", poolConnURL)
 }
 
-func UrlPathPrefix(urlPrefix string) zap.Field {
+func URLPathPrefix(urlPrefix string) zap.Field {
 	return zap.String("url_path_prefix", urlPrefix)
 }
 
-func Url(url string) zap.Field {
+func URL(url string) zap.Field {
 	return zap.String("url", url)
 }
 
-func UrlPath(url string) zap.Field {
+func URLPath(url string) zap.Field {
 	return zap.String("url_path", url)
 }
 
-func GrpcService(service string) zap.Field {
+func GRPCService(service string) zap.Field {
 	return zap.String("grpc_service", service)
 }
 
-func GrpcMethod(method string) zap.Field {
+func GRPCMethod(method string) zap.Field {
 	return zap.String("grpc_method", method)
 }
 
@@ -147,8 +147,8 @@ func StatusCode(code int32) zap.Field {
 	return zap.Int32("status_code", code)
 }
 
-func RequestId(requestId string) zap.Field {
-	return zap.String("request_id", requestId)
+func RequestID(requestID string) zap.Field {
+	return zap.String("request_id", requestID)
 }
 
 func DurationInMilliseconds(duration time.Duration) zap.Field {
@@ -163,7 +163,7 @@ func WorkspaceDataCount(count int) zap.Field {
 	return zap.Int("workspace_data_count", count)
 }
 
-func ProtoJsonValue(key string, value proto.Message) zap.Field {
+func ProtoJSONValue(key string, value proto.Message) zap.Field {
 	return zap.Inline(zapcore.ObjectMarshalerFunc(func(encoder zapcore.ObjectEncoder) error {
 		data, err := protojson.Marshal(value)
 		if err != nil {
@@ -198,7 +198,7 @@ func ProjectsToReconcile(p []string) zap.Field {
 	return zap.Strings("projects_to_reconcile", p)
 }
 
-func GitRepositoryUrl(url string) zap.Field {
+func GitRepositoryURL(url string) zap.Field {
 	return zap.String("gitrepository_url", url)
 }
 

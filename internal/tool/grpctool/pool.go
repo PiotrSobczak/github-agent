@@ -104,7 +104,7 @@ func (p *Pool) Close() error {
 	defer p.mu.Unlock()
 	for targetURL, conn := range p.conns {
 		delete(p.conns, targetURL)
-		log := p.log.With(logz.PoolConnectionUrl(targetURL))
+		log := p.log.With(logz.PoolConnectionURL(targetURL))
 		if conn.numUsers > 0 {
 			log.Sugar().Warnf("Closing pool connection that is being used by %d callers", conn.numUsers)
 		}
@@ -133,9 +133,9 @@ func (p *Pool) runGcLocked() {
 			delete(p.conns, targetURL)
 			err := conn.Close()
 			if err != nil {
-				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionUrl(targetURL)), "Error closing idle pool connection", err)
+				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionURL(targetURL)), "Error closing idle pool connection", err)
 			} else {
-				p.log.Debug("Closed idle pool connection", logz.PoolConnectionUrl(targetURL))
+				p.log.Debug("Closed idle pool connection", logz.PoolConnectionURL(targetURL))
 			}
 		}
 	}

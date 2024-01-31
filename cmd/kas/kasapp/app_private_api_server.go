@@ -76,7 +76,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	if err != nil {
 		return nil, err
 	}
-	log.Info("Using own private API URL", logz.Url(ownUrl))
+	log.Info("Using own private API URL", logz.URL(ownUrl))
 
 	ownHost := os.Getenv(envVarOwnPrivateApiHost)
 

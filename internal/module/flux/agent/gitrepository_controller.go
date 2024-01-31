@@ -271,7 +271,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	}
 
 	if c.gitLabExternalURL.Hostname() != grUrl.Hostname() {
-		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.Url(c.gitLabExternalURL.Hostname()), logz.Url(grUrl.Hostname()))
+		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grUrl.Hostname()))
 		return reconciliationResult{status: Success}
 	}
 
@@ -280,7 +280,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to extract GitLab project path from URL: %w", err)}
 	}
 
-	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryUrl(gitRepository.Spec.URL), logz.ProjectId(gitRepositoryGitLabPath))
+	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
 	secret := newWebhookReceiverSecret(c.agentID, &gitRepository)

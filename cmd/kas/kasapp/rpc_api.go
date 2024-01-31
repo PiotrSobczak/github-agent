@@ -66,9 +66,9 @@ func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) mo
 	return &serverRpcApi{
 		RPCAPIStub: modshared.RPCAPIStub{
 			Logger: f.log.With(
-				logz.TraceId(traceID),
-				logz.GrpcService(service),
-				logz.GrpcMethod(method),
+				logz.TraceID(traceID),
+				logz.GRPCService(service),
+				logz.GRPCMethod(method),
 			),
 			StreamCtx: ctx,
 		},

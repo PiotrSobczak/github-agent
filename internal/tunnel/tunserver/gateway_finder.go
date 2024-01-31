@@ -202,7 +202,7 @@ func (f *gatewayFinder) tryGatewayLocked(gatewayURL string) {
 }
 
 func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
-	log := f.log.With(logz.KasUrl(gatewayURL)) // nolint:govet
+	log := f.log.With(logz.KASURL(gatewayURL)) // nolint:govet
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false

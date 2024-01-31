@@ -259,14 +259,14 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		}
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
-		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentId(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
+		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
 
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
 	}
 
-	r.log.Debug("Registering agent tunnel", logz.AgentId(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
+	r.log.Debug("Registering agent tunnel", logz.AgentID(agentId), logz.TunnelsByAgent(len(r.tunsByAgentId[agentId].tuns)))
 
 	// 2. Register the tunnel
 	shouldRegister := false
@@ -310,7 +310,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentId i
 		err := r.tunnelTracker.RegisterTunnel(contextWithoutCancel(ctx), r.ttl, agentId)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentId(agentId)), agentId, "Failed to register tunnel", err) // nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentId)), agentId, "Failed to register tunnel", err) // nolint:contextcheck
 		}
 	}, waitForIO
 }
@@ -320,7 +320,7 @@ func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tu
 	info := r.tunsByAgentId[agentId]
 	delete(info.tuns, toUnreg)
 
-	r.log.Debug("Unregistering agent tunnel", logz.AgentId(agentId), logz.TunnelsByAgent(len(info.tuns)))
+	r.log.Debug("Unregistering agent tunnel", logz.AgentID(agentId), logz.TunnelsByAgent(len(info.tuns)))
 	if len(info.tuns) == 0 {
 		// Last tunnel for this agentId had been used. However, don't unregister it immediately. Agentk will
 		// almost certainly establish more connections to compensate for the lack of available ones. If we
@@ -344,7 +344,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentId int64) 
 		err := r.tunnelTracker.UnregisterTunnel(contextWithoutCancel(ctx), agentId)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentId(agentId)), agentId, "Failed to unregister tunnel", err) // nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentId)), agentId, "Failed to unregister tunnel", err) // nolint:contextcheck
 		}
 	}, waitForIO
 }

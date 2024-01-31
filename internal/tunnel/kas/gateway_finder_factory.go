@@ -36,7 +36,7 @@ func (f *GatewayFinderFactory) GatewayFinderForStream(stream grpc.ServerStream, 
 		return nil, nil, 0, err // returns gRPC status error
 	}
 
-	log := rpcAPI.Log().With(logz.AgentId(agentID))
+	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	gf := tunserver.NewGatewayFinder(
 		log,
 		f.KasPool,
