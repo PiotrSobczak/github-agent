@@ -25,7 +25,7 @@ const (
 
 var (
 	_ ExpiringHash[int, int]    = (*RedisExpiringHash[int, int])(nil)
-	_ ExpiringHashApi[int, int] = (*RedisExpiringHashApi[int, int])(nil)
+	_ ExpiringHashAPI[int, int] = (*RedisExpiringHashApi[int, int])(nil)
 )
 
 func TestExpiringHash_Set(t *testing.T) {

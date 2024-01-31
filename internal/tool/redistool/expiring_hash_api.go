@@ -10,9 +10,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// ExpiringHashApi represents a low-level API to work with a two-level hash: key K1 -> hashKey K2 -> value []byte.
+// ExpiringHashAPI represents a low-level API to work with a two-level hash: key K1 -> hashKey K2 -> value []byte.
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
-type ExpiringHashApi[K1 any, K2 any] interface {
+type ExpiringHashAPI[K1 any, K2 any] interface {
 	SetBuilder() SetBuilder[K1, K2]
 	Unset(ctx context.Context, key K1, hashKey K2) error
 	Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error)
