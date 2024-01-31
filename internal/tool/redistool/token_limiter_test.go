@@ -72,13 +72,13 @@ func TestTokenLimiterOverLimit(t *testing.T) {
 }
 
 func TestTokenLimiterNotAllowedWhenGetError(t *testing.T) {
-	ctx, rpcApi, client, limiter, key := setup(t)
+	ctx, rpcAPI, client, limiter, key := setup(t)
 	err := errors.New("test connection error")
 	client.EXPECT().
 		Do(gomock.Any(), rmock.Match("GET", key)).
 		Return(rmock.ErrorResult(err))
 
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		HandleProcessingError("redistool.TokenLimiter: error retrieving minute bucket count", err)
 
 	require.False(t, limiter.Allow(ctx), "Do not allow when there is a connection error")
@@ -86,7 +86,7 @@ func TestTokenLimiterNotAllowedWhenGetError(t *testing.T) {
 
 func TestTokenLimiterNotAllowedWhenIncrError(t *testing.T) {
 	err := errors.New("test connection error")
-	ctx, rpcApi, client, limiter, key := setup(t)
+	ctx, rpcAPI, client, limiter, key := setup(t)
 
 	client.EXPECT().
 		Do(gomock.Any(), rmock.Match("GET", key)).
@@ -99,7 +99,7 @@ func TestTokenLimiterNotAllowedWhenIncrError(t *testing.T) {
 			rmock.Match("EXEC"),
 		).
 		Return([]rueidis.RedisResult{rmock.ErrorResult(err)})
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		HandleProcessingError("redistool.TokenLimiter: error while incrementing token key count", matcher.ErrorIs(err))
 
 	require.False(t, limiter.Allow(ctx), "Do not allow when there is a connection error")
@@ -108,21 +108,21 @@ func TestTokenLimiterNotAllowedWhenIncrError(t *testing.T) {
 func setup(t *testing.T) (context.Context, *MockRpcApi, *rmock.Client, *TokenLimiter, string) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
-	rpcApi := NewMockRpcApi(ctrl)
-	rpcApi.EXPECT().
+	rpcAPI := NewMockRpcApi(ctrl)
+	rpcAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
 		AnyTimes()
 
 	limiter := NewTokenLimiter(client, "key_prefix", 1,
 		func(ctx context.Context) RpcApi {
-			rpcApi.EXPECT().
+			rpcAPI.EXPECT().
 				RequestKey().
 				Return(api.AgentToken2key(ctx.Value(ctxKey).(api.AgentToken)))
-			return rpcApi
+			return rpcAPI
 		})
 	limiter.clock = clock_testing.NewFakePassiveClock(time.Unix(100, 0))
 	ctx := context.WithValue(context.Background(), ctxKey, testhelpers.AgentkToken) // nolint: staticcheck
 	key := buildTokenLimiterKey(limiter.keyPrefix, api.AgentToken2key(testhelpers.AgentkToken), byte(limiter.clock.Now().UTC().Minute()))
-	return ctx, rpcApi, client, limiter, key
+	return ctx, rpcAPI, client, limiter, key
 }
