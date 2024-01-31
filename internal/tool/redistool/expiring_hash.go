@@ -58,7 +58,7 @@ type RedisExpiringHash[K1 comparable, K2 comparable] struct {
 	key1ToRedisKey KeyToRedisKey[K1]
 	key2ToRedisKey KeyToRedisKey[K2]
 	ttl            time.Duration
-	api            RedisExpiringHashApi[K1, K2]
+	api            RedisExpiringHashAPI[K1, K2]
 	data           map[K1]map[K2]*ExpiringValue // key -> hash key -> value
 }
 
@@ -69,7 +69,7 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](client rueidis.Client, k
 		key1ToRedisKey: key1ToRedisKey,
 		key2ToRedisKey: key2ToRedisKey,
 		ttl:            ttl,
-		api: RedisExpiringHashApi[K1, K2]{
+		api: RedisExpiringHashAPI[K1, K2]{
 			Client:         client,
 			Key1ToRedisKey: key1ToRedisKey,
 			Key2ToRedisKey: key2ToRedisKey,
