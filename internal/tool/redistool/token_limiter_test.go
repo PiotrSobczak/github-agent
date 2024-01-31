@@ -115,7 +115,7 @@ func setup(t *testing.T) (context.Context, *MockRpcApi, *rmock.Client, *TokenLim
 		AnyTimes()
 
 	limiter := NewTokenLimiter(client, "key_prefix", 1,
-		func(ctx context.Context) RpcApi {
+		func(ctx context.Context) RPCAPI {
 			rpcAPI.EXPECT().
 				RequestKey().
 				Return(api.AgentToken2key(ctx.Value(ctxKey).(api.AgentToken)))

@@ -12,7 +12,7 @@ import (
 	"k8s.io/utils/clock"
 )
 
-type RpcApi interface {
+type RPCAPI interface {
 	Log() *zap.Logger
 	HandleProcessingError(msg string, err error)
 	RequestKey() []byte
@@ -24,12 +24,12 @@ type TokenLimiter struct {
 	clock          clock.PassiveClock
 	keyPrefix      string
 	limitPerMinute uint64
-	getApi         func(context.Context) RpcApi
+	getApi         func(context.Context) RPCAPI
 }
 
 // NewTokenLimiter returns a new TokenLimiter
 func NewTokenLimiter(redisClient rueidis.Client, keyPrefix string,
-	limitPerMinute uint64, getApi func(context.Context) RpcApi) *TokenLimiter {
+	limitPerMinute uint64, getApi func(context.Context) RPCAPI) *TokenLimiter {
 	return &TokenLimiter{
 		redisClient:    redisClient,
 		clock:          clock.RealClock{},
