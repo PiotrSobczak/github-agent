@@ -25,7 +25,7 @@ const (
 
 var (
 	_ ExpiringHash[int, int]    = (*RedisExpiringHash[int, int])(nil)
-	_ ExpiringHashApi[int, int] = (*RedisExpiringHashApi[int, int])(nil)
+	_ ExpiringHashAPI[int, int] = (*RedisExpiringHashAPI[int, int])(nil)
 )
 
 func TestExpiringHash_Set(t *testing.T) {
@@ -475,9 +475,9 @@ func getHash(t *testing.T, client rueidis.Client, key string) map[string]string 
 func equalHash(t *testing.T, client rueidis.Client, key string, hashKey int64, value []byte) {
 	hash := getHash(t, client, key)
 	require.Len(t, hash, 1)
-	connectionIdStr := strconv.FormatInt(hashKey, 10)
-	require.Contains(t, hash, connectionIdStr)
-	val := hash[connectionIdStr]
+	connectionIDStr := strconv.FormatInt(hashKey, 10)
+	require.Contains(t, hash, connectionIDStr)
+	val := hash[connectionIDStr]
 	var msg ExpiringValue
 	err := proto.Unmarshal([]byte(val), &msg)
 	require.NoError(t, err)

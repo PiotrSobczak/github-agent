@@ -44,13 +44,13 @@ func (c *ErrCacher[K]) GetError(ctx context.Context, key K) error {
 	return e
 }
 
-func (c *ErrCacher[K]) CacheError(ctx context.Context, key K, err error, errTtl time.Duration) {
+func (c *ErrCacher[K]) CacheError(ctx context.Context, key K, err error, errTTL time.Duration) {
 	data, err := c.ErrMarshaler.Marshal(err)
 	if err != nil {
 		c.ErrRep.HandleProcessingError(ctx, c.Log, "Failed to marshal error for caching", err)
 		return
 	}
-	setCmd := c.Client.B().Set().Key(c.KeyToRedisKey(key)).Value(rueidis.BinaryString(data)).Px(errTtl).Build()
+	setCmd := c.Client.B().Set().Key(c.KeyToRedisKey(key)).Value(rueidis.BinaryString(data)).Px(errTTL).Build()
 	err = c.Client.Do(ctx, setCmd).Error()
 	if err != nil {
 		c.ErrRep.HandleProcessingError(ctx, c.Log, "Failed to cache error in Redis", err)

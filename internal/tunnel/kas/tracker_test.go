@@ -28,7 +28,7 @@ const (
 
 func TestRegisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
@@ -55,7 +55,7 @@ func TestRegisterConnection(t *testing.T) {
 
 func TestUnregisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
@@ -80,7 +80,7 @@ func TestUnregisterConnection(t *testing.T) {
 
 func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b1 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	b2 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
@@ -149,7 +149,7 @@ func TestKasUrlsByAgentId_ScanError(t *testing.T) {
 
 func TestRefresh_NoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
@@ -168,7 +168,7 @@ func TestRefresh_NoAgents(t *testing.T) {
 
 func TestRefresh_OneAgent(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
@@ -195,7 +195,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 
 func TestRefresh_TwoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
@@ -227,9 +227,9 @@ func TestRefresh_TwoAgents(t *testing.T) {
 	assert.NoError(t, r.Refresh(context.Background(), ttl, testhelpers.AgentId, testhelpers.AgentId+1))
 }
 
-func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashApi[int64, string]) {
+func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[int64, string]) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashApi[int64, string](ctrl)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	return &RedisTracker{
 		ownPrivateApiUrl: selfUrl,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),

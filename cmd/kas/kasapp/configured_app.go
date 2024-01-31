@@ -861,7 +861,7 @@ func kasServerName() string {
 }
 
 var (
-	_ redistool.RpcApi = (*tokenLimiterApi)(nil)
+	_ redistool.RPCAPI = (*tokenLimiterApi)(nil)
 )
 
 type tokenLimiterApi struct {

@@ -37,14 +37,14 @@ type Tracker interface {
 type RedisTracker struct {
 	ownPrivateApiUrl string
 	clock            clock.PassiveClock
-	tunnelsByAgentID redistool.ExpiringHashApi[int64, string] // agentId -> kas URL -> nil
+	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentId -> kas URL -> nil
 }
 
 func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string) *RedisTracker {
 	return &RedisTracker{
 		ownPrivateApiUrl: ownPrivateApiUrl,
 		clock:            clock.RealClock{},
-		tunnelsByAgentID: &redistool.RedisExpiringHashApi[int64, string]{
+		tunnelsByAgentID: &redistool.RedisExpiringHashAPI[int64, string]{
 			Client:         client,
 			Key1ToRedisKey: tunnelsByAgentIDHashKey(agentKeyPrefix),
 			Key2ToRedisKey: strToStr,

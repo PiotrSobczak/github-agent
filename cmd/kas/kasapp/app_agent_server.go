@@ -70,7 +70,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		redisClient,
 		cfg.Redis.KeyPrefix+":agent_limit",
 		uint64(listenCfg.ConnectionsPerTokenPerMinute),
-		func(ctx context.Context) redistool.RpcApi {
+		func(ctx context.Context) redistool.RPCAPI {
 			return &tokenLimiterApi{
 				rpcApi: modserver.AgentRPCAPIFromContext(ctx),
 			}
