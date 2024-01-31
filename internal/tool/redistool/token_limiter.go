@@ -24,24 +24,24 @@ type TokenLimiter struct {
 	clock          clock.PassiveClock
 	keyPrefix      string
 	limitPerMinute uint64
-	getApi         func(context.Context) RPCAPI
+	getAPI         func(context.Context) RPCAPI
 }
 
 // NewTokenLimiter returns a new TokenLimiter
 func NewTokenLimiter(redisClient rueidis.Client, keyPrefix string,
-	limitPerMinute uint64, getApi func(context.Context) RPCAPI) *TokenLimiter {
+	limitPerMinute uint64, getAPI func(context.Context) RPCAPI) *TokenLimiter {
 	return &TokenLimiter{
 		redisClient:    redisClient,
 		clock:          clock.RealClock{},
 		keyPrefix:      keyPrefix,
 		limitPerMinute: limitPerMinute,
-		getApi:         getApi,
+		getAPI:         getAPI,
 	}
 }
 
 // Allow consumes one limitable event from the token in the context
 func (l *TokenLimiter) Allow(ctx context.Context) bool {
-	api := l.getApi(ctx)
+	api := l.getAPI(ctx)
 	key := buildTokenLimiterKey(l.keyPrefix, api.RequestKey(), byte(l.clock.Now().UTC().Minute()))
 	getCmd := l.redisClient.B().Get().Key(key).Build()
 
