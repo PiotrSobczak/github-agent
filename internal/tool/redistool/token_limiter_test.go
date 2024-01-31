@@ -105,10 +105,10 @@ func TestTokenLimiterNotAllowedWhenIncrError(t *testing.T) {
 	require.False(t, limiter.Allow(ctx), "Do not allow when there is a connection error")
 }
 
-func setup(t *testing.T) (context.Context, *MockRpcApi, *rmock.Client, *TokenLimiter, string) {
+func setup(t *testing.T) (context.Context, *MockRPCAPI, *rmock.Client, *TokenLimiter, string) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
-	rpcAPI := NewMockRpcApi(ctrl)
+	rpcAPI := NewMockRPCAPI(ctrl)
 	rpcAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
