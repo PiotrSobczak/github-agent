@@ -69,7 +69,7 @@ func AssertRequestUserAgent(t *testing.T, r *http.Request, userAgent string) {
 	assert.Equal(t, userAgent, r.Header.Get(httpz.UserAgentHeader))
 }
 
-func AssertRequestAcceptJson(t *testing.T, r *http.Request) {
+func AssertRequestAcceptJSON(t *testing.T, r *http.Request) {
 	AssertRequestAccept(t, r, "application/json")
 }
 
@@ -79,7 +79,7 @@ func AssertRequestContentTypeJson(t *testing.T, r *http.Request) {
 
 func AssertGetJsonRequest(t *testing.T, r *http.Request) {
 	AssertRequestMethod(t, r, http.MethodGet)
-	AssertRequestAcceptJson(t, r)
+	AssertRequestAcceptJSON(t, r)
 }
 
 func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) {
@@ -87,7 +87,7 @@ func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) 
 }
 
 func AssertGetJsonRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.TraceID) {
-	AssertRequestAcceptJson(t, r)
+	AssertRequestAcceptJSON(t, r)
 	AssertGetRequestIsCorrect(t, r, traceId)
 }
 
