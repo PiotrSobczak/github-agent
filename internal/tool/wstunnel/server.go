@@ -59,7 +59,7 @@ func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
 	accepted := make(chan net.Conn) // unwrapped WebSocket streams or HTTP/2 connections
 	isHTTP2Connection := isCleartextHTTP2Connection
 	if isTls {
-		isHTTP2Connection = isTlsHttp2Connection
+		isHTTP2Connection = isTLSHTTP2Connection
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	options := w.AcceptOptions
@@ -284,7 +284,7 @@ func (l *protocolListener) acceptAsync(conn net.Conn) {
 	}
 }
 
-func isTlsHttp2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
+func isTLSHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
 	type tlsConnInterface interface {
 		ConnectionState() tls.ConnectionState
 		HandshakeContext(context.Context) error
