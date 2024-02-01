@@ -36,7 +36,7 @@ const (
 	AgentID         int64 = 123
 	ProjectID       int64 = 321
 	UserID          int64 = 456
-	ConfigProjectId int64 = 5
+	ConfigProjectID int64 = 5
 )
 
 // RespondWithJSON marshals response into JSON and writes it into w.
