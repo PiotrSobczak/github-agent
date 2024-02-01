@@ -86,22 +86,22 @@ func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) 
 	assert.EqualValues(t, "Bearer "+agentToken, r.Header.Get(httpz.AuthorizationHeader))
 }
 
-func AssertGetJsonRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.TraceID) {
+func AssertGetJsonRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestAcceptJSON(t, r)
-	AssertGetRequestIsCorrect(t, r, traceId)
+	AssertGetRequestIsCorrect(t, r, traceID)
 }
 
-func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.TraceID) {
+func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestMethod(t, r, http.MethodGet)
 	AssertAgentToken(t, r, AgentkToken)
 	assert.Empty(t, r.Header[httpz.ContentTypeHeader])
-	AssertCommonRequestParams(t, r, traceId)
+	AssertCommonRequestParams(t, r, traceID)
 	AssertJWTSignature(t, r)
 }
 
-func AssertCommonRequestParams(t *testing.T, r *http.Request, traceId trace.TraceID) {
+func AssertCommonRequestParams(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestUserAgent(t, r, KASUserAgent)
-	assert.Equal(t, traceId, trace.SpanContextFromContext(r.Context()).TraceID())
+	assert.Equal(t, traceID, trace.SpanContextFromContext(r.Context()).TraceID())
 }
 
 func AssertJWTSignature(t *testing.T, r *http.Request) {
@@ -118,16 +118,16 @@ func CtxWithSpanContext(t *testing.T) (context.Context, trace.TraceID) {
 }
 
 func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trace.TraceID) {
-	var traceId trace.TraceID
+	var traceID trace.TraceID
 	var spanId trace.SpanID
-	_, err := rand.Read(traceId[:]) // nolint:gosec
+	_, err := rand.Read(traceID[:]) // nolint:gosec
 	require.NoError(t, err)
 	_, err = rand.Read(spanId[:]) // nolint:gosec
 	require.NoError(t, err)
 
-	sc := trace.SpanContext{}.WithTraceID(traceId).WithSpanID(spanId)
+	sc := trace.SpanContext{}.WithTraceID(traceID).WithSpanID(spanId)
 	ctx = trace.ContextWithSpanContext(ctx, sc)
-	return ctx, traceId
+	return ctx, traceID
 }
 
 func AgentInfoObj() *api.AgentInfo {
