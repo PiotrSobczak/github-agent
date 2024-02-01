@@ -128,7 +128,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
-			outboundResponse := header.Response.HttpHeader()
+			outboundResponse := header.Response.HTTPHeader()
 			cleanHeader(outboundResponse)
 			x.MergeHeaders(outboundResponse, w.Header())
 			w.WriteHeader(int(header.Response.StatusCode))
@@ -193,7 +193,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutbound(outboundClient HTTPReq
 					Method:  r.Method,
 					Header:  headerFromHTTPRequestHeader(r.Header),
 					UrlPath: r.URL.Path,
-					Query:   prototool.UrlValuesToValuesMap(r.URL.Query()),
+					Query:   prototool.URLValuesToValuesMap(r.URL.Query()),
 				},
 				Extra:         extra,
 				ContentLength: &r.ContentLength,
@@ -403,7 +403,7 @@ func headerFromHTTPRequestHeader(header http.Header) map[string]*prototool.Value
 	header = header.Clone()
 	delete(header, httpz.HostHeader) // Use the destination host name
 	cleanHeader(header)
-	return prototool.HttpHeaderToValuesMap(header)
+	return prototool.HTTPHeaderToValuesMap(header)
 }
 
 // header may be nil.

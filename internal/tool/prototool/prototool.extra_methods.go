@@ -7,23 +7,23 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 )
 
-func (x *HttpRequest) HttpHeader() http.Header {
-	return ValuesMapToHttpHeader(x.Header)
+func (x *HttpRequest) HTTPHeader() http.Header {
+	return ValuesMapToHTTPHeader(x.Header)
 }
 
-func (x *HttpRequest) UrlQuery() url.Values {
-	return ValuesMapToUrlValues(x.Query)
+func (x *HttpRequest) URLQuery() url.Values {
+	return ValuesMapToURLValues(x.Query)
 }
 
 func (x *HttpRequest) IsUpgrade() bool {
 	return x.Header[httpz.UpgradeHeader] != nil
 }
 
-func (x *HttpResponse) HttpHeader() http.Header {
-	return ValuesMapToHttpHeader(x.Header)
+func (x *HttpResponse) HTTPHeader() http.Header {
+	return ValuesMapToHTTPHeader(x.Header)
 }
 
-func ValuesMapToHttpHeader(from map[string]*Values) http.Header {
+func ValuesMapToHTTPHeader(from map[string]*Values) http.Header {
 	res := make(http.Header, len(from))
 	for key, val := range from {
 		res[key] = val.Value
@@ -31,7 +31,7 @@ func ValuesMapToHttpHeader(from map[string]*Values) http.Header {
 	return res
 }
 
-func HttpHeaderToValuesMap(from http.Header) map[string]*Values {
+func HTTPHeaderToValuesMap(from http.Header) map[string]*Values {
 	if len(from) == 0 {
 		return nil
 	}
@@ -44,7 +44,7 @@ func HttpHeaderToValuesMap(from http.Header) map[string]*Values {
 	return res
 }
 
-func UrlValuesToValuesMap(from url.Values) map[string]*Values {
+func URLValuesToValuesMap(from url.Values) map[string]*Values {
 	if len(from) == 0 {
 		return nil
 	}
@@ -57,7 +57,7 @@ func UrlValuesToValuesMap(from url.Values) map[string]*Values {
 	return res
 }
 
-func ValuesMapToUrlValues(from map[string]*Values) url.Values {
+func ValuesMapToURLValues(from map[string]*Values) url.Values {
 	query := make(url.Values, len(from))
 	for key, val := range from {
 		query[key] = val.Value

@@ -20,7 +20,7 @@ var (
 	_ net.Listener = (*onceCloseListener)(nil)
 	_ net.Listener = (*protocolListener)(nil)
 	_ net.Listener = (*wrapperServer)(nil)
-	_ http.Handler = (*HttpHandler)(nil)
+	_ http.Handler = (*HTTPHandler)(nil)
 	_ net.Conn     = (*readerConn)(nil)
 )
 

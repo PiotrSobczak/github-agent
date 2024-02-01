@@ -81,7 +81,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 				val.SetValue(&modagent.GitLabResponse{
 					Status:     header.Response.Status,
 					StatusCode: header.Response.StatusCode,
-					Header:     header.Response.HttpHeader(),
+					Header:     header.Response.HTTPHeader(),
 					Body: cancelingReadCloser{
 						ReadCloser: pr,
 						cancel:     cancel,
@@ -130,9 +130,9 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 			Header: &grpctool.HttpRequest_Header{
 				Request: &prototool.HttpRequest{
 					Method:  config.Method,
-					Header:  prototool.HttpHeaderToValuesMap(config.Header),
+					Header:  prototool.HTTPHeaderToValuesMap(config.Header),
 					UrlPath: path,
-					Query:   prototool.UrlValuesToValuesMap(config.Query),
+					Query:   prototool.URLValuesToValuesMap(config.Query),
 				},
 				Extra: extra,
 			},
