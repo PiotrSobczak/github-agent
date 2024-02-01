@@ -119,13 +119,13 @@ func CtxWithSpanContext(t *testing.T) (context.Context, trace.TraceID) {
 
 func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trace.TraceID) {
 	var traceID trace.TraceID
-	var spanId trace.SpanID
+	var spanID trace.SpanID
 	_, err := rand.Read(traceID[:]) // nolint:gosec
 	require.NoError(t, err)
-	_, err = rand.Read(spanId[:]) // nolint:gosec
+	_, err = rand.Read(spanID[:]) // nolint:gosec
 	require.NoError(t, err)
 
-	sc := trace.SpanContext{}.WithTraceID(traceID).WithSpanID(spanId)
+	sc := trace.SpanContext{}.WithTraceID(traceID).WithSpanID(spanID)
 	ctx = trace.ContextWithSpanContext(ctx, sc)
 	return ctx, traceID
 }
