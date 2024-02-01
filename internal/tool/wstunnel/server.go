@@ -223,7 +223,7 @@ type protocolListener struct {
 	http2             chan<- net.Conn
 	close             chan struct{}
 	handshakeTimeout  time.Duration
-	isHTTP2Connection func(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error)
+	isHTTP2Connection func(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHTTP2 */, error)
 }
 
 func (l *protocolListener) Accept() (net.Conn, error) {
@@ -262,12 +262,12 @@ func (l *protocolListener) acceptLoop() {
 // acceptAsync calls isHTTP2Connection() on incoming connections asynchronously to avoid blocking/slowing down
 // the accept loop.
 func (l *protocolListener) acceptAsync(conn net.Conn) {
-	wrappedConn, isHttp2, err := l.isHTTP2Connection(conn, l.handshakeTimeout)
+	wrappedConn, isHTTP2, err := l.isHTTP2Connection(conn, l.handshakeTimeout)
 	if err != nil {
 		_ = conn.Close()
 		return
 	}
-	if isHttp2 {
+	if isHTTP2 {
 		select {
 		case <-l.close:
 			// Listener is closing, close the connection.
@@ -284,7 +284,7 @@ func (l *protocolListener) acceptAsync(conn net.Conn) {
 	}
 }
 
-func isTLSHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
+func isTLSHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHTTP2 */, error) {
 	type tlsConnInterface interface {
 		ConnectionState() tls.ConnectionState
 		HandshakeContext(context.Context) error
@@ -312,7 +312,7 @@ func isTLSHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Co
 	return conn, tlsConn.ConnectionState().NegotiatedProtocol == httpz.TLSNextProtoH2, nil
 }
 
-func isCleartextHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
+func isCleartextHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHTTP2 */, error) {
 	if handshakeTimeout > 0 {
 		err := conn.SetReadDeadline(time.Now().Add(10 * time.Second))
 		if err != nil {
