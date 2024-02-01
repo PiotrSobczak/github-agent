@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	KasUserAgent                 = "kas/v0.1-blabla/asdwd"
+	KASUserAgent                 = "kas/v0.1-blabla/asdwd"
 	AgentkToken   api.AgentToken = "123123"
 	AuthSecretKey                = "blablabla"
 
@@ -100,7 +100,7 @@ func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.Trac
 }
 
 func AssertCommonRequestParams(t *testing.T, r *http.Request, traceId trace.TraceID) {
-	AssertRequestUserAgent(t, r, KasUserAgent)
+	AssertRequestUserAgent(t, r, KASUserAgent)
 	assert.Equal(t, traceId, trace.SpanContextFromContext(r.Context()).TraceID())
 }
 

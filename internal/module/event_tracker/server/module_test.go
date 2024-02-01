@@ -159,7 +159,7 @@ func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload inter
 	testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 	assert.Empty(t, r.Header[httpz.AcceptHeader])
 	testhelpers.AssertRequestContentTypeJson(t, r)
-	testhelpers.AssertRequestUserAgent(t, r, testhelpers.KasUserAgent)
+	testhelpers.AssertRequestUserAgent(t, r, testhelpers.KASUserAgent)
 	testhelpers.AssertJWTSignature(t, r)
 	expectedBin, err := json.Marshal(expectedPayload)
 	if !assert.NoError(t, err) {
