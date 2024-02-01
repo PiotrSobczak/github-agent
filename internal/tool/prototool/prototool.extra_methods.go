@@ -44,7 +44,7 @@ func HTTPHeaderToValuesMap(from http.Header) map[string]*Values {
 	return res
 }
 
-func UrlValuesToValuesMap(from url.Values) map[string]*Values {
+func URLValuesToValuesMap(from url.Values) map[string]*Values {
 	if len(from) == 0 {
 		return nil
 	}
