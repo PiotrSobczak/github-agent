@@ -217,7 +217,7 @@ func TestProtoJSONResponseHandler_Errors(t *testing.T) {
 	for statusCode, f := range tests {
 		t.Run(strconv.Itoa(statusCode), func(t *testing.T) {
 			c := mock_gitlab.SetupClient(t, "/bla", func(w http.ResponseWriter, r *http.Request) {
-				testhelpers.AssertGetJsonRequest(t, r)
+				testhelpers.AssertGetJSONRequest(t, r)
 				w.WriteHeader(statusCode)
 			})
 
@@ -240,7 +240,7 @@ func TestProtoJSONResponseHandler_HappyPath(t *testing.T) {
 		Tier: "sdsdf",
 	}
 	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJsonRequest(t, r)
+		testhelpers.AssertGetJSONRequest(t, r)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 
@@ -259,7 +259,7 @@ func TestProtoJSONResponseHandler_Cancellation(t *testing.T) {
 	defer cancelClient()
 	cancelServer := make(chan struct{})
 	c := mock_gitlab.SetupClient(t, "/cancel", func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJsonRequest(t, r)
+		testhelpers.AssertGetJSONRequest(t, r)
 		cancelClient() // unblock client
 		<-cancelServer // wait for client to get the error and unblock server
 	})
