@@ -645,7 +645,7 @@ func projectInfo() *api.ProjectInfo {
 func setupServer(t *testing.T) (*mock_rpc.MockGitops_GetObjectsToSynchronizeServer, *server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_modserver.MockAgentRPCAPI) {
 	var traceID trace.TraceID
 	ctx, s, ctrl, mockRPCAPI, gitalyPool := setupServerWithAgentInfo(t, func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
+		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectID, r.URL.Query().Get(gapi.ProjectIDQueryParam))
 		testhelpers.RespondWithJSON(t, w, projectInfoRest())
 	})

@@ -37,7 +37,7 @@ func TestGetProjectInfo(t *testing.T) {
 	}
 	gitLabClient := mock_gitlab.SetupClient(t, ProjectInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodGet)
-		testhelpers.AssertGetJsonRequestIsCorrect(t, r, traceID)
+		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		assert.Equal(t, projectID, r.URL.Query().Get(ProjectIDQueryParam))
 
 		testhelpers.RespondWithJSON(t, w, response)

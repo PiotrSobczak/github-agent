@@ -86,7 +86,7 @@ func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) 
 	assert.EqualValues(t, "Bearer "+agentToken, r.Header.Get(httpz.AuthorizationHeader))
 }
 
-func AssertGetJsonRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
+func AssertGetJSONRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestAcceptJSON(t, r)
 	AssertGetRequestIsCorrect(t, r, traceID)
 }
