@@ -136,7 +136,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 func (s *server) newRequest(ctx context.Context, requestInfo *prototool.HttpRequest, body io.Reader) (*http.Request, error) {
 	u := *s.baseURL
 	u.Path = requestInfo.UrlPath
-	u.RawQuery = requestInfo.UrlQuery().Encode()
+	u.RawQuery = requestInfo.URLQuery().Encode()
 
 	req, err := http.NewRequestWithContext(ctx, requestInfo.Method, u.String(), body)
 	if err != nil {

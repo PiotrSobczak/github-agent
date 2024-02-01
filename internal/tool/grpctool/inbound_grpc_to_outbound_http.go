@@ -207,7 +207,7 @@ func (x *InboundGRPCToOutboundHTTP) logRequest(header *HttpRequest_Header) {
 	req := header.Request
 	sugar := x.Log.Sugar()
 	if len(req.Query) > 0 {
-		sugar.Debugf("Handling %s %s?%s", req.Method, req.UrlPath, req.UrlQuery().Encode())
+		sugar.Debugf("Handling %s %s?%s", req.Method, req.UrlPath, req.URLQuery().Encode())
 	} else {
 		sugar.Debugf("Handling %s %s", req.Method, req.UrlPath)
 	}

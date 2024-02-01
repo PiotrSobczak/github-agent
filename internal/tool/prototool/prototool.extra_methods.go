@@ -11,7 +11,7 @@ func (x *HttpRequest) HTTPHeader() http.Header {
 	return ValuesMapToHTTPHeader(x.Header)
 }
 
-func (x *HttpRequest) UrlQuery() url.Values {
+func (x *HttpRequest) URLQuery() url.Values {
 	return ValuesMapToUrlValues(x.Query)
 }
 
