@@ -55,7 +55,7 @@ func TestMakeRequest(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method:  httpMethod,
-						Header:  prototool.HttpHeaderToValuesMap(header),
+						Header:  prototool.HTTPHeaderToValuesMap(header),
 						UrlPath: urlPath,
 						Query:   prototool.UrlValuesToValuesMap(query),
 					},

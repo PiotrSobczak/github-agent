@@ -403,7 +403,7 @@ func headerFromHTTPRequestHeader(header http.Header) map[string]*prototool.Value
 	header = header.Clone()
 	delete(header, httpz.HostHeader) // Use the destination host name
 	cleanHeader(header)
-	return prototool.HttpHeaderToValuesMap(header)
+	return prototool.HTTPHeaderToValuesMap(header)
 }
 
 // header may be nil.

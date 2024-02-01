@@ -31,7 +31,7 @@ func ValuesMapToHTTPHeader(from map[string]*Values) http.Header {
 	return res
 }
 
-func HttpHeaderToValuesMap(from http.Header) map[string]*Values {
+func HTTPHeaderToValuesMap(from http.Header) map[string]*Values {
 	if len(from) == 0 {
 		return nil
 	}
