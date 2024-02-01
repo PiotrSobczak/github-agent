@@ -55,10 +55,10 @@ type Listener interface {
 	Shutdown(context.Context) error
 }
 
-func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
+func (w *ListenerWrapper) Wrap(source net.Listener, isTLS bool) Listener {
 	accepted := make(chan net.Conn) // unwrapped WebSocket streams or HTTP/2 connections
 	isHTTP2Connection := isCleartextHTTP2Connection
-	if isTls {
+	if isTLS {
 		isHTTP2Connection = isTLSHTTP2Connection
 	}
 	ctx, cancel := context.WithCancel(context.Background())
