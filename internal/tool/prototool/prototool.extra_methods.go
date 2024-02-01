@@ -8,7 +8,7 @@ import (
 )
 
 func (x *HttpRequest) HTTPHeader() http.Header {
-	return ValuesMapToHttpHeader(x.Header)
+	return ValuesMapToHTTPHeader(x.Header)
 }
 
 func (x *HttpRequest) UrlQuery() url.Values {
@@ -20,10 +20,10 @@ func (x *HttpRequest) IsUpgrade() bool {
 }
 
 func (x *HttpResponse) HTTPHeader() http.Header {
-	return ValuesMapToHttpHeader(x.Header)
+	return ValuesMapToHTTPHeader(x.Header)
 }
 
-func ValuesMapToHttpHeader(from map[string]*Values) http.Header {
+func ValuesMapToHTTPHeader(from map[string]*Values) http.Header {
 	res := make(http.Header, len(from))
 	for key, val := range from {
 		res[key] = val.Value
