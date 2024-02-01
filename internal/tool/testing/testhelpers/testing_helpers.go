@@ -73,7 +73,7 @@ func AssertRequestAcceptJSON(t *testing.T, r *http.Request) {
 	AssertRequestAccept(t, r, "application/json")
 }
 
-func AssertRequestContentTypeJson(t *testing.T, r *http.Request) {
+func AssertRequestContentTypeJSON(t *testing.T, r *http.Request) {
 	assert.Equal(t, "application/json", r.Header.Get(httpz.ContentTypeHeader))
 }
 

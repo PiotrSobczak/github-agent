@@ -31,7 +31,7 @@ func TestPostAgentConfiguration(t *testing.T) {
 	c := mock_gitlab.SetupClient(t, AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertJWTSignature(t, r)
 		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
-		testhelpers.AssertRequestContentTypeJson(t, r)
+		testhelpers.AssertRequestContentTypeJSON(t, r)
 		testhelpers.AssertCommonRequestParams(t, r, traceID)
 		data, err := io.ReadAll(r.Body)
 		if !assert.NoError(t, err) {
