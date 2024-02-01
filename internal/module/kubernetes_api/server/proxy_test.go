@@ -596,7 +596,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
-			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectId)
 			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount)
 		})
 	}
@@ -616,7 +616,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
-	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectId)
 	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount)
 }
 
@@ -700,13 +700,13 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 					ConfigProject: &gapi.ConfigProject{Id: 5},
 				}
 				tc.auth.User = &gapi.User{
-					Id:       testhelpers.UserId,
+					Id:       testhelpers.UserID,
 					Username: "testuser",
 				}
 				_, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configUserAccessGitLabHandler(t, tc.auth))
 				mockUserAccessRequestCounter.EXPECT().Inc()
 				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
-				mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+				mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectId)
 				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount)
 			})
 		}
@@ -831,13 +831,13 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 				ConfigProject: &gapi.ConfigProject{Id: 5},
 			}
 			tc.auth.User = &gapi.User{
-				Id:       testhelpers.UserId,
+				Id:       testhelpers.UserID,
 				Username: "testuser",
 			}
 			_, k8sClient, client, req, requestCount, _, _, _, _, _, _, mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker := setupProxyWithHandler(t, tc.urlPathPrefix, configPersonalAccessTokenAccessGitLabHandler(t, tc.auth))
 			mockPatAccessRequestCounter.EXPECT().Inc()
 			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
-			mockPatAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+			mockPatAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectId)
 			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount)
 		})
 	}
@@ -1094,7 +1094,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 				},
 			},
 			User: &gapi.User{
-				Id:       testhelpers.UserId,
+				Id:       testhelpers.UserID,
 				Username: "testuser",
 			},
 			Environment: env,

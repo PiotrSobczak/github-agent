@@ -35,7 +35,7 @@ const (
 
 	AgentID         int64 = 123
 	ProjectID       int64 = 321
-	UserId          int64 = 456
+	UserID          int64 = 456
 	ConfigProjectId int64 = 5
 )
 
