@@ -57,9 +57,9 @@ type Listener interface {
 
 func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
 	accepted := make(chan net.Conn) // unwrapped WebSocket streams or HTTP/2 connections
-	isHttp2Connection := isCleartextHttp2Connection
+	isHTTP2Connection := isCleartextHttp2Connection
 	if isTls {
-		isHttp2Connection = isTlsHttp2Connection
+		isHTTP2Connection = isTlsHttp2Connection
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	options := w.AcceptOptions
@@ -70,7 +70,7 @@ func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
 		http2:             accepted,
 		close:             make(chan struct{}),
 		handshakeTimeout:  w.handshakeTimeout(),
-		isHttp2Connection: isHttp2Connection,
+		isHTTP2Connection: isHTTP2Connection,
 	}
 	s := &wrapperServer{
 		cancelAccept: cancel,
@@ -223,7 +223,7 @@ type protocolListener struct {
 	http2             chan<- net.Conn
 	close             chan struct{}
 	handshakeTimeout  time.Duration
-	isHttp2Connection func(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error)
+	isHTTP2Connection func(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error)
 }
 
 func (l *protocolListener) Accept() (net.Conn, error) {
@@ -259,10 +259,10 @@ func (l *protocolListener) acceptLoop() {
 	}
 }
 
-// acceptAsync calls isHttp2Connection() on incoming connections asynchronously to avoid blocking/slowing down
+// acceptAsync calls isHTTP2Connection() on incoming connections asynchronously to avoid blocking/slowing down
 // the accept loop.
 func (l *protocolListener) acceptAsync(conn net.Conn) {
-	wrappedConn, isHttp2, err := l.isHttp2Connection(conn, l.handshakeTimeout)
+	wrappedConn, isHttp2, err := l.isHTTP2Connection(conn, l.handshakeTimeout)
 	if err != nil {
 		_ = conn.Close()
 		return
