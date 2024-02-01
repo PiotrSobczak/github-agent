@@ -78,7 +78,7 @@ func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
 			Listener: pl,
 		},
 		server: &http.Server{
-			Handler: &HttpHandler{
+			Handler: &HTTPHandler{
 				Ctx:           ctx,
 				ServerName:    w.ServerName,
 				AcceptOptions: options,
@@ -157,7 +157,7 @@ func (s *wrapperServer) Addr() net.Addr {
 	return s.source.Addr()
 }
 
-type HttpHandler struct {
+type HTTPHandler struct {
 	Ctx           context.Context
 	ServerName    string
 	AcceptOptions websocket.AcceptOptions
@@ -166,7 +166,7 @@ type HttpHandler struct {
 	ReadLimit int64
 }
 
-func (h *HttpHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (h *HTTPHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header()[httpz.ServerHeader] = []string{h.ServerName}
 	conn, err := websocket.Accept(w, r, &h.AcceptOptions)
 	if err != nil {
