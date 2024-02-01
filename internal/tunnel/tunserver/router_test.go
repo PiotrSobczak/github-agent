@@ -243,9 +243,9 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentID),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				<-ctx.Done()
 			}),
@@ -312,12 +312,12 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				rpcAPI,
 				grpc.ServerTransportStreamFromContext(ctx).Method(),
 				"grpc://"+privateApiServerListener.Addr().String(),
-				testhelpers.AgentId,
+				testhelpers.AgentID,
 				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
 				20*time.Millisecond,
 			)
-			return gf, l, testhelpers.AgentId, nil
+			return gf, l, testhelpers.AgentID, nil
 		})
 
 	r := &Router{
@@ -421,10 +421,10 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	defer privateApiServerListener.Close()
 
 	querier.EXPECT().
-		CachedGatewayURLs(testhelpers.AgentId)
+		CachedGatewayURLs(testhelpers.AgentID)
 	gomock.InOrder(
 		finder.EXPECT().
-			FindTunnel(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()).
+			FindTunnel(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
 			Return(true, fh),
 		fh.EXPECT().
 			Get(gomock.Any()).
@@ -490,13 +490,13 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 				rpcAPI,
 				grpc.ServerTransportStreamFromContext(ctx).Method(),
 				"grpc://"+privateApiServerListener.Addr().String(),
-				testhelpers.AgentId,
+				testhelpers.AgentID,
 				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
 				// We don't want any nondeterministic polls to other KAS
 				5*time.Second,
 			)
-			return gf, l, testhelpers.AgentId, nil
+			return gf, l, testhelpers.AgentID, nil
 		})
 
 	r := &Router{
@@ -537,5 +537,5 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 }
 
 func routingMetadata() metadata.MD {
-	return metadata.Pairs(RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentId, 10))
+	return metadata.Pairs(RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentID, 10))
 }

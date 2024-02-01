@@ -26,7 +26,7 @@ func SetupClient(t *testing.T, pattern string, handler func(http.ResponseWriter,
 	u, err := url.Parse(s.URL)
 	require.NoError(t, err)
 	return gitlab.NewClient(u, []byte(testhelpers.AuthSecretKey),
-		gitlab.WithUserAgent(testhelpers.KasUserAgent),
+		gitlab.WithUserAgent(testhelpers.KASUserAgent),
 		gitlab.WithTextMapPropagator(propagator),
 		gitlab.WithRetryConfig(gitlab.RetryConfig{
 			CheckRetry: retryablehttp.DefaultRetryPolicy,

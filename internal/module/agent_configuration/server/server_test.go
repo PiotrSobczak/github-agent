@@ -299,7 +299,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
 					Return(nil, gitalyErr),
 				mockRPCAPI.EXPECT().
-					HandleProcessingError(gomock.Any(), testhelpers.AgentId, "Config: failed to fetch",
+					HandleProcessingError(gomock.Any(), testhelpers.AgentID, "Config: failed to fetch",
 						matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr))),
 			)
 			err := s.GetConfiguration(&rpc.ConfigurationRequest{

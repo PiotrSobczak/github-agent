@@ -158,8 +158,8 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload interface{}) {
 	testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 	assert.Empty(t, r.Header[httpz.AcceptHeader])
-	testhelpers.AssertRequestContentTypeJson(t, r)
-	testhelpers.AssertRequestUserAgent(t, r, testhelpers.KasUserAgent)
+	testhelpers.AssertRequestContentTypeJSON(t, r)
+	testhelpers.AssertRequestUserAgent(t, r, testhelpers.KASUserAgent)
 	testhelpers.AssertJWTSignature(t, r)
 	expectedBin, err := json.Marshal(expectedPayload)
 	if !assert.NoError(t, err) {

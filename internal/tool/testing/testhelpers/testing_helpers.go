@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	KasUserAgent                 = "kas/v0.1-blabla/asdwd"
+	KASUserAgent                 = "kas/v0.1-blabla/asdwd"
 	AgentkToken   api.AgentToken = "123123"
 	AuthSecretKey                = "blablabla"
 
@@ -33,10 +33,10 @@ const (
 	jwtGitLabAudience = "gitlab"
 	jwtIssuer         = "gitlab-kas"
 
-	AgentId         int64 = 123
-	ProjectId       int64 = 321
-	UserId          int64 = 456
-	ConfigProjectId int64 = 5
+	AgentID         int64 = 123
+	ProjectID       int64 = 321
+	UserID          int64 = 456
+	ConfigProjectID int64 = 5
 )
 
 // RespondWithJSON marshals response into JSON and writes it into w.
@@ -69,39 +69,39 @@ func AssertRequestUserAgent(t *testing.T, r *http.Request, userAgent string) {
 	assert.Equal(t, userAgent, r.Header.Get(httpz.UserAgentHeader))
 }
 
-func AssertRequestAcceptJson(t *testing.T, r *http.Request) {
+func AssertRequestAcceptJSON(t *testing.T, r *http.Request) {
 	AssertRequestAccept(t, r, "application/json")
 }
 
-func AssertRequestContentTypeJson(t *testing.T, r *http.Request) {
+func AssertRequestContentTypeJSON(t *testing.T, r *http.Request) {
 	assert.Equal(t, "application/json", r.Header.Get(httpz.ContentTypeHeader))
 }
 
-func AssertGetJsonRequest(t *testing.T, r *http.Request) {
+func AssertGetJSONRequest(t *testing.T, r *http.Request) {
 	AssertRequestMethod(t, r, http.MethodGet)
-	AssertRequestAcceptJson(t, r)
+	AssertRequestAcceptJSON(t, r)
 }
 
 func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) {
 	assert.EqualValues(t, "Bearer "+agentToken, r.Header.Get(httpz.AuthorizationHeader))
 }
 
-func AssertGetJsonRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.TraceID) {
-	AssertRequestAcceptJson(t, r)
-	AssertGetRequestIsCorrect(t, r, traceId)
+func AssertGetJSONRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
+	AssertRequestAcceptJSON(t, r)
+	AssertGetRequestIsCorrect(t, r, traceID)
 }
 
-func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceId trace.TraceID) {
+func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestMethod(t, r, http.MethodGet)
 	AssertAgentToken(t, r, AgentkToken)
 	assert.Empty(t, r.Header[httpz.ContentTypeHeader])
-	AssertCommonRequestParams(t, r, traceId)
+	AssertCommonRequestParams(t, r, traceID)
 	AssertJWTSignature(t, r)
 }
 
-func AssertCommonRequestParams(t *testing.T, r *http.Request, traceId trace.TraceID) {
-	AssertRequestUserAgent(t, r, KasUserAgent)
-	assert.Equal(t, traceId, trace.SpanContextFromContext(r.Context()).TraceID())
+func AssertCommonRequestParams(t *testing.T, r *http.Request, traceID trace.TraceID) {
+	AssertRequestUserAgent(t, r, KASUserAgent)
+	assert.Equal(t, traceID, trace.SpanContextFromContext(r.Context()).TraceID())
 }
 
 func AssertJWTSignature(t *testing.T, r *http.Request) {
@@ -118,22 +118,22 @@ func CtxWithSpanContext(t *testing.T) (context.Context, trace.TraceID) {
 }
 
 func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trace.TraceID) {
-	var traceId trace.TraceID
-	var spanId trace.SpanID
-	_, err := rand.Read(traceId[:]) // nolint:gosec
+	var traceID trace.TraceID
+	var spanID trace.SpanID
+	_, err := rand.Read(traceID[:]) // nolint:gosec
 	require.NoError(t, err)
-	_, err = rand.Read(spanId[:]) // nolint:gosec
+	_, err = rand.Read(spanID[:]) // nolint:gosec
 	require.NoError(t, err)
 
-	sc := trace.SpanContext{}.WithTraceID(traceId).WithSpanID(spanId)
+	sc := trace.SpanContext{}.WithTraceID(traceID).WithSpanID(spanID)
 	ctx = trace.ContextWithSpanContext(ctx, sc)
-	return ctx, traceId
+	return ctx, traceID
 }
 
 func AgentInfoObj() *api.AgentInfo {
 	return &api.AgentInfo{
-		ID:        AgentId,
-		ProjectID: ProjectId,
+		ID:        AgentID,
+		ProjectID: ProjectID,
 		Name:      "agent1",
 		GitalyInfo: &entity.GitalyInfo{
 			Address: "127.0.0.1:123123",

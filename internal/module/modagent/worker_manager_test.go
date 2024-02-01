@@ -34,13 +34,13 @@ func TestStartsWorkersAccordingToConfiguration(t *testing.T) {
 				Return(ws)
 			for i := 0; i < expectedNumberOfWorkers; i++ {
 				factory.EXPECT().
-					New(testhelpers.AgentId, ws[i]).
+					New(testhelpers.AgentID, ws[i]).
 					Return(worker)
 			}
 			worker.EXPECT().
 				Run(gomock.Any()).
 				Times(expectedNumberOfWorkers)
-			err := wm.ApplyConfiguration(testhelpers.AgentId, config)
+			err := wm.ApplyConfiguration(testhelpers.AgentID, config)
 			require.NoError(t, err)
 		})
 	}
@@ -75,7 +75,7 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 				}).
 				Times(numProjects)
 			factory.EXPECT().
-				New(testhelpers.AgentId, gomock.Any()).
+				New(testhelpers.AgentID, gomock.Any()).
 				Return(worker).
 				Times(numProjects)
 			for _, config := range tc.configs {
@@ -90,7 +90,7 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 				factory.EXPECT().
 					SourcesFromConfiguration(config).
 					Return(ws)
-				err := wm.ApplyConfiguration(testhelpers.AgentId, config)
+				err := wm.ApplyConfiguration(testhelpers.AgentID, config)
 				require.NoError(t, err)
 			}
 		})
@@ -110,7 +110,7 @@ func TestErrorsOnDuplicateSourceID(t *testing.T) {
 				id: "id1",
 			},
 		})
-	err := wm.ApplyConfiguration(testhelpers.AgentId, cfg)
+	err := wm.ApplyConfiguration(testhelpers.AgentID, cfg)
 	assert.EqualError(t, err, "duplicate source id: id1")
 }
 
@@ -148,7 +148,7 @@ func testConfigurations() []*agentcfg.AgentConfiguration {
 	project3 := "bla3/project3"
 	return []*agentcfg.AgentConfiguration{
 		{
-			AgentId: testhelpers.AgentId,
+			AgentId: testhelpers.AgentID,
 		},
 		{
 			Gitops: &agentcfg.GitopsCF{
@@ -158,7 +158,7 @@ func testConfigurations() []*agentcfg.AgentConfiguration {
 					},
 				},
 			},
-			AgentId: testhelpers.AgentId,
+			AgentId: testhelpers.AgentID,
 		},
 		{
 			Gitops: &agentcfg.GitopsCF{
@@ -172,7 +172,7 @@ func testConfigurations() []*agentcfg.AgentConfiguration {
 					},
 				},
 			},
-			AgentId: testhelpers.AgentId,
+			AgentId: testhelpers.AgentID,
 		},
 		{
 			Gitops: &agentcfg.GitopsCF{
@@ -186,7 +186,7 @@ func testConfigurations() []*agentcfg.AgentConfiguration {
 					},
 				},
 			},
-			AgentId: testhelpers.AgentId,
+			AgentId: testhelpers.AgentID,
 		},
 	}
 }

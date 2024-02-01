@@ -278,10 +278,10 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 			})
 			if tc.captureErr {
 				api.EXPECT().
-					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentId, gomock.Any(),
+					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
 						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)))
 			}
-			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
+			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
@@ -362,7 +362,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			})
 			if tc.captureErr {
 				api.EXPECT().
-					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentId, gomock.Any(),
+					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
 						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHTTPStatus, tc.expectedErrReason)))
 			}
 			setExpectedSessionCookieParamsInHeader(req)
@@ -390,7 +390,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 	_, _, client, req, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/bla/", configCIAccessGitLabHandler(t, nil, nil))
 	req.URL.Path = requestPath
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
@@ -595,15 +595,15 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
 			mockCIAccessRequestCounter.EXPECT().Inc()
-			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
 			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount)
 		})
 	}
 }
 
 func setExpectedJobToken(req *http.Request) {
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentId, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
 }
 
 func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
@@ -615,8 +615,8 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 
 	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 	mockCIAccessRequestCounter.EXPECT().Inc()
-	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
 	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount)
 }
 
@@ -696,17 +696,17 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 		for _, tc := range testcases {
 			t.Run(fmt.Sprintf("%s-%s", atc.name, tc.name), func(t *testing.T) {
 				tc.auth.Agent = &gapi.AuthorizedAgentForUser{
-					Id:            testhelpers.AgentId,
+					Id:            testhelpers.AgentID,
 					ConfigProject: &gapi.ConfigProject{Id: 5},
 				}
 				tc.auth.User = &gapi.User{
-					Id:       testhelpers.UserId,
+					Id:       testhelpers.UserID,
 					Username: "testuser",
 				}
 				_, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configUserAccessGitLabHandler(t, tc.auth))
 				mockUserAccessRequestCounter.EXPECT().Inc()
-				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-				mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+				mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
 				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount)
 			})
 		}
@@ -729,7 +729,7 @@ func assertUserAccessCredentials(t *testing.T, req *http.Request) bool {
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, testhelpers.AgentId, auth.AgentId) &&
+		assert.Equal(t, testhelpers.AgentID, auth.AgentId) &&
 		assert.Equal(t, "session_cookie", auth.AccessType) &&
 		assert.Equal(t, "encrypted-session-cookie", auth.AccessKey) &&
 		assert.Equal(t, "the-csrf-token", auth.CsrfToken)
@@ -742,7 +742,7 @@ func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 			Value: "encrypted-session-cookie",
 		},
 	)
-	req.Header[httpz.GitlabAgentIDHeader] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
+	req.Header[httpz.GitlabAgentIDHeader] = []string{strconv.FormatInt(testhelpers.AgentID, 10)}
 	req.Header[httpz.CSRFTokenHeader] = []string{"the-csrf-token"}
 }
 
@@ -754,7 +754,7 @@ func setExpectedSessionCookieParamsInQuery(req *http.Request) {
 		},
 	)
 	query := req.URL.Query()
-	query[httpz.GitlabAgentIDQueryParam] = []string{strconv.FormatInt(testhelpers.AgentId, 10)}
+	query[httpz.GitlabAgentIDQueryParam] = []string{strconv.FormatInt(testhelpers.AgentID, 10)}
 	query[httpz.CSRFTokenQueryParam] = []string{"the-csrf-token"}
 	req.URL.RawQuery = query.Encode()
 }
@@ -827,24 +827,24 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(fmt.Sprintf(tc.name), func(t *testing.T) {
 			tc.auth.Agent = &gapi.AuthorizedAgentForUser{
-				Id:            testhelpers.AgentId,
+				Id:            testhelpers.AgentID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},
 			}
 			tc.auth.User = &gapi.User{
-				Id:       testhelpers.UserId,
+				Id:       testhelpers.UserID,
 				Username: "testuser",
 			}
 			_, k8sClient, client, req, requestCount, _, _, _, _, _, _, mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker := setupProxyWithHandler(t, tc.urlPathPrefix, configPersonalAccessTokenAccessGitLabHandler(t, tc.auth))
 			mockPatAccessRequestCounter.EXPECT().Inc()
-			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentId)
-			mockPatAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserId, testhelpers.ConfigProjectId)
+			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockPatAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
 			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount)
 		})
 	}
 }
 
 func setExpectedPersonalAccessToken(req *http.Request) {
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypePat, testhelpers.AgentId, personalAccessToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypePat, testhelpers.AgentID, personalAccessToken))
 }
 
 func configPersonalAccessTokenAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserResponse) func(http.ResponseWriter, *http.Request) {
@@ -863,7 +863,7 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, testhelpers.AgentId, auth.AgentId) &&
+		assert.Equal(t, testhelpers.AgentID, auth.AgentId) &&
 		assert.Equal(t, "personal_access_token", auth.AccessType) &&
 		assert.Equal(t, personalAccessToken, auth.AccessKey) &&
 		assert.Empty(t, auth.CsrfToken)
@@ -1048,7 +1048,7 @@ func requireCorrectOutgoingMeta(t *testing.T, ctx context.Context) {
 	require.Len(t, vals, 1)
 	agentID, err := strconv.ParseInt(vals[0], 10, 64)
 	require.NoError(t, err)
-	require.Equal(t, testhelpers.AgentId, agentID)
+	require.Equal(t, testhelpers.AgentID, agentID)
 }
 
 func assertToken(t *testing.T, r *http.Request) bool {
@@ -1072,7 +1072,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJob{
 			AllowedAgents: []*gapi.AllowedAgent{
 				{
-					Id: testhelpers.AgentId,
+					Id: testhelpers.AgentID,
 					ConfigProject: &gapi.ConfigProject{
 						Id: 5,
 					},
@@ -1094,7 +1094,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 				},
 			},
 			User: &gapi.User{
-				Id:       testhelpers.UserId,
+				Id:       testhelpers.UserID,
 				Username: "testuser",
 			},
 			Environment: env,

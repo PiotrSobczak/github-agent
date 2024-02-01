@@ -31,7 +31,7 @@ var (
 func TestHandleProcessingError_UserError(t *testing.T) {
 	ctx, log, _, apiObj, _ := setupApi(t)
 	err := errz.NewUserError("boom")
-	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentId, "Bla", err)
+	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
@@ -41,13 +41,13 @@ func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
 			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
-			assert.Equal(t, strconv.FormatInt(testhelpers.AgentId, 10), event.User.ID)
+			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentId, "Bla", err)
+	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceId(t *testing.T) {
