@@ -57,7 +57,7 @@ type Listener interface {
 
 func (w *ListenerWrapper) Wrap(source net.Listener, isTls bool) Listener {
 	accepted := make(chan net.Conn) // unwrapped WebSocket streams or HTTP/2 connections
-	isHTTP2Connection := isCleartextHttp2Connection
+	isHTTP2Connection := isCleartextHTTP2Connection
 	if isTls {
 		isHTTP2Connection = isTlsHttp2Connection
 	}
@@ -312,7 +312,7 @@ func isTlsHttp2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Co
 	return conn, tlsConn.ConnectionState().NegotiatedProtocol == httpz.TLSNextProtoH2, nil
 }
 
-func isCleartextHttp2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
+func isCleartextHTTP2Connection(conn net.Conn, handshakeTimeout time.Duration) (net.Conn, bool /* isHttp2 */, error) {
 	if handshakeTimeout > 0 {
 		err := conn.SetReadDeadline(time.Now().Add(10 * time.Second))
 		if err != nil {
