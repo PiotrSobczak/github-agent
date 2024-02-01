@@ -150,7 +150,7 @@ func TestGetObjectsToSynchronize_GetProjectInfo_InternalServerError(t *testing.T
 		w.WriteHeader(http.StatusInternalServerError)
 	})
 	mockRPCAPI.EXPECT().
-		HandleProcessingError(gomock.Any(), testhelpers.AgentId, "GetProjectInfo()", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/project_info"))
+		HandleProcessingError(gomock.Any(), testhelpers.AgentID, "GetProjectInfo()", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/project_info"))
 	server := mock_rpc.NewMockGitops_GetObjectsToSynchronizeServer(ctrl)
 	server.EXPECT().
 		Context().
@@ -549,7 +549,7 @@ func TestGetObjectsToSynchronize_UserErrors(t *testing.T) {
 					},
 				}))
 			mockRPCAPI.EXPECT().
-				HandleProcessingError(gomock.Any(), testhelpers.AgentId, "GitOps: failed to get objects to synchronize",
+				HandleProcessingError(gomock.Any(), testhelpers.AgentID, "GitOps: failed to get objects to synchronize",
 					matcher.ErrorEq(tc.errMsg))
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)

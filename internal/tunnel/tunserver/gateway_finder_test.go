@@ -39,13 +39,13 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		rpcApi.EXPECT().
-			HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentID),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				cb([]string{kasUrlPipe}) // same thing two times
@@ -63,7 +63,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		rpcApi.EXPECT().
-			HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 
 	_, err := tf.Find(ctx)
@@ -90,13 +90,13 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		rpcApi.EXPECT().
-			HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentID),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe, "grpc://pipe2"})
 				wg.Wait()
@@ -119,7 +119,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 			return nil, ctx.Err()
 		})
 	rpcApi.EXPECT().
-		HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()).
+		HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
 		Times(2)
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
@@ -146,13 +146,13 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		rpcApi.EXPECT().
-			HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentId),
+			CachedGatewayURLs(testhelpers.AgentID),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentId int64, cb PollGatewayURLsCallback) {
 				cb([]string{kasUrlPipe})
 				wg.Wait()
@@ -170,7 +170,7 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			return nil, errors.New("boom")
 		})
 	rpcApi.EXPECT().
-		HandleProcessingError(gomock.Any(), testhelpers.AgentId, gomock.Any(), gomock.Any())
+		HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any())
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
 	assert.Len(t, tf.connections, 1)
@@ -191,7 +191,7 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 		rpcApi,
 		test.Testing_RequestResponse_FullMethodName,
 		selfAddr,
-		testhelpers.AgentId,
+		testhelpers.AgentID,
 		ctx,
 		testhelpers.NewPollConfig(100*time.Millisecond),
 		10*time.Millisecond,

@@ -502,7 +502,7 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 	mockApi := mock_modshared.NewMockAPI(ctrl)
 	tunnelTracker := mock_tunnel_kas.NewMockTracker(ctrl)
 	r := NewRegistry(zaptest.NewLogger(t), mockApi, nt(), time.Minute, time.Minute, tunnelTracker)
-	found, th := r.FindTunnel(context.Background(), testhelpers.AgentId, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), testhelpers.AgentID, serviceName, methodName)
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err := th.Get(ctxConn)

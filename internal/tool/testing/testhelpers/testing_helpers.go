@@ -33,7 +33,7 @@ const (
 	jwtGitLabAudience = "gitlab"
 	jwtIssuer         = "gitlab-kas"
 
-	AgentId         int64 = 123
+	AgentID         int64 = 123
 	ProjectId       int64 = 321
 	UserId          int64 = 456
 	ConfigProjectId int64 = 5
@@ -132,7 +132,7 @@ func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trac
 
 func AgentInfoObj() *api.AgentInfo {
 	return &api.AgentInfo{
-		ID:        AgentId,
+		ID:        AgentID,
 		ProjectID: ProjectId,
 		Name:      "agent1",
 		GitalyInfo: &entity.GitalyInfo{

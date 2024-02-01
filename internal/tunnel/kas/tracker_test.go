@@ -41,7 +41,7 @@ func TestRegisterConnection(t *testing.T) {
 			SetBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()).
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
 			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfUrl, kvs[0].HashKey)
@@ -50,7 +50,7 @@ func TestRegisterConnection(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentId))
+	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
 }
 
 func TestUnregisterConnection(t *testing.T) {
@@ -67,15 +67,15 @@ func TestUnregisterConnection(t *testing.T) {
 			SetBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
 		b.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentId, selfUrl),
+			Unset(gomock.Any(), testhelpers.AgentID, selfUrl),
 	)
 
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentId))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentId))
+	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
+	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
 }
 
 func TestUnregisterConnection_TwoConnections(t *testing.T) {
@@ -93,32 +93,32 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			SetBuilder().
 			Return(b1),
 		b1.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
 		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			SetBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()),
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
 		b2.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentId, selfUrl),
+			Unset(gomock.Any(), testhelpers.AgentID, selfUrl),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentId, selfUrl),
+			Unset(gomock.Any(), testhelpers.AgentID, selfUrl),
 	)
 
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentId))
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentId))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentId))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentId))
+	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
+	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
+	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
+	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
 }
 
 func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
 			var done bool
 			done, err := cb(selfUrl, nil, nil)
@@ -127,7 +127,7 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 			}
 			return 0, nil
 		})
-	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentId)
+	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
 	require.NoError(t, err)
 	assert.Equal(t, []string{selfUrl}, kasUrls)
 }
@@ -135,14 +135,14 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 func TestKasUrlsByAgentId_ScanError(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentId, gomock.Any()).
+		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
 			done, err := cb("", nil, errors.New("intended error"))
 			require.NoError(t, err)
 			assert.False(t, done)
 			return 0, nil
 		})
-	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentId)
+	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
 	assert.EqualError(t, err, "intended error")
 	assert.Empty(t, kasUrls)
 }
@@ -181,7 +181,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 			SetBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()).
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
 			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfUrl, kvs[0].HashKey)
@@ -190,7 +190,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.Refresh(context.Background(), ttl, testhelpers.AgentId))
+	assert.NoError(t, r.Refresh(context.Background(), ttl, testhelpers.AgentID))
 }
 
 func TestRefresh_TwoAgents(t *testing.T) {
@@ -208,14 +208,14 @@ func TestRefresh_TwoAgents(t *testing.T) {
 			SetBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentId, gomock.Any(), gomock.Any()).
+			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
 			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfUrl, kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
 			}),
 		b.EXPECT().
-			Set(testhelpers.AgentId+1, gomock.Any(), gomock.Any()).
+			Set(testhelpers.AgentID+1, gomock.Any(), gomock.Any()).
 			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfUrl, kvs[0].HashKey)
@@ -224,7 +224,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.Refresh(context.Background(), ttl, testhelpers.AgentId, testhelpers.AgentId+1))
+	assert.NoError(t, r.Refresh(context.Background(), ttl, testhelpers.AgentID, testhelpers.AgentID+1))
 }
 
 func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[int64, string]) {
