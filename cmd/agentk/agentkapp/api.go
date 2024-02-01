@@ -81,7 +81,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 				val.SetValue(&modagent.GitLabResponse{
 					Status:     header.Response.Status,
 					StatusCode: header.Response.StatusCode,
-					Header:     header.Response.HttpHeader(),
+					Header:     header.Response.HTTPHeader(),
 					Body: cancelingReadCloser{
 						ReadCloser: pr,
 						cancel:     cancel,

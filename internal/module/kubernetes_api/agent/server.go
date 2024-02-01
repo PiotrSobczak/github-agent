@@ -142,7 +142,7 @@ func (s *server) newRequest(ctx context.Context, requestInfo *prototool.HttpRequ
 	if err != nil {
 		return nil, err
 	}
-	req.Header = requestInfo.HttpHeader()
+	req.Header = requestInfo.HTTPHeader()
 	req.Header[httpz.ViaHeader] = append(req.Header[httpz.ViaHeader], s.via)
 	return req, nil
 }

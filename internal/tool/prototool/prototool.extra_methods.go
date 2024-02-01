@@ -7,7 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 )
 
-func (x *HttpRequest) HttpHeader() http.Header {
+func (x *HttpRequest) HTTPHeader() http.Header {
 	return ValuesMapToHttpHeader(x.Header)
 }
 
@@ -19,7 +19,7 @@ func (x *HttpRequest) IsUpgrade() bool {
 	return x.Header[httpz.UpgradeHeader] != nil
 }
 
-func (x *HttpResponse) HttpHeader() http.Header {
+func (x *HttpResponse) HTTPHeader() http.Header {
 	return ValuesMapToHttpHeader(x.Header)
 }
 

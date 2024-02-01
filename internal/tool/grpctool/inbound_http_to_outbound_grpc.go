@@ -128,7 +128,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
-			outboundResponse := header.Response.HttpHeader()
+			outboundResponse := header.Response.HTTPHeader()
 			cleanHeader(outboundResponse)
 			x.MergeHeaders(outboundResponse, w.Header())
 			w.WriteHeader(int(header.Response.StatusCode))

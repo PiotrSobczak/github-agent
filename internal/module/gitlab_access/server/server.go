@@ -57,7 +57,7 @@ func (s *server) httpDo(ctx context.Context, header *grpctool.HttpRequest_Header
 		header.Request.Method,
 		header.Request.UrlPath,
 		header.Request.UrlQuery(),
-		header.Request.HttpHeader(),
+		header.Request.HTTPHeader(),
 		body,
 	)
 	if err != nil {
