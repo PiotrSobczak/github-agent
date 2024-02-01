@@ -12,7 +12,7 @@ func (x *HttpRequest) HTTPHeader() http.Header {
 }
 
 func (x *HttpRequest) URLQuery() url.Values {
-	return ValuesMapToUrlValues(x.Query)
+	return ValuesMapToURLValues(x.Query)
 }
 
 func (x *HttpRequest) IsUpgrade() bool {
@@ -57,7 +57,7 @@ func URLValuesToValuesMap(from url.Values) map[string]*Values {
 	return res
 }
 
-func ValuesMapToUrlValues(from map[string]*Values) url.Values {
+func ValuesMapToURLValues(from map[string]*Values) url.Values {
 	query := make(url.Values, len(from))
 	for key, val := range from {
 		query[key] = val.Value
