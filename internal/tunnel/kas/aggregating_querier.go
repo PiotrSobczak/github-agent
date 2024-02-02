@@ -52,7 +52,7 @@ func (c *pollingContext) copyConsumersInto(consumers []pollConsumer) []pollConsu
 	return consumers
 }
 
-func (c *pollingContext) setKasUrls(kasURLs []string) {
+func (c *pollingContext) setKASURLs(kasURLs []string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.kasURLs = kasURLs
@@ -228,7 +228,7 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollin
 			// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
 			// cache. So, no-op here.
 		} else {
-			pc.setKasUrls(kasURLs)
+			pc.setKASURLs(kasURLs)
 		}
 		return nil, retry.Continue
 	})
