@@ -32,10 +32,10 @@ var (
 func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStream) error {
 	// 0. boilerplate
 	ctx := stream.Context()
-	rpcApi := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
 
 	// 1. find a ready, suitable gateway tunserver
-	rg, log, err := r.findReadyGateway(ctx, stream, rpcApi)
+	rg, log, err := r.findReadyGateway(ctx, stream, rpcAPI)
 	if err != nil {
 		return err
 	}
@@ -44,17 +44,17 @@ func (r *Router) routeToGatewayTunserver(srv interface{}, stream grpc.ServerStre
 	// 2. start streaming via the found gateway tunserver
 	f := kasStreamForwarder{
 		log:    log.With(logz.KASURL(rg.URL)),
-		rpcApi: rpcApi,
+		rpcAPI: rpcAPI,
 	}
 	return f.ForwardStream(rg.Stream, stream)
 }
 
-func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream, rpcApi modshared.RPCAPI) (ReadyGateway, *zap.Logger, error) {
+func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (ReadyGateway, *zap.Logger, error) {
 	startRouting := time.Now()
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
-	gf, log, agentID, err := r.gatewayFinder.GatewayFinderForStream(stream, rpcApi)
+	gf, log, agentID, err := r.gatewayFinder.GatewayFinderForStream(stream, rpcAPI)
 	if err != nil {
 		return ReadyGateway{}, nil, err
 	}
@@ -78,7 +78,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
-			rpcApi.HandleProcessingError(log, agentID, "Agent connection not found", errors.New(findCtxErr.Error()))
+			rpcAPI.HandleProcessingError(log, agentID, "Agent connection not found", errors.New(findCtxErr.Error()))
 			return ReadyGateway{}, nil, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")

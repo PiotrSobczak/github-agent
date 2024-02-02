@@ -54,7 +54,7 @@ type Tunnel interface {
 	// ForwardStream performs bi-directional message forwarding between incomingStream and the tunnel.
 	// cb is called with header, messages and trailer coming from the tunnel. It's the callers
 	// responsibility to forward them into the incomingStream.
-	ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error
+	ForwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error
 	// Done must be called when the caller is done with the Tunnel.
 	// ctx is used for tracing only.
 	Done(ctx context.Context)
@@ -71,16 +71,16 @@ type TunnelImpl struct {
 	OnDone    func(context.Context, *TunnelImpl)
 }
 
-func (t *TunnelImpl) ForwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+func (t *TunnelImpl) ForwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 	if err := t.OnForward(t); err != nil {
 		return err
 	}
-	pair := t.forwardStream(log, rpcApi, incomingStream, cb)
+	pair := t.forwardStream(log, rpcAPI, incomingStream, cb)
 	t.TunnelRetErr <- pair.forTunnel
 	return pair.forIncomingStream
 }
 
-func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
+func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) errPair {
 	// Here we have a situation where we need to pipe one server stream into another server stream.
 	// One stream is incoming request stream and the other one is incoming tunnel stream.
 	// We need to use at least one extra goroutine in addition to the current one (or two separate ones) to
@@ -111,7 +111,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 			},
 		})
 		if err != nil {
-			err = rpcApi.HandleIoError(log, "Send(ConnectResponse_RequestInfo)", err)
+			err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_RequestInfo)", err)
 			return err, err
 		}
 		// Outside the loop to allocate once vs on each message
@@ -132,7 +132,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 				},
 			})
 			if err != nil {
-				err = rpcApi.HandleIoError(log, "Send(ConnectResponse_Message)", err)
+				err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_Message)", err)
 				return err, err
 			}
 		}
@@ -142,7 +142,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcApi modshared.RPCAPI, inc
 			},
 		})
 		if err != nil {
-			err = rpcApi.HandleIoError(log, "Send(ConnectResponse_CloseSend)", err)
+			err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_CloseSend)", err)
 			return err, err
 		}
 		return nil, nil
