@@ -13,4 +13,5 @@ go_build_kas*
 .DS_Store
 
 # settings for Jetbrains Goland
-.idea
+/.idea/**
+!/.idea/icon.svg
