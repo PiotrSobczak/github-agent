@@ -43,7 +43,7 @@ func (f *kasStreamForwarder) ForwardStream(kasStream grpc.ClientStream, stream g
 }
 
 func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
-	var statusFromKasStream error
+	var statusFromKASStream error
 	err := rpc.GatewayResponseVisitor.Get().Visit(kasStream,
 		grpctool.WithStartState(tunnelReadyFieldNumber),
 		grpctool.WithCallback(headerFieldNumber, func(header *rpc.GatewayResponse_Header) error {
@@ -67,14 +67,14 @@ func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, st
 			return nil
 		}),
 		grpctool.WithCallback(errorFieldNumber, func(err *rpc.GatewayResponse_Error) error {
-			statusFromKasStream = status.ErrorProto(err.Status)
+			statusFromKASStream = status.ErrorProto(err.Status)
 			return nil
 		}),
 	)
 	if err != nil {
 		return err
 	}
-	return statusFromKasStream
+	return statusFromKASStream
 }
 
 // pipeFromStreamToKas pipes data kasStream -> stream
