@@ -15,8 +15,10 @@ import (
 type ExpiringHashAPI[K1 any, K2 any] interface {
 	SetBuilder() SetBuilder[K1, K2]
 	Unset(ctx context.Context, key K1, hashKey K2) error
-	Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error)
+	ScanAndGC(ctx context.Context, key K1, cb ScanAndGCCallback) (int /* keysDeleted */, error)
 }
+
+type ScanAndGCCallback func(rawHashKey string, value []byte, err error) (bool /* done */, error)
 
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	Client         rueidis.Client
@@ -37,10 +39,10 @@ func (h *RedisExpiringHashAPI[K1, K2]) Unset(ctx context.Context, key K1, hashKe
 	return h.Client.Do(ctx, hdelCmd).Error()
 }
 
-func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error) {
+func (h *RedisExpiringHashAPI[K1, K2]) ScanAndGC(ctx context.Context, key K1, cb ScanAndGCCallback) (int /* keysDeleted */, error) {
 	now := time.Now().Unix()
 	redisKey := h.Key1ToRedisKey(key)
-	keysToDelete := []string{}
+	var keysToDelete []string
 	scanErr := scan(ctx, redisKey, h.Client,
 		func(k, v string) (bool /*done*/, error) {
 			var msg ExpiringValue

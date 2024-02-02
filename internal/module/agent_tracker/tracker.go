@@ -216,7 +216,7 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 }
 
 func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentInfoCallback) error {
-	_, err := hash.Scan(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
+	_, err := hash.ScanAndGC(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, "Redis hash scan", err)
 			return false, nil

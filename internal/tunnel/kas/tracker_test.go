@@ -118,8 +118,8 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+		ScanAndGC(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 			var done bool
 			done, err := cb(selfUrl, nil, nil)
 			if err != nil || done {
@@ -135,8 +135,8 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 func TestKasUrlsByAgentId_ScanError(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+		ScanAndGC(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 			done, err := cb("", nil, errors.New("intended error"))
 			require.NoError(t, err)
 			assert.False(t, done)

@@ -18,7 +18,6 @@ const (
 // KeyToRedisKey is used to convert typed key (key1 or key2) into a string.
 // HSET key1 key2 value.
 type KeyToRedisKey[K any] func(key K) string
-type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done */, error)
 
 // ExpiringHash represents a two-level hash: key K1 -> hashKey K2 -> value []byte.
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
@@ -35,9 +34,9 @@ type ExpiringHash[K1 any, K2 any] interface {
 	Unset(ctx context.Context, key K1, hashKey K2) error
 	// Forget only removes the item from the in-memory map.
 	Forget(key K1, hashKey K2)
-	// Scan iterates key-value pairs for key. It removes any expired entries it finds.
+	// ScanAndGC iterates key-value pairs for key. It removes any expired entries it finds.
 	// Safe for concurrent use.
-	Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error)
+	ScanAndGC(ctx context.Context, key K1, cb ScanAndGCCallback) (int /* keysDeleted */, error)
 	// Len returns number of key-value mappings in the hash identified by key.
 	Len(ctx context.Context, key K1) (int64, error)
 	// GC returns a function that iterates all relevant stored data and deletes expired entries.
@@ -119,6 +118,10 @@ func (h *RedisExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (size int64
 	return h.client.Do(ctx, hlenCmd).AsInt64()
 }
 
+func (h *RedisExpiringHash[K1, K2]) ScanAndGC(ctx context.Context, key K1, cb ScanAndGCCallback) (int /* keysDeleted */, error) {
+	return h.api.ScanAndGC(ctx, key, cb)
+}
+
 type scanCb func(k, v string) (bool /*done*/, error)
 
 func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb) error {
@@ -145,10 +148,6 @@ func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb)
 		}
 	}
 	return nil
-}
-
-func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error) {
-	return h.api.Scan(ctx, key, cb)
 }
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
@@ -186,7 +185,7 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 	err := transaction(ctx, maxKeyGCAttempts, c, func(ctx context.Context) ([]rueidis.Completed, error) {
 		now := time.Now().Unix()
 		errs = nil
-		keysToDelete := []string{}
+		var keysToDelete []string
 		err := scan(ctx, redisKey, c,
 			func(k, v string) (bool /*done*/, error) {
 				var msg ExpiringValueTimestamp

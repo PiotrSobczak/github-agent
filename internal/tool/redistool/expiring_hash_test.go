@@ -213,7 +213,7 @@ func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
 func TestExpiringHash_ScanEmpty(t *testing.T) {
 	_, hash, key, _ := setupHash(t)
 
-	keysDeleted, err := hash.Scan(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
+	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		require.NoError(t, err)
 		assert.FailNow(t, "unexpected callback invocation")
 		return false, nil
@@ -227,7 +227,7 @@ func TestExpiringHash_Scan(t *testing.T) {
 	cbCalled := false
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	keysDeleted, err := hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
+	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
 		cbCalled = true
 		require.NoError(t, err)
 		assert.Equal(t, value, v)
@@ -259,7 +259,7 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 	require.NoError(t, hash.Set(context.Background(), key, 321, value))
 
 	cbCalled := false
-	keysDeleted, err := hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
+	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
 		cbCalled = true
 		require.NoError(t, err)
 		assert.Equal(t, "321", rawHashKey)

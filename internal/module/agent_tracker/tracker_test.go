@@ -273,8 +273,8 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byProjectID.EXPECT().
-		Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+		ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 			var done bool
 			done, err = cb("k2", infoBytes, nil)
 			if err != nil || done {
@@ -296,8 +296,8 @@ func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 	r, _, _, byProjectID, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 				done, err := cb("", nil, errors.New("intended error"))
 				require.NoError(t, err)
 				assert.False(t, done)
@@ -317,8 +317,8 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 	r, _, _, byProjectID, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 				done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
 				require.NoError(t, err)                     // ignores error to keep going
 				assert.False(t, done)
@@ -339,8 +339,8 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byAgentID.EXPECT().
-		Scan(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+		ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 			var done bool
 			done, err = cb("k2", infoBytes, nil)
 			if err != nil || done {
@@ -362,8 +362,8 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 	r, _, byAgentID, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
-			Scan(gomock.Any(), info.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+			ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 				done, err := cb("", nil, errors.New("intended error"))
 				require.NoError(t, err)
 				assert.False(t, done)
@@ -382,8 +382,8 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
-		Scan(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) (int, error) {
+		ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
 			done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
 			require.NoError(t, err)                     // ignores error to keep going
 			assert.False(t, done)
