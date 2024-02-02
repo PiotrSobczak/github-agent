@@ -65,9 +65,9 @@ type Router struct {
 	// internalServer is the internal gRPC server for use inside of kas.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	internalServer grpc.ServiceRegistrar
-	// privateApiServer is the gRPC server that other kas instances can talk to.
+	// privateAPIServer is the gRPC server that other kas instances can talk to.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	privateApiServer  grpc.ServiceRegistrar
+	privateAPIServer  grpc.ServiceRegistrar
 	tracer            trace.Tracer
 	routingDuration   otelmetric.Float64Histogram
 	routingTimeout    otelmetric.Int64Counter
@@ -75,7 +75,7 @@ type Router struct {
 }
 
 func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
-	internalServer, privateApiServer grpc.ServiceRegistrar,
+	internalServer, privateAPIServer grpc.ServiceRegistrar,
 	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	routingDuration, timeoutCounter, err := constructKasRoutingMetrics(dm)
 	if err != nil {
@@ -85,7 +85,7 @@ func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
 		gatewayFinder:     gatewayFinder,
 		tunnelFinder:      tunnelFinder,
 		internalServer:    internalServer,
-		privateApiServer:  privateApiServer,
+		privateAPIServer:  privateAPIServer,
 		tracer:            tp.Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    timeoutCounter,
@@ -126,7 +126,7 @@ func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 
 	// 3. Register on PrivateApiServer gRPC server so that this kas instance can act as the gateway kas instance
 	//    from above and then route to one of the matching connected agentk instances.
-	r.privateApiServer.RegisterService(privateApiServerDesc, nil)
+	r.privateAPIServer.RegisterService(privateApiServerDesc, nil)
 }
 
 func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.ServiceDesc {
