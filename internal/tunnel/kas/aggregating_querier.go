@@ -23,7 +23,7 @@ const (
 
 type pollConsumer struct {
 	ctxDone  <-chan struct{}
-	kasUrlsC chan<- []string
+	kasURLsC chan<- []string
 }
 
 type pollingContext struct {
@@ -115,11 +115,11 @@ func (q *AggregatingQuerier) runGc() {
 }
 
 func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64, cb tunserver.PollGatewayURLsCallback) {
-	kasUrlsC := make(chan []string)
+	kasURLsC := make(chan []string)
 	ctxDone := ctx.Done()
 	h := &pollConsumer{
 		ctxDone:  ctxDone,
-		kasUrlsC: kasUrlsC,
+		kasURLsC: kasURLsC,
 	}
 	q.maybeStartPolling(agentId, h) // nolint: contextcheck
 	defer q.maybeStopPolling(agentId, h)
@@ -127,7 +127,7 @@ func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64,
 		select {
 		case <-ctxDone:
 			return
-		case kasURLs := <-kasUrlsC:
+		case kasURLs := <-kasURLsC:
 			cb(kasURLs)
 		}
 	}
@@ -219,7 +219,7 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollin
 				select {
 				case <-h.ctxDone:
 					// This PollGatewayURLs() invocation is no longer interested in being called. Ignore it.
-				case h.kasUrlsC <- kasURLs:
+				case h.kasURLsC <- kasURLs:
 					// Data sent.
 				}
 			}
