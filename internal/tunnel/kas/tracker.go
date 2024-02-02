@@ -19,7 +19,7 @@ type Querier interface {
 	// KasUrlsByAgentId returns the list of kas URLs for a particular agent id.
 	// A partial list may be returned together with an error.
 	// Safe for concurrent use.
-	KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error)
+	KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error)
 }
 
 // Registerer allows to register and unregister tunnels.
@@ -27,9 +27,9 @@ type Querier interface {
 // Not safe for concurrent use.
 type Registerer interface {
 	// RegisterTunnel registers tunnel with the tracker.
-	RegisterTunnel(ctx context.Context, ttl time.Duration, agentId int64) error
+	RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error
 	// UnregisterTunnel unregisters tunnel with the tracker.
-	UnregisterTunnel(ctx context.Context, agentId int64) error
+	UnregisterTunnel(ctx context.Context, agentID int64) error
 	// Refresh refreshes registered tunnels in the underlying storage.
 	Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error
 }
@@ -42,7 +42,7 @@ type Tracker interface {
 type RedisTracker struct {
 	ownPrivateApiUrl string
 	clock            clock.PassiveClock
-	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentId -> kas URL -> nil
+	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas URL -> nil
 }
 
 func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string, m otelmetric.Meter) (*RedisTracker, error) {
@@ -57,20 +57,20 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApi
 	}, nil
 }
 
-func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentId int64) error {
+func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error {
 	b := t.tunnelsByAgentID.SetBuilder()
-	b.Set(agentId, ttl, t.kv(t.clock.Now().Add(ttl)))
+	b.Set(agentID, ttl, t.kv(t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
 }
 
-func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentId int64) error {
-	return t.tunnelsByAgentID.Unset(ctx, agentId, t.ownPrivateApiUrl)
+func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) error {
+	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateApiUrl)
 }
 
-func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error) {
+func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error) {
 	var urls []string
 	var errs []error
-	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentId, func(rawHashKey string, value []byte, err error) (bool, error) {
+	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -88,8 +88,8 @@ func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIds 
 	b := t.tunnelsByAgentID.SetBuilder()
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
-	for _, agentId := range agentIds {
-		b.Set(agentId, ttl, kvs...)
+	for _, agentID := range agentIds {
+		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)
 }
@@ -104,11 +104,11 @@ func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {
 	}
 }
 
-// tunnelsByAgentIDHashKey returns a key for agentId -> (kasUrl -> nil).
+// tunnelsByAgentIDHashKey returns a key for agentID -> (kasUrl -> nil).
 func tunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":kas_by_agent_id:"
-	return func(agentId int64) string {
-		return redistool.PrefixedInt64Key(prefix, agentId)
+	return func(agentID int64) string {
+		return redistool.PrefixedInt64Key(prefix, agentID)
 	}
 }
 

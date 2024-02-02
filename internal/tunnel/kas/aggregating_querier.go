@@ -107,22 +107,22 @@ func (q *AggregatingQuerier) runGc() {
 	before := time.Now().Add(-q.gcPeriod)
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	for agentId, pc := range q.listeners {
+	for agentID, pc := range q.listeners {
 		if pc.isExpired(before) {
-			delete(q.listeners, agentId)
+			delete(q.listeners, agentID)
 		}
 	}
 }
 
-func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64, cb tunserver.PollGatewayURLsCallback) {
+func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback) {
 	kasURLsC := make(chan []string)
 	ctxDone := ctx.Done()
 	h := &pollConsumer{
 		ctxDone:  ctxDone,
 		kasURLsC: kasURLsC,
 	}
-	q.maybeStartPolling(agentId, h) // nolint: contextcheck
-	defer q.maybeStopPolling(agentId, h)
+	q.maybeStartPolling(agentID, h) // nolint: contextcheck
+	defer q.maybeStopPolling(agentID, h)
 	for {
 		select {
 		case <-ctxDone:
@@ -133,10 +133,10 @@ func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64,
 	}
 }
 
-func (q *AggregatingQuerier) CachedGatewayURLs(agentId int64) []string {
+func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []string {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	pc := q.listeners[agentId]
+	pc := q.listeners[agentID]
 	if pc == nil { // no existing context
 		return nil
 	}
@@ -145,18 +145,18 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentId int64) []string {
 	return pc.kasURLs
 }
 
-func (q *AggregatingQuerier) maybeStartPolling(agentId int64, h *pollConsumer) {
+func (q *AggregatingQuerier) maybeStartPolling(agentID int64, h *pollConsumer) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	pc := q.listeners[agentId]
+	pc := q.listeners[agentID]
 	if pc == nil { // no existing context
 		pc = newPollingContext()
-		q.listeners[agentId] = pc
+		q.listeners[agentID] = pc
 	}
-	q.registerConsumerLocked(agentId, pc, h)
+	q.registerConsumerLocked(agentID, pc, h)
 }
 
-func (q *AggregatingQuerier) registerConsumerLocked(agentId int64, pc *pollingContext, h *pollConsumer) {
+func (q *AggregatingQuerier) registerConsumerLocked(agentID int64, pc *pollingContext, h *pollConsumer) {
 	pc.mu.Lock()
 	defer pc.mu.Unlock()
 	pc.consumers[h] = struct{}{} // register for notifications
@@ -165,7 +165,7 @@ func (q *AggregatingQuerier) registerConsumerLocked(agentId int64, pc *pollingCo
 		pc.state = running
 		ctx, cancel := context.WithCancel(context.Background())
 		pc.cancel = cancel
-		go q.poll(ctx, agentId, pc)
+		go q.poll(ctx, agentID, pc)
 	case running:
 		// Already polling, nothing to do.
 	default:
@@ -173,14 +173,14 @@ func (q *AggregatingQuerier) registerConsumerLocked(agentId int64, pc *pollingCo
 	}
 }
 
-func (q *AggregatingQuerier) maybeStopPolling(agentId int64, h *pollConsumer) {
+func (q *AggregatingQuerier) maybeStopPolling(agentID int64, h *pollConsumer) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	pc := q.listeners[agentId]
+	pc := q.listeners[agentID]
 	if q.unregisterConsumerLocked(pc, h) {
 		// No point in keeping this pollingContext around if it doesn't have any cached URLs.
-		delete(q.listeners, agentId)
+		delete(q.listeners, agentID)
 	}
 }
 
@@ -199,18 +199,18 @@ func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext, h *pol
 	return false
 }
 
-func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollingContext) {
+func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollingContext) {
 	ctx, span := q.tracer.Start(ctx, "AggregatingQuerier.poll",
 		trace.WithSpanKind(trace.SpanKindInternal),
-		trace.WithAttributes(api.TraceAgentIDAttr.Int64(agentId)),
+		trace.WithAttributes(api.TraceAgentIDAttr.Int64(agentID)),
 	)
 	defer span.End()
 
 	var consumers []pollConsumer // reuse slice between polls
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
-		kasURLs, err := q.delegate.KasUrlsByAgentId(ctx, agentId)
+		kasURLs, err := q.delegate.KasUrlsByAgentId(ctx, agentID)
 		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, agentId, "KasUrlsByAgentId() failed", err)
+			q.api.HandleProcessingError(ctx, q.log, agentID, "KasUrlsByAgentId() failed", err)
 			// fallthrough
 		}
 		if len(kasURLs) > 0 {

@@ -48,7 +48,7 @@ type TunnelFinder interface {
 	// - supports handling provided gRPC service and method.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
-	FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, FindHandle)
+	FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, FindHandle)
 }
 
 type GatewayFinderFactory interface {
@@ -161,9 +161,9 @@ func agentIdFromMeta(md metadata.MD) (int64, error) {
 	if len(val) != 1 {
 		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", RoutingAgentIDMetadataKey, len(val))
 	}
-	agentId, err := strconv.ParseInt(val[0], 10, 64)
+	agentID, err := strconv.ParseInt(val[0], 10, 64)
 	if err != nil {
 		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", RoutingAgentIDMetadataKey)
 	}
-	return agentId, nil
+	return agentID, nil
 }

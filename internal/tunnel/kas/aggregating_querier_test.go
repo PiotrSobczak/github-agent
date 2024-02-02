@@ -97,12 +97,12 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 			Return([]string{"url1"}, nil),
 		q.EXPECT().
 			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
-			DoAndReturn(func(ctx context.Context, agentId int64) ([]string, error) {
+			DoAndReturn(func(ctx context.Context, agentID int64) ([]string, error) {
 				close(start1)                      // start concurrent query
 				assert.Eventually(t, func() bool { // wait for aq.PollGatewayURLs() to register second callback
 					aq.mu.Lock()
 					defer aq.mu.Unlock()
-					return len(aq.listeners[agentId].consumers) == 2
+					return len(aq.listeners[agentID].consumers) == 2
 				}, time.Second, 10*time.Millisecond)
 				return []string{"url2"}, nil
 			}),
