@@ -115,7 +115,7 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
 }
 
-func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
+func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
 		ScanAndGC(gomock.Any(), testhelpers.AgentID, gomock.Any()).
@@ -132,7 +132,7 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 	assert.Equal(t, []string{selfURL}, kasURLs)
 }
 
-func TestKasUrlsByAgentId_ScanError(t *testing.T) {
+func TestKASURLsByAgentID_ScanError(t *testing.T) {
 	r, hash := setupTracker(t)
 	hash.EXPECT().
 		ScanAndGC(gomock.Any(), testhelpers.AgentID, gomock.Any()).
