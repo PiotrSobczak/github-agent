@@ -118,7 +118,7 @@ func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers
 	internalServerDesc := mungeDescriptor(desc, r.routeToGatewayTunserver)
-	privateApiServerDesc := mungeDescriptor(desc, r.routeToTunclient)
+	privateAPIServerDesc := mungeDescriptor(desc, r.routeToTunclient)
 
 	// 2. Register on InternalServer gRPC server so that ReverseTunnelClient can be used in kas to send data to
 	//    this API within this kas instance. This kas instance then routes the stream to the gateway kas instance.
@@ -126,7 +126,7 @@ func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 
 	// 3. Register on PrivateApiServer gRPC server so that this kas instance can act as the gateway kas instance
 	//    from above and then route to one of the matching connected agentk instances.
-	r.privateAPIServer.RegisterService(privateApiServerDesc, nil)
+	r.privateAPIServer.RegisterService(privateAPIServerDesc, nil)
 }
 
 func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.ServiceDesc {
