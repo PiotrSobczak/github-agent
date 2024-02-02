@@ -127,7 +127,7 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 			}
 			return 0, nil
 		})
-	kasURLs, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
 	require.NoError(t, err)
 	assert.Equal(t, []string{selfUrl}, kasURLs)
 }
@@ -142,7 +142,7 @@ func TestKasUrlsByAgentId_ScanError(t *testing.T) {
 			assert.False(t, done)
 			return 0, nil
 		})
-	kasURLs, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
 	assert.EqualError(t, err, "intended error")
 	assert.Empty(t, kasURLs)
 }

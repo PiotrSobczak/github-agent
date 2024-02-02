@@ -23,7 +23,7 @@ func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
-		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID)
+		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
@@ -40,7 +40,7 @@ func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
-		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 		Return([]string{"url1", "url2"}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
@@ -63,10 +63,10 @@ func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	gomock.InOrder(
 		q.EXPECT().
-			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+			KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 			Return([]string{"url1"}, nil),
 		q.EXPECT().
-			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+			KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 			Return([]string{"url2"}, nil),
 	)
 	api := mock_modshared.NewMockAPI(ctrl)
@@ -93,10 +93,10 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	start1 := make(chan struct{})
 	gomock.InOrder(
 		q.EXPECT().
-			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+			KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 			Return([]string{"url1"}, nil),
 		q.EXPECT().
-			KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+			KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 			DoAndReturn(func(ctx context.Context, agentID int64) ([]string, error) {
 				close(start1)                      // start concurrent query
 				assert.Eventually(t, func() bool { // wait for aq.PollGatewayURLs() to register second callback
@@ -144,7 +144,7 @@ func TestPollGatewayURLs_GcRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().
-		KasUrlsByAgentId(gomock.Any(), testhelpers.AgentID).
+		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 		Return([]string{"url1"}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	gcPeriod := time.Second
