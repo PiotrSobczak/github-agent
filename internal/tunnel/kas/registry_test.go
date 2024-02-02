@@ -82,7 +82,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 	assert.EqualValues(t, 1, tl)
 	assert.Zero(t, fl)
 	for s := range r.stripes.Stripes {
-		assert.Empty(t, r.stripes.Stripes[s].tunsByAgentId)
+		assert.Empty(t, r.stripes.Stripes[s].tunsByAgentID)
 		assert.Empty(t, r.stripes.Stripes[s].findRequestsByAgentID)
 	}
 	tl, fl = r.stopInternal(context.Background())
@@ -292,7 +292,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	assert.Eventually(t, func() bool {
 		agentStripe.mu.Lock()
 		defer agentStripe.mu.Unlock()
-		return len(agentStripe.tunsByAgentId[agentInfo.ID].tuns) == 2
+		return len(agentStripe.tunsByAgentID[agentInfo.ID].tuns) == 2
 	}, time.Second, 10*time.Millisecond)
 	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)

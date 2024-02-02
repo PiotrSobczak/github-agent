@@ -85,7 +85,7 @@ type registryStripe struct {
 	ttl           time.Duration
 
 	mu                    sync.Mutex
-	tunsByAgentId         map[int64]agentID2tunInfo
+	tunsByAgentID         map[int64]agentID2tunInfo
 	findRequestsByAgentID map[int64]map[*findTunnelRequest]struct{}
 }
 
@@ -96,26 +96,26 @@ func (r *registryStripe) Refresh(ctx context.Context) error {
 	func() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
-		refresh = make([]int64, 0, len(r.tunsByAgentId))
-		for agentID, info := range r.tunsByAgentId {
+		refresh = make([]int64, 0, len(r.tunsByAgentID))
+		for agentID, info := range r.tunsByAgentID {
 			if len(info.tuns) == 0 {
 				select {
 				case <-info.waitForIO:
 					// Unregistration IO has completed already.
 					// Remove from map.
-					delete(r.tunsByAgentId, agentID)
+					delete(r.tunsByAgentID, agentID)
 				default:
 					// Unregistration IO has not run yet or is running but has not completed yet.
 					// Mark it as missed refresh.
 					info.missedRefresh = true
-					r.tunsByAgentId[agentID] = info // save mutated field
+					r.tunsByAgentID[agentID] = info // save mutated field
 				}
 				continue // do not refresh this id
 			}
 			refresh = append(refresh, agentID)
 			info.waitForIO = waitForIO
 			info.stopIO = unstoppableIO
-			r.tunsByAgentId[agentID] = info
+			r.tunsByAgentID[agentID] = info
 		}
 	}()
 	return r.tunnelTracker.Refresh(ctx, r.ttl, refresh...)
@@ -139,7 +139,7 @@ func (r *registryStripe) FindTunnel(ctx context.Context, agentID int64, service,
 		defer r.mu.Unlock()
 
 		// 1. Check if we have a suitable tunnel
-		for tun := range r.tunsByAgentId[agentID].tuns {
+		for tun := range r.tunsByAgentID[agentID].tuns {
 			if !tun.Descriptor.SupportsServiceAndMethod(service, method) {
 				continue
 			}
@@ -259,19 +259,19 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		}
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
-		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentId[agentID].tuns)))
+		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
 	}
 
-	r.log.Debug("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentId[agentID].tuns)))
+	r.log.Debug("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 	// 2. Register the tunnel
 	shouldRegister := false
 	toReg.State = tunserver.StateReady
-	info, ok := r.tunsByAgentId[agentID]
+	info, ok := r.tunsByAgentID[agentID]
 	if ok {
 		if len(info.tuns) == 0 { // no tunnels
 			if info.stopIO() { // Try to stop unregistration
@@ -298,7 +298,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		info.waitForIO = waitForIO
 		info.stopIO = unstoppableIO
 		info.missedRefresh = false
-		r.tunsByAgentId[agentID] = info
+		r.tunsByAgentID[agentID] = info
 		go register(ctx, agentID)
 	}
 }
@@ -317,7 +317,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentID i
 
 func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tunserver.TunnelImpl) {
 	agentID := toUnreg.AgentID
-	info := r.tunsByAgentId[agentID]
+	info := r.tunsByAgentID[agentID]
 	delete(info.tuns, toUnreg)
 
 	r.log.Debug("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
@@ -333,7 +333,7 @@ func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tu
 		unregister, waitForIO := r.unregisterTunnelIO(ctx, agentID)
 		info.waitForIO = waitForIO
 		info.stopIO = time.AfterFunc(unregistrationDelay, unregister).Stop
-		r.tunsByAgentId[agentID] = info // not a pointer, so put back into map to preserve modifications
+		r.tunsByAgentID[agentID] = info // not a pointer, so put back into map to preserve modifications
 	}
 }
 
@@ -428,7 +428,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	var wg wait.Group
 	defer wg.Wait()
 	var waitForIOs []<-chan struct{} // nolint: prealloc
-	for agentID, info := range r.tunsByAgentId {
+	for agentID, info := range r.tunsByAgentID {
 		if len(info.tuns) == 0 {
 			if info.stopIO() { // Try to stop delayed unregistration to unregister ASAP instead
 				// Succeeded, close the channel to signal any waiters that I/O "has been done".
@@ -449,7 +449,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		wg.Start(unregister) // do I/O concurrently
 		waitForIOs = append(waitForIOs, waitForIO)
 	}
-	r.tunsByAgentId = make(map[int64]agentID2tunInfo) // TODO use clear() in Go 1.21
+	r.tunsByAgentID = make(map[int64]agentID2tunInfo) // TODO use clear() in Go 1.21
 
 	for _, w := range waitForIOs {
 		<-w // wait for the current (un)registration I/O to finish
