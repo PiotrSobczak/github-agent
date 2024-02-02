@@ -156,7 +156,7 @@ func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.Ser
 }
 
 // TODO: this will be removed once the refactoring is done.
-func agentIdFromMeta(md metadata.MD) (int64, error) {
+func agentIDFromMeta(md metadata.MD) (int64, error) {
 	val := md.Get(RoutingAgentIDMetadataKey)
 	if len(val) != 1 {
 		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", RoutingAgentIDMetadataKey, len(val))
