@@ -40,18 +40,18 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	ownPrivateApiUrl string
+	ownPrivateAPIURL string
 	clock            clock.PassiveClock
 	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas URL -> nil
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string, m otelmetric.Meter) (*RedisTracker, error) {
+func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL string, m otelmetric.Meter) (*RedisTracker, error) {
 	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
 	if err != nil {
 		return nil, err
 	}
 	return &RedisTracker{
-		ownPrivateApiUrl: ownPrivateApiUrl,
+		ownPrivateAPIURL: ownPrivateAPIURL,
 		clock:            clock.RealClock{},
 		tunnelsByAgentID: tunnelsByAgentID,
 	}, nil
@@ -64,7 +64,7 @@ func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, ag
 }
 
 func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) error {
-	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateApiUrl)
+	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateAPIURL)
 }
 
 func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
@@ -96,7 +96,7 @@ func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIds 
 
 func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {
 	return redistool.BuilderKV[string]{
-		HashKey: t.ownPrivateApiUrl,
+		HashKey: t.ownPrivateAPIURL,
 		Value: &redistool.ExpiringValue{
 			ExpiresAt: expiresAt.Unix(),
 			Value:     nil, // nothing to store.

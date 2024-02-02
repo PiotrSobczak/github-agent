@@ -32,7 +32,7 @@ func TestRegisterConnection(t *testing.T) {
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(tm),
 		tunnelsByAgentID: hash,
 	}
@@ -58,7 +58,7 @@ func TestUnregisterConnection(t *testing.T) {
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
 		tunnelsByAgentID: hash,
 	}
@@ -84,7 +84,7 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	b1 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	b2 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
 		tunnelsByAgentID: hash,
 	}
@@ -152,7 +152,7 @@ func TestRefresh_NoAgents(t *testing.T) {
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
 		tunnelsByAgentID: hash,
 	}
@@ -172,7 +172,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(tm),
 		tunnelsByAgentID: hash,
 	}
@@ -199,7 +199,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(tm),
 		tunnelsByAgentID: hash,
 	}
@@ -231,7 +231,7 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	return &RedisTracker{
-		ownPrivateApiUrl: selfURL,
+		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
 		tunnelsByAgentID: hash,
 	}, hash

@@ -63,7 +63,7 @@ type gatewayFinder struct {
 	gatewayQuerier        PollingGatewayURLQuerier
 	rpcAPI                modshared.RPCAPI
 	fullMethod            string // /service/method
-	ownPrivateApiUrl      string
+	ownPrivateAPIURL      string
 	agentID               int64
 	outgoingCtx           context.Context
 	pollConfig            retry.PollConfigFactory
@@ -80,7 +80,7 @@ type gatewayFinder struct {
 }
 
 func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, gatewayQuerier PollingGatewayURLQuerier,
-	rpcAPI modshared.RPCAPI, fullMethod string, ownPrivateApiUrl string, agentID int64, outgoingCtx context.Context,
+	rpcAPI modshared.RPCAPI, fullMethod string, ownPrivateAPIURL string, agentID int64, outgoingCtx context.Context,
 	pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
 	return &gatewayFinder{
 		log:                   log,
@@ -88,7 +88,7 @@ func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, gatew
 		gatewayQuerier:        gatewayQuerier,
 		rpcAPI:                rpcAPI,
 		fullMethod:            fullMethod,
-		ownPrivateApiUrl:      ownPrivateApiUrl,
+		ownPrivateAPIURL:      ownPrivateAPIURL,
 		agentID:               agentID,
 		outgoingCtx:           outgoingCtx,
 		pollConfig:            pollConfig,
@@ -106,7 +106,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	defer f.pollCancel()
 
 	// Unconditionally connect to self ASAP.
-	f.tryGatewayLocked(f.ownPrivateApiUrl) // nolint: contextcheck
+	f.tryGatewayLocked(f.ownPrivateAPIURL) // nolint: contextcheck
 	startedPolling := false
 	// This flag is set when we've run out of gateway tunserver URLs to try. When a new set of URLs is received, if this is set,
 	// we try to connect to one of those URLs.
@@ -308,7 +308,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 }
 
 func (f *gatewayFinder) maybeStopTrying(tryingGatewayURL string) {
-	if tryingGatewayURL == f.ownPrivateApiUrl {
+	if tryingGatewayURL == f.ownPrivateAPIURL {
 		return // keep trying the own URL
 	}
 	f.mu.Lock()
