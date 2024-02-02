@@ -119,10 +119,9 @@ func (h *RedisExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (size int64
 	return h.client.Do(ctx, hlenCmd).AsInt64()
 }
 
-type scanCb func(k, v string) (bool /*done*/, bool /*delete*/, error)
+type scanCb func(k, v string) (bool /*done*/, error)
 
-func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb) ( /*retKeysToDelete*/ []string, error) {
-	var keysToDelete []string
+func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb) error {
 	// Scan keys of a hash. See https://redis.io/commands/scan
 	var se rueidis.ScanEntry
 	var err error
@@ -130,25 +129,22 @@ func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb)
 		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Build()
 		se, err = c.Do(ctx, hscanCmd).AsScanEntry()
 		if err != nil {
-			return keysToDelete, err
+			return err
 		}
 		if len(se.Elements)%2 != 0 {
 			// This shouldn't happen
-			return keysToDelete, errors.New("invalid Redis reply")
+			return errors.New("invalid Redis reply")
 		}
 		for i := 0; i < len(se.Elements); i += 2 {
 			k := se.Elements[i]
 			v := se.Elements[i+1]
-			done, del, err := cb(k, v)
-			if del {
-				keysToDelete = append(keysToDelete, k)
-			}
+			done, err := cb(k, v)
 			if err != nil || done {
-				return keysToDelete, err
+				return err
 			}
 		}
 	}
-	return keysToDelete, nil
+	return nil
 }
 
 func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error) {
@@ -190,8 +186,9 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 	err := transaction(ctx, maxKeyGCAttempts, c, func(ctx context.Context) ([]rueidis.Completed, error) {
 		now := time.Now().Unix()
 		errs = nil
-		keysToDelete, err := scan(ctx, redisKey, c,
-			func(k, v string) (bool /*done*/, bool /*delete*/, error) {
+		keysToDelete := []string{}
+		err := scan(ctx, redisKey, c,
+			func(k, v string) (bool /*done*/, error) {
 				var msg ExpiringValueTimestamp
 				// Avoid creating a temporary copy
 				vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) // nolint: gosec
@@ -200,9 +197,13 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 				}.Unmarshal(vBytes, &msg)
 				if err != nil {
 					errs = append(errs, err)
-					return false, false, nil
+					return false, nil
 				}
-				return false, msg.ExpiresAt < now, nil
+
+				if msg.ExpiresAt < now {
+					keysToDelete = append(keysToDelete, k)
+				}
+				return false, nil
 			})
 		if err != nil {
 			errs = append(errs, err)

@@ -40,21 +40,23 @@ func (h *RedisExpiringHashAPI[K1, K2]) Unset(ctx context.Context, key K1, hashKe
 func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) (int /* keysDeleted */, error) {
 	now := time.Now().Unix()
 	redisKey := h.Key1ToRedisKey(key)
-	keysToDelete, scanErr := scan(ctx, redisKey, h.Client,
-		func(k, v string) (bool /*done*/, bool /*delete*/, error) {
+	keysToDelete := []string{}
+	scanErr := scan(ctx, redisKey, h.Client,
+		func(k, v string) (bool /*done*/, error) {
 			var msg ExpiringValue
 			// Avoid creating a temporary copy
 			vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) // nolint: gosec
 			err := proto.Unmarshal(vBytes, &msg)
 			if err != nil {
 				done, cbErr := cb(k, nil, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", k, err))
-				return done, false, cbErr
+				return done, cbErr
 			}
 			if msg.ExpiresAt < now {
-				return false, true, nil
+				keysToDelete = append(keysToDelete, k)
+				return false, nil
 			}
 			done, cbErr := cb(k, msg.Value, nil)
-			return done, false, cbErr
+			return done, cbErr
 		})
 	if len(keysToDelete) == 0 {
 		return 0, scanErr
