@@ -69,7 +69,7 @@ func (h *findHandle) Done(ctx context.Context) {
 	h.done(ctx)
 }
 
-type agentId2tunInfo struct {
+type agentID2tunInfo struct {
 	tuns      map[*tunserver.TunnelImpl]struct{}
 	waitForIO chan struct{}
 	// stopIO can be called to stop a pending (un)registration if it hasn't started yet
@@ -85,7 +85,7 @@ type registryStripe struct {
 	ttl           time.Duration
 
 	mu                    sync.Mutex
-	tunsByAgentId         map[int64]agentId2tunInfo
+	tunsByAgentId         map[int64]agentID2tunInfo
 	findRequestsByAgentID map[int64]map[*findTunnelRequest]struct{}
 }
 
@@ -287,7 +287,7 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		}
 	} else {
 		shouldRegister = true
-		info = agentId2tunInfo{
+		info = agentID2tunInfo{
 			tuns: make(map[*tunserver.TunnelImpl]struct{}),
 		}
 	}
@@ -449,7 +449,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		wg.Start(unregister) // do I/O concurrently
 		waitForIOs = append(waitForIOs, waitForIO)
 	}
-	r.tunsByAgentId = make(map[int64]agentId2tunInfo) // TODO use clear() in Go 1.21
+	r.tunsByAgentId = make(map[int64]agentID2tunInfo) // TODO use clear() in Go 1.21
 
 	for _, w := range waitForIOs {
 		<-w // wait for the current (un)registration I/O to finish
