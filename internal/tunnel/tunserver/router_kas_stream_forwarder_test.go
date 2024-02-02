@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func TestStreamForwarder_ErrorFromRecvOnSendEof(t *testing.T) {
+func TestStreamForwarder_ErrorFromRecvOnSendEOF(t *testing.T) {
 	f, kasStream, stream := setupForwarder(t)
 	sendDone := make(chan struct{})
 

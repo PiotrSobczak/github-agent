@@ -22,7 +22,7 @@ const (
 	kasURLPipe = "grpc://pipe"
 )
 
-func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
@@ -73,7 +73,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, kasURLPipe)
 }
 
-func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
@@ -129,7 +129,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	assert.Contains(t, tf.connections, "grpc://pipe2")
 }
 
-func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
+func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
