@@ -28,10 +28,10 @@ func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	go aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
+	go aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		assert.Fail(t, "unexpected call")
 	})
-	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		assert.Fail(t, "unexpected call")
 	})
 }
@@ -47,10 +47,10 @@ func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 	call := 0
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		switch call {
 		case 0:
-			assert.Equal(t, []string{"url1", "url2"}, kasUrls)
+			assert.Equal(t, []string{"url1", "url2"}, kasURLs)
 		default:
 			assert.FailNow(t, "unexpected invocation")
 		}
@@ -72,15 +72,15 @@ func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithCancel(context.Background())
-	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
-		assert.Equal(t, []string{"url1"}, kasUrls)
+	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
+		assert.Equal(t, []string{"url1"}, kasURLs)
 		cancel()
 	})
-	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentID) // from cache
-	assert.Equal(t, []string{"url1"}, kasUrls)
+	kasURLs := aq.CachedGatewayURLs(testhelpers.AgentID) // from cache
+	assert.Equal(t, []string{"url1"}, kasURLs)
 	ctx, cancel = context.WithCancel(context.Background())
-	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
-		assert.Equal(t, []string{"url2"}, kasUrls) // from redis
+	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
+		assert.Equal(t, []string{"url2"}, kasURLs) // from redis
 		cancel()
 	})
 }
@@ -110,27 +110,27 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	count1 := 0
-	go aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
+	go aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		switch count1 {
 		case 0:
-			assert.Equal(t, []string{"url1"}, kasUrls) // first call
+			assert.Equal(t, []string{"url1"}, kasURLs) // first call
 		case 1:
-			assert.Equal(t, []string{"url2"}, kasUrls) // second call
+			assert.Equal(t, []string{"url2"}, kasURLs) // second call
 		default:
 			assert.FailNow(t, "unexpected invocation")
 		}
 		count1++
 	})
 	<-start1
-	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentID)
-	assert.Equal(t, []string{"url1"}, kasUrls) // from cache
+	kasURLs := aq.CachedGatewayURLs(testhelpers.AgentID)
+	assert.Equal(t, []string{"url1"}, kasURLs) // from cache
 	count2 := 0
 	ctx2, cancel2 := context.WithCancel(context.Background())
 	defer cancel2()
-	aq.PollGatewayURLs(ctx2, testhelpers.AgentID, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx2, testhelpers.AgentID, func(kasURLs []string) {
 		switch count2 {
 		case 0:
-			assert.Equal(t, []string{"url2"}, kasUrls) // from redis
+			assert.Equal(t, []string{"url2"}, kasURLs) // from redis
 			cancel2()
 		default:
 			assert.FailNow(t, "unexpected invocation")
@@ -151,7 +151,7 @@ func TestPollGatewayURLs_GcRemovesExpiredCache(t *testing.T) {
 	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), gcPeriod)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasUrls []string) {
+	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		cancel()
 	})
 	ctx, cancel = context.WithCancel(context.Background())
@@ -162,6 +162,6 @@ func TestPollGatewayURLs_GcRemovesExpiredCache(t *testing.T) {
 		_ = aq.Run(ctx)
 	})
 	time.Sleep(gcPeriod * 2)
-	kasUrls := aq.CachedGatewayURLs(testhelpers.AgentID)
-	assert.Empty(t, kasUrls)
+	kasURLs := aq.CachedGatewayURLs(testhelpers.AgentID)
+	assert.Empty(t, kasURLs)
 }

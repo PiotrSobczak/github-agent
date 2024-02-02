@@ -30,7 +30,7 @@ type pollingContext struct {
 	mu        sync.Mutex
 	consumers map[*pollConsumer]struct{}
 	cancel    context.CancelFunc
-	kasUrls   []string
+	kasURLs   []string
 	stoppedAt time.Time
 	state     pollingState
 }
@@ -52,10 +52,10 @@ func (c *pollingContext) copyConsumersInto(consumers []pollConsumer) []pollConsu
 	return consumers
 }
 
-func (c *pollingContext) setKasUrls(kasUrls []string) {
+func (c *pollingContext) setKasUrls(kasURLs []string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.kasUrls = kasUrls
+	c.kasURLs = kasURLs
 }
 
 func (c *pollingContext) isExpired(before time.Time) bool {
@@ -127,8 +127,8 @@ func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentId int64,
 		select {
 		case <-ctxDone:
 			return
-		case kasUrls := <-kasUrlsC:
-			cb(kasUrls)
+		case kasURLs := <-kasUrlsC:
+			cb(kasURLs)
 		}
 	}
 }
@@ -142,7 +142,7 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentId int64) []string {
 	}
 	pc.mu.Lock()
 	defer pc.mu.Unlock()
-	return pc.kasUrls
+	return pc.kasURLs
 }
 
 func (q *AggregatingQuerier) maybeStartPolling(agentId int64, h *pollConsumer) {
@@ -194,7 +194,7 @@ func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext, h *pol
 		pc.cancel = nil // release the kraken! err... GC
 		pc.state = stopped
 		pc.stoppedAt = time.Now()
-		return len(pc.kasUrls) == 0
+		return len(pc.kasURLs) == 0
 	}
 	return false
 }
@@ -208,27 +208,27 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentId int64, pc *pollin
 
 	var consumers []pollConsumer // reuse slice between polls
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
-		kasUrls, err := q.delegate.KasUrlsByAgentId(ctx, agentId)
+		kasURLs, err := q.delegate.KasUrlsByAgentId(ctx, agentId)
 		if err != nil {
 			q.api.HandleProcessingError(ctx, q.log, agentId, "KasUrlsByAgentId() failed", err)
 			// fallthrough
 		}
-		if len(kasUrls) > 0 {
+		if len(kasURLs) > 0 {
 			consumers = pc.copyConsumersInto(consumers)
 			for _, h := range consumers {
 				select {
 				case <-h.ctxDone:
 					// This PollGatewayURLs() invocation is no longer interested in being called. Ignore it.
-				case h.kasUrlsC <- kasUrls:
+				case h.kasUrlsC <- kasURLs:
 					// Data sent.
 				}
 			}
 		}
-		if err != nil && len(kasUrls) == 0 {
+		if err != nil && len(kasURLs) == 0 {
 			// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
 			// cache. So, no-op here.
 		} else {
-			pc.setKasUrls(kasUrls)
+			pc.setKasUrls(kasURLs)
 		}
 		return nil, retry.Continue
 	})

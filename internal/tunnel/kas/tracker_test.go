@@ -127,9 +127,9 @@ func TestKasUrlsByAgentId_HappyPath(t *testing.T) {
 			}
 			return 0, nil
 		})
-	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
 	require.NoError(t, err)
-	assert.Equal(t, []string{selfUrl}, kasUrls)
+	assert.Equal(t, []string{selfUrl}, kasURLs)
 }
 
 func TestKasUrlsByAgentId_ScanError(t *testing.T) {
@@ -142,9 +142,9 @@ func TestKasUrlsByAgentId_ScanError(t *testing.T) {
 			assert.False(t, done)
 			return 0, nil
 		})
-	kasUrls, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KasUrlsByAgentId(context.Background(), testhelpers.AgentID)
 	assert.EqualError(t, err, "intended error")
-	assert.Empty(t, kasUrls)
+	assert.Empty(t, kasURLs)
 }
 
 func TestRefresh_NoAgents(t *testing.T) {

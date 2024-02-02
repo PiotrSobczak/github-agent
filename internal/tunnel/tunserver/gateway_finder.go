@@ -46,7 +46,7 @@ func (g ReadyGateway) Done() {
 }
 
 // PollGatewayURLsCallback is called periodically with found kas URLs for a particular agent id.
-type PollGatewayURLsCallback func(kasUrls []string)
+type PollGatewayURLsCallback func(kasURLs []string)
 
 type PollingGatewayURLQuerier interface {
 	PollGatewayURLs(ctx context.Context, agentId int64, cb PollGatewayURLsCallback)
