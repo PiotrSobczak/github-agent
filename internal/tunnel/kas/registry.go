@@ -56,16 +56,16 @@ func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refres
 				tracer:                tracer,
 				tunnelTracker:         tunnelTracker,
 				ttl:                   ttl,
-				tunsByAgentId:         make(map[int64]agentId2tunInfo),
+				tunsByAgentID:         make(map[int64]agentID2tunInfo),
 				findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
 			}
 		}),
 	}
 }
 
-func (r *Registry) FindTunnel(ctx context.Context, agentId int64, service, method string) (bool, tunserver.FindHandle) {
+func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
 	// Use GetPointer() to avoid copying the embedded mutex.
-	return r.stripes.GetPointer(agentId).FindTunnel(ctx, agentId, service, method)
+	return r.stripes.GetPointer(agentID).FindTunnel(ctx, agentID, service, method)
 }
 
 func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server rpc.ReverseTunnel_ConnectServer) error {
@@ -73,12 +73,12 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 	return r.stripes.GetPointer(agentInfo.ID).HandleTunnel(ageCtx, agentInfo, server)
 }
 
-func (r *Registry) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error) {
+func (r *Registry) KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error) {
 	ctx, span := r.tracer.Start(ctx, "Registry.KasUrlsByAgentId", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	// Use GetPointer() to avoid copying the embedded mutex.
-	return r.stripes.GetPointer(agentId).tunnelTracker.KasUrlsByAgentId(ctx, agentId)
+	return r.stripes.GetPointer(agentID).tunnelTracker.KasUrlsByAgentId(ctx, agentID)
 }
 
 func (r *Registry) Run(ctx context.Context) error {

@@ -19,7 +19,7 @@ import (
 func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
-	agentId, err := agentIdFromMeta(md)
+	agentID, err := agentIdFromMeta(md)
 	if err != nil {
 		return err
 	}
@@ -34,8 +34,8 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	ctx = wrappedStream.WrappedContext
 	stream = wrappedStream
 	rpcApi := modshared.RPCAPIFromContext(ctx)
-	log := rpcApi.Log().With(logz.AgentID(agentId))
-	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentId, service, method)
+	log := rpcApi.Log().With(logz.AgentID(agentID))
+	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentID, service, method)
 	defer findHandle.Done(ctx)
 	if !tunnelFound {
 		err = stream.SendMsg(&rpc.GatewayResponse{
