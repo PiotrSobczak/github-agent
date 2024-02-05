@@ -26,6 +26,14 @@ type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	Key2ToRedisKey KeyToRedisKey[K2]
 }
 
+func NewRedisExpiringHashAPI[K1 any, K2 any](client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1], key2ToRedisKey KeyToRedisKey[K2]) *RedisExpiringHashAPI[K1, K2] {
+	return &RedisExpiringHashAPI[K1, K2]{
+		Client:         client,
+		Key1ToRedisKey: key1ToRedisKey,
+		Key2ToRedisKey: key2ToRedisKey,
+	}
+}
+
 func (h *RedisExpiringHashAPI[K1, K2]) SetBuilder() SetBuilder[K1, K2] {
 	return &RedisSetBuilder[K1, K2]{
 		client:         h.Client,

@@ -44,11 +44,7 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApi
 	return &RedisTracker{
 		ownPrivateApiUrl: ownPrivateApiUrl,
 		clock:            clock.RealClock{},
-		tunnelsByAgentID: &redistool.RedisExpiringHashAPI[int64, string]{
-			Client:         client,
-			Key1ToRedisKey: tunnelsByAgentIDHashKey(agentKeyPrefix),
-			Key2ToRedisKey: strToStr,
-		},
+		tunnelsByAgentID: redistool.NewRedisExpiringHashAPI[int64, string](client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr),
 	}
 }
 
