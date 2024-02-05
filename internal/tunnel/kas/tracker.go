@@ -65,7 +65,7 @@ func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentId int64) erro
 func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentId int64) ([]string, error) {
 	var urls []string
 	var errs []error
-	_, err := t.tunnelsByAgentID.Scan(ctx, agentId, func(rawHashKey string, value []byte, err error) (bool, error) {
+	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentId, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
