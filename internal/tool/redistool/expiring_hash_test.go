@@ -30,7 +30,7 @@ var (
 )
 
 func TestExpiringHash_Set(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 
@@ -38,7 +38,7 @@ func TestExpiringHash_Set(t *testing.T) {
 }
 
 func TestExpiringHash_Unset(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	require.NoError(t, hash.Unset(context.Background(), key, 123))
@@ -47,7 +47,7 @@ func TestExpiringHash_Unset(t *testing.T) {
 }
 
 func TestExpiringHash_Forget(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	hash.Forget(key, 123)
@@ -57,7 +57,7 @@ func TestExpiringHash_Forget(t *testing.T) {
 }
 
 func TestExpiringHash_Expires(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	time.Sleep(ttl + 100*time.Millisecond)
@@ -66,7 +66,7 @@ func TestExpiringHash_Expires(t *testing.T) {
 }
 
 func TestExpiringHash_GC(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, gcHistMock, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	newExpireIn := 3 * ttl
@@ -76,9 +76,13 @@ func TestExpiringHash_GC(t *testing.T) {
 	time.Sleep(ttl + time.Second)
 	require.NoError(t, hash.Set(context.Background(), key, 321, value))
 
+	expectedKeysDeleted := 1
+
+	gcHistMock.EXPECT().Record(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
+
 	keysDeleted, err := hash.GC()(context.Background())
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, keysDeleted)
+	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
 
 	equalHash(t, client, key, 321, value)
 }
@@ -88,9 +92,16 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	client := rmock.NewClient(ctrl)
 	meter := mock_otel.NewMockMeter(ctrl)
 	gcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	scanAndGcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	meter.EXPECT().
+		Int64Histogram("redis_expiring_hash_gc_deleted_keys", gomock.Any()).
+		Return(gcHistMock, nil)
 	meter.EXPECT().
 		Int64Histogram("redis_expiring_hash_api_scan_and_gc_deleted_keys", gomock.Any()).
-		Return(gcHistMock, nil)
+		Return(scanAndGcHistMock, nil)
+
+	gcHistMock.EXPECT().Record(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+
 	ded := rmock.NewDedicatedClient(ctrl)
 	val := &ExpiringValue{
 		ExpiresAt: time.Now().Unix() - 1000, // long expired
@@ -196,7 +207,7 @@ func s2s(key string) string {
 }
 
 func TestExpiringHash_Refresh_ToExpireSoonerThanNextRefresh(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	registrationTime := time.Now()
@@ -208,7 +219,7 @@ func TestExpiringHash_Refresh_ToExpireSoonerThanNextRefresh(t *testing.T) {
 }
 
 func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	h1 := getHash(t, client, key)
@@ -218,7 +229,7 @@ func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
 }
 
 func TestExpiringHash_ScanEmpty(t *testing.T) {
-	_, hash, key, _ := setupHash(t)
+	_, hash, key, _, _, _ := setupHash(t)
 
 	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		require.NoError(t, err)
@@ -230,7 +241,7 @@ func TestExpiringHash_ScanEmpty(t *testing.T) {
 }
 
 func TestExpiringHash_Scan(t *testing.T) {
-	_, hash, key, value := setupHash(t)
+	_, hash, key, value, _, _ := setupHash(t)
 	cbCalled := false
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
@@ -247,7 +258,7 @@ func TestExpiringHash_Scan(t *testing.T) {
 }
 
 func TestExpiringHash_Len(t *testing.T) {
-	_, hash, key, value := setupHash(t)
+	_, hash, key, value, _, _ := setupHash(t)
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	size, err := hash.Len(context.Background(), key)
 	require.NoError(t, err)
@@ -255,7 +266,7 @@ func TestExpiringHash_Len(t *testing.T) {
 }
 
 func TestExpiringHash_ScanGC(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, scanAndGcHistMock := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	newExpireIn := 3 * ttl
@@ -264,6 +275,10 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 	require.NoError(t, err)
 	time.Sleep(ttl + time.Second)
 	require.NoError(t, hash.Set(context.Background(), key, 321, value))
+
+	expectedKeysDeleted := 1
+
+	scanAndGcHistMock.EXPECT().Record(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
 
 	cbCalled := false
 	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
@@ -274,12 +289,12 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, keysDeleted)
+	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
 	assert.True(t, cbCalled)
 }
 
 func TestExpiringHash_Clear(t *testing.T) {
-	client, hash, key, value := setupHash(t)
+	client, hash, key, value, _, _ := setupHash(t)
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	require.NoError(t, hash.Set(context.Background(), key+"123", 321, value))
 	size, err := hash.Clear(context.Background())
@@ -294,7 +309,7 @@ func TestExpiringHash_Clear(t *testing.T) {
 }
 
 func TestTransactionConflict_Sibling(t *testing.T) {
-	client, _, key, _ := setupHash(t)
+	client, _, key, _, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -326,7 +341,7 @@ func TestTransactionConflict_Sibling(t *testing.T) {
 }
 
 func TestTransactionConflict_SameKey(t *testing.T) {
-	client, _, key, _ := setupHash(t)
+	client, _, key, _, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -355,7 +370,7 @@ func TestTransactionConflict_SameKey(t *testing.T) {
 }
 
 func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
-	client, _, key, _ := setupHash(t)
+	client, _, key, _, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -429,11 +444,20 @@ func TestPrefixedInt64Key(t *testing.T) {
 	assert.Equal(t, prefix+"128hj8hamcts8", key)
 }
 
-func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte) {
+func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Histogram, *mock_otel.MockInt64Histogram) {
 	t.Parallel()
 	client := redisClient(t)
 	ctrl := gomock.NewController(t)
 	meter := mock_otel.NewMockMeter(ctrl)
+	gcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	scanAndGcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	meter.EXPECT().
+		Int64Histogram("redis_expiring_hash_gc_deleted_keys", gomock.Any()).
+		Return(gcHistMock, nil)
+	meter.EXPECT().
+		Int64Histogram("redis_expiring_hash_api_scan_and_gc_deleted_keys", gomock.Any()).
+		Return(scanAndGcHistMock, nil)
+
 	t.Cleanup(client.Close)
 	prefix := make([]byte, 32)
 	_, err := rand.Read(prefix)
@@ -443,7 +467,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 		return key
 	}, int64ToStr, ttl, meter)
 	require.NoError(t, err)
-	return client, hash, key, []byte{1, 2, 3}
+	return client, hash, key, []byte{1, 2, 3}, gcHistMock, scanAndGcHistMock
 }
 
 func redisClient(t *testing.T) rueidis.Client {

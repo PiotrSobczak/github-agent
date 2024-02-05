@@ -8,12 +8,14 @@ import (
 	"unsafe"
 
 	"github.com/redis/rueidis"
+	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/protobuf/proto"
 )
 
 const (
-	maxKeyGCAttempts = 2
+	maxKeyGCAttempts        = 2
+	gcDeletedKeysMetricName = "redis_expiring_hash_gc_deleted_keys"
 )
 
 // KeyToRedisKey is used to convert typed key (key1 or key2) into a string.
@@ -54,12 +56,14 @@ type ExpiringHash[K1 any, K2 any] interface {
 }
 
 type RedisExpiringHash[K1 comparable, K2 comparable] struct {
-	client         rueidis.Client
-	key1ToRedisKey KeyToRedisKey[K1]
-	key2ToRedisKey KeyToRedisKey[K2]
-	ttl            time.Duration
-	api            *RedisExpiringHashAPI[K1, K2]
-	data           map[K1]map[K2]*ExpiringValue // key -> hash key -> value
+	client                 rueidis.Client
+	key1ToRedisKey         KeyToRedisKey[K1]
+	key2ToRedisKey         KeyToRedisKey[K2]
+	ttl                    time.Duration
+	api                    *RedisExpiringHashAPI[K1, K2]
+	data                   map[K1]map[K2]*ExpiringValue // key -> hash key -> value
+	gcHist                 otelmetric.Int64Histogram
+	gcHistRecordAttributes attribute.Set
 }
 
 func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1],
@@ -68,13 +72,24 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client ruei
 	if err != nil {
 		return nil, err
 	}
+
+	gcHist, err := m.Int64Histogram(
+		gcDeletedKeysMetricName,
+		otelmetric.WithDescription("Amount of keys that have been garbage collected in a single 'GC' pass"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	return &RedisExpiringHash[K1, K2]{
-		client:         client,
-		key1ToRedisKey: key1ToRedisKey,
-		key2ToRedisKey: key2ToRedisKey,
-		ttl:            ttl,
-		api:            api,
-		data:           make(map[K1]map[K2]*ExpiringValue),
+		client:                 client,
+		key1ToRedisKey:         key1ToRedisKey,
+		key2ToRedisKey:         key2ToRedisKey,
+		ttl:                    ttl,
+		api:                    api,
+		data:                   make(map[K1]map[K2]*ExpiringValue),
+		gcHist:                 gcHist,
+		gcHistRecordAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
 	}, nil
 }
 
@@ -162,11 +177,14 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 		client, cancel := h.client.Dedicate()
 		defer cancel()
 		for _, key := range keys {
-			deleted, err := gcHash(ctx, h.key1ToRedisKey(key), client)
+			redisKey := h.key1ToRedisKey(key)
+			deleted, err := gcHash(ctx, redisKey, client)
 			deletedKeys += deleted
 			switch err { // nolint:errorlint
 			case nil, attemptsExceeded:
 				// Try to GC next key on conflicts
+				// NOTE: only record deleted keys if the deletion was actually successful.
+				h.gcHist.Record(ctx, int64(deleted), otelmetric.WithAttributeSet(h.gcHistRecordAttributes))
 			default:
 				return deletedKeys, err
 			}
