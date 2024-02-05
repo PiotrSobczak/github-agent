@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/redis/rueidis"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -61,16 +62,20 @@ type RedisExpiringHash[K1 comparable, K2 comparable] struct {
 	data           map[K1]map[K2]*ExpiringValue // key -> hash key -> value
 }
 
-func NewRedisExpiringHash[K1 comparable, K2 comparable](client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1],
-	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration) *RedisExpiringHash[K1, K2] {
+func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1],
+	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration, m otelmetric.Meter) (*RedisExpiringHash[K1, K2], error) {
+	api, err := NewRedisExpiringHashAPI[K1, K2](name, client, key1ToRedisKey, key2ToRedisKey, m)
+	if err != nil {
+		return nil, err
+	}
 	return &RedisExpiringHash[K1, K2]{
 		client:         client,
 		key1ToRedisKey: key1ToRedisKey,
 		key2ToRedisKey: key2ToRedisKey,
 		ttl:            ttl,
-		api:            NewRedisExpiringHashAPI[K1, K2](client, key1ToRedisKey, key2ToRedisKey),
+		api:            api,
 		data:           make(map[K1]map[K2]*ExpiringValue),
-	}
+	}, nil
 }
 
 func (h *RedisExpiringHash[K1, K2]) Set(ctx context.Context, key K1, hashKey K2, value []byte) error {

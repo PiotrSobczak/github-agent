@@ -277,7 +277,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Agent tracker
-	agentTracker := a.constructAgentTracker(errRep, redisClient)
+	agentTracker, err := a.constructAgentTracker(errRep, redisClient, dm)
+	if err != nil {
+		return err
+	}
 
 	// Usage tracker
 	usageTracker := usage_metrics.NewUsageTracker()
@@ -433,8 +436,8 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 	return f.New, fAgent.New
 }
 
-func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client) *agent_tracker.RedisTracker {
-	return agent_tracker.NewRedisTracker(
+func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
+	t, err := agent_tracker.NewRedisTracker(
 		a.Log,
 		errRep,
 		redisClient,
@@ -442,7 +445,9 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 		agent_registrar.RegisterAttemptInterval*3, // TTL
 		agent_registrar.RegisterAttemptInterval,   // Refresh
 		agent_registrar.RegisterAttemptInterval*2, // GC
+		m,
 	)
+	return t, err
 }
 
 func (a *ConfiguredApp) constructSentryHub(tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator) (*sentry.Hub, error) {

@@ -13,6 +13,7 @@ import (
 	rmock "github.com/redis/rueidis/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
@@ -85,6 +86,11 @@ func TestExpiringHash_GC(t *testing.T) {
 func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
+	meter := mock_otel.NewMockMeter(ctrl)
+	gcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	meter.EXPECT().
+		Int64Histogram("redis_expiring_hash_api_scan_and_gc_deleted_keys", gomock.Any()).
+		Return(gcHistMock, nil)
 	ded := rmock.NewDedicatedClient(ctrl)
 	val := &ExpiringValue{
 		ExpiresAt: time.Now().Unix() - 1000, // long expired
@@ -167,7 +173,8 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 			}),
 	)
 
-	hash := NewRedisExpiringHash[string, string](client, s2s, s2s, ttl)
+	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter)
+	require.NoError(t, err)
 	err = hash.Set(context.Background(), "1", "key", nil)
 	require.NoError(t, err)
 	err = hash.Set(context.Background(), "2", "key", nil)
@@ -425,14 +432,17 @@ func TestPrefixedInt64Key(t *testing.T) {
 func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte) {
 	t.Parallel()
 	client := redisClient(t)
+	ctrl := gomock.NewController(t)
+	meter := mock_otel.NewMockMeter(ctrl)
 	t.Cleanup(client.Close)
 	prefix := make([]byte, 32)
 	_, err := rand.Read(prefix)
 	require.NoError(t, err)
 	key := string(prefix)
-	hash := NewRedisExpiringHash[string, int64](client, func(key string) string {
+	hash, err := NewRedisExpiringHash[string, int64]("test", client, func(key string) string {
 		return key
-	}, int64ToStr, ttl)
+	}, int64ToStr, ttl, meter)
+	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}
 }
 

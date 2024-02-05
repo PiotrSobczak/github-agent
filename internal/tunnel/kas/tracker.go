@@ -7,7 +7,12 @@ import (
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"k8s.io/utils/clock"
+)
+
+const (
+	tunnelsByAgentIDHashName = "tunnels_by_agent_id"
 )
 
 type Querier interface {
@@ -40,12 +45,16 @@ type RedisTracker struct {
 	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentId -> kas URL -> nil
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string) *RedisTracker {
+func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateApiUrl string, m otelmetric.Meter) (*RedisTracker, error) {
+	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
+	if err != nil {
+		return nil, err
+	}
 	return &RedisTracker{
 		ownPrivateApiUrl: ownPrivateApiUrl,
 		clock:            clock.RealClock{},
-		tunnelsByAgentID: redistool.NewRedisExpiringHashAPI[int64, string](client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr),
-	}
+		tunnelsByAgentID: tunnelsByAgentID,
+	}, nil
 }
 
 func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentId int64) error {
