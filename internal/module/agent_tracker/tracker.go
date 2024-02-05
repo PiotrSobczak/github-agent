@@ -11,6 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
@@ -18,8 +19,11 @@ import (
 )
 
 const (
-	refreshOverlap           = 5 * time.Second
-	connectedAgentsKey int64 = 0
+	refreshOverlap                       = 5 * time.Second
+	connectedAgentsKey             int64 = 0
+	connectionsByAgentIDHashName         = "connections_by_agent_id"
+	connectionsByProjectIDHashName       = "connections_by_project_id"
+	connectedAgentsHashName              = "connected_agents"
 )
 
 type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
@@ -65,17 +69,30 @@ type RedisTracker struct {
 }
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
-	ttl, refreshPeriod, gcPeriod time.Duration) *RedisTracker {
+	ttl, refreshPeriod, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
+	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	if err != nil {
+		return nil, err
+	}
+	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	if err != nil {
+		return nil, err
+	}
+	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	if err != nil {
+		return nil, err
+	}
+
 	return &RedisTracker{
 		log:                    log,
 		errRep:                 errRep,
 		ttl:                    ttl,
 		refreshPeriod:          refreshPeriod,
 		gcPeriod:               gcPeriod,
-		connectionsByAgentID:   redistool.NewRedisExpiringHash(client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl),
-		connectionsByProjectID: redistool.NewRedisExpiringHash(client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl),
-		connectedAgents:        redistool.NewRedisExpiringHash(client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl),
-	}
+		connectionsByAgentID:   connectionsByAgentID,
+		connectionsByProjectID: connectionsByProjectID,
+		connectedAgents:        connectedAgents,
+	}, nil
 }
 
 func (t *RedisTracker) Run(ctx context.Context) error {
