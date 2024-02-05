@@ -228,6 +228,10 @@ func InventoryNamespace(namespace string) zap.Field {
 	return zap.String("inventory_namespace", namespace)
 }
 
+func K8sObjectName(name string) zap.Field {
+	return zap.String("object_name", name)
+}
+
 func TunnelsByAgent(numTunnels int) zap.Field {
 	return zap.Int("tunnels_by_agent", numTunnels)
 }
