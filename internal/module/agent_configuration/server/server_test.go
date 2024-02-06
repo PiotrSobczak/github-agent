@@ -340,14 +340,14 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI, *mock_agent_tracker.MockTracker) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
-	mockApi := mock_modserver.NewMockAPI(ctrl)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
 	agentTracker := mock_agent_tracker.NewMockTracker(ctrl)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
 	s := &server{
-		serverAPI:                  mockApi,
+		serverAPI:                  mockAPI,
 		agentRegisterer:            agentTracker,
 		gitaly:                     gitalyPool,
 		gitLabClient:               gitLabClient,
@@ -359,11 +359,11 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 		Context().
 		Return(mock_modserver.IncomingAgentCtx(t, mockRPCAPI)).
 		MinTimes(1)
-	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockApi, agentTracker
+	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI, agentTracker
 }
 
 func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
-	s, ctrl, gitalyPool, resp, mockRPCAPI, mockApi, agentTracker := setupServerBare(t, 1)
+	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI, agentTracker := setupServerBare(t, 1)
 	agentInfo := testhelpers.AgentInfoObj()
 	connMatcher := matcher.ProtoEq(t, &agent_tracker.ConnectedAgentInfo{
 		AgentMeta: mock_modserver.AgentMeta(),
@@ -377,7 +377,7 @@ func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mo
 		agentTracker.EXPECT().
 			RegisterConnection(gomock.Any(), connMatcher),
 	)
-	mockApi.EXPECT().
+	mockAPI.EXPECT().
 		OnGitPushEvent(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
 			<-ctx.Done()
