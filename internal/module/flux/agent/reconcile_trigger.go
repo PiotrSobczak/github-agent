@@ -66,9 +66,9 @@ func (t *gitrepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPa
 
 // This is a copy from k8s.io/client-go/rest/url_utils.go
 
-// defaultServerUrlFor is shared between IsConfigTransportTLS and RESTClientFor. It
+// defaultServerURLFor is shared between IsConfigTransportTLS and RESTClientFor. It
 // requires Host and Version to be set prior to being called.
-func defaultServerUrlFor(config *rest.Config) (*url.URL, string, error) {
+func defaultServerURLFor(config *rest.Config) (*url.URL, string, error) {
 	// TODO: move the default to secure when the apiserver supports TLS by default
 	// config.Insecure is taken to mean "I want HTTPS but don't bother checking the certs against a CA."
 	hasCA := len(config.CAFile) != 0 || len(config.CAData) != 0
