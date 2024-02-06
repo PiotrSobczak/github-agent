@@ -3,6 +3,7 @@ package event_tracker
 import (
 	"fmt"
 	"sync"
+	"sync/atomic"
 )
 
 const (
@@ -15,8 +16,9 @@ type Event struct {
 }
 
 type Events struct {
-	mu     sync.Mutex
-	events []Event
+	mu                sync.Mutex
+	events            []Event
+	accumulatedEvents *atomic.Int64
 }
 
 type EventsInterface interface {
@@ -24,7 +26,8 @@ type EventsInterface interface {
 }
 
 type EventTracker struct {
-	eventLists map[string]*Events
+	eventLists        map[string]*Events
+	accumulatedEvents atomic.Int64
 }
 
 func NewEventTracker() *EventTracker {
@@ -41,7 +44,7 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	if _, exists := et.eventLists[name]; exists {
 		panic(fmt.Errorf("event with name %s already exists", name))
 	}
-	e := &Events{}
+	e := &Events{accumulatedEvents: &et.accumulatedEvents}
 	et.eventLists[name] = e
 	return e
 }
@@ -53,14 +56,22 @@ func (e *Events) EmitEvent(userID, projectID int64) {
 	}
 
 	e.mu.Lock()
-	defer e.mu.Unlock()
-
 	e.events = append(e.events, event)
+	e.mu.Unlock()
+	e.accumulatedEvents.Add(int64(1))
+}
+
+func (e *Events) Subtract(v []Event) {
+	e.mu.Lock()
+	e.events = append(e.events[:0], e.events[len(v):]...)
+	e.mu.Unlock()
+	e.accumulatedEvents.Add(-int64(len(v)))
 }
 
 type EventTrackerCollector interface {
 	CloneEventData() *EventData
 	Subtract(*EventData)
+	AccumulatedEvents() int64
 }
 
 func (et *EventTracker) CloneEventData() *EventData {
@@ -84,10 +95,12 @@ func (et *EventTracker) CloneEventData() *EventData {
 func (et *EventTracker) Subtract(ed *EventData) {
 	for k, v := range ed.Events {
 		e := et.eventLists[k]
-		e.mu.Lock()
-		e.events = append(e.events[:0], e.events[len(v):]...)
-		e.mu.Unlock()
+		e.Subtract(v)
 	}
+}
+
+func (et *EventTracker) AccumulatedEvents() int64 {
+	return et.accumulatedEvents.Load()
 }
 
 // EventData is a struct that contains all the eventLists and used to send them to GitLab

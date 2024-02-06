@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.uber.org/mock/gomock"
@@ -47,6 +48,12 @@ func TestSendEvents(t *testing.T) {
 			ProjectID: 5,
 		},
 	}
+	events["eventName2"] = []event_tracker.Event{
+		{
+			UserID:    3,
+			ProjectID: 6,
+		},
+	}
 
 	ed := &event_tracker.EventData{Events: events}
 	payload := setUpPayload()
@@ -54,6 +61,7 @@ func TestSendEvents(t *testing.T) {
 		assertNoContentRequest(t, r, payload)
 		w.WriteHeader(http.StatusNoContent)
 	})
+	assert.Zero(t, m.sentEvents.Load())
 
 	gomock.InOrder(
 		tracker.EXPECT().
@@ -73,6 +81,7 @@ func TestSendEvents(t *testing.T) {
 	)
 
 	require.NoError(t, m.Run(ctx))
+	require.EqualValues(t, 3, m.sentEvents.Load())
 }
 
 func TestSendEventsFailureAndRetry(t *testing.T) {
@@ -91,7 +100,12 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 			ProjectID: 5,
 		},
 	}
-
+	events["eventName2"] = []event_tracker.Event{
+		{
+			UserID:    3,
+			ProjectID: 6,
+		},
+	}
 	ed := &event_tracker.EventData{Events: events}
 	payload := setUpPayload()
 	var call int
@@ -108,6 +122,7 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 			assert.Fail(t, "unexpected call", call)
 		}
 	})
+	assert.Zero(t, m.sentEvents.Load())
 
 	gomock.InOrder(
 		tracker.EXPECT().
@@ -132,6 +147,8 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	)
 
 	require.NoError(t, m.Run(ctx))
+	assert.EqualValues(t, 3, m.sentEvents.Load())
+
 }
 
 func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request)) (*module, *mock_event_tracker.MockEventTrackerInterface, *mock_modserver.MockAPI) {
@@ -144,12 +161,20 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config := &kascfg.ConfigurationFile{}
 	ApplyDefaults(config)
 	config.Observability.EventReportingPeriod = durationpb.New(100 * time.Millisecond)
+	meter := mock_otel.NewMockMeter(ctrl)
+	meter.EXPECT().
+		Int64ObservableCounter(sentEventsCounterName, gomock.Any()).
+		Return(nil, nil)
+	meter.EXPECT().
+		Int64ObservableUpDownCounter(accumulatedEventsCounterName, gomock.Any()).
+		Return(nil, nil)
 	m, err := f.New(&modserver.Config{
 		Log:          zaptest.NewLogger(t),
 		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventAPIPath, handler),
 		EventTracker: tracker,
+		Meter:        meter,
 	})
 	require.NoError(t, err)
 	return m.(*module), tracker, mockAPI
@@ -193,6 +218,12 @@ func setUpPayload() (payload map[string]interface{}) {
 		{
 			UserID:    4,
 			ProjectID: 5,
+		},
+	}
+	payloadEvents["eventName2"] = []*gapi.Event{
+		{
+			UserID:    3,
+			ProjectID: 6,
 		},
 	}
 	payload["events"] = payloadEvents

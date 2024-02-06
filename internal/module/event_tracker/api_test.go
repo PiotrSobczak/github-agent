@@ -3,6 +3,7 @@ package event_tracker
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,6 +19,7 @@ func TestEventTracker(t *testing.T) {
 	e.EmitEvent(1, 2)
 	e.EmitEvent(4, 5)
 	e.EmitEvent(1, 2)
+	assert.EqualValues(t, 3, et.AccumulatedEvents())
 
 	ed = et.CloneEventData()
 	expectedEvents = map[string][]Event{
@@ -41,6 +43,7 @@ func TestEventTracker(t *testing.T) {
 	et.Subtract(ed)
 	ed = et.CloneEventData()
 	require.Empty(t, ed.Events)
+	assert.Zero(t, et.AccumulatedEvents())
 }
 
 func TestEventTracker_Subtract(t *testing.T) {
@@ -54,6 +57,7 @@ func TestEventTracker_Subtract(t *testing.T) {
 	e.EmitEvent(4, 4)
 	e.EmitEvent(5, 5)
 	require.Len(t, et.eventLists["x"].events, 5)
+	assert.EqualValues(t, 5, et.AccumulatedEvents())
 
 	et.Subtract(&EventData{
 		Events: map[string][]Event{
@@ -74,8 +78,10 @@ func TestEventTracker_Subtract(t *testing.T) {
 		},
 	})
 	require.Len(t, et.eventLists["x"].events, 2)
+	assert.EqualValues(t, 2, et.AccumulatedEvents())
 
 	e.EmitEvent(6, 6)
+	assert.EqualValues(t, 3, et.AccumulatedEvents())
 
 	et.Subtract(&EventData{
 		Events: map[string][]Event{
@@ -96,4 +102,5 @@ func TestEventTracker_Subtract(t *testing.T) {
 		},
 	})
 	require.Empty(t, et.eventLists["x"].events)
+	assert.Zero(t, et.AccumulatedEvents())
 }
