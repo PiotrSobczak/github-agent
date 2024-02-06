@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
@@ -11,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
+	"go.opentelemetry.io/otel/metric"
 	"go.uber.org/zap"
 )
 
@@ -20,6 +22,31 @@ type module struct {
 	eventTracker         event_tracker.EventTrackerCollector
 	gitLabClient         gitlab.ClientInterface
 	eventReportingPeriod time.Duration
+	meter                metric.Meter
+	sentEvents           atomic.Int64
+}
+
+func newModule(config *modserver.Config, et event_tracker.EventTrackerCollector) (*module, error) {
+	m := &module{
+		log:                  config.Log,
+		api:                  config.API,
+		eventTracker:         et,
+		gitLabClient:         config.GitLabClient,
+		eventReportingPeriod: config.Config.Observability.EventReportingPeriod.AsDuration(),
+		meter:                config.Meter,
+	}
+
+	err := m.constructSentEventsCounter()
+	if err != nil {
+		return nil, err
+	}
+
+	err = m.constructAccumulatedEventsCounter()
+	if err != nil {
+		return nil, err
+	}
+
+	return m, nil
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -62,6 +89,10 @@ func (m *module) sendEventsInternal(ctx context.Context) error {
 		return err
 	}
 	m.eventTracker.Subtract(ed)
+
+	for _, v := range ed.Events {
+		m.sentEvents.Add(int64(len(v)))
+	}
 	return nil
 }
 
@@ -91,4 +122,30 @@ func convertEvents(ed *event_tracker.EventData) gapi.EventData {
 	return gapi.EventData{
 		Events: em,
 	}
+}
+
+func (m *module) constructSentEventsCounter() error {
+	_, err := m.meter.Int64ObservableCounter(
+		sentEventsCounterName,
+		metric.WithDescription("The total number of sent events from KAS to GitLab monolith"),
+		metric.WithInt64Callback(
+			func(ctx context.Context, observer metric.Int64Observer) error {
+				observer.Observe(m.sentEvents.Load())
+				return nil
+			}),
+	)
+	return err
+}
+
+func (m *module) constructAccumulatedEventsCounter() error {
+	_, err := m.meter.Int64ObservableUpDownCounter(
+		accumulatedEventsCounterName,
+		metric.WithDescription("The total number of accumulated events in KAS event tracker"),
+		metric.WithInt64Callback(
+			func(ctx context.Context, observer metric.Int64Observer) error {
+				observer.Observe(m.eventTracker.AccumulatedEvents())
+				return nil
+			}),
+	)
+	return err
 }

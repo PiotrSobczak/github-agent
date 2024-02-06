@@ -39,6 +39,44 @@ func (m *MockEventTrackerInterface) EXPECT() *MockEventTrackerInterfaceMockRecor
 	return m.recorder
 }
 
+// AccumulatedEvents mocks base method.
+func (m *MockEventTrackerInterface) AccumulatedEvents() int64 {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AccumulatedEvents")
+	ret0, _ := ret[0].(int64)
+	return ret0
+}
+
+// AccumulatedEvents indicates an expected call of AccumulatedEvents.
+func (mr *MockEventTrackerInterfaceMockRecorder) AccumulatedEvents() *MockEventTrackerInterfaceAccumulatedEventsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AccumulatedEvents", reflect.TypeOf((*MockEventTrackerInterface)(nil).AccumulatedEvents))
+	return &MockEventTrackerInterfaceAccumulatedEventsCall{Call: call}
+}
+
+// MockEventTrackerInterfaceAccumulatedEventsCall wrap *gomock.Call
+type MockEventTrackerInterfaceAccumulatedEventsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockEventTrackerInterfaceAccumulatedEventsCall) Return(arg0 int64) *MockEventTrackerInterfaceAccumulatedEventsCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockEventTrackerInterfaceAccumulatedEventsCall) Do(f func() int64) *MockEventTrackerInterfaceAccumulatedEventsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockEventTrackerInterfaceAccumulatedEventsCall) DoAndReturn(f func() int64) *MockEventTrackerInterfaceAccumulatedEventsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // CloneEventData mocks base method.
 func (m *MockEventTrackerInterface) CloneEventData() *event_tracker.EventData {
 	m.ctrl.T.Helper()

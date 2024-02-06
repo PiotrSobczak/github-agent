@@ -6,18 +6,17 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 )
 
+const (
+	sentEventsCounterName        = "sent_events_counter"
+	accumulatedEventsCounterName = "accumulated_events_counter"
+)
+
 type Factory struct {
 	EventTracker event_tracker.EventTrackerCollector
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
-	return &module{
-		log:                  config.Log,
-		api:                  config.API,
-		eventTracker:         f.EventTracker,
-		gitLabClient:         config.GitLabClient,
-		eventReportingPeriod: config.Config.Observability.EventReportingPeriod.AsDuration(),
-	}, nil
+	return newModule(config, f.EventTracker)
 }
 
 func (f *Factory) Name() string {
