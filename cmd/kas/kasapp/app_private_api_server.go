@@ -302,7 +302,7 @@ func detectOwnScheme(ownScheme string) (string, error) {
 	case "":
 		return "grpc", nil
 	default:
-		return "", fmt.Errorf("%s environment variable schould be either grpc or grpcs, got: %s", envVarOwnPrivateApiScheme, ownScheme)
+		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateApiScheme, ownScheme)
 	}
 }
 
@@ -384,7 +384,7 @@ func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (st
 		// Which IP will be used for listening in case of a wildcard listen address depends on many things.
 		// See https://github.com/golang/go/blob/go1.21.1/src/net/ipsock_posix.go#L73-L111.
 		// Just report an error.
-		return "", fmt.Errorf("could't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
 	case "unix":
 		return "unix://" + listenAddress, nil
 	default:
