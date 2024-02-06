@@ -43,7 +43,7 @@ const (
 	readHeaderTimeout = 10 * time.Second
 	idleTimeout       = 1 * time.Minute
 
-	gitLabKasCookieName             = "_gitlab_kas"
+	gitLabKASCookieName             = "_gitlab_kas"
 	authorizationHeaderBearerPrefix = "Bearer " // must end with a space
 	tokenSeparator                  = ":"
 	tokenTypeCI                     = "ci"
@@ -544,7 +544,7 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 			}, nil
 		}
 	}
-	if cookie, err := r.Cookie(gitLabKasCookieName); err == nil {
+	if cookie, err := r.Cookie(gitLabKASCookieName); err == nil {
 		agentID, encryptedPublicSessionID, csrfToken, err := getSessionCookieParams(cookie, r)
 		if err != nil {
 			return 0, nil, err
@@ -559,13 +559,13 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 
 func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string, string, error) {
 	if len(cookie.Value) == 0 {
-		return 0, "", "", fmt.Errorf("%s cookie value must not be empty", gitLabKasCookieName)
+		return 0, "", "", fmt.Errorf("%s cookie value must not be empty", gitLabKASCookieName)
 	}
 	// NOTE: GitLab Rails uses `rack` as the generic web server framework, which escapes the cookie values.
 	// See https://github.com/rack/rack/blob/0b26518acc4c946ca96dfe3d9e68a05ca84439f7/lib/rack/utils.rb#L300
 	encryptedPublicSessionID, err := url.QueryUnescape(cookie.Value)
 	if err != nil {
-		return 0, "", "", fmt.Errorf("%s invalid cookie value", gitLabKasCookieName)
+		return 0, "", "", fmt.Errorf("%s invalid cookie value", gitLabKASCookieName)
 	}
 
 	agentID, err := getAgentIdForSessionCookieRequest(r)

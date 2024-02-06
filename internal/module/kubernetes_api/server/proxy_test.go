@@ -213,7 +213,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				req.Header[httpz.AuthorizationHeader] = tc.auth
 			}
 			if tc.cookie != nil {
-				req.AddCookie(&http.Cookie{Name: gitLabKasCookieName, Value: *tc.cookie})
+				req.AddCookie(&http.Cookie{Name: gitLabKASCookieName, Value: *tc.cookie})
 			}
 			if len(tc.agentIDHeader) > 0 {
 				req.Header[httpz.GitlabAgentIDHeader] = tc.agentIDHeader
@@ -738,7 +738,7 @@ func assertUserAccessCredentials(t *testing.T, req *http.Request) bool {
 func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 	req.AddCookie(
 		&http.Cookie{
-			Name:  gitLabKasCookieName,
+			Name:  gitLabKASCookieName,
 			Value: "encrypted-session-cookie",
 		},
 	)
@@ -749,7 +749,7 @@ func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 func setExpectedSessionCookieParamsInQuery(req *http.Request) {
 	req.AddCookie(
 		&http.Cookie{
-			Name:  gitLabKasCookieName,
+			Name:  gitLabKASCookieName,
 			Value: "encrypted-session-cookie",
 		},
 	)
