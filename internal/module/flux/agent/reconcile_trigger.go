@@ -30,11 +30,11 @@ type gitrepositoryReconcileTrigger struct {
 	rt      http.RoundTripper
 }
 
-func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIURL *url.URL, kubeApiRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitrepositoryReconcileTrigger, error) {
+func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIURL *url.URL, kubeAPIRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitrepositoryReconcileTrigger, error) {
 	if kubeProxyAPIPathRegex.MatchString(cfgURL) {
 		u := *kubeAPIURL
 		u.Path = path.Join(u.Path, cfgURL)
-		return &gitrepositoryReconcileTrigger{baseURL: u, rt: kubeApiRoundTripper}, nil
+		return &gitrepositoryReconcileTrigger{baseURL: u, rt: kubeAPIRoundTripper}, nil
 	} else {
 		u, err := url.Parse(cfgURL)
 		if err != nil {

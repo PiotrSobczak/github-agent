@@ -69,7 +69,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	kubeApiRoundTripper, err := transport.New(transportCfg)
+	kubeAPIRoundTripper, err := transport.New(transportCfg)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +90,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
-			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIURL, kubeApiRoundTripper, http.DefaultTransport)
+			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIURL, kubeAPIRoundTripper, http.DefaultTransport)
 			if err != nil {
 				return nil, err
 			}
