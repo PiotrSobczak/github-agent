@@ -33,7 +33,7 @@ func (f *kasStreamForwarder) ForwardStream(kasStream grpc.ClientStream, stream g
 	// stream is an inbound server stream (internal/external gRPC client -> this/routing kas)
 	x := grpctool.InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
-			return f.pipeFromStreamToKas(kasStream, stream)
+			return f.pipeFromStreamToKAS(kasStream, stream)
 		},
 		PipeOutboundToInbound: func() error {
 			return f.pipeFromKasToStream(kasStream, stream)
@@ -43,7 +43,7 @@ func (f *kasStreamForwarder) ForwardStream(kasStream grpc.ClientStream, stream g
 }
 
 func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
-	var statusFromKasStream error
+	var statusFromKASStream error
 	err := rpc.GatewayResponseVisitor.Get().Visit(kasStream,
 		grpctool.WithStartState(tunnelReadyFieldNumber),
 		grpctool.WithCallback(headerFieldNumber, func(header *rpc.GatewayResponse_Header) error {
@@ -67,19 +67,19 @@ func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, st
 			return nil
 		}),
 		grpctool.WithCallback(errorFieldNumber, func(err *rpc.GatewayResponse_Error) error {
-			statusFromKasStream = status.ErrorProto(err.Status)
+			statusFromKASStream = status.ErrorProto(err.Status)
 			return nil
 		}),
 	)
 	if err != nil {
 		return err
 	}
-	return statusFromKasStream
+	return statusFromKASStream
 }
 
-// pipeFromStreamToKas pipes data kasStream -> stream
+// pipeFromStreamToKAS pipes data kasStream -> stream
 // must return gRPC status compatible error or nil.
-func (f *kasStreamForwarder) pipeFromStreamToKas(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
+func (f *kasStreamForwarder) pipeFromStreamToKAS(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
 	for {
 		var frame grpctool.RawFrame
 		err := stream.RecvMsg(&frame)

@@ -215,7 +215,7 @@ func TestNoTrailerAfterHeaderError(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestTrailerAfterRecvMsgEof(t *testing.T) {
+func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

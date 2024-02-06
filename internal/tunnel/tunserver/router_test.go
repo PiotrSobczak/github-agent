@@ -237,9 +237,9 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	finder := NewMockTunnelFinder(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
-	privateApiServerListener, err := net.Listen("tcp", "localhost:0")
+	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
-	defer privateApiServerListener.Close()
+	defer privateAPIServerListener.Close()
 
 	gomock.InOrder(
 		querier.EXPECT().
@@ -272,7 +272,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		),
 		grpc.ForceServerCodec(grpctool.RawCodec{}),
 	)
-	privateApiServer := grpc.NewServer(
+	privateAPIServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
 			modshared.StreamRPCAPIInterceptor(factory),
@@ -311,7 +311,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				querier,
 				rpcAPI,
 				grpc.ServerTransportStreamFromContext(ctx).Method(),
-				"grpc://"+privateApiServerListener.Addr().String(),
+				"grpc://"+privateAPIServerListener.Addr().String(),
 				testhelpers.AgentID,
 				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
@@ -324,7 +324,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		gatewayFinder:     gff,
 		tunnelFinder:      finder,
 		internalServer:    internalServer,
-		privateApiServer:  privateApiServer,
+		privateAPIServer:  privateAPIServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   routingDuration,
 		routingTimeout:    routingTimeout,
@@ -334,12 +334,12 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	var wg wait.Group
 	defer wg.Wait()
 	defer internalServer.GracefulStop()
-	defer privateApiServer.GracefulStop()
+	defer privateAPIServer.GracefulStop()
 	wg.Start(func() {
 		assert.NoError(t, internalServer.Serve(internalServerListener))
 	})
 	wg.Start(func() {
-		assert.NoError(t, privateApiServer.Serve(privateApiServerListener))
+		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
 	internalServerConn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
 		grpc.WithContextDialer(internalServerListener.DialContext),
@@ -416,9 +416,9 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	fh := NewMockFindHandle(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
-	privateApiServerListener, err := net.Listen("tcp", "localhost:0")
+	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
-	defer privateApiServerListener.Close()
+	defer privateAPIServerListener.Close()
 
 	querier.EXPECT().
 		CachedGatewayURLs(testhelpers.AgentID)
@@ -454,7 +454,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		),
 		grpc.ForceServerCodec(grpctool.RawCodec{}),
 	)
-	privateApiServer := grpc.NewServer(
+	privateAPIServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
 			modshared.StreamRPCAPIInterceptor(factory),
@@ -489,7 +489,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 				querier,
 				rpcAPI,
 				grpc.ServerTransportStreamFromContext(ctx).Method(),
-				"grpc://"+privateApiServerListener.Addr().String(),
+				"grpc://"+privateAPIServerListener.Addr().String(),
 				testhelpers.AgentID,
 				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
@@ -503,7 +503,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		gatewayFinder:     gff,
 		tunnelFinder:      finder,
 		internalServer:    internalServer,
-		privateApiServer:  privateApiServer,
+		privateAPIServer:  privateAPIServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   kasRoutingDuration,
 		routingTimeout:    kasRoutingTimeout,
@@ -513,12 +513,12 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	var wg wait.Group
 	defer wg.Wait()
 	defer internalServer.GracefulStop()
-	defer privateApiServer.GracefulStop()
+	defer privateAPIServer.GracefulStop()
 	wg.Start(func() {
 		assert.NoError(t, internalServer.Serve(internalServerListener))
 	})
 	wg.Start(func() {
-		assert.NoError(t, privateApiServer.Serve(privateApiServerListener))
+		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
 	internalServerConn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
 		grpc.WithContextDialer(internalServerListener.DialContext),

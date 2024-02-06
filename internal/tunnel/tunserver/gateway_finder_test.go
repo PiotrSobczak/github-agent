@@ -19,10 +19,10 @@ import (
 
 const (
 	selfAddr   = "grpc://self"
-	kasUrlPipe = "grpc://pipe"
+	kasURLPipe = "grpc://pipe"
 )
 
-func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
@@ -47,8 +47,8 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 		querier.EXPECT().
 			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
-				cb([]string{kasUrlPipe})
-				cb([]string{kasUrlPipe}) // same thing two times
+				cb([]string{kasURLPipe})
+				cb([]string{kasURLPipe}) // same thing two times
 				wg.Wait()
 				cancel()
 				<-ctx.Done()
@@ -56,7 +56,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	)
 	gomock.InOrder(
 		kasPool.EXPECT().
-			Dial(gomock.Any(), kasUrlPipe).
+			Dial(gomock.Any(), kasURLPipe).
 			DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
 				wg.Done()
 				<-ctx.Done() // block to simulate a long running dial
@@ -70,10 +70,10 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	assert.Same(t, context.Canceled, err)
 	assert.Len(t, tf.connections, 2)
 	assert.Contains(t, tf.connections, selfAddr)
-	assert.Contains(t, tf.connections, kasUrlPipe)
+	assert.Contains(t, tf.connections, kasURLPipe)
 }
 
-func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
+func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
@@ -98,14 +98,14 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 		querier.EXPECT().
 			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
-				cb([]string{kasUrlPipe, "grpc://pipe2"})
+				cb([]string{kasURLPipe, "grpc://pipe2"})
 				wg.Wait()
 				cancel()
 				<-ctx.Done()
 			}),
 	)
 	kasPool.EXPECT().
-		Dial(gomock.Any(), kasUrlPipe).
+		Dial(gomock.Any(), kasURLPipe).
 		DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
 			wg.Done()
 			<-ctx.Done() // block to simulate a long running dial
@@ -125,11 +125,11 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	assert.Same(t, context.Canceled, err)
 	assert.Len(t, tf.connections, 3)
 	assert.Contains(t, tf.connections, selfAddr)
-	assert.Contains(t, tf.connections, kasUrlPipe)
+	assert.Contains(t, tf.connections, kasURLPipe)
 	assert.Contains(t, tf.connections, "grpc://pipe2")
 }
 
-func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
+func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
@@ -154,19 +154,19 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 		querier.EXPECT().
 			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
-				cb([]string{kasUrlPipe})
+				cb([]string{kasURLPipe})
 				wg.Wait()
 				cancel()
 				<-ctx.Done()
 			}),
 	)
 	kasPool.EXPECT().
-		Dial(gomock.Any(), kasUrlPipe).
+		Dial(gomock.Any(), kasURLPipe).
 		DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
 			defer wg.Done()
 			tf.mu.Lock()
 			defer tf.mu.Unlock()
-			tf.gatewayURLs = nil // remove kasUrlPipe from the list
+			tf.gatewayURLs = nil // remove kasURLPipe from the list
 			return nil, errors.New("boom")
 		})
 	rpcAPI.EXPECT().

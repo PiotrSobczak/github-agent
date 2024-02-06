@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func TestStreamForwarder_ErrorFromRecvOnSendEof(t *testing.T) {
+func TestStreamForwarder_ErrorFromRecvOnSendEOF(t *testing.T) {
 	f, kasStream, stream := setupForwarder(t)
 	sendDone := make(chan struct{})
 
@@ -30,7 +30,7 @@ func TestStreamForwarder_ErrorFromRecvOnSendEof(t *testing.T) {
 			time.Sleep(20 * time.Millisecond)
 			return status.Error(codes.InvalidArgument, "expected error from RecvMsg")
 		})
-	gomock.InOrder( // pipeFromStreamToKas
+	gomock.InOrder( // pipeFromStreamToKAS
 		stream.EXPECT().
 			RecvMsg(gomock.Any()),
 		kasStream.EXPECT().
@@ -83,7 +83,7 @@ func TestStreamForwarder_VisitorErrorPreferredToGatewayError(t *testing.T) {
 			RecvMsg(gomock.Any()).
 			Return(errors.New("visitor error")),
 	)
-	gomock.InOrder( // pipeFromStreamToKas
+	gomock.InOrder( // pipeFromStreamToKAS
 		stream.EXPECT().
 			RecvMsg(gomock.Any()).
 			DoAndReturn(func(m interface{}) error {
@@ -143,7 +143,7 @@ func TestStreamForwarder_GatewayError(t *testing.T) {
 			RecvMsg(gomock.Any()).
 			Return(io.EOF),
 	)
-	gomock.InOrder( // pipeFromStreamToKas
+	gomock.InOrder( // pipeFromStreamToKAS
 		stream.EXPECT().
 			RecvMsg(gomock.Any()).
 			DoAndReturn(func(m any) error {

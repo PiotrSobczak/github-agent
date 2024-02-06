@@ -19,7 +19,7 @@ import (
 func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
-	agentID, err := agentIdFromMeta(md)
+	agentID, err := agentIDFromMeta(md)
 	if err != nil {
 		return err
 	}
