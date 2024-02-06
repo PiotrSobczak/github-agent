@@ -10,7 +10,7 @@ WORKDIR /src
 
 COPY . /src
 
-RUN TARGET_DIRECTORY=. make agentk
+RUN TARGET_DIRECTORY=. FIPS_MODE=1 make agentk
 
 FROM ${UBI_IMAGE}
 

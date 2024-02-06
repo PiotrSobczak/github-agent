@@ -18,6 +18,12 @@ LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Ve
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Commit=$(GIT_COMMIT)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.BuildTime=$(BUILD_TIME)"
 
+GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
+
+ifeq ($(FIPS_MODE), 1)
+	GO_BUILD_FLAGS += -tags fips
+endif
+
 CI_REGISTRY ?= registry.gitlab.com
 CI_PROJECT_PATH ?= gitlab-org/cluster-integration/gitlab-agent
 OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
@@ -120,7 +126,7 @@ test-ci-fips:
 	# No -race because it doesn't work on arm64: https://github.com/golang/go/issues/29948
 	# FATAL: ThreadSanitizer: unsupported VMA range
 	# FATAL: Found 39 - Supported 48
-	go test -v ./...
+	go test $(GO_BUILD_FLAGS) -v ./...
 
 .PHONY: verify-ci
 verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt update-bazel update-repos
@@ -217,16 +223,15 @@ gdk-install:
 .PHONY: kas
 kas:
 	go build \
-		-ldflags '$(LDFLAGS)' \
+		$(GO_BUILD_FLAGS) \
 		-o '$(TARGET_DIRECTORY)' ./cmd/kas
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 # Optional: set GIT_TAG and GIT_COMMIT variables to supply those values manually.
 # This target is used by FIPS build in this repo.
 .PHONY: agentk
-agentk:
 	go build \
-		-ldflags '$(LDFLAGS)' \
+		$(GO_BUILD_FLAGS) \
 		-o '$(TARGET_DIRECTORY)' ./cmd/agentk
 
 # https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies
