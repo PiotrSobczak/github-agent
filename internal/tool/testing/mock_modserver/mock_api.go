@@ -6,9 +6,9 @@ import (
 )
 
 func NewMockAgentRpcApiWithMockPoller(ctrl *gomock.Controller, pollTimes int) *MockAgentRPCAPI {
-	mockRpcApi := NewMockAgentRPCAPI(ctrl)
+	mockRPCAPI := NewMockAgentRPCAPI(ctrl)
 	if pollTimes > 0 {
-		mockRpcApi.EXPECT().
+		mockRPCAPI.EXPECT().
 			PollWithBackoff(gomock.Any(), gomock.Any()).
 			DoAndReturn(func(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 				for i := 0; i < pollTimes; i++ {
@@ -20,5 +20,5 @@ func NewMockAgentRpcApiWithMockPoller(ctrl *gomock.Controller, pollTimes int) *M
 				return nil
 			})
 	}
-	return mockRpcApi
+	return mockRPCAPI
 }
