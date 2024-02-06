@@ -166,12 +166,12 @@ func TestStreamForwarder_GatewayError(t *testing.T) {
 
 func setupForwarder(t *testing.T) (*kasStreamForwarder, *mock_rpc.MockClientStream, *mock_rpc.MockServerStream) {
 	ctrl := gomock.NewController(t)
-	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 	kasStream := mock_rpc.NewMockClientStream(ctrl)
 	stream := mock_rpc.NewMockServerStream(ctrl)
 	f := &kasStreamForwarder{
 		log:    zaptest.NewLogger(t),
-		rpcApi: rpcApi,
+		rpcAPI: rpcAPI,
 	}
 	return f, kasStream, stream
 }

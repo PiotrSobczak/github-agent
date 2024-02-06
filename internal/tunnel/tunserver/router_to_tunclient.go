@@ -33,8 +33,8 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	)
 	ctx = wrappedStream.WrappedContext
 	stream = wrappedStream
-	rpcApi := modshared.RPCAPIFromContext(ctx)
-	log := rpcApi.Log().With(logz.AgentID(agentID))
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentID, service, method)
 	defer findHandle.Done(ctx)
 	if !tunnelFound {
@@ -44,7 +44,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 			},
 		})
 		if err != nil {
-			return rpcApi.HandleIoError(log, "SendMsg(GatewayResponse_NoTunnel) failed", err)
+			return rpcAPI.HandleIoError(log, "SendMsg(GatewayResponse_NoTunnel) failed", err)
 		}
 	}
 	tun, err := findHandle.Get(ctx)
@@ -58,7 +58,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		},
 	})
 	if err != nil {
-		return rpcApi.HandleIoError(log, "SendMsg(GatewayResponse_TunnelReady) failed", err)
+		return rpcAPI.HandleIoError(log, "SendMsg(GatewayResponse_TunnelReady) failed", err)
 	}
 	var start rpc.StartStreaming
 	err = stream.RecvMsg(&start)
@@ -69,7 +69,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		}
 		return err
 	}
-	return tun.ForwardStream(log, rpcApi, stream, newWrappingCallback(log, rpcApi, stream))
+	return tun.ForwardStream(log, rpcAPI, stream, newWrappingCallback(log, rpcAPI, stream))
 }
 
 func removeHopMeta(md metadata.MD) metadata.MD {
@@ -84,14 +84,14 @@ func removeHopMeta(md metadata.MD) metadata.MD {
 
 type wrappingCallback struct {
 	log    *zap.Logger
-	rpcApi modshared.RPCAPI
+	rpcAPI modshared.RPCAPI
 	stream grpc.ServerStream
 }
 
-func newWrappingCallback(log *zap.Logger, rpcApi modshared.RPCAPI, stream grpc.ServerStream) *wrappingCallback {
+func newWrappingCallback(log *zap.Logger, rpcAPI modshared.RPCAPI, stream grpc.ServerStream) *wrappingCallback {
 	return &wrappingCallback{
 		log:    log,
-		rpcApi: rpcApi,
+		rpcAPI: rpcAPI,
 		stream: stream,
 	}
 }
@@ -139,7 +139,7 @@ func (c *wrappingCallback) Error(stat *statuspb.Status) error {
 func (c *wrappingCallback) sendMsg(errMsg string, msg *rpc.GatewayResponse) error {
 	err := c.stream.SendMsg(msg)
 	if err != nil {
-		return c.rpcApi.HandleIoError(c.log, errMsg, err)
+		return c.rpcAPI.HandleIoError(c.log, errMsg, err)
 	}
 	return nil
 }

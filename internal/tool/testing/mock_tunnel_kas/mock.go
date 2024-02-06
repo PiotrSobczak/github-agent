@@ -103,41 +103,41 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 	return m.recorder
 }
 
-// KasUrlsByAgentId mocks base method.
-func (m *MockTracker) KasUrlsByAgentId(arg0 context.Context, arg1 int64) ([]string, error) {
+// KASURLsByAgentID mocks base method.
+func (m *MockTracker) KASURLsByAgentID(arg0 context.Context, arg1 int64) ([]string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KasUrlsByAgentId", arg0, arg1)
+	ret := m.ctrl.Call(m, "KASURLsByAgentID", arg0, arg1)
 	ret0, _ := ret[0].([]string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// KasUrlsByAgentId indicates an expected call of KasUrlsByAgentId.
-func (mr *MockTrackerMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *MockTrackerKasUrlsByAgentIdCall {
+// KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
+func (mr *MockTrackerMockRecorder) KASURLsByAgentID(arg0, arg1 any) *MockTrackerKASURLsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KasUrlsByAgentId", reflect.TypeOf((*MockTracker)(nil).KasUrlsByAgentId), arg0, arg1)
-	return &MockTrackerKasUrlsByAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockTracker)(nil).KASURLsByAgentID), arg0, arg1)
+	return &MockTrackerKASURLsByAgentIDCall{Call: call}
 }
 
-// MockTrackerKasUrlsByAgentIdCall wrap *gomock.Call
-type MockTrackerKasUrlsByAgentIdCall struct {
+// MockTrackerKASURLsByAgentIDCall wrap *gomock.Call
+type MockTrackerKASURLsByAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockTrackerKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *MockTrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKASURLsByAgentIDCall) Return(arg0 []string, arg1 error) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *MockTrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]string, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockTrackerKasUrlsByAgentIdCall {
+func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -284,41 +284,41 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 	return m.recorder
 }
 
-// KasUrlsByAgentId mocks base method.
-func (m *MockQuerier) KasUrlsByAgentId(arg0 context.Context, arg1 int64) ([]string, error) {
+// KASURLsByAgentID mocks base method.
+func (m *MockQuerier) KASURLsByAgentID(arg0 context.Context, arg1 int64) ([]string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KasUrlsByAgentId", arg0, arg1)
+	ret := m.ctrl.Call(m, "KASURLsByAgentID", arg0, arg1)
 	ret0, _ := ret[0].([]string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// KasUrlsByAgentId indicates an expected call of KasUrlsByAgentId.
-func (mr *MockQuerierMockRecorder) KasUrlsByAgentId(arg0, arg1 any) *MockQuerierKasUrlsByAgentIdCall {
+// KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
+func (mr *MockQuerierMockRecorder) KASURLsByAgentID(arg0, arg1 any) *MockQuerierKASURLsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KasUrlsByAgentId", reflect.TypeOf((*MockQuerier)(nil).KasUrlsByAgentId), arg0, arg1)
-	return &MockQuerierKasUrlsByAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockQuerier)(nil).KASURLsByAgentID), arg0, arg1)
+	return &MockQuerierKASURLsByAgentIDCall{Call: call}
 }
 
-// MockQuerierKasUrlsByAgentIdCall wrap *gomock.Call
-type MockQuerierKasUrlsByAgentIdCall struct {
+// MockQuerierKASURLsByAgentIDCall wrap *gomock.Call
+type MockQuerierKASURLsByAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockQuerierKasUrlsByAgentIdCall) Return(arg0 []string, arg1 error) *MockQuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKASURLsByAgentIDCall) Return(arg0 []string, arg1 error) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockQuerierKasUrlsByAgentIdCall) Do(f func(context.Context, int64) ([]string, error)) *MockQuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]string, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockQuerierKasUrlsByAgentIdCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockQuerierKasUrlsByAgentIdCall {
+func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

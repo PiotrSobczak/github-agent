@@ -356,7 +356,7 @@ func TestHandleTunnelReturnErrOnInvalidMsg(t *testing.T) {
 
 func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 	t.Parallel()
-	incomingStream, rpcApi, cb, tunnel, r := setupStreams(t, true)
+	incomingStream, rpcAPI, cb, tunnel, r := setupStreams(t, true)
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
@@ -375,7 +375,7 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
 	defer tun.Done(context.Background())
-	err = tun.ForwardStream(zaptest.NewLogger(t), rpcApi, incomingStream, cb)
+	err = tun.ForwardStream(zaptest.NewLogger(t), rpcAPI, incomingStream, cb)
 	require.NoError(t, err)
 }
 
@@ -424,7 +424,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 
 func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 	t.Parallel()
-	incomingStream, rpcApi, cb, tunnel, r := setupStreams(t, false)
+	incomingStream, rpcAPI, cb, tunnel, r := setupStreams(t, false)
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
@@ -441,7 +441,7 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 			return
 		}
 		defer tun.Done(context.Background())
-		err = tun.ForwardStream(zaptest.NewLogger(t), rpcApi, incomingStream, cb)
+		err = tun.ForwardStream(zaptest.NewLogger(t), rpcAPI, incomingStream, cb)
 		assert.NoError(t, err)
 	})
 	time.Sleep(50 * time.Millisecond)
@@ -531,7 +531,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
 	cb := mock_tunnel_tunserver.NewMockDataCallback(ctrl)
 
-	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 	incomingCtx := grpc.NewContextWithServerTransportStream(context.Background(), sts)
 	incomingCtx = metadata.NewIncomingContext(incomingCtx, meta)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
@@ -649,7 +649,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 	)
 
 	r := NewRegistry(zaptest.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, tunnelTracker)
-	return incomingStream, rpcApi, cb, connectServer, r
+	return incomingStream, rpcAPI, cb, connectServer, r
 }
 
 func descriptor() *rpc.Descriptor {

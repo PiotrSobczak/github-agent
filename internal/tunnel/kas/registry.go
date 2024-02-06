@@ -73,12 +73,12 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 	return r.stripes.GetPointer(agentInfo.ID).HandleTunnel(ageCtx, agentInfo, server)
 }
 
-func (r *Registry) KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error) {
-	ctx, span := r.tracer.Start(ctx, "Registry.KasUrlsByAgentId", trace.WithSpanKind(trace.SpanKindInternal))
+func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
+	ctx, span := r.tracer.Start(ctx, "Registry.KASURLsByAgentID", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	// Use GetPointer() to avoid copying the embedded mutex.
-	return r.stripes.GetPointer(agentID).tunnelTracker.KasUrlsByAgentId(ctx, agentID)
+	return r.stripes.GetPointer(agentID).tunnelTracker.KASURLsByAgentID(ctx, agentID)
 }
 
 func (r *Registry) Run(ctx context.Context) error {

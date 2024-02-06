@@ -25,7 +25,7 @@ const (
 func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -38,7 +38,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
@@ -62,7 +62,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 
@@ -76,7 +76,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForUrl(t *testing.T) {
 func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(3)
@@ -89,7 +89,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
@@ -118,7 +118,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 			<-ctx.Done() // block to simulate a long running dial
 			return nil, ctx.Err()
 		})
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
 		Times(2)
 	_, err := tf.Find(ctx)
@@ -132,7 +132,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachUrl(t *testing.T) {
 func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, rpcApi, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, rpcAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -145,7 +145,7 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
 	)
 	gomock.InOrder(
@@ -169,7 +169,7 @@ func TestGatewayFinder_StopTryingAbsentKasUrl(t *testing.T) {
 			tf.gatewayURLs = nil // remove kasUrlPipe from the list
 			return nil, errors.New("boom")
 		})
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any())
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
@@ -181,14 +181,14 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
-	rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
+	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
 
 	tf := NewGatewayFinder(
 		zaptest.NewLogger(t),
 		kasPool,
 		querier,
-		rpcApi,
+		rpcAPI,
 		test.Testing_RequestResponse_FullMethodName,
 		selfAddr,
 		testhelpers.AgentID,
@@ -196,5 +196,5 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 		testhelpers.NewPollConfig(100*time.Millisecond),
 		10*time.Millisecond,
 	).(*gatewayFinder)
-	return tf, querier, rpcApi, kasPool
+	return tf, querier, rpcAPI, kasPool
 }

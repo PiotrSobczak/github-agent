@@ -16,10 +16,10 @@ const (
 )
 
 type Querier interface {
-	// KasUrlsByAgentId returns the list of kas URLs for a particular agent id.
+	// KASURLsByAgentID returns the list of kas URLs for a particular agent id.
 	// A partial list may be returned together with an error.
 	// Safe for concurrent use.
-	KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error)
+	KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error)
 }
 
 // Registerer allows to register and unregister tunnels.
@@ -67,7 +67,7 @@ func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) erro
 	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateApiUrl)
 }
 
-func (t *RedisTracker) KasUrlsByAgentId(ctx context.Context, agentID int64) ([]string, error) {
+func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
 	var urls []string
 	var errs []error
 	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {

@@ -208,9 +208,9 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollin
 
 	var consumers []pollConsumer // reuse slice between polls
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
-		kasURLs, err := q.delegate.KasUrlsByAgentId(ctx, agentID)
+		kasURLs, err := q.delegate.KASURLsByAgentID(ctx, agentID)
 		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, agentID, "KasUrlsByAgentId() failed", err)
+			q.api.HandleProcessingError(ctx, q.log, agentID, "KASURLsByAgentID() failed", err)
 			// fallthrough
 		}
 		if len(kasURLs) > 0 {

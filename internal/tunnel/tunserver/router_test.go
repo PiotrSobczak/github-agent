@@ -98,7 +98,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -180,7 +180,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -210,7 +210,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, routingMeta, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -251,15 +251,15 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 			}),
 	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
-		rpcApi.EXPECT().
+		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
+		rpcAPI.EXPECT().
 			Log().
 			Return(log).
 			AnyTimes()
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			AnyTimes()
-		return rpcApi
+		return rpcAPI
 	}
 
 	internalServer := grpc.NewServer(
@@ -375,7 +375,7 @@ func verifyHeaderAndTrailer(t *testing.T, stream grpc.ClientStream, responseMD, 
 }
 
 func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
-	return func(log *zap.Logger, rpcApi modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+	return func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 		verifyMeta(t, incomingStream, routingMetadata, payloadMD)
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)
@@ -433,15 +433,15 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		fh.EXPECT().Done(gomock.Any()),
 	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
-		rpcApi := mock_modshared.NewMockRPCAPI(ctrl)
-		rpcApi.EXPECT().
+		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
+		rpcAPI.EXPECT().
 			Log().
 			Return(log).
 			AnyTimes()
-		rpcApi.EXPECT().
+		rpcAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			AnyTimes()
-		return rpcApi
+		return rpcAPI
 	}
 
 	internalServer := grpc.NewServer(
