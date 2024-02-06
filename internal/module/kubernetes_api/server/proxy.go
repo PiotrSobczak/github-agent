@@ -568,7 +568,7 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 		return 0, "", "", fmt.Errorf("%s invalid cookie value", gitLabKasCookieName)
 	}
 
-	agentID, err := getAgentIdForSessionCookieRequest(r)
+	agentID, err := getAgentIDForSessionCookieRequest(r)
 	if err != nil {
 		return 0, "", "", err
 	}
@@ -579,12 +579,12 @@ func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (int64, string
 	return agentID, encryptedPublicSessionID, csrfToken, nil
 }
 
-// getAgentIdForSessionCookieRequest retrieves the agent id from the request when trying to authenticate with a session cookie.
+// getAgentIDForSessionCookieRequest retrieves the agent id from the request when trying to authenticate with a session cookie.
 // First, the agent id is tried to be retrieved from the headers.
 // If that fails, the query parameters are tried.
 // When both the agent id is provided in the headers and the query parameters the query parameter
 // has precedence and the query parameter is silently ignored.
-func getAgentIdForSessionCookieRequest(r *http.Request) (int64, error) {
+func getAgentIDForSessionCookieRequest(r *http.Request) (int64, error) {
 	parseAgentID := func(agentIDStr string) (int64, error) {
 		agentID, err := strconv.ParseInt(agentIDStr, 10, 64)
 		if err != nil {

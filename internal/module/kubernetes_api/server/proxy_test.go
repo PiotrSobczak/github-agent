@@ -1396,7 +1396,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualAgentID, actualErr := getAgentIdForSessionCookieRequest(tc.givenRequest)
+			actualAgentID, actualErr := getAgentIDForSessionCookieRequest(tc.givenRequest)
 
 			// THEN
 			require.Equal(t, tc.expectedAgentID, actualAgentID)
