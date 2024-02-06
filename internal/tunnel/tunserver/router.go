@@ -77,7 +77,7 @@ type Router struct {
 func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
 	internalServer, privateAPIServer grpc.ServiceRegistrar,
 	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
-	routingDuration, timeoutCounter, err := constructKasRoutingMetrics(dm)
+	routingDuration, timeoutCounter, err := constructKASRoutingMetrics(dm)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
 	}, nil
 }
 
-func constructKasRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, error) {
+func constructKASRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, error) {
 	hist, err := dm.Float64Histogram(
 		routingDurationMetricName,
 		otelmetric.WithUnit("s"),
