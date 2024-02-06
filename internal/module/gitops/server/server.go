@@ -238,7 +238,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 			return vCounting.FilesVisited, vCounting.FilesSent, status.Error(codes.Unavailable, "GitOps: failed to get objects to synchronize")
 		}
 	}
-	commitIdBytes := []byte(commitID)
+	commitIDBytes := []byte(commitID)
 	var files []string
 	// 1. Handle globs
 	for _, p := range req.Paths {
@@ -247,7 +247,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 			globNoSlash := strings.TrimPrefix(path.Glob, "/") // original glob without the leading slash
 			repoPath, recursive := globToGitaly(globNoSlash)
 			vGlob.Glob = globNoSlash // set new glob for each path
-			err = pf.Visit(ctx, projectInfo.Repository, commitIdBytes, repoPath, recursive, vCounting)
+			err = pf.Visit(ctx, projectInfo.Repository, commitIDBytes, repoPath, recursive, vCounting)
 		case *rpc.PathCF_File:
 			files = append(files, path.File)
 		default:
@@ -261,7 +261,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 	vDupDetector.DupBehavior = gitaly.DupSkip // if a file was fetched as part of globbing, don't error, just skip it.
 	vCounting.FetchVisitor = vHiddenDir       // vCounting delegates directly to vHiddenDir, skipping vGlob. We don't need it anymore.
 	for _, file := range files {
-		err = pf.VisitSingleFile(ctx, projectInfo.Repository, commitIdBytes, []byte(file), vCounting)
+		err = pf.VisitSingleFile(ctx, projectInfo.Repository, commitIDBytes, []byte(file), vCounting)
 		if err != nil {
 			return handleErr(err)
 		}
