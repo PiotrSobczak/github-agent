@@ -339,7 +339,7 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 
 func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI, *mock_agent_tracker.MockTracker) {
 	ctrl := gomock.NewController(t)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, pollTimes)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
 	agentTracker := mock_agent_tracker.NewMockTracker(ctrl)

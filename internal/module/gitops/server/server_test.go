@@ -673,7 +673,7 @@ func setupServerBare(t *testing.T, pollTimes int, handler func(http.ResponseWrit
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, pollTimes)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, pollTimes)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	ctx := mock_modserver.IncomingAgentCtx(t, mockRPCAPI)
 	usageTracker := mock_usage_metrics.NewMockUsageTrackerInterface(ctrl)
