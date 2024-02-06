@@ -115,6 +115,10 @@ func (s *privateApiServer) Start(stage stager.Stage) {
 		return s.inMemListener, nil
 	}, func() {
 		<-stopInMem
+		err := s.kasPool.Close()
+		if err != nil {
+			s.log.Error("Failed to close KAS connection pool", logz.Error(err))
+		}
 	})
 	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
 		lis, err := net.Listen(*s.listenCfg.Network, s.listenCfg.Address)
