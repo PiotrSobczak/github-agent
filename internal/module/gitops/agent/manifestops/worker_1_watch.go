@@ -11,7 +11,7 @@ func (w *worker) watch(ctx context.Context, desiredState chan<- rpc.ObjectsToSyn
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: *w.project.Id,
 		Ref:       rpc.NewRPCRef(w.project.Ref),
-		Paths:     configPathsToRpcPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.project.Paths),
 	}
 	w.objWatcher.Watch(ctx, req, func(ctx context.Context, data rpc.ObjectsToSynchronizeData) {
 		select {
@@ -21,7 +21,7 @@ func (w *worker) watch(ctx context.Context, desiredState chan<- rpc.ObjectsToSyn
 	})
 }
 
-func configPathsToRpcPaths(paths []*agentcfg.PathCF) []*rpc.PathCF {
+func configPathsToRPCPaths(paths []*agentcfg.PathCF) []*rpc.PathCF {
 	p := make([]*rpc.PathCF, 0, len(paths))
 	for _, path := range paths {
 		p = append(p, &rpc.PathCF{Path: &rpc.PathCF_Glob{Glob: path.Glob}})
