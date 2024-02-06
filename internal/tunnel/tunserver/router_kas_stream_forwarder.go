@@ -36,13 +36,13 @@ func (f *kasStreamForwarder) ForwardStream(kasStream grpc.ClientStream, stream g
 			return f.pipeFromStreamToKAS(kasStream, stream)
 		},
 		PipeOutboundToInbound: func() error {
-			return f.pipeFromKasToStream(kasStream, stream)
+			return f.pipeFromKASToStream(kasStream, stream)
 		},
 	}
 	return x.Pipe()
 }
 
-func (f *kasStreamForwarder) pipeFromKasToStream(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
+func (f *kasStreamForwarder) pipeFromKASToStream(kasStream grpc.ClientStream, stream grpc.ServerStream) error {
 	var statusFromKASStream error
 	err := rpc.GatewayResponseVisitor.Get().Visit(kasStream,
 		grpctool.WithStartState(tunnelReadyFieldNumber),
