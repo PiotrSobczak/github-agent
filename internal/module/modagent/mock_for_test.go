@@ -141,17 +141,17 @@ func (m *MockWorkerFactory[C]) EXPECT() *MockWorkerFactoryMockRecorder[C] {
 }
 
 // New mocks base method.
-func (m *MockWorkerFactory[C]) New(agentId int64, source WorkSource[C]) Worker {
+func (m *MockWorkerFactory[C]) New(agentID int64, source WorkSource[C]) Worker {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "New", agentId, source)
+	ret := m.ctrl.Call(m, "New", agentID, source)
 	ret0, _ := ret[0].(Worker)
 	return ret0
 }
 
 // New indicates an expected call of New.
-func (mr *MockWorkerFactoryMockRecorder[C]) New(agentId, source any) *MockWorkerFactoryNewCall[C] {
+func (mr *MockWorkerFactoryMockRecorder[C]) New(agentID, source any) *MockWorkerFactoryNewCall[C] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockWorkerFactory[C])(nil).New), agentId, source)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockWorkerFactory[C])(nil).New), agentID, source)
 	return &MockWorkerFactoryNewCall[C]{Call: call}
 }
 
