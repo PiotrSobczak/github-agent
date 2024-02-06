@@ -82,7 +82,7 @@ func TestAsClient(t *testing.T) {
 	if kasAddress == "" || kasSecretFile == "" || gitLabAddress == "" || agentTokenFile == "" {
 		t.SkipNow()
 	}
-	conn := constructKasConnection(t, kasAddress, kasSecretFile)
+	conn := constructKASConnection(t, kasAddress, kasSecretFile)
 	defer conn.Close()
 	gitLabC := constructGitLabClient(t, gitLabAddress, kasSecretFile)
 	agentToken, err := os.ReadFile(agentTokenFile)
@@ -111,7 +111,7 @@ func TestAsClient(t *testing.T) {
 	t.Logf("configFiles:\n%s", data)
 }
 
-func constructKasConnection(t *testing.T, kasAddress, kasSecretFile string) *grpc.ClientConn {
+func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grpc.ClientConn {
 	jwtSecret, err := ioz.LoadBase64Secret(kasSecretFile)
 	require.NoError(t, err)
 	u, err := url.Parse(kasAddress)
