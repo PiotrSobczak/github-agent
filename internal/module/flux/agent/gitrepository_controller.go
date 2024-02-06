@@ -265,13 +265,13 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 
 	// check if the hosts of the GitRepository URL matches the GitLab external URL that this agent is connected to.
 	// If not, then we don't reconcile this GitRepository and leave it untouched
-	grUrl, err := url.Parse(gitRepository.Spec.URL)
+	grURL, err := url.Parse(gitRepository.Spec.URL)
 	if err != nil {
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to parse GitRepository URL %q: %w", gitRepository.Spec.URL, err)}
 	}
 
-	if c.gitLabExternalURL.Hostname() != grUrl.Hostname() {
-		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grUrl.Hostname()))
+	if c.gitLabExternalURL.Hostname() != grURL.Hostname() {
+		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grURL.Hostname()))
 		return reconciliationResult{status: Success}
 	}
 
