@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	defaultKubernetesApiListenNetwork    = "tcp"
+	defaultKubernetesAPIListenNetwork    = "tcp"
 	defaultKubernetesAPIListenAddress    = "0.0.0.0:8154"
 	defaultListenGracePeriod             = 5 * time.Second
 	defaultAllowedAgentInfoCacheTTL      = 1 * time.Minute
@@ -25,7 +25,7 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 		return
 	}
 	prototool.NotNil(&o.Listen)
-	prototool.StringPtr(&o.Listen.Network, defaultKubernetesApiListenNetwork)
+	prototool.StringPtr(&o.Listen.Network, defaultKubernetesAPIListenNetwork)
 	prototool.String(&o.Listen.Address, defaultKubernetesAPIListenAddress)
 	prototool.Duration(&o.Listen.ListenGracePeriod, defaultListenGracePeriod)
 	prototool.Duration(&o.Listen.ShutdownGracePeriod, defaultShutdownGracePeriod)
