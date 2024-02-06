@@ -17,7 +17,7 @@ type WorkSource[C proto.Message] interface {
 }
 
 type WorkerFactory[C proto.Message] interface {
-	New(agentId int64, source WorkSource[C]) Worker
+	New(agentID int64, source WorkSource[C]) Worker
 	SourcesFromConfiguration(*agentcfg.AgentConfiguration) []WorkSource[C]
 }
 
@@ -39,10 +39,10 @@ func NewWorkerManager[C proto.Message](log *zap.Logger, workerFactory WorkerFact
 	}
 }
 
-func (m *WorkerManager[C]) startNewWorker(agentId int64, source WorkSource[C]) {
+func (m *WorkerManager[C]) startNewWorker(agentID int64, source WorkSource[C]) {
 	id := source.ID()
 	m.log.Info("Starting worker", logz.WorkerID(id))
-	worker := m.workerFactory.New(agentId, source)
+	worker := m.workerFactory.New(agentID, source)
 	ctx, cancel := context.WithCancel(context.Background())
 	holder := &workerHolder[C]{
 		sourceID: id,
@@ -53,7 +53,7 @@ func (m *WorkerManager[C]) startNewWorker(agentId int64, source WorkSource[C]) {
 	m.workers[id] = holder
 }
 
-func (m *WorkerManager[C]) ApplyConfiguration(agentId int64, cfg *agentcfg.AgentConfiguration) error {
+func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.AgentConfiguration) error {
 	sources := m.workerFactory.SourcesFromConfiguration(cfg)
 	newSetOfSources := make(map[string]struct{}, len(sources))
 	var sourcesToStartWorkersFor []WorkSource[C]
@@ -104,7 +104,7 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentId int64, cfg *agentcfg.Agent
 
 	// Start new workers for new sources or because of updated configuration.
 	for _, source := range sourcesToStartWorkersFor {
-		m.startNewWorker(agentId, source) // nolint: contextcheck
+		m.startNewWorker(agentID, source) // nolint: contextcheck
 	}
 	return nil
 }
