@@ -60,7 +60,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			log:              config.Log,
 			applier:          applier,
 			restClientGetter: config.K8sUtilFactory,
-			gitopsClient:     rpc.NewGitopsClient(config.KasConn),
+			gitopsClient:     rpc.NewGitopsClient(config.KASConn),
 			watchPollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 				getObjectsToSynchronizeInitBackoff,
 				getObjectsToSynchronizeMaxBackoff,

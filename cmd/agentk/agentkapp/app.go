@@ -296,7 +296,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 				client:            accessClient,
 			},
 			K8sUtilFactory:     k8sFactory,
-			KasConn:            kasConn,
+			KASConn:            kasConn,
 			Server:             internalServer,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,

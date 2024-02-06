@@ -34,7 +34,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	config := &modagent.Config{
 		Log:     log,
 		API:     agentAPI,
-		KasConn: kasConn,
+		KASConn: kasConn,
 		Server:  internalServer,
 	}
 	m, err := f.New(config)
