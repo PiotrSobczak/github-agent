@@ -131,7 +131,7 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 }
 
 func TestMakeGitLabRequest_MakeRequestErrorClosesBody(t *testing.T) {
-	api, client, _ := setupApi(t)
+	api, client, _ := setupAPI(t)
 	body := newFailingReaderCloser()
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
@@ -143,7 +143,7 @@ func TestMakeGitLabRequest_MakeRequestErrorClosesBody(t *testing.T) {
 }
 
 func TestMakeGitLabRequest_SendError(t *testing.T) {
-	api, client, clientStream := setupApi(t)
+	api, client, clientStream := setupAPI(t)
 	body := newFailingReaderCloser()
 	var clientCtx context.Context
 	client.EXPECT().
@@ -170,7 +170,7 @@ func TestMakeGitLabRequest_SendError(t *testing.T) {
 }
 
 func TestMakeGitLabRequest_RecvError(t *testing.T) {
-	api, client, clientStream := setupApi(t)
+	api, client, clientStream := setupAPI(t)
 	body := newFailingReaderCloser()
 	var clientCtx context.Context
 	client.EXPECT().
@@ -197,7 +197,7 @@ func TestMakeGitLabRequest_RecvError(t *testing.T) {
 }
 
 func TestMakeGitLabRequest_LateRecvError(t *testing.T) {
-	api, client, clientStream := setupApi(t)
+	api, client, clientStream := setupAPI(t)
 	body := newFailingReaderCloser()
 	var clientCtx context.Context
 	client.EXPECT().
@@ -244,14 +244,14 @@ func TestMakeGitLabRequest_LateRecvError(t *testing.T) {
 }
 
 func setupAPIWithStream(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
-	api, client, clientStream := setupApi(t)
+	api, client, clientStream := setupAPI(t)
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
 		Return(clientStream, nil)
 	return api, clientStream
 }
 
-func setupApi(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClient, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
+func setupAPI(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClient, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
 	ctrl := gomock.NewController(t)
 	client := mock_gitlab_access.NewMockGitlabAccessClient(ctrl)
 	clientStream := mock_gitlab_access.NewMockGitlabAccess_MakeRequestClient(ctrl)
