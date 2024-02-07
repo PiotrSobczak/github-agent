@@ -1,4 +1,5 @@
 load("@com_github_ash2k_bazel_tools//multirun:def.bzl", "multirun")
+load("@rules_proto_grpc//:defs.bzl", "proto_plugin")
 
 exports_files([
     "buildozer_commands.txt",
@@ -35,4 +36,11 @@ multirun(
         "//pkg/kascfg:extract_generated",
         "//pkg/ruby:extract_generated",
     ],
+)
+
+proto_plugin(
+    name = "protoc_gen_jsonschema_proto_plugin",
+    output_directory = True,
+    tool = "@com_github_chrusty_protoc_gen_jsonschema//cmd/protoc-gen-jsonschema",
+    visibility = ["//visibility:public"],
 )
