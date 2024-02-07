@@ -15,8 +15,8 @@ type agentRpcApi struct {
 	modshared.RPCAPIStub
 }
 
-func (a *agentRpcApi) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
-	handleProcessingError(a.StreamCtx, log, agentId, msg, err)
+func (a *agentRpcApi) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
+	handleProcessingError(a.StreamCtx, log, agentID, msg, err)
 }
 
 func (a *agentRpcApi) HandleIoError(log *zap.Logger, msg string, err error) error {

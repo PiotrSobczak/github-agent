@@ -74,8 +74,8 @@ func newServerApi(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *s
 	}
 }
 
-func (a *serverApi) HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) {
-	handleProcessingError(ctx, a.hub, log, agentId, msg, err)
+func (a *serverApi) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
+	handleProcessingError(ctx, a.hub, log, agentID, msg, err)
 }
 
 func (a *serverApi) hub() (SentryHub, string) {
@@ -148,7 +148,7 @@ func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	return a.UnmarshalNew()
 }
 
-func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentId int64, msg string, err error) {
+func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentID int64, msg string, err error) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signalling done
 		return
@@ -161,18 +161,18 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		log.Info(msg, logz.Error(err))
 	} else {
 		h, transaction := hub()
-		logAndCapture(ctx, h, transaction, log, agentId, msg, err)
+		logAndCapture(ctx, h, transaction, log, agentID, msg, err)
 	}
 }
 
-func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *zap.Logger, agentId int64, msg string, err error) {
+func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *zap.Logger, agentID int64, msg string, err error) {
 	log.Error(msg, logz.Error(err))
 
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()
-	if agentId != modshared.NoAgentID {
-		e.User.ID = strconv.FormatInt(agentId, 10)
+	if agentID != modshared.NoAgentID {
+		e.User.ID = strconv.FormatInt(agentID, 10)
 	}
 	e.Level = sentry.LevelError
 	e.Exception = []sentry.Exception{

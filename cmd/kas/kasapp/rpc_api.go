@@ -26,8 +26,8 @@ type serverRpcApi struct {
 	transaction   string
 }
 
-func (a *serverRpcApi) HandleProcessingError(log *zap.Logger, agentId int64, msg string, err error) {
-	handleProcessingError(a.StreamCtx, a.hub, log, agentId, msg, err)
+func (a *serverRpcApi) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
+	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err)
 }
 
 func (a *serverRpcApi) HandleIoError(log *zap.Logger, msg string, err error) error {
