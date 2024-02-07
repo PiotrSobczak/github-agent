@@ -33,7 +33,7 @@ func (a *agentAPI) GetAgentID(ctx context.Context) (int64, error) {
 	return a.agentID.get(ctx)
 }
 
-func (a *agentAPI) GetGitLabExternalUrl(ctx context.Context) (url.URL, error) {
+func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
 	return a.gitLabExternalURL.get(ctx)
 }
 

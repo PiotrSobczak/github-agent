@@ -83,41 +83,41 @@ func (c *MockAPIGetAgentIDCall) DoAndReturn(f func(context.Context) (int64, erro
 	return c
 }
 
-// GetGitLabExternalUrl mocks base method.
-func (m *MockAPI) GetGitLabExternalUrl(arg0 context.Context) (url.URL, error) {
+// GetGitLabExternalURL mocks base method.
+func (m *MockAPI) GetGitLabExternalURL(arg0 context.Context) (url.URL, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetGitLabExternalUrl", arg0)
+	ret := m.ctrl.Call(m, "GetGitLabExternalURL", arg0)
 	ret0, _ := ret[0].(url.URL)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetGitLabExternalUrl indicates an expected call of GetGitLabExternalUrl.
-func (mr *MockAPIMockRecorder) GetGitLabExternalUrl(arg0 any) *MockAPIGetGitLabExternalUrlCall {
+// GetGitLabExternalURL indicates an expected call of GetGitLabExternalURL.
+func (mr *MockAPIMockRecorder) GetGitLabExternalURL(arg0 any) *MockAPIGetGitLabExternalURLCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalUrl", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalUrl), arg0)
-	return &MockAPIGetGitLabExternalUrlCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalURL", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalURL), arg0)
+	return &MockAPIGetGitLabExternalURLCall{Call: call}
 }
 
-// MockAPIGetGitLabExternalUrlCall wrap *gomock.Call
-type MockAPIGetGitLabExternalUrlCall struct {
+// MockAPIGetGitLabExternalURLCall wrap *gomock.Call
+type MockAPIGetGitLabExternalURLCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPIGetGitLabExternalUrlCall) Return(arg0 url.URL, arg1 error) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) Return(arg0 url.URL, arg1 error) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPIGetGitLabExternalUrlCall) Do(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) Do(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPIGetGitLabExternalUrlCall) DoAndReturn(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) DoAndReturn(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

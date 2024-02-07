@@ -60,7 +60,7 @@ type API interface {
 	MakeGitLabRequest(ctx context.Context, path string, opts ...GitLabRequestOption) (*GitLabResponse, error)
 	GetAgentID(ctx context.Context) (int64, error)
 	TryGetAgentId() (int64, bool)
-	GetGitLabExternalUrl(ctx context.Context) (url.URL, error)
+	GetGitLabExternalURL(ctx context.Context) (url.URL, error)
 }
 
 type Factory interface {

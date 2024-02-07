@@ -112,7 +112,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			if err != nil {
 				return nil, err
 			}
-			gitLabExternalURL, err := config.API.GetGitLabExternalUrl(ctx)
+			gitLabExternalURL, err := config.API.GetGitLabExternalURL(ctx)
 			if err != nil {
 				return nil, err
 			}
