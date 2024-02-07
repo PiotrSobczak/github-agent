@@ -25,7 +25,7 @@ import (
 type agentAPI struct {
 	moduleName        string
 	agentID           *ValueHolder[int64]
-	gitLabExternalUrl *ValueHolder[url.URL]
+	gitLabExternalURL *ValueHolder[url.URL]
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
@@ -34,7 +34,7 @@ func (a *agentAPI) GetAgentId(ctx context.Context) (int64, error) {
 }
 
 func (a *agentAPI) GetGitLabExternalUrl(ctx context.Context) (url.URL, error) {
-	return a.gitLabExternalUrl.get(ctx)
+	return a.gitLabExternalURL.get(ctx)
 }
 
 func (a *agentAPI) TryGetAgentId() (int64, bool) {

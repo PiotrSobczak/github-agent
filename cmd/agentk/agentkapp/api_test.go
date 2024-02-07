@@ -258,7 +258,7 @@ func setupAPI(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClie
 	return &agentAPI{
 		moduleName:        moduleName,
 		agentID:           NewValueHolder[int64](),
-		gitLabExternalUrl: NewValueHolder[url.URL](),
+		gitLabExternalURL: NewValueHolder[url.URL](),
 		client:            client,
 	}, client, clientStream
 }
