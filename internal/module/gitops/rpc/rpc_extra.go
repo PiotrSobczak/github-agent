@@ -7,7 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 )
 
-func NewRpcRef(configRef *agentcfg.GitRefCF) *GitRefCF {
+func NewRPCRef(configRef *agentcfg.GitRefCF) *GitRefCF {
 	switch ref := configRef.GetRef().(type) {
 	case *agentcfg.GitRefCF_Tag:
 		return &GitRefCF{Ref: &GitRefCF_Tag{Tag: ref.Tag}}

@@ -22,7 +22,7 @@ func TestStreamForwarder_ErrorFromRecvOnSendEOF(t *testing.T) {
 	f, kasStream, stream := setupForwarder(t)
 	sendDone := make(chan struct{})
 
-	// pipeFromKasToStream
+	// pipeFromKASToStream
 	kasStream.EXPECT().
 		RecvMsg(gomock.Any()).
 		DoAndReturn(func(m interface{}) error {
@@ -48,7 +48,7 @@ func TestStreamForwarder_VisitorErrorPreferredToGatewayError(t *testing.T) {
 	f, kasStream, stream := setupForwarder(t)
 	stop := make(chan struct{})
 	stopped := make(chan struct{})
-	gomock.InOrder( // pipeFromKasToStream
+	gomock.InOrder( // pipeFromKASToStream
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{
@@ -108,7 +108,7 @@ func TestStreamForwarder_GatewayError(t *testing.T) {
 	f, kasStream, stream := setupForwarder(t)
 	stop := make(chan struct{})
 	stopped := make(chan struct{})
-	gomock.InOrder( // pipeFromKasToStream
+	gomock.InOrder( // pipeFromKASToStream
 		kasStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.GatewayResponse{

@@ -41,7 +41,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	rtClient := rpc.NewReverseTunnelClient(config.KasConn)
+	rtClient := rpc.NewReverseTunnelClient(config.KASConn)
 	pollConfig := retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 		connectionInitBackoff,
 		connectionMaxBackoff,

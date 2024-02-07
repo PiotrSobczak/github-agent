@@ -61,7 +61,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	receiverClient := dynamicClient.Resource(notificationv1.GroupVersion.WithResource("receivers"))
 
-	kubeAPIURL, _, err := defaultServerUrlFor(restConfig)
+	kubeAPIURL, _, err := defaultServerURLFor(restConfig)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				config.Log,
 				config.API,
 				agentID,
-				rpc.NewGitLabFluxClient(config.KasConn),
+				rpc.NewGitLabFluxClient(config.KASConn),
 				retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 					reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter),
 				),

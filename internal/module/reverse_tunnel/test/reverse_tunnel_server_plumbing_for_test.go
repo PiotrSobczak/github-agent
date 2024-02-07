@@ -81,7 +81,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	serverModule, err := serverFactory.New(serverConfig)
 	require.NoError(t, err)
 
-	kasConn, err := serverConstructKasConnection(testhelpers.AgentkToken, agentServerListener.DialContext) // nolint: contextcheck
+	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext) // nolint: contextcheck
 	require.NoError(t, err)
 
 	registerTestingServer(internalServer, &serverTestingServer{
@@ -138,7 +138,7 @@ func serverConstructInternalServerConn(dialContext func(ctx context.Context, add
 	)
 }
 
-func serverConstructKasConnection(agentToken api.AgentToken, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
+func serverConstructKASConnection(agentToken api.AgentToken, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
 	return grpc.DialContext(context.Background(), "passthrough:pipe",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),

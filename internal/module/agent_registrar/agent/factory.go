@@ -48,7 +48,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			registerBackoffFactor,
 			registerJitter,
 		)),
-		Client:      rpc.NewAgentRegistrarClient(config.KasConn),
+		Client:      rpc.NewAgentRegistrarClient(config.KASConn),
 		KubeVersion: kubeClientset.Discovery(),
 	}
 	return m, nil

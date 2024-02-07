@@ -53,7 +53,7 @@ func TestRPC_NewRpcRef(t *testing.T) {
 	}
 	for _, tc := range tcs {
 		t.Run(tc.name, func(t *testing.T) {
-			actualRef := NewRpcRef(tc.ref)
+			actualRef := NewRPCRef(tc.ref)
 			assert.Equal(t, tc.expectedRef, actualRef)
 		})
 	}
