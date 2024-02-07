@@ -41,7 +41,7 @@ const (
 )
 
 func TestMakeGitLabRequest_HappyPath(t *testing.T) {
-	api, clientStream := setupApiWithStream(t)
+	api, clientStream := setupAPIWithStream(t)
 	// Send goroutine
 	extra, err := anypb.New(&gitlab_access_rpc.HeaderExtra{
 		ModuleName: moduleName,
@@ -243,7 +243,7 @@ func TestMakeGitLabRequest_LateRecvError(t *testing.T) {
 	assert.EqualError(t, err, "expected error")
 }
 
-func setupApiWithStream(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
+func setupAPIWithStream(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
 	api, client, clientStream := setupApi(t)
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
