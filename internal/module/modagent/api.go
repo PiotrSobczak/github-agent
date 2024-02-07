@@ -59,7 +59,7 @@ type API interface {
 	modshared.API
 	MakeGitLabRequest(ctx context.Context, path string, opts ...GitLabRequestOption) (*GitLabResponse, error)
 	GetAgentID(ctx context.Context) (int64, error)
-	TryGetAgentId() (int64, bool)
+	TryGetAgentID() (int64, bool)
 	GetGitLabExternalURL(ctx context.Context) (url.URL, error)
 }
 

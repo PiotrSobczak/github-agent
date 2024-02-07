@@ -202,41 +202,41 @@ func (c *MockAPIMakeGitLabRequestCall) DoAndReturn(f func(context.Context, strin
 	return c
 }
 
-// TryGetAgentId mocks base method.
-func (m *MockAPI) TryGetAgentId() (int64, bool) {
+// TryGetAgentID mocks base method.
+func (m *MockAPI) TryGetAgentID() (int64, bool) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TryGetAgentId")
+	ret := m.ctrl.Call(m, "TryGetAgentID")
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(bool)
 	return ret0, ret1
 }
 
-// TryGetAgentId indicates an expected call of TryGetAgentId.
-func (mr *MockAPIMockRecorder) TryGetAgentId() *MockAPITryGetAgentIdCall {
+// TryGetAgentID indicates an expected call of TryGetAgentID.
+func (mr *MockAPIMockRecorder) TryGetAgentID() *MockAPITryGetAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TryGetAgentId", reflect.TypeOf((*MockAPI)(nil).TryGetAgentId))
-	return &MockAPITryGetAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TryGetAgentID", reflect.TypeOf((*MockAPI)(nil).TryGetAgentID))
+	return &MockAPITryGetAgentIDCall{Call: call}
 }
 
-// MockAPITryGetAgentIdCall wrap *gomock.Call
-type MockAPITryGetAgentIdCall struct {
+// MockAPITryGetAgentIDCall wrap *gomock.Call
+type MockAPITryGetAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPITryGetAgentIdCall) Return(arg0 int64, arg1 bool) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) Return(arg0 int64, arg1 bool) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPITryGetAgentIdCall) Do(f func() (int64, bool)) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) Do(f func() (int64, bool)) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPITryGetAgentIdCall) DoAndReturn(f func() (int64, bool)) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) DoAndReturn(f func() (int64, bool)) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
