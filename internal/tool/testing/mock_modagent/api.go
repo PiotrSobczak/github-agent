@@ -44,41 +44,41 @@ func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 	return m.recorder
 }
 
-// GetAgentId mocks base method.
-func (m *MockAPI) GetAgentId(arg0 context.Context) (int64, error) {
+// GetAgentID mocks base method.
+func (m *MockAPI) GetAgentID(arg0 context.Context) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAgentId", arg0)
+	ret := m.ctrl.Call(m, "GetAgentID", arg0)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetAgentId indicates an expected call of GetAgentId.
-func (mr *MockAPIMockRecorder) GetAgentId(arg0 any) *MockAPIGetAgentIdCall {
+// GetAgentID indicates an expected call of GetAgentID.
+func (mr *MockAPIMockRecorder) GetAgentID(arg0 any) *MockAPIGetAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentId", reflect.TypeOf((*MockAPI)(nil).GetAgentId), arg0)
-	return &MockAPIGetAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentID", reflect.TypeOf((*MockAPI)(nil).GetAgentID), arg0)
+	return &MockAPIGetAgentIDCall{Call: call}
 }
 
-// MockAPIGetAgentIdCall wrap *gomock.Call
-type MockAPIGetAgentIdCall struct {
+// MockAPIGetAgentIDCall wrap *gomock.Call
+type MockAPIGetAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPIGetAgentIdCall) Return(arg0 int64, arg1 error) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) Return(arg0 int64, arg1 error) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPIGetAgentIdCall) Do(f func(context.Context) (int64, error)) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) Do(f func(context.Context) (int64, error)) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPIGetAgentIdCall) DoAndReturn(f func(context.Context) (int64, error)) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) DoAndReturn(f func(context.Context) (int64, error)) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

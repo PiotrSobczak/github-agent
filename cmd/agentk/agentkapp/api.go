@@ -29,7 +29,7 @@ type agentAPI struct {
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
-func (a *agentAPI) GetAgentId(ctx context.Context) (int64, error) {
+func (a *agentAPI) GetAgentID(ctx context.Context) (int64, error) {
 	return a.agentID.get(ctx)
 }
 

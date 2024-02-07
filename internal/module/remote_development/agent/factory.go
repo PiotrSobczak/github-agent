@@ -72,7 +72,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		log: config.Log,
 		api: config.API,
 		reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
-			agentID, err := config.API.GetAgentId(ctx)
+			agentID, err := config.API.GetAgentID(ctx)
 			if err != nil {
 				return nil, err
 			}

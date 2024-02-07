@@ -62,7 +62,7 @@ func TestFullSyncExecution(t *testing.T) {
 
 func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
 	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
-	mockAPI.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
+	mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
 
 	return mockAPI
 }
