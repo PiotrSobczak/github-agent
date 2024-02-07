@@ -72,7 +72,7 @@ go_library(
         "@com_github_prometheus_client_golang//prometheus",
         "@com_github_prometheus_client_golang//prometheus/collectors",
         "@com_github_redis_rueidis//:rueidis",
-        "@com_github_redis_rueidis//rueidisotel",
+        "@com_github_redis_rueidis_rueidisotel//:rueidisotel",
         "@com_github_spf13_cobra//:cobra",
         "@io_k8s_klog_v2//:klog",
         "@io_k8s_sigs_yaml//:yaml",
