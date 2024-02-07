@@ -65,6 +65,9 @@ func TestSendEvents(t *testing.T) {
 
 	gomock.InOrder(
 		tracker.EXPECT().
+			GetEventSizeLimit().
+			Return(make(chan struct{})),
+		tracker.EXPECT().
 			CloneEventData().
 			Return(ed),
 		tracker.EXPECT().
@@ -125,6 +128,9 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 	assert.Zero(t, m.sentEvents.Load())
 
 	gomock.InOrder(
+		tracker.EXPECT().
+			GetEventSizeLimit().
+			Return(make(chan struct{})),
 		tracker.EXPECT().
 			CloneEventData().
 			Return(ed),

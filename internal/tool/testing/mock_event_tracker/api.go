@@ -115,6 +115,44 @@ func (c *MockEventTrackerInterfaceCloneEventDataCall) DoAndReturn(f func() *even
 	return c
 }
 
+// GetEventSizeLimit mocks base method.
+func (m *MockEventTrackerInterface) GetEventSizeLimit() <-chan struct{} {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetEventSizeLimit")
+	ret0, _ := ret[0].(<-chan struct{})
+	return ret0
+}
+
+// GetEventSizeLimit indicates an expected call of GetEventSizeLimit.
+func (mr *MockEventTrackerInterfaceMockRecorder) GetEventSizeLimit() *MockEventTrackerInterfaceGetEventSizeLimitCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetEventSizeLimit", reflect.TypeOf((*MockEventTrackerInterface)(nil).GetEventSizeLimit))
+	return &MockEventTrackerInterfaceGetEventSizeLimitCall{Call: call}
+}
+
+// MockEventTrackerInterfaceGetEventSizeLimitCall wrap *gomock.Call
+type MockEventTrackerInterfaceGetEventSizeLimitCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockEventTrackerInterfaceGetEventSizeLimitCall) Return(arg0 <-chan struct{}) *MockEventTrackerInterfaceGetEventSizeLimitCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockEventTrackerInterfaceGetEventSizeLimitCall) Do(f func() <-chan struct{}) *MockEventTrackerInterfaceGetEventSizeLimitCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockEventTrackerInterfaceGetEventSizeLimitCall) DoAndReturn(f func() <-chan struct{}) *MockEventTrackerInterfaceGetEventSizeLimitCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // RegisterEvent mocks base method.
 func (m *MockEventTrackerInterface) RegisterEvent(arg0 string) event_tracker.EventsInterface {
 	m.ctrl.T.Helper()

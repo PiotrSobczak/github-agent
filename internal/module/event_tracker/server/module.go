@@ -57,6 +57,7 @@ func (m *module) Run(ctx context.Context) error {
 	ticker := time.NewTicker(m.eventReportingPeriod)
 	defer ticker.Stop()
 	done := ctx.Done()
+	eventSizeLimit := m.eventTracker.GetEventSizeLimit()
 	for {
 		select {
 		case <-done:
@@ -67,6 +68,9 @@ func (m *module) Run(ctx context.Context) error {
 			return nil
 		case <-ticker.C:
 			m.sendEvents(ctx)
+		case <-eventSizeLimit:
+			m.sendEvents(ctx)
+			ticker.Reset(m.eventReportingPeriod)
 		}
 	}
 }

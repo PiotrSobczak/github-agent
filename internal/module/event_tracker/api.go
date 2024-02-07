@@ -7,7 +7,8 @@ import (
 )
 
 const (
-	ModuleName = "event_tracker"
+	ModuleName   = "event_tracker"
+	maxEventSize = 1000
 )
 
 type Event struct {
@@ -19,6 +20,7 @@ type Events struct {
 	mu                sync.Mutex
 	events            []Event
 	accumulatedEvents *atomic.Int64
+	eventSizeLimit    chan struct{}
 }
 
 type EventsInterface interface {
@@ -28,11 +30,13 @@ type EventsInterface interface {
 type EventTracker struct {
 	eventLists        map[string]*Events
 	accumulatedEvents atomic.Int64
+	eventSizeLimit    chan struct{}
 }
 
 func NewEventTracker() *EventTracker {
 	return &EventTracker{
-		eventLists: map[string]*Events{},
+		eventLists:     map[string]*Events{},
+		eventSizeLimit: make(chan struct{}),
 	}
 }
 
@@ -44,7 +48,10 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	if _, exists := et.eventLists[name]; exists {
 		panic(fmt.Errorf("event with name %s already exists", name))
 	}
-	e := &Events{accumulatedEvents: &et.accumulatedEvents}
+	e := &Events{
+		accumulatedEvents: &et.accumulatedEvents,
+		eventSizeLimit:    et.eventSizeLimit,
+	}
 	et.eventLists[name] = e
 	return e
 }
@@ -59,6 +66,16 @@ func (e *Events) EmitEvent(userID, projectID int64) {
 	e.events = append(e.events, event)
 	e.mu.Unlock()
 	e.accumulatedEvents.Add(int64(1))
+
+	// If the number of accumulated events is greater than the maxEventSize,
+	// send a signal to the eventSizeLimit channel to flush the events.
+	if e.accumulatedEvents.Load() > maxEventSize {
+		select {
+		case e.eventSizeLimit <- struct{}{}:
+		default:
+			// Discard the message if no one is listening
+		}
+	}
 }
 
 func (e *Events) Subtract(v []Event) {
@@ -72,6 +89,7 @@ type EventTrackerCollector interface {
 	CloneEventData() *EventData
 	Subtract(*EventData)
 	AccumulatedEvents() int64
+	GetEventSizeLimit() <-chan struct{}
 }
 
 func (et *EventTracker) CloneEventData() *EventData {
@@ -101,6 +119,10 @@ func (et *EventTracker) Subtract(ed *EventData) {
 
 func (et *EventTracker) AccumulatedEvents() int64 {
 	return et.accumulatedEvents.Load()
+}
+
+func (et *EventTracker) GetEventSizeLimit() <-chan struct{} {
+	return et.eventSizeLimit
 }
 
 // EventData is a struct that contains all the eventLists and used to send them to GitLab
