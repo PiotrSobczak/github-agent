@@ -28,7 +28,7 @@ var (
 func TestConnectAllowsValidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_kas.NewMockHandler(ctrl)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
@@ -59,7 +59,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 func TestConnectRejectsInvalidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_kas.NewMockHandler(ctrl)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 1)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
@@ -85,7 +85,7 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	h := mock_tunnel_kas.NewMockHandler(ctrl)
-	mockRPCAPI := mock_modserver.NewMockAgentRpcApiWithMockPoller(ctrl, 2)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 2)
 	mockRPCAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).

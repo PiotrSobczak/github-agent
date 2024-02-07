@@ -21,7 +21,7 @@ var (
 )
 
 type GatewayFinderFactory struct {
-	KasPool               grpctool.PoolInterface
+	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
 	OwnPrivateAPIURL      string
 	PollConfig            retry.PollConfigFactory
@@ -39,7 +39,7 @@ func (f *GatewayFinderFactory) GatewayFinderForStream(stream grpc.ServerStream, 
 	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	gf := tunserver.NewGatewayFinder(
 		log,
-		f.KasPool,
+		f.KASPool,
 		f.GatewayQuerier,
 		rpcAPI,
 		grpc.ServerTransportStreamFromContext(ctx).Method(),

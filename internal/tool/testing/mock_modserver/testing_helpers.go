@@ -10,18 +10,18 @@ import (
 	"go.uber.org/zap/zaptest"
 )
 
-func IncomingAgentCtx(t *testing.T, rpcApi *MockAgentRPCAPI) context.Context {
-	rpcApi.EXPECT().
+func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
+	rpcAPI.EXPECT().
 		AgentToken().
 		Return(testhelpers.AgentkToken).
 		AnyTimes()
-	rpcApi.EXPECT().
+	rpcAPI.EXPECT().
 		Log().
 		Return(zaptest.NewLogger(t)).
 		AnyTimes()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	ctx = modserver.InjectAgentRPCAPI(ctx, rpcApi)
+	ctx = modserver.InjectAgentRPCAPI(ctx, rpcAPI)
 
 	return ctx
 }
