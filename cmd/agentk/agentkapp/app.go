@@ -103,7 +103,7 @@ type App struct {
 	KASCACertFile              string
 	KASHeaders                 []string
 	KASSkipTLSVerify           bool
-	KasTLSServerName           string
+	KASTLSServerName           string
 	ServiceAccountName         string
 	ObservabilityListenNetwork string
 	ObservabilityListenAddress string
@@ -327,7 +327,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 		return nil, err
 	}
 	tlsConfig.InsecureSkipVerify = a.KASSkipTLSVerify
-	tlsConfig.ServerName = a.KasTLSServerName
+	tlsConfig.ServerName = a.KASTLSServerName
 	u, err := url.Parse(a.KASAddress)
 	if err != nil {
 		return nil, fmt.Errorf("invalid gitlab-kas address: %w", err)
@@ -525,7 +525,7 @@ func NewCommand() *cobra.Command {
 
 	f.StringArrayVar(&a.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
 	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
-	f.StringVar(&a.KasTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
+	f.StringVar(&a.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
 	f.StringVar(&a.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
 	f.StringVar(&a.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")
