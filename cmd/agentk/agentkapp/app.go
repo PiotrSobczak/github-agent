@@ -96,7 +96,7 @@ type App struct {
 	LogLevel          zap.AtomicLevel
 	GRPCLogLevel      zap.AtomicLevel
 	AgentMeta         *entity.AgentMeta
-	AgentId           *ValueHolder[int64]
+	AgentID           *ValueHolder[int64]
 	GitLabExternalUrl *ValueHolder[url.URL]
 	// KasAddress specifies the address of kas.
 	KasAddress                 string
@@ -169,7 +169,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	lr := newLeaderRunner(&leaseLeaderElector{
 		namespace: a.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentId.get(ctx) // nolint: govet
+			id, err := a.AgentID.get(ctx) // nolint: govet
 			if err != nil {
 				return "", err
 			}
@@ -241,7 +241,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 				getConfigurationJitter,
 			)),
 			ConfigPreProcessor: func(data rpc.ConfigurationData) error {
-				err := a.AgentId.set(data.Config.AgentId)
+				err := a.AgentID.set(data.Config.AgentId)
 				if err != nil {
 					return err
 				}
@@ -291,7 +291,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 			AgentMeta: a.AgentMeta,
 			API: &agentAPI{
 				moduleName:        moduleName,
-				agentID:           a.AgentId,
+				agentID:           a.AgentID,
 				gitLabExternalURL: a.GitLabExternalUrl,
 				client:            accessClient,
 			},
@@ -443,7 +443,7 @@ func NewCommand() *cobra.Command {
 			CommitId:          cmd.Commit,
 			KubernetesVersion: &entity.KubernetesVersion{},
 		},
-		AgentId:            NewValueHolder[int64](),
+		AgentID:            NewValueHolder[int64](),
 		GitLabExternalUrl:  NewValueHolder[url.URL](),
 		ServiceAccountName: os.Getenv(envVarServiceAccountName),
 		K8sClientGetter:    kubeConfigFlags,

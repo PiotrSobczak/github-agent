@@ -18,7 +18,7 @@ func (a *App) logger(levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) 
 		zapcore.NewCore(
 			&agentIdEncoder{
 				Encoder: zapcore.NewJSONEncoder(logz.NewProductionEncoderConfig()),
-				agentID: a.AgentId,
+				agentID: a.AgentID,
 			},
 			sync,
 			atomicLevel,
