@@ -48,7 +48,7 @@ type agentServer struct {
 
 func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modserver.API, dt trace.Tracer, dm otelmetric.Meter,
 	tp trace.TracerProvider, mp otelmetric.MeterProvider, redisClient rueidis.Client, ssh stats.Handler, factory modserver.AgentRPCAPIFactory,
-	ownPrivateApiUrl string, probeRegistry *observability.ProbeRegistry,
+	ownPrivateAPIURL string, probeRegistry *observability.ProbeRegistry,
 	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
@@ -57,7 +57,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 		return nil, err
 	}
 	// Tunnel registry
-	tracker, err := kas.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateApiUrl, dm)
+	tracker, err := kas.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, dm)
 	if err != nil {
 		return nil, err
 	}
