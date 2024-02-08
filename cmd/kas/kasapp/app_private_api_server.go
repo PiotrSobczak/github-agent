@@ -267,10 +267,10 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 }
 
 func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
-	ownURL, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
+	ownURL, ownCIDR, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
 
 	if ownURL != "" {
-		if ownCidr != "" {
+		if ownCIDR != "" {
 			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
 		}
 		return ownURL, nil
@@ -288,8 +288,8 @@ func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
 		return "", err
 	}
 
-	if ownCidr != "" {
-		return detectUrlByCIDR(interfaceAddrs, ownCidr, scheme, port, listenNetwork, listenAddress)
+	if ownCIDR != "" {
+		return detectUrlByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
 	}
 
 	return detectUrlFromListenAddress(scheme, listenNetwork, listenAddress)
@@ -321,8 +321,8 @@ func detectOwnPort(ownPort string) (uint16, error) {
 }
 
 func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
-	ownCidr, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
-	_, ipNet, err := net.ParseCIDR(ownCidr)
+	ownCIDR, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
+	_, ipNet, err := net.ParseCIDR(ownCIDR)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateApiCidr, err)
 	}
