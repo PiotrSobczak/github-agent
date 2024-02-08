@@ -32,7 +32,7 @@ const (
 	defaultAgentListenConnectionsPerTokenPerMinute = 40000
 	defaultAgentListenMaxConnectionAge             = 2 * time.Hour
 
-	defaultGitalyGlobalApiRefillRate    = 30.0
+	defaultGitalyGlobalAPIRefillRate    = 30.0
 	defaultGitalyGlobalApiBucketSize    = 70
 	defaultGitalyPerServerApiRate       = 15.0
 	defaultGitalyPerServerApiBucketSize = 40
@@ -127,7 +127,7 @@ func defaultAgent(a *kascfg.AgentCF) {
 
 func defaultGitaly(g *kascfg.GitalyCF) {
 	prototool.NotNil(&g.GlobalApiRateLimit)
-	prototool.Float64(&g.GlobalApiRateLimit.RefillRatePerSecond, defaultGitalyGlobalApiRefillRate)
+	prototool.Float64(&g.GlobalApiRateLimit.RefillRatePerSecond, defaultGitalyGlobalAPIRefillRate)
 	prototool.Uint32(&g.GlobalApiRateLimit.BucketSize, defaultGitalyGlobalApiBucketSize)
 
 	prototool.NotNil(&g.PerServerApiRateLimit)
