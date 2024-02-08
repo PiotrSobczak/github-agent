@@ -222,7 +222,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	rpcAPIFactory, agentRpcApiFactory := a.constructRpcApiFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
-	privateApiSrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
+	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
 		probeRegistry, streamProm, unaryProm, streamClientProm, unaryClientProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
@@ -230,7 +230,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 	// Server for handling agentk requests
 	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
-		privateApiSrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
+		privateAPISrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
@@ -260,15 +260,15 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
 	kasToAgentRouter, err := tunserver.NewRouter(
 		&kas.GatewayFinderFactory{
-			KASPool:               privateApiSrv.kasPool,
+			KASPool:               privateAPISrv.kasPool,
 			GatewayQuerier:        gatewayQuerier,
-			OwnPrivateAPIURL:      privateApiSrv.ownURL,
+			OwnPrivateAPIURL:      privateAPISrv.ownURL,
 			PollConfig:            pollConfig,
 			TryNewGatewayInterval: routingTryNewKasInterval,
 		},
 		agentSrv.tunnelRegistry,
 		internalSrv.server,
-		privateApiSrv,
+		privateAPISrv,
 		routingTunnelFindTimeout,
 		tp,
 		dm)
@@ -397,7 +397,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		func(stage stager.Stage) {
 			agentSrv.Start(stage)
 			apiSrv.Start(stage)
-			privateApiSrv.Start(stage)
+			privateAPISrv.Start(stage)
 		},
 		// Start modules.
 		func(stage stager.Stage) {
