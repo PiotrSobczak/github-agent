@@ -16,7 +16,7 @@ func (a *App) logger(levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) 
 	atomicLevel := zap.NewAtomicLevelAt(level)
 	return zap.New(
 		zapcore.NewCore(
-			&agentIdEncoder{
+			&agentIDEncoder{
 				Encoder: zapcore.NewJSONEncoder(logz.NewProductionEncoderConfig()),
 				agentID: a.AgentID,
 			},
@@ -27,13 +27,13 @@ func (a *App) logger(levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) 
 	), atomicLevel, nil
 }
 
-// agentIdEncoder wraps a zapcore.Encoder to add agent id field if agent id is available.
-type agentIdEncoder struct {
+// agentIDEncoder wraps a zapcore.Encoder to add agent id field if agent id is available.
+type agentIDEncoder struct {
 	zapcore.Encoder
 	agentID *ValueHolder[int64]
 }
 
-func (e *agentIdEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field) (*buffer.Buffer, error) {
+func (e *agentIDEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field) (*buffer.Buffer, error) {
 	id, ok := e.agentID.tryGet()
 	if ok {
 		l := len(fields)
@@ -45,8 +45,8 @@ func (e *agentIdEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field
 	return e.Encoder.EncodeEntry(entry, fields)
 }
 
-func (e *agentIdEncoder) Clone() zapcore.Encoder {
-	return &agentIdEncoder{
+func (e *agentIDEncoder) Clone() zapcore.Encoder {
+	return &agentIDEncoder{
 		Encoder: e.Encoder.Clone(),
 		agentID: e.agentID,
 	}
