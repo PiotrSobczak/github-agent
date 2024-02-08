@@ -203,6 +203,17 @@ rules_proto_grpc_doc_repos()
 
 rules_oci_dependencies()
 
+http_archive(
+    name = "com_github_chrusty_protoc_gen_jsonschema",
+    sha256 = "e4e2ab57baabb54e4496912acc05190266a171fa5e29f20c7e314d4eaaa5d9e8",
+    strip_prefix = "protoc-gen-jsonschema-0ca6ba213e8360480ad77cdc4d3a91b6b830ef1f",
+    urls = ["https://github.com/chrusty/protoc-gen-jsonschema/archive/0ca6ba213e8360480ad77cdc4d3a91b6b830ef1f.tar.gz"],
+)
+
+load("@com_github_chrusty_protoc_gen_jsonschema//:deps.bzl", protoc_gen_jsonschema_go_dependencies = "go_dependencies")
+
+protoc_gen_jsonschema_go_dependencies()
+
 oci_register_toolchains(
     name = "oci",
     crane_version = LATEST_CRANE_VERSION,
