@@ -289,7 +289,7 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 	}
 
 	if ownCIDR != "" {
-		return detectUrlByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
+		return detectURLByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
 	}
 
 	return detectUrlFromListenAddress(scheme, listenNetwork, listenAddress)
@@ -320,7 +320,7 @@ func detectOwnPort(ownPort string) (uint16, error) {
 	return uint16(port), nil
 }
 
-func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
+func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	ownCIDR, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
 	_, ipNet, err := net.ParseCIDR(ownCIDR)
 	if err != nil {
