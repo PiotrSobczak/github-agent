@@ -94,8 +94,8 @@ func (r *moduleRunner) RunConfigurationRefresh(ctx context.Context) error {
 	return nil
 }
 
-func (r *moduleRunner) applyConfiguration(commitId string, config *agentcfg.AgentConfiguration) error {
-	r.log.Debug("Applying configuration", logz.CommitID(commitId), logz.ProtoJSONValue(logz.AgentConfig, config))
+func (r *moduleRunner) applyConfiguration(commitID string, config *agentcfg.AgentConfiguration) error {
+	r.log.Debug("Applying configuration", logz.CommitID(commitID), logz.ProtoJSONValue(logz.AgentConfig, config))
 	// Default and validate before setting for use.
 	for _, holder := range r.holders {
 		err := holder.module.DefaultAndValidateConfiguration(config)
