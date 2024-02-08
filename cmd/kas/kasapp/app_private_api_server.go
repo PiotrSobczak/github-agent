@@ -43,7 +43,7 @@ const (
 type privateApiServer struct {
 	log           *zap.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
-	ownUrl        string
+	ownURL        string
 	server        *grpc.Server
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
@@ -64,7 +64,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
 
-	ownUrl, err := constructOwnUrl(
+	ownURL, err := constructOwnUrl(
 		net.InterfaceAddrs,
 		os.Getenv(envVarOwnPrivateApiUrl),
 		os.Getenv(envVarOwnPrivateApiCidr),
@@ -76,7 +76,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	if err != nil {
 		return nil, err
 	}
-	log.Info("Using own private API URL", logz.URL(ownUrl))
+	log.Info("Using own private API URL", logz.URL(ownURL))
 
 	ownHost := os.Getenv(envVarOwnPrivateApiHost)
 
@@ -84,7 +84,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKasPool(log, errRep, tp, mp, p, csh, jwtSecret, ownUrl, ownHost,
+	kasPool, err := newKasPool(log, errRep, tp, mp, p, csh, jwtSecret, ownURL, ownHost,
 		listenCfg.CaCertificateFile, listener.DialContext, streamClientProm, unaryClientProm)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
@@ -99,7 +99,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	return &privateApiServer{
 		log:           log,
 		listenCfg:     listenCfg,
-		ownUrl:        ownUrl,
+		ownURL:        ownURL,
 		server:        server,
 		inMemServer:   inMemServer,
 		inMemListener: listener,
@@ -267,13 +267,13 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 }
 
 func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
-	ownUrl, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
+	ownURL, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
 
-	if ownUrl != "" {
+	if ownURL != "" {
 		if ownCidr != "" {
 			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
 		}
-		return ownUrl, nil
+		return ownURL, nil
 	}
 
 	// Determine port. 0 means not set

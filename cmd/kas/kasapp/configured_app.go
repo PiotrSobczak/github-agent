@@ -230,7 +230,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 	// Server for handling agentk requests
 	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
-		privateApiSrv.ownUrl, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
+		privateApiSrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
@@ -262,7 +262,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&kas.GatewayFinderFactory{
 			KASPool:               privateApiSrv.kasPool,
 			GatewayQuerier:        gatewayQuerier,
-			OwnPrivateAPIURL:      privateApiSrv.ownUrl,
+			OwnPrivateAPIURL:      privateApiSrv.ownURL,
 			PollConfig:            pollConfig,
 			TryNewGatewayInterval: routingTryNewKasInterval,
 		},

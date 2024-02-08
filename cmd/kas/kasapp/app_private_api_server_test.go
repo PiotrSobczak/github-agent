@@ -16,7 +16,7 @@ var (
 func TestConstructOwnUrl(t *testing.T) {
 	tests := []struct {
 		name                                                              string
-		ownUrl, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string
+		ownURL, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string
 		ips                                                               []net.IP
 
 		expectedErr string
@@ -24,7 +24,7 @@ func TestConstructOwnUrl(t *testing.T) {
 	}{
 		{
 			name:        "URL specified explicitly",
-			ownUrl:      "grpc://127.0.0.1:900",
+			ownURL:      "grpc://127.0.0.1:900",
 			expectedUrl: "grpc://127.0.0.1:900",
 		},
 		{
@@ -102,7 +102,7 @@ func TestConstructOwnUrl(t *testing.T) {
 		},
 		{
 			name:        "URL and CIDR",
-			ownUrl:      "grpc://127.0.0.1:900",
+			ownURL:      "grpc://127.0.0.1:900",
 			ownCidr:     "10.0.0.0/8",
 			expectedErr: "either OWN_PRIVATE_API_URL or OWN_PRIVATE_API_CIDR should be specified, not both",
 		},
@@ -110,7 +110,7 @@ func TestConstructOwnUrl(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			ownUrl, err := constructOwnUrl(
+			ownURL, err := constructOwnUrl(
 				func() ([]net.Addr, error) {
 					res := make([]net.Addr, 0, len(tc.ips))
 					for _, ip := range tc.ips {
@@ -121,13 +121,13 @@ func TestConstructOwnUrl(t *testing.T) {
 					}
 					return res, nil
 				},
-				tc.ownUrl, tc.ownCidr, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
+				tc.ownURL, tc.ownCidr, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
 			)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {
 				require.NoError(t, err)
-				assert.Equal(t, tc.expectedUrl, ownUrl)
+				assert.Equal(t, tc.expectedUrl, ownURL)
 			}
 		})
 	}
