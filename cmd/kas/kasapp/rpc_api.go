@@ -13,7 +13,7 @@ import (
 	"go.uber.org/zap"
 )
 
-type serverRpcApi struct {
+type serverRPCAPI struct {
 	modshared.RPCAPIStub
 	sentryHubRoot *sentry.Hub
 
@@ -26,23 +26,23 @@ type serverRpcApi struct {
 	transaction   string
 }
 
-func (a *serverRpcApi) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
+func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
 	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err)
 }
 
-func (a *serverRpcApi) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPI) HandleIoError(log *zap.Logger, msg string, err error) error {
 	// The problem is almost certainly with the client's connection.
 	// Still log it on Debug.
 	log.Debug(msg, logz.Error(err))
 	return grpctool.HandleIoError(msg, err)
 }
 
-func (a *serverRpcApi) hub() (SentryHub, string) {
+func (a *serverRPCAPI) hub() (SentryHub, string) {
 	a.sentryHubOnce.Do(a.hubOnce)
 	return a.sentryHub, a.transaction
 }
 
-func (a *serverRpcApi) hubOnce() {
+func (a *serverRPCAPI) hubOnce() {
 	hub := a.sentryHubRoot.Clone()
 	scope := hub.Scope()
 	scope.SetTag(modserver.GrpcServiceSentryField, a.service)
@@ -63,7 +63,7 @@ type serverRpcApiFactory struct {
 func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 	service, method := grpctool.SplitGRPCMethod(fullMethodName)
 	traceID := trace.SpanContextFromContext(ctx).TraceID()
-	return &serverRpcApi{
+	return &serverRPCAPI{
 		RPCAPIStub: modshared.RPCAPIStub{
 			Logger: f.log.With(
 				logz.TraceID(traceID),

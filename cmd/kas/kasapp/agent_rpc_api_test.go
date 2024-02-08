@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	_ modshared.RPCAPI             = (*serverRpcApi)(nil)
+	_ modshared.RPCAPI             = (*serverRPCAPI)(nil)
 	_ modshared.RPCAPIFactory      = (*serverRpcApiFactory)(nil).New
 	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
@@ -138,7 +138,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceId)
 		w.WriteHeader(statusCode)
 	})
-	sra := &serverRpcApi{
+	sra := &serverRPCAPI{
 		RPCAPIStub: modshared.RPCAPIStub{
 			Logger:    log,
 			StreamCtx: ctx,
