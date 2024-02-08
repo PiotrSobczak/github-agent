@@ -102,7 +102,7 @@ type App struct {
 	KASAddress                 string
 	KASCACertFile              string
 	KASHeaders                 []string
-	KasSkipTLSVerify           bool
+	KASSkipTLSVerify           bool
 	KasTLSServerName           string
 	ServiceAccountName         string
 	ObservabilityListenNetwork string
@@ -326,7 +326,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 	if err != nil {
 		return nil, err
 	}
-	tlsConfig.InsecureSkipVerify = a.KasSkipTLSVerify
+	tlsConfig.InsecureSkipVerify = a.KASSkipTLSVerify
 	tlsConfig.ServerName = a.KasTLSServerName
 	u, err := url.Parse(a.KASAddress)
 	if err != nil {
@@ -524,7 +524,7 @@ func NewCommand() *cobra.Command {
 	c.MarkFlagsMutuallyExclusive("ca-cert-file", "kas-ca-cert-file")
 
 	f.StringArrayVar(&a.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
-	f.BoolVar(&a.KasSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
+	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
 	f.StringVar(&a.KasTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
 	f.StringVar(&a.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
