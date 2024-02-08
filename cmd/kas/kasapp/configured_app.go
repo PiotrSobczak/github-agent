@@ -92,7 +92,7 @@ const (
 	routingJitter            = 1.0
 	routingTunnelFindTimeout = 20 * time.Second
 	routingCachePeriod       = 5 * time.Minute
-	routingTryNewKasInterval = 10 * time.Millisecond
+	routingTryNewKASInterval = 10 * time.Millisecond
 
 	authSecretLength = 32
 
@@ -264,7 +264,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			GatewayQuerier:        gatewayQuerier,
 			OwnPrivateAPIURL:      privateAPISrv.ownURL,
 			PollConfig:            pollConfig,
-			TryNewGatewayInterval: routingTryNewKasInterval,
+			TryNewGatewayInterval: routingTryNewKASInterval,
 		},
 		agentSrv.tunnelRegistry,
 		internalSrv.server,
