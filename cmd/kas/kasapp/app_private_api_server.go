@@ -33,7 +33,7 @@ import (
 )
 
 const (
-	envVarOwnPrivateApiUrl    = "OWN_PRIVATE_API_URL"
+	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
 	envVarOwnPrivateApiCidr   = "OWN_PRIVATE_API_CIDR"
 	envVarOwnPrivateApiScheme = "OWN_PRIVATE_API_SCHEME"
 	envVarOwnPrivateApiPort   = "OWN_PRIVATE_API_PORT"
@@ -66,7 +66,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 
 	ownURL, err := constructOwnURL(
 		net.InterfaceAddrs,
-		os.Getenv(envVarOwnPrivateApiUrl),
+		os.Getenv(envVarOwnPrivateAPIURL),
 		os.Getenv(envVarOwnPrivateApiCidr),
 		os.Getenv(envVarOwnPrivateApiScheme),
 		os.Getenv(envVarOwnPrivateApiPort),
@@ -271,7 +271,7 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 
 	if ownURL != "" {
 		if ownCIDR != "" {
-			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
+			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateApiCidr)
 		}
 		return ownURL, nil
 	}
@@ -384,7 +384,7 @@ func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (st
 		// Which IP will be used for listening in case of a wildcard listen address depends on many things.
 		// See https://github.com/golang/go/blob/go1.21.1/src/net/ipsock_posix.go#L73-L111.
 		// Just report an error.
-		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateAPIURL, envVarOwnPrivateApiCidr)
 	case "unix":
 		return "unix://" + listenAddress, nil
 	default:
