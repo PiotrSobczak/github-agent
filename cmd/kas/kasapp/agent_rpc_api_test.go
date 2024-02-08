@@ -70,7 +70,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(strconv.Itoa(tc.httpStatus), func(t *testing.T) {
-			ctx, log, hub, rpcApi, traceId := setupAgentRpcApi(t, tc.httpStatus)
+			ctx, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, tc.httpStatus)
 			if tc.captureErr != "" {
 				hub.EXPECT().
 					CaptureEvent(gomock.Any()).
@@ -83,7 +83,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 						return nil
 					})
 			}
-			info, err := rpcApi.AgentInfo(ctx, log)
+			info, err := rpcAPI.AgentInfo(ctx, log)
 			assert.Equal(t, tc.code, status.Code(err))
 			assert.Nil(t, info)
 		})
@@ -91,13 +91,13 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 }
 
 func TestRpcHandleProcessingError_UserError(t *testing.T) {
-	_, log, _, rpcApi, _ := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, _, rpcAPI, _ := setupAgentRpcApi(t, http.StatusInternalServerError)
 	err := errz.NewUserError("boom")
-	rpcApi.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestRpcHandleProcessingError_NonUserError_AgentId(t *testing.T) {
-	_, log, hub, rpcApi, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -109,11 +109,11 @@ func TestRpcHandleProcessingError_NonUserError_AgentId(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	rpcApi.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
-	_, log, hub, rpcApi, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -125,7 +125,7 @@ func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	rpcApi.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
 }
 
 func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRpcApi, trace.TraceID) {
@@ -150,7 +150,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 	sra.hub() // so that Once fires here and doesn't overwrite our mock later
 	sra.sentryHub = hub
 
-	rpcApi := &serverAgentRpcApi{
+	rpcAPI := &serverAgentRpcApi{
 		RPCAPI:       sra,
 		Token:        testhelpers.AgentkToken,
 		GitLabClient: gitLabClient,
@@ -158,5 +158,5 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 			noop.NewTracerProvider().Tracer(kasTracerName),
 			func(err error) bool { return false }), // no cache!
 	}
-	return ctx, log, hub, rpcApi, traceId
+	return ctx, log, hub, rpcAPI, traceId
 }
