@@ -110,7 +110,7 @@ func TestConstructOwnUrl(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			ownURL, err := constructOwnUrl(
+			ownURL, err := constructOwnURL(
 				func() ([]net.Addr, error) {
 					res := make([]net.Addr, 0, len(tc.ips))
 					for _, ip := range tc.ips {

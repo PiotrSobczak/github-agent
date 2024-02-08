@@ -64,7 +64,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
 
-	ownURL, err := constructOwnUrl(
+	ownURL, err := constructOwnURL(
 		net.InterfaceAddrs,
 		os.Getenv(envVarOwnPrivateApiUrl),
 		os.Getenv(envVarOwnPrivateApiCidr),
@@ -266,7 +266,7 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 	return grpctool.NewPoolSelf(kasPool, ownPrivateAPIURL, inMemConn), nil
 }
 
-func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
+func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 	ownURL, ownCIDR, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
 
 	if ownURL != "" {
