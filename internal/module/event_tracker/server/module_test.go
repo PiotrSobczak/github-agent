@@ -134,6 +134,8 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 		tracker.EXPECT().
 			CloneEventData().
 			Return(ed),
+		tracker.EXPECT().
+			Subtract(ed),
 		mockAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "Failed to send event data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_events")),
 		tracker.EXPECT().
