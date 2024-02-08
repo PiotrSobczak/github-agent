@@ -236,7 +236,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newApiServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, // nolint: contextcheck
+	apiSrv, err := newAPIServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, // nolint: contextcheck
 		streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)

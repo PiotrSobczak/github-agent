@@ -32,7 +32,7 @@ type apiServer struct {
 	ready     func()
 }
 
-func newApiServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider, mp otelmetric.MeterProvider,
+func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, ssh stats.Handler, factory modshared.RPCAPIFactory,
 	probeRegistry *observability.ProbeRegistry, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*apiServer, error) {
