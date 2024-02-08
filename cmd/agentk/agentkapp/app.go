@@ -100,7 +100,7 @@ type App struct {
 	GitLabExternalURL *ValueHolder[url.URL]
 	// KASAddress specifies the address of kas.
 	KASAddress                 string
-	KasCACertFile              string
+	KASCACertFile              string
 	KasHeaders                 []string
 	KasSkipTLSVerify           bool
 	KasTLSServerName           string
@@ -322,7 +322,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 
 func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*grpc.ClientConn, error) {
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KasCACertFile)
+	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
 	}
@@ -518,9 +518,9 @@ func NewCommand() *cobra.Command {
 	f.StringVar(&a.TokenFile, "token-file", "", "File with access token")
 
 	// TODO: the ca-cert-file flag can be removed in %17.0, see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/451
-	f.StringVar(&a.KasCACertFile, "ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of agent server")
+	f.StringVar(&a.KASCACertFile, "ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of agent server")
 	cobra.CheckErr(f.MarkDeprecated("ca-cert-file", "This option has been renamed to --kas-ca-cert-file"))
-	f.StringVar(&a.KasCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
+	f.StringVar(&a.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
 	c.MarkFlagsMutuallyExclusive("ca-cert-file", "kas-ca-cert-file")
 
 	f.StringArrayVar(&a.KasHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
