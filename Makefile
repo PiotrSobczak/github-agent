@@ -230,6 +230,7 @@ kas:
 # Optional: set GIT_TAG and GIT_COMMIT variables to supply those values manually.
 # This target is used by FIPS build in this repo.
 .PHONY: agentk
+agentk:
 	go build \
 		$(GO_BUILD_FLAGS) \
 		-o '$(TARGET_DIRECTORY)' ./cmd/agentk
