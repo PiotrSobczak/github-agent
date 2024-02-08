@@ -92,7 +92,7 @@ const (
 	routingJitter            = 1.0
 	routingTunnelFindTimeout = 20 * time.Second
 	routingCachePeriod       = 5 * time.Minute
-	routingTryNewKasInterval = 10 * time.Millisecond
+	routingTryNewKASInterval = 10 * time.Millisecond
 
 	authSecretLength = 32
 
@@ -214,12 +214,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
-	srvAPI := newServerApi(a.Log, sentryHub, redisClient)
+	srvAPI := newServerAPI(a.Log, sentryHub, redisClient)
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcAPIFactory, agentRpcApiFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
+	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
 	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
@@ -229,7 +229,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
+	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRPCAPIFactory, // nolint: contextcheck
 		privateAPISrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
@@ -264,7 +264,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			GatewayQuerier:        gatewayQuerier,
 			OwnPrivateAPIURL:      privateAPISrv.ownURL,
 			PollConfig:            pollConfig,
-			TryNewGatewayInterval: routingTryNewKasInterval,
+			TryNewGatewayInterval: routingTryNewKASInterval,
 		},
 		agentSrv.tunnelRegistry,
 		internalSrv.server,
@@ -583,17 +583,17 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 			// Don't put interceptors here as order is important. Put them below.
 		),
 		client.WithDialer(func(ctx context.Context, address string, dialOptions []grpc.DialOption) (*grpc.ClientConn, error) {
-			var perServerGitalyRpcLimiter grpctool.ClientLimiter
-			perServerGitalyRpcLimiter = rate.NewLimiter(
+			var perServerGitalyRPCLimiter grpctool.ClientLimiter
+			perServerGitalyRPCLimiter = rate.NewLimiter(
 				rate.Limit(g.PerServerApiRateLimit.RefillRatePerSecond),
 				int(g.PerServerApiRateLimit.BucketSize))
-			perServerGitalyRpcLimiter, err := metric.NewWaitLimiterInstrumentation(
+			perServerGitalyRPCLimiter, err := metric.NewWaitLimiterInstrumentation(
 				"gitaly_client_"+address,
 				g.GlobalApiRateLimit.RefillRatePerSecond,
 				"{refill/s}",
 				dt,
 				dm,
-				perServerGitalyRpcLimiter,
+				perServerGitalyRPCLimiter,
 			)
 			if err != nil {
 				return nil, err
@@ -602,12 +602,12 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 				grpc.WithChainStreamInterceptor(
 					streamClientProm,
 					grpctool.StreamClientLimitingInterceptor(globalGitalyRPCLimiter),
-					grpctool.StreamClientLimitingInterceptor(perServerGitalyRpcLimiter),
+					grpctool.StreamClientLimitingInterceptor(perServerGitalyRPCLimiter),
 				),
 				grpc.WithChainUnaryInterceptor(
 					unaryClientProm,
 					grpctool.UnaryClientLimitingInterceptor(globalGitalyRPCLimiter),
-					grpctool.UnaryClientLimitingInterceptor(perServerGitalyRpcLimiter),
+					grpctool.UnaryClientLimitingInterceptor(perServerGitalyRPCLimiter),
 				),
 			}
 			opts = append(opts, dialOptions...)
@@ -866,22 +866,22 @@ func kasServerName() string {
 }
 
 var (
-	_ redistool.RPCAPI = (*tokenLimiterApi)(nil)
+	_ redistool.RPCAPI = (*tokenLimiterAPI)(nil)
 )
 
-type tokenLimiterApi struct {
+type tokenLimiterAPI struct {
 	rpcAPI modserver.AgentRPCAPI
 }
 
-func (a *tokenLimiterApi) Log() *zap.Logger {
+func (a *tokenLimiterAPI) Log() *zap.Logger {
 	return a.rpcAPI.Log()
 }
 
-func (a *tokenLimiterApi) HandleProcessingError(msg string, err error) {
+func (a *tokenLimiterAPI) HandleProcessingError(msg string, err error) {
 	a.rpcAPI.HandleProcessingError(a.rpcAPI.Log(), modshared.NoAgentID, msg, err)
 }
 
-func (a *tokenLimiterApi) RequestKey() []byte {
+func (a *tokenLimiterAPI) RequestKey() []byte {
 	return api.AgentToken2key(a.rpcAPI.AgentToken())
 }
 

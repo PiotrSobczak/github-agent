@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	_ modserver.API = (*serverApi)(nil)
+	_ modserver.API = (*serverAPI)(nil)
 )
 
 func TestHandleProcessingError_UserError(t *testing.T) {
@@ -34,7 +34,7 @@ func TestHandleProcessingError_UserError(t *testing.T) {
 	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
-func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
+func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 	ctx, log, hub, apiObj, traceID := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -50,7 +50,7 @@ func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
 	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
-func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceId(t *testing.T) {
+func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
 	_, log, hub, apiObj, _ := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -66,12 +66,12 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceId(t *testing.T) {
 	apiObj.HandleProcessingError(context.Background(), log, modshared.NoAgentID, "Bla", err)
 }
 
-func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverApi, trace.TraceID) {
+func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverAPI, trace.TraceID) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	apiObj := newServerApi(log, hub, nil)
+	apiObj := newServerAPI(log, hub, nil)
 	return ctx, log, hub, apiObj, traceID
 }
 

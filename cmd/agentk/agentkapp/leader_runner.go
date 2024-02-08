@@ -31,8 +31,8 @@ type leaderRunner struct {
 	onStartedLeading chan struct{}
 	onStoppedLeading chan struct{}
 
-	// nextModuleRegistrationId specifies the registration id that can be used for the next module to register
-	nextModuleRegistrationId int32
+	// nextModuleRegistrationID specifies the registration id that can be used for the next module to register
+	nextModuleRegistrationID int32
 	// modules is an invetory map of all currently registered leaderModule
 	modules map[int32]*leaderModule
 	// addModule is an internal channel to register a new leader module .
@@ -47,7 +47,7 @@ type leaderRunner struct {
 type leaderModule struct {
 	start        ModuleStartFunc
 	stop         ModuleStopFunc
-	registeredId *ValueHolder[int32]
+	registeredID *ValueHolder[int32]
 }
 
 func newLeaderRunner(leaderElector LeaderElector) *leaderRunner {
@@ -73,11 +73,11 @@ func (r *leaderRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFun
 	m := &leaderModule{
 		start:        startFn,
 		stop:         stopFn,
-		registeredId: NewValueHolder[int32](),
+		registeredID: NewValueHolder[int32](),
 	}
 	r.addModule <- m
 
-	id, err := m.registeredId.get(ctx)
+	id, err := m.registeredID.get(ctx)
 	return func() { r.removeModule <- id }, err
 }
 
@@ -156,10 +156,10 @@ func (r *leaderRunner) Run(ctx context.Context) {
 
 			return
 		case module := <-r.addModule: // case #2
-			moduleRegistrationID := r.nextModuleRegistrationId
-			r.nextModuleRegistrationId++
+			moduleRegistrationID := r.nextModuleRegistrationID
+			r.nextModuleRegistrationID++
 			r.modules[moduleRegistrationID] = module
-			err := module.registeredId.set(moduleRegistrationID)
+			err := module.registeredID.set(moduleRegistrationID)
 			if err != nil {
 				panic(fmt.Errorf("unable to set the registered module id: %w", err))
 			}

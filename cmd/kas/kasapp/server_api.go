@@ -51,7 +51,7 @@ type SentryHub interface {
 	CaptureEvent(event *sentry.Event) *sentry.EventID
 }
 
-type serverApi struct {
+type serverAPI struct {
 	log             *zap.Logger
 	Hub             SentryHub
 	redisClient     rueidis.Client
@@ -59,8 +59,8 @@ type serverApi struct {
 	redisPollConfig retry.PollConfigFactory
 }
 
-func newServerApi(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *serverApi {
-	return &serverApi{
+func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *serverAPI {
+	return &serverAPI{
 		log:         log,
 		Hub:         hub,
 		redisClient: redisClient,
@@ -74,19 +74,19 @@ func newServerApi(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *s
 	}
 }
 
-func (a *serverApi) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
+func (a *serverAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
 	handleProcessingError(ctx, a.hub, log, agentID, msg, err)
 }
 
-func (a *serverApi) hub() (SentryHub, string) {
+func (a *serverAPI) hub() (SentryHub, string) {
 	return a.Hub, ""
 }
 
-func (a *serverApi) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
+func (a *serverAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
 	a.gitPushEvent.On(ctx, cb)
 }
 
-func (a *serverApi) publishEvent(ctx context.Context, e proto.Message) error {
+func (a *serverAPI) publishEvent(ctx context.Context, e proto.Message) error {
 	payload, err := redisProtoMarshal(e)
 	if err != nil {
 		return fmt.Errorf("failed to marshal proto message to publish: %w", err)
@@ -97,7 +97,7 @@ func (a *serverApi) publishEvent(ctx context.Context, e proto.Message) error {
 
 // subscribeToEvents subscribes to the events Redis channel
 // and will dispatch each event to the registered callbacks.
-func (a *serverApi) subscribeToEvents(ctx context.Context) {
+func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 	_ = retry.PollWithBackoff(ctx, a.redisPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		subCmd := a.redisClient.B().Subscribe().Channel(eventsRedisChannel).Build()
 		err := a.redisClient.Receive(ctx, subCmd, func(msg rueidis.PubSubMessage) {
