@@ -46,7 +46,7 @@ type agentServer struct {
 	ready          func()
 }
 
-func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modserver.API, dt trace.Tracer, dm otelmetric.Meter,
+func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modserver.API, dt trace.Tracer, dm otelmetric.Meter,
 	tp trace.TracerProvider, mp otelmetric.MeterProvider, redisClient rueidis.Client, ssh stats.Handler, factory modserver.AgentRPCAPIFactory,
 	ownPrivateApiUrl string, probeRegistry *observability.ProbeRegistry,
 	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
@@ -63,7 +63,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 	}
 	tunnelRegistry := kas.NewRegistry(
 		log,
-		srvApi,
+		srvAPI,
 		dt,
 		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),

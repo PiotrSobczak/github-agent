@@ -214,8 +214,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
-	srvApi := newServerApi(a.Log, sentryHub, redisClient)
-	errRep := modshared.APIToErrReporter(srvApi)
+	srvAPI := newServerApi(a.Log, sentryHub, redisClient)
+	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
@@ -229,7 +229,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvApi, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
+	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
 		privateApiSrv.ownUrl, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
@@ -257,7 +257,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvApi, dt, pollConfig, routingCachePeriod)
+	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
 	kasToAgentRouter, err := tunserver.NewRouter(
 		&kas.GatewayFinderFactory{
 			KASPool:               privateApiSrv.kasPool,
@@ -307,8 +307,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		},
 		&configuration_project_server.Factory{},
 		&notifications_server.Factory{
-			PublishEvent:      srvApi.publishEvent,
-			SubscribeToEvents: srvApi.subscribeToEvents,
+			PublishEvent:      srvAPI.publishEvent,
+			SubscribeToEvents: srvAPI.subscribeToEvents,
 		},
 		&flux_server.Factory{},
 		&gitops_server.Factory{},
@@ -342,7 +342,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		moduleName := factory.Name()
 		module, err := factory.New(&modserver.Config{
 			Log:              a.Log.With(logz.ModuleName(moduleName)),
-			API:              srvApi,
+			API:              srvAPI,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
 			UsageTracker:     usageTracker,
