@@ -292,7 +292,7 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 		return detectURLByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
 	}
 
-	return detectUrlFromListenAddress(scheme, listenNetwork, listenAddress)
+	return detectURLFromListenAddress(scheme, listenNetwork, listenAddress)
 }
 
 func detectOwnScheme(ownScheme string) (string, error) {
@@ -369,7 +369,7 @@ func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	return scheme + "://" + net.JoinHostPort(ownIP.String(), portStr), nil
 }
 
-func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (string, error) {
+func detectURLFromListenAddress(scheme, listenNetwork, listenAddress string) (string, error) {
 	switch listenNetwork {
 	case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
 		listenHost, _, err := net.SplitHostPort(listenAddress)
