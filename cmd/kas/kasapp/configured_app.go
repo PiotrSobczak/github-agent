@@ -866,22 +866,22 @@ func kasServerName() string {
 }
 
 var (
-	_ redistool.RPCAPI = (*tokenLimiterApi)(nil)
+	_ redistool.RPCAPI = (*tokenLimiterAPI)(nil)
 )
 
-type tokenLimiterApi struct {
+type tokenLimiterAPI struct {
 	rpcAPI modserver.AgentRPCAPI
 }
 
-func (a *tokenLimiterApi) Log() *zap.Logger {
+func (a *tokenLimiterAPI) Log() *zap.Logger {
 	return a.rpcAPI.Log()
 }
 
-func (a *tokenLimiterApi) HandleProcessingError(msg string, err error) {
+func (a *tokenLimiterAPI) HandleProcessingError(msg string, err error) {
 	a.rpcAPI.HandleProcessingError(a.rpcAPI.Log(), modshared.NoAgentID, msg, err)
 }
 
-func (a *tokenLimiterApi) RequestKey() []byte {
+func (a *tokenLimiterAPI) RequestKey() []byte {
 	return api.AgentToken2key(a.rpcAPI.AgentToken())
 }
 
