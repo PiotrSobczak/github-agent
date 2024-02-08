@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	defaultGitLabApiRateLimitRefillRate = 50.0
+	defaultGitLabAPIRateLimitRefillRate = 50.0
 	defaultGitLabApiRateLimitBucketSize = 250
 
 	defaultListenGracePeriod = 5 * time.Second
@@ -106,7 +106,7 @@ func defaultPrivateApi(api *kascfg.PrivateApiCF) {
 
 func defaultGitLab(g *kascfg.GitLabCF) {
 	prototool.NotNil(&g.ApiRateLimit)
-	prototool.Float64(&g.ApiRateLimit.RefillRatePerSecond, defaultGitLabApiRateLimitRefillRate)
+	prototool.Float64(&g.ApiRateLimit.RefillRatePerSecond, defaultGitLabAPIRateLimitRefillRate)
 	prototool.Uint32(&g.ApiRateLimit.BucketSize, defaultGitLabApiRateLimitBucketSize)
 }
 
