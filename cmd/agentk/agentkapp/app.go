@@ -94,7 +94,7 @@ const (
 type App struct {
 	Log               *zap.Logger
 	LogLevel          zap.AtomicLevel
-	GrpcLogLevel      zap.AtomicLevel
+	GRPCLogLevel      zap.AtomicLevel
 	AgentMeta         *entity.AgentMeta
 	AgentId           *ValueHolder[int64]
 	GitLabExternalUrl *ValueHolder[url.URL]
@@ -261,7 +261,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 	factories := []modagent.Factory{
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
-			GRPCLogLevel:        a.GrpcLogLevel,
+			GRPCLogLevel:        a.GRPCLogLevel,
 			DefaultGRPCLogLevel: defaultGRPCLogLevel,
 			Gatherer:            reg,
 			Registerer:          reg,
@@ -494,7 +494,7 @@ func NewCommand() *cobra.Command {
 			defer errz.SafeCall(a.Log.Sync, &retErr)
 
 			var grpcLog *zap.Logger
-			grpcLog, a.GrpcLogLevel, err = a.logger(defaultGRPCLogLevel, lockedSyncer)
+			grpcLog, a.GRPCLogLevel, err = a.logger(defaultGRPCLogLevel, lockedSyncer)
 			if err != nil {
 				return err
 			}
