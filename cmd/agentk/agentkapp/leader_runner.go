@@ -31,8 +31,8 @@ type leaderRunner struct {
 	onStartedLeading chan struct{}
 	onStoppedLeading chan struct{}
 
-	// nextModuleRegistrationId specifies the registration id that can be used for the next module to register
-	nextModuleRegistrationId int32
+	// nextModuleRegistrationID specifies the registration id that can be used for the next module to register
+	nextModuleRegistrationID int32
 	// modules is an invetory map of all currently registered leaderModule
 	modules map[int32]*leaderModule
 	// addModule is an internal channel to register a new leader module .
@@ -156,8 +156,8 @@ func (r *leaderRunner) Run(ctx context.Context) {
 
 			return
 		case module := <-r.addModule: // case #2
-			moduleRegistrationID := r.nextModuleRegistrationId
-			r.nextModuleRegistrationId++
+			moduleRegistrationID := r.nextModuleRegistrationID
+			r.nextModuleRegistrationID++
 			r.modules[moduleRegistrationID] = module
 			err := module.registeredId.set(moduleRegistrationID)
 			if err != nil {
