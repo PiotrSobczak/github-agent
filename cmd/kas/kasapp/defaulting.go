@@ -81,7 +81,7 @@ func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 	defaultAPI(cfg.Api)
 
 	prototool.NotNil(&cfg.PrivateApi)
-	defaultPrivateApi(cfg.PrivateApi)
+	defaultPrivateAPI(cfg.PrivateApi)
 
 	for _, defaulter := range defaulters {
 		defaulter(cfg)
@@ -96,7 +96,7 @@ func defaultAPI(api *kascfg.ApiCF) {
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
 }
 
-func defaultPrivateApi(api *kascfg.PrivateApiCF) {
+func defaultPrivateAPI(api *kascfg.PrivateApiCF) {
 	prototool.NotNil(&api.Listen)
 	prototool.StringPtr(&api.Listen.Network, defaultPrivateAPIListenNetwork)
 	prototool.String(&api.Listen.Address, defaultPrivateApiListenAddress)
