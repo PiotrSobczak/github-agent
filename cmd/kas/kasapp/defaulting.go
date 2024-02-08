@@ -34,7 +34,7 @@ const (
 
 	defaultGitalyGlobalAPIRefillRate    = 30.0
 	defaultGitalyGlobalAPIBucketSize    = 70
-	defaultGitalyPerServerApiRate       = 15.0
+	defaultGitalyPerServerAPIRate       = 15.0
 	defaultGitalyPerServerApiBucketSize = 40
 
 	defaultRedisDialTimeout  = 5 * time.Second
@@ -131,7 +131,7 @@ func defaultGitaly(g *kascfg.GitalyCF) {
 	prototool.Uint32(&g.GlobalApiRateLimit.BucketSize, defaultGitalyGlobalAPIBucketSize)
 
 	prototool.NotNil(&g.PerServerApiRateLimit)
-	prototool.Float64(&g.PerServerApiRateLimit.RefillRatePerSecond, defaultGitalyPerServerApiRate)
+	prototool.Float64(&g.PerServerApiRateLimit.RefillRatePerSecond, defaultGitalyPerServerAPIRate)
 	prototool.Uint32(&g.PerServerApiRateLimit.BucketSize, defaultGitalyPerServerApiBucketSize)
 }
 
