@@ -35,7 +35,7 @@ import (
 const (
 	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
 	envVarOwnPrivateAPICIDR   = "OWN_PRIVATE_API_CIDR"
-	envVarOwnPrivateApiScheme = "OWN_PRIVATE_API_SCHEME"
+	envVarOwnPrivateAPIScheme = "OWN_PRIVATE_API_SCHEME"
 	envVarOwnPrivateApiPort   = "OWN_PRIVATE_API_PORT"
 	envVarOwnPrivateApiHost   = "OWN_PRIVATE_API_HOST"
 )
@@ -68,7 +68,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		net.InterfaceAddrs,
 		os.Getenv(envVarOwnPrivateAPIURL),
 		os.Getenv(envVarOwnPrivateAPICIDR),
-		os.Getenv(envVarOwnPrivateApiScheme),
+		os.Getenv(envVarOwnPrivateAPIScheme),
 		os.Getenv(envVarOwnPrivateApiPort),
 		*listenCfg.Network,
 		listenCfg.Address,
@@ -302,7 +302,7 @@ func detectOwnScheme(ownScheme string) (string, error) {
 	case "":
 		return "grpc", nil
 	default:
-		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateApiScheme, ownScheme)
+		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateAPIScheme, ownScheme)
 	}
 }
 
