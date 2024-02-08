@@ -30,7 +30,7 @@ import (
 var (
 	_ modshared.RPCAPI             = (*serverRPCAPI)(nil)
 	_ modshared.RPCAPIFactory      = (*serverRPCAPIFactory)(nil).New
-	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
+	_ modserver.AgentRPCAPI        = (*serverAgentRPCAPI)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
 )
 
@@ -128,7 +128,7 @@ func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
 }
 
-func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRpcApi, trace.TraceID) {
+func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
@@ -150,7 +150,7 @@ func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logge
 	sra.hub() // so that Once fires here and doesn't overwrite our mock later
 	sra.sentryHub = hub
 
-	rpcAPI := &serverAgentRpcApi{
+	rpcAPI := &serverAgentRPCAPI{
 		RPCAPI:       sra,
 		Token:        testhelpers.AgentkToken,
 		GitLabClient: gitLabClient,

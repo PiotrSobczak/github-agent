@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type serverAgentRpcApi struct {
+type serverAgentRPCAPI struct {
 	modshared.RPCAPI
 	Token           api.AgentToken
 	GitLabClient    gitlab.ClientInterface
@@ -26,11 +26,11 @@ type serverAgentRpcApi struct {
 	agentIdAttrOnce sync.Once
 }
 
-func (a *serverAgentRpcApi) AgentToken() api.AgentToken {
+func (a *serverAgentRPCAPI) AgentToken() api.AgentToken {
 	return a.Token
 }
 
-func (a *serverAgentRpcApi) AgentInfo(ctx context.Context, log *zap.Logger) (*api.AgentInfo, error) {
+func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *zap.Logger) (*api.AgentInfo, error) {
 	agentInfo, err := a.getAgentInfoCached(ctx)
 	switch {
 	case err == nil:
@@ -55,7 +55,7 @@ func (a *serverAgentRpcApi) AgentInfo(ctx context.Context, log *zap.Logger) (*ap
 	return nil, err
 }
 
-func (a *serverAgentRpcApi) getAgentInfoCached(ctx context.Context) (*api.AgentInfo, error) {
+func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentInfo, error) {
 	return a.AgentInfoCache.GetItem(ctx, a.Token, func() (*api.AgentInfo, error) {
 		return gapi.GetAgentInfo(ctx, a.GitLabClient, a.Token, gitlab.WithoutRetries())
 	})
@@ -72,7 +72,7 @@ func (f *serverAgentRpcApiFactory) New(ctx context.Context, fullMethodName strin
 	if err != nil {
 		return nil, err
 	}
-	return &serverAgentRpcApi{
+	return &serverAgentRPCAPI{
 		RPCAPI:         f.rpcApiFactory(ctx, fullMethodName),
 		Token:          api.AgentToken(token),
 		GitLabClient:   f.gitLabClient,
