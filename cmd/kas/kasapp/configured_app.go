@@ -583,17 +583,17 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 			// Don't put interceptors here as order is important. Put them below.
 		),
 		client.WithDialer(func(ctx context.Context, address string, dialOptions []grpc.DialOption) (*grpc.ClientConn, error) {
-			var perServerGitalyRpcLimiter grpctool.ClientLimiter
-			perServerGitalyRpcLimiter = rate.NewLimiter(
+			var perServerGitalyRPCLimiter grpctool.ClientLimiter
+			perServerGitalyRPCLimiter = rate.NewLimiter(
 				rate.Limit(g.PerServerApiRateLimit.RefillRatePerSecond),
 				int(g.PerServerApiRateLimit.BucketSize))
-			perServerGitalyRpcLimiter, err := metric.NewWaitLimiterInstrumentation(
+			perServerGitalyRPCLimiter, err := metric.NewWaitLimiterInstrumentation(
 				"gitaly_client_"+address,
 				g.GlobalApiRateLimit.RefillRatePerSecond,
 				"{refill/s}",
 				dt,
 				dm,
-				perServerGitalyRpcLimiter,
+				perServerGitalyRPCLimiter,
 			)
 			if err != nil {
 				return nil, err
@@ -602,12 +602,12 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 				grpc.WithChainStreamInterceptor(
 					streamClientProm,
 					grpctool.StreamClientLimitingInterceptor(globalGitalyRPCLimiter),
-					grpctool.StreamClientLimitingInterceptor(perServerGitalyRpcLimiter),
+					grpctool.StreamClientLimitingInterceptor(perServerGitalyRPCLimiter),
 				),
 				grpc.WithChainUnaryInterceptor(
 					unaryClientProm,
 					grpctool.UnaryClientLimitingInterceptor(globalGitalyRPCLimiter),
-					grpctool.UnaryClientLimitingInterceptor(perServerGitalyRpcLimiter),
+					grpctool.UnaryClientLimitingInterceptor(perServerGitalyRPCLimiter),
 				),
 			}
 			opts = append(opts, dialOptions...)
