@@ -34,7 +34,7 @@ import (
 
 const (
 	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
-	envVarOwnPrivateApiCidr   = "OWN_PRIVATE_API_CIDR"
+	envVarOwnPrivateAPICIDR   = "OWN_PRIVATE_API_CIDR"
 	envVarOwnPrivateApiScheme = "OWN_PRIVATE_API_SCHEME"
 	envVarOwnPrivateApiPort   = "OWN_PRIVATE_API_PORT"
 	envVarOwnPrivateApiHost   = "OWN_PRIVATE_API_HOST"
@@ -67,7 +67,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	ownURL, err := constructOwnURL(
 		net.InterfaceAddrs,
 		os.Getenv(envVarOwnPrivateAPIURL),
-		os.Getenv(envVarOwnPrivateApiCidr),
+		os.Getenv(envVarOwnPrivateAPICIDR),
 		os.Getenv(envVarOwnPrivateApiScheme),
 		os.Getenv(envVarOwnPrivateApiPort),
 		*listenCfg.Network,
@@ -271,7 +271,7 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 
 	if ownURL != "" {
 		if ownCIDR != "" {
-			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateApiCidr)
+			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
 		}
 		return ownURL, nil
 	}
@@ -324,7 +324,7 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	ownCIDR, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
 	_, ipNet, err := net.ParseCIDR(ownCIDR)
 	if err != nil {
-		return "", fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateApiCidr, err)
+		return "", fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateAPICIDR, err)
 	}
 	addrs, err := interfaceAddrs()
 	if err != nil {
@@ -343,11 +343,11 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	var ownIP net.IP
 	switch len(foundIPs) {
 	case 0:
-		return "", fmt.Errorf("no IPs matched CIDR specified in the %s environment variable", envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("no IPs matched CIDR specified in the %s environment variable", envVarOwnPrivateAPICIDR)
 	case 1:
 		ownIP = foundIPs[0]
 	default:
-		return "", fmt.Errorf("multiple IPs matched CIDR specified in the %s environment variable: %s", envVarOwnPrivateApiCidr, foundIPs)
+		return "", fmt.Errorf("multiple IPs matched CIDR specified in the %s environment variable: %s", envVarOwnPrivateAPICIDR, foundIPs)
 	}
 	var portStr string
 	if port == 0 { // not specified, use port from listener
@@ -384,7 +384,7 @@ func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (st
 		// Which IP will be used for listening in case of a wildcard listen address depends on many things.
 		// See https://github.com/golang/go/blob/go1.21.1/src/net/ipsock_posix.go#L73-L111.
 		// Just report an error.
-		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateAPIURL, envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
 	case "unix":
 		return "unix://" + listenAddress, nil
 	default:
