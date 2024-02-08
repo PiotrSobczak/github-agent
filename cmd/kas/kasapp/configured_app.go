@@ -219,7 +219,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcAPIFactory, agentRpcApiFactory := a.constructRpcApiFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
+	rpcAPIFactory, agentRpcApiFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
 	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
@@ -406,7 +406,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRPCAPIFactory{
 		log:       a.Log,
