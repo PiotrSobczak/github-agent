@@ -33,7 +33,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
-	ApplyDefaultsToKasConfigurationFile(cfg)
+	ApplyDefaultsToKASConfigurationFile(cfg)
 	err = cfg.ValidateExtra()
 	if err != nil {
 		return fmt.Errorf("kascfg.ValidateExtra: %w", err)
