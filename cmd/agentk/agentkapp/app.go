@@ -98,8 +98,8 @@ type App struct {
 	AgentMeta         *entity.AgentMeta
 	AgentID           *ValueHolder[int64]
 	GitLabExternalURL *ValueHolder[url.URL]
-	// KasAddress specifies the address of kas.
-	KasAddress                 string
+	// KASAddress specifies the address of kas.
+	KASAddress                 string
 	KasCACertFile              string
 	KasHeaders                 []string
 	KasSkipTLSVerify           bool
@@ -328,7 +328,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 	}
 	tlsConfig.InsecureSkipVerify = a.KasSkipTLSVerify
 	tlsConfig.ServerName = a.KasTLSServerName
-	u, err := url.Parse(a.KasAddress)
+	u, err := url.Parse(a.KASAddress)
 	if err != nil {
 		return nil, fmt.Errorf("invalid gitlab-kas address: %w", err)
 	}
@@ -378,7 +378,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 	secure := u.Scheme == "grpcs"
 	switch u.Scheme {
 	case "ws", "wss":
-		addressToDial = "passthrough:" + a.KasAddress
+		addressToDial = "passthrough:" + a.KASAddress
 		dialer := net.Dialer{
 			Timeout:   30 * time.Second,
 			KeepAlive: 30 * time.Second,
@@ -514,7 +514,7 @@ func NewCommand() *cobra.Command {
 		SilenceUsage:  true,
 	}
 	f := c.Flags()
-	f.StringVar(&a.KasAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
+	f.StringVar(&a.KASAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
 	f.StringVar(&a.TokenFile, "token-file", "", "File with access token")
 
 	// TODO: the ca-cert-file flag can be removed in %17.0, see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/451
