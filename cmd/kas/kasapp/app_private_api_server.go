@@ -36,7 +36,7 @@ const (
 	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
 	envVarOwnPrivateAPICIDR   = "OWN_PRIVATE_API_CIDR"
 	envVarOwnPrivateAPIScheme = "OWN_PRIVATE_API_SCHEME"
-	envVarOwnPrivateApiPort   = "OWN_PRIVATE_API_PORT"
+	envVarOwnPrivateAPIPort   = "OWN_PRIVATE_API_PORT"
 	envVarOwnPrivateApiHost   = "OWN_PRIVATE_API_HOST"
 )
 
@@ -69,7 +69,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		os.Getenv(envVarOwnPrivateAPIURL),
 		os.Getenv(envVarOwnPrivateAPICIDR),
 		os.Getenv(envVarOwnPrivateAPIScheme),
-		os.Getenv(envVarOwnPrivateApiPort),
+		os.Getenv(envVarOwnPrivateAPIPort),
 		*listenCfg.Network,
 		listenCfg.Address,
 	)
@@ -312,10 +312,10 @@ func detectOwnPort(ownPort string) (uint16, error) {
 	}
 	port, err := strconv.ParseUint(ownPort, 10, 16)
 	if err != nil {
-		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateApiPort, err)
+		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateAPIPort, err)
 	}
 	if port == 0 || port > math.MaxUint16 { // mostly to check for 0, but do a full range check for completeness.
-		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateApiPort, port)
+		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateAPIPort, port)
 	}
 	return uint16(port), nil
 }
@@ -361,7 +361,7 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 		//case "unix": We don't handle unix scheme here because we got OWN_PRIVATE_API_CIDR and hence presumably
 		// user wants to use network, not unix socket.
 		default:
-			return "", fmt.Errorf("cannot determine port for own URL. Specify %s", envVarOwnPrivateApiPort)
+			return "", fmt.Errorf("cannot determine port for own URL. Specify %s", envVarOwnPrivateAPIPort)
 		}
 	} else {
 		portStr = strconv.FormatInt(int64(port), 10)
