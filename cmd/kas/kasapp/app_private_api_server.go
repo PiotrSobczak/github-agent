@@ -153,14 +153,14 @@ func (s *privateAPIServer) RegisterService(desc *grpc.ServiceDesc, impl interfac
 
 func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
 	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, ssh stats.Handler, jwtSecret []byte, factory modshared.RPCAPIFactory,
-	ownPrivateApiHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
+	ownPrivateAPIHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	credsOpt, err := maybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
 		return nil, nil, err
 	}
-	if ownPrivateApiHost == "" && len(credsOpt) > 0 {
+	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
 		return nil, nil, fmt.Errorf("%s environment variable is not set. Set it to the kas' host name if you want to use TLS for kas->kas communication", envVarOwnPrivateAPIHost)
 	}
 
@@ -206,7 +206,7 @@ func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 }
 
 func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateAPIURL, ownPrivateApiHost, caCertificateFile string,
+	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	dialer func(context.Context, string) (net.Conn, error),
 	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (grpctool.PoolInterface, error) {
 
@@ -261,7 +261,7 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 	if err != nil {
 		return nil, err
 	}
-	tlsCreds.ServerName = ownPrivateApiHost
+	tlsCreds.ServerName = ownPrivateAPIHost
 	kasPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
 	return grpctool.NewPoolSelf(kasPool, ownPrivateAPIURL, inMemConn), nil
 }
