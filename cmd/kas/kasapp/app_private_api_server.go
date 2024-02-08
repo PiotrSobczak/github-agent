@@ -84,7 +84,7 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKasPool(log, errRep, tp, mp, p, csh, jwtSecret, ownURL, ownHost,
+	kasPool, err := newKASPool(log, errRep, tp, mp, p, csh, jwtSecret, ownURL, ownHost,
 		listenCfg.CaCertificateFile, listener.DialContext, streamClientProm, unaryClientProm)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
@@ -205,7 +205,7 @@ func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 	return server, inMemServer, nil
 }
 
-func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
+func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	dialer func(context.Context, string) (net.Conn, error),
 	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (grpctool.PoolInterface, error) {
