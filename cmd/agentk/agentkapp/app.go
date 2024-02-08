@@ -115,8 +115,8 @@ type App struct {
 }
 
 func (a *App) Run(ctx context.Context) (retErr error) {
-	// podId is used to distinguish agentk pods from each other.
-	podId := mathz.Int63()
+	// podID is used to distinguish agentk pods from each other.
+	podID := mathz.Int63()
 
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
@@ -184,7 +184,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	})
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.conn, k8sFactory, lr, reg, podId)
+	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.conn, k8sFactory, lr, reg, podID)
 	if err != nil {
 		return err
 	}
@@ -256,7 +256,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 }
 
 func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalServerConn grpc.ClientConnInterface,
-	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podId int64) ([]modagent.Module, []modagent.Module, error) {
+	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
 		&observability_agent.Factory{
@@ -280,7 +280,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		&remote_development_agent.Factory{},
 		&flux_agent.Factory{},
 		&agent_registrar_agent.Factory{
-			PodID: podId,
+			PodID: podID,
 		},
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
