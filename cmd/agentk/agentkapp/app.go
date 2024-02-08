@@ -101,7 +101,7 @@ type App struct {
 	// KASAddress specifies the address of kas.
 	KASAddress                 string
 	KASCACertFile              string
-	KasHeaders                 []string
+	KASHeaders                 []string
 	KasSkipTLSVerify           bool
 	KasTLSServerName           string
 	ServiceAccountName         string
@@ -332,7 +332,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 	if err != nil {
 		return nil, fmt.Errorf("invalid gitlab-kas address: %w", err)
 	}
-	kasHeaders, err := parseHeaders(a.KasHeaders)
+	kasHeaders, err := parseHeaders(a.KASHeaders)
 	if err != nil {
 		return nil, err
 	}
@@ -523,7 +523,7 @@ func NewCommand() *cobra.Command {
 	f.StringVar(&a.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
 	c.MarkFlagsMutuallyExclusive("ca-cert-file", "kas-ca-cert-file")
 
-	f.StringArrayVar(&a.KasHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
+	f.StringArrayVar(&a.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
 	f.BoolVar(&a.KasSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
 	f.StringVar(&a.KasTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
