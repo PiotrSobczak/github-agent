@@ -31,7 +31,7 @@ var (
 	_ modshared.RPCAPI             = (*serverRPCAPI)(nil)
 	_ modshared.RPCAPIFactory      = (*serverRPCAPIFactory)(nil).New
 	_ modserver.AgentRPCAPI        = (*serverAgentRPCAPI)(nil)
-	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
+	_ modserver.AgentRPCAPIFactory = (*serverAgentRPCAPIFactory)(nil).New
 )
 
 func TestGetAgentInfo_Errors(t *testing.T) {

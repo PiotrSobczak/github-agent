@@ -412,7 +412,7 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 		log:       a.Log,
 		sentryHub: sentryHub,
 	}
-	fAgent := serverAgentRpcApiFactory{
+	fAgent := serverAgentRPCAPIFactory{
 		rpcApiFactory: f.New,
 		gitLabClient:  gitLabClient,
 		agentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](

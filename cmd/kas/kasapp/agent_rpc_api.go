@@ -61,13 +61,13 @@ func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentI
 	})
 }
 
-type serverAgentRpcApiFactory struct {
+type serverAgentRPCAPIFactory struct {
 	rpcApiFactory  modshared.RPCAPIFactory
 	gitLabClient   gitlab.ClientInterface
 	agentInfoCache *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
 }
 
-func (f *serverAgentRpcApiFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
+func (f *serverAgentRPCAPIFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 	token, err := grpc_auth.AuthFromMD(ctx, "bearer")
 	if err != nil {
 		return nil, err
