@@ -70,7 +70,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(strconv.Itoa(tc.httpStatus), func(t *testing.T) {
-			ctx, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, tc.httpStatus)
+			ctx, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, tc.httpStatus)
 			if tc.captureErr != "" {
 				hub.EXPECT().
 					CaptureEvent(gomock.Any()).
@@ -91,13 +91,13 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 }
 
 func TestRpcHandleProcessingError_UserError(t *testing.T) {
-	_, log, _, rpcAPI, _ := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, _, rpcAPI, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errz.NewUserError("boom")
 	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestRpcHandleProcessingError_NonUserError_AgentId(t *testing.T) {
-	_, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -113,7 +113,7 @@ func TestRpcHandleProcessingError_NonUserError_AgentId(t *testing.T) {
 }
 
 func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
-	_, log, hub, rpcAPI, traceId := setupAgentRpcApi(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -128,7 +128,7 @@ func TestRpcHandleProcessingError_NonUserError_NoAgentId(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
 }
 
-func setupAgentRpcApi(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID) {
+func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
