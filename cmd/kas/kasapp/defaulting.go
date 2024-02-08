@@ -64,7 +64,7 @@ var (
 	}
 )
 
-func ApplyDefaultsToKasConfigurationFile(cfg *kascfg.ConfigurationFile) {
+func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 	prototool.NotNil(&cfg.Gitlab)
 	defaultGitLab(cfg.Gitlab)
 

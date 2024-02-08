@@ -33,17 +33,17 @@ import (
 )
 
 const (
-	envVarOwnPrivateApiUrl    = "OWN_PRIVATE_API_URL"
-	envVarOwnPrivateApiCidr   = "OWN_PRIVATE_API_CIDR"
-	envVarOwnPrivateApiScheme = "OWN_PRIVATE_API_SCHEME"
-	envVarOwnPrivateApiPort   = "OWN_PRIVATE_API_PORT"
-	envVarOwnPrivateApiHost   = "OWN_PRIVATE_API_HOST"
+	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
+	envVarOwnPrivateAPICIDR   = "OWN_PRIVATE_API_CIDR"
+	envVarOwnPrivateAPIScheme = "OWN_PRIVATE_API_SCHEME"
+	envVarOwnPrivateAPIPort   = "OWN_PRIVATE_API_PORT"
+	envVarOwnPrivateAPIHost   = "OWN_PRIVATE_API_HOST"
 )
 
-type privateApiServer struct {
+type privateAPIServer struct {
 	log           *zap.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
-	ownUrl        string
+	ownURL        string
 	server        *grpc.Server
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
@@ -52,39 +52,39 @@ type privateApiServer struct {
 	ready         func()
 }
 
-func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
+func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
 	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, csh, ssh stats.Handler, factory modshared.RPCAPIFactory,
 	probeRegistry *observability.ProbeRegistry,
 	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateApiServer, error) {
+	grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
 	if err != nil {
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
 
-	ownUrl, err := constructOwnUrl(
+	ownURL, err := constructOwnURL(
 		net.InterfaceAddrs,
-		os.Getenv(envVarOwnPrivateApiUrl),
-		os.Getenv(envVarOwnPrivateApiCidr),
-		os.Getenv(envVarOwnPrivateApiScheme),
-		os.Getenv(envVarOwnPrivateApiPort),
+		os.Getenv(envVarOwnPrivateAPIURL),
+		os.Getenv(envVarOwnPrivateAPICIDR),
+		os.Getenv(envVarOwnPrivateAPIScheme),
+		os.Getenv(envVarOwnPrivateAPIPort),
 		*listenCfg.Network,
 		listenCfg.Address,
 	)
 	if err != nil {
 		return nil, err
 	}
-	log.Info("Using own private API URL", logz.URL(ownUrl))
+	log.Info("Using own private API URL", logz.URL(ownURL))
 
-	ownHost := os.Getenv(envVarOwnPrivateApiHost)
+	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
 
 	// In-memory gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKasPool(log, errRep, tp, mp, p, csh, jwtSecret, ownUrl, ownHost,
+	kasPool, err := newKASPool(log, errRep, tp, mp, p, csh, jwtSecret, ownURL, ownHost,
 		listenCfg.CaCertificateFile, listener.DialContext, streamClientProm, unaryClientProm)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
@@ -92,24 +92,24 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 
 	// Server
 	auxCtx, auxCancel := context.WithCancel(context.Background()) // nolint: govet
-	server, inMemServer, err := newPrivateApiServerImpl(auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
+	server, inMemServer, err := newPrivateAPIServerImpl(auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) // nolint: govet
 	}
-	return &privateApiServer{
+	return &privateAPIServer{
 		log:           log,
 		listenCfg:     listenCfg,
-		ownUrl:        ownUrl,
+		ownURL:        ownURL,
 		server:        server,
 		inMemServer:   inMemServer,
 		inMemListener: listener,
 		kasPool:       kasPool,
 		auxCancel:     auxCancel,
-		ready:         probeRegistry.RegisterReadinessToggle("privateApiServer"),
+		ready:         probeRegistry.RegisterReadinessToggle("privateAPIServer"),
 	}, nil
 }
 
-func (s *privateApiServer) Start(stage stager.Stage) {
+func (s *privateAPIServer) Start(stage stager.Stage) {
 	stopInMem := make(chan struct{})
 	grpctool.StartServer(stage, s.inMemServer, func() (net.Listener, error) {
 		return s.inMemListener, nil
@@ -146,22 +146,22 @@ func (s *privateApiServer) Start(stage stager.Stage) {
 }
 
 // RegisterService should be used rather than directly registering on the field servers.
-func (s *privateApiServer) RegisterService(desc *grpc.ServiceDesc, impl interface{}) {
+func (s *privateAPIServer) RegisterService(desc *grpc.ServiceDesc, impl interface{}) {
 	s.server.RegisterService(desc, impl)
 	s.inMemServer.RegisterService(desc, impl)
 }
 
-func newPrivateApiServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
+func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
 	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, ssh stats.Handler, jwtSecret []byte, factory modshared.RPCAPIFactory,
-	ownPrivateApiHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
+	ownPrivateAPIHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	credsOpt, err := maybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
 		return nil, nil, err
 	}
-	if ownPrivateApiHost == "" && len(credsOpt) > 0 {
-		return nil, nil, fmt.Errorf("%s environment variable is not set. Set it to the kas' host name if you want to use TLS for kas->kas communication", envVarOwnPrivateApiHost)
+	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
+		return nil, nil, fmt.Errorf("%s environment variable is not set. Set it to the kas' host name if you want to use TLS for kas->kas communication", envVarOwnPrivateAPIHost)
 	}
 
 	jwtAuther := grpctool.NewJWTAuther(jwtSecret, kasName, kasName, func(ctx context.Context) *zap.Logger {
@@ -205,8 +205,8 @@ func newPrivateApiServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 	return server, inMemServer, nil
 }
 
-func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateApiUrl, ownPrivateApiHost, caCertificateFile string,
+func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
+	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	dialer func(context.Context, string) (net.Conn, error),
 	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (grpctool.PoolInterface, error) {
 
@@ -261,19 +261,19 @@ func newKasPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 	if err != nil {
 		return nil, err
 	}
-	tlsCreds.ServerName = ownPrivateApiHost
+	tlsCreds.ServerName = ownPrivateAPIHost
 	kasPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
-	return grpctool.NewPoolSelf(kasPool, ownPrivateApiUrl, inMemConn), nil
+	return grpctool.NewPoolSelf(kasPool, ownPrivateAPIURL, inMemConn), nil
 }
 
-func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
-	ownUrl, ownCidr, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
+func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
+	ownURL, ownCIDR, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
 
-	if ownUrl != "" {
-		if ownCidr != "" {
-			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
+	if ownURL != "" {
+		if ownCIDR != "" {
+			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
 		}
-		return ownUrl, nil
+		return ownURL, nil
 	}
 
 	// Determine port. 0 means not set
@@ -288,11 +288,11 @@ func constructOwnUrl(interfaceAddrs func() ([]net.Addr, error),
 		return "", err
 	}
 
-	if ownCidr != "" {
-		return detectUrlByCIDR(interfaceAddrs, ownCidr, scheme, port, listenNetwork, listenAddress)
+	if ownCIDR != "" {
+		return detectURLByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
 	}
 
-	return detectUrlFromListenAddress(scheme, listenNetwork, listenAddress)
+	return detectURLFromListenAddress(scheme, listenNetwork, listenAddress)
 }
 
 func detectOwnScheme(ownScheme string) (string, error) {
@@ -302,7 +302,7 @@ func detectOwnScheme(ownScheme string) (string, error) {
 	case "":
 		return "grpc", nil
 	default:
-		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateApiScheme, ownScheme)
+		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateAPIScheme, ownScheme)
 	}
 }
 
@@ -312,19 +312,19 @@ func detectOwnPort(ownPort string) (uint16, error) {
 	}
 	port, err := strconv.ParseUint(ownPort, 10, 16)
 	if err != nil {
-		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateApiPort, err)
+		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateAPIPort, err)
 	}
 	if port == 0 || port > math.MaxUint16 { // mostly to check for 0, but do a full range check for completeness.
-		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateApiPort, port)
+		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateAPIPort, port)
 	}
 	return uint16(port), nil
 }
 
-func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
-	ownCidr, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
-	_, ipNet, err := net.ParseCIDR(ownCidr)
+func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
+	ownCIDR, scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
+	_, ipNet, err := net.ParseCIDR(ownCIDR)
 	if err != nil {
-		return "", fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateApiCidr, err)
+		return "", fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateAPICIDR, err)
 	}
 	addrs, err := interfaceAddrs()
 	if err != nil {
@@ -343,11 +343,11 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	var ownIP net.IP
 	switch len(foundIPs) {
 	case 0:
-		return "", fmt.Errorf("no IPs matched CIDR specified in the %s environment variable", envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("no IPs matched CIDR specified in the %s environment variable", envVarOwnPrivateAPICIDR)
 	case 1:
 		ownIP = foundIPs[0]
 	default:
-		return "", fmt.Errorf("multiple IPs matched CIDR specified in the %s environment variable: %s", envVarOwnPrivateApiCidr, foundIPs)
+		return "", fmt.Errorf("multiple IPs matched CIDR specified in the %s environment variable: %s", envVarOwnPrivateAPICIDR, foundIPs)
 	}
 	var portStr string
 	if port == 0 { // not specified, use port from listener
@@ -361,7 +361,7 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 		//case "unix": We don't handle unix scheme here because we got OWN_PRIVATE_API_CIDR and hence presumably
 		// user wants to use network, not unix socket.
 		default:
-			return "", fmt.Errorf("cannot determine port for own URL. Specify %s", envVarOwnPrivateApiPort)
+			return "", fmt.Errorf("cannot determine port for own URL. Specify %s", envVarOwnPrivateAPIPort)
 		}
 	} else {
 		portStr = strconv.FormatInt(int64(port), 10)
@@ -369,7 +369,7 @@ func detectUrlByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	return scheme + "://" + net.JoinHostPort(ownIP.String(), portStr), nil
 }
 
-func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (string, error) {
+func detectURLFromListenAddress(scheme, listenNetwork, listenAddress string) (string, error) {
 	switch listenNetwork {
 	case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
 		listenHost, _, err := net.SplitHostPort(listenAddress)
@@ -384,7 +384,7 @@ func detectUrlFromListenAddress(scheme, listenNetwork, listenAddress string) (st
 		// Which IP will be used for listening in case of a wildcard listen address depends on many things.
 		// See https://github.com/golang/go/blob/go1.21.1/src/net/ipsock_posix.go#L73-L111.
 		// Just report an error.
-		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateApiUrl, envVarOwnPrivateApiCidr)
+		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
 	case "unix":
 		return "unix://" + listenAddress, nil
 	default:

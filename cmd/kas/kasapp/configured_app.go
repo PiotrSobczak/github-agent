@@ -214,36 +214,36 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
-	srvApi := newServerApi(a.Log, sentryHub, redisClient)
-	errRep := modshared.APIToErrReporter(srvApi)
+	srvAPI := newServerApi(a.Log, sentryHub, redisClient)
+	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcApiFactory, agentRpcApiFactory := a.constructRpcApiFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
+	rpcAPIFactory, agentRpcApiFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
-	privateApiSrv, err := newPrivateApiServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcApiFactory, // nolint: contextcheck
+	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
 		probeRegistry, streamProm, unaryProm, streamClientProm, unaryClientProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvApi, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
-		privateApiSrv.ownUrl, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
+	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRpcApiFactory, // nolint: contextcheck
+		privateAPISrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newApiServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcApiFactory, probeRegistry, // nolint: contextcheck
+	apiSrv, err := newAPIServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, // nolint: contextcheck
 		streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
 
 	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(tp, mp, p, rpcApiFactory, probeRegistry, grpcServerErrorReporter) // nolint: contextcheck
+	internalSrv, err := newInternalServer(tp, mp, p, rpcAPIFactory, probeRegistry, grpcServerErrorReporter) // nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -257,18 +257,18 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvApi, dt, pollConfig, routingCachePeriod)
+	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
 	kasToAgentRouter, err := tunserver.NewRouter(
 		&kas.GatewayFinderFactory{
-			KASPool:               privateApiSrv.kasPool,
+			KASPool:               privateAPISrv.kasPool,
 			GatewayQuerier:        gatewayQuerier,
-			OwnPrivateAPIURL:      privateApiSrv.ownUrl,
+			OwnPrivateAPIURL:      privateAPISrv.ownURL,
 			PollConfig:            pollConfig,
 			TryNewGatewayInterval: routingTryNewKasInterval,
 		},
 		agentSrv.tunnelRegistry,
 		internalSrv.server,
-		privateApiSrv,
+		privateAPISrv,
 		routingTunnelFindTimeout,
 		tp,
 		dm)
@@ -307,8 +307,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		},
 		&configuration_project_server.Factory{},
 		&notifications_server.Factory{
-			PublishEvent:      srvApi.publishEvent,
-			SubscribeToEvents: srvApi.subscribeToEvents,
+			PublishEvent:      srvAPI.publishEvent,
+			SubscribeToEvents: srvAPI.subscribeToEvents,
 		},
 		&flux_server.Factory{},
 		&gitops_server.Factory{},
@@ -342,7 +342,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		moduleName := factory.Name()
 		module, err := factory.New(&modserver.Config{
 			Log:              a.Log.With(logz.ModuleName(moduleName)),
-			API:              srvApi,
+			API:              srvAPI,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
 			UsageTracker:     usageTracker,
@@ -397,7 +397,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		func(stage stager.Stage) {
 			agentSrv.Start(stage)
 			apiSrv.Start(stage)
-			privateApiSrv.Start(stage)
+			privateAPISrv.Start(stage)
 		},
 		// Start modules.
 		func(stage stager.Stage) {
@@ -406,14 +406,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRPCAPIFactory{
 		log:       a.Log,
 		sentryHub: sentryHub,
 	}
 	fAgent := serverAgentRPCAPIFactory{
-		rpcApiFactory: f.New,
+		rpcAPIFactory: f.New,
 		gitLabClient:  gitLabClient,
 		agentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](
 			aCfg.InfoCacheTtl.AsDuration(),
@@ -498,7 +498,7 @@ func (a *ConfiguredApp) constructGitLabClient(dt trace.Tracer, dm otelmetric.Met
 	tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator) (*gitlab.Client, error) {
 	cfg := a.Configuration
 
-	gitLabUrl, err := url.Parse(cfg.Gitlab.Address)
+	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
 	if err != nil {
 		return nil, err
 	}
@@ -529,7 +529,7 @@ func (a *ConfiguredApp) constructGitLabClient(dt trace.Tracer, dm otelmetric.Met
 		return nil, err
 	}
 	return gitlab.NewClient(
-		gitLabUrl,
+		gitLabURL,
 		decodedAuthSecret,
 		gitlab.WithTextMapPropagator(p),
 		gitlab.WithTracerProvider(tp),
@@ -544,18 +544,18 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 	tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*client.Pool, error) {
 	g := a.Configuration.Gitaly
-	var globalGitalyRpcLimiter grpctool.ClientLimiter
-	globalGitalyRpcLimiter = rate.NewLimiter(
+	var globalGitalyRPCLimiter grpctool.ClientLimiter
+	globalGitalyRPCLimiter = rate.NewLimiter(
 		rate.Limit(g.GlobalApiRateLimit.RefillRatePerSecond),
 		int(g.GlobalApiRateLimit.BucketSize),
 	)
-	globalGitalyRpcLimiter, err := metric.NewWaitLimiterInstrumentation(
+	globalGitalyRPCLimiter, err := metric.NewWaitLimiterInstrumentation(
 		"gitaly_client_global",
 		g.GlobalApiRateLimit.RefillRatePerSecond,
 		"{refill/s}",
 		dt,
 		dm,
-		globalGitalyRpcLimiter,
+		globalGitalyRPCLimiter,
 	)
 	if err != nil {
 		return nil, err
@@ -601,12 +601,12 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 			opts := []grpc.DialOption{
 				grpc.WithChainStreamInterceptor(
 					streamClientProm,
-					grpctool.StreamClientLimitingInterceptor(globalGitalyRpcLimiter),
+					grpctool.StreamClientLimitingInterceptor(globalGitalyRPCLimiter),
 					grpctool.StreamClientLimitingInterceptor(perServerGitalyRpcLimiter),
 				),
 				grpc.WithChainUnaryInterceptor(
 					unaryClientProm,
-					grpctool.UnaryClientLimitingInterceptor(globalGitalyRpcLimiter),
+					grpctool.UnaryClientLimitingInterceptor(globalGitalyRPCLimiter),
 					grpctool.UnaryClientLimitingInterceptor(perServerGitalyRpcLimiter),
 				),
 			}

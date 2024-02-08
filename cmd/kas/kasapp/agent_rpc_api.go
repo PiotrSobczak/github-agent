@@ -62,7 +62,7 @@ func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentI
 }
 
 type serverAgentRPCAPIFactory struct {
-	rpcApiFactory  modshared.RPCAPIFactory
+	rpcAPIFactory  modshared.RPCAPIFactory
 	gitLabClient   gitlab.ClientInterface
 	agentInfoCache *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
 }
@@ -73,7 +73,7 @@ func (f *serverAgentRPCAPIFactory) New(ctx context.Context, fullMethodName strin
 		return nil, err
 	}
 	return &serverAgentRPCAPI{
-		RPCAPI:         f.rpcApiFactory(ctx, fullMethodName),
+		RPCAPI:         f.rpcAPIFactory(ctx, fullMethodName),
 		Token:          api.AgentToken(token),
 		GitLabClient:   f.gitLabClient,
 		AgentInfoCache: f.agentInfoCache,
