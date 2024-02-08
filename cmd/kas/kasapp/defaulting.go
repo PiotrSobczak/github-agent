@@ -43,7 +43,7 @@ const (
 	defaultRedisNetwork      = "tcp"
 
 	defaultAPIListenNetwork          = "tcp"
-	defaultApiListenAddress          = "127.0.0.1:8153"
+	defaultAPIListenAddress          = "127.0.0.1:8153"
 	defaultApiListenMaxConnectionAge = 2 * time.Hour
 
 	defaultPrivateApiListenNetwork = "tcp"
@@ -91,7 +91,7 @@ func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 func defaultApi(api *kascfg.ApiCF) {
 	prototool.NotNil(&api.Listen)
 	prototool.StringPtr(&api.Listen.Network, defaultAPIListenNetwork)
-	prototool.String(&api.Listen.Address, defaultApiListenAddress)
+	prototool.String(&api.Listen.Address, defaultAPIListenAddress)
 	prototool.Duration(&api.Listen.MaxConnectionAge, defaultApiListenMaxConnectionAge)
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
 }
