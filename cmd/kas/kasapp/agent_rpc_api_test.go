@@ -29,7 +29,7 @@ import (
 
 var (
 	_ modshared.RPCAPI             = (*serverRPCAPI)(nil)
-	_ modshared.RPCAPIFactory      = (*serverRpcApiFactory)(nil).New
+	_ modshared.RPCAPIFactory      = (*serverRPCAPIFactory)(nil).New
 	_ modserver.AgentRPCAPI        = (*serverAgentRpcApi)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRpcApiFactory)(nil).New
 )

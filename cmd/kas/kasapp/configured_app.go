@@ -408,7 +408,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
-	f := serverRpcApiFactory{
+	f := serverRPCAPIFactory{
 		log:       a.Log,
 		sentryHub: sentryHub,
 	}

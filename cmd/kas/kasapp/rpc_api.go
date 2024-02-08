@@ -55,12 +55,12 @@ func (a *serverRPCAPI) hubOnce() {
 	a.sentryHub = hub
 }
 
-type serverRpcApiFactory struct {
+type serverRPCAPIFactory struct {
 	log       *zap.Logger
 	sentryHub *sentry.Hub
 }
 
-func (f *serverRpcApiFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
+func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 	service, method := grpctool.SplitGRPCMethod(fullMethodName)
 	traceID := trace.SpanContextFromContext(ctx).TraceID()
 	return &serverRPCAPI{
