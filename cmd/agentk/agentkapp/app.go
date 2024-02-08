@@ -72,7 +72,7 @@ import (
 
 const (
 	defaultLogLevel     agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
-	defaultGrpcLogLevel                       = agentcfg.LogLevelEnum_error
+	defaultGRPCLogLevel                       = agentcfg.LogLevelEnum_error
 
 	defaultObservabilityListenNetwork = "tcp"
 	defaultObservabilityListenAddress = ":8080"
@@ -262,7 +262,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
 			GRPCLogLevel:        a.GrpcLogLevel,
-			DefaultGRPCLogLevel: defaultGrpcLogLevel,
+			DefaultGRPCLogLevel: defaultGRPCLogLevel,
 			Gatherer:            reg,
 			Registerer:          reg,
 			ListenNetwork:       a.ObservabilityListenNetwork,
@@ -494,7 +494,7 @@ func NewCommand() *cobra.Command {
 			defer errz.SafeCall(a.Log.Sync, &retErr)
 
 			var grpcLog *zap.Logger
-			grpcLog, a.GrpcLogLevel, err = a.logger(defaultGrpcLogLevel, lockedSyncer)
+			grpcLog, a.GrpcLogLevel, err = a.logger(defaultGRPCLogLevel, lockedSyncer)
 			if err != nil {
 				return err
 			}
