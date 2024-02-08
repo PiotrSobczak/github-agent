@@ -498,7 +498,7 @@ func (a *ConfiguredApp) constructGitLabClient(dt trace.Tracer, dm otelmetric.Met
 	tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator) (*gitlab.Client, error) {
 	cfg := a.Configuration
 
-	gitLabUrl, err := url.Parse(cfg.Gitlab.Address)
+	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
 	if err != nil {
 		return nil, err
 	}
@@ -529,7 +529,7 @@ func (a *ConfiguredApp) constructGitLabClient(dt trace.Tracer, dm otelmetric.Met
 		return nil, err
 	}
 	return gitlab.NewClient(
-		gitLabUrl,
+		gitLabURL,
 		decodedAuthSecret,
 		gitlab.WithTextMapPropagator(p),
 		gitlab.WithTracerProvider(tp),
