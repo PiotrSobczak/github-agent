@@ -44,7 +44,7 @@ const (
 
 	defaultAPIListenNetwork          = "tcp"
 	defaultAPIListenAddress          = "127.0.0.1:8153"
-	defaultApiListenMaxConnectionAge = 2 * time.Hour
+	defaultAPIListenMaxConnectionAge = 2 * time.Hour
 
 	defaultPrivateApiListenNetwork = "tcp"
 	defaultPrivateApiListenAddress = "127.0.0.1:8155"
@@ -92,7 +92,7 @@ func defaultApi(api *kascfg.ApiCF) {
 	prototool.NotNil(&api.Listen)
 	prototool.StringPtr(&api.Listen.Network, defaultAPIListenNetwork)
 	prototool.String(&api.Listen.Address, defaultAPIListenAddress)
-	prototool.Duration(&api.Listen.MaxConnectionAge, defaultApiListenMaxConnectionAge)
+	prototool.Duration(&api.Listen.MaxConnectionAge, defaultAPIListenMaxConnectionAge)
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
 }
 
