@@ -219,10 +219,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcApiFactory, agentRpcApiFactory := a.constructRpcApiFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
+	rpcAPIFactory, agentRpcApiFactory := a.constructRpcApiFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
-	privateApiSrv, err := newPrivateApiServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcApiFactory, // nolint: contextcheck
+	privateApiSrv, err := newPrivateApiServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
 		probeRegistry, streamProm, unaryProm, streamClientProm, unaryClientProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
@@ -236,14 +236,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newApiServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcApiFactory, probeRegistry, // nolint: contextcheck
+	apiSrv, err := newApiServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, // nolint: contextcheck
 		streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
 
 	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(tp, mp, p, rpcApiFactory, probeRegistry, grpcServerErrorReporter) // nolint: contextcheck
+	internalSrv, err := newInternalServer(tp, mp, p, rpcAPIFactory, probeRegistry, grpcServerErrorReporter) // nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -413,7 +413,7 @@ func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHu
 		sentryHub: sentryHub,
 	}
 	fAgent := serverAgentRPCAPIFactory{
-		rpcApiFactory: f.New,
+		rpcAPIFactory: f.New,
 		gitLabClient:  gitLabClient,
 		agentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](
 			aCfg.InfoCacheTtl.AsDuration(),
