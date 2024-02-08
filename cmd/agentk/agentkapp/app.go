@@ -141,7 +141,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	mp := otel.GetMeterProvider()
 
 	// Construct gRPC connection to gitlab-kas
-	kasConn, err := a.constructKasConnection(ctx, tp, mp, p, streamClientProm, unaryClientProm)
+	kasConn, err := a.constructKASConnection(ctx, tp, mp, p, streamClientProm, unaryClientProm)
 	if err != nil {
 		return err
 	}
@@ -320,7 +320,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 	return beforeServersModules, afterServersModules, nil
 }
 
-func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvider, mp otelmetric.MeterProvider,
+func (a *App) constructKASConnection(ctx context.Context, tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
