@@ -291,8 +291,8 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 			AgentMeta: a.AgentMeta,
 			API: &agentAPI{
 				moduleName:        moduleName,
-				agentId:           a.AgentId,
-				gitLabExternalUrl: a.GitLabExternalUrl,
+				agentID:           a.AgentId,
+				gitLabExternalURL: a.GitLabExternalUrl,
 				client:            accessClient,
 			},
 			K8sUtilFactory:     k8sFactory,

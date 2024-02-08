@@ -590,7 +590,7 @@ func (r *ReconcilerTestSuite) SetupTest() {
 
 	// this should ideally be called once per run
 	//  however, since each test may have multiple runs, this is just put here for simplicity
-	r.mockAPI.EXPECT().GetAgentId(gomock.Any()).AnyTimes()
+	r.mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
 
 	// this may be called in cases where the reconciliation loop results in applier errors
 	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()

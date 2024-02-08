@@ -19,7 +19,7 @@ type worker struct {
 }
 
 func (w *worker) Run(ctx context.Context) error {
-	agentID, err := w.api.GetAgentId(ctx)
+	agentID, err := w.api.GetAgentID(ctx)
 	if err != nil {
 		return err
 	}

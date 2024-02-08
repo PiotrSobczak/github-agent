@@ -24,25 +24,25 @@ import (
 // agentAPI is an implementation of modagent.API.
 type agentAPI struct {
 	moduleName        string
-	agentId           *ValueHolder[int64]
-	gitLabExternalUrl *ValueHolder[url.URL]
+	agentID           *ValueHolder[int64]
+	gitLabExternalURL *ValueHolder[url.URL]
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
-func (a *agentAPI) GetAgentId(ctx context.Context) (int64, error) {
-	return a.agentId.get(ctx)
+func (a *agentAPI) GetAgentID(ctx context.Context) (int64, error) {
+	return a.agentID.get(ctx)
 }
 
-func (a *agentAPI) GetGitLabExternalUrl(ctx context.Context) (url.URL, error) {
-	return a.gitLabExternalUrl.get(ctx)
+func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
+	return a.gitLabExternalURL.get(ctx)
 }
 
-func (a *agentAPI) TryGetAgentId() (int64, bool) {
-	return a.agentId.tryGet()
+func (a *agentAPI) TryGetAgentID() (int64, bool) {
+	return a.agentID.tryGet()
 }
 
-func (a *agentAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) {
-	handleProcessingError(ctx, log, agentId, msg, err)
+func (a *agentAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
+	handleProcessingError(ctx, log, agentID, msg, err)
 }
 
 func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
@@ -199,7 +199,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 	return nil
 }
 
-func handleProcessingError(ctx context.Context, log *zap.Logger, agentId int64, msg string, err error) { // nolint:unparam
+func handleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) { // nolint:unparam
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signalling done
 		return

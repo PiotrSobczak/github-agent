@@ -58,9 +58,9 @@ type GitLabResponse struct {
 type API interface {
 	modshared.API
 	MakeGitLabRequest(ctx context.Context, path string, opts ...GitLabRequestOption) (*GitLabResponse, error)
-	GetAgentId(ctx context.Context) (int64, error)
-	TryGetAgentId() (int64, bool)
-	GetGitLabExternalUrl(ctx context.Context) (url.URL, error)
+	GetAgentID(ctx context.Context) (int64, error)
+	TryGetAgentID() (int64, bool)
+	GetGitLabExternalURL(ctx context.Context) (url.URL, error)
 }
 
 type Factory interface {

@@ -44,80 +44,80 @@ func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 	return m.recorder
 }
 
-// GetAgentId mocks base method.
-func (m *MockAPI) GetAgentId(arg0 context.Context) (int64, error) {
+// GetAgentID mocks base method.
+func (m *MockAPI) GetAgentID(arg0 context.Context) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAgentId", arg0)
+	ret := m.ctrl.Call(m, "GetAgentID", arg0)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetAgentId indicates an expected call of GetAgentId.
-func (mr *MockAPIMockRecorder) GetAgentId(arg0 any) *MockAPIGetAgentIdCall {
+// GetAgentID indicates an expected call of GetAgentID.
+func (mr *MockAPIMockRecorder) GetAgentID(arg0 any) *MockAPIGetAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentId", reflect.TypeOf((*MockAPI)(nil).GetAgentId), arg0)
-	return &MockAPIGetAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentID", reflect.TypeOf((*MockAPI)(nil).GetAgentID), arg0)
+	return &MockAPIGetAgentIDCall{Call: call}
 }
 
-// MockAPIGetAgentIdCall wrap *gomock.Call
-type MockAPIGetAgentIdCall struct {
+// MockAPIGetAgentIDCall wrap *gomock.Call
+type MockAPIGetAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPIGetAgentIdCall) Return(arg0 int64, arg1 error) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) Return(arg0 int64, arg1 error) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPIGetAgentIdCall) Do(f func(context.Context) (int64, error)) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) Do(f func(context.Context) (int64, error)) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPIGetAgentIdCall) DoAndReturn(f func(context.Context) (int64, error)) *MockAPIGetAgentIdCall {
+func (c *MockAPIGetAgentIDCall) DoAndReturn(f func(context.Context) (int64, error)) *MockAPIGetAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
-// GetGitLabExternalUrl mocks base method.
-func (m *MockAPI) GetGitLabExternalUrl(arg0 context.Context) (url.URL, error) {
+// GetGitLabExternalURL mocks base method.
+func (m *MockAPI) GetGitLabExternalURL(arg0 context.Context) (url.URL, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetGitLabExternalUrl", arg0)
+	ret := m.ctrl.Call(m, "GetGitLabExternalURL", arg0)
 	ret0, _ := ret[0].(url.URL)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetGitLabExternalUrl indicates an expected call of GetGitLabExternalUrl.
-func (mr *MockAPIMockRecorder) GetGitLabExternalUrl(arg0 any) *MockAPIGetGitLabExternalUrlCall {
+// GetGitLabExternalURL indicates an expected call of GetGitLabExternalURL.
+func (mr *MockAPIMockRecorder) GetGitLabExternalURL(arg0 any) *MockAPIGetGitLabExternalURLCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalUrl", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalUrl), arg0)
-	return &MockAPIGetGitLabExternalUrlCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalURL", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalURL), arg0)
+	return &MockAPIGetGitLabExternalURLCall{Call: call}
 }
 
-// MockAPIGetGitLabExternalUrlCall wrap *gomock.Call
-type MockAPIGetGitLabExternalUrlCall struct {
+// MockAPIGetGitLabExternalURLCall wrap *gomock.Call
+type MockAPIGetGitLabExternalURLCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPIGetGitLabExternalUrlCall) Return(arg0 url.URL, arg1 error) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) Return(arg0 url.URL, arg1 error) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPIGetGitLabExternalUrlCall) Do(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) Do(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPIGetGitLabExternalUrlCall) DoAndReturn(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalUrlCall {
+func (c *MockAPIGetGitLabExternalURLCall) DoAndReturn(f func(context.Context) (url.URL, error)) *MockAPIGetGitLabExternalURLCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -202,41 +202,41 @@ func (c *MockAPIMakeGitLabRequestCall) DoAndReturn(f func(context.Context, strin
 	return c
 }
 
-// TryGetAgentId mocks base method.
-func (m *MockAPI) TryGetAgentId() (int64, bool) {
+// TryGetAgentID mocks base method.
+func (m *MockAPI) TryGetAgentID() (int64, bool) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TryGetAgentId")
+	ret := m.ctrl.Call(m, "TryGetAgentID")
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(bool)
 	return ret0, ret1
 }
 
-// TryGetAgentId indicates an expected call of TryGetAgentId.
-func (mr *MockAPIMockRecorder) TryGetAgentId() *MockAPITryGetAgentIdCall {
+// TryGetAgentID indicates an expected call of TryGetAgentID.
+func (mr *MockAPIMockRecorder) TryGetAgentID() *MockAPITryGetAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TryGetAgentId", reflect.TypeOf((*MockAPI)(nil).TryGetAgentId))
-	return &MockAPITryGetAgentIdCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TryGetAgentID", reflect.TypeOf((*MockAPI)(nil).TryGetAgentID))
+	return &MockAPITryGetAgentIDCall{Call: call}
 }
 
-// MockAPITryGetAgentIdCall wrap *gomock.Call
-type MockAPITryGetAgentIdCall struct {
+// MockAPITryGetAgentIDCall wrap *gomock.Call
+type MockAPITryGetAgentIDCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPITryGetAgentIdCall) Return(arg0 int64, arg1 bool) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) Return(arg0 int64, arg1 bool) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPITryGetAgentIdCall) Do(f func() (int64, bool)) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) Do(f func() (int64, bool)) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPITryGetAgentIdCall) DoAndReturn(f func() (int64, bool)) *MockAPITryGetAgentIdCall {
+func (c *MockAPITryGetAgentIDCall) DoAndReturn(f func() (int64, bool)) *MockAPITryGetAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
