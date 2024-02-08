@@ -45,13 +45,13 @@ func TestValueHolder_GetTimesOut(t *testing.T) {
 	assert.Equal(t, context.DeadlineExceeded, err)
 }
 
-func TestValueHolder_SetReturnsNoErrorOnSameId(t *testing.T) {
+func TestValueHolder_SetReturnsNoErrorOnSameID(t *testing.T) {
 	h := NewValueHolder[int64]()
 	require.NoError(t, h.set(1))
 	assert.NoError(t, h.set(1))
 }
 
-func TestValueHolder_SetReturnsErrorOnDifferentId(t *testing.T) {
+func TestValueHolder_SetReturnsErrorOnDifferentID(t *testing.T) {
 	h := NewValueHolder[int64]()
 	require.NoError(t, h.set(1))
 	assert.EqualError(t, h.set(2), "value is already set to a different value: old 1, new 2")

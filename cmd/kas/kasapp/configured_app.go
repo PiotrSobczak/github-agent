@@ -408,11 +408,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 func (a *ConfiguredApp) constructRpcApiFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
-	f := serverRpcApiFactory{
+	f := serverRPCAPIFactory{
 		log:       a.Log,
 		sentryHub: sentryHub,
 	}
-	fAgent := serverAgentRpcApiFactory{
+	fAgent := serverAgentRPCAPIFactory{
 		rpcApiFactory: f.New,
 		gitLabClient:  gitLabClient,
 		agentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](
@@ -870,19 +870,19 @@ var (
 )
 
 type tokenLimiterApi struct {
-	rpcApi modserver.AgentRPCAPI
+	rpcAPI modserver.AgentRPCAPI
 }
 
 func (a *tokenLimiterApi) Log() *zap.Logger {
-	return a.rpcApi.Log()
+	return a.rpcAPI.Log()
 }
 
 func (a *tokenLimiterApi) HandleProcessingError(msg string, err error) {
-	a.rpcApi.HandleProcessingError(a.rpcApi.Log(), modshared.NoAgentID, msg, err)
+	a.rpcAPI.HandleProcessingError(a.rpcAPI.Log(), modshared.NoAgentID, msg, err)
 }
 
 func (a *tokenLimiterApi) RequestKey() []byte {
-	return api.AgentToken2key(a.rpcApi.AgentToken())
+	return api.AgentToken2key(a.rpcAPI.AgentToken())
 }
 
 var (

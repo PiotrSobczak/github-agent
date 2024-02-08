@@ -156,10 +156,10 @@ func (r *leaderRunner) Run(ctx context.Context) {
 
 			return
 		case module := <-r.addModule: // case #2
-			moduleRegistrationId := r.nextModuleRegistrationId
+			moduleRegistrationID := r.nextModuleRegistrationId
 			r.nextModuleRegistrationId++
-			r.modules[moduleRegistrationId] = module
-			err := module.registeredId.set(moduleRegistrationId)
+			r.modules[moduleRegistrationID] = module
+			err := module.registeredId.set(moduleRegistrationID)
 			if err != nil {
 				panic(fmt.Errorf("unable to set the registered module id: %w", err))
 			}
@@ -176,8 +176,8 @@ func (r *leaderRunner) Run(ctx context.Context) {
 			default:
 				panic(fmt.Errorf("unexpected status: %d", r.status))
 			}
-		case moduleRegistrationId := <-r.removeModule: // case #3
-			delete(r.modules, moduleRegistrationId)
+		case moduleRegistrationID := <-r.removeModule: // case #3
+			delete(r.modules, moduleRegistrationID)
 		case <-r.onStartedLeading: // case #4
 			// Leader elector calls onStartedLeading() callback asynchronously in a goroutine.
 			// Because of that there is no ordering guarantee on when this is triggered. To mitigate the race

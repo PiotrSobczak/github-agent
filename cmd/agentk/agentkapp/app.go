@@ -72,7 +72,7 @@ import (
 
 const (
 	defaultLogLevel     agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
-	defaultGrpcLogLevel                       = agentcfg.LogLevelEnum_error
+	defaultGRPCLogLevel                       = agentcfg.LogLevelEnum_error
 
 	defaultObservabilityListenNetwork = "tcp"
 	defaultObservabilityListenAddress = ":8080"
@@ -94,16 +94,16 @@ const (
 type App struct {
 	Log               *zap.Logger
 	LogLevel          zap.AtomicLevel
-	GrpcLogLevel      zap.AtomicLevel
+	GRPCLogLevel      zap.AtomicLevel
 	AgentMeta         *entity.AgentMeta
-	AgentId           *ValueHolder[int64]
-	GitLabExternalUrl *ValueHolder[url.URL]
-	// KasAddress specifies the address of kas.
-	KasAddress                 string
-	KasCACertFile              string
-	KasHeaders                 []string
-	KasSkipTLSVerify           bool
-	KasTLSServerName           string
+	AgentID           *ValueHolder[int64]
+	GitLabExternalURL *ValueHolder[url.URL]
+	// KASAddress specifies the address of kas.
+	KASAddress                 string
+	KASCACertFile              string
+	KASHeaders                 []string
+	KASSkipTLSVerify           bool
+	KASTLSServerName           string
 	ServiceAccountName         string
 	ObservabilityListenNetwork string
 	ObservabilityListenAddress string
@@ -115,8 +115,8 @@ type App struct {
 }
 
 func (a *App) Run(ctx context.Context) (retErr error) {
-	// podId is used to distinguish agentk pods from each other.
-	podId := mathz.Int63()
+	// podID is used to distinguish agentk pods from each other.
+	podID := mathz.Int63()
 
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
@@ -169,7 +169,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	lr := newLeaderRunner(&leaseLeaderElector{
 		namespace: a.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentId.get(ctx) // nolint: govet
+			id, err := a.AgentID.get(ctx) // nolint: govet
 			if err != nil {
 				return "", err
 			}
@@ -184,7 +184,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	})
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.conn, k8sFactory, lr, reg, podId)
+	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.conn, k8sFactory, lr, reg, podID)
 	if err != nil {
 		return err
 	}
@@ -241,7 +241,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 				getConfigurationJitter,
 			)),
 			ConfigPreProcessor: func(data rpc.ConfigurationData) error {
-				err := a.AgentId.set(data.Config.AgentId)
+				err := a.AgentID.set(data.Config.AgentId)
 				if err != nil {
 					return err
 				}
@@ -249,20 +249,20 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 				if err != nil {
 					return fmt.Errorf("unable to parse configured GitLab External URL %q: %w", data.Config.GitlabExternalUrl, err)
 				}
-				return a.GitLabExternalUrl.set(*u)
+				return a.GitLabExternalURL.set(*u)
 			},
 		},
 	}
 }
 
 func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalServerConn grpc.ClientConnInterface,
-	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podId int64) ([]modagent.Module, []modagent.Module, error) {
+	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
-			GRPCLogLevel:        a.GrpcLogLevel,
-			DefaultGRPCLogLevel: defaultGrpcLogLevel,
+			GRPCLogLevel:        a.GRPCLogLevel,
+			DefaultGRPCLogLevel: defaultGRPCLogLevel,
 			Gatherer:            reg,
 			Registerer:          reg,
 			ListenNetwork:       a.ObservabilityListenNetwork,
@@ -280,7 +280,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		&remote_development_agent.Factory{},
 		&flux_agent.Factory{},
 		&agent_registrar_agent.Factory{
-			PodID: podId,
+			PodID: podID,
 		},
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
@@ -291,8 +291,8 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 			AgentMeta: a.AgentMeta,
 			API: &agentAPI{
 				moduleName:        moduleName,
-				agentID:           a.AgentId,
-				gitLabExternalURL: a.GitLabExternalUrl,
+				agentID:           a.AgentID,
+				gitLabExternalURL: a.GitLabExternalURL,
 				client:            accessClient,
 			},
 			K8sUtilFactory:     k8sFactory,
@@ -322,17 +322,17 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 
 func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*grpc.ClientConn, error) {
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KasCACertFile)
+	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
 	}
-	tlsConfig.InsecureSkipVerify = a.KasSkipTLSVerify
-	tlsConfig.ServerName = a.KasTLSServerName
-	u, err := url.Parse(a.KasAddress)
+	tlsConfig.InsecureSkipVerify = a.KASSkipTLSVerify
+	tlsConfig.ServerName = a.KASTLSServerName
+	u, err := url.Parse(a.KASAddress)
 	if err != nil {
 		return nil, fmt.Errorf("invalid gitlab-kas address: %w", err)
 	}
-	kasHeaders, err := parseHeaders(a.KasHeaders)
+	kasHeaders, err := parseHeaders(a.KASHeaders)
 	if err != nil {
 		return nil, err
 	}
@@ -378,7 +378,7 @@ func (a *App) constructKasConnection(ctx context.Context, tp trace.TracerProvide
 	secure := u.Scheme == "grpcs"
 	switch u.Scheme {
 	case "ws", "wss":
-		addressToDial = "passthrough:" + a.KasAddress
+		addressToDial = "passthrough:" + a.KASAddress
 		dialer := net.Dialer{
 			Timeout:   30 * time.Second,
 			KeepAlive: 30 * time.Second,
@@ -443,8 +443,8 @@ func NewCommand() *cobra.Command {
 			CommitId:          cmd.Commit,
 			KubernetesVersion: &entity.KubernetesVersion{},
 		},
-		AgentId:            NewValueHolder[int64](),
-		GitLabExternalUrl:  NewValueHolder[url.URL](),
+		AgentID:            NewValueHolder[int64](),
+		GitLabExternalURL:  NewValueHolder[url.URL](),
 		ServiceAccountName: os.Getenv(envVarServiceAccountName),
 		K8sClientGetter:    kubeConfigFlags,
 	}
@@ -494,7 +494,7 @@ func NewCommand() *cobra.Command {
 			defer errz.SafeCall(a.Log.Sync, &retErr)
 
 			var grpcLog *zap.Logger
-			grpcLog, a.GrpcLogLevel, err = a.logger(defaultGrpcLogLevel, lockedSyncer)
+			grpcLog, a.GRPCLogLevel, err = a.logger(defaultGRPCLogLevel, lockedSyncer)
 			if err != nil {
 				return err
 			}
@@ -514,18 +514,18 @@ func NewCommand() *cobra.Command {
 		SilenceUsage:  true,
 	}
 	f := c.Flags()
-	f.StringVar(&a.KasAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
+	f.StringVar(&a.KASAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
 	f.StringVar(&a.TokenFile, "token-file", "", "File with access token")
 
 	// TODO: the ca-cert-file flag can be removed in %17.0, see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/451
-	f.StringVar(&a.KasCACertFile, "ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of agent server")
+	f.StringVar(&a.KASCACertFile, "ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of agent server")
 	cobra.CheckErr(f.MarkDeprecated("ca-cert-file", "This option has been renamed to --kas-ca-cert-file"))
-	f.StringVar(&a.KasCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
+	f.StringVar(&a.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
 	c.MarkFlagsMutuallyExclusive("ca-cert-file", "kas-ca-cert-file")
 
-	f.StringArrayVar(&a.KasHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
-	f.BoolVar(&a.KasSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
-	f.StringVar(&a.KasTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
+	f.StringArrayVar(&a.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
+	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
+	f.StringVar(&a.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
 	f.StringVar(&a.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
 	f.StringVar(&a.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")

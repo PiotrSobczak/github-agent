@@ -76,7 +76,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvApi modse
 		uint64(listenCfg.ConnectionsPerTokenPerMinute),
 		func(ctx context.Context) redistool.RPCAPI {
 			return &tokenLimiterApi{
-				rpcApi: modserver.AgentRPCAPIFromContext(ctx),
+				rpcAPI: modserver.AgentRPCAPIFromContext(ctx),
 			}
 		},
 	)
