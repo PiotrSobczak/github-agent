@@ -35,12 +35,12 @@ func TestHandleProcessingError_UserError(t *testing.T) {
 }
 
 func TestHandleProcessingError_NonUserError_AgentId(t *testing.T) {
-	ctx, log, hub, apiObj, traceId := setupAPI(t)
+	ctx, log, hub, apiObj, traceID := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
-			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
+			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
 			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
@@ -70,9 +70,9 @@ func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serv
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	apiObj := newServerApi(log, hub, nil)
-	return ctx, log, hub, apiObj, traceId
+	return ctx, log, hub, apiObj, traceID
 }
 
 func TestRemoveRandomPort(t *testing.T) {

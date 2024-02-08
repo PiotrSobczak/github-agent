@@ -70,12 +70,12 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(strconv.Itoa(tc.httpStatus), func(t *testing.T) {
-			ctx, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, tc.httpStatus)
+			ctx, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, tc.httpStatus)
 			if tc.captureErr != "" {
 				hub.EXPECT().
 					CaptureEvent(gomock.Any()).
 					Do(func(event *sentry.Event) *sentry.EventID {
-						assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
+						assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
 						assert.Empty(t, event.User.ID)
 						assert.Equal(t, sentry.LevelError, event.Level)
 						assert.Equal(t, "*gitlab.ClientError", event.Exception[0].Type)
@@ -97,12 +97,12 @@ func TestRPCHandleProcessingError_UserError(t *testing.T) {
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
-	_, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
-			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
+			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
 			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
@@ -113,12 +113,12 @@ func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 }
 
 func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
-	_, log, hub, rpcAPI, traceId := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
-			assert.Equal(t, traceId.String(), event.Tags[modserver.SentryFieldTraceID])
+			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
 			assert.Empty(t, event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
@@ -133,9 +133,9 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logge
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	errCacher := mock_cache.NewMockErrCacher[api.AgentToken](ctrl)
-	ctx, traceId := testhelpers.CtxWithSpanContext(t)
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
-		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceId)
+		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		w.WriteHeader(statusCode)
 	})
 	sra := &serverRPCAPI{
@@ -158,5 +158,5 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logge
 			noop.NewTracerProvider().Tracer(kasTracerName),
 			func(err error) bool { return false }), // no cache!
 	}
-	return ctx, log, hub, rpcAPI, traceId
+	return ctx, log, hub, rpcAPI, traceID
 }
