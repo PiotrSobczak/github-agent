@@ -97,7 +97,7 @@ type App struct {
 	GRPCLogLevel      zap.AtomicLevel
 	AgentMeta         *entity.AgentMeta
 	AgentID           *ValueHolder[int64]
-	GitLabExternalUrl *ValueHolder[url.URL]
+	GitLabExternalURL *ValueHolder[url.URL]
 	// KasAddress specifies the address of kas.
 	KasAddress                 string
 	KasCACertFile              string
@@ -249,7 +249,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 				if err != nil {
 					return fmt.Errorf("unable to parse configured GitLab External URL %q: %w", data.Config.GitlabExternalUrl, err)
 				}
-				return a.GitLabExternalUrl.set(*u)
+				return a.GitLabExternalURL.set(*u)
 			},
 		},
 	}
@@ -292,7 +292,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 			API: &agentAPI{
 				moduleName:        moduleName,
 				agentID:           a.AgentID,
-				gitLabExternalURL: a.GitLabExternalUrl,
+				gitLabExternalURL: a.GitLabExternalURL,
 				client:            accessClient,
 			},
 			K8sUtilFactory:     k8sFactory,
@@ -444,7 +444,7 @@ func NewCommand() *cobra.Command {
 			KubernetesVersion: &entity.KubernetesVersion{},
 		},
 		AgentID:            NewValueHolder[int64](),
-		GitLabExternalUrl:  NewValueHolder[url.URL](),
+		GitLabExternalURL:  NewValueHolder[url.URL](),
 		ServiceAccountName: os.Getenv(envVarServiceAccountName),
 		K8sClientGetter:    kubeConfigFlags,
 	}
