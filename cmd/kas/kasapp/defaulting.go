@@ -78,7 +78,7 @@ func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 	defaultRedis(cfg.Redis)
 
 	prototool.NotNil(&cfg.Api)
-	defaultApi(cfg.Api)
+	defaultAPI(cfg.Api)
 
 	prototool.NotNil(&cfg.PrivateApi)
 	defaultPrivateApi(cfg.PrivateApi)
@@ -88,7 +88,7 @@ func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 	}
 }
 
-func defaultApi(api *kascfg.ApiCF) {
+func defaultAPI(api *kascfg.ApiCF) {
 	prototool.NotNil(&api.Listen)
 	prototool.StringPtr(&api.Listen.Network, defaultAPIListenNetwork)
 	prototool.String(&api.Listen.Address, defaultAPIListenAddress)
