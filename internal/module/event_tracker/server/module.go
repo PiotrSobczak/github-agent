@@ -89,10 +89,12 @@ func (m *module) sendEventsInternal(ctx context.Context) error {
 		return nil
 	}
 	gapiEd := convertEvents(ed)
-	if err := gapi.SendEvent(ctx, m.gitLabClient, gapiEd); err != nil {
+	err := gapi.SendEvent(ctx, m.gitLabClient, gapiEd)
+	// Discard events when it fails to send. This is to avoid trying to send them indefinitely
+	m.eventTracker.Subtract(ed)
+	if err != nil {
 		return err
 	}
-	m.eventTracker.Subtract(ed)
 
 	for _, v := range ed.Events {
 		m.sentEvents.Add(int64(len(v)))
