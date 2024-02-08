@@ -46,7 +46,7 @@ const (
 	defaultAPIListenAddress          = "127.0.0.1:8153"
 	defaultAPIListenMaxConnectionAge = 2 * time.Hour
 
-	defaultPrivateApiListenNetwork = "tcp"
+	defaultPrivateAPIListenNetwork = "tcp"
 	defaultPrivateApiListenAddress = "127.0.0.1:8155"
 	// Should be equal to the defaultAgentListenMaxConnectionAge as agent's tunnel requests go via private API server.
 	defaultPrivateApiListenMaxConnectionAge = defaultAgentListenMaxConnectionAge
@@ -98,7 +98,7 @@ func defaultApi(api *kascfg.ApiCF) {
 
 func defaultPrivateApi(api *kascfg.PrivateApiCF) {
 	prototool.NotNil(&api.Listen)
-	prototool.StringPtr(&api.Listen.Network, defaultPrivateApiListenNetwork)
+	prototool.StringPtr(&api.Listen.Network, defaultPrivateAPIListenNetwork)
 	prototool.String(&api.Listen.Address, defaultPrivateApiListenAddress)
 	prototool.Duration(&api.Listen.MaxConnectionAge, defaultPrivateApiListenMaxConnectionAge)
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
