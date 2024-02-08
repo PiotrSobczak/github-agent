@@ -24,7 +24,7 @@ const (
 )
 
 var (
-	projectId = "some/project"
+	projectID = "some/project"
 )
 
 func TestConfigurationIsApplied(t *testing.T) {
@@ -33,7 +33,7 @@ func TestConfigurationIsApplied(t *testing.T) {
 		Gitops: &agentcfg.GitopsCF{
 			ManifestProjects: []*agentcfg.ManifestProjectCF{
 				{
-					Id: &projectId,
+					Id: &projectID,
 				},
 			},
 		},
@@ -96,7 +96,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 		Gitops: &agentcfg.GitopsCF{
 			ManifestProjects: []*agentcfg.ManifestProjectCF{
 				{
-					Id: &projectId,
+					Id: &projectID,
 				},
 				{
 					DefaultNamespace: "abc",
