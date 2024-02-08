@@ -71,7 +71,7 @@ func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serv
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	apiObj := newServerApi(log, hub, nil)
+	apiObj := newServerAPI(log, hub, nil)
 	return ctx, log, hub, apiObj, traceID
 }
 

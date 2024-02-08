@@ -214,7 +214,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
-	srvAPI := newServerApi(a.Log, sentryHub, redisClient)
+	srvAPI := newServerAPI(a.Log, sentryHub, redisClient)
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 

@@ -59,7 +59,7 @@ type serverAPI struct {
 	redisPollConfig retry.PollConfigFactory
 }
 
-func newServerApi(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *serverAPI {
+func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *serverAPI {
 	return &serverAPI{
 		log:         log,
 		Hub:         hub,
