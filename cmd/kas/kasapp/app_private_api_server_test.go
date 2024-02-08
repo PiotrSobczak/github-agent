@@ -20,12 +20,12 @@ func TestConstructOwnUrl(t *testing.T) {
 		ips                                                               []net.IP
 
 		expectedErr string
-		expectedUrl string
+		expectedURL string
 	}{
 		{
 			name:        "URL specified explicitly",
 			ownURL:      "grpc://127.0.0.1:900",
-			expectedUrl: "grpc://127.0.0.1:900",
+			expectedURL: "grpc://127.0.0.1:900",
 		},
 		{
 			name:        "CIDR specified, no port",
@@ -38,7 +38,7 @@ func TestConstructOwnUrl(t *testing.T) {
 			ownCidr:     "10.0.0.0/8",
 			ownPort:     "911",
 			ips:         []net.IP{net.IPv4(10, 0, 0, 1)},
-			expectedUrl: "grpc://10.0.0.1:911",
+			expectedURL: "grpc://10.0.0.1:911",
 		},
 		{
 			name:        "CIDR, scheme, port specified",
@@ -46,7 +46,7 @@ func TestConstructOwnUrl(t *testing.T) {
 			ownScheme:   "grpcs",
 			ownPort:     "911",
 			ips:         []net.IP{net.IPv4(10, 0, 0, 1)},
-			expectedUrl: "grpcs://10.0.0.1:911",
+			expectedURL: "grpcs://10.0.0.1:911",
 		},
 		{
 			name:        "IPv6 CIDR, no port",
@@ -59,7 +59,7 @@ func TestConstructOwnUrl(t *testing.T) {
 			ownCidr:     "2001:db8:8a2e:370::7334/64",
 			ownPort:     "911",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedUrl: "grpc://[2001:db8:8a2e:370:809:a0b:c0d:1122]:911",
+			expectedURL: "grpc://[2001:db8:8a2e:370:809:a0b:c0d:1122]:911",
 		},
 		{
 			name:        "IPv6 CIDR doesn't match",
@@ -83,14 +83,14 @@ func TestConstructOwnUrl(t *testing.T) {
 			name:          "no CIDR",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedUrl:   "grpc://10.1.2.3:9090",
+			expectedURL:   "grpc://10.1.2.3:9090",
 		},
 		{
 			name:          "no CIDR, port is ignored",
 			ownPort:       "123",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedUrl:   "grpc://10.1.2.3:9090",
+			expectedURL:   "grpc://10.1.2.3:9090",
 		},
 		{
 			name:          "no CIDR, scheme, port is ignored",
@@ -98,7 +98,7 @@ func TestConstructOwnUrl(t *testing.T) {
 			ownPort:       "123",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedUrl:   "grpcs://10.1.2.3:9090",
+			expectedURL:   "grpcs://10.1.2.3:9090",
 		},
 		{
 			name:        "URL and CIDR",
@@ -127,7 +127,7 @@ func TestConstructOwnUrl(t *testing.T) {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {
 				require.NoError(t, err)
-				assert.Equal(t, tc.expectedUrl, ownURL)
+				assert.Equal(t, tc.expectedURL, ownURL)
 			}
 		})
 	}
