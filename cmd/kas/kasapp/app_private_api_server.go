@@ -40,7 +40,7 @@ const (
 	envVarOwnPrivateAPIHost   = "OWN_PRIVATE_API_HOST"
 )
 
-type privateApiServer struct {
+type privateAPIServer struct {
 	log           *zap.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
 	ownURL        string
@@ -57,7 +57,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	probeRegistry *observability.ProbeRegistry,
 	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateApiServer, error) {
+	grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -96,7 +96,7 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) // nolint: govet
 	}
-	return &privateApiServer{
+	return &privateAPIServer{
 		log:           log,
 		listenCfg:     listenCfg,
 		ownURL:        ownURL,
@@ -105,11 +105,11 @@ func newPrivateApiServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		inMemListener: listener,
 		kasPool:       kasPool,
 		auxCancel:     auxCancel,
-		ready:         probeRegistry.RegisterReadinessToggle("privateApiServer"),
+		ready:         probeRegistry.RegisterReadinessToggle("privateAPIServer"),
 	}, nil
 }
 
-func (s *privateApiServer) Start(stage stager.Stage) {
+func (s *privateAPIServer) Start(stage stager.Stage) {
 	stopInMem := make(chan struct{})
 	grpctool.StartServer(stage, s.inMemServer, func() (net.Listener, error) {
 		return s.inMemListener, nil
@@ -146,7 +146,7 @@ func (s *privateApiServer) Start(stage stager.Stage) {
 }
 
 // RegisterService should be used rather than directly registering on the field servers.
-func (s *privateApiServer) RegisterService(desc *grpc.ServiceDesc, impl interface{}) {
+func (s *privateAPIServer) RegisterService(desc *grpc.ServiceDesc, impl interface{}) {
 	s.server.RegisterService(desc, impl)
 	s.inMemServer.RegisterService(desc, impl)
 }

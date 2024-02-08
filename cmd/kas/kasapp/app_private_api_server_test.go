@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	_ grpc.ServiceRegistrar = (*privateApiServer)(nil)
+	_ grpc.ServiceRegistrar = (*privateAPIServer)(nil)
 )
 
 func TestConstructOwnUrl(t *testing.T) {
