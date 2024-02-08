@@ -23,7 +23,7 @@ type serverAgentRPCAPI struct {
 	Token           api.AgentToken
 	GitLabClient    gitlab.ClientInterface
 	AgentInfoCache  *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
-	agentIdAttrOnce sync.Once
+	agentIDAttrOnce sync.Once
 }
 
 func (a *serverAgentRPCAPI) AgentToken() api.AgentToken {
@@ -34,7 +34,7 @@ func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *zap.Logger) (*ap
 	agentInfo, err := a.getAgentInfoCached(ctx)
 	switch {
 	case err == nil:
-		a.agentIdAttrOnce.Do(func() {
+		a.agentIDAttrOnce.Do(func() {
 			trace.SpanFromContext(ctx).SetAttributes(api.TraceAgentIDAttr.Int64(agentInfo.ID))
 		})
 		return agentInfo, nil
