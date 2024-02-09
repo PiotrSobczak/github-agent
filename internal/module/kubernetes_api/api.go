@@ -1,4 +1,4 @@
-package kubernetes_api
+package kubernetes_api //nolint:stylecheck
 
 const (
 	ModuleName = "kubernetes_api"
