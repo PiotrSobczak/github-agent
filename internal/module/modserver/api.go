@@ -24,7 +24,7 @@ const (
 	// SentryFieldTraceID is the name of the Sentry field for trace ID.
 	SentryFieldTraceID      = "trace_id"
 	SentryFieldTraceSampled = "trace_sampled"
-	GrpcServiceSentryField  = "grpc.service"
+	GRPCServiceSentryField  = "grpc.service"
 	GrpcMethodSentryField   = "grpc.method"
 )
 
