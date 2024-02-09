@@ -97,13 +97,7 @@ func (m serverMaxConnAgeStatsHandler) TagRPC(ctx context.Context, info *stats.RP
 		remainingConnAge := m.maxConnectionAge - time.Since(ctx.Value(maxConnAgeConnStartKey).(time.Time))
 		ageCtx, ageCancel = context.WithTimeout(m.auxCtx, mathz.DurationWithPositiveJitter(remainingConnAge, maxConnectionAgeJitterPercent))
 	}
-	go func() {
-		select {
-		case <-ageCtx.Done():
-		case <-ctx.Done():
-			ageCancel()
-		}
-	}()
+	context.AfterFunc(ctx, ageCancel)
 	return AddMaxConnectionAgeContext(ctx, ageCtx)
 }
 
