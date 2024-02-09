@@ -33,7 +33,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 	gomock.InOrder(
 		kasPool.EXPECT().
 			Dial(gomock.Any(), selfAddr).
-			DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+			DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 				wg.Done()
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
@@ -57,7 +57,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 	gomock.InOrder(
 		kasPool.EXPECT().
 			Dial(gomock.Any(), kasURLPipe).
-			DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+			DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 				wg.Done()
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
@@ -84,7 +84,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 	gomock.InOrder(
 		kasPool.EXPECT().
 			Dial(gomock.Any(), selfAddr).
-			DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+			DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 				wg.Done()
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
@@ -106,14 +106,14 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 	)
 	kasPool.EXPECT().
 		Dial(gomock.Any(), kasURLPipe).
-		DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+		DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 			wg.Done()
 			<-ctx.Done() // block to simulate a long running dial
 			return nil, ctx.Err()
 		})
 	kasPool.EXPECT().
 		Dial(gomock.Any(), "grpc://pipe2").
-		DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+		DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 			wg.Done()
 			<-ctx.Done() // block to simulate a long running dial
 			return nil, ctx.Err()
@@ -140,7 +140,7 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 	gomock.InOrder(
 		kasPool.EXPECT().
 			Dial(gomock.Any(), selfAddr).
-			DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+			DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 				wg.Done()
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
@@ -162,7 +162,7 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 	)
 	kasPool.EXPECT().
 		Dial(gomock.Any(), kasURLPipe).
-		DoAndReturn(func(ctx context.Context, targetUrl string) (grpctool.PoolConn, error) {
+		DoAndReturn(func(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 			defer wg.Done()
 			tf.mu.Lock()
 			defer tf.mu.Unlock()

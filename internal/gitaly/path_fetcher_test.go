@@ -55,7 +55,7 @@ func TestPathFetcher_HappyPath(t *testing.T) {
 	features := map[string]string{
 		"f1": "true",
 	}
-	ctxMatch := matcher.GrpcOutgoingCtx(features)
+	ctxMatch := matcher.GRPCOutgoingCtx(features)
 	mockGetTreeEntries(t, ctrl, ctxMatch, commitClient, treeEntriesReq, []*gitalypb.TreeEntry{expectedEntry1, treeEntry, expectedEntry2})
 	mockTreeEntry(t, ctrl, ctxMatch, commitClient, data1, &gitalypb.TreeEntryRequest{
 		Repository: r,

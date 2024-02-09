@@ -37,14 +37,14 @@ const (
 	maxConnectionAgeJitterPercent = 5
 	// gRPC applies +/- 10% jitter to MaxConnectionAge parameter.
 	// https://github.com/grpc/grpc-go/blob/v1.39.0/internal/transport/http2_server.go#L1339-L1347
-	maxConnectionAgeGrpcJitterPercent = 10
+	maxConnectionAgeGRPCJitterPercent = 10
 	// High fraction of connection time as grace time makes agentk reopen TCP connections more frequently i.e.
 	// after 100-5-10-65=20% of max connection age time has elapsed. That leaves 65% of time for the long-running
 	// connections to wrap up if such a connection was established close to the 20% time boundary.
 	maxConnectionAgeGracePercent = 65
 
 	// This is a compile-time test that ensures that the sum of all of the above does not exceed 100%.
-	_ uint = 100 - maxConnectionAgeGracePercent - maxConnectionAgeGrpcJitterPercent - maxConnectionAgeJitterPercent
+	_ uint = 100 - maxConnectionAgeGracePercent - maxConnectionAgeGRPCJitterPercent - maxConnectionAgeJitterPercent
 )
 
 func MaxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge time.Duration) (grpc.ServerOption, stats.Handler) {
@@ -56,7 +56,7 @@ func maxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge tim
 	// See https://github.com/grpc/grpc-go/blob/v1.33.1/internal/transport/http2_server.go#L949-L1047
 	// to better understand how keepalive works.
 	kp := keepalive.ServerParameters{
-		MaxConnectionAge: maxConnectionAge * (100 - maxConnectionAgeGracePercent - maxConnectionAgeGrpcJitterPercent - maxConnectionAgeJitterPercent) / 100, // nolint: durationcheck
+		MaxConnectionAge: maxConnectionAge * (100 - maxConnectionAgeGracePercent - maxConnectionAgeGRPCJitterPercent - maxConnectionAgeJitterPercent) / 100, // nolint: durationcheck
 		// Give pending RPCs some time to complete.
 		MaxConnectionAgeGrace: maxConnectionAge * maxConnectionAgeGracePercent / 100,
 		// Trying to stay below 60 seconds (typical load-balancer timeout)

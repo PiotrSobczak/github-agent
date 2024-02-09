@@ -24,8 +24,8 @@ const (
 	// SentryFieldTraceID is the name of the Sentry field for trace ID.
 	SentryFieldTraceID      = "trace_id"
 	SentryFieldTraceSampled = "trace_sampled"
-	GrpcServiceSentryField  = "grpc.service"
-	GrpcMethodSentryField   = "grpc.method"
+	GRPCServiceSentryField  = "grpc.service"
+	GRPCMethodSentryField   = "grpc.method"
 )
 
 // ApplyDefaults is a signature of a public function, exposed by modules to perform defaulting.

@@ -81,24 +81,24 @@ func TestValidation_Valid(t *testing.T) {
 }
 
 func TestValidation_Invalid(t *testing.T) {
-	emptyId := ""
+	emptyID := ""
 	tests := []testhelpers.InvalidTestcase{
 		{
 			ErrString: "invalid ManifestProjectCF.Id: value length must be at least 1 bytes",
 			Invalid: &ManifestProjectCF{
-				Id: &emptyId, // empty id is not ok
+				Id: &emptyID, // empty id is not ok
 			},
 		},
 		{
 			ErrString: "invalid PathCF.Glob: value length must be at least 1 bytes",
 			Invalid: &PathCF{
-				Glob: emptyId,
+				Glob: emptyID,
 			},
 		},
 		{
 			ErrString: "invalid CiAccessGroupCF.Id: value length must be at least 1 bytes",
 			Invalid: &CiAccessGroupCF{
-				Id: emptyId, // empty id is not ok
+				Id: emptyID, // empty id is not ok
 			},
 		},
 		{
