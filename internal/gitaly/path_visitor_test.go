@@ -38,7 +38,7 @@ func TestPathVisitor_HappyPath(t *testing.T) {
 	features := map[string]string{
 		"f1": "true",
 	}
-	mockGetTreeEntries(t, ctrl, matcher.GrpcOutgoingCtx(features), commitClient, treeEntriesReq, []*gitalypb.TreeEntry{expectedEntry})
+	mockGetTreeEntries(t, ctrl, matcher.GRPCOutgoingCtx(features), commitClient, treeEntriesReq, []*gitalypb.TreeEntry{expectedEntry})
 	mockVisitor := mock_internalgitaly.NewMockPathEntryVisitor(ctrl)
 	mockVisitor.EXPECT().
 		Entry(matcher.ProtoEq(t, expectedEntry))

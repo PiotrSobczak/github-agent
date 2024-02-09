@@ -108,9 +108,9 @@ type grpcOutgoingCtx struct {
 	kv map[string]string
 }
 
-// GrpcOutgoingCtx returns a matcher for context.Context that must contain gRPC outgoing metadata
+// GRPCOutgoingCtx returns a matcher for context.Context that must contain gRPC outgoing metadata
 // with certain key-value pairs.
-func GrpcOutgoingCtx(kv map[string]string) gomock.Matcher {
+func GRPCOutgoingCtx(kv map[string]string) gomock.Matcher {
 	return grpcOutgoingCtx{kv: kv}
 }
 

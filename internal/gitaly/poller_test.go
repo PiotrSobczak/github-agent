@@ -56,7 +56,7 @@ func TestPoller_HappyPath(t *testing.T) {
 				"f1": "true",
 			}
 			client.EXPECT().
-				FindCommit(matcher.GrpcOutgoingCtx(features), matcher.ProtoEq(nil, &gitalypb.FindCommitRequest{
+				FindCommit(matcher.GRPCOutgoingCtx(features), matcher.ProtoEq(nil, &gitalypb.FindCommitRequest{
 					Repository: r,
 					Revision:   []byte(DefaultBranch),
 				}), gomock.Any()).
