@@ -46,7 +46,7 @@ func (a *serverRPCAPI) hubOnce() {
 	hub := a.sentryHubRoot.Clone()
 	scope := hub.Scope()
 	scope.SetTag(modserver.GRPCServiceSentryField, a.service)
-	scope.SetTag(modserver.GrpcMethodSentryField, a.method)
+	scope.SetTag(modserver.GRPCMethodSentryField, a.method)
 	a.transaction = a.service + "::" + a.method                            // Like in Gitaly
 	scope.SetFingerprint([]string{"{{ default }}", "grpc", a.transaction}) // use Sentry's default error hash but also split by gRPC transaction
 	if a.traceID.IsValid() {

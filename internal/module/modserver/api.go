@@ -25,7 +25,7 @@ const (
 	SentryFieldTraceID      = "trace_id"
 	SentryFieldTraceSampled = "trace_sampled"
 	GRPCServiceSentryField  = "grpc.service"
-	GrpcMethodSentryField   = "grpc.method"
+	GRPCMethodSentryField   = "grpc.method"
 )
 
 // ApplyDefaults is a signature of a public function, exposed by modules to perform defaulting.
