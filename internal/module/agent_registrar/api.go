@@ -1,4 +1,4 @@
-package agent_registrar
+package agent_registrar //nolint:stylecheck
 
 import "time"
 

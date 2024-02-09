@@ -1,4 +1,4 @@
-package agent_configuration
+package agent_configuration //nolint:stylecheck
 
 const (
 	Directory  = ".gitlab/agents"

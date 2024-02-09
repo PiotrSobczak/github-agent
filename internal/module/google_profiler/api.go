@@ -1,4 +1,4 @@
-package google_profiler
+package google_profiler //nolint:stylecheck
 
 const (
 	ModuleName = "google_profiler"

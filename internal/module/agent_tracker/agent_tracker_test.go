@@ -1,4 +1,4 @@
-package agent_tracker
+package agent_tracker //nolint:stylecheck
 
 import (
 	"testing"

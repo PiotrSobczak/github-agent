@@ -1,4 +1,4 @@
-package usage_metrics
+package usage_metrics //nolint:stylecheck
 
 import (
 	"testing"

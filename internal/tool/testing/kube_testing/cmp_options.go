@@ -1,4 +1,4 @@
-package kube_testing
+package kube_testing //nolint:stylecheck
 
 import (
 	"reflect"
