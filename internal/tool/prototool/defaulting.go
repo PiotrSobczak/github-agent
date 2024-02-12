@@ -47,3 +47,9 @@ func Uint32(d *uint32, defaultValue uint32) {
 		*d = defaultValue
 	}
 }
+
+func BoolPtr(b **bool, defaultValue bool) {
+	if *b == nil {
+		*b = &defaultValue
+	}
+}
