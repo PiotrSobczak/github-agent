@@ -209,7 +209,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Redis
 	redisClient, err := a.constructRedisClient(tp, mp)
 	if err != nil {
-		return err
+		return fmt.Errorf("redis client: %w", err)
 	}
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
