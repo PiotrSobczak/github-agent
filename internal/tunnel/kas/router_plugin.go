@@ -17,10 +17,10 @@ import (
 )
 
 var (
-	_ tunserver.RouterPlugin = (*GatewayFinderFactory)(nil)
+	_ tunserver.RouterPlugin = (*RouterPlugin)(nil)
 )
 
-type GatewayFinderFactory struct {
+type RouterPlugin struct {
 	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
 	OwnPrivateAPIURL      string
@@ -28,7 +28,7 @@ type GatewayFinderFactory struct {
 	TryNewGatewayInterval time.Duration
 }
 
-func (f *GatewayFinderFactory) GatewayFinderForStream(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
+func (p *RouterPlugin) GatewayFinderForStream(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
 	agentID, err := agentIDFromMeta(md)
@@ -39,15 +39,15 @@ func (f *GatewayFinderFactory) GatewayFinderForStream(stream grpc.ServerStream, 
 	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	gf := tunserver.NewGatewayFinder(
 		log,
-		f.KASPool,
-		f.GatewayQuerier,
+		p.KASPool,
+		p.GatewayQuerier,
 		rpcAPI,
 		grpc.ServerTransportStreamFromContext(ctx).Method(),
-		f.OwnPrivateAPIURL,
+		p.OwnPrivateAPIURL,
 		agentID,
 		metadata.NewOutgoingContext(ctx, md),
-		f.PollConfig,
-		f.TryNewGatewayInterval,
+		p.PollConfig,
+		p.TryNewGatewayInterval,
 	)
 	return gf, log, agentID, nil
 }
