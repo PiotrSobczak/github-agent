@@ -5,9 +5,9 @@ go_library(
     name = "kas",
     srcs = [
         "aggregating_querier.go",
-        "gateway_finder_factory.go",
         "registry.go",
         "registry_stripe.go",
+        "router_plugin.go",
         "tracker.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas",

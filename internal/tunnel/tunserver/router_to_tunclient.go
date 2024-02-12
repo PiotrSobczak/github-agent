@@ -6,8 +6,6 @@ import (
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.uber.org/zap"
@@ -18,13 +16,14 @@ import (
 
 func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
 	ctx := stream.Context()
-	md, _ := metadata.FromIncomingContext(ctx)
-	agentID, err := agentIDFromMeta(md)
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	tunnelFound, log, findHandle, err := r.plugin.FindTunnel(stream, rpcAPI)
 	if err != nil {
 		return err
 	}
-	sts := grpc.ServerTransportStreamFromContext(ctx)
-	service, method := grpctool.SplitGRPCMethod(sts.Method())
+	defer findHandle.Done(ctx)
+
+	md, _ := metadata.FromIncomingContext(ctx)
 	// Overwrite incoming MD with sanitized MD
 	wrappedStream := grpc_middleware.WrapServerStream(stream)
 	wrappedStream.WrappedContext = metadata.NewIncomingContext(
@@ -33,10 +32,6 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	)
 	ctx = wrappedStream.WrappedContext
 	stream = wrappedStream
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	log := rpcAPI.Log().With(logz.AgentID(agentID))
-	tunnelFound, findHandle := r.tunnelFinder.FindTunnel(ctx, agentID, service, method)
-	defer findHandle.Done(ctx)
 	if !tunnelFound {
 		err = stream.SendMsg(&rpc.GatewayResponse{
 			Msg: &rpc.GatewayResponse_NoTunnel_{
@@ -75,7 +70,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 func removeHopMeta(md metadata.MD) metadata.MD {
 	md = md.Copy()
 	for k := range md {
-		if strings.HasPrefix(k, routingHopPrefix) {
+		if strings.HasPrefix(k, RoutingHopPrefix) {
 			delete(md, k)
 		}
 	}

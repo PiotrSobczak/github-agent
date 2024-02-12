@@ -4,7 +4,6 @@ import (
 	"context"
 	"io"
 	"net"
-	"strconv"
 	"testing"
 	"time"
 
@@ -234,7 +233,6 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
-	finder := NewMockTunnelFinder(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
@@ -298,8 +296,8 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	defer func() {
 		assert.NoError(t, kasPool.Close())
 	}()
-	gff := NewMockGatewayFinderFactory(ctrl)
-	gff.EXPECT().
+	rp := NewMockRouterPlugin(ctrl)
+	rp.EXPECT().
 		GatewayFinderForStream(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
 			ctx := stream.Context()
@@ -321,8 +319,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		})
 
 	r := &Router{
-		gatewayFinder:     gff,
-		tunnelFinder:      finder,
+		plugin:            rp,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
@@ -412,7 +409,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
-	finder := NewMockTunnelFinder(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	internalServerListener := grpctool.NewDialListener()
 	defer internalServerListener.Close()
@@ -422,16 +418,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 
 	querier.EXPECT().
 		CachedGatewayURLs(testhelpers.AgentID)
-	gomock.InOrder(
-		finder.EXPECT().
-			FindTunnel(gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
-			Return(true, fh),
-		fh.EXPECT().
-			Get(gomock.Any()).
-			Return(tunnel, nil),
-		tunnel.EXPECT().Done(gomock.Any()),
-		fh.EXPECT().Done(gomock.Any()),
-	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 		rpcAPI.EXPECT().
@@ -476,8 +462,8 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	defer func() {
 		assert.NoError(t, kasPool.Close())
 	}()
-	gff := NewMockGatewayFinderFactory(ctrl)
-	gff.EXPECT().
+	rp := NewMockRouterPlugin(ctrl)
+	rp.EXPECT().
 		GatewayFinderForStream(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
 			ctx := stream.Context()
@@ -498,10 +484,19 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 			)
 			return gf, l, testhelpers.AgentID, nil
 		})
+	gomock.InOrder(
+		rp.EXPECT().
+			FindTunnel(gomock.Any(), gomock.Any()).
+			Return(true, log, fh, nil),
+		fh.EXPECT().
+			Get(gomock.Any()).
+			Return(tunnel, nil),
+		tunnel.EXPECT().Done(gomock.Any()),
+		fh.EXPECT().Done(gomock.Any()),
+	)
 
 	r := &Router{
-		gatewayFinder:     gff,
-		tunnelFinder:      finder,
+		plugin:            rp,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
@@ -537,5 +532,5 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 }
 
 func routingMetadata() metadata.MD {
-	return metadata.Pairs(RoutingAgentIDMetadataKey, strconv.FormatInt(testhelpers.AgentID, 10))
+	return metadata.Pairs(RoutingHopPrefix+"test", "some data")
 }

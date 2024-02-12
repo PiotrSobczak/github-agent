@@ -2,7 +2,6 @@ package tunserver
 
 import (
 	"context"
-	"strconv"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
@@ -10,20 +9,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/status"
 )
 
 const (
-	// routingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
+	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
 	// the gateway kas instances and not passed along to agentk.
-	routingHopPrefix = "kas-hop-"
-	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
-	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
-	// that is forwarding the request to an agentk.
-	// TODO move to ../kas
-	RoutingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
+	RoutingHopPrefix = "kas-hop-"
 
 	routingDurationMetricName = "tunnel_routing_duration"
 	routingTimeoutMetricName  = "tunnel_routing_timeout_total"
@@ -41,27 +32,20 @@ type FindHandle interface {
 	Done(ctx context.Context)
 }
 
-type TunnelFinder interface {
-	// FindTunnel starts searching for a tunnel to a matching agentk.
-	// Found tunnel is:
-	// - to an agent with provided id.
-	// - supports handling provided gRPC service and method.
-	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
-	// returned FindHandle object.
-	FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, FindHandle)
-}
-
-type GatewayFinderFactory interface {
+type RouterPlugin interface {
 	// GatewayFinderForStream
 	// It returns an error, compatible with gRPC status package.
 	GatewayFinderForStream(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
+	// FindTunnel starts searching for a tunnel to a matching tunclient.
+	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
+	// returned FindHandle object.
+	FindTunnel(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)
 }
 
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
-	gatewayFinder GatewayFinderFactory
-	tunnelFinder  TunnelFinder
+	plugin RouterPlugin
 	// internalServer is the internal gRPC server for use inside of kas.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	internalServer grpc.ServiceRegistrar
@@ -74,7 +58,7 @@ type Router struct {
 	tunnelFindTimeout time.Duration
 }
 
-func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
+func NewRouter(plugin RouterPlugin,
 	internalServer, privateAPIServer grpc.ServiceRegistrar,
 	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	routingDuration, timeoutCounter, err := constructKASRoutingMetrics(dm)
@@ -82,8 +66,7 @@ func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
 		return nil, err
 	}
 	return &Router{
-		gatewayFinder:     gatewayFinder,
-		tunnelFinder:      tunnelFinder,
+		plugin:            plugin,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,
 		tracer:            tp.Tracer(routerTracerName),
@@ -153,17 +136,4 @@ func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.Ser
 		Streams:     streams,
 		Metadata:    in.Metadata,
 	}
-}
-
-// TODO: this will be removed once the refactoring is done.
-func agentIDFromMeta(md metadata.MD) (int64, error) {
-	val := md.Get(RoutingAgentIDMetadataKey)
-	if len(val) != 1 {
-		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", RoutingAgentIDMetadataKey, len(val))
-	}
-	agentID, err := strconv.ParseInt(val[0], 10, 64)
-	if err != nil {
-		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", RoutingAgentIDMetadataKey)
-	}
-	return agentID, nil
 }
