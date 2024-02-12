@@ -60,8 +60,8 @@ type RouterPlugin interface {
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
-	gatewayFinder RouterPlugin
-	tunnelFinder  TunnelFinder
+	plugin       RouterPlugin
+	tunnelFinder TunnelFinder
 	// internalServer is the internal gRPC server for use inside of kas.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	internalServer grpc.ServiceRegistrar
@@ -74,7 +74,7 @@ type Router struct {
 	tunnelFindTimeout time.Duration
 }
 
-func NewRouter(gatewayFinder RouterPlugin, tunnelFinder TunnelFinder,
+func NewRouter(plugin RouterPlugin, tunnelFinder TunnelFinder,
 	internalServer, privateAPIServer grpc.ServiceRegistrar,
 	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	routingDuration, timeoutCounter, err := constructKASRoutingMetrics(dm)
@@ -82,7 +82,7 @@ func NewRouter(gatewayFinder RouterPlugin, tunnelFinder TunnelFinder,
 		return nil, err
 	}
 	return &Router{
-		gatewayFinder:     gatewayFinder,
+		plugin:            plugin,
 		tunnelFinder:      tunnelFinder,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,

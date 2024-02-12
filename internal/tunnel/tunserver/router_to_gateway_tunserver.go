@@ -54,7 +54,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 	findCtx, span := r.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
-	gf, log, agentID, err := r.gatewayFinder.GatewayFinderForStream(stream, rpcAPI)
+	gf, log, agentID, err := r.plugin.GatewayFinderForStream(stream, rpcAPI)
 	if err != nil {
 		return ReadyGateway{}, nil, err
 	}

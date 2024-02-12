@@ -321,7 +321,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		})
 
 	r := &Router{
-		gatewayFinder:     rp,
+		plugin:            rp,
 		tunnelFinder:      finder,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,
@@ -500,7 +500,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		})
 
 	r := &Router{
-		gatewayFinder:     rp,
+		plugin:            rp,
 		tunnelFinder:      finder,
 		internalServer:    internalServer,
 		privateAPIServer:  privateAPIServer,
