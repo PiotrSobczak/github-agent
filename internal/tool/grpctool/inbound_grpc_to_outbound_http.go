@@ -23,7 +23,7 @@ type InboundGRPCToOutboundHTTPStream interface {
 }
 
 type HandleProcessingErrorFunc func(msg string, err error)
-type HandleIoErrorFunc func(msg string, err error) error
+type HandleIOErrorFunc func(msg string, err error) error
 
 type DoResponse struct {
 	// Resp is the server's response to a request.
@@ -44,7 +44,7 @@ type HTTPDo func(ctx context.Context, header *HttpRequest_Header, body io.Reader
 type InboundGRPCToOutboundHTTP struct {
 	Log                   *zap.Logger
 	HandleProcessingError HandleProcessingErrorFunc
-	HandleIoError         HandleIoErrorFunc
+	HandleIOError         HandleIOErrorFunc
 	HTTPDo                HTTPDo
 }
 
@@ -317,5 +317,5 @@ func (x *InboundGRPCToOutboundHTTP) maybeHandleIoError(msg string, err error) er
 }
 
 func (x *InboundGRPCToOutboundHTTP) handleIoError(msg string, err error) error {
-	return x.HandleIoError("gRPC -> HTTP: "+msg, err)
+	return x.HandleIOError("gRPC -> HTTP: "+msg, err)
 }

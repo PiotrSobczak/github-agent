@@ -32,7 +32,7 @@ func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
 		HandleProcessingError: func(msg string, err error) {
 			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, msg, err)
 		},
-		HandleIoError: func(msg string, err error) error {
+		HandleIOError: func(msg string, err error) error {
 			return rpcAPI.HandleIOError(log, msg, err)
 		},
 		HTTPDo: s.httpDo,
