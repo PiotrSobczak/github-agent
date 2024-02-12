@@ -170,9 +170,9 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 	if err != nil && err != earlyExitError { // nolint: errorlint
 		if writeFailed {
 			// there is likely a connection problem so the client will likely not receive this
-			return headerWritten, responseStatusCode, x.handleIoError("failed to write HTTP response", err)
+			return headerWritten, responseStatusCode, x.handleIOError("failed to write HTTP response", err)
 		}
-		return headerWritten, responseStatusCode, x.handleIoError("failed to read gRPC response", err)
+		return headerWritten, responseStatusCode, x.handleIOError("failed to read gRPC response", err)
 	}
 	return headerWritten, responseStatusCode, nil
 }
@@ -237,7 +237,7 @@ func (x *InboundHTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestCl
 				break
 			}
 			// There is likely a connection problem so the client will likely not receive this
-			return x.handleIoError("failed to read request body", readErr)
+			return x.handleIOError("failed to read request body", readErr)
 		}
 	}
 	return nil
@@ -246,7 +246,7 @@ func (x *InboundHTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestCl
 func (x *InboundHTTPToOutboundGRPC) sendCloseSend(outboundClient HTTPRequestClient) *ErrResp {
 	err := outboundClient.CloseSend()
 	if err != nil {
-		return x.handleIoError("failed to send close frame", err)
+		return x.handleIOError("failed to send close frame", err)
 	}
 	return nil
 }
@@ -257,12 +257,12 @@ func (x *InboundHTTPToOutboundGRPC) send(client HTTPRequestClient, errMsg string
 		if err == io.EOF { // nolint:errorlint
 			_, err = client.Recv()
 		}
-		return x.handleIoError(errMsg, err)
+		return x.handleIOError(errMsg, err)
 	}
 	return nil
 }
 
-func (x *InboundHTTPToOutboundGRPC) handleIoError(msg string, err error) *ErrResp {
+func (x *InboundHTTPToOutboundGRPC) handleIOError(msg string, err error) *ErrResp {
 	msg = "HTTP->gRPC: " + msg
 	x.Log.Debug(msg, logz.Error(err))
 	return &ErrResp{
@@ -293,14 +293,14 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	defer func() {
 		err = conn.Close()
 		if err != nil && errRet == nil {
-			errRet = x.handleIoError("failed to close upgraded connection", err)
+			errRet = x.handleIOError("failed to close upgraded connection", err)
 		}
 	}()
 	// Hijack() docs say we are responsible for managing connection deadlines and a deadline may be set already.
 	// We clear the read deadline here because we don't know if the client will be sending any data to us soon.
 	err = conn.SetReadDeadline(time.Time{})
 	if err != nil {
-		return x.handleIoError("failed to clear connection read deadline", err)
+		return x.handleIOError("failed to clear connection read deadline", err)
 	}
 	// We don't care if a write deadline is set already, we just wrap the connection in a wrapper that
 	// will each time set a new deadline before performing an actual write.
@@ -310,7 +310,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	r, err := decoupleReader(bufrw.Reader, conn)
 	if err != nil {
-		return x.handleIoError("failed to read buffered data", err)
+		return x.handleIOError("failed to read buffered data", err)
 	}
 	p := InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
@@ -322,7 +322,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	err = p.Pipe()
 	if err != nil {
-		return x.handleIoError("failed to pipe upgraded connection streams", err)
+		return x.handleIOError("failed to pipe upgraded connection streams", err)
 	}
 	return nil
 }

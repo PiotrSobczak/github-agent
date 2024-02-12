@@ -191,7 +191,7 @@ func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentID int
 	log.Error(msg, logz.Error(err))
 }
 
-func (a *serverRPCAPIForTest) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPIForTest) HandleIOError(log *zap.Logger, msg string, err error) error {
 	log.Debug(msg, logz.Error(err))
-	return grpctool.HandleIoError(msg, err)
+	return grpctool.HandleIOError(msg, err)
 }

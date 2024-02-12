@@ -604,7 +604,7 @@ func TestGRPC2HTTP_ErrorReceivingHeader(t *testing.T) {
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},
-		HandleIoError: func(msg string, err error) error {
+		HandleIOError: func(msg string, err error) error {
 			t.Error(msg, err)
 			return nil
 		},
@@ -669,7 +669,7 @@ func makeGRPC2http(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGRPCToOutbo
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},
-		HandleIoError: func(msg string, err error) error {
+		HandleIOError: func(msg string, err error) error {
 			t.Error(msg, err)
 			return nil
 		},

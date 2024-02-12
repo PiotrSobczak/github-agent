@@ -84,7 +84,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 				Project: &rpc.Project{Id: project.FullPath},
 			})
 			if err != nil {
-				_ = rpcAPI.HandleIoError(log, fmt.Sprintf("failed to send reconcile message for project %s", project.FullPath), err)
+				_ = rpcAPI.HandleIOError(log, fmt.Sprintf("failed to send reconcile message for project %s", project.FullPath), err)
 			}
 		}
 	})

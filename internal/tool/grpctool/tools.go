@@ -16,7 +16,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func HandleIoError(msg string, err error) error {
+func HandleIOError(msg string, err error) error {
 	if IsStatusError(err) {
 		s := status.Convert(err).Proto()
 		s.Message = fmt.Sprintf("%s: %s", msg, s.Message)

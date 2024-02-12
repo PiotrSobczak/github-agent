@@ -41,9 +41,9 @@ type RPCAPI interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
 	HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error)
-	// HandleIoError can be used to handle I/O error produced by gRPC Send(), Recv() methods or any other I/O error.
+	// HandleIOError can be used to handle I/O error produced by gRPC Send(), Recv() methods or any other I/O error.
 	// It returns an error, compatible with gRPC status package.
-	HandleIoError(log *zap.Logger, msg string, err error) error
+	HandleIOError(log *zap.Logger, msg string, err error) error
 	// PollWithBackoff runs f every duration given by BackoffManager.
 	//
 	// PollWithBackoff should be used by the top-level polling, so that it can be gracefully interrupted

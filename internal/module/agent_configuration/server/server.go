@@ -130,7 +130,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		})
 		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)
 		if err != nil {
-			return rpcAPI.HandleIoError(log, "config: failed to send config", err), retry.Done
+			return rpcAPI.HandleIOError(log, "config: failed to send config", err), retry.Done
 		}
 		lastProcessedCommitID = info.CommitID
 		return nil, retry.Continue

@@ -286,7 +286,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
-			_ = f.rpcAPI.HandleIoError(log, "SendMsg(StartStreaming)", err)
+			_ = f.rpcAPI.HandleIOError(log, "SendMsg(StartStreaming)", err)
 			return nil, retry.Backoff
 		}
 		f.done = true

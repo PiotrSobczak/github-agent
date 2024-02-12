@@ -39,7 +39,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 			},
 		})
 		if err != nil {
-			return rpcAPI.HandleIoError(log, "SendMsg(GatewayResponse_NoTunnel) failed", err)
+			return rpcAPI.HandleIOError(log, "SendMsg(GatewayResponse_NoTunnel) failed", err)
 		}
 	}
 	tun, err := findHandle.Get(ctx)
@@ -53,7 +53,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		},
 	})
 	if err != nil {
-		return rpcAPI.HandleIoError(log, "SendMsg(GatewayResponse_TunnelReady) failed", err)
+		return rpcAPI.HandleIOError(log, "SendMsg(GatewayResponse_TunnelReady) failed", err)
 	}
 	var start rpc.StartStreaming
 	err = stream.RecvMsg(&start)
@@ -134,7 +134,7 @@ func (c *wrappingCallback) Error(stat *statuspb.Status) error {
 func (c *wrappingCallback) sendMsg(errMsg string, msg *rpc.GatewayResponse) error {
 	err := c.stream.SendMsg(msg)
 	if err != nil {
-		return c.rpcAPI.HandleIoError(c.log, errMsg, err)
+		return c.rpcAPI.HandleIOError(c.log, errMsg, err)
 	}
 	return nil
 }

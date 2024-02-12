@@ -41,40 +41,40 @@ func (m *MockRPCAPI) EXPECT() *MockRPCAPIMockRecorder {
 	return m.recorder
 }
 
-// HandleIoError mocks base method.
-func (m *MockRPCAPI) HandleIoError(arg0 *zap.Logger, arg1 string, arg2 error) error {
+// HandleIOError mocks base method.
+func (m *MockRPCAPI) HandleIOError(arg0 *zap.Logger, arg1 string, arg2 error) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "HandleIoError", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "HandleIOError", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// HandleIoError indicates an expected call of HandleIoError.
-func (mr *MockRPCAPIMockRecorder) HandleIoError(arg0, arg1, arg2 any) *MockRPCAPIHandleIoErrorCall {
+// HandleIOError indicates an expected call of HandleIOError.
+func (mr *MockRPCAPIMockRecorder) HandleIOError(arg0, arg1, arg2 any) *MockRPCAPIHandleIOErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIoError", reflect.TypeOf((*MockRPCAPI)(nil).HandleIoError), arg0, arg1, arg2)
-	return &MockRPCAPIHandleIoErrorCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIOError", reflect.TypeOf((*MockRPCAPI)(nil).HandleIOError), arg0, arg1, arg2)
+	return &MockRPCAPIHandleIOErrorCall{Call: call}
 }
 
-// MockRPCAPIHandleIoErrorCall wrap *gomock.Call
-type MockRPCAPIHandleIoErrorCall struct {
+// MockRPCAPIHandleIOErrorCall wrap *gomock.Call
+type MockRPCAPIHandleIOErrorCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRPCAPIHandleIoErrorCall) Return(arg0 error) *MockRPCAPIHandleIoErrorCall {
+func (c *MockRPCAPIHandleIOErrorCall) Return(arg0 error) *MockRPCAPIHandleIOErrorCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRPCAPIHandleIoErrorCall) Do(f func(*zap.Logger, string, error) error) *MockRPCAPIHandleIoErrorCall {
+func (c *MockRPCAPIHandleIOErrorCall) Do(f func(*zap.Logger, string, error) error) *MockRPCAPIHandleIOErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRPCAPIHandleIoErrorCall) DoAndReturn(f func(*zap.Logger, string, error) error) *MockRPCAPIHandleIoErrorCall {
+func (c *MockRPCAPIHandleIOErrorCall) DoAndReturn(f func(*zap.Logger, string, error) error) *MockRPCAPIHandleIOErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
