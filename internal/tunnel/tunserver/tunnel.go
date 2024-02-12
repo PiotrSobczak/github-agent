@@ -111,7 +111,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 			},
 		})
 		if err != nil {
-			err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_RequestInfo)", err)
+			err = rpcAPI.HandleIOError(log, "Send(ConnectResponse_RequestInfo)", err)
 			return err, err
 		}
 		// Outside the loop to allocate once vs on each message
@@ -132,7 +132,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 				},
 			})
 			if err != nil {
-				err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_Message)", err)
+				err = rpcAPI.HandleIOError(log, "Send(ConnectResponse_Message)", err)
 				return err, err
 			}
 		}
@@ -142,7 +142,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 			},
 		})
 		if err != nil {
-			err = rpcAPI.HandleIoError(log, "Send(ConnectResponse_CloseSend)", err)
+			err = rpcAPI.HandleIOError(log, "Send(ConnectResponse_CloseSend)", err)
 			return err, err
 		}
 		return nil, nil

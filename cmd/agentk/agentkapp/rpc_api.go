@@ -19,7 +19,7 @@ func (a *agentRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg 
 	handleProcessingError(a.StreamCtx, log, agentID, msg, err)
 }
 
-func (a *agentRPCAPI) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *agentRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {
 	// The problem is almost certainly with the client's connection.
 	// Still log it on Debug.
 	log.Debug(msg, logz.Error(err))

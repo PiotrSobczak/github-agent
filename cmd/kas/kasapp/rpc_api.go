@@ -30,7 +30,7 @@ func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg
 	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err)
 }
 
-func (a *serverRPCAPI) HandleIoError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {
 	// The problem is almost certainly with the client's connection.
 	// Still log it on Debug.
 	log.Debug(msg, logz.Error(err))

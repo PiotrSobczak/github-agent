@@ -149,7 +149,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		log.Info("GitOps: new commit")
 		err = s.sendObjectsToSynchronizeHeader(server, commitToSynchronize, projectInfo.ProjectID)
 		if err != nil {
-			return rpcAPI.HandleIoError(log, "GitOps: failed to send header for objects to synchronize", err), retry.Done
+			return rpcAPI.HandleIOError(log, "GitOps: failed to send header for objects to synchronize", err), retry.Done
 		}
 		filesVisited, filesSent, err := s.sendObjectsToSynchronizeBody(log, rpcAPI, req, server, agentInfo.ID, projectInfo, commitToSynchronize) // nolint: contextcheck
 		if err != nil {
@@ -157,7 +157,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		}
 		err = s.sendObjectsToSynchronizeTrailer(server)
 		if err != nil {
-			return rpcAPI.HandleIoError(log, "GitOps: failed to send trailer for objects to synchronize", err), retry.Done
+			return rpcAPI.HandleIOError(log, "GitOps: failed to send trailer for objects to synchronize", err), retry.Done
 		}
 		log.Info("GitOps: fetched files", logz.NumberOfFilesVisited(filesVisited), logz.NumberOfFilesSent(filesSent))
 		s.syncCount.Inc()
@@ -223,7 +223,7 @@ func (s *server) sendObjectsToSynchronizeBody(
 	handleErr := func(err error) (uint32 /* files visited */, uint32 /* files sent */, error) {
 		switch {
 		case v.sendFailed:
-			return vCounting.FilesVisited, vCounting.FilesSent, rpcAPI.HandleIoError(log, "GitOps: failed to send objects to synchronize", err)
+			return vCounting.FilesVisited, vCounting.FilesSent, rpcAPI.HandleIOError(log, "GitOps: failed to send objects to synchronize", err)
 		case isUserError(err):
 			err = errz.NewUserErrorWithCause(err, "manifest file")
 			rpcAPI.HandleProcessingError(log, agentID, "GitOps: failed to get objects to synchronize", err)
