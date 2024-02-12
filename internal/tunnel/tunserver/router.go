@@ -16,14 +16,14 @@ import (
 )
 
 const (
-	// routingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
+	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
 	// the gateway kas instances and not passed along to agentk.
-	routingHopPrefix = "kas-hop-"
+	RoutingHopPrefix = "kas-hop-"
 	// RoutingAgentIDMetadataKey is used to pass destination agent id in request metadata
 	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
 	// that is forwarding the request to an agentk.
 	// TODO move to ../kas
-	RoutingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
+	RoutingAgentIDMetadataKey = RoutingHopPrefix + "routing-agent-id"
 
 	routingDurationMetricName = "tunnel_routing_duration"
 	routingTimeoutMetricName  = "tunnel_routing_timeout_total"

@@ -75,7 +75,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 func removeHopMeta(md metadata.MD) metadata.MD {
 	md = md.Copy()
 	for k := range md {
-		if strings.HasPrefix(k, routingHopPrefix) {
+		if strings.HasPrefix(k, RoutingHopPrefix) {
 			delete(md, k)
 		}
 	}
