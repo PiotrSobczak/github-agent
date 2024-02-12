@@ -256,7 +256,7 @@ oci_pull(
 # debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian12
 oci_pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:dcc1690cf35ecb2cc4869ed45494d0d6ca58a66b989810e67abe0d405b23eb9c",
+    digest = "sha256:6f48e2b7225cf09a7c9b813910518d16c9517d76f65ebf306c742eb0e21d1ae4",
     image = "gcr.io/distroless/base-debian12",
     platforms = [
         "linux/amd64",
