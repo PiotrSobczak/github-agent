@@ -45,9 +45,10 @@ danger-review:
     - echo "build --show_timestamps" >> .bazelrc
     - echo "common --http_timeout_scaling=3.0" >> .bazelrc
     - |
-      if [[ -f "$GOOGLE_APPLICATION_CREDENTIALS" ]]; then
+      if [[ -f "$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS" ]]; then
+        export GOOGLE_APPLICATION_CREDENTIALS="$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS"
         echo "build --google_default_credentials" >> .bazelrc
-        echo "build --remote_cache=https://storage.googleapis.com/gitlab-kubernetes-test-bucket/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
+        echo "build --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
         echo "build --remote_download_minimal" >> .bazelrc
         echo "run --remote_download_outputs=toplevel" >> .bazelrc
       fi
