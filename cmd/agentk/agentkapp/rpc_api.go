@@ -23,5 +23,5 @@ func (a *agentRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) erro
 	// The problem is almost certainly with the client's connection.
 	// Still log it on Debug.
 	log.Debug(msg, logz.Error(err))
-	return grpctool.HandleIoError(msg, err)
+	return grpctool.HandleIOError(msg, err)
 }

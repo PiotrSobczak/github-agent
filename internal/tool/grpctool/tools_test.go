@@ -151,7 +151,7 @@ func TestHandleIoError(t *testing.T) {
 	}
 	for i, tc := range tests {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
-			actual := grpctool.HandleIoError("msg", tc.in)
+			actual := grpctool.HandleIOError("msg", tc.in)
 			assert.Equal(t, tc.expected.Error(), actual.Error())
 		})
 	}
