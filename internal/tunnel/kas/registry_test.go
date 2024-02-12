@@ -40,9 +40,8 @@ const (
 )
 
 var (
-	_ Handler                = &Registry{}
-	_ tunserver.TunnelFinder = &Registry{}
-	_ Querier                = &Registry{}
+	_ Handler = &Registry{}
+	_ Querier = &Registry{}
 )
 
 func TestStopUnregistersAllConnections(t *testing.T) {

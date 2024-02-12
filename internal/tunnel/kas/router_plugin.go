@@ -20,9 +20,17 @@ var (
 	_ tunserver.RouterPlugin = (*RouterPlugin)(nil)
 )
 
+const (
+	// routingAgentIDMetadataKey is used to pass destination agent id in request metadata
+	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
+	// that is forwarding the request to an agentk.
+	routingAgentIDMetadataKey = tunserver.RoutingHopPrefix + "routing-agent-id"
+)
+
 type RouterPlugin struct {
 	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
+	TunnelRegistry        *Registry
 	OwnPrivateAPIURL      string
 	PollConfig            retry.PollConfigFactory
 	TryNewGatewayInterval time.Duration
@@ -52,15 +60,33 @@ func (p *RouterPlugin) GatewayFinderForStream(stream grpc.ServerStream, rpcAPI m
 	return gf, log, agentID, nil
 }
 
+func (p *RouterPlugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *zap.Logger, tunserver.FindHandle, error) {
+	ctx := stream.Context()
+	md, _ := metadata.FromIncomingContext(ctx)
+	agentID, err := agentIDFromMeta(md)
+	if err != nil {
+		return false, nil, nil, err
+	}
+	sts := grpc.ServerTransportStreamFromContext(ctx)
+	service, method := grpctool.SplitGRPCMethod(sts.Method())
+	log := rpcAPI.Log().With(logz.AgentID(agentID))
+	found, handle := p.TunnelRegistry.FindTunnel(ctx, agentID, service, method)
+	return found, log, handle, nil
+}
+
+func RoutingMetadata(agentID int64) metadata.MD {
+	return metadata.Pairs(routingAgentIDMetadataKey, strconv.FormatInt(agentID, 10))
+}
+
 // agentIDFromMeta returns agent ID or an gRPC status error.
 func agentIDFromMeta(md metadata.MD) (int64, error) {
-	val := md.Get(tunserver.RoutingAgentIDMetadataKey)
+	val := md.Get(routingAgentIDMetadataKey)
 	if len(val) != 1 {
-		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", tunserver.RoutingAgentIDMetadataKey, len(val))
+		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", routingAgentIDMetadataKey, len(val))
 	}
 	agentID, err := strconv.ParseInt(val[0], 10, 64)
 	if err != nil {
-		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", tunserver.RoutingAgentIDMetadataKey)
+		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", routingAgentIDMetadataKey)
 	}
 	return agentID, nil
 }

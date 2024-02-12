@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
@@ -307,7 +308,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 }
 
 type serverTestingServer struct {
-	tunnelFinder tunserver.TunnelFinder
+	registry *kas.Registry
 }
 
 func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerStream) error {
@@ -315,7 +316,7 @@ func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerS
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGRPCMethod(sts.Method())
-	_, th := s.tunnelFinder.FindTunnel(ctx, testhelpers.AgentID, service, method)
+	_, th := s.registry.FindTunnel(ctx, testhelpers.AgentID, service, method)
 	defer th.Done(ctx)
 	tun, err := th.Get(ctx)
 	if err != nil {

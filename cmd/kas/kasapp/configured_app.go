@@ -262,11 +262,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&kas.RouterPlugin{
 			KASPool:               privateAPISrv.kasPool,
 			GatewayQuerier:        gatewayQuerier,
+			TunnelRegistry:        agentSrv.tunnelRegistry,
 			OwnPrivateAPIURL:      privateAPISrv.ownURL,
 			PollConfig:            pollConfig,
 			TryNewGatewayInterval: routingTryNewKASInterval,
 		},
-		agentSrv.tunnelRegistry,
 		internalSrv.server,
 		privateAPISrv,
 		routingTunnelFindTimeout,

@@ -85,7 +85,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	require.NoError(t, err)
 
 	registerTestingServer(internalServer, &serverTestingServer{
-		tunnelFinder: tunnelRegistry,
+		registry: tunnelRegistry,
 	})
 
 	return func(ctx context.Context) error {
