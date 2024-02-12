@@ -51,7 +51,7 @@ type TunnelFinder interface {
 	FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, FindHandle)
 }
 
-type GatewayFinderFactory interface {
+type RouterPlugin interface {
 	// GatewayFinderForStream
 	// It returns an error, compatible with gRPC status package.
 	GatewayFinderForStream(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
@@ -60,7 +60,7 @@ type GatewayFinderFactory interface {
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
-	gatewayFinder GatewayFinderFactory
+	gatewayFinder RouterPlugin
 	tunnelFinder  TunnelFinder
 	// internalServer is the internal gRPC server for use inside of kas.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
@@ -74,7 +74,7 @@ type Router struct {
 	tunnelFindTimeout time.Duration
 }
 
-func NewRouter(gatewayFinder GatewayFinderFactory, tunnelFinder TunnelFinder,
+func NewRouter(gatewayFinder RouterPlugin, tunnelFinder TunnelFinder,
 	internalServer, privateAPIServer grpc.ServiceRegistrar,
 	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
 	routingDuration, timeoutCounter, err := constructKASRoutingMetrics(dm)

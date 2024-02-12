@@ -17,7 +17,7 @@ import (
 )
 
 var (
-	_ tunserver.GatewayFinderFactory = (*GatewayFinderFactory)(nil)
+	_ tunserver.RouterPlugin = (*GatewayFinderFactory)(nil)
 )
 
 type GatewayFinderFactory struct {
