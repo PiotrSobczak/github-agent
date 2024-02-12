@@ -54,7 +54,7 @@ func (x *InboundGRPCToOutboundHTTP) Pipe(inbound InboundGRPCToOutboundHTTPStream
 		if upgradeConn != nil {
 			err := upgradeConn.Close()
 			if retErr == nil {
-				retErr = x.maybeHandleIoError("error closing connection", err)
+				retErr = x.maybeHandleIOError("error closing connection", err)
 			}
 		}
 	}()
@@ -158,13 +158,13 @@ func (x *InboundGRPCToOutboundHTTP) pipeInboundToOutbound(inbound InboundGRPCToO
 				return status.Errorf(codes.Internal, "unexpected HttpRequest_Data message received")
 			}
 			_, err := pw.Write(data.Data)
-			return x.maybeHandleIoError("request body write", err)
+			return x.maybeHandleIOError("request body write", err)
 		}),
 		WithCallback(HTTPRequestTrailerFieldNumber, func(trailer *HttpRequest_Trailer) error {
 			if isUpgrade {
 				// Nothing more to send, close the write end of the pipe
 				err := pw.Close()
-				return x.maybeHandleIoError("request body close", err)
+				return x.maybeHandleIOError("request body close", err)
 			}
 			// Nothing to do
 			return nil
@@ -187,13 +187,13 @@ func (x *InboundGRPCToOutboundHTTP) pipeInboundToOutbound(inbound InboundGRPCToO
 				upgradeConn = r.UpgradeConn
 			}
 			_, err := upgradeConn.Write(data.Data)
-			return x.maybeHandleIoError("upgrade request write", err)
+			return x.maybeHandleIOError("upgrade request write", err)
 		}),
 		WithEOFCallback(func() error {
 			if !isUpgrade {
 				// Nothing more to send, close the write end of the pipe
 				err := pw.Close()
-				return x.maybeHandleIoError("request body close", err)
+				return x.maybeHandleIOError("request body close", err)
 			}
 			return nil
 		}),
@@ -225,7 +225,7 @@ func (x *InboundGRPCToOutboundHTTP) pipeOutboundToInbound(inbound InboundGRPCToO
 		},
 	})
 	if err != nil {
-		return x.handleIoError("SendMsg(HttpResponse_Trailer) failed", err)
+		return x.handleIOError("SendMsg(HttpResponse_Trailer) failed", err)
 	}
 	if isUpgrade && r.Resp.StatusCode == http.StatusSwitchingProtocols {
 		// Only stream if upgrade was requested AND outbound server is switching protocols.
@@ -238,7 +238,7 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 	defer func() {
 		err := resp.Body.Close()
 		if retErr == nil {
-			retErr = x.maybeHandleIoError("response body close", err)
+			retErr = x.maybeHandleIOError("response body close", err)
 		}
 	}()
 	err := inbound.Send(&HttpResponse{
@@ -253,7 +253,7 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 		},
 	})
 	if err != nil {
-		return x.handleIoError("SendMsg(HttpResponse_Header) failed", err)
+		return x.handleIOError("SendMsg(HttpResponse_Header) failed", err)
 	}
 
 	buffer := memz.Get32k()
@@ -269,14 +269,14 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 				},
 			})
 			if sendErr != nil {
-				return x.handleIoError("SendMsg(HttpResponse_Data) failed", sendErr)
+				return x.handleIOError("SendMsg(HttpResponse_Data) failed", sendErr)
 			}
 		}
 		if readErr != nil {
 			if readErr == io.EOF { // nolint:errorlint
 				break
 			}
-			return x.handleIoError("read HTTP response body", readErr)
+			return x.handleIOError("read HTTP response body", readErr)
 		}
 	}
 	return nil
@@ -296,26 +296,26 @@ func (x *InboundGRPCToOutboundHTTP) sendUpgradeResponseStream(inbound InboundGRP
 				},
 			})
 			if sendErr != nil {
-				return x.handleIoError("SendMsg(HttpResponse_UpgradeData) failed", sendErr)
+				return x.handleIOError("SendMsg(HttpResponse_UpgradeData) failed", sendErr)
 			}
 		}
 		if readErr != nil {
 			if readErr == io.EOF {
 				break
 			}
-			return x.handleIoError("read upgrade response body", readErr)
+			return x.handleIOError("read upgrade response body", readErr)
 		}
 	}
 	return nil
 }
 
-func (x *InboundGRPCToOutboundHTTP) maybeHandleIoError(msg string, err error) error {
+func (x *InboundGRPCToOutboundHTTP) maybeHandleIOError(msg string, err error) error {
 	if err != nil {
-		return x.handleIoError(msg, err)
+		return x.handleIOError(msg, err)
 	}
 	return nil
 }
 
-func (x *InboundGRPCToOutboundHTTP) handleIoError(msg string, err error) error {
+func (x *InboundGRPCToOutboundHTTP) handleIOError(msg string, err error) error {
 	return x.HandleIOError("gRPC -> HTTP: "+msg, err)
 }
