@@ -89,9 +89,9 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		if err != nil {
 			switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
 			case gitaly.NotFound: // ref not found
-				return status.Errorf(codes.NotFound, "Config: repository poll failed: %v", err), retry.Done
+				return status.Errorf(codes.NotFound, "config: repository poll failed: %v", err), retry.Done
 			default:
-				rpcAPI.HandleProcessingError(log, agentInfo.ID, "Config: repository poll failed", err)
+				rpcAPI.HandleProcessingError(log, agentInfo.ID, "config: repository poll failed", err)
 				return nil, retry.Backoff
 			}
 		}
@@ -110,7 +110,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			var ue errz.UserError
 			if errors.As(err, &ue) {
 				// return the error to the client because it's a user error
-				return status.Errorf(codes.FailedPrecondition, "Config: %v", err), retry.Done
+				return status.Errorf(codes.FailedPrecondition, "config: %v", err), retry.Done
 			}
 			return nil, retry.Backoff
 		}
@@ -130,7 +130,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		})
 		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)
 		if err != nil {
-			return rpcAPI.HandleIoError(log, "Config: failed to send config", err), retry.Done
+			return rpcAPI.HandleIoError(log, "config: failed to send config", err), retry.Done
 		}
 		lastProcessedCommitID = info.CommitID
 		return nil, retry.Continue

@@ -188,7 +188,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 	}
 	descriptor, ok := recv.Msg.(*rpc.ConnectRequest_Descriptor_)
 	if !ok {
-		return status.Errorf(codes.InvalidArgument, "Invalid oneof value type: %T", recv.Msg)
+		return status.Errorf(codes.InvalidArgument, "invalid oneof value type: %T", recv.Msg)
 	}
 	retErr := make(chan error, 1)
 	agentID := agentInfo.ID

@@ -79,11 +79,11 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
 			rpcAPI.HandleProcessingError(log, agentID, "Agent connection not found", errors.New(findCtxErr.Error()))
-			return ReadyGateway{}, nil, status.Error(codes.DeadlineExceeded, "Agent connection not found. Is agent up to date and connected?")
+			return ReadyGateway{}, nil, status.Error(codes.DeadlineExceeded, "agent connection not found. Is agent up to date and connected?")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
-			return ReadyGateway{}, nil, status.Errorf(codes.Unavailable, "Find tunnel failed: %v", err)
+			return ReadyGateway{}, nil, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
 	r.routingDuration.Record( // nolint: contextcheck

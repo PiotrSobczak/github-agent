@@ -212,7 +212,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{
 		AgentMeta: mock_modserver.AgentMeta(),
 	}, resp)
-	require.EqualError(t, err, "rpc error: code = NotFound desc = Config: repository poll failed: NotFound: Bla: file/directory/ref not found: some/ref")
+	require.EqualError(t, err, "rpc error: code = NotFound desc = config: repository poll failed: NotFound: Bla: file/directory/ref not found: some/ref")
 }
 
 func TestGetConfiguration_ConfigNotFound(t *testing.T) {
@@ -305,7 +305,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 			err := s.GetConfiguration(&rpc.ConfigurationRequest{
 				AgentMeta: mock_modserver.AgentMeta(),
 			}, resp)
-			assert.EqualError(t, err, fmt.Sprintf("rpc error: code = FailedPrecondition desc = Config: agent configuration file: %v", gitalyErr))
+			assert.EqualError(t, err, fmt.Sprintf("rpc error: code = FailedPrecondition desc = config: agent configuration file: %v", gitalyErr))
 		})
 	}
 }

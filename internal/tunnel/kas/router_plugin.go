@@ -82,11 +82,11 @@ func RoutingMetadata(agentID int64) metadata.MD {
 func agentIDFromMeta(md metadata.MD) (int64, error) {
 	val := md.Get(routingAgentIDMetadataKey)
 	if len(val) != 1 {
-		return 0, status.Errorf(codes.InvalidArgument, "Expecting a single %s, got %d", routingAgentIDMetadataKey, len(val))
+		return 0, status.Errorf(codes.InvalidArgument, "expecting a single %s, got %d", routingAgentIDMetadataKey, len(val))
 	}
 	agentID, err := strconv.ParseInt(val[0], 10, 64)
 	if err != nil {
-		return 0, status.Errorf(codes.InvalidArgument, "Invalid %s", routingAgentIDMetadataKey)
+		return 0, status.Errorf(codes.InvalidArgument, "invalid %s", routingAgentIDMetadataKey)
 	}
 	return agentID, nil
 }

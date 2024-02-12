@@ -67,7 +67,7 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 func TestRouter_UnaryImmediateError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	routingMeta := routingMetadata()
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	tun := NewMockTunnel(ctrl)
@@ -87,7 +87,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	var (
@@ -149,7 +149,7 @@ func TestRouter_StreamHappyPath(t *testing.T) {
 func TestRouter_StreamImmediateError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	routingMeta := routingMetadata()
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	tun := NewMockTunnel(ctrl)
@@ -173,7 +173,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	tun := NewMockTunnel(ctrl)
@@ -203,7 +203,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	tun := NewMockTunnel(ctrl)
@@ -354,7 +354,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	routingMeta := routingMetadata()
 	ctx := metadata.NewOutgoingContext(context.Background(), routingMeta)
 	_, err = client.RequestResponse(ctx, &test.Request{})
-	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = Agent connection not found. Is agent up to date and connected?")
+	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = agent connection not found. Is agent up to date and connected?")
 }
 
 func meta() (metadata.MD, metadata.MD, metadata.MD) {

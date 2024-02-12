@@ -84,6 +84,6 @@ func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAg
 		}, nil
 	default:
 		// Should never happen
-		return nil, status.Errorf(codes.InvalidArgument, "Unexpected field type: %T", req.Request)
+		return nil, status.Errorf(codes.InvalidArgument, "unexpected field type: %T", req.Request)
 	}
 }

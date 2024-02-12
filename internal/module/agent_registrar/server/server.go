@@ -38,7 +38,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
 	if err != nil {
 		rpcAPI.HandleProcessingError(log, agentInfo.ID, "Failed to register agent", err)
-		return nil, status.Error(codes.Unavailable, "Failed to register agent")
+		return nil, status.Error(codes.Unavailable, "failed to register agent")
 	}
 
 	return &rpc.RegisterResponse{}, nil

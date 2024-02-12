@@ -76,5 +76,5 @@ func TestServer_GitPushEvent_FailedPublish(t *testing.T) {
 	})
 
 	// THEN
-	assert.EqualError(t, err, "rpc error: code = Unavailable desc = Failed to publish received git push event: some error")
+	assert.EqualError(t, err, "rpc error: code = Unavailable desc = failed to publish received git push event: some error")
 }

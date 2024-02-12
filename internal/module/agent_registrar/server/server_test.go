@@ -53,7 +53,7 @@ func TestRegister_AgentInfo_Error(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(nil, status.Error(codes.Unavailable, "Failed to register agent"))
+		Return(nil, status.Error(codes.Unavailable, "failed to register agent"))
 
 	resp, err := s.Register(ctx, req)
 	assert.Nil(t, resp)
