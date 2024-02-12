@@ -219,7 +219,7 @@ func testUnaryHappyPath(ctx context.Context, t *testing.T, client test.TestingCl
 }
 
 func TestStreamError(t *testing.T) {
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	ats := &test.GRPCTestingServer{
@@ -240,7 +240,7 @@ func TestStreamError(t *testing.T) {
 }
 
 func TestUnaryError(t *testing.T) {
-	statusWithDetails, err := status.New(codes.InvalidArgument, "Some expected error").
+	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	ats := &test.GRPCTestingServer{

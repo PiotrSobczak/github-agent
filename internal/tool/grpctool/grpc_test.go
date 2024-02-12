@@ -61,7 +61,7 @@ func TestGRPCErrors_ClientCancel_CustomGrpcErrReturn(t *testing.T) {
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
-			return nil, status.Error(codes.Unavailable, "Unavailable :(") // doesn't matter, still turned into Canceled
+			return nil, status.Error(codes.Unavailable, "unavailable :(") // doesn't matter, still turned into Canceled
 		},
 	}
 	conn := setup(t, ats)
@@ -77,7 +77,7 @@ func TestGRPCErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 		UnaryFunc: func(ctx context.Context, request *test.Request) (*test.Response, error) {
 			cancel()
 			<-ctx.Done()
-			return nil, status.Error(codes.Unavailable, "Unavailable :(")
+			return nil, status.Error(codes.Unavailable, "unavailable :(")
 		},
 	}
 	sh := &statsHandler{}
@@ -86,7 +86,7 @@ func TestGRPCErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 			grpc.StatsHandler(sh),
 			grpc.UnaryInterceptor(func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 				resp, err := handler(ctx, req)
-				assert.EqualError(t, err, "rpc error: code = Unavailable desc = Unavailable :(") // Interceptor sees error from the handler
+				assert.EqualError(t, err, "rpc error: code = Unavailable desc = unavailable :(") // Interceptor sees error from the handler
 				return resp, err
 			}),
 		},
@@ -100,7 +100,7 @@ func TestGRPCErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 	defer sh.mu.Unlock()
 
 	assert.Equal(t, 1, sh.times)
-	assert.EqualError(t, sh.err, "rpc error: code = Unavailable desc = Unavailable :(") // StatsHandler too sees error from the handler
+	assert.EqualError(t, sh.err, "rpc error: code = Unavailable desc = unavailable :(") // StatsHandler too sees error from the handler
 }
 
 func TestGRPCErrors_AbruptConnectionDrop(t *testing.T) {

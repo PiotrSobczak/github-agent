@@ -350,7 +350,7 @@ func TestHandleTunnelReturnErrOnInvalidMsg(t *testing.T) {
 	tunnelTracker := mock_tunnel_kas.NewMockTracker(ctrl)
 	r := NewRegistry(zaptest.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, tunnelTracker)
 	err := r.HandleTunnel(context.Background(), testhelpers.AgentInfoObj(), connectServer)
-	assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = Invalid oneof value type: *rpc.ConnectRequest_Header")
+	assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = invalid oneof value type: *rpc.ConnectRequest_Header")
 }
 
 func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
