@@ -59,8 +59,8 @@ func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m ot
 
 func (w *LimiterWrapper) Start(ctx context.Context) (context.Context, func(allowed bool)) {
 	start := time.Now()
-	ctx, span := w.tr.Start(ctx, "limiter", trace.WithSpanKind(trace.SpanKindInternal))
-	return ctx, func(allowed bool) {
+	ctx, span := w.tr.Start(ctx, "limiter", trace.WithSpanKind(trace.SpanKindInternal)) // nolint:spancheck
+	return ctx, func(allowed bool) {                                                    // nolint:spancheck
 		duration := float64(time.Since(start)) / float64(time.Second)
 		// Pass background context because we always want to record the duration.
 		w.hist.Record(context.Background(), duration, otelmetric.WithAttributeSet(attribute.NewSet(

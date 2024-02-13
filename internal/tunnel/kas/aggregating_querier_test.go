@@ -117,7 +117,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 		case 1:
 			assert.Equal(t, []string{"url2"}, kasURLs) // second call
 		default:
-			assert.FailNow(t, "unexpected invocation")
+			assert.Fail(t, "unexpected invocation")
 		}
 		count1++
 	})
