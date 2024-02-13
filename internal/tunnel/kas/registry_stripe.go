@@ -422,7 +422,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 			ftr.retTun <- nil
 		}
 	}
-	r.findRequestsByAgentID = map[int64]map[*findTunnelRequest]struct{}{} // TODO use clear() in Go 1.21
+	clear(r.findRequestsByAgentID)
 
 	// 2. Abort all tunnels
 	var wg wait.Group
@@ -449,7 +449,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		wg.Start(unregister) // do I/O concurrently
 		waitForIOs = append(waitForIOs, waitForIO)
 	}
-	r.tunsByAgentID = make(map[int64]agentID2tunInfo) // TODO use clear() in Go 1.21
+	clear(r.tunsByAgentID)
 
 	for _, w := range waitForIOs {
 		<-w // wait for the current (un)registration I/O to finish
