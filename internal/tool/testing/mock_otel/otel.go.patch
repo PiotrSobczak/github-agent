@@ -1,5 +1,5 @@
---- otel.go	2024-02-05 08:54:22
-+++ otel_fixed.go	2024-02-05 08:52:54
+--- otel.go	2024-02-13 07:35:44
++++ otel_fixed.go	2024-02-13 07:36:46
 @@ -14,11 +14,13 @@
  	reflect "reflect"
  
@@ -24,9 +24,9 @@
  }
 @@ -750,6 +753,7 @@
  
- // MockInt64Histogram is a mock of Int64Histogram interface.
- type MockInt64Histogram struct {
-+	embedded.Int64Histogram
+ // MockInt64Counter is a mock of Int64Counter interface.
+ type MockInt64Counter struct {
++	embedded.Int64Counter
  	ctrl     *gomock.Controller
- 	recorder *MockInt64HistogramMockRecorder
+ 	recorder *MockInt64CounterMockRecorder
  }
