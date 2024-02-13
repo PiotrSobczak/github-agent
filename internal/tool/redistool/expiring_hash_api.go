@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	scanAndGCDeletedKeysMetricName               = "redis_expiring_hash_api_scan_and_gc_deleted_keys"
+	scanAndGCDeletedKeysMetricName               = "redis_expiring_hash_api_scan_and_gc_deleted_keys_count"
 	expiringHashNameKey            attribute.Key = "expiring_hash_name"
 	redisKeyNameKey                attribute.Key = "key"
 )
@@ -29,15 +29,15 @@ type ExpiringHashAPI[K1 any, K2 any] interface {
 type ScanAndGCCallback func(rawHashKey string, value []byte, err error) (bool /* done */, error)
 
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
-	Client                 rueidis.Client
-	Key1ToRedisKey         KeyToRedisKey[K1]
-	Key2ToRedisKey         KeyToRedisKey[K2]
-	gcHist                 otelmetric.Int64Histogram
-	gcHistRecordAttributes attribute.Set
+	Client                    rueidis.Client
+	Key1ToRedisKey            KeyToRedisKey[K1]
+	Key2ToRedisKey            KeyToRedisKey[K2]
+	gcCounter                 otelmetric.Int64Counter
+	gcCounterRecordAttributes attribute.Set
 }
 
 func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1], key2ToRedisKey KeyToRedisKey[K2], m otelmetric.Meter) (*RedisExpiringHashAPI[K1, K2], error) {
-	gcHist, err := m.Int64Histogram(
+	gcCounter, err := m.Int64Counter(
 		scanAndGCDeletedKeysMetricName,
 		otelmetric.WithDescription("Amount of keys that have been garbage collected in a single 'ScanAndGC' pass"),
 	)
@@ -46,11 +46,11 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 	}
 
 	return &RedisExpiringHashAPI[K1, K2]{
-		Client:                 client,
-		Key1ToRedisKey:         key1ToRedisKey,
-		Key2ToRedisKey:         key2ToRedisKey,
-		gcHist:                 gcHist,
-		gcHistRecordAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
+		Client:                    client,
+		Key1ToRedisKey:            key1ToRedisKey,
+		Key2ToRedisKey:            key2ToRedisKey,
+		gcCounter:                 gcCounter,
+		gcCounterRecordAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
 	}, nil
 }
 
@@ -100,6 +100,6 @@ func (h *RedisExpiringHashAPI[K1, K2]) ScanAndGC(ctx context.Context, key K1, cb
 		return 0, err
 	}
 	// NOTE: only record keysToDelete if the deletion was actually successful.
-	h.gcHist.Record(ctx, int64(len(keysToDelete)), otelmetric.WithAttributeSet(h.gcHistRecordAttributes))
+	h.gcCounter.Add(ctx, int64(len(keysToDelete)), otelmetric.WithAttributeSet(h.gcCounterRecordAttributes))
 	return len(keysToDelete), scanErr
 }

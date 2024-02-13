@@ -78,7 +78,7 @@ func TestExpiringHash_GC(t *testing.T) {
 
 	expectedKeysDeleted := 1
 
-	gcHistMock.EXPECT().Record(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
+	gcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
 
 	keysDeleted, err := hash.GC()(context.Background())
 	require.NoError(t, err)
@@ -91,16 +91,16 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
 	meter := mock_otel.NewMockMeter(ctrl)
-	gcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
-	scanAndGcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
+	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
-		Int64Histogram("redis_expiring_hash_gc_deleted_keys", gomock.Any()).
-		Return(gcHistMock, nil)
+		Int64Counter("redis_expiring_hash_gc_deleted_keys_count", gomock.Any()).
+		Return(gcCounterMock, nil)
 	meter.EXPECT().
-		Int64Histogram("redis_expiring_hash_api_scan_and_gc_deleted_keys", gomock.Any()).
-		Return(scanAndGcHistMock, nil)
+		Int64Counter("redis_expiring_hash_api_scan_and_gc_deleted_keys_count", gomock.Any()).
+		Return(scanAndGcCounterMock, nil)
 
-	gcHistMock.EXPECT().Record(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	gcCounterMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	ded := rmock.NewDedicatedClient(ctrl)
 	val := &ExpiringValue{
@@ -278,7 +278,7 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 
 	expectedKeysDeleted := 1
 
-	scanAndGcHistMock.EXPECT().Record(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
+	scanAndGcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
 
 	cbCalled := false
 	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
@@ -444,19 +444,19 @@ func TestPrefixedInt64Key(t *testing.T) {
 	assert.Equal(t, prefix+"128hj8hamcts8", key)
 }
 
-func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Histogram, *mock_otel.MockInt64Histogram) {
+func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Counter, *mock_otel.MockInt64Counter) {
 	t.Parallel()
 	client := redisClient(t)
 	ctrl := gomock.NewController(t)
 	meter := mock_otel.NewMockMeter(ctrl)
-	gcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
-	scanAndGcHistMock := mock_otel.NewMockInt64Histogram(ctrl)
+	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
+	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
-		Int64Histogram("redis_expiring_hash_gc_deleted_keys", gomock.Any()).
-		Return(gcHistMock, nil)
+		Int64Counter("redis_expiring_hash_gc_deleted_keys_count", gomock.Any()).
+		Return(gcCounterMock, nil)
 	meter.EXPECT().
-		Int64Histogram("redis_expiring_hash_api_scan_and_gc_deleted_keys", gomock.Any()).
-		Return(scanAndGcHistMock, nil)
+		Int64Counter("redis_expiring_hash_api_scan_and_gc_deleted_keys_count", gomock.Any()).
+		Return(scanAndGcCounterMock, nil)
 
 	t.Cleanup(client.Close)
 	prefix := make([]byte, 32)
@@ -467,7 +467,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 		return key
 	}, int64ToStr, ttl, meter)
 	require.NoError(t, err)
-	return client, hash, key, []byte{1, 2, 3}, gcHistMock, scanAndGcHistMock
+	return client, hash, key, []byte{1, 2, 3}, gcCounterMock, scanAndGcCounterMock
 }
 
 func redisClient(t *testing.T) rueidis.Client {
