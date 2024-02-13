@@ -307,7 +307,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentID i
 	waitForIO := make(chan struct{})
 	return func(ctx context.Context, agentID int64) {
 		// Don't pass the original context to always register
-		err := r.tunnelTracker.RegisterTunnel(contextWithoutCancel(ctx), r.ttl, agentID)
+		err := r.tunnelTracker.RegisterTunnel(context.WithoutCancel(ctx), r.ttl, agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
 			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err) // nolint:contextcheck
@@ -341,7 +341,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentID int64) 
 	waitForIO := make(chan struct{})
 	return func() {
 		// Don't pass the original context to always unregister
-		err := r.tunnelTracker.UnregisterTunnel(contextWithoutCancel(ctx), agentID)
+		err := r.tunnelTracker.UnregisterTunnel(context.WithoutCancel(ctx), agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
 			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err) // nolint:contextcheck
@@ -459,12 +459,6 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 		r.api.HandleProcessingError(ctx, r.log, modshared.NoAgentID, "Stopped tunnels and aborted find requests", fmt.Errorf("num_tunnels=%d, num_find_requests=%d", stoppedTun, abortedFtr))
 	}
 	return stoppedTun, abortedFtr
-}
-
-// contextWithoutCancel returns an independent context with existing tracing span.
-// TODO use https://pkg.go.dev/context#WithoutCancel after upgrading to Go 1.21.
-func contextWithoutCancel(ctx context.Context) context.Context {
-	return trace.ContextWithSpan(context.Background(), trace.SpanFromContext(ctx))
 }
 
 func unstoppableIO() bool {
