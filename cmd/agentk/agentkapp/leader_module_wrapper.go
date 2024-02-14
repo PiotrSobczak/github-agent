@@ -253,7 +253,7 @@ func (w *leaderModuleWrapper) start() {
 }
 
 // stop stops the module if it was previously started and if not leads to a no-op.
-// The stop of the module Run is requested by cancelling its context and closing
+// The stop of the module Run is requested by canceling its context and closing
 // its config channel.
 // stop waits until the Run method finished, and it will consume the return value it produced
 // and returns it.

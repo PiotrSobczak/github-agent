@@ -402,7 +402,7 @@ func mdContains(t *testing.T, expectedMd metadata.MD, actualMd metadata.MD) {
 }
 
 // test:client(default codec) --> kas:internal server(raw codec) --> router_kas handler -->
-// client from kas_pool(raw wih fallback codec) --> kas:private server(raw wih fallback codec) -->
+// client from kas_pool(raw with fallback codec) --> kas:private server(raw with fallback codec) -->
 // router_agent handler --> tunnel finder --> tunnel.ForwardStream()
 func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.TestingClient)) {
 	ctrl := gomock.NewController(t)

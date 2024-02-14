@@ -113,7 +113,7 @@ func (r *leaderRunner) Run(ctx context.Context) {
 	// - the leader runner can only be shut down when there are no leader modules registered.
 	// - this is the only place where the leader election is canceled.
 	// - because the leader elector (specifically because of the leaseLeaderElector) is always calling the OnStoppedLeading
-	//   callback, that message must be received after cancelling the leader elector.
+	//   callback, that message must be received after canceling the leader elector.
 	//
 	// case #2:
 	// - registers a new leader module.

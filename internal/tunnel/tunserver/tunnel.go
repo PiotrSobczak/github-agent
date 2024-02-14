@@ -31,7 +31,7 @@ const (
 	StateForwarding
 	// StateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
 	StateDone
-	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
+	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signaled done in HandleTunnel().
 	StateContextDone
 )
 
