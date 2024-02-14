@@ -49,7 +49,7 @@ func (s *server) httpDo(ctx context.Context, header *grpctool.HttpRequest_Header
 	if err != nil {
 		return grpctool.DoResponse{}, err
 	}
-	resp, err := gapi.MakeModuleRequest( // nolint: bodyclose
+	resp, err := gapi.MakeModuleRequest( //nolint: bodyclose
 		ctx,
 		s.gitLabClient,
 		modserver.AgentRPCAPIFromContext(ctx).AgentToken(),

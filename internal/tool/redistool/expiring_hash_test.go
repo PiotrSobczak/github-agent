@@ -317,7 +317,7 @@ func TestTransactionConflict_Sibling(t *testing.T) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "123").Build()).Error() // nolint: contextcheck
+			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "123").Build()).Error() //nolint: contextcheck
 			if err != nil {
 				return nil, err
 			}
@@ -349,7 +349,7 @@ func TestTransactionConflict_SameKey(t *testing.T) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() // nolint: contextcheck
+			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
 			if err != nil {
 				return nil, err
 			}
@@ -378,7 +378,7 @@ func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() // nolint: contextcheck
+			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
 			if err != nil {
 				return nil, err
 			}

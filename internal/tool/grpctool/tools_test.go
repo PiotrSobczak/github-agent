@@ -160,7 +160,7 @@ func TestHandleIoError(t *testing.T) {
 func TestStatusErrorFromContext(t *testing.T) {
 	canceled, cancel1 := context.WithCancel(context.Background())
 	cancel1()
-	expired, _ := context.WithDeadline(context.Background(), time.Now().Add(-time.Minute)) // nolint: govet
+	expired, _ := context.WithDeadline(context.Background(), time.Now().Add(-time.Minute)) //nolint: govet
 	tests := []struct {
 		ctx         context.Context
 		expectedMsg string

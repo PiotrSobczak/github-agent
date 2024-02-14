@@ -174,20 +174,20 @@ func (h *HTTPHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	subprotocol := conn.Subprotocol()
 	if subprotocol != TunnelWebSocketProtocol {
-		conn.Close(websocket.StatusProtocolError, fmt.Sprintf("Expecting %q subprotocol, got %q", TunnelWebSocketProtocol, subprotocol)) // nolint: errcheck, gosec
+		conn.Close(websocket.StatusProtocolError, fmt.Sprintf("Expecting %q subprotocol, got %q", TunnelWebSocketProtocol, subprotocol)) //nolint: errcheck, gosec
 		return
 	}
 	if h.ReadLimit != 0 {
 		conn.SetReadLimit(h.ReadLimit)
 	}
-	netConn := websocket.NetConn(context.Background(), conn, websocket.MessageBinary) // nolint: contextcheck
+	netConn := websocket.NetConn(context.Background(), conn, websocket.MessageBinary) //nolint: contextcheck
 
 	select {
 	case <-h.Ctx.Done():
 		// send correct close frame
-		conn.Close(websocket.StatusGoingAway, "Shutting down") // nolint: errcheck, gosec
+		conn.Close(websocket.StatusGoingAway, "Shutting down") //nolint: errcheck, gosec
 		// free resources
-		netConn.Close() // nolint: errcheck, gosec
+		netConn.Close() //nolint: errcheck, gosec
 	case h.Sink <- netConn:
 	}
 }

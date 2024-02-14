@@ -203,7 +203,7 @@ func TestDoMasksQueryParametersInReturnedError(t *testing.T) {
 		}),
 	)
 	require.Error(t, err)
-	ue, ok := err.(*url.Error) // nolint: errorlint
+	ue, ok := err.(*url.Error) //nolint: errorlint
 	require.True(t, ok)
 	assert.Equal(t, "http://example.com:0/abc?a=x&b=x", ue.URL)
 }

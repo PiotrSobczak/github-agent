@@ -121,7 +121,7 @@ func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64,
 		ctxDone:  ctxDone,
 		kasURLsC: kasURLsC,
 	}
-	q.maybeStartPolling(agentID, h) // nolint: contextcheck
+	q.maybeStartPolling(agentID, h) //nolint: contextcheck
 	defer q.maybeStopPolling(agentID, h)
 	for {
 		select {

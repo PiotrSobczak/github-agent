@@ -33,14 +33,14 @@ func RequestCanceledOrTimedOut(err error) bool {
 
 func RequestCanceled(err error) bool {
 	for err != nil {
-		if err == context.Canceled { // nolint:errorlint
+		if err == context.Canceled { //nolint:errorlint
 			return true
 		}
 		code := status.Code(err)
 		if code == codes.Canceled {
 			return true
 		}
-		switch x := err.(type) { // nolint:errorlint
+		switch x := err.(type) { //nolint:errorlint
 		case interface{ Unwrap() error }:
 			err = x.Unwrap()
 		case interface{ Unwrap() []error }: // support errors produced by errors.Join()
@@ -59,14 +59,14 @@ func RequestCanceled(err error) bool {
 
 func RequestTimedOut(err error) bool {
 	for err != nil {
-		if err == context.DeadlineExceeded { // nolint:errorlint
+		if err == context.DeadlineExceeded { //nolint:errorlint
 			return true
 		}
 		code := status.Code(err)
 		if code == codes.DeadlineExceeded {
 			return true
 		}
-		switch x := err.(type) { // nolint:errorlint
+		switch x := err.(type) { //nolint:errorlint
 		case interface{ Unwrap() error }:
 			err = x.Unwrap()
 		case interface{ Unwrap() []error }: // support errors produced by errors.Join()
@@ -101,7 +101,7 @@ func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.L
 }
 
 func IsStatusError(err error) bool {
-	_, ok := err.(interface { // nolint:errorlint
+	_, ok := err.(interface { //nolint:errorlint
 		GRPCStatus() *status.Status
 	})
 	return ok
@@ -157,7 +157,7 @@ func SplitGRPCMethod(fullMethodName string) (string /* service */, string /* met
 func StatusErrorFromContext(ctx context.Context, msg string) error {
 	err := ctx.Err()
 	var code codes.Code
-	switch err { // nolint: errorlint
+	switch err { //nolint: errorlint
 	case context.Canceled:
 		code = codes.Canceled
 	case context.DeadlineExceeded:

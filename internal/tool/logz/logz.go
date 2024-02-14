@@ -132,7 +132,7 @@ func VulnerabilitiesCount(n int) zap.Field {
 }
 
 func Error(err error) zap.Field {
-	return zap.Error(err) // nolint:forbidigo
+	return zap.Error(err) //nolint:forbidigo
 }
 
 func WorkspaceName(name string) zap.Field {

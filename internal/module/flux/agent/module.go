@@ -141,7 +141,7 @@ func isCRDVersionServed(obj *apiextensionsv1api.CustomResourceDefinition, versio
 
 func isCRDEstablished(obj *apiextensionsv1api.CustomResourceDefinition) bool {
 	for _, cond := range obj.Status.Conditions {
-		switch cond.Type { // nolint:exhaustive
+		switch cond.Type { //nolint:exhaustive
 		case apiextensionsv1api.Established:
 			if cond.Status == apiextensionsv1api.ConditionTrue {
 				return true

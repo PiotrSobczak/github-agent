@@ -19,7 +19,7 @@ func DiscardData(r io.Reader) error {
 }
 
 func LoadBase64Secret(filename string) ([]byte, error) {
-	encodedAuthSecret, err := os.ReadFile(filename) // nolint: gosec
+	encodedAuthSecret, err := os.ReadFile(filename) //nolint: gosec
 	if err != nil {
 		return nil, fmt.Errorf("read file: %w", err)
 	}

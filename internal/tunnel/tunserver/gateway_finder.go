@@ -106,7 +106,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	defer f.pollCancel()
 
 	// Unconditionally connect to self ASAP.
-	f.tryGatewayLocked(f.ownPrivateAPIURL) // nolint: contextcheck
+	f.tryGatewayLocked(f.ownPrivateAPIURL) //nolint: contextcheck
 	startedPolling := false
 	// This flag is set when we've run out of gateway tunserver URLs to try. When a new set of URLs is received, if this is set,
 	// we try to connect to one of those URLs.
@@ -125,7 +125,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 
 	// Timer must have been stopped or has fired when this function is called
 	tryNewGatewayWhenTimerNotRunning := func() {
-		if f.tryNewGateway() { // nolint: contextcheck
+		if f.tryNewGateway() { //nolint: contextcheck
 			// Connected to an instance.
 			needToTryNewGateway = false
 			t.Reset(f.tryNewGatewayInterval)
@@ -163,7 +163,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			if !needToTryNewGateway {
 				continue
 			}
-			if f.tryNewGateway() { // nolint: contextcheck
+			if f.tryNewGateway() { //nolint: contextcheck
 				// Connected to a new gateway instance.
 				needToTryNewGateway = false
 				stopAndDrain(t)
@@ -202,7 +202,7 @@ func (f *gatewayFinder) tryGatewayLocked(gatewayURL string) {
 }
 
 func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
-	log := f.log.With(logz.KASURL(gatewayURL)) // nolint:govet
+	log := f.log.With(logz.KASURL(gatewayURL)) //nolint:govet
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false
@@ -243,7 +243,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		// 3. Wait for the gateway tunserver to say it's ready to start streaming i.e. has a suitable tunnel to an agent
 		err = rpc.GatewayResponseVisitor.Get().Visit(gatewayStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
-				trace.SpanFromContext(gatewayStream.Context()).AddEvent("No tunnel") // nolint: contextcheck
+				trace.SpanFromContext(gatewayStream.Context()).AddEvent("No tunnel") //nolint: contextcheck
 				if !noTunnelSent {                                                   // send only once
 					noTunnelSent = true
 					// Let Find() know there is no tunnel available from that gateway tunserver instantaneously.
@@ -261,7 +261,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			}),
 			grpctool.WithNotExpectingToGet(codes.Internal, headerFieldNumber, messageFieldNumber, trailerFieldNumber, errorFieldNumber),
 		)
-		switch err { // nolint:errorlint
+		switch err { //nolint:errorlint
 		case nil:
 			// Gateway tunserver closed the connection cleanly, perhaps it's been open for too long
 			return nil, retry.ContinueImmediately
@@ -282,7 +282,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		err = gatewayStream.SendMsg(&rpc.StartStreaming{})
 		if err != nil {
 			f.mu.Unlock()
-			if err == io.EOF { // nolint:errorlint
+			if err == io.EOF { //nolint:errorlint
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}

@@ -60,7 +60,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	tunnelRegistry := kas.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, tunnelTracker)
 
 	internalServer := serverConstructInternalServer(ctx, log)
-	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) // nolint: contextcheck
+	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) //nolint: contextcheck
 	require.NoError(t, err)
 
 	serverFactory := reverse_tunnel_server.Factory{
@@ -81,7 +81,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	serverModule, err := serverFactory.New(serverConfig)
 	require.NoError(t, err)
 
-	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext) // nolint: contextcheck
+	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext) //nolint: contextcheck
 	require.NoError(t, err)
 
 	registerTestingServer(internalServer, &serverTestingServer{

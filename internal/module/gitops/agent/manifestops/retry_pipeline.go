@@ -54,7 +54,7 @@ func (p *retryPipeline[IN, OUT]) run() {
 		select {
 		case input, ok = <-p.inputCh:
 			if !ok {
-				return // nolint: govet
+				return //nolint: govet
 			}
 			stopAttemptTimer()
 			readyAttemptCh := make(chan time.Time, 1)

@@ -57,7 +57,7 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.Agent
 	sources := m.workerFactory.SourcesFromConfiguration(cfg)
 	newSetOfSources := make(map[string]struct{}, len(sources))
 	var sourcesToStartWorkersFor []WorkSource[C]
-	var workersToStop []*workerHolder[C] // nolint:prealloc
+	var workersToStop []*workerHolder[C] //nolint:prealloc
 
 	// Collect sources without workers or with updated configuration.
 	for _, source := range sources {
@@ -104,7 +104,7 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.Agent
 
 	// Start new workers for new sources or because of updated configuration.
 	for _, source := range sourcesToStartWorkersFor {
-		m.startNewWorker(agentID, source) // nolint: contextcheck
+		m.startNewWorker(agentID, source) //nolint: contextcheck
 	}
 	return nil
 }

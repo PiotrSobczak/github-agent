@@ -133,13 +133,13 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 	for {
 		select {
 		case initialCfg := <-requestStartCh: // case #1
-			w.start() // nolint:contextcheck
+			w.start() //nolint:contextcheck
 
 			// Enabling case #4 in order to send initial config to the started module.
 			config = initialCfg
 			nilableCfg = w.cfg2module
 		case stopped := <-requestStopCh: // case #2
-			safeStop() // nolint:errcheck,gosec
+			safeStop() //nolint:errcheck,gosec
 			close(stopped)
 		case c, ok := <-cfg: // case #3
 			if !ok {

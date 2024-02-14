@@ -84,14 +84,14 @@ func (f *kasStreamForwarder) pipeFromStreamToKAS(kasStream grpc.ClientStream, st
 		var frame grpctool.RawFrame
 		err := stream.RecvMsg(&frame)
 		if err != nil {
-			if err == io.EOF { // nolint:errorlint
+			if err == io.EOF { //nolint:errorlint
 				break
 			}
 			return err
 		}
 		err = kasStream.SendMsg(&frame)
 		if err != nil {
-			if err == io.EOF { // nolint:errorlint
+			if err == io.EOF { //nolint:errorlint
 				return nil // the other goroutine will receive the error in RecvMsg()
 			}
 			return f.rpcAPI.HandleIOError(f.log, "stream->router kas SendMsg() failed", err)

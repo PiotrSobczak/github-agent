@@ -36,7 +36,7 @@ type ConfigurationWatcher struct {
 func (w *ConfigurationWatcher) Watch(ctx context.Context, callback ConfigurationCallback) {
 	var lastProcessedCommitID string
 	_ = retry.PollWithBackoff(ctx, w.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
-		ctx, cancel := context.WithCancel(ctx) // nolint:govet
+		ctx, cancel := context.WithCancel(ctx) //nolint:govet
 		defer cancel()                         // ensure streaming call is canceled
 		res, err := w.Client.GetConfiguration(ctx, &ConfigurationRequest{
 			CommitId:     lastProcessedCommitID,
@@ -53,7 +53,7 @@ func (w *ConfigurationWatcher) Watch(ctx context.Context, callback Configuration
 			config, err := res.Recv()
 			if err != nil {
 				switch {
-				case err == io.EOF: // nolint:errorlint
+				case err == io.EOF: //nolint:errorlint
 					return nil, retry.ContinueImmediately // immediately reconnect after a clean close
 				case grpctool.RequestCanceledOrTimedOut(err):
 				default:

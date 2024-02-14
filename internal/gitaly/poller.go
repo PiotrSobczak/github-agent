@@ -58,7 +58,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		Revision:   []byte(fullRefName),
 	}, grpc.ForceCodec(pollingCodec{}))
 	if err != nil {
-		switch status.Code(err) { // nolint:exhaustive
+		switch status.Code(err) { //nolint:exhaustive
 		case codes.NotFound:
 			return nil, NewNotFoundError("FindCommit", fullRefName)
 		default:

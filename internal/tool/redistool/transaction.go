@@ -54,7 +54,7 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 			return errors.Join(errs...)
 		}
 		// EXEC error
-		switch resp[len(resp)-1].Error() { // nolint: errorlint
+		switch resp[len(resp)-1].Error() { //nolint: errorlint
 		case nil: // Success!
 			return nil
 		case rueidis.Nil: // EXEC detected a conflict, retry.

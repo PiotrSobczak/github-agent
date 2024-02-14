@@ -119,7 +119,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 		for {
 			err = incomingStream.RecvMsg(&frame)
 			if err != nil {
-				if err == io.EOF { // nolint:errorlint
+				if err == io.EOF { //nolint:errorlint
 					break
 				}
 				return status.Error(codes.Canceled, "read from incoming stream"), err

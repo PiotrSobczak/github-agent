@@ -139,7 +139,7 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 		},
 	})
 	if err != nil {
-		if err == io.EOF { // nolint:errorlint
+		if err == io.EOF { //nolint:errorlint
 			return nil // the other goroutine will receive the error in RecvMsg()
 		}
 		return fmt.Errorf("send request header: %w", err) // wrap
@@ -156,7 +156,7 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 		},
 	})
 	if err != nil {
-		if err == io.EOF { // nolint:errorlint
+		if err == io.EOF { //nolint:errorlint
 			return nil // the other goroutine will receive the error in RecvMsg()
 		}
 		return fmt.Errorf("send request trailer: %w", err) // wrap
@@ -182,7 +182,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 					}},
 			})
 			if sendErr != nil {
-				if sendErr == io.EOF { // nolint:errorlint
+				if sendErr == io.EOF { //nolint:errorlint
 					// the other goroutine will receive the error in RecvMsg()
 					return nil
 				}
@@ -190,7 +190,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { // nolint:errorlint
+			if readErr == io.EOF { //nolint:errorlint
 				break
 			}
 			return fmt.Errorf("read request body: %w", readErr) // wrap
@@ -199,7 +199,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 	return nil
 }
 
-func handleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) { // nolint:unparam
+func handleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) { //nolint:unparam
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return

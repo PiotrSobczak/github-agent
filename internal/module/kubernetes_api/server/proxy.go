@@ -214,7 +214,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	p.pipeStreams(log, agentID, w, r, mkClient, impConfig) // nolint: contextcheck
+	p.pipeStreams(log, agentID, w, r, mkClient, impConfig) //nolint: contextcheck
 	return log, agentID, nil
 }
 

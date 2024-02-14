@@ -13,7 +13,7 @@ func LevelFromString(levelStr string) (zapcore.Level, error) {
 	if err != nil {
 		return level, fmt.Errorf("log level: %w", err)
 	}
-	switch level { // nolint: exhaustive
+	switch level { //nolint: exhaustive
 	case zap.DebugLevel, zap.InfoLevel, zap.WarnLevel, zap.ErrorLevel:
 	default:
 		return level, fmt.Errorf("unsupported log level: %s", level)

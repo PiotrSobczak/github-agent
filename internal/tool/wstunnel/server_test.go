@@ -66,7 +66,7 @@ func testEcho(t *testing.T, writeSize, writeCount int, stuff *testStuff) {
 		assert.NoError(t, err)
 	}()
 
-	conn, _, err := Dial(stuff.ctx, fmt.Sprintf("ws://%s", stuff.serverAddr.String()), &websocket.DialOptions{}) // nolint: bodyclose
+	conn, _, err := Dial(stuff.ctx, fmt.Sprintf("ws://%s", stuff.serverAddr.String()), &websocket.DialOptions{}) //nolint: bodyclose
 	require.NoError(t, err)
 	defer conn.Close(websocket.StatusNormalClosure, "")
 	conn.SetReadLimit(1024 * 1024)
@@ -79,7 +79,7 @@ func testEcho(t *testing.T, writeSize, writeCount int, stuff *testStuff) {
 		defer clientWg.Done()
 		toRead := int64(writeSize * writeCount)
 		netConn := websocket.NetConn(stuff.ctx, conn, websocket.MessageBinary)
-		copied, err := io.Copy(readHash, io.LimitReader(netConn, toRead)) // nolint:govet
+		copied, err := io.Copy(readHash, io.LimitReader(netConn, toRead)) //nolint:govet
 		if assert.NoError(t, err) {
 			assert.Equal(t, toRead, copied)
 		}

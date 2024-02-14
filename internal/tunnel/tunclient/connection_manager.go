@@ -97,7 +97,7 @@ func (m *ConnectionManager) onActive(rootCtx context.Context, c ConnectionInterf
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	i := m.connections[c]
-	switch i.state { // nolint: exhaustive
+	switch i.state { //nolint: exhaustive
 	case idle: // idle -> active transition
 		i.state = active
 		m.connections[c] = i
@@ -129,7 +129,7 @@ func (m *ConnectionManager) onIdle(c ConnectionInterface) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	i := m.connections[c]
-	switch i.state { // nolint: exhaustive
+	switch i.state { //nolint: exhaustive
 	case idle:
 		// Already in the idle state. This can happen if a gRPC connection was established, but never
 		// transitioned into the active state.

@@ -222,7 +222,7 @@ func (e Error) Unwrap() error {
 // Is checks whether the error is equivalent to the target error. Errors are only considered
 // equivalent if the GRPC representation of this error is the same.
 func (e Error) Is(targetErr error) bool {
-	target, ok := targetErr.(Error) // nolint: errorlint
+	target, ok := targetErr.(Error) //nolint: errorlint
 	if !ok {
 		return false
 	}
@@ -262,7 +262,7 @@ func (e Error) GRPCStatus() *status.Status {
 func (e Error) errorChain() []Error {
 	var result []Error
 	for err := error(e); err != nil; err = errors.Unwrap(err) {
-		if structErr, ok := err.(Error); ok { // nolint: errorlint
+		if structErr, ok := err.(Error); ok { //nolint: errorlint
 			result = append(result, structErr)
 		}
 	}
@@ -361,9 +361,9 @@ func ExtractMetadata(err error) map[string]any {
 
 	for ; err != nil; err = errors.Unwrap(err) {
 		var metadataItems []MetadataItem
-		if structerr, ok := err.(Error); ok { // nolint: errorlint
+		if structerr, ok := err.(Error); ok { //nolint: errorlint
 			metadataItems = structerr.metadata
-		} else if errorMetadater, ok := err.(ErrorMetadater); ok { // nolint: errorlint
+		} else if errorMetadater, ok := err.(ErrorMetadater); ok { //nolint: errorlint
 			metadataItems = errorMetadater.ErrorMetadata()
 		} else {
 			continue

@@ -65,7 +65,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 	if err != nil {
 		switch { // Order is important here.
 		case ctx.Err() != nil: // Incoming stream canceled.
-			r.routingDuration.Record( // nolint: contextcheck
+			r.routingDuration.Record( //nolint: contextcheck
 				context.Background(),
 				float64(time.Since(startRouting))/float64(time.Second),
 				otelmetric.WithAttributeSet(routingStatusAbortedAttrSet),
@@ -74,7 +74,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 			span.RecordError(ctx.Err())
 			return ReadyGateway{}, nil, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
-			r.routingTimeout.Add(context.Background(), 1) // nolint: contextcheck
+			r.routingTimeout.Add(context.Background(), 1) //nolint: contextcheck
 			findCtxErr := findCtx.Err()
 			span.SetStatus(otelcodes.Error, "Timed out")
 			span.RecordError(findCtxErr)
@@ -86,7 +86,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 			return ReadyGateway{}, nil, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
-	r.routingDuration.Record( // nolint: contextcheck
+	r.routingDuration.Record( //nolint: contextcheck
 		context.Background(),
 		float64(time.Since(startRouting))/float64(time.Second),
 		otelmetric.WithAttributeSet(routingStatusSuccessAttrSet),

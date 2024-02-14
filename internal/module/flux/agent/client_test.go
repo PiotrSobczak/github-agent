@@ -403,7 +403,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	<-ctx.Done()
 }
 
-func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *MockGitLabFluxClient, *MockGitLabFlux_ReconcileProjectsClient, *mock_k8s.MockIndexer, *MockreconcileTrigger) { // nolint:unparam
+func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *MockGitLabFluxClient, *MockGitLabFlux_ReconcileProjectsClient, *mock_k8s.MockIndexer, *MockreconcileTrigger) { //nolint:unparam
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
 	mockRPCClient := NewMockGitLabFlux_ReconcileProjectsClient(ctrl)

@@ -103,7 +103,7 @@ func (f *PathFetcher) StreamFile(ctx context.Context, repo *gitalypb.Repository,
 				return NewFileTooBigError(err, "TreeEntry", string(repoPath))
 			case code == codes.NotFound:
 				return NewNotFoundError("TreeEntry.Recv", string(repoPath))
-			case err == io.EOF: // nolint:errorlint
+			case err == io.EOF: //nolint:errorlint
 				return nil
 			default:
 				return NewRPCError(err, "TreeEntry.Recv", string(repoPath))

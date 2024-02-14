@@ -151,7 +151,7 @@ func Dial(ctx context.Context, rawAddress string, opts ...DialOption) (*grpc.Cli
 		if !secure {
 			transportCredentials = insecure.NewCredentials()
 		} else {
-			certPool, err := x509.SystemCertPool() // nolint: govet
+			certPool, err := x509.SystemCertPool() //nolint: govet
 			if err != nil {
 				return nil, fmt.Errorf("failed to get system certificat pool for 'tls' connection: %w", err)
 			}

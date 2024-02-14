@@ -56,7 +56,7 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx := metadata.NewOutgoingContext(context.Background(), metadata.Join(routingMeta, payloadMD))
 		// grpc.Header() and grpc.Trailer are ok here because it's a unary RPC.
-		response, err := client.RequestResponse(ctx, payloadReq, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) // nolint: forbidigo
+		response, err := client.RequestResponse(ctx, payloadReq, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.NoError(t, err)
 		assert.Empty(t, cmp.Diff(response, unaryResponse, protocmp.Transform()))
 		mdContains(t, responseMD, headerResp)
@@ -108,7 +108,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 		defer cancel()
 		ctx = metadata.NewOutgoingContext(ctx, metadata.Join(routingMeta, payloadMD))
 		// grpc.Header() and grpc.Trailer are ok here because it's a unary RPC.
-		_, err := client.RequestResponse(ctx, &test.Request{S1: "123"}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) // nolint: forbidigo
+		_, err := client.RequestResponse(ctx, &test.Request{S1: "123"}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
 		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))

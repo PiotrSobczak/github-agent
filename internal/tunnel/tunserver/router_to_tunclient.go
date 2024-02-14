@@ -58,7 +58,7 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	var start rpc.StartStreaming
 	err = stream.RecvMsg(&start)
 	if err != nil {
-		if err == io.EOF { // nolint:errorlint
+		if err == io.EOF { //nolint:errorlint
 			// Routing kas decided not to proceed
 			return nil
 		}

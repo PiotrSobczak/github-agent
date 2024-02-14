@@ -52,7 +52,7 @@ func (t *gitrepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPa
 	if err != nil {
 		return err
 	}
-	resp, err := t.rt.RoundTrip(req) // nolint:bodyclose
+	resp, err := t.rt.RoundTrip(req) //nolint:bodyclose
 	if err != nil {
 		return err
 	}

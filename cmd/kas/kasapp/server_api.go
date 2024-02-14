@@ -119,7 +119,7 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 					fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}
 		})
-		switch err { // nolint:errorlint
+		switch err { //nolint:errorlint
 		case nil, context.Canceled, context.DeadlineExceeded:
 			return nil, retry.ContinueImmediately
 		default:
@@ -140,7 +140,7 @@ func redisProtoMarshal(m proto.Message) ([]byte, error) {
 func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	var a anypb.Any
 	// Avoid creating a temporary copy
-	payloadBytes := unsafe.Slice(unsafe.StringData(payload), len(payload)) // nolint: gosec
+	payloadBytes := unsafe.Slice(unsafe.StringData(payload), len(payload)) //nolint: gosec
 	err := proto.Unmarshal(payloadBytes, &a)
 	if err != nil {
 		return nil, err

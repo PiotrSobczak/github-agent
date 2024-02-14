@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	r  = rand.New(rand.NewSource(time.Now().UnixNano())) // nolint:gosec
+	r  = rand.New(rand.NewSource(time.Now().UnixNano())) //nolint:gosec
 	mu sync.Mutex
 )
 

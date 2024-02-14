@@ -50,7 +50,7 @@ func ProtoJSONResponseHandlerWithStructuredErrReason(response ValidatableMessage
 func ProtoJSONResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
-		HandleFunc: handleOkResponse(func(body []byte) error { // nolint:bodyclose
+		HandleFunc: handleOkResponse(func(body []byte) error { //nolint:bodyclose
 			err := protojson.UnmarshalOptions{
 				DiscardUnknown: true,
 			}.Unmarshal(body, response)

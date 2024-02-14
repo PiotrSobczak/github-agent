@@ -83,11 +83,11 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		}
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
-		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) // nolint:govet
+		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
 		s.maybeRegisterAgent(ctx, log, rpcAPI, connectedAgentInfo, agentInfo, req.SkipRegister)
 		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
 		if err != nil {
-			switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
+			switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
 			case gitaly.NotFound: // ref not found
 				return status.Errorf(codes.NotFound, "config: repository poll failed: %v", err), retry.Done
 			default:
@@ -117,7 +117,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		var wg wait.Group
 		defer wg.Wait()
 		wg.Start(func() {
-			err := gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile) // nolint:govet
+			err := gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile) //nolint:govet
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
@@ -175,7 +175,7 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 	filename := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
 	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitID), []byte(filename), s.maxConfigurationFileSize)
 	if err != nil {
-		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
+		switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
 		case gitaly.NotFound:
 			configYAML = nil // Missing config is the same as empty config
 		case gitaly.FileTooBig, gitaly.UnexpectedTreeEntryType:

@@ -277,7 +277,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 		gitaly.NewUnexpectedTreeEntryTypeError("Bla", "some/file"),
 	}
 	for _, gitalyErr := range gitalyErrs {
-		t.Run(gitalyErr.(*gitaly.Error).Code.String(), func(t *testing.T) { // nolint: errorlint
+		t.Run(gitalyErr.(*gitaly.Error).Code.String(), func(t *testing.T) { //nolint: errorlint
 			s, agentInfo, ctrl, gitalyPool, resp, mockRPCAPI := setupServer(t)
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)

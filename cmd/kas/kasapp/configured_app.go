@@ -167,7 +167,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// OTEL metrics
-	mp, mpStop, err := a.constructOTELMeterProvider(r, reg) // nolint: contextcheck
+	mp, mpStop, err := a.constructOTELMeterProvider(r, reg) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -222,28 +222,28 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
 
 	// Server for handling API requests from other kas instances
-	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, // nolint: contextcheck
+	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, //nolint: contextcheck
 		probeRegistry, streamProm, unaryProm, streamClientProm, unaryClientProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRPCAPIFactory, // nolint: contextcheck
+	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRPCAPIFactory, //nolint: contextcheck
 		privateAPISrv.ownURL, probeRegistry, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newAPIServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, // nolint: contextcheck
+	apiSrv, err := newAPIServer(a.Log, a.Configuration, tp, mp, p, ssh, rpcAPIFactory, probeRegistry, //nolint: contextcheck
 		streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
 
 	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(tp, mp, p, rpcAPIFactory, probeRegistry, grpcServerErrorReporter) // nolint: contextcheck
+	internalSrv, err := newInternalServer(tp, mp, p, rpcAPIFactory, probeRegistry, grpcServerErrorReporter) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -633,7 +633,7 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 	case cfg.PasswordFile != "" && cfg.Password != "":
 		return nil, errors.New("only one of password or password_file can be specified")
 	case cfg.PasswordFile != "":
-		passwordBytes, err := os.ReadFile(cfg.PasswordFile) // nolint:govet
+		passwordBytes, err := os.ReadFile(cfg.PasswordFile) //nolint:govet
 		if err != nil {
 			return nil, err
 		}
@@ -667,7 +667,7 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		opts.InitAddress = v.Sentinel.Addresses
 		var sentinelPassword string
 		if v.Sentinel.SentinelPasswordFile != "" {
-			sentinelPasswordBytes, err := os.ReadFile(v.Sentinel.SentinelPasswordFile) // nolint:govet
+			sentinelPasswordBytes, err := os.ReadFile(v.Sentinel.SentinelPasswordFile) //nolint:govet
 			if err != nil {
 				return nil, err
 			}
@@ -708,7 +708,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 	otlpOptions = append(otlpOptions, otlptracehttp.WithURLPath(u.Path))
 
 	if otlpTokenSecretFile != "" {
-		token, err := os.ReadFile(otlpTokenSecretFile) // nolint: gosec, govet
+		token, err := os.ReadFile(otlpTokenSecretFile) //nolint: gosec, govet
 		if err != nil {
 			return nil, fmt.Errorf("unable to read OTLP token from %q: %w", otlpTokenSecretFile, err)
 		}
