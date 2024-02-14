@@ -14,7 +14,7 @@
 > - Wait for the creation of the `16-9-stable-ee` branch in the [GitLab](https://gitlab.com/gitlab-org/gitlab) repository.
 > - Only after this branch has been created should you proceed to create any `16.10.Z(-rcN)` release.
 
-1. On the 15th, an automatic Slack notification reminds the Environments team to create a monthly release.
+1. On the 15th, an automatic Slack notification reminds the Environments team to create a monthly release. Actual release date can be found on the [GitLab releases](https://about.gitlab.com/releases/) page.
 1. On the 15th, tag a new version that matches the upcoming GitLab minor version. E.g. If the upcoming milestone is 13.7,
    then tag `v13.7.0`.
 1. Make a release of the [gitlab-agent chart](https://gitlab.com/gitlab-org/charts/gitlab-agent#publishing-a-new-release):
