@@ -159,9 +159,9 @@ func getMockSecret(t *testing.T, name, owningInventory string) *unstructured.Uns
 		secret.Annotations[inventory.OwningInventoryKey] = owningInventory
 	}
 	obj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(&secret)
-
 	if err != nil {
 		t.Fatalf("unable to type cast secret: %v", err)
 	}
+
 	return &unstructured.Unstructured{Object: obj}
 }

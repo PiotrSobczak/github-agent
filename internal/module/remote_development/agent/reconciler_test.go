@@ -179,7 +179,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	// step2: simulate transition to "Starting" step (modify resource version in informer), expect rails req to contain update
 	r.updateMockWorkspaceStateInInformer(r.mockInformer, currentWorkspaceState)
 
-	//ensure rails acks the latest persisted version
+	// ensure rails acks the latest persisted version
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspace, "Running", "Starting")
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
@@ -384,6 +384,7 @@ func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespa
 	}
 	r.Equal(expectedDetails, r.runner.terminationTracker[trackerKey])
 }
+
 func (r *ReconcilerTestSuite) ensureK8sClientReturnsApplierError(err error) {
 	r.mockK8sClient.MockError = err
 }
@@ -564,6 +565,7 @@ func (r *ReconcilerTestSuite) agentInfoWithKubernetesErrors(workspace *parsedWor
 		},
 	}
 }
+
 func (r *ReconcilerTestSuite) agentInfoWithTerminationProgress(workspace *parsedWorkspace, progress TerminationProgress) WorkspaceAgentInfo {
 	return WorkspaceAgentInfo{
 		Name:                workspace.Name,
