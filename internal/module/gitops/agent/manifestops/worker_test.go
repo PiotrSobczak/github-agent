@@ -205,7 +205,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 				close(job1started) // signal that this job has been started
 				c := make(chan event.Event)
 				go func() {
-					<-ctx.Done() // block until the job is cancelled
+					<-ctx.Done() // block until the job is canceled
 					close(c)
 				}()
 				return c

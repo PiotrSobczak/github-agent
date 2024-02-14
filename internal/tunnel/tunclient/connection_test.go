@@ -491,7 +491,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 		clientStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			DoAndReturn(func(m interface{}) error {
-				<-newStreamCtx.Done() // block until context is cancelled
+				<-newStreamCtx.Done() // block until context is canceled
 				return newStreamCtx.Err()
 			}),
 		clientStream.EXPECT().

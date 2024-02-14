@@ -85,7 +85,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 		lastProcessedCommitID = v.objs.CommitID
 
 		if req.GetRef().GetCommit() != "" {
-			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until cancelled")
+			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until canceled")
 			<-ctx.Done()
 			return nil, retry.Done
 		}

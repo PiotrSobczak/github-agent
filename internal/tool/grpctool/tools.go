@@ -93,7 +93,7 @@ func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.L
 		return server.Serve(lis)
 	})
 	stage.Go(func(ctx context.Context) error {
-		<-ctx.Done() // can be cancelled because Serve() failed or main ctx was canceled or some stage failed
+		<-ctx.Done() // can be canceled because Serve() failed or main ctx was canceled or some stage failed
 		onStop()
 		server.GracefulStop()
 		return nil

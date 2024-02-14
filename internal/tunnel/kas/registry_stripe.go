@@ -390,7 +390,7 @@ func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *tunserver.
 	case tunserver.StateDone:
 		panic(errors.New("Done() called more than once"))
 	case tunserver.StateContextDone:
-	// Done() called after cancelled context in HandleTunnel(). Nothing to do.
+	// Done() called after canceled context in HandleTunnel(). Nothing to do.
 	default:
 		// Should never happen
 		panic(fmt.Errorf("invalid State: %d", tun.State))

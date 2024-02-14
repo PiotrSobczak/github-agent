@@ -83,7 +83,7 @@ func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t
 	assert.EqualError(t, err, "correct error")
 }
 
-func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCancelledAfterSendingAllData(t *testing.T) {
+func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCanceledAfterSendingAllData(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	tunnelRetErr := make(chan error, 1)

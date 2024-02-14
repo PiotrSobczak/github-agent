@@ -64,7 +64,7 @@ func (r *Router) findReadyGateway(ctx context.Context, stream grpc.ServerStream,
 	rg, err := gf.Find(findCtx)
 	if err != nil {
 		switch { // Order is important here.
-		case ctx.Err() != nil: // Incoming stream cancelled.
+		case ctx.Err() != nil: // Incoming stream canceled.
 			r.routingDuration.Record( // nolint: contextcheck
 				context.Background(),
 				float64(time.Since(startRouting))/float64(time.Second),
