@@ -76,7 +76,7 @@ func (f *flakyTestRunnerSuite) TestSuccessInFirstAttempt() {
 	totalAttempts := 0
 
 	runFlakyTest(f.T(), func(t require.TestingT) {
-		totalAttempts += 1
+		totalAttempts++
 	})
 
 	f.EqualValues(1, totalAttempts)
@@ -86,7 +86,7 @@ func (f *flakyTestRunnerSuite) TestSuccessInLastAttempt() {
 	totalAttempts := 0
 
 	runFlakyTest(f.T(), func(t require.TestingT) {
-		totalAttempts += 1
+		totalAttempts++
 		if totalAttempts <= 2 {
 			t.FailNow()
 		}
@@ -105,7 +105,7 @@ func (f *flakyTestRunnerSuite) TestFailureInAllAttempts() {
 	var wg wait.Group
 	wg.Start(func() {
 		runFlakyTest(mockTestRunner, func(t require.TestingT) {
-			totalAttempts += 1
+			totalAttempts++
 			t.FailNow()
 		})
 	})
