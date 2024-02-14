@@ -201,7 +201,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 
 func handleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) { // nolint:unparam
 	if grpctool.RequestCanceledOrTimedOut(err) {
-		// An error caused by context signalling done
+		// An error caused by context signaling done
 		return
 	}
 	var ue errz.UserError

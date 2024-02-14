@@ -150,7 +150,7 @@ func redisProtoUnmarshal(payload string) (proto.Message, error) {
 
 func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentID int64, msg string, err error) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
-		// An error caused by context signalling done
+		// An error caused by context signaling done
 		return
 	}
 	var ue errz.UserError

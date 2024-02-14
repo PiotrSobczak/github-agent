@@ -193,7 +193,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 	}, func() {
 		time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration()) // This delays closing the listener.
 		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
-		// So we delay signalling the handlers and registry.
+		// So we delay signaling the handlers and registry.
 		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
 		// Start a goroutine in a second and...
 		time.AfterFunc(time.Second, func() {
