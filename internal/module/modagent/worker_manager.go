@@ -104,7 +104,7 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.Agent
 
 	// Start new workers for new sources or because of updated configuration.
 	for _, source := range sourcesToStartWorkersFor {
-		m.startNewWorker(agentID, source) //nolint: contextcheck
+		m.startNewWorker(agentID, source)
 	}
 	return nil
 }

@@ -106,7 +106,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 
 		var commitToSynchronize string
 		// Declare a new logger to not append the same field in every poll.
-		log := log //nolint:govet
+		log := log
 		if synchronizingCommit {
 			// no need to poll, because we already have an immutable commit sha
 			commitToSynchronize = req.GetRef().GetCommit()

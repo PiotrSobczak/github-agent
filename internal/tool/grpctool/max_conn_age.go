@@ -56,13 +56,13 @@ func maxConnectionAge2GRPCKeepalive(auxCtx context.Context, maxConnectionAge tim
 	// See https://github.com/grpc/grpc-go/blob/v1.33.1/internal/transport/http2_server.go#L949-L1047
 	// to better understand how keepalive works.
 	kp := keepalive.ServerParameters{
-		MaxConnectionAge: maxConnectionAge * (100 - maxConnectionAgeGracePercent - maxConnectionAgeGRPCJitterPercent - maxConnectionAgeJitterPercent) / 100, //nolint: durationcheck
+		MaxConnectionAge: maxConnectionAge * (100 - maxConnectionAgeGracePercent - maxConnectionAgeGRPCJitterPercent - maxConnectionAgeJitterPercent) / 100,
 		// Give pending RPCs some time to complete.
 		MaxConnectionAgeGrace: maxConnectionAge * maxConnectionAgeGracePercent / 100,
 		// Trying to stay below 60 seconds (typical load-balancer timeout)
 		Time: 50 * time.Second,
 	}
-	sh := NewServerMaxConnAgeStatsHandler(auxCtx, maxConnectionAge*(100-maxConnectionAgeGracePercent-maxConnectionAgeJitterPercent)/100) //nolint: durationcheck
+	sh := NewServerMaxConnAgeStatsHandler(auxCtx, maxConnectionAge*(100-maxConnectionAgeGracePercent-maxConnectionAgeJitterPercent)/100)
 	return kp, sh
 }
 

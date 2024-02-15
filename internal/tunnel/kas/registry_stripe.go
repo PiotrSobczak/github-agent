@@ -310,7 +310,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentID i
 		err := r.tunnelTracker.RegisterTunnel(context.WithoutCancel(ctx), r.ttl, agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err) //nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err)
 		}
 	}, waitForIO
 }
@@ -344,7 +344,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentID int64) 
 		err := r.tunnelTracker.UnregisterTunnel(context.WithoutCancel(ctx), agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err) //nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err)
 		}
 	}, waitForIO
 }

@@ -115,8 +115,8 @@ type MetricServer struct {
 }
 
 func (s *MetricServer) Run(ctx context.Context) error {
-	srv := &http.Server{ //nolint: gosec
-		Handler:      s.ConstructHandler(), //nolint: contextcheck
+	srv := &http.Server{
+		Handler:      s.ConstructHandler(),
 		WriteTimeout: writeTimeout,
 		ReadTimeout:  readTimeout,
 		IdleTimeout:  idleTimeout,
@@ -126,7 +126,7 @@ func (s *MetricServer) Run(ctx context.Context) error {
 
 func (s *MetricServer) ConstructHandler() http.Handler {
 	mux := http.NewServeMux()
-	s.probesHandler(mux) //nolint: contextcheck
+	s.probesHandler(mux)
 	s.pprofHandler(mux)
 	s.prometheusHandler(mux)
 	return mux

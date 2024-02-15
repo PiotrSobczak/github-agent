@@ -101,7 +101,7 @@ func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.L
 }
 
 func IsStatusError(err error) bool {
-	_, ok := err.(interface { //nolint:errorlint
+	_, ok := err.(interface {
 		GRPCStatus() *status.Status
 	})
 	return ok

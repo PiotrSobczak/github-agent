@@ -190,7 +190,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { //nolint:errorlint
+			if readErr == io.EOF {
 				break
 			}
 			return fmt.Errorf("read request body: %w", readErr) // wrap

@@ -273,7 +273,7 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { //nolint:errorlint
+			if readErr == io.EOF {
 				break
 			}
 			return x.handleIOError("read HTTP response body", readErr)

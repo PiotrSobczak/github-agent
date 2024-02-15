@@ -47,7 +47,7 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 				invInfo:  inventory.WrapInventoryInfoObj(invObj),
 				objects:  objs,
 			}
-			newJob.ctx, jobCancel = context.WithCancel(context.Background()) //nolint: govet
+			newJob.ctx, jobCancel = context.WithCancel(context.Background())
 			return newJob, success
 		},
 	}

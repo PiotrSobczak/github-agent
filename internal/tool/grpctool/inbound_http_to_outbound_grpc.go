@@ -233,7 +233,7 @@ func (x *InboundHTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestCl
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { //nolint:errorlint
+			if readErr == io.EOF {
 				break
 			}
 			// There is likely a connection problem so the client will likely not receive this

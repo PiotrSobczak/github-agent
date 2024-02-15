@@ -633,7 +633,7 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 	case cfg.PasswordFile != "" && cfg.Password != "":
 		return nil, errors.New("only one of password or password_file can be specified")
 	case cfg.PasswordFile != "":
-		passwordBytes, err := os.ReadFile(cfg.PasswordFile) //nolint:govet
+		passwordBytes, err := os.ReadFile(cfg.PasswordFile)
 		if err != nil {
 			return nil, err
 		}
@@ -667,7 +667,7 @@ func (a *ConfiguredApp) constructRedisClient(tp trace.TracerProvider, mp otelmet
 		opts.InitAddress = v.Sentinel.Addresses
 		var sentinelPassword string
 		if v.Sentinel.SentinelPasswordFile != "" {
-			sentinelPasswordBytes, err := os.ReadFile(v.Sentinel.SentinelPasswordFile) //nolint:govet
+			sentinelPasswordBytes, err := os.ReadFile(v.Sentinel.SentinelPasswordFile)
 			if err != nil {
 				return nil, err
 			}

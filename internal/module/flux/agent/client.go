@@ -136,7 +136,7 @@ func (c *client) RunProjectReconciliation(ctx context.Context) {
 		select {
 		case <-done:
 			// Shutdown
-			return //nolint:govet
+			return
 		case projects := <-c.updateProjectsToReconcileC:
 			lastProjects = projects
 			if !debounceTimer.Stop() {
