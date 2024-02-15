@@ -13,5 +13,5 @@ func Get32k() []byte {
 }
 
 func Put32k(b []byte) {
-	pool32k.Put(b) // nolint:staticcheck
+	pool32k.Put(b) //nolint:staticcheck
 }

@@ -209,7 +209,7 @@ func testUnaryHappyPath(ctx context.Context, t *testing.T, client test.TestingCl
 	// grpc.Header() and grpc.Trailer are ok here because its a unary RPC.
 	resp, err := client.RequestResponse(ctx, &test.Request{
 		S1: "123",
-	}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) // nolint: forbidigo
+	}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 	require.NoError(t, err)
 	assert.EqualValues(t, 123, resp.Message.(*test.Response_Scalar).Scalar)
 	assert.Equal(t, meta.Get(metaKey), headerResp.Get(metaKey))

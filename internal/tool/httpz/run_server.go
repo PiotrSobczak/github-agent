@@ -20,15 +20,15 @@ func RunServer(ctx context.Context, srv *http.Server, listener net.Listener, lis
 		time.Sleep(listenerGracePeriod)
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), shutdownTimeout)
 		defer shutdownCancel()
-		if srv.Shutdown(shutdownCtx) != nil { // nolint: contextcheck
-			srv.Close() // nolint: errcheck,gas,gosec
+		if srv.Shutdown(shutdownCtx) != nil { //nolint: contextcheck
+			srv.Close() //nolint: errcheck,gas,gosec
 			// unhandled error above, but we are terminating anyway
 		}
 	}()
 
 	err := srv.Serve(listener)
 
-	if err != http.ErrServerClosed { // nolint:errorlint
+	if err != http.ErrServerClosed {
 		// Failed to start or dirty shutdown
 		return err
 	}

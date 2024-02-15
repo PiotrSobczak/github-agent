@@ -116,7 +116,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	if o.noRetry {
 		client = c.HTTPClientNoRetry
 	}
-	resp, err := client.Do(r) // nolint: bodyclose
+	resp, err := client.Do(r) //nolint: bodyclose
 	if err != nil {
 		ctxErr := ctx.Err()
 		if ctxErr != nil {
@@ -155,7 +155,7 @@ func jwtRequestLogHook(authSecret []byte, hook retryablehttp.RequestLogHook) ret
 // errorHandler returns the last response and error when ran out of retry attempts.
 // It masks values of URL query parameters.
 func errorHandler(resp *http.Response, err error, numTries int) (*http.Response, error) {
-	ue, ok := err.(*url.Error) // nolint: errorlint
+	ue, ok := err.(*url.Error) //nolint: errorlint
 	if !ok {
 		return resp, err
 	}

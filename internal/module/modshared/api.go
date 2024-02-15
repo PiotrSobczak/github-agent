@@ -52,7 +52,7 @@ type RPCAPI interface {
 	// If sliding is true, the period is computed after f runs. If it is false then
 	// period includes the runtime for f.
 	// It returns when:
-	// - stream's context is cancelled or max connection age has been reached. nil is returned in this case.
+	// - stream's context is canceled or max connection age has been reached. nil is returned in this case.
 	// - f returns Done. error from f is returned in this case.
 	PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error
 }

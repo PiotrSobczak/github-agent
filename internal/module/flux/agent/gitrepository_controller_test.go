@@ -479,7 +479,7 @@ func getTestReceiver() *notificationv1.Receiver {
 }
 
 func getTestReceiverAsInterface() interface{} {
-	var o metav1.Object // nolint:gosimple
+	var o metav1.Object //nolint:gosimple
 	o = getTestReceiver()
 	return o
 }

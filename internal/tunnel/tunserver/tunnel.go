@@ -31,7 +31,7 @@ const (
 	StateForwarding
 	// StateDone - tunnel is not owned by anyone, it has been used for forwarding, Done() has been called.
 	StateDone
-	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signalled done in HandleTunnel().
+	// StateContextDone - tunnel is not owned by anyone, reverse tunnel's context signaled done in HandleTunnel().
 	StateContextDone
 )
 
@@ -119,7 +119,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 		for {
 			err = incomingStream.RecvMsg(&frame)
 			if err != nil {
-				if err == io.EOF { // nolint:errorlint
+				if err == io.EOF { //nolint:errorlint
 					break
 				}
 				return status.Error(codes.Canceled, "read from incoming stream"), err

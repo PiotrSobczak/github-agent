@@ -197,11 +197,11 @@ func TestHiddenDirFilteringFetchVisitor(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.path, func(t *testing.T) {
 			entry := &gitalypb.TreeEntry{
-				Path: []byte(tc.path), // nolint: scopelint
+				Path: []byte(tc.path), //nolint: scopelint
 			}
 			ctrl := gomock.NewController(t)
 			fv := mock_internalgitaly.NewMockFetchVisitor(ctrl)
-			if tc.expectedDownload { // nolint: scopelint
+			if tc.expectedDownload { //nolint: scopelint
 				fv.EXPECT().
 					Entry(matcher.ProtoEq(t, entry)).
 					Return(true, int64(100), nil)
@@ -209,7 +209,7 @@ func TestHiddenDirFilteringFetchVisitor(t *testing.T) {
 			v := gitaly.NewHiddenDirFilteringFetchVisitor(fv)
 			download, _, err := v.Entry(entry)
 			require.NoError(t, err)
-			assert.Equal(t, tc.expectedDownload, download) // nolint: scopelint
+			assert.Equal(t, tc.expectedDownload, download) //nolint: scopelint
 		})
 	}
 }
@@ -289,19 +289,19 @@ func TestGlobFilteringFetchVisitor(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.path, func(t *testing.T) {
 			entry := &gitalypb.TreeEntry{
-				Path: []byte(tc.path), // nolint: scopelint
+				Path: []byte(tc.path), //nolint: scopelint
 			}
 			ctrl := gomock.NewController(t)
 			fv := mock_internalgitaly.NewMockFetchVisitor(ctrl)
-			if tc.expectedDownload { // nolint: scopelint
+			if tc.expectedDownload { //nolint: scopelint
 				fv.EXPECT().
 					Entry(matcher.ProtoEq(t, entry)).
 					Return(true, int64(100), nil)
 			}
-			v := gitaly.NewGlobFilteringFetchVisitor(fv, tc.glob) // nolint: scopelint
+			v := gitaly.NewGlobFilteringFetchVisitor(fv, tc.glob) //nolint: scopelint
 			download, _, err := v.Entry(entry)
 			require.NoError(t, err)
-			assert.Equal(t, tc.expectedDownload, download) // nolint: scopelint
+			assert.Equal(t, tc.expectedDownload, download) //nolint: scopelint
 		})
 	}
 }

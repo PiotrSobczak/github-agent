@@ -106,7 +106,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 
 		var commitToSynchronize string
 		// Declare a new logger to not append the same field in every poll.
-		log := log // nolint:govet
+		log := log
 		if synchronizingCommit {
 			// no need to poll, because we already have an immutable commit sha
 			commitToSynchronize = req.GetRef().GetCommit()
@@ -114,9 +114,9 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		} else {
 			// Resolve the ref provided by the agent to a full ref which can be used to unambiguously find a Git ref.
 			fullRefName := req.GetRef().GetResolvedRef()
-			info, err := s.poll(ctx, projectInfo, req.CommitId, fullRefName) // nolint:govet
+			info, err := s.poll(ctx, projectInfo, req.CommitId, fullRefName) //nolint:govet
 			if err != nil {
-				switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
+				switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
 				case gitaly.NotFound: // ref not found
 					return status.Errorf(codes.NotFound, "GitOps: repository poll failed: %v", err), retry.Done
 				default:
@@ -151,7 +151,7 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 		if err != nil {
 			return rpcAPI.HandleIOError(log, "GitOps: failed to send header for objects to synchronize", err), retry.Done
 		}
-		filesVisited, filesSent, err := s.sendObjectsToSynchronizeBody(log, rpcAPI, req, server, agentInfo.ID, projectInfo, commitToSynchronize) // nolint: contextcheck
+		filesVisited, filesSent, err := s.sendObjectsToSynchronizeBody(log, rpcAPI, req, server, agentInfo.ID, projectInfo, commitToSynchronize) //nolint: contextcheck
 		if err != nil {
 			return err, retry.Done // no wrap
 		}
@@ -302,11 +302,11 @@ func (s *server) getProjectInfo(ctx context.Context, log *zap.Logger, rpcAPI mod
 }
 
 func isUserError(err error) bool {
-	switch err.(type) { // nolint:errorlint
+	switch err.(type) { //nolint:errorlint
 	case *gitaly.GlobMatchFailedError, *gitaly.MaxNumberOfFilesError, *gitaly.DuplicatePathFoundError:
 		return true
 	}
-	switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
+	switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
 	case gitaly.NotFound, gitaly.FileTooBig, gitaly.UnexpectedTreeEntryType, gitaly.InvalidArgument:
 		return true
 	}

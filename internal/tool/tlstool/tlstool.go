@@ -12,7 +12,7 @@ func LoadCACert(caCertFile string) (*x509.CertPool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("SystemCertPool: %w", err)
 	}
-	caCert, err := os.ReadFile(caCertFile) // nolint: gosec
+	caCert, err := os.ReadFile(caCertFile) //nolint: gosec
 	if err != nil {
 		return nil, fmt.Errorf("CA certificate file: %w", err)
 	}

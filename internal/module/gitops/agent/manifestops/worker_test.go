@@ -205,7 +205,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 				close(job1started) // signal that this job has been started
 				c := make(chan event.Event)
 				go func() {
-					<-ctx.Done() // block until the job is cancelled
+					<-ctx.Done() // block until the job is canceled
 					close(c)
 				}()
 				return c
@@ -330,7 +330,7 @@ func setupWorker(t *testing.T) (*worker, *MockApplier, *mock_rpc.MockObjectsToSy
 		applier:           applier,
 		restClientGetter:  tf,
 		applierPollConfig: testhelpers.NewPollConfig(time.Minute)(),
-		decodeRetryPolicy: wait.NewExponentialBackoffManager(time.Minute, time.Minute, time.Minute, 2, 1, clock.RealClock{}), // nolint:staticcheck
+		decodeRetryPolicy: wait.NewExponentialBackoffManager(time.Minute, time.Minute, time.Minute, 2, 1, clock.RealClock{}), //nolint:staticcheck
 		objWatcher:        watcher,
 	}
 	return w, applier, watcher

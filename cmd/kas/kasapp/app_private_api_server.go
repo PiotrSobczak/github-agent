@@ -91,10 +91,10 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	}
 
 	// Server
-	auxCtx, auxCancel := context.WithCancel(context.Background()) // nolint: govet
+	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
 	server, inMemServer, err := newPrivateAPIServerImpl(auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
-		return nil, fmt.Errorf("new server: %w", err) // nolint: govet
+		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
 	}
 	return &privateAPIServer{
 		log:           log,
@@ -135,7 +135,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 	}, func() {
 		time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())
 		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
-		// So we delay signalling the handlers.
+		// So we delay signaling the handlers.
 		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
 		// Start a goroutine in a second and...
 		time.AfterFunc(time.Second, func() {
@@ -185,7 +185,7 @@ func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 			modshared.StreamRPCAPIInterceptor(factory),                             // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,                                      // 3. auth and maybe log
 			grpc_validator.StreamServerInterceptor(),                               // x. wrap with validator
-			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter), // nolint:contextcheck
+			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter), //nolint:contextcheck
 		),
 		grpc.ChainUnaryInterceptor(
 			unaryProm, // 1. measure all invocations
@@ -248,7 +248,7 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 	}
 
 	// Construct in-memory connection to private API gRPC server
-	inMemConn, err := grpc.DialContext(context.Background(), "passthrough:pipe", // nolint: contextcheck
+	inMemConn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
 		append([]grpc.DialOption{
 			grpc.WithContextDialer(dialer),
 			grpc.WithTransportCredentials(insecure.NewCredentials()),

@@ -86,7 +86,7 @@ func TestSubscriptions_ConcurrentCancel(t *testing.T) {
 	var s Subscriptions[int]
 
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // cancelled right here
+	cancel() // canceled right here
 
 	var wg wait.Group
 	defer wg.Wait()

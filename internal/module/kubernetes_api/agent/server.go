@@ -111,7 +111,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 		return grpctool.DoResponse{}, err
 	}
 	// 4. Make a request
-	resp, err := rt.RoundTrip(req) // nolint: bodyclose
+	resp, err := rt.RoundTrip(req) //nolint: bodyclose
 	if err != nil {
 		ctxErr := ctx.Err()
 		if ctxErr != nil {

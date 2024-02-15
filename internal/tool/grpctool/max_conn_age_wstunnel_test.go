@@ -197,7 +197,7 @@ func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 	}
 	kp, sh := maxConnectionAge2GRPCKeepalive(context.Background(), maxAge)
 	testKeepalive(t, false, false, kp, sh, srv, func(t *testing.T, client test.TestingClient) {
-		resp, err := client.StreamingRequestResponse(context.Background()) // nolint: contextcheck
+		resp, err := client.StreamingRequestResponse(context.Background()) //nolint: contextcheck
 		require.NoError(t, err)
 		_, err = resp.Recv()
 		require.Equal(t, io.EOF, err)

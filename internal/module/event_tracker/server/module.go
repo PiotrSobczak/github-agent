@@ -64,7 +64,7 @@ func (m *module) Run(ctx context.Context) error {
 			ctxExit, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			// Flush events before exiting
-			m.sendEvents(ctxExit) // nolint: contextcheck
+			m.sendEvents(ctxExit) //nolint: contextcheck
 			return nil
 		case <-ticker.C:
 			m.sendEvents(ctx)

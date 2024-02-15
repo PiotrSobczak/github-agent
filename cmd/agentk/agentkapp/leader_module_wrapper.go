@@ -133,13 +133,13 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 	for {
 		select {
 		case initialCfg := <-requestStartCh: // case #1
-			w.start() // nolint:contextcheck
+			w.start() //nolint:contextcheck
 
 			// Enabling case #4 in order to send initial config to the started module.
 			config = initialCfg
 			nilableCfg = w.cfg2module
 		case stopped := <-requestStopCh: // case #2
-			safeStop() // nolint:errcheck,gosec
+			safeStop() //nolint:errcheck,gosec
 			close(stopped)
 		case c, ok := <-cfg: // case #3
 			if !ok {
@@ -253,7 +253,7 @@ func (w *leaderModuleWrapper) start() {
 }
 
 // stop stops the module if it was previously started and if not leads to a no-op.
-// The stop of the module Run is requested by cancelling its context and closing
+// The stop of the module Run is requested by canceling its context and closing
 // its config channel.
 // stop waits until the Run method finished, and it will consume the return value it produced
 // and returns it.

@@ -58,7 +58,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 }
 
 func LoadConfigurationFile(ctx context.Context, configFile string) (*kascfg.ConfigurationFile, error) {
-	configYAML, err := os.ReadFile(configFile) // nolint: gosec
+	configYAML, err := os.ReadFile(configFile) //nolint: gosec
 	if err != nil {
 		return nil, fmt.Errorf("configuration file: %w", err)
 	}
@@ -125,7 +125,7 @@ func loggerWithLevel(level zapcore.LevelEnabler, sync zapcore.WriteSyncer) *zap.
 
 func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.ConfigurationFile, error) {
 	cmd, args := splitCommand(cf.Command)
-	genCmd := exec.CommandContext(ctx, cmd, args...) // nolint: gosec
+	genCmd := exec.CommandContext(ctx, cmd, args...) //nolint: gosec
 	genCmd.Stderr = os.Stderr                        // pipe cmd's stderr into our own stderr
 	genConfigYAML, err := genCmd.Output()
 	if err != nil {

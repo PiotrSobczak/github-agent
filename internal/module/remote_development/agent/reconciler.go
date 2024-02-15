@@ -380,7 +380,7 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	resp, err := r.api.MakeGitLabRequest(ctx, "/reconcile",
 		modagent.WithRequestMethod(http.MethodPost),
 		modagent.WithJSONRequestBody(requestPayload),
-	) // nolint: govet
+	)
 	if err != nil {
 		return nil, fmt.Errorf("error making api request: %w", err)
 	}

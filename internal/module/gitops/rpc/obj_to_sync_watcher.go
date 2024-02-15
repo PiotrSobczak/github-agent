@@ -49,8 +49,8 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 	sv := respVisitor.Get()
 	lastProcessedCommitID := req.CommitId
 	_ = retry.PollWithBackoff(ctx, o.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
-		ctx, cancel := context.WithCancel(ctx) // nolint:govet
-		defer cancel()                         // ensure streaming call is canceled
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel() // ensure streaming call is canceled
 		// Send a new message each time rather than mutate req.
 		res, err := o.GitopsClient.GetObjectsToSynchronize(ctx, &ObjectsToSynchronizeRequest{
 			ProjectId: req.ProjectId,
@@ -85,7 +85,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 		lastProcessedCommitID = v.objs.CommitID
 
 		if req.GetRef().GetCommit() != "" {
-			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until cancelled")
+			o.Log.Debug("GetObjectsToSynchronize configuration is for specific commit, no need to update, thus block watcher until canceled")
 			<-ctx.Done()
 			return nil, retry.Done
 		}

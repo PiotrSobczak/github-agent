@@ -77,7 +77,7 @@ func (x *InboundGRPCToOutboundHTTP) Pipe(inbound InboundGRPCToOutboundHTTPStream
 			// Make sure the writer is unblocked if we exit abruptly
 			// The error is ignored because it will always occur if things go normally - the pipe will have been
 			// closed already when this code is reached (and that's an error).
-			defer pr.Close() // nolint: errcheck
+			defer pr.Close() //nolint: errcheck
 			// unblock the PipeInboundToOutbound goroutine if we exited before sending the response object due to an error.
 			defer close(respC)
 			select {
@@ -273,7 +273,7 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { // nolint:errorlint
+			if readErr == io.EOF {
 				break
 			}
 			return x.handleIOError("read HTTP response body", readErr)

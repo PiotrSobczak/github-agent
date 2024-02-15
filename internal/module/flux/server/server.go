@@ -76,7 +76,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 			}
 
 			// increase Flux git push event notification counter
-			s.notifiedCounter.Add(context.Background(), 1) // nolint: contextcheck
+			s.notifiedCounter.Add(context.Background(), 1) //nolint: contextcheck
 			s.notifiedUsageCounter.Inc()
 			s.notifiedProjectsCounter.Add(project.Id)
 
@@ -102,7 +102,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 		select {
 		case pipe <- e.Project:
 		default:
-			s.droppedCounter.Add(context.Background(), 1) // nolint: contextcheck
+			s.droppedCounter.Add(context.Background(), 1) //nolint: contextcheck
 			// NOTE: if for whatever reason the other goroutine isn't able to keep up with the events,
 			// we just drop them for now.
 			log.Debug("Dropping git push event", logz.ProjectID(e.Project.FullPath))

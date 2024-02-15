@@ -82,7 +82,7 @@ func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]strin
 }
 
 func (r *Registry) Run(ctx context.Context) error {
-	defer r.stopInternal(ctx) // nolint: contextcheck
+	defer r.stopInternal(ctx)
 	refreshTicker := time.NewTicker(r.refreshPeriod)
 	defer refreshTicker.Stop()
 	done := ctx.Done()

@@ -124,7 +124,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 	// ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
 	// Flusher is used so that when HTTP headers and response body chunks are received from the outbound connection,
 	// they are flushed to the inbound stream ASAP.
-	flush := http.NewResponseController(w).Flush // nolint:bodyclose
+	flush := http.NewResponseController(w).Flush //nolint:bodyclose
 	err := HTTPResponseStreamVisitor.Get().Visit(outboundClient,
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
@@ -167,7 +167,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 		// otherwise, (unsuccessful upgrade or not an upgrade) the remote must not send this field.
 		WithNotExpectingToGet(codes.Internal, HTTPResponseUpgradeDataFieldNumber),
 	)
-	if err != nil && err != earlyExitError { // nolint: errorlint
+	if err != nil && err != earlyExitError { //nolint: errorlint
 		if writeFailed {
 			// there is likely a connection problem so the client will likely not receive this
 			return headerWritten, responseStatusCode, x.handleIOError("failed to write HTTP response", err)
@@ -233,7 +233,7 @@ func (x *InboundHTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestCl
 			}
 		}
 		if readErr != nil {
-			if readErr == io.EOF { // nolint:errorlint
+			if readErr == io.EOF {
 				break
 			}
 			// There is likely a connection problem so the client will likely not receive this
@@ -254,7 +254,7 @@ func (x *InboundHTTPToOutboundGRPC) sendCloseSend(outboundClient HTTPRequestClie
 func (x *InboundHTTPToOutboundGRPC) send(client HTTPRequestClient, errMsg string, msg *HttpRequest) *ErrResp {
 	err := client.Send(msg)
 	if err != nil {
-		if err == io.EOF { // nolint:errorlint
+		if err == io.EOF { //nolint:errorlint
 			_, err = client.Recv()
 		}
 		return x.handleIOError(errMsg, err)
@@ -286,7 +286,7 @@ func (x *InboundHTTPToOutboundGRPC) handleInternalError(msg string, err error) *
 
 func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
 	// Connection upgrade requested. For that ResponseWriter must support hijacking.
-	conn, bufrw, err := http.NewResponseController(w).Hijack() // nolint:bodyclose
+	conn, bufrw, err := http.NewResponseController(w).Hijack() //nolint:bodyclose
 	if err != nil {
 		return x.handleInternalError("unable to upgrade connection: error hijacking response", err)
 	}

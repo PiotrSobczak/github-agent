@@ -148,7 +148,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(a.Log, tp, mp, p, streamProm, unaryProm) // nolint: contextcheck
+	internalSrv, err := newInternalServer(a.Log, tp, mp, p, streamProm, unaryProm) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -169,7 +169,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	lr := newLeaderRunner(&leaseLeaderElector{
 		namespace: a.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentID.get(ctx) // nolint: govet
+			id, err := a.AgentID.get(ctx) //nolint: govet
 			if err != nil {
 				return "", err
 			}

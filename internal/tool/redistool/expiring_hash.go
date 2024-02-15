@@ -183,7 +183,7 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 		for _, key := range keys {
 			deleted, err := gcHash(ctx, h.key1ToRedisKey(key), client)
 			deletedKeys += deleted
-			switch err { // nolint:errorlint
+			switch err { //nolint:errorlint
 			case nil, attemptsExceeded:
 				// Try to GC next key on conflicts
 			default:
@@ -210,7 +210,7 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 			func(k, v string) (bool /*done*/, error) {
 				var msg ExpiringValueTimestamp
 				// Avoid creating a temporary copy
-				vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) // nolint: gosec
+				vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
 				err := proto.UnmarshalOptions{
 					DiscardUnknown: true, // We know there is one more field, but we don't need it
 				}.Unmarshal(vBytes, &msg)

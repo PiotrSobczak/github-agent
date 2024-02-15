@@ -47,7 +47,7 @@ func (l *TokenLimiter) Allow(ctx context.Context) bool {
 
 	count, err := l.redisClient.Do(ctx, getCmd).AsUint64()
 	if err != nil {
-		if err != rueidis.Nil { // nolint:errorlint
+		if err != rueidis.Nil { //nolint:errorlint
 			api.HandleProcessingError("redistool.TokenLimiter: error retrieving minute bucket count", err)
 			return false
 		}
@@ -81,5 +81,5 @@ func buildTokenLimiterKey(keyPrefix string, requestKey []byte, currentMinute byt
 	result = append(result, base64.StdEncoding.EncodeToString(requestKey)...)
 	result = append(result, ':', currentMinute)
 
-	return unsafe.String(unsafe.SliceData(result), len(result)) // nolint: gosec
+	return unsafe.String(unsafe.SliceData(result), len(result)) //nolint: gosec
 }

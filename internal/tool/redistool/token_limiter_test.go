@@ -122,7 +122,7 @@ func setup(t *testing.T) (context.Context, *MockRPCAPI, *rmock.Client, *TokenLim
 			return rpcAPI
 		})
 	limiter.clock = clock_testing.NewFakePassiveClock(time.Unix(100, 0))
-	ctx := context.WithValue(context.Background(), ctxKey, testhelpers.AgentkToken) // nolint: staticcheck
+	ctx := context.WithValue(context.Background(), ctxKey, testhelpers.AgentkToken) //nolint: staticcheck
 	key := buildTokenLimiterKey(limiter.keyPrefix, api.AgentToken2key(testhelpers.AgentkToken), byte(limiter.clock.Now().UTC().Minute()))
 	return ctx, rpcAPI, client, limiter, key
 }

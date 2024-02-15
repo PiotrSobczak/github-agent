@@ -34,7 +34,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 	wm := modagent.NewWorkerManager[*agentcfg.ManifestProjectCF](m.log, m.workerFactory)
 	defer wm.StopAllWorkers()
 	for config := range cfg {
-		err := wm.ApplyConfiguration(config.AgentId, config) // nolint: contextcheck
+		err := wm.ApplyConfiguration(config.AgentId, config)
 		if err != nil {
 			m.log.Error("Failed to apply manifest projects configuration", logz.Error(err))
 			continue

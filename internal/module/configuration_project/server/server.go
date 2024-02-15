@@ -49,7 +49,7 @@ func (s *server) ListAgentConfigFiles(ctx context.Context, req *rpc.ListAgentCon
 			log := rpcAPI.Log().With(logz.ProjectID(req.Repository.GlProjectPath))
 			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "PathFetcher", err)
 		}
-		switch gitaly.ErrorCodeFromError(err) { // nolint:exhaustive
+		switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
 		case gitaly.InvalidArgument:
 			// We send this to Sentry anyway, because it shouldn't normally happen in this method.
 			forwardErr()

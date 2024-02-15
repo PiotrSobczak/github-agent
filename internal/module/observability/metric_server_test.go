@@ -40,7 +40,7 @@ func TestMetricServer(t *testing.T) {
 	handler := metricSrv.ConstructHandler()
 
 	httpGet := func(t *testing.T, path string) *httptest.ResponseRecorder {
-		request, err := http.NewRequest("GET", path, nil) // nolint:noctx
+		request, err := http.NewRequest("GET", path, nil) //nolint:noctx
 		require.NoError(t, err)
 		recorder := httptest.NewRecorder()
 		handler.ServeHTTP(recorder, request)

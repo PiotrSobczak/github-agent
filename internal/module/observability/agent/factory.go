@@ -38,11 +38,11 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	var listener func() (net.Listener, error)
 	if tlsConfig != nil {
 		listener = func() (net.Listener, error) {
-			return tls.Listen(f.ListenNetwork, f.ListenAddress, tlsConfig) // nolint:gosec
+			return tls.Listen(f.ListenNetwork, f.ListenAddress, tlsConfig)
 		}
 	} else {
 		listener = func() (net.Listener, error) {
-			return net.Listen(f.ListenNetwork, f.ListenAddress) // nolint:gosec
+			return net.Listen(f.ListenNetwork, f.ListenAddress)
 		}
 	}
 	return &module{

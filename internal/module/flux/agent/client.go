@@ -136,7 +136,7 @@ func (c *client) RunProjectReconciliation(ctx context.Context) {
 		select {
 		case <-done:
 			// Shutdown
-			return // nolint:govet
+			return
 		case projects := <-c.updateProjectsToReconcileC:
 			lastProjects = projects
 			if !debounceTimer.Stop() {
@@ -201,7 +201,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 		for {
 			resp, err := rpcClient.Recv()
 			if err != nil {
-				if err == io.EOF { // nolint:errorlint
+				if err == io.EOF { //nolint:errorlint
 					// server closed connection, retrying
 					return nil, retry.ContinueImmediately
 				}

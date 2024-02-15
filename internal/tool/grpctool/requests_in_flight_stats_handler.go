@@ -66,10 +66,10 @@ func (h *RequestsInFlightStatsHandler) HandleRPC(ctx context.Context, stat stats
 	switch stat.(type) {
 	case *stats.Begin:
 		attrs := ctx.Value(rpcTagCtxKey{}).(attribute.Set)
-		h.counter.Add(context.Background(), 1, otelmetric.WithAttributeSet(attrs)) // nolint:contextcheck
+		h.counter.Add(context.Background(), 1, otelmetric.WithAttributeSet(attrs)) //nolint:contextcheck
 	case *stats.End:
 		attrs := ctx.Value(rpcTagCtxKey{}).(attribute.Set)
-		h.counter.Add(context.Background(), -1, otelmetric.WithAttributeSet(attrs)) // nolint:contextcheck
+		h.counter.Add(context.Background(), -1, otelmetric.WithAttributeSet(attrs)) //nolint:contextcheck
 	}
 }
 

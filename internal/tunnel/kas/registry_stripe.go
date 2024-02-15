@@ -202,7 +202,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		OnDone:       r.onTunnelDone,
 	}
 	// Register
-	r.registerTunnel(ctx, tun) // nolint: contextcheck
+	r.registerTunnel(ctx, tun) //nolint: contextcheck
 	// Wait for return error or for cancellation
 	select {
 	case <-ageCtx.Done():
@@ -211,7 +211,7 @@ func (r *registryStripe) HandleTunnel(ageCtx context.Context, agentInfo *api.Age
 		switch tun.State {
 		case tunserver.StateReady:
 			tun.State = tunserver.StateContextDone
-			r.unregisterTunnelLocked(ctx, tun) // nolint: contextcheck
+			r.unregisterTunnelLocked(ctx, tun) //nolint: contextcheck
 			r.mu.Unlock()
 			return nil
 		case tunserver.StateFound:
@@ -310,7 +310,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentID i
 		err := r.tunnelTracker.RegisterTunnel(context.WithoutCancel(ctx), r.ttl, agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err) // nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err)
 		}
 	}, waitForIO
 }
@@ -344,7 +344,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentID int64) 
 		err := r.tunnelTracker.UnregisterTunnel(context.WithoutCancel(ctx), agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err) // nolint:contextcheck
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err)
 		}
 	}, waitForIO
 }
@@ -390,7 +390,7 @@ func (r *registryStripe) onTunnelDoneLocked(ctx context.Context, tun *tunserver.
 	case tunserver.StateDone:
 		panic(errors.New("Done() called more than once"))
 	case tunserver.StateContextDone:
-	// Done() called after cancelled context in HandleTunnel(). Nothing to do.
+	// Done() called after canceled context in HandleTunnel(). Nothing to do.
 	default:
 		// Should never happen
 		panic(fmt.Errorf("invalid State: %d", tun.State))
@@ -427,7 +427,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	// 2. Abort all tunnels
 	var wg wait.Group
 	defer wg.Wait()
-	var waitForIOs []<-chan struct{} // nolint: prealloc
+	var waitForIOs []<-chan struct{} //nolint: prealloc
 	for agentID, info := range r.tunsByAgentID {
 		if len(info.tuns) == 0 {
 			if info.stopIO() { // Try to stop delayed unregistration to unregister ASAP instead

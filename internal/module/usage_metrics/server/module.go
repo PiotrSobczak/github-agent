@@ -33,7 +33,7 @@ func (m *module) Run(ctx context.Context) error {
 		case <-done:
 			ctxExit, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			// Flush metrics before exiting
-			m.sendUsage(ctxExit) // nolint: contextcheck
+			m.sendUsage(ctxExit) //nolint: contextcheck
 			cancel()
 			return nil
 		case <-ticker.C:

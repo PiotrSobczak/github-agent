@@ -36,7 +36,7 @@ func (w *worker) Run(ctx context.Context) error {
 		activeReconciler remoteDevReconciler
 	)
 	defer func() {
-		// this nil check is needed in case the context is cancelled before the first
+		// this nil check is needed in case the context is canceled before the first
 		// full sync has even been scheduled to execute. In such a case, the
 		// active reconciler will still be nil and the call to Stop may be skipped
 		if activeReconciler != nil {

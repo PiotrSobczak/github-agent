@@ -34,10 +34,10 @@ entriesLoop:
 	for {
 		resp, err := entries.Recv()
 		if err != nil {
-			if err == io.EOF { // nolint:errorlint
+			if err == io.EOF { //nolint:errorlint
 				break
 			}
-			switch status.Code(err) { // nolint:exhaustive
+			switch status.Code(err) { //nolint:exhaustive
 			case codes.NotFound:
 				return NewNotFoundError("GetTreeEntries.Recv", string(repoPath))
 			case codes.InvalidArgument:

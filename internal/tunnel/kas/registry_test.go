@@ -233,7 +233,7 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 }
 
 // Two tunnels with the same agent id. Both register. Then one of them is retrieved via FindTunnel()
-// and then its context is cancelled. If this test gets stuck, we have a problem.
+// and then its context is canceled. If this test gets stuck, we have a problem.
 // Reproducer for https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/183.
 func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	t.Parallel()
