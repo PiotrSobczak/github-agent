@@ -628,23 +628,33 @@ linters-settings:
 #      # Intended to point to the repo location of the linter. Optional, just for documentation purposes.
 #      original-url: github.com/golangci/example-linter
 
+# Mikhail: the idea below is to enable certain presets so that we get new linters with new golangci-lint versions.
+# On top of that we:
+# - disable linters we don't want from those presets;
+# - manually enable linters we do want from the presets we don't use.
+
 linters:
 #  disable-all: true
   enable:
-    - prealloc
-    - megacheck
-    - govet
-    - exportloopref
-    - forbidigo
-    - stylecheck
+    - forbidigo # style preset
+    - stylecheck # style preset
+    - forbidigo # style preset
+    - stylecheck # style preset
+    - nolintlint # style preset
 #  enable-all: true
   disable:
-    - scopelint
-    - deadcode
-    - varcheck
-    - structcheck
+    - godot
+    - godox
+    - perfsprint
+    - wrapcheck
+    - goerr113
+    - depguard
+    - protogetter
   presets:
     - bugs
+    - comment
+    - error
+    - performance
     - unused
   fast: false
 
@@ -656,7 +666,7 @@ issues:
   # excluded by default patterns execute `golangci-lint run --help`
   exclude:
     - "require-error: for error assertions use require"
-    - "avoid direct access to proto field"
+    - "should provide explanation such as"
 
   # Excluding configuration per-path, per-linter, per-text and per-source
   exclude-rules:
