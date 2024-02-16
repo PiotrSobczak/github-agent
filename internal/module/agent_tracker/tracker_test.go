@@ -32,7 +32,7 @@ var (
 func TestRegisterConnection_HappyPath(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	r, connectedAgents, byAgentID, byProjectID, _, info := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, _, info := setupTracker(t)
 
 	byProjectID.EXPECT().
 		Set(gomock.Any(), info.ProjectId, info.ConnectionId, gomock.Any())
@@ -40,6 +40,10 @@ func TestRegisterConnection_HappyPath(t *testing.T) {
 		Set(gomock.Any(), info.AgentId, info.ConnectionId, gomock.Any())
 	connectedAgents.EXPECT().
 		Set(gomock.Any(), connectedAgentsKey, info.AgentId, gomock.Any())
+	agentVersions.EXPECT().
+		SetEX(gomock.Any(), agentVersionKey, info.AgentMeta.Version, gomock.Any(), gomock.Any())
+	connectionsByAgentVersion.EXPECT().
+		SetEX(gomock.Any(), info.AgentMeta.Version, info.ConnectionId, gomock.Any(), gomock.Any())
 
 	go func() {
 		assert.NoError(t, r.RegisterConnection(context.Background(), info))
@@ -52,11 +56,13 @@ func TestRegisterConnection_HappyPath(t *testing.T) {
 func TestRegisterConnection_AllCalledOnError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	r, connectedAgents, byAgentID, byProjectID, _, info := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, _, info := setupTracker(t)
 
 	err1 := errors.New("err1")
 	err2 := errors.New("err2")
 	err3 := errors.New("err3")
+	err4 := errors.New("err4")
+	err5 := errors.New("err5")
 
 	byProjectID.EXPECT().
 		Set(gomock.Any(), info.ProjectId, info.ConnectionId, gomock.Any()).
@@ -67,11 +73,17 @@ func TestRegisterConnection_AllCalledOnError(t *testing.T) {
 	connectedAgents.EXPECT().
 		Set(gomock.Any(), connectedAgentsKey, info.AgentId, gomock.Any()).
 		Return(err3)
+	agentVersions.EXPECT().
+		SetEX(gomock.Any(), agentVersionKey, info.AgentMeta.Version, gomock.Any(), gomock.Any()).
+		Return(err4)
+	connectionsByAgentVersion.EXPECT().
+		SetEX(gomock.Any(), info.AgentMeta.Version, info.ConnectionId, gomock.Any(), gomock.Any()).
+		Return(err5)
 
 	go func() {
 		err := r.RegisterConnection(context.Background(), info)
 
-		assert.True(t, errors.Is(err, err1) || errors.Is(err, err2) || errors.Is(err, err3), err)
+		assert.True(t, containsError(err, err1, err2, err3, err4, err5))
 		cancel()
 	}()
 
@@ -81,7 +93,7 @@ func TestRegisterConnection_AllCalledOnError(t *testing.T) {
 func TestUnregisterConnection_HappyPath(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	r, connectedAgents, byAgentID, byProjectID, _, info := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, _, info := setupTracker(t)
 
 	gomock.InOrder(
 		byProjectID.EXPECT().
@@ -101,6 +113,16 @@ func TestUnregisterConnection_HappyPath(t *testing.T) {
 		connectedAgents.EXPECT().
 			Forget(connectedAgentsKey, info.AgentId),
 	)
+	gomock.InOrder(
+		agentVersions.EXPECT().
+			SetEX(gomock.Any(), agentVersionKey, info.AgentMeta.Version, gomock.Any(), gomock.Any()),
+	)
+	gomock.InOrder(
+		connectionsByAgentVersion.EXPECT().
+			SetEX(gomock.Any(), info.AgentMeta.Version, info.ConnectionId, gomock.Any(), gomock.Any()),
+		connectionsByAgentVersion.EXPECT().
+			Unset(gomock.Any(), info.AgentMeta.Version, info.ConnectionId),
+	)
 	go func() {
 		assert.NoError(t, r.RegisterConnection(context.Background(), info))
 		assert.NoError(t, r.UnregisterConnection(context.Background(), info))
@@ -113,10 +135,11 @@ func TestUnregisterConnection_HappyPath(t *testing.T) {
 func TestUnregisterConnection_AllCalledOnError(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	r, connectedAgents, byAgentID, byProjectID, _, info := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, _, info := setupTracker(t)
 
 	err1 := errors.New("err1")
 	err2 := errors.New("err2")
+	err3 := errors.New("err3")
 
 	gomock.InOrder(
 		byProjectID.EXPECT().
@@ -138,11 +161,22 @@ func TestUnregisterConnection_AllCalledOnError(t *testing.T) {
 		connectedAgents.EXPECT().
 			Forget(connectedAgentsKey, info.AgentId),
 	)
+	gomock.InOrder(
+		agentVersions.EXPECT().
+			SetEX(gomock.Any(), agentVersionKey, info.AgentMeta.Version, gomock.Any(), gomock.Any()),
+	)
+	gomock.InOrder(
+		connectionsByAgentVersion.EXPECT().
+			SetEX(gomock.Any(), info.AgentMeta.Version, info.ConnectionId, gomock.Any(), gomock.Any()),
+		connectionsByAgentVersion.EXPECT().
+			Unset(gomock.Any(), info.AgentMeta.Version, info.ConnectionId).
+			Return(err3),
+	)
 
 	go func() {
 		assert.NoError(t, r.RegisterConnection(context.Background(), info))
 		err := r.UnregisterConnection(context.Background(), info)
-		assert.True(t, errors.Is(err, err1) || errors.Is(err, err2), err)
+		assert.True(t, containsError(err, err1, err2, err3))
 		cancel()
 	}()
 
@@ -150,11 +184,13 @@ func TestUnregisterConnection_AllCalledOnError(t *testing.T) {
 }
 
 func TestGC_HappyPath(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, _, _ := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, _, _ := setupTracker(t)
 
 	wasCalled1 := false
 	wasCalled2 := false
 	wasCalled3 := false
+	wasCalled4 := false
+	wasCalled5 := false
 
 	connectedAgents.EXPECT().
 		GC().
@@ -177,18 +213,37 @@ func TestGC_HappyPath(t *testing.T) {
 			return 1, nil
 		})
 
-	assert.EqualValues(t, 6, r.runGC(context.Background()))
+	agentVersions.EXPECT().
+		ScanAndGC(gomock.Any(), agentVersionKey, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			wasCalled4 = true
+			_, err := cb("v16.9.0", nil, nil)
+			return 4, err
+		})
+
+	connectionsByAgentVersion.EXPECT().
+		GCFor([]string{"v16.9.0"}).
+		Return(func(_ context.Context) (int, error) {
+			wasCalled5 = true
+			return 5, nil
+		})
+
+	assert.EqualValues(t, 15, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
+	assert.True(t, wasCalled4)
+	assert.True(t, wasCalled5)
 }
 
 func TestGC_AllCalledOnError(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, rep, _ := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, rep, _ := setupTracker(t)
 
 	wasCalled1 := false
 	wasCalled2 := false
 	wasCalled3 := false
+	wasCalled4 := false
+	wasCalled5 := false
 
 	gomock.InOrder(
 		connectedAgents.EXPECT().
@@ -223,14 +278,40 @@ func TestGC_AllCalledOnError(t *testing.T) {
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", matcher.ErrorEq("err1")),
 	)
 
-	assert.EqualValues(t, 6, r.runGC(context.Background()))
+	err4 := errors.New("err4")
+	gomock.InOrder(
+		agentVersions.EXPECT().
+			ScanAndGC(gomock.Any(), agentVersionKey, gomock.Any()).
+			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+				wasCalled4 = true
+				_, _ = cb("v16.9.0", nil, nil)
+				return 4, err4
+			}),
+	)
+
+	err5 := errors.New("err5")
+	gomock.InOrder(
+		connectionsByAgentVersion.EXPECT().
+			GCFor([]string{"v16.9.0"}).
+			Return(func(_ context.Context) (int, error) {
+				wasCalled5 = true
+				return 5, err5
+			}),
+
+		rep.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", errors.Join(err4, err5)),
+	)
+
+	assert.EqualValues(t, 15, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
+	assert.True(t, wasCalled4)
+	assert.True(t, wasCalled5)
 }
 
 func TestRefresh_HappyPath(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, _, _ := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, _, _, _, _ := setupTracker(t)
 
 	connectedAgents.EXPECT().
 		Refresh(gomock.Any(), gomock.Any())
@@ -242,7 +323,7 @@ func TestRefresh_HappyPath(t *testing.T) {
 }
 
 func TestRefresh_AllCalledOnError(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, rep, _ := setupTracker(t)
+	r, connectedAgents, byAgentID, byProjectID, _, _, rep, _ := setupTracker(t)
 
 	gomock.InOrder(
 		connectedAgents.EXPECT().
@@ -265,11 +346,12 @@ func TestRefresh_AllCalledOnError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh hash data in Redis", matcher.ErrorEq("err2")),
 	)
+
 	r.refreshRegistrations(context.Background(), time.Now())
 }
 
 func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
-	r, _, _, byProjectID, _, info := setupTracker(t)
+	r, _, _, byProjectID, _, _, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byProjectID.EXPECT().
@@ -293,7 +375,7 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 }
 
 func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
-	r, _, _, byProjectID, rep, info := setupTracker(t)
+	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
 			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
@@ -314,7 +396,7 @@ func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 }
 
 func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
-	r, _, _, byProjectID, rep, info := setupTracker(t)
+	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
 			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
@@ -335,7 +417,7 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 }
 
 func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
-	r, _, byAgentID, _, _, info := setupTracker(t)
+	r, _, byAgentID, _, _, _, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byAgentID.EXPECT().
@@ -359,7 +441,7 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 }
 
 func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
-	r, _, byAgentID, _, rep, info := setupTracker(t)
+	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
 			ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
@@ -380,7 +462,7 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 }
 
 func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
-	r, _, byAgentID, _, rep, info := setupTracker(t)
+	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
 		ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
@@ -399,7 +481,7 @@ func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 }
 
 func TestGetConnectedAgentsCount_HappyPath(t *testing.T) {
-	r, connectedAgents, _, _, _, _ := setupTracker(t)
+	r, connectedAgents, _, _, _, _, _, _ := setupTracker(t)
 	connectedAgents.EXPECT().
 		Len(gomock.Any(), connectedAgentsKey).
 		Return(int64(1), nil)
@@ -409,7 +491,7 @@ func TestGetConnectedAgentsCount_HappyPath(t *testing.T) {
 }
 
 func TestGetConnectedAgentsCount_LenError(t *testing.T) {
-	r, connectedAgents, _, _, _, _ := setupTracker(t)
+	r, connectedAgents, _, _, _, _, _, _ := setupTracker(t)
 	connectedAgents.EXPECT().
 		Len(gomock.Any(), connectedAgentsKey).
 		Return(int64(0), errors.New("intended error"))
@@ -418,22 +500,29 @@ func TestGetConnectedAgentsCount_LenError(t *testing.T) {
 	assert.Zero(t, size)
 }
 
-func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int64, int64], *mock_redis.MockExpiringHash[int64, int64], *mock_redis.MockExpiringHash[int64, int64], *mock_tool.MockErrReporter, *ConnectedAgentInfo) {
+func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int64, int64],
+	*mock_redis.MockExpiringHash[int64, int64], *mock_redis.MockExpiringHash[int64, int64],
+	*mock_redis.MockExpiringHash[int64, string], *mock_redis.MockExpiringHash[string, int64],
+	*mock_tool.MockErrReporter, *ConnectedAgentInfo) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	connectedAgents := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	byAgentID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	byProjectID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
+	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
+	connectionsByAgentVersion := mock_redis.NewMockExpiringHash[string, int64](ctrl)
 	tr := &RedisTracker{
-		log:                    zaptest.NewLogger(t),
-		errRep:                 rep,
-		refreshPeriod:          time.Minute,
-		gcPeriod:               time.Minute,
-		connectionsByAgentID:   byAgentID,
-		connectionsByProjectID: byProjectID,
-		connectedAgents:        connectedAgents,
+		log:                       zaptest.NewLogger(t),
+		errRep:                    rep,
+		refreshPeriod:             time.Minute,
+		gcPeriod:                  time.Minute,
+		connectionsByAgentID:      byAgentID,
+		connectionsByProjectID:    byProjectID,
+		connectedAgents:           connectedAgents,
+		agentVersions:             agentVersions,
+		connectionsByAgentVersion: connectionsByAgentVersion,
 	}
-	return tr, connectedAgents, byAgentID, byProjectID, rep, connInfo()
+	return tr, connectedAgents, byAgentID, byProjectID, agentVersions, connectionsByAgentVersion, rep, connInfo()
 }
 
 func connInfo() *ConnectedAgentInfo {
@@ -449,4 +538,13 @@ func connInfo() *ConnectedAgentInfo {
 		AgentId:      345,
 		ProjectId:    456,
 	}
+}
+
+func containsError(err error, errs ...error) bool {
+	for _, e := range errs {
+		if errors.Is(err, e) {
+			return true
+		}
+	}
+	return false
 }

@@ -2,6 +2,7 @@ package agent_tracker //nolint:stylecheck
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"sync"
@@ -24,6 +25,10 @@ const (
 	connectionsByAgentIDHashName         = "connections_by_agent_id"
 	connectionsByProjectIDHashName       = "connections_by_project_id"
 	connectedAgentsHashName              = "connected_agents"
+	agentVersionsName                    = "agent_versions"
+	// agentVersionKey is not actually used as a key. See `agentVersionsHashKey` function.
+	agentVersionKey               int64 = 0
+	connectionsByAgentVersionName       = "connections_by_agent_version"
 )
 
 type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
@@ -66,6 +71,11 @@ type RedisTracker struct {
 	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
 	connectionsByProjectID redistool.ExpiringHash[int64, int64] // projectID -> connectionId -> info
 	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
+
+	// agentVersions keeps track of the list of agent versions that have active agents.
+	agentVersions redistool.ExpiringHash[int64, string] // hash name -> agentVersions -> ""
+	// connectionsByAgentVersion stores connections data for each agent versions.
+	connectionsByAgentVersion redistool.ExpiringHash[string, int64] // agentVersion -> connectionId -> hash
 }
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
@@ -82,16 +92,26 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 	if err != nil {
 		return nil, err
 	}
+	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m)
+	if err != nil {
+		return nil, err
+	}
+	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	if err != nil {
+		return nil, err
+	}
 
 	return &RedisTracker{
-		log:                    log,
-		errRep:                 errRep,
-		ttl:                    ttl,
-		refreshPeriod:          refreshPeriod,
-		gcPeriod:               gcPeriod,
-		connectionsByAgentID:   connectionsByAgentID,
-		connectionsByProjectID: connectionsByProjectID,
-		connectedAgents:        connectedAgents,
+		log:                       log,
+		errRep:                    errRep,
+		ttl:                       ttl,
+		refreshPeriod:             refreshPeriod,
+		gcPeriod:                  gcPeriod,
+		connectionsByAgentID:      connectionsByAgentID,
+		connectionsByProjectID:    connectionsByProjectID,
+		connectedAgents:           connectedAgents,
+		agentVersions:             agentVersions,
+		connectionsByAgentVersion: connectionsByAgentVersion,
 	}, nil
 }
 
@@ -122,6 +142,8 @@ func (t *RedisTracker) RegisterConnection(ctx context.Context, info *ConnectedAg
 		// This should never happen
 		return fmt.Errorf("failed to marshal object: %w", err)
 	}
+	exp := time.Now().Add(t.ttl)
+
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	var wg errgroup.Group
@@ -133,6 +155,20 @@ func (t *RedisTracker) RegisterConnection(ctx context.Context, info *ConnectedAg
 	})
 	wg.Go(func() error {
 		return t.connectedAgents.Set(ctx, connectedAgentsKey, info.AgentId, nil)
+	})
+	wg.Go(func() error {
+		agentPodInfoBytes, err := proto.Marshal(&AgentPodInfo{
+			AgentId: info.AgentId,
+			PodId:   info.ConnectionId,
+		})
+		if err != nil {
+			// This should never happen
+			return fmt.Errorf("failed to marshal AgentPodInfo object: %w", err)
+		}
+		return t.connectionsByAgentVersion.SetEX(ctx, info.AgentMeta.Version, info.ConnectionId, agentPodInfoBytes, exp)
+	})
+	wg.Go(func() error {
+		return t.agentVersions.SetEX(ctx, agentVersionKey, info.AgentMeta.Version, nil, exp)
 	})
 	return wg.Wait()
 }
@@ -148,6 +184,9 @@ func (t *RedisTracker) UnregisterConnection(ctx context.Context, info *Connected
 		return t.connectionsByAgentID.Unset(ctx, info.AgentId, info.ConnectionId)
 	})
 	t.connectedAgents.Forget(connectedAgentsKey, info.AgentId)
+	wg.Go(func() error {
+		return t.connectionsByAgentVersion.Unset(ctx, info.AgentMeta.Version, info.ConnectionId)
+	})
 	return wg.Wait()
 }
 
@@ -167,6 +206,20 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 	})
 	wg.Go(func() error {
 		return t.connectedAgents.SetEX(ctx, connectedAgentsKey, info.AgentId, nil, exp)
+	})
+	wg.Go(func() error {
+		agentPodInfoBytes, err := proto.Marshal(&AgentPodInfo{
+			AgentId: info.AgentId,
+			PodId:   info.ConnectionId,
+		})
+		if err != nil {
+			// This should never happen
+			return fmt.Errorf("failed to marshal AgentPodInfo object: %w", err)
+		}
+		return t.connectionsByAgentVersion.SetEX(ctx, info.AgentMeta.Version, info.ConnectionId, agentPodInfoBytes, exp)
+	})
+	wg.Go(func() error {
+		return t.agentVersions.SetEX(ctx, agentVersionKey, info.AgentMeta.Version, nil, exp)
 	})
 	return wg.Wait()
 }
@@ -212,6 +265,7 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 			t.connectionsByProjectID.GC(),
 			t.connectionsByAgentID.GC(),
 			t.connectedAgents.GC(),
+			t.gcAgentVersionsAndConnections,
 		}
 	}()
 	keysDeleted := 0
@@ -249,6 +303,30 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 	return err
 }
 
+func (t *RedisTracker) gcAgentVersionsAndConnections(ctx context.Context) (int, error) {
+	// Get a list of agent versions and GC at the same time.
+	deletedAgentVersions, agentVersions, err1 := t.getAgentVersions(ctx, t.agentVersions)
+
+	// GC connectionsByAgentVersion for agent versions that we got from agentVersions hash.
+	deletedConnections, err2 := t.connectionsByAgentVersion.GCFor(agentVersions)(ctx)
+
+	return deletedAgentVersions + deletedConnections, errors.Join(err1, err2)
+}
+
+func (t *RedisTracker) getAgentVersions(ctx context.Context, hash redistool.ExpiringHash[int64, string]) (int, []string, error) {
+	var agentVersions []string
+	keysDeleted, err := hash.ScanAndGC(ctx, agentVersionKey, func(rawHashKey string, value []byte, err error) (bool, error) {
+		if err != nil {
+			t.errRep.HandleProcessingError(ctx, t.log, "getAgentVersions: failed to scan redis hash", err)
+			return false, nil
+		}
+
+		agentVersions = append(agentVersions, rawHashKey)
+		return false, nil
+	})
+	return keysDeleted, agentVersions, err
+}
+
 // connectionsByAgentIDHashKey returns a key for agentID -> (connectionId -> marshaled ConnectedAgentInfo).
 func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_agent_id:"
@@ -273,6 +351,20 @@ func connectedAgentsHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64
 	}
 }
 
+func connectionsByAgentVersionHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[string] {
+	prefix := agentKeyPrefix + ":conn_by_agent_version:"
+	return func(agentVersion string) string {
+		return prefix + agentVersion
+	}
+}
+
+func agentVersionsHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
+	prefix := agentKeyPrefix + ":agent_versions"
+	return func(_ int64) string {
+		return prefix
+	}
+}
+
 type ConnectedAgentInfoCollector []*ConnectedAgentInfo
 
 func (c *ConnectedAgentInfoCollector) Collect(info *ConnectedAgentInfo) (bool, error) {
@@ -282,4 +374,8 @@ func (c *ConnectedAgentInfoCollector) Collect(info *ConnectedAgentInfo) (bool, e
 
 func int64ToStr(key int64) string {
 	return strconv.FormatInt(key, 10)
+}
+
+func strToStr(s string) string {
+	return s
 }
