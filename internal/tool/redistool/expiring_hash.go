@@ -49,6 +49,9 @@ type ExpiringHash[K1 any, K2 any] interface {
 	// Hashes that don't have a corresponding client (e.g. because it crashed) will expire because of TTL on the hash key.
 	// GC only needs to be used if Len() is used. Otherwise expired entries will be found and deleted by Scan().
 	GC() func(context.Context) (int /* keysDeleted */, error)
+	// GCFor returns a function that iterates the hash for the given keys and deletes expired entries.
+	// GCFor is useful when executing GC for specific keys.
+	GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error)
 	// Clear clears all data in this hash and deletes it from the backing store.
 	Clear(context.Context) (int, error)
 	// Refresh refreshes data in the backing store to prevent it from expiring.
@@ -172,6 +175,10 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 	for key := range h.data {
 		keys = append(keys, key)
 	}
+	return h.GCFor(keys)
+}
+
+func (h *RedisExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error) {
 	return func(ctx context.Context) (int, error) {
 		var deletedKeys int
 		defer func() {

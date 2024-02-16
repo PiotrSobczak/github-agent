@@ -15,6 +15,10 @@ Google::Protobuf::DescriptorPool.generated_pool.build do
       optional :agent_id, :int64, 4, json_name: "agent_id"
       optional :project_id, :int64, 5, json_name: "project_id"
     end
+    add_message "gitlab.agent.agent_tracker.AgentPodInfo" do
+      optional :agent_id, :int64, 1, json_name: "agent_id"
+      optional :pod_id, :int64, 2, json_name: "pod_id"
+    end
   end
 end
 
@@ -22,6 +26,7 @@ module Gitlab
   module Agent
     module AgentTracker
       ConnectedAgentInfo = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.agent.agent_tracker.ConnectedAgentInfo").msgclass
+      AgentPodInfo = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("gitlab.agent.agent_tracker.AgentPodInfo").msgclass
     end
   end
 end

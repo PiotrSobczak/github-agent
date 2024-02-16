@@ -154,6 +154,44 @@ func (c *MockExpiringHashGCCall[K1, K2]) DoAndReturn(f func() func(context.Conte
 	return c
 }
 
+// GCFor mocks base method.
+func (m *MockExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GCFor", keys)
+	ret0, _ := ret[0].(func(context.Context) (int, error))
+	return ret0
+}
+
+// GCFor indicates an expected call of GCFor.
+func (mr *MockExpiringHashMockRecorder[K1, K2]) GCFor(keys any) *MockExpiringHashGCForCall[K1, K2] {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GCFor", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).GCFor), keys)
+	return &MockExpiringHashGCForCall[K1, K2]{Call: call}
+}
+
+// MockExpiringHashGCForCall wrap *gomock.Call
+type MockExpiringHashGCForCall[K1 any, K2 any] struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockExpiringHashGCForCall[K1, K2]) Return(arg0 func(context.Context) (int, error)) *MockExpiringHashGCForCall[K1, K2] {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockExpiringHashGCForCall[K1, K2]) Do(f func([]K1) func(context.Context) (int, error)) *MockExpiringHashGCForCall[K1, K2] {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockExpiringHashGCForCall[K1, K2]) DoAndReturn(f func([]K1) func(context.Context) (int, error)) *MockExpiringHashGCForCall[K1, K2] {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Len mocks base method.
 func (m *MockExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (int64, error) {
 	m.ctrl.T.Helper()

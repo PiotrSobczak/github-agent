@@ -23,3 +23,8 @@ message ConnectedAgentInfo {
   // Id of the configuration project.
   int64 project_id = 5 [json_name = "project_id"];
 }
+
+message AgentPodInfo {
+  int64 agent_id = 1 [json_name = "agent_id"];
+  int64 pod_id = 2 [json_name = "pod_id"];
+}
