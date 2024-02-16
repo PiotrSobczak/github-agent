@@ -23,7 +23,7 @@ require (
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spf13/cobra v1.8.0
 	github.com/stretchr/testify v1.8.4
-	gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.2.10
+	gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.2.12
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.48.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.47.0
 	go.opentelemetry.io/otel v1.23.1
