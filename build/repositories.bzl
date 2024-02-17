@@ -1461,8 +1461,8 @@ def go_repositories():
         name = "com_gitlab_gitlab_org_security_products_analyzers_trivy_k8s_wrapper",
         build_file_proto_mode = "disable_global",
         importpath = "gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper",
-        sum = "h1:nb23ZNwo4tWcaLqtnN83OsqIWvuC26qkhUrf/QqAXuc=",
-        version = "v0.2.10",
+        sum = "h1:JtqpUSA2+219wikhJnJonKHBojrkIgMor300MZsKAO8=",
+        version = "v0.2.12",
     )
     go_repository(
         name = "com_google_cloud_go",
