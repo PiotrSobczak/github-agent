@@ -53,6 +53,7 @@ go_library(
         "//internal/tool/ioz",
         "//internal/tool/logz",
         "//internal/tool/metric",
+        "//internal/tool/nettool",
         "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//internal/tool/retry",
