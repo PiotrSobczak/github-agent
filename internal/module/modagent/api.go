@@ -75,6 +75,7 @@ type Factory interface {
 type Module interface {
 	// Run runs the module.
 	// Run must block until the context signals done or the cfg channel is closed. Run must not return before that.
+	// If the Run method returns before any of the stop signals is received the module runner will panic.
 	// cfg is a channel that gets configuration updates sent to it. It's closed when the module should shut down.
 	// cfg sends configuration objects that are shared and must not be mutated.
 	// Module should make a copy if it needs to mutate the object.

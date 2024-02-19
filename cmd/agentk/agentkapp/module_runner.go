@@ -20,7 +20,19 @@ type moduleHolder struct {
 }
 
 func (h moduleHolder) runModule(ctx context.Context) error {
-	return h.module.Run(ctx, h.pipe2module)
+	err := h.module.Run(ctx, h.pipe2module)
+	if err != nil {
+		return err
+	}
+
+	if ctx.Err() == nil {
+		// The module terminated prematurely and there wasn't an error.
+		// This, it violated the `Module.Run` contract by terminating without being asked to do so.
+		// This is a programming error in the module itself, thus we panic.
+		panic(fmt.Errorf("the module '%s' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", h.module.Name()))
+	}
+
+	return nil
 }
 
 func (h moduleHolder) runPipe(ctx context.Context) error {
