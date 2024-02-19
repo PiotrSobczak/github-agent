@@ -2,7 +2,6 @@ package server
 
 import (
 	"crypto/sha256"
-	"crypto/tls"
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
@@ -14,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
@@ -59,11 +59,11 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 	if tlsConfig != nil {
 		listener = func() (net.Listener, error) {
-			return tls.Listen(*listenCfg.Network, listenCfg.Address, tlsConfig)
+			return nettool.TLSListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address, tlsConfig)
 		}
 	} else {
 		listener = func() (net.Listener, error) {
-			return net.Listen(*listenCfg.Network, listenCfg.Address)
+			return nettool.ListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address)
 		}
 	}
 	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID)

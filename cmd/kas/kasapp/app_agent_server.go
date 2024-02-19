@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/metric"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/wstunnel"
@@ -158,9 +159,9 @@ func (s *agentServer) Start(stage stager.Stage) {
 		if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
 			if s.tlsConfig != nil {
 				s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
-				lis, err = tls.Listen(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
+				lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
 			} else {
-				lis, err = net.Listen(*s.listenCfg.Network, s.listenCfg.Address)
+				lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
 			}
 			if err != nil {
 				return nil, err
@@ -175,7 +176,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 			}
 			lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
 		} else {
-			lis, err = net.Listen(*s.listenCfg.Network, s.listenCfg.Address)
+			lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
 			if err != nil {
 				return nil, err
 			}

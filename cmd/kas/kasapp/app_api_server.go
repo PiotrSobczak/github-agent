@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -96,7 +97,7 @@ func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 
 func (s *apiServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
-		lis, err := net.Listen(*s.listenCfg.Network, s.listenCfg.Address)
+		lis, err := nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
 		if err != nil {
 			return nil, err
 		}
