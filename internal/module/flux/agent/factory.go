@@ -63,7 +63,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return nil, err
 	}
 	if !isFluxInstalled(context.Background(), config.Log, extAPIClient) {
-		config.Log.Debug("Flux is not installed, skipping module. A restart is required for this to be checked again")
+		config.Log.Info("Flux is not installed, skipping module. A restart is required for this to be checked again")
 		return nil, nil
 	}
 
