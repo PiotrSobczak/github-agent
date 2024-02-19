@@ -2,6 +2,7 @@ package agentkapp
 
 import (
 	"context"
+	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
@@ -180,14 +181,10 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 				return err
 			}
 
-			// If there is a pending config, we should register the module with the leader runner again to be started.
-			if config != nil {
-				w.unregisterAsRunnableLeaderModule()
-				err := w.registerAsRunnableLeaderModule(ctx, requestStartCh, requestStopCh, config)
-				if err != nil {
-					return err
-				}
-			}
+			// If there wasn't an error returned by the module,
+			// it violated the `Module.Run` contract by terminating without being asked to do so.
+			// This is a programming error in the module itself, thus we panic.
+			panic(fmt.Errorf("the module '%s' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", w.Name()))
 		}
 	}
 }

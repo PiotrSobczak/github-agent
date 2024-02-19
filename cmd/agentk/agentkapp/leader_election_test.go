@@ -244,13 +244,14 @@ func TestLeaderElection_LeaderNotLeaderLeader_OneModule_Shutdown(t *testing.T) {
 				return nil
 			}),
 		mockModule.EXPECT().Run(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+			DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
 				c1 := <-cfgm
 				assert.Same(t, c, c1)
 
 				// shut down the module
 				close(cfg)
 				close(complete)
+				<-ctx.Done()
 				return nil
 			}),
 	)
@@ -311,6 +312,7 @@ func TestLeaderElection_NotLeader_OneModule_NewConfig_Shutdown(t *testing.T) {
 				// shut down the module
 				close(cfg)
 				close(complete)
+				<-ctx.Done()
 				return nil
 			}),
 	)

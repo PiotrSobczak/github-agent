@@ -3,6 +3,7 @@ package agentkapp
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
@@ -149,4 +150,24 @@ func TestConfigurationIsSquashed(t *testing.T) {
 	})
 	err := g.Wait()
 	require.NoError(t, err)
+}
+
+func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
+	// NOTE: we cannot use the module runner to test this behavior, because the panic happens in a goroutine that we cannot recover from or assert.
+	ctrl := gomock.NewController(t)
+	m := mock_modagent.NewMockModule(ctrl)
+	m.EXPECT().
+		Run(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+			return nil
+		})
+	m.EXPECT().Name().Return("test-module")
+
+	a := moduleHolder{module: m}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	assert.PanicsWithError(t, "the module 'test-module' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", func() {
+		a.runModule(ctx)
+	})
 }

@@ -45,22 +45,27 @@ func TestLMW_Run_StartWithConfig(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
+	var stop ModuleStopFunc
+
 	// setup mock expectations
 	gomock.InOrder(
 		r.EXPECT().
 			RunWhenLeader(gomock.Any(), gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, startFn ModuleStartFunc, stopFn ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
 				// we cannot block the caller, because it wouldn't be able to receive the start function.
+				stop = stopFn
 				go startFn()
 				return func() {}, nil
 			}),
 		m.EXPECT().
 			Run(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+			DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
 				c1m := <-cfgm
 				assert.Same(t, c1, c1m)
 
+				stop()
 				close(cfg)
+				<-ctxm.Done()
 				close(complete)
 				return nil
 			}),
@@ -91,18 +96,21 @@ func TestLMW_Run_ReceiveNewConfigs(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
+	var stop ModuleStopFunc
+
 	// setup mock expectations
 	gomock.InOrder(
 		r.EXPECT().
 			RunWhenLeader(gomock.Any(), gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, startFn ModuleStartFunc, stopFn ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
 				// we cannot block the caller, because it wouldn't be able to receive the start function.
+				stop = stopFn
 				go startFn()
 				return func() {}, nil
 			}),
 		m.EXPECT().
 			Run(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+			DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
 				c1m := <-cfgm
 				assert.Same(t, c1, c1m)
 
@@ -114,7 +122,9 @@ func TestLMW_Run_ReceiveNewConfigs(t *testing.T) {
 				c3m := <-cfgm
 				assert.Same(t, c3, c3m)
 
+				stop()
 				close(cfg)
+				<-ctxm.Done()
 				close(complete)
 				return nil
 			}),
@@ -134,7 +144,7 @@ func TestLMW_Run_ReceiveNewConfigs(t *testing.T) {
 	assert.False(t, w.isRunning())
 }
 
-func TestLMW_Run_EarlyReturnNoError(t *testing.T) {
+func TestLMW_Run_EarlyReturnNoError_Panics(t *testing.T) {
 	// GIVEN
 	w, r, m := setupLMW(t)
 	c1 := &agentcfg.AgentConfiguration{}
@@ -158,83 +168,19 @@ func TestLMW_Run_EarlyReturnNoError(t *testing.T) {
 			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
 				c1m := <-cfgm
 				assert.Same(t, c1, c1m)
-				close(cfg)
 				close(complete)
 				return nil
 			}),
+		m.EXPECT().Name().Return("test-module"),
 	)
 
 	// WHEN
 	cfg <- c1
-	err := w.Run(ctx, cfg)
 
 	// THEN
-	select {
-	case <-ctx.Done():
-		require.FailNow(t, ctx.Err().Error())
-	case <-complete:
-	}
-	require.NoError(t, err)
-	assert.False(t, w.isRunning())
-}
-
-func TestLMW_Run_EarlyReturnNoErrorMoreConfig(t *testing.T) {
-	// GIVEN
-	w, r, m := setupLMW(t)
-	c1 := &agentcfg.AgentConfiguration{}
-	c2 := &agentcfg.AgentConfiguration{}
-	cfg := make(chan *agentcfg.AgentConfiguration, 1)
-
-	complete := make(chan struct{})
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	// setup mock expectations
-	r.EXPECT().
-		RunWhenLeader(gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, startFn ModuleStartFunc, stopFn ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
-			// we cannot block the caller, because it wouldn't be able to receive the start function.
-			go startFn()
-			return func() {}, nil
-		}).Times(2)
-	gomock.InOrder(
-		m.EXPECT().
-			Run(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
-				c1m := <-cfgm
-				assert.Same(t, c1, c1m)
-				go func() {
-					time.Sleep(time.Second)
-					cfg <- c2
-				}()
-				return nil
-			}),
-		m.EXPECT().
-			Run(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
-				c2m := <-cfgm
-				assert.Same(t, c2, c2m)
-				close(cfg)
-				_, ok := <-cfgm
-				assert.False(t, ok)
-
-				close(complete)
-				return nil
-			}),
-	)
-
-	// WHEN
-	cfg <- c1
-	err := w.Run(context.Background(), cfg)
-
-	// THEN
-	select {
-	case <-ctx.Done():
-		require.FailNow(t, ctx.Err().Error())
-	case <-complete:
-	}
-	require.NoError(t, err)
-	assert.False(t, w.isRunning())
+	assert.PanicsWithError(t, "the module 'test-module' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", func() {
+		w.Run(ctx, cfg)
+	})
 }
 
 func TestLMW_Run_EarlyReturnError(t *testing.T) {
