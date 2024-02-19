@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "api.go",
         "doc.go",
-        "nop_module.go",
         "worker_manager.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent",

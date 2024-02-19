@@ -35,9 +35,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	userAgent := fmt.Sprintf("%s/%s/%s", config.AgentName, config.AgentMeta.Version, config.AgentMeta.CommitId)
 	s := newServer(restConfig, baseURL, userAgent)
 	rpc.RegisterKubernetesApiServer(config.Server, s)
-	return &modagent.NopModule{
-		ModuleName: kubernetes_api.ModuleName,
-	}, nil
+	return nil, nil
 }
 
 func (f *Factory) Name() string {

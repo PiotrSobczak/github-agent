@@ -286,8 +286,9 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 	var beforeServersModules, afterServersModules []modagent.Module
 	for _, f := range factories {
 		moduleName := f.Name()
+		moduleLog := a.Log.With(logz.ModuleName(moduleName))
 		module, err := f.New(&modagent.Config{
-			Log:       a.Log.With(logz.ModuleName(moduleName)),
+			Log:       moduleLog,
 			AgentMeta: a.AgentMeta,
 			API: &agentAPI{
 				moduleName:        moduleName,
@@ -303,6 +304,10 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 		})
 		if err != nil {
 			return nil, nil, err
+		}
+		if module == nil {
+			moduleLog.Debug("Module is not started, because the factory did not create it")
+			continue
 		}
 		if f.IsProducingLeaderModules() {
 			module = lr.WrapModule(module)
