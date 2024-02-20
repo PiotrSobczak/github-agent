@@ -1,8 +1,8 @@
-build --workspace_status_command build/print_workspace_status.sh
-build --stamp
-build --experimental_convenience_symlinks=ignore
-
-test --test_output=errors
-test --test_verbose_timeout_warnings
-test --test_env=KUBE_PATCH_CONVERSION_DETECTOR=true
-test --test_env=KUBE_CACHE_MUTATION_DETECTOR=true
+common --workspace_status_command build/print_workspace_status.sh
+common --stamp
+common --experimental_convenience_symlinks=ignore
+common --test_output=errors
+common --test_verbose_timeout_warnings
+common --test_env=KUBE_PATCH_CONVERSION_DETECTOR=true
+common --test_env=KUBE_CACHE_MUTATION_DETECTOR=true
+common --noallow_analysis_cache_discard

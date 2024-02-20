@@ -40,21 +40,20 @@ danger-review:
     name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
     entrypoint: [""]
   before_script:
-    - echo "build --verbose_failures" >> .bazelrc
-    - echo "build --curses=no" >> .bazelrc
-    - echo "build --show_timestamps" >> .bazelrc
+    - echo "common --verbose_failures" >> .bazelrc
+    - echo "common --curses=no" >> .bazelrc
+    - echo "common --show_timestamps" >> .bazelrc
     - echo "common --http_timeout_scaling=3.0" >> .bazelrc
     - |
       if [[ -f "$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS" ]]; then
         export GOOGLE_APPLICATION_CREDENTIALS="$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS"
-        echo "build --google_default_credentials" >> .bazelrc
-        echo "build --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
-        echo "build --remote_download_minimal" >> .bazelrc
-        echo "run --remote_download_outputs=toplevel" >> .bazelrc
+        echo "common --google_default_credentials" >> .bazelrc
+        echo "common --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
+        echo "common --remote_download_outputs=toplevel" >> .bazelrc
       fi
-    - echo "test --test_output=all" >> .bazelrc
-    - echo "test --test_arg=-test.v" >> .bazelrc
-    # - echo "build --sandbox_base=/dev/shm" >> .bazelrc # disabled because it's not big enough
+    - echo "common --test_output=all" >> .bazelrc
+    - echo "common --test_arg=-test.v" >> .bazelrc
+    # - echo "common --sandbox_base=/dev/shm" >> .bazelrc # disabled because it's not big enough
 
 .registry_creds: &registry_creds
   - mkdir -p "$HOME/.docker"
@@ -78,7 +77,7 @@ test:
   tags:
     - saas-linux-large-amd64
   script:
-    - echo 'test --test_env=REDIS_URL=redis://redis:6379' >> .bazelrc
+    - echo 'common --test_env=REDIS_URL=redis://redis:6379' >> .bazelrc
     - make test-ci
     - *registry_creds
     - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
