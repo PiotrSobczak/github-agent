@@ -463,9 +463,10 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	_, err := rand.Read(prefix)
 	require.NoError(t, err)
 	key := string(prefix)
-	hash, err := NewRedisExpiringHash[string, int64]("test", client, func(key string) string {
+	strToStr := func(key string) string {
 		return key
-	}, int64ToStr, ttl, meter)
+	}
+	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter)
 	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}, gcCounterMock, scanAndGcCounterMock
 }

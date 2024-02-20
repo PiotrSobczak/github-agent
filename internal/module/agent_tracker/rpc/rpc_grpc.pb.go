@@ -25,6 +25,7 @@ const (
 	AgentTracker_GetConnectedAgentsByProjectIDs_FullMethodName = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByProjectIDs"
 	AgentTracker_GetConnectedAgentsByAgentIds_FullMethodName   = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByAgentIds"
 	AgentTracker_GetConnectedAgentsByAgentIDs_FullMethodName   = "/gitlab.agent.agent_tracker.rpc.AgentTracker/GetConnectedAgentsByAgentIDs"
+	AgentTracker_CountAgentsByAgentVersions_FullMethodName     = "/gitlab.agent.agent_tracker.rpc.AgentTracker/CountAgentsByAgentVersions"
 )
 
 // AgentTrackerClient is the client API for AgentTracker service.
@@ -36,6 +37,7 @@ type AgentTrackerClient interface {
 	GetConnectedAgentsByProjectIDs(ctx context.Context, in *GetConnectedAgentsByProjectIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByProjectIDsResponse, error)
 	GetConnectedAgentsByAgentIds(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error)
 	GetConnectedAgentsByAgentIDs(ctx context.Context, in *GetConnectedAgentsByAgentIDsRequest, opts ...grpc.CallOption) (*GetConnectedAgentsByAgentIDsResponse, error)
+	CountAgentsByAgentVersions(ctx context.Context, in *CountAgentsByAgentVersionsRequest, opts ...grpc.CallOption) (*CountAgentsByAgentVersionsResponse, error)
 }
 
 type agentTrackerClient struct {
@@ -91,6 +93,15 @@ func (c *agentTrackerClient) GetConnectedAgentsByAgentIDs(ctx context.Context, i
 	return out, nil
 }
 
+func (c *agentTrackerClient) CountAgentsByAgentVersions(ctx context.Context, in *CountAgentsByAgentVersionsRequest, opts ...grpc.CallOption) (*CountAgentsByAgentVersionsResponse, error) {
+	out := new(CountAgentsByAgentVersionsResponse)
+	err := c.cc.Invoke(ctx, AgentTracker_CountAgentsByAgentVersions_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AgentTrackerServer is the server API for AgentTracker service.
 // All implementations must embed UnimplementedAgentTrackerServer
 // for forward compatibility
@@ -100,6 +111,7 @@ type AgentTrackerServer interface {
 	GetConnectedAgentsByProjectIDs(context.Context, *GetConnectedAgentsByProjectIDsRequest) (*GetConnectedAgentsByProjectIDsResponse, error)
 	GetConnectedAgentsByAgentIds(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error)
 	GetConnectedAgentsByAgentIDs(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error)
+	CountAgentsByAgentVersions(context.Context, *CountAgentsByAgentVersionsRequest) (*CountAgentsByAgentVersionsResponse, error)
 	mustEmbedUnimplementedAgentTrackerServer()
 }
 
@@ -121,6 +133,9 @@ func (UnimplementedAgentTrackerServer) GetConnectedAgentsByAgentIds(context.Cont
 }
 func (UnimplementedAgentTrackerServer) GetConnectedAgentsByAgentIDs(context.Context, *GetConnectedAgentsByAgentIDsRequest) (*GetConnectedAgentsByAgentIDsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetConnectedAgentsByAgentIDs not implemented")
+}
+func (UnimplementedAgentTrackerServer) CountAgentsByAgentVersions(context.Context, *CountAgentsByAgentVersionsRequest) (*CountAgentsByAgentVersionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CountAgentsByAgentVersions not implemented")
 }
 func (UnimplementedAgentTrackerServer) mustEmbedUnimplementedAgentTrackerServer() {}
 
@@ -225,6 +240,24 @@ func _AgentTracker_GetConnectedAgentsByAgentIDs_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentTracker_CountAgentsByAgentVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CountAgentsByAgentVersionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentTrackerServer).CountAgentsByAgentVersions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentTracker_CountAgentsByAgentVersions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentTrackerServer).CountAgentsByAgentVersions(ctx, req.(*CountAgentsByAgentVersionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentTracker_ServiceDesc is the grpc.ServiceDesc for AgentTracker service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -251,6 +284,10 @@ var AgentTracker_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetConnectedAgentsByAgentIDs",
 			Handler:    _AgentTracker_GetConnectedAgentsByAgentIDs_Handler,
+		},
+		{
+			MethodName: "CountAgentsByAgentVersions",
+			Handler:    _AgentTracker_CountAgentsByAgentVersions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
