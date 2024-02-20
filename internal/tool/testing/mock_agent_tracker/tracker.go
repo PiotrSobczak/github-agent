@@ -40,6 +40,45 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 	return m.recorder
 }
 
+// CountAgentsByAgentVersions mocks base method.
+func (m *MockTracker) CountAgentsByAgentVersions(arg0 context.Context) (map[string]int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CountAgentsByAgentVersions", arg0)
+	ret0, _ := ret[0].(map[string]int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CountAgentsByAgentVersions indicates an expected call of CountAgentsByAgentVersions.
+func (mr *MockTrackerMockRecorder) CountAgentsByAgentVersions(arg0 any) *MockTrackerCountAgentsByAgentVersionsCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountAgentsByAgentVersions", reflect.TypeOf((*MockTracker)(nil).CountAgentsByAgentVersions), arg0)
+	return &MockTrackerCountAgentsByAgentVersionsCall{Call: call}
+}
+
+// MockTrackerCountAgentsByAgentVersionsCall wrap *gomock.Call
+type MockTrackerCountAgentsByAgentVersionsCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerCountAgentsByAgentVersionsCall) Return(arg0 map[string]int64, arg1 error) *MockTrackerCountAgentsByAgentVersionsCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerCountAgentsByAgentVersionsCall) Do(f func(context.Context) (map[string]int64, error)) *MockTrackerCountAgentsByAgentVersionsCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerCountAgentsByAgentVersionsCall) DoAndReturn(f func(context.Context) (map[string]int64, error)) *MockTrackerCountAgentsByAgentVersionsCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetConnectedAgentsCount mocks base method.
 func (m *MockTracker) GetConnectedAgentsCount(arg0 context.Context) (int64, error) {
 	m.ctrl.T.Helper()

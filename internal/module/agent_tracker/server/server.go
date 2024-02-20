@@ -87,3 +87,18 @@ func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAg
 		return nil, status.Errorf(codes.InvalidArgument, "unexpected field type: %T", req.Request)
 	}
 }
+
+func (s *server) CountAgentsByAgentVersions(ctx context.Context, _ *rpc.CountAgentsByAgentVersionsRequest) (*rpc.CountAgentsByAgentVersionsResponse, error) {
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	log := rpcAPI.Log()
+
+	counts, err := s.agentQuerier.CountAgentsByAgentVersions(ctx)
+	if err != nil {
+		rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "CountAgentsByAgentVersions() failed", err)
+		return nil, status.Error(codes.Unavailable, "CountAgentsByAgentVersions() failed")
+	}
+
+	return &rpc.CountAgentsByAgentVersionsResponse{
+		AgentVersions: counts,
+	}, nil
+}

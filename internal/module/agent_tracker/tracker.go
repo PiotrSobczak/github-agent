@@ -53,6 +53,7 @@ type Querier interface {
 	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	GetConnectionsCount(ctx context.Context) (int64, error)
+	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
 }
 
 type Tracker interface {
@@ -254,6 +255,23 @@ func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, erro
 
 func (t *RedisTracker) GetConnectionsCount(ctx context.Context) (int64, error) {
 	return t.connections.Len(ctx, ignoredConnectionsKey)
+}
+
+func (t *RedisTracker) CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error) {
+	_, agentVersions, err := t.getAgentVersions(ctx, t.agentVersions)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get agent versions from Redis: %w", err)
+	}
+
+	counts := make(map[string]int64, len(agentVersions))
+	for _, version := range agentVersions {
+		count, err := t.connectionsByAgentVersion.Len(ctx, version)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get hash length from connectionsByAgentVersion in Redis: %w", err)
+		}
+		counts[version] = count
+	}
+	return counts, nil
 }
 
 func (t *RedisTracker) refreshRegistrations(ctx context.Context, nextRefresh time.Time) {

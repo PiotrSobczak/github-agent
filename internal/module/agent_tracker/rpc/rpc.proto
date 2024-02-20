@@ -40,6 +40,13 @@ message GetConnectedAgentsByAgentIDsResponse {
   repeated agent_tracker.ConnectedAgentInfo agents = 1 [json_name = "agents"];
 }
 
+message CountAgentsByAgentVersionsRequest {
+}
+
+message CountAgentsByAgentVersionsResponse {
+  map<string, int64> agent_versions = 1;
+}
+
 service AgentTracker {
   // Get connected agents for a configuration project or an agent id.
   rpc GetConnectedAgents (GetConnectedAgentsRequest) returns (GetConnectedAgentsResponse) {
@@ -55,5 +62,8 @@ service AgentTracker {
   }
   // Get connected agents for a list of agent ids.
   rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
+  }
+  // Count agents by agent versions.
+  rpc CountAgentsByAgentVersions (CountAgentsByAgentVersionsRequest) returns (CountAgentsByAgentVersionsResponse) {
   }
 }

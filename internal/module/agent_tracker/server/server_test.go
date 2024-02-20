@@ -177,6 +177,32 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
 }
 
+func TestServer_CountAgentsByAgentVersions(t *testing.T) {
+	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
+
+	req := &rpc.CountAgentsByAgentVersionsRequest{}
+
+	mockRPCAPI.EXPECT().
+		Log().
+		Return(zaptest.NewLogger(t))
+
+	mockTracker.EXPECT().
+		CountAgentsByAgentVersions(ctx).
+		DoAndReturn(func(ctx context.Context) (map[string]int64, error) {
+			counts := map[string]int64{
+				"16.8.0": 111,
+				"16.9.0": 222,
+			}
+			return counts, nil
+		})
+
+	resp, err := s.CountAgentsByAgentVersions(ctx, req)
+	require.NoError(t, err)
+	assert.Len(t, resp.AgentVersions, 2)
+	assert.EqualValues(t, 111, resp.AgentVersions["16.8.0"])
+	assert.EqualValues(t, 222, resp.AgentVersions["16.9.0"])
+}
+
 func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI, *mock_agent_tracker.MockTracker, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 

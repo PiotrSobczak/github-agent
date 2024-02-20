@@ -571,6 +571,61 @@ func TestGetConnectionCount_LenError(t *testing.T) {
 	assert.Zero(t, size)
 }
 
+func TestCountAgentsByAgentVersions_HappyPath(t *testing.T) {
+	r, _, _, _, _, agentVersions, connectionsByAgentVersion, _, _ := setupTracker(t)
+	agentVersions.EXPECT().
+		ScanAndGC(gomock.Any(), ignoredAgentVersionKey, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			_, err := cb("16.8.0", nil, nil)
+			require.NoError(t, err)
+			_, err = cb("16.9.0", nil, nil)
+			require.NoError(t, err)
+			return 1, nil
+		})
+	connectionsByAgentVersion.EXPECT().
+		Len(gomock.Any(), "16.8.0").
+		Return(int64(111), nil)
+	connectionsByAgentVersion.EXPECT().
+		Len(gomock.Any(), "16.9.0").
+		Return(int64(222), nil)
+	counts, err := r.CountAgentsByAgentVersions(context.Background())
+	require.NoError(t, err)
+	assert.Len(t, counts, 2)
+	assert.EqualValues(t, 111, counts["16.8.0"])
+	assert.EqualValues(t, 222, counts["16.9.0"])
+}
+
+func TestCountAgentsByAgentVersions_getAgentVersionsError(t *testing.T) {
+	r, _, _, _, _, agentVersions, _, _, _ := setupTracker(t)
+	agentVersions.EXPECT().
+		ScanAndGC(gomock.Any(), ignoredAgentVersionKey, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			return 0, errors.New("intended error")
+		})
+	counts, err := r.CountAgentsByAgentVersions(context.Background())
+	assert.EqualError(t, err, "failed to get agent versions from Redis: intended error")
+	assert.Nil(t, counts)
+}
+
+func TestCountAgentsByAgentVersions_LenError(t *testing.T) {
+	r, _, _, _, _, agentVersions, connectionsByAgentVersion, _, _ := setupTracker(t)
+	agentVersions.EXPECT().
+		ScanAndGC(gomock.Any(), ignoredAgentVersionKey, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			_, err := cb("16.8.0", nil, nil)
+			require.NoError(t, err)
+			_, err = cb("16.9.0", nil, nil)
+			require.NoError(t, err)
+			return 1, nil
+		})
+	connectionsByAgentVersion.EXPECT().
+		Len(gomock.Any(), "16.8.0").
+		Return(int64(0), errors.New("intended error"))
+	counts, err := r.CountAgentsByAgentVersions(context.Background())
+	assert.EqualError(t, err, "failed to get hash length from connectionsByAgentVersion in Redis: intended error")
+	assert.Nil(t, counts)
+}
+
 func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int64, int64],
 	*mock_redis.MockExpiringHash[int64, int64], *mock_redis.MockExpiringHash[int64, int64],
 	*mock_redis.MockExpiringHash[int64, int64], *mock_redis.MockExpiringHash[int64, string],
