@@ -17,19 +17,21 @@
 1. On the 15th, an automatic Slack notification reminds the Environments team to create a monthly release. Actual release date can be found on the [GitLab releases](https://about.gitlab.com/releases/) page.
 1. On the 15th, tag a new version that matches the upcoming GitLab minor version. E.g. If the upcoming milestone is 13.7,
    then tag `v13.7.0`.
-1. Make a release of the [gitlab-agent chart](https://gitlab.com/gitlab-org/charts/gitlab-agent#publishing-a-new-release):
-   - In `Chart.yaml`
-      - Update `appVersion` to be exactly the same as the version tag in `cluster-integrations/gitlab-agent`
+1. **GitLab KAS** for GitLab distributions (CNG and Omnibus)
+    1. *(Automated)* An MR to update [`GITLAB_KAS_VERSION`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/GITLAB_KAS_VERSION)
+      file to the new tag in the GitLab repository is raised.
+      [Example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111845). [List of bot-created MRs](https://gitlab.com/gitlab-org/gitlab/-/merge_requests?scope=all&state=all&label_name[]=group%3A%3Aconfigure&author_username=gitlab-dependency-update-bot). [Bot configuration](https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/-/blob/main/renovate/gitlab/version-files.config.js).
+    1. The MR is merged by someone from the
+      [KAS Version Maintainers](https://gitlab.com/groups/gitlab-org/maintainers/kas-version-maintainers/-/group_members?with_inherited_permissions=exclude)
+      group.
+    1. (Automated) kas is built by [CNG](https://gitlab.com/gitlab-org/build/CNG) and deployed to `gstg` and `gprd`.
+    1. On the release date, the `GITLAB_KAS_VERSION` is automatically synced for when release team tags new Omnibus and chart releases.
+1. **GitLab Agent Helm Chart**
+    1. *(Automated)* An MR to update the `appVersion` in the [GitLab Agent Helm Chart](https://gitlab.com/gitlab-org/charts/gitlab-agent#publishing-a-new-release):
+    1. The MR is merged by one of the GitLab Agent Helm Chart maintainers
+    1. Once the MR is merged:
       - Bump `version` according to semantic versioning. For a GitLab milestone release, this will generally be the minor version.
-   - Push a tag `vX.Y.Z` where `X.Y.Z` is the `version` in `Chart.yaml`
-1. (Automated) An MR to update [`GITLAB_KAS_VERSION`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/GITLAB_KAS_VERSION)
-   file to the new tag in the GitLab repository is raised.
-   [Example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111845). [List of bot-created MRs](https://gitlab.com/gitlab-org/gitlab/-/merge_requests?scope=all&state=all&label_name[]=group%3A%3Aconfigure&author_username=gitlab-dependency-update-bot). [Bot configuration](https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/-/blob/main/renovate/gitlab/version-files.config.js).
-1. The MR is merged by someone from the
-   [KAS Version Maintainers](https://gitlab.com/groups/gitlab-org/maintainers/kas-version-maintainers/-/group_members?with_inherited_permissions=exclude)
-   group.
-1. (Automated) kas is built by [CNG](https://gitlab.com/gitlab-org/build/CNG) and deployed to gstg and gprd.
-1. On the release date, the `GITLAB_KAS_VERSION` is automatically synced for when release team tags new Omnibus and chart releases.
+      - Push a tag `vX.Y.Z` where `X.Y.Z` is the `version` in `Chart.yaml`
 
 ## Troubleshooting
 
