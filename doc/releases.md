@@ -27,11 +27,11 @@
     1. (Automated) kas is built by [CNG](https://gitlab.com/gitlab-org/build/CNG) and deployed to `gstg` and `gprd`.
     1. On the release date, the `GITLAB_KAS_VERSION` is automatically synced for when release team tags new Omnibus and chart releases.
 1. **GitLab Agent Helm Chart**
-    1. *(Automated)* An MR to update the `appVersion` in the [GitLab Agent Helm Chart](https://gitlab.com/gitlab-org/charts/gitlab-agent#publishing-a-new-release):
-    1. The MR is merged by one of the GitLab Agent Helm Chart maintainers
+    1. *(Automated)* An MR to update the `appVersion` in the [GitLab Agent Helm Chart](https://gitlab.com/gitlab-org/charts/gitlab-agent#publishing-a-new-release) is created.
+    1. The MR is merged by one of the GitLab Agent Helm Chart maintainers.
     1. Once the MR is merged:
       - Bump `version` according to semantic versioning. For a GitLab milestone release, this will generally be the minor version.
-      - Push a tag `vX.Y.Z` where `X.Y.Z` is the `version` in `Chart.yaml`
+      - Push a tag `vX.Y.Z` where `X.Y.Z` is the `version` in `Chart.yaml`.
 
 ## Troubleshooting
 
