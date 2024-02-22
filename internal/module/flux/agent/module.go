@@ -71,6 +71,7 @@ func (m *module) run(ctx context.Context, cfg *agentcfg.FluxCF) error {
 func (m *module) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
 	prototool.NotNil(&cfg.Flux)
 	prototool.String(&cfg.Flux.WebhookReceiverUrl, defaultServiceAPIBaseURL)
+	prototool.BoolPtr(&cfg.Flux.Enabled, true)
 	return nil
 }
 
