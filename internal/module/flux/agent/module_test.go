@@ -63,3 +63,36 @@ func TestModule_DefaultAndValidateConfiguration_WithWebhookReceiverUrlConfig(t *
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com", cfg.Flux.WebhookReceiverUrl)
 }
+
+func TestModule_DefaultAndValidateConfiguration_WithDefaultEnabledFluxModule(t *testing.T) {
+	// GIVEN
+	m := &module{}
+	cfg := &agentcfg.AgentConfiguration{
+		Flux: &agentcfg.FluxCF{},
+	}
+
+	// WHEN
+	err := m.DefaultAndValidateConfiguration(cfg)
+
+	// THEN
+	require.NoError(t, err)
+	assert.True(t, *cfg.Flux.Enabled)
+}
+
+func TestModule_DefaultAndValidateConfiguration_WithEnabledFluxModuleSetToFalse(t *testing.T) {
+	// GIVEN
+	m := &module{}
+	enabledFluxModule := false
+	cfg := &agentcfg.AgentConfiguration{
+		Flux: &agentcfg.FluxCF{
+			Enabled: &enabledFluxModule,
+		},
+	}
+
+	// WHEN
+	err := m.DefaultAndValidateConfiguration(cfg)
+
+	// THEN
+	require.NoError(t, err)
+	assert.False(t, *cfg.Flux.Enabled)
+}
