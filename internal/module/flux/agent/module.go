@@ -27,6 +27,11 @@ type module struct {
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 	wh := syncz.NewProtoWorkerHolder[*agentcfg.FluxCF](
 		func(config *agentcfg.FluxCF) syncz.Worker {
+			if !*config.Enabled {
+				return syncz.WorkerFunc(func(ctx context.Context) {
+					// nop worker
+				})
+			}
 			return syncz.WorkerFunc(func(ctx context.Context) {
 				if err := m.run(ctx, config); err != nil {
 					m.log.Error("Failed to run module", logz.Error(err))
