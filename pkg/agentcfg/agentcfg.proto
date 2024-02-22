@@ -291,4 +291,5 @@ message RemoteDevelopmentCF {
 
 message FluxCF {
   string webhook_receiver_url = 1 [json_name = "webhook_receiver_url"];
+  optional bool enabled = 2 [json_name = "enabled"];
 }

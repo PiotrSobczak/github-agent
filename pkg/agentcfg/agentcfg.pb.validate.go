@@ -5183,6 +5183,10 @@ func (m *FluxCF) validate(all bool) error {
 
 	// no validation rules for WebhookReceiverUrl
 
+	if m.Enabled != nil {
+		// no validation rules for Enabled
+	}
+
 	if len(errors) > 0 {
 		return FluxCFMultiError(errors)
 	}

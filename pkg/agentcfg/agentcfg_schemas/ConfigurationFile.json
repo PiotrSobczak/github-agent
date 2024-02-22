@@ -235,10 +235,20 @@
             "properties": {
                 "webhook_receiver_url": {
                     "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
-            "type": "object"
+            "type": "object",
+            "oneOf": [
+                {
+                    "required": [
+                        "enabled"
+                    ]
+                }
+            ]
         },
         "gitlab.agent.agentcfg.GitLabWorkspacesProxy": {
             "properties": {
