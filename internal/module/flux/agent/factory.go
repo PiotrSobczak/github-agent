@@ -95,47 +95,49 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	return &module{
 		log:             config.Log,
 		k8sExtAPIClient: extAPIClient,
-		informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
-			informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
-			gitRepositoryInformer := informerFactory.ForResource(sourcev1.GroupVersion.WithResource("gitrepositories"))
-			receiverInformer := informerFactory.ForResource(notificationv1.GroupVersion.WithResource("receivers"))
-			receiverIndexer := receiverInformer.Informer().GetIndexer()
-			return gitRepositoryInformer, receiverInformer, receiverIndexer
-		},
-		clientFactory: func(ctx context.Context, cfgURL string, receiverIndexer cache.Indexer) (*client, error) {
-			agentID, err := config.API.GetAgentID(ctx)
-			if err != nil {
-				return nil, err
-			}
+		runner: &fluxReconciliationRunner{
+			informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
+				informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
+				gitRepositoryInformer := informerFactory.ForResource(sourcev1.GroupVersion.WithResource("gitrepositories"))
+				receiverInformer := informerFactory.ForResource(notificationv1.GroupVersion.WithResource("receivers"))
+				receiverIndexer := receiverInformer.Informer().GetIndexer()
+				return gitRepositoryInformer, receiverInformer, receiverIndexer
+			},
+			clientFactory: func(ctx context.Context, cfgURL string, receiverIndexer cache.Indexer) (*client, error) {
+				agentID, err := config.API.GetAgentID(ctx)
+				if err != nil {
+					return nil, err
+				}
 
-			rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIURL, kubeAPIRoundTripper, http.DefaultTransport)
-			if err != nil {
-				return nil, err
-			}
+				rt, err := newGitRepositoryReconcileTrigger(cfgURL, kubeAPIURL, kubeAPIRoundTripper, http.DefaultTransport)
+				if err != nil {
+					return nil, err
+				}
 
-			return newClient(
-				config.Log,
-				config.API,
-				agentID,
-				rpc.NewGitLabFluxClient(config.KASConn),
-				retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
-					reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter),
-				),
-				receiverIndexer,
-				rt,
-			)
-		},
-		controllerFactory: func(ctx context.Context, gitRepositoryInformer informers.GenericInformer, receiverInformer informers.GenericInformer, projectReconciler projectReconciler) (controller, error) {
-			agentID, err := config.API.GetAgentID(ctx)
-			if err != nil {
-				return nil, err
-			}
-			gitLabExternalURL, err := config.API.GetGitLabExternalURL(ctx)
-			if err != nil {
-				return nil, err
-			}
+				return newClient(
+					config.Log,
+					config.API,
+					agentID,
+					rpc.NewGitLabFluxClient(config.KASConn),
+					retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
+						reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter),
+					),
+					receiverIndexer,
+					rt,
+				)
+			},
+			controllerFactory: func(ctx context.Context, gitRepositoryInformer informers.GenericInformer, receiverInformer informers.GenericInformer, projectReconciler projectReconciler) (controller, error) {
+				agentID, err := config.API.GetAgentID(ctx)
+				if err != nil {
+					return nil, err
+				}
+				gitLabExternalURL, err := config.API.GetGitLabExternalURL(ctx)
+				if err != nil {
+					return nil, err
+				}
 
-			return newGitRepositoryController(ctx, config.Log, config.API, agentID, gitLabExternalURL, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
+				return newGitRepositoryController(ctx, config.Log, config.API, agentID, gitLabExternalURL, gitRepositoryInformer, receiverInformer, projectReconciler, receiverClient, clientset.CoreV1())
+			},
 		},
 	}, nil
 }
