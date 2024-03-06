@@ -53,7 +53,7 @@ go_custom_test(
         "//internal/tool/testing/testhelpers",
         "//internal/tool/tlstool",
         "@com_github_redis_rueidis//:rueidis",
-        "@com_github_redis_rueidis//mock",
+        "@com_github_redis_rueidis_mock//:mock",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_utils//clock/testing",

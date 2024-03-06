@@ -64,7 +64,7 @@ go_custom_test(
         "//internal/tool/testing/testhelpers",
         "//pkg/entity",
         "//pkg/kascfg",
-        "@com_github_redis_rueidis//mock",
+        "@com_github_redis_rueidis_mock//:mock",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_api//core/v1:core",
