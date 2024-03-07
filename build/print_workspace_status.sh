@@ -11,7 +11,7 @@ set -o pipefail
 # then it will not try and use git commands to set them.
 # See: https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/253
 [ -z "${GIT_COMMIT:-}" ] && GIT_COMMIT=$(git rev-parse --short HEAD)
-[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git tag --points-at HEAD 2>/dev/null || true)
+[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git tag --points-at HEAD --list 'v*' --sort v:refname 2>/dev/null | head -n 1 || true)
 GIT_TAG="${GIT_TAG:="v0.0.0"}"
 
 BUILD_TIME=$(date -u +%Y%m%d.%H%M%S)
