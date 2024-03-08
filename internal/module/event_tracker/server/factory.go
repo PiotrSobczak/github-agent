@@ -6,11 +6,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 )
 
-const (
-	sentEventsCounterName        = "sent_events_counter"
-	accumulatedEventsCounterName = "accumulated_events_counter"
-)
-
 type Factory struct {
 	EventTracker event_tracker.EventTrackerCollector
 }

@@ -53,7 +53,7 @@ type Config struct {
 	// RegisterAgentAPI allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentAPI func(*grpc.ServiceDesc)
 	// AgentConn is a gRPC connection that can be used to send requests to an agentk instance.
-	// Agent Id must be specified in the request metadata in RoutingAgentIDMetadataKey field.
+	// Agent ID must be specified in the request metadata in RoutingAgentIDMetadataKey field.
 	// Make sure factory returns modshared.ModuleStartAfterServers if module uses this connection.
 	AgentConn       grpc.ClientConnInterface
 	Gitaly          gitaly.PoolInterface
