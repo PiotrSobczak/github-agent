@@ -266,6 +266,7 @@ ConfigurationFile represents user-facing configuration file.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | webhook_receiver_url | [string](#string) |  |  |
+| enabled | [bool](#bool) | optional |  |
 
 
 

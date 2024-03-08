@@ -17,8 +17,16 @@ import (
 )
 
 type module struct {
-	log               *zap.Logger
-	k8sExtAPIClient   apiextensionsv1client.ApiextensionsV1Interface
+	log             *zap.Logger
+	k8sExtAPIClient apiextensionsv1client.ApiextensionsV1Interface
+	runner          reconciliationRunner
+}
+
+type reconciliationRunner interface {
+	run(ctx context.Context, cfg *agentcfg.FluxCF) error
+}
+
+type fluxReconciliationRunner struct {
 	informersFactory  func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer)
 	clientFactory     clientFactory
 	controllerFactory controllerFactory
@@ -27,8 +35,13 @@ type module struct {
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 	wh := syncz.NewProtoWorkerHolder[*agentcfg.FluxCF](
 		func(config *agentcfg.FluxCF) syncz.Worker {
+			if !*config.Enabled {
+				return syncz.WorkerFunc(func(ctx context.Context) {
+					// nop worker
+				})
+			}
 			return syncz.WorkerFunc(func(ctx context.Context) {
-				if err := m.run(ctx, config); err != nil {
+				if err := m.runner.run(ctx, config); err != nil {
 					m.log.Error("Failed to run module", logz.Error(err))
 				}
 			})
@@ -42,20 +55,20 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 	return nil
 }
 
-func (m *module) run(ctx context.Context, cfg *agentcfg.FluxCF) error {
+func (r *fluxReconciliationRunner) run(ctx context.Context, cfg *agentcfg.FluxCF) error {
 	var wg wait.Group
 	defer wg.Wait()
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	gitRepositoryInformer, receiverInformer, receiverIndexer := m.informersFactory()
+	gitRepositoryInformer, receiverInformer, receiverIndexer := r.informersFactory()
 
-	cl, err := m.clientFactory(runCtx, cfg.WebhookReceiverUrl, receiverIndexer)
+	cl, err := r.clientFactory(runCtx, cfg.WebhookReceiverUrl, receiverIndexer)
 	if err != nil {
 		return fmt.Errorf("unable to create receiver: %w", err)
 	}
-	c, err := m.controllerFactory(runCtx, gitRepositoryInformer, receiverInformer, cl)
+	c, err := r.controllerFactory(runCtx, gitRepositoryInformer, receiverInformer, cl)
 	if err != nil {
 		return fmt.Errorf("unable to start controller: %w", err)
 	}
@@ -71,6 +84,7 @@ func (m *module) run(ctx context.Context, cfg *agentcfg.FluxCF) error {
 func (m *module) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
 	prototool.NotNil(&cfg.Flux)
 	prototool.String(&cfg.Flux.WebhookReceiverUrl, defaultServiceAPIBaseURL)
+	prototool.BoolPtr(&cfg.Flux.Enabled, true)
 	return nil
 }
 
