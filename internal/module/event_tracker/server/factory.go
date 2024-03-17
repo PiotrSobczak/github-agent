@@ -19,5 +19,5 @@ func (f *Factory) Name() string {
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	return modshared.ModuleStartAfterServers
+	return modshared.ModuleStartBeforeServers
 }

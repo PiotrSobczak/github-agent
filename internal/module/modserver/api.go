@@ -45,10 +45,16 @@ type Config struct {
 	// AgentServer is the gRPC server agentk is talking to.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers that block for a while must use context from
+	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
+	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
 	AgentServer *grpc.Server
 	// APIServer is the gRPC server GitLab is talking to.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers that block for a while must use context from
+	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
+	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
 	APIServer *grpc.Server
 	// RegisterAgentAPI allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentAPI func(*grpc.ServiceDesc)
