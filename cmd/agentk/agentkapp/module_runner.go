@@ -20,6 +20,11 @@ type moduleHolder struct {
 }
 
 func (h moduleHolder) runModule(ctx context.Context) error {
+	context.AfterFunc(ctx, func() {
+		// This doesn't race with writing in runPipe() because stager orders context cancellation:
+		// runPipe's context is canceled and method exits before the context in this method is canceled.
+		close(h.pipe2module)
+	})
 	err := h.module.Run(ctx, h.pipe2module)
 	if err != nil {
 		return err
@@ -27,7 +32,7 @@ func (h moduleHolder) runModule(ctx context.Context) error {
 
 	if ctx.Err() == nil {
 		// The module terminated prematurely and there wasn't an error.
-		// This, it violated the `Module.Run` contract by terminating without being asked to do so.
+		// Thus, it violated the `Module.Run` contract by terminating without being asked to do so.
 		// This is a programming error in the module itself, thus we panic.
 		panic(fmt.Errorf("the module '%s' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", h.module.Name()))
 	}
@@ -36,7 +41,6 @@ func (h moduleHolder) runModule(ctx context.Context) error {
 }
 
 func (h moduleHolder) runPipe(ctx context.Context) error {
-	defer close(h.pipe2module)
 	var (
 		nilablePipe2module chan<- *agentcfg.AgentConfiguration
 		cfgToSend          *agentcfg.AgentConfiguration
