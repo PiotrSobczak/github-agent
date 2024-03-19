@@ -15,7 +15,6 @@ import (
 const (
 	scanAndGCDeletedKeysMetricName               = "redis_expiring_hash_api_scan_and_gc_deleted_keys_count"
 	expiringHashNameKey            attribute.Key = "expiring_hash_name"
-	redisKeyNameKey                attribute.Key = "key"
 )
 
 // ExpiringHashAPI represents a low-level API to work with a two-level hash: key K1 -> hashKey K2 -> value []byte.
