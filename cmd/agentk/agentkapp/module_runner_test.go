@@ -17,6 +17,7 @@ import (
 	"go.uber.org/zap/zaptest"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/testing/protocmp"
+	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 const (
@@ -163,11 +164,48 @@ func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
 		})
 	m.EXPECT().Name().Return("test-module")
 
-	a := moduleHolder{module: m}
+	a := moduleHolder{
+		module:      m,
+		cfg2pipe:    make(chan *agentcfg.AgentConfiguration),
+		pipe2module: make(chan *agentcfg.AgentConfiguration),
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	assert.PanicsWithError(t, "the module 'test-module' terminated from its Run method without a stop. This is a programming error in that module. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues", func() {
 		a.runModule(ctx)
 	})
+}
+
+func TestModule_ModuleTerminatesDueToConfigChannelClosed(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	m := mock_modagent.NewMockModule(ctrl)
+	m.EXPECT().
+		Run(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+			<-cfgm // wait for config channel, not for context
+			return nil
+		})
+	m.EXPECT().Name().Return("test-module").AnyTimes()
+	a := moduleHolder{
+		module:      m,
+		cfg2pipe:    make(chan *agentcfg.AgentConfiguration),
+		pipe2module: make(chan *agentcfg.AgentConfiguration),
+	}
+
+	ctxPipe, cancelPipe := context.WithCancel(context.Background())
+	ctxModule, cancelModule := context.WithCancel(context.Background())
+
+	var wg wait.Group
+
+	wg.Start(func() {
+		assert.NoError(t, a.runPipe(ctxPipe))
+	})
+	wg.Start(func() {
+		assert.NoError(t, a.runModule(ctxModule))
+	})
+	cancelPipe()
+	time.Sleep(50 * time.Millisecond)
+	cancelModule()
+	wg.Wait()
 }
