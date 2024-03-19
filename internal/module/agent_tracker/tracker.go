@@ -85,27 +85,27 @@ type RedisTracker struct {
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
 	ttl, refreshPeriod, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
-	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
-	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	connections, err := redistool.NewRedisExpiringHash(connectionsHashName, client, connectionsHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connections, err := redistool.NewRedisExpiringHash(connectionsHashName, client, connectionsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m)
+	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}

@@ -191,7 +191,7 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 			}),
 	)
 
-	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter)
+	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter, true)
 	require.NoError(t, err)
 	err = hash.Set(context.Background(), "1", "key", nil)
 	require.NoError(t, err)
@@ -489,7 +489,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	strToStr := func(key string) string {
 		return key
 	}
-	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter)
+	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter, true)
 	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}, gcCounterMock, scanAndGcCounterMock
 }
