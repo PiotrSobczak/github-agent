@@ -12,7 +12,9 @@ type ModuleStartStopPhase byte
 
 const (
 	_ ModuleStartStopPhase = iota
+	// ModuleStartBeforeServers is the default choice.
 	ModuleStartBeforeServers
+	// ModuleStartAfterServers should be used only when module uses internal API server client.
 	ModuleStartAfterServers
 )
 

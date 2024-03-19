@@ -16,6 +16,11 @@ import (
 	"go.uber.org/zap"
 )
 
+const (
+	sentEventsCounterName        = "sent_events_counter"
+	accumulatedEventsCounterName = "accumulated_events_counter"
+)
+
 type module struct {
 	log                  *zap.Logger
 	api                  modserver.API

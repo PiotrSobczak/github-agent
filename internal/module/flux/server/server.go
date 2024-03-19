@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/event"
@@ -92,7 +93,12 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 	log.Debug("Started reconcile projects ...")
 	defer log.Debug("Stopped reconcile projects ...")
 	projects := req.ToProjectSet()
-	s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
+	// Stop listening for push events when:
+	// - server is shutting down
+	// - the RPC connection is done
+	// - max connection age is reached
+	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
+	s.serverAPI.OnGitPushEvent(ageCtx, func(ctx context.Context, e *event.GitPushEvent) {
 		if _, ok := projects[e.Project.FullPath]; !ok {
 			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
 			// which on GitLab.com is thousands per minute.

@@ -141,7 +141,12 @@ func (s *server) GetObjectsToSynchronize(req *rpc.ObjectsToSynchronizeRequest, s
 				return nil, retry.Continue
 			} else { // we are synchronizing a commit and don't need to poll again, because it doesn't change.
 				log.Debug("blocking GetObjectsToSynchronize because the request wants to synchronize a commit which already has been synced")
-				<-ctx.Done()
+				// Unblock when:
+				// - server is shutting down
+				// - the RPC connection is done
+				// - max connection age is reached
+				ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
+				<-ageCtx.Done()
 				return nil, retry.Done
 			}
 		}
