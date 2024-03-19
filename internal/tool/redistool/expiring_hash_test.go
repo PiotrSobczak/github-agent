@@ -15,6 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
+	"go.opentelemetry.io/otel/attribute"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
 )
@@ -92,15 +94,20 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	client := rmock.NewClient(ctrl)
 	meter := mock_otel.NewMockMeter(ctrl)
 	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
+	gcConflictMock := mock_otel.NewMockInt64Counter(ctrl)
 	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
-		Int64Counter("redis_expiring_hash_gc_deleted_keys_count", gomock.Any()).
+		Int64Counter(gcDeletedKeysMetricName, gomock.Any()).
 		Return(gcCounterMock, nil)
 	meter.EXPECT().
-		Int64Counter("redis_expiring_hash_api_scan_and_gc_deleted_keys_count", gomock.Any()).
+		Int64Counter(gcConflictMetricName, gomock.Any()).
+		Return(gcConflictMock, nil)
+	meter.EXPECT().
+		Int64Counter(scanAndGCDeletedKeysMetricName, gomock.Any()).
 		Return(scanAndGcCounterMock, nil)
 
 	gcCounterMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	gcConflictMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	ded := rmock.NewDedicatedClient(ctrl)
 	val := &ExpiringValue{
@@ -184,7 +191,7 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 			}),
 	)
 
-	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter)
+	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter, true)
 	require.NoError(t, err)
 	err = hash.Set(context.Background(), "1", "key", nil)
 	require.NoError(t, err)
@@ -313,13 +320,17 @@ func TestTransactionConflict_Sibling(t *testing.T) {
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
-	err := transaction(context.Background(), 10, c, func(ctx context.Context) ([]rueidis.Completed, error) {
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	gcC, err := tm.Int64Counter(gcConflictMetricName)
+	a := attribute.NewSet()
+	require.NoError(t, err)
+	err = transaction(context.Background(), 10, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "123").Build()).Error() //nolint: contextcheck
-			if err != nil {
-				return nil, err
+			doErr := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "123").Build()).Error() //nolint: contextcheck
+			if doErr != nil {
+				return nil, doErr
 			}
 		case 1:
 			// the expected retry
@@ -345,13 +356,17 @@ func TestTransactionConflict_SameKey(t *testing.T) {
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
-	err := transaction(context.Background(), 10, c, func(ctx context.Context) ([]rueidis.Completed, error) {
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	gcC, err := tm.Int64Counter(gcConflictMetricName)
+	a := attribute.NewSet()
+	require.NoError(t, err)
+	err = transaction(context.Background(), 10, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
-			if err != nil {
-				return nil, err
+			doErr := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
+			if doErr != nil {
+				return nil, doErr
 			}
 		case 1:
 			// the expected retry
@@ -374,13 +389,17 @@ func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
-	err := transaction(context.Background(), 1, c, func(ctx context.Context) ([]rueidis.Completed, error) {
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	gcC, err := tm.Int64Counter(gcConflictMetricName)
+	a := attribute.NewSet()
+	require.NoError(t, err)
+	err = transaction(context.Background(), 1, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
-			err := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
-			if err != nil {
-				return nil, err
+			doErr := client.Do(context.Background(), client.B().Hset().Key(key).FieldValue().FieldValue("1", "xxxxxx").Build()).Error() //nolint: contextcheck
+			if doErr != nil {
+				return nil, doErr
 			}
 		default:
 			require.FailNow(t, "unexpected invocation")
@@ -450,12 +469,16 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	ctrl := gomock.NewController(t)
 	meter := mock_otel.NewMockMeter(ctrl)
 	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
+	gcConflictMock := mock_otel.NewMockInt64Counter(ctrl)
 	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
-		Int64Counter("redis_expiring_hash_gc_deleted_keys_count", gomock.Any()).
+		Int64Counter(gcDeletedKeysMetricName, gomock.Any()).
 		Return(gcCounterMock, nil)
 	meter.EXPECT().
-		Int64Counter("redis_expiring_hash_api_scan_and_gc_deleted_keys_count", gomock.Any()).
+		Int64Counter(gcConflictMetricName, gomock.Any()).
+		Return(gcConflictMock, nil)
+	meter.EXPECT().
+		Int64Counter(scanAndGCDeletedKeysMetricName, gomock.Any()).
 		Return(scanAndGcCounterMock, nil)
 
 	t.Cleanup(client.Close)
@@ -466,7 +489,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	strToStr := func(key string) string {
 		return key
 	}
-	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter)
+	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter, true)
 	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}, gcCounterMock, scanAndGcCounterMock
 }

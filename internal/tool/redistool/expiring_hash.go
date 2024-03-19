@@ -16,6 +16,7 @@ import (
 const (
 	maxKeyGCAttempts        = 2
 	gcDeletedKeysMetricName = "redis_expiring_hash_gc_deleted_keys_count"
+	gcConflictMetricName    = "redis_expiring_hash_gc_conflict"
 )
 
 // KeyToRedisKey is used to convert typed key (key1 or key2) into a string.
@@ -59,18 +60,20 @@ type ExpiringHash[K1 any, K2 any] interface {
 }
 
 type RedisExpiringHash[K1 comparable, K2 comparable] struct {
-	client                    rueidis.Client
-	key1ToRedisKey            KeyToRedisKey[K1]
-	key2ToRedisKey            KeyToRedisKey[K2]
-	ttl                       time.Duration
-	api                       *RedisExpiringHashAPI[K1, K2]
-	data                      map[K1]map[K2]*ExpiringValue // key -> hash key -> value
-	gcCounter                 otelmetric.Int64Counter
-	gcCounterRecordAttributes attribute.Set
+	client           rueidis.Client
+	key1ToRedisKey   KeyToRedisKey[K1]
+	key2ToRedisKey   KeyToRedisKey[K2]
+	ttl              time.Duration
+	api              *RedisExpiringHashAPI[K1, K2]
+	data             map[K1]map[K2]*ExpiringValue // key -> hash key -> value
+	gcCounter        otelmetric.Int64Counter
+	gcConflict       otelmetric.Int64Counter
+	metricAttributes attribute.Set
+	transactionalGC  bool
 }
 
 func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1],
-	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration, m otelmetric.Meter) (*RedisExpiringHash[K1, K2], error) {
+	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration, m otelmetric.Meter, transactionalGC bool) (*RedisExpiringHash[K1, K2], error) {
 	api, err := NewRedisExpiringHashAPI[K1, K2](name, client, key1ToRedisKey, key2ToRedisKey, m)
 	if err != nil {
 		return nil, err
@@ -78,21 +81,30 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client ruei
 
 	gcCounter, err := m.Int64Counter(
 		gcDeletedKeysMetricName,
-		otelmetric.WithDescription("Amount of keys that have been garbage collected in a single 'GC' pass"),
+		otelmetric.WithDescription("Number of keys that have been garbage collected in a single pass"),
+	)
+	if err != nil {
+		return nil, err
+	}
+	gcConflict, err := m.Int64Counter(
+		gcConflictMetricName,
+		otelmetric.WithDescription("Number of times garbage collection was aborted due to a concurrent hash mutation"),
 	)
 	if err != nil {
 		return nil, err
 	}
 
 	return &RedisExpiringHash[K1, K2]{
-		client:                    client,
-		key1ToRedisKey:            key1ToRedisKey,
-		key2ToRedisKey:            key2ToRedisKey,
-		ttl:                       ttl,
-		api:                       api,
-		data:                      make(map[K1]map[K2]*ExpiringValue),
-		gcCounter:                 gcCounter,
-		gcCounterRecordAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
+		client:           client,
+		key1ToRedisKey:   key1ToRedisKey,
+		key2ToRedisKey:   key2ToRedisKey,
+		ttl:              ttl,
+		api:              api,
+		data:             make(map[K1]map[K2]*ExpiringValue),
+		gcCounter:        gcCounter,
+		gcConflict:       gcConflict,
+		metricAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
+		transactionalGC:  transactionalGC,
 	}, nil
 }
 
@@ -179,64 +191,79 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 }
 
 func (h *RedisExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error) {
-	return func(ctx context.Context) (int, error) {
-		var deletedKeys int
+	return func(ctx context.Context) (deletedKeys int, retErr error) {
 		defer func() {
-			h.gcCounter.Add(ctx, int64(deletedKeys), otelmetric.WithAttributeSet(h.gcCounterRecordAttributes))
+			h.gcCounter.Add(context.Background(), int64(deletedKeys), otelmetric.WithAttributeSet(h.metricAttributes))
 		}()
 
-		client, cancel := h.client.Dedicate()
-		defer cancel()
-		for _, key := range keys {
-			deleted, err := gcHash(ctx, h.key1ToRedisKey(key), client)
-			deletedKeys += deleted
-			switch err { //nolint:errorlint
-			case nil, attemptsExceeded:
-				// Try to GC next key on conflicts
-			default:
-				return deletedKeys, err
-			}
+		if h.transactionalGC {
+			return h.gcForTransactional(ctx, keys)
+		} else {
+			return h.gcForNonTransactional(ctx, keys)
 		}
-		return deletedKeys, nil
 	}
 }
 
-// gcHash iterates a hash and removes all expired values.
+func (h *RedisExpiringHash[K1, K2]) gcForNonTransactional(ctx context.Context, keys []K1) (int /* keysDeleted */, error) {
+	var deletedKeys int
+	for _, key := range keys {
+		deleted, err := h.gcHashNonTransactional(ctx, key)
+		deletedKeys += deleted
+		if err != nil {
+			return deletedKeys, err
+		}
+	}
+	return deletedKeys, nil
+}
+
+// gcHashNonTransactional iterates a hash and removes all expired values.
+// It assumes that values are marshaled ExpiringValue.
+func (h *RedisExpiringHash[K1, K2]) gcHashNonTransactional(ctx context.Context, key K1) (int /* keysDeleted */, error) {
+	redisKey := h.key1ToRedisKey(key)
+	keysToDelete, errs := h.getKeysToGC(ctx, redisKey, h.client)
+	if len(keysToDelete) == 0 {
+		return 0, errors.Join(errs...)
+	}
+	delCmd := h.client.B().Hdel().Key(redisKey).Field(keysToDelete...).Build()
+	err := h.client.Do(ctx, delCmd).Error()
+	if err != nil {
+		errs = append(errs, err)
+	}
+	return len(keysToDelete), errors.Join(errs...)
+}
+
+func (h *RedisExpiringHash[K1, K2]) gcForTransactional(ctx context.Context, keys []K1) (int /* keysDeleted */, error) {
+	var deletedKeys int
+	client, cancel := h.client.Dedicate()
+	defer cancel()
+	for _, key := range keys {
+		deleted, err := h.gcHashTransactional(ctx, key, client)
+		deletedKeys += deleted
+		switch err { //nolint:errorlint
+		case nil, attemptsExceeded:
+			// Try to GC next key on conflicts
+		default:
+			return deletedKeys, err
+		}
+	}
+	return deletedKeys, nil
+}
+
+// gcHashTransactional iterates a hash and removes all expired values.
 // It assumes that values are marshaled ExpiringValue.
 // Returns attemptsExceeded if maxAttempts attempts ware made but all failed.
-func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (int /* keysDeleted */, error) {
+func (h *RedisExpiringHash[K1, K2]) gcHashTransactional(ctx context.Context, key K1, c rueidis.DedicatedClient) (int /* keysDeleted */, error) {
 	var errs []error
 	keysDeleted := 0
+	redisKey := h.key1ToRedisKey(key)
 	// We don't want to delete a k->v mapping that has just been overwritten by another client. So use a transaction.
 	// We don't want to retry too many times to GC to avoid spending too much time on it. Retry once.
-	err := transaction(ctx, maxKeyGCAttempts, c, func(ctx context.Context) ([]rueidis.Completed, error) {
-		now := time.Now().Unix()
-		errs = nil
+	err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.metricAttributes, func(ctx context.Context) ([]rueidis.Completed, error) {
 		var keysToDelete []string
-		err := scan(ctx, redisKey, c,
-			func(k, v string) (bool /*done*/, error) {
-				var msg ExpiringValueTimestamp
-				// Avoid creating a temporary copy
-				vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
-				err := proto.UnmarshalOptions{
-					DiscardUnknown: true, // We know there is one more field, but we don't need it
-				}.Unmarshal(vBytes, &msg)
-				if err != nil {
-					errs = append(errs, err)
-					return false, nil
-				}
-
-				if msg.ExpiresAt < now {
-					keysToDelete = append(keysToDelete, k)
-				}
-				return false, nil
-			})
-		if err != nil {
-			errs = append(errs, err)
-		}
+		keysToDelete, errs = h.getKeysToGC(ctx, redisKey, c)
 		keysDeleted = len(keysToDelete)
 		if keysDeleted == 0 {
-			return nil, nil
+			return nil, nil // errs is handled outside of the closure
 		}
 		return []rueidis.Completed{
 			c.B().Hdel().Key(redisKey).Field(keysToDelete...).Build(),
@@ -247,6 +274,33 @@ func gcHash(ctx context.Context, redisKey string, c rueidis.DedicatedClient) (in
 		return 0, err
 	}
 	return keysDeleted, errors.Join(errs...)
+}
+
+func (h *RedisExpiringHash[K1, K2]) getKeysToGC(ctx context.Context, redisKey string, c rueidis.CoreClient) ([]string, []error) {
+	var errs []error
+	var keysToDelete []string
+	now := time.Now().Unix()
+	err := scan(ctx, redisKey, c, func(k, v string) (bool /*done*/, error) {
+		var msg ExpiringValueTimestamp
+		// Avoid creating a temporary copy
+		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
+		err := proto.UnmarshalOptions{
+			DiscardUnknown: true, // We know there is one more field, but we don't need it
+		}.Unmarshal(vBytes, &msg)
+		if err != nil {
+			errs = append(errs, err)
+			return false, nil
+		}
+
+		if msg.ExpiresAt < now {
+			keysToDelete = append(keysToDelete, k)
+		}
+		return false, nil
+	})
+	if err != nil {
+		errs = append(errs, err)
+	}
+	return keysToDelete, errs
 }
 
 func (h *RedisExpiringHash[K1, K2]) Clear(ctx context.Context) (int, error) {

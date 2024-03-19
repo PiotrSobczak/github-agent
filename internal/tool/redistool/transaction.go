@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/redis/rueidis"
+	"go.opentelemetry.io/otel/attribute"
+	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
 var (
@@ -15,7 +17,9 @@ var (
 // See https://redis.io/docs/interact/transactions/
 // See https://github.com/redis/rueidis#cas-pattern
 // Returns attemptsExceeded if maxAttempts attempts ware made but all failed.
-func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient, cb func(context.Context) ([]rueidis.Completed, error), keys ...string) (retErr error) {
+func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient,
+	conflict otelmetric.Int64Counter, attributes attribute.Set,
+	cb func(context.Context) ([]rueidis.Completed, error), keys ...string) (retErr error) {
 	execCalled := false
 	defer func() {
 		if execCalled {
@@ -54,12 +58,14 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 			return errors.Join(errs...)
 		}
 		// EXEC error
-		switch resp[len(resp)-1].Error() { //nolint: errorlint
+		execErr := resp[len(resp)-1].Error()
+		switch execErr { //nolint: errorlint
 		case nil: // Success!
 			return nil
 		case rueidis.Nil: // EXEC detected a conflict, retry.
+			conflict.Add(context.Background(), 1, otelmetric.WithAttributeSet(attributes)) //nolint: contextcheck
 		default: // EXEC failed in a bad way, abort
-			return err
+			return execErr
 		}
 	}
 	return attemptsExceeded

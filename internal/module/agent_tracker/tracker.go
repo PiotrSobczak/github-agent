@@ -85,27 +85,27 @@ type RedisTracker struct {
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
 	ttl, refreshPeriod, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
-	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
-	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	connections, err := redistool.NewRedisExpiringHash(connectionsHashName, client, connectionsHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connections, err := redistool.NewRedisExpiringHash(connectionsHashName, client, connectionsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m)
+	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m)
+	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
@@ -258,7 +258,7 @@ func (t *RedisTracker) GetConnectionsCount(ctx context.Context) (int64, error) {
 }
 
 func (t *RedisTracker) CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error) {
-	_, agentVersions, err := t.getAgentVersions(ctx, t.agentVersions)
+	_, agentVersions, err := t.getAgentVersions(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get agent versions from Redis: %w", err)
 	}
@@ -345,7 +345,7 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 
 func (t *RedisTracker) gcAgentVersionsAndConnections(ctx context.Context) (int, error) {
 	// Get a list of agent versions and GC at the same time.
-	deletedAgentVersions, agentVersions, err1 := t.getAgentVersions(ctx, t.agentVersions)
+	deletedAgentVersions, agentVersions, err1 := t.getAgentVersions(ctx)
 
 	// GC connectionsByAgentVersion for agent versions that we got from agentVersions hash.
 	deletedConnections, err2 := t.connectionsByAgentVersion.GCFor(agentVersions)(ctx)
@@ -353,9 +353,9 @@ func (t *RedisTracker) gcAgentVersionsAndConnections(ctx context.Context) (int, 
 	return deletedAgentVersions + deletedConnections, errors.Join(err1, err2)
 }
 
-func (t *RedisTracker) getAgentVersions(ctx context.Context, hash redistool.ExpiringHash[int64, string]) (int, []string, error) {
+func (t *RedisTracker) getAgentVersions(ctx context.Context) (int, []string, error) {
 	var agentVersions []string
-	keysDeleted, err := hash.ScanAndGC(ctx, ignoredAgentVersionKey, func(rawHashKey string, value []byte, err error) (bool, error) {
+	keysDeleted, err := t.agentVersions.ScanAndGC(ctx, ignoredAgentVersionKey, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, "getAgentVersions: failed to scan redis hash", err)
 			return false, nil
