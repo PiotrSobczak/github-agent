@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/trace"
@@ -29,13 +30,13 @@ var (
 )
 
 func TestHandleProcessingError_UserError(t *testing.T) {
-	ctx, log, _, apiObj, _ := setupAPI(t)
+	ctx, log, _, apiObj, _, _ := setupAPI(t)
 	err := errz.NewUserError("boom")
 	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
-	ctx, log, hub, apiObj, traceID := setupAPI(t)
+	ctx, log, hub, apiObj, traceID, agentInfoResolver := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -47,11 +48,32 @@ func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
+
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID)
+	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
+}
+
+func TestHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
+	ctx, log, hub, apiObj, traceID, agentInfoResolver := setupAPI(t)
+	err := errors.New("boom")
+	hub.EXPECT().
+		CaptureEvent(gomock.Any()).
+		Do(func(event *sentry.Event) *sentry.EventID {
+			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
+			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, sentry.LevelError, event.Level)
+			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
+			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
+			assert.Equal(t, map[string]interface{}{"foo": "bar", "any": 2}, event.Extra)
+			return nil
+		})
+
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]interface{}{"foo": "bar", "any": 2}, nil)
 	apiObj.HandleProcessingError(ctx, log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
-	_, log, hub, apiObj, _ := setupAPI(t)
+	_, log, hub, apiObj, _, _ := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -66,13 +88,14 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
 	apiObj.HandleProcessingError(context.Background(), log, modshared.NoAgentID, "Bla", err)
 }
 
-func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverAPI, trace.TraceID) {
+func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
+	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	apiObj := newServerAPI(log, hub, nil)
-	return ctx, log, hub, apiObj, traceID
+	apiObj := newServerAPI(log, hub, nil, agentInfoResolver)
+	return ctx, log, hub, apiObj, traceID, agentInfoResolver
 }
 
 func TestRemoveRandomPort(t *testing.T) {

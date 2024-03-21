@@ -89,6 +89,10 @@ type API interface {
 	OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent])
 }
 
+type AgentInfoResolver interface {
+	Get(ctx context.Context, agentID int64) (map[string]interface{}, error)
+}
+
 type Factory interface {
 	modshared.Factory
 	// New creates a new instance of a Module.

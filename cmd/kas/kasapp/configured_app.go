@@ -214,12 +214,21 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer redisClient.Close()
 	probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
-	srvAPI := newServerAPI(a.Log, sentryHub, redisClient)
+	// Agent tracker
+	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(sentryHub), redisClient, dm)
+	if err != nil {
+		return err
+	}
+
+	agentInfoResolver := constructAgentInfoResolver(agentTracker)
+
+	srvAPI := newServerAPI(a.Log, sentryHub, redisClient, agentInfoResolver)
+
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt)
+	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, dt, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
 	privateAPISrv, err := newPrivateAPIServer(a.Log, errRep, a.Configuration, tp, mp, p, csh, ssh, rpcAPIFactory, //nolint: contextcheck
@@ -272,12 +281,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingTunnelFindTimeout,
 		tp,
 		dm)
-	if err != nil {
-		return err
-	}
-
-	// Agent tracker
-	agentTracker, err := a.constructAgentTracker(errRep, redisClient, dm)
 	if err != nil {
 		return err
 	}
@@ -406,11 +409,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRPCAPIFactory{
-		log:       a.Log,
-		sentryHub: sentryHub,
+		log:               a.Log,
+		sentryHub:         sentryHub,
+		agentInfoResolver: agentInfoResolver,
 	}
 	fAgent := serverAgentRPCAPIFactory{
 		rpcAPIFactory: f.New,
@@ -835,6 +839,26 @@ func constructOTELResource() (*resource.Resource, error) {
 			semconv.ServiceVersion(cmd.Version),
 		),
 	)
+}
+
+type redisAgentInfoResolver struct {
+	agentQuerier agent_tracker.Querier
+}
+
+func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]interface{}, error) {
+	var infos agent_tracker.ConnectedAgentInfoCollector
+	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, infos.Collect)
+	if err != nil {
+		return nil, err
+	}
+
+	return map[string]interface{}{
+		"agents": infos,
+	}, nil
+}
+
+func constructAgentInfoResolver(agentQuerier agent_tracker.Querier) modserver.AgentInfoResolver {
+	return redisAgentInfoResolver{agentQuerier: agentQuerier}
 }
 
 func gitlabBuildInfoGauge(m otelmetric.Meter) error {

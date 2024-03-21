@@ -116,6 +116,68 @@ func (c *MockAPIOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.Ev
 	return c
 }
 
+// MockAgentInfoResolver is a mock of AgentInfoResolver interface.
+type MockAgentInfoResolver struct {
+	ctrl     *gomock.Controller
+	recorder *MockAgentInfoResolverMockRecorder
+}
+
+// MockAgentInfoResolverMockRecorder is the mock recorder for MockAgentInfoResolver.
+type MockAgentInfoResolverMockRecorder struct {
+	mock *MockAgentInfoResolver
+}
+
+// NewMockAgentInfoResolver creates a new mock instance.
+func NewMockAgentInfoResolver(ctrl *gomock.Controller) *MockAgentInfoResolver {
+	mock := &MockAgentInfoResolver{ctrl: ctrl}
+	mock.recorder = &MockAgentInfoResolverMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockAgentInfoResolver) EXPECT() *MockAgentInfoResolverMockRecorder {
+	return m.recorder
+}
+
+// Get mocks base method.
+func (m *MockAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]any, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Get", ctx, agentID)
+	ret0, _ := ret[0].(map[string]any)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Get indicates an expected call of Get.
+func (mr *MockAgentInfoResolverMockRecorder) Get(ctx, agentID any) *MockAgentInfoResolverGetCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockAgentInfoResolver)(nil).Get), ctx, agentID)
+	return &MockAgentInfoResolverGetCall{Call: call}
+}
+
+// MockAgentInfoResolverGetCall wrap *gomock.Call
+type MockAgentInfoResolverGetCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockAgentInfoResolverGetCall) Return(arg0 map[string]any, arg1 error) *MockAgentInfoResolverGetCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockAgentInfoResolverGetCall) Do(f func(context.Context, int64) (map[string]any, error)) *MockAgentInfoResolverGetCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockAgentInfoResolverGetCall) DoAndReturn(f func(context.Context, int64) (map[string]any, error)) *MockAgentInfoResolverGetCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // MockFactory is a mock of Factory interface.
 type MockFactory struct {
 	ctrl     *gomock.Controller

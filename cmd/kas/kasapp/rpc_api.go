@@ -21,13 +21,15 @@ type serverRPCAPI struct {
 	method  string
 	traceID trace.TraceID
 
+	agentInfoResolver modserver.AgentInfoResolver
+
 	sentryHubOnce sync.Once
 	sentryHub     SentryHub
 	transaction   string
 }
 
 func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err)
+	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err, a.agentInfoResolver)
 }
 
 func (a *serverRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {
@@ -56,8 +58,9 @@ func (a *serverRPCAPI) hubOnce() {
 }
 
 type serverRPCAPIFactory struct {
-	log       *zap.Logger
-	sentryHub *sentry.Hub
+	log               *zap.Logger
+	sentryHub         *sentry.Hub
+	agentInfoResolver modserver.AgentInfoResolver
 }
 
 func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
@@ -72,9 +75,10 @@ func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) mo
 			),
 			StreamCtx: ctx,
 		},
-		sentryHubRoot: f.sentryHub,
-		service:       service,
-		method:        method,
-		traceID:       traceID,
+		sentryHubRoot:     f.sentryHub,
+		service:           service,
+		method:            method,
+		traceID:           traceID,
+		agentInfoResolver: f.agentInfoResolver,
 	}
 }

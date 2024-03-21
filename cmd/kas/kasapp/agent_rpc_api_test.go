@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
@@ -70,7 +71,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(strconv.Itoa(tc.httpStatus), func(t *testing.T) {
-			ctx, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, tc.httpStatus)
+			ctx, log, hub, rpcAPI, traceID, _ := setupAgentRPCAPI(t, tc.httpStatus)
 			if tc.captureErr != "" {
 				hub.EXPECT().
 					CaptureEvent(gomock.Any()).
@@ -91,13 +92,13 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 }
 
 func TestRPCHandleProcessingError_UserError(t *testing.T) {
-	_, log, _, rpcAPI, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	_, log, _, rpcAPI, _, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errz.NewUserError("boom")
 	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
-	_, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceID, agentInfoResolver := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -109,11 +110,32 @@ func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
+
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID)
+	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+}
+
+func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
+	_, log, hub, rpcAPI, traceID, agentInfoResolver := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	err := errors.New("boom")
+	hub.EXPECT().
+		CaptureEvent(gomock.Any()).
+		Do(func(event *sentry.Event) *sentry.EventID {
+			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
+			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, sentry.LevelError, event.Level)
+			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
+			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
+			assert.Equal(t, map[string]interface{}{"foo": "bar", "any": 2}, event.Extra)
+			return nil
+		})
+
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]interface{}{"foo": "bar", "any": 2}, nil)
 	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
 }
 
 func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
-	_, log, hub, rpcAPI, traceID := setupAgentRPCAPI(t, http.StatusInternalServerError)
+	_, log, hub, rpcAPI, traceID, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
 		CaptureEvent(gomock.Any()).
@@ -128,10 +150,11 @@ func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
 }
 
-func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID) {
+func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
 	log := zaptest.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
+	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)
 	errCacher := mock_cache.NewMockErrCacher[api.AgentToken](ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
@@ -143,9 +166,10 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logge
 			Logger:    log,
 			StreamCtx: ctx,
 		},
-		sentryHubRoot: sentry.NewHub(nil, sentry.NewScope()),
-		service:       "svc",
-		method:        "method",
+		sentryHubRoot:     sentry.NewHub(nil, sentry.NewScope()),
+		service:           "svc",
+		method:            "method",
+		agentInfoResolver: agentInfoResolver,
 	}
 	sra.hub() // so that Once fires here and doesn't overwrite our mock later
 	sra.sentryHub = hub
@@ -158,5 +182,5 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logge
 			noop.NewTracerProvider().Tracer(kasTracerName),
 			func(err error) bool { return false }), // no cache!
 	}
-	return ctx, log, hub, rpcAPI, traceID
+	return ctx, log, hub, rpcAPI, traceID, agentInfoResolver
 }
