@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"go.uber.org/zap"
+	"k8s.io/apimachinery/pkg/api/equality"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -105,6 +106,26 @@ func newGitRepositoryController(
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
 				return
 			}
+
+			var newGitRepository sourcev1.GitRepository
+			err := runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newGitRepository)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to GitRepository", logz.Error(err))
+				return
+			}
+
+			var oldGitRepository sourcev1.GitRepository
+			err = runtime.DefaultUnstructuredConverter.FromUnstructured(oldU.UnstructuredContent(), &oldGitRepository)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to GitRepository", logz.Error(err))
+				return
+			}
+
+			if equality.Semantic.DeepEqual(oldGitRepository.Spec, newGitRepository.Spec) {
+				c.log.Debug("Ignoring updated GitRepository because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newGitRepository.GetName(), Namespace: newGitRepository.GetNamespace()}.String()))
+				return
+			}
+
 			c.log.Debug("Handling update of GitRepository")
 			c.enqueue(newObj)
 		},
@@ -123,6 +144,25 @@ func newGitRepositoryController(
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
+				return
+			}
+
+			var newReceiver notificationv1.Receiver
+			err := runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newReceiver) //nolint: govet
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to Receiver", logz.Error(err))
+				return
+			}
+
+			var oldReceiver notificationv1.Receiver
+			err = runtime.DefaultUnstructuredConverter.FromUnstructured(oldU.UnstructuredContent(), &oldReceiver)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to Receiver", logz.Error(err))
+				return
+			}
+
+			if equality.Semantic.DeepEqual(oldReceiver.Spec, newReceiver.Spec) {
+				c.log.Debug("Ignoring updated Receiver because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newReceiver.GetName(), Namespace: newReceiver.GetNamespace()}.String()))
 				return
 			}
 			c.log.Debug("Handling update of Receiver")
