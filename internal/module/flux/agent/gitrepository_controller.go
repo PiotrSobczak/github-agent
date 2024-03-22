@@ -283,13 +283,13 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
-	secret := newWebhookReceiverSecret(c.agentID, &gitRepository)
+	secret := newWebhookReceiverSecret(&gitRepository)
 	if err = c.reconcileWebhookReceiverSecret(ctx, secret, gitRepository.Name); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
 
 	// reconcile the actual Receiver
-	receiver := newWebhookReceiver(c.agentID, &gitRepository, gitRepositoryGitLabPath, *secret.Name)
+	receiver := newWebhookReceiver(&gitRepository, gitRepositoryGitLabPath, *secret.Name)
 	if err = c.reconcileWebhookReceiver(ctx, receiver); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
@@ -420,7 +420,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 
 // newWebhookReceiver instantiates a new Receiver object.
 // The name of the Receiver object must adhere to RFC 1123 with a length of max 63 characters.
-func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
+func newWebhookReceiver(repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
 	return &notificationv1.Receiver{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       notificationv1.ReceiverKind,
@@ -434,7 +434,6 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 				projectAnnotationKey:   project,
 			},
 		},
@@ -456,7 +455,7 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 	}
 }
 
-func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
+func newWebhookReceiverSecret(repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
 	return applycorev1.Secret(objectWithPrefix("receiver-"+repository.Name, maxSecretNameLength), repository.Namespace).
 		WithOwnerReferences(
 			applymetav1.OwnerReference().
@@ -468,7 +467,6 @@ func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository)
 				WithController(true)).
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
-			agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 		}).
 		WithData(map[string][]byte{"token": {}})
 }
