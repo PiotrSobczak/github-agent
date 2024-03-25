@@ -194,45 +194,6 @@ func (c *MockTrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Co
 	return c
 }
 
-// GetConnectionsCount mocks base method.
-func (m *MockTracker) GetConnectionsCount(arg0 context.Context) (int64, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsCount", arg0)
-	ret0, _ := ret[0].(int64)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetConnectionsCount indicates an expected call of GetConnectionsCount.
-func (mr *MockTrackerMockRecorder) GetConnectionsCount(arg0 any) *MockTrackerGetConnectionsCountCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsCount", reflect.TypeOf((*MockTracker)(nil).GetConnectionsCount), arg0)
-	return &MockTrackerGetConnectionsCountCall{Call: call}
-}
-
-// MockTrackerGetConnectionsCountCall wrap *gomock.Call
-type MockTrackerGetConnectionsCountCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockTrackerGetConnectionsCountCall) Return(arg0 int64, arg1 error) *MockTrackerGetConnectionsCountCall {
-	c.Call = c.Call.Return(arg0, arg1)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockTrackerGetConnectionsCountCall) Do(f func(context.Context) (int64, error)) *MockTrackerGetConnectionsCountCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGetConnectionsCountCall) DoAndReturn(f func(context.Context) (int64, error)) *MockTrackerGetConnectionsCountCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // RegisterConnection mocks base method.
 func (m *MockTracker) RegisterConnection(arg0 context.Context, arg1 *agent_tracker.ConnectedAgentInfo) error {
 	m.ctrl.T.Helper()

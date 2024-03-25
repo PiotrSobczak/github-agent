@@ -11,29 +11,15 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
-const (
-	connectedAgentsCounterName    = "connected_agents_count"
-	connectedAgentPodsCounterName = "connected_agent_pods_count"
-)
-
 type Factory struct {
 	AgentQuerier agent_tracker.Querier
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	_, err := config.Meter.Int64ObservableGauge(
-		connectedAgentsCounterName,
-		otelmetric.WithDescription("The number of unique connected agent IDs"),
-		otelmetric.WithInt64Callback(f.countConnectedAgents),
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	_, err = config.Meter.Int64ObservableGauge(
-		connectedAgentPodsCounterName,
-		otelmetric.WithDescription("The number of unique connected agent Pods"),
-		otelmetric.WithInt64Callback(f.countConnectedAgentPods),
+		"connected_agents_count",
+		otelmetric.WithDescription("The number of unique connected agents"),
+		otelmetric.WithInt64Callback(f.connectedAgents),
 	)
 	if err != nil {
 		return nil, err
@@ -56,21 +42,10 @@ func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
 	return modshared.ModuleStartBeforeServers
 }
 
-func (f *Factory) countConnectedAgents(ctx context.Context, observer otelmetric.Int64Observer) error {
+func (f *Factory) connectedAgents(ctx context.Context, observer otelmetric.Int64Observer) error {
 	ctx, cancel := context.WithTimeout(ctx, time.Second)
 	defer cancel()
 	size, err := f.AgentQuerier.GetConnectedAgentsCount(ctx)
-	if err != nil {
-		return err
-	}
-	observer.Observe(size)
-	return nil
-}
-
-func (f *Factory) countConnectedAgentPods(ctx context.Context, observer otelmetric.Int64Observer) error {
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
-	defer cancel()
-	size, err := f.AgentQuerier.GetConnectionsCount(ctx)
 	if err != nil {
 		return err
 	}
