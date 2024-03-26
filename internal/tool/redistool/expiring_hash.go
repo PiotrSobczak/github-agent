@@ -15,6 +15,7 @@ import (
 
 const (
 	maxKeyGCAttempts        = 2
+	scanCount               = 1000
 	gcDeletedKeysMetricName = "redis_expiring_hash_gc_deleted_keys_count"
 	gcConflictMetricName    = "redis_expiring_hash_gc_conflict"
 )
@@ -160,7 +161,7 @@ func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb)
 	var se rueidis.ScanEntry
 	var err error
 	for more := true; more; more = se.Cursor != 0 {
-		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Build()
+		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Count(scanCount).Build()
 		se, err = c.Do(ctx, hscanCmd).AsScanEntry()
 		if err != nil {
 			return err
