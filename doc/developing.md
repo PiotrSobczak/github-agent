@@ -324,3 +324,29 @@ use `gdk rails console` to exploratory test, e.g.:
   Route Load (0.6ms)  SELECT "routes".* FROM "routes" WHERE "routes"."source_id" = 1 AND "routes"."source_type" = 'Project' LIMIT 1 /*application:console,db_config_name:main,console_hostname:tuxmac.local,console_username:timo,line:/app/models/concerns/routable.rb:141:in `block in full_attribute'*/
 => <Gitlab::Agent::Notifications::Rpc::GitPushEventResponse: >
 ```
+
+## Changelog
+
+The `gitlab-agent` project uses a Changelog file to record
+noteworthy changes per release.
+This is part of the GitLab
+[Managed Versioning requirements](https://gitlab.com/gitlab-org/release/docs/-/tree/master/components/managed-versioning#requirements).
+
+The `Changelog` [Git-trailer](https://git-scm.com/docs/git-interpret-trailers) must be used to
+add an entry to the `CHANGELOG.md` file.
+Valid values are: `added`, `fixed`, `changed`, `deprecated`, `removed`, `security`, `performance` and `other` (see [`categories` in config file for SSoT](.gitlab/changelog_config.yml).
+A Merge Request can be referenced using the `MR` Git-trailer followed by the link to the MR.
+A complete example may look like this:
+
+```commit
+Fix race condition in agent registration
+
+This change fixes a race condition in the agent registration,
+where the API didn't properly lock the shared state.
+
+Changelog: fixed
+MR: https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/999999999999
+```
+
+The changelog will be compiled and committed by the
+GitLab [release-tools](https://gitlab.com/gitlab-org/release-tools).
