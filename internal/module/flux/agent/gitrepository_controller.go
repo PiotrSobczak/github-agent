@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"go.uber.org/zap"
+	"k8s.io/apimachinery/pkg/api/equality"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -105,6 +106,26 @@ func newGitRepositoryController(
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
 				return
 			}
+
+			var newGitRepository sourcev1.GitRepository
+			err := runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newGitRepository)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to GitRepository", logz.Error(err))
+				return
+			}
+
+			var oldGitRepository sourcev1.GitRepository
+			err = runtime.DefaultUnstructuredConverter.FromUnstructured(oldU.UnstructuredContent(), &oldGitRepository)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to GitRepository", logz.Error(err))
+				return
+			}
+
+			if equality.Semantic.DeepEqual(oldGitRepository.Spec, newGitRepository.Spec) {
+				c.log.Debug("Ignoring updated GitRepository because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newGitRepository.GetName(), Namespace: newGitRepository.GetNamespace()}.String()))
+				return
+			}
+
 			c.log.Debug("Handling update of GitRepository")
 			c.enqueue(newObj)
 		},
@@ -123,6 +144,25 @@ func newGitRepositoryController(
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
+				return
+			}
+
+			var newReceiver notificationv1.Receiver
+			err := runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newReceiver) //nolint: govet
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to Receiver", logz.Error(err))
+				return
+			}
+
+			var oldReceiver notificationv1.Receiver
+			err = runtime.DefaultUnstructuredConverter.FromUnstructured(oldU.UnstructuredContent(), &oldReceiver)
+			if err != nil {
+				c.log.Error("Unable to convert unstructured object to Receiver", logz.Error(err))
+				return
+			}
+
+			if equality.Semantic.DeepEqual(oldReceiver.Spec, newReceiver.Spec) {
+				c.log.Debug("Ignoring updated Receiver because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newReceiver.GetName(), Namespace: newReceiver.GetNamespace()}.String()))
 				return
 			}
 			c.log.Debug("Handling update of Receiver")
@@ -283,13 +323,13 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
-	secret := newWebhookReceiverSecret(c.agentID, &gitRepository)
+	secret := newWebhookReceiverSecret(&gitRepository)
 	if err = c.reconcileWebhookReceiverSecret(ctx, secret, gitRepository.Name); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
 
 	// reconcile the actual Receiver
-	receiver := newWebhookReceiver(c.agentID, &gitRepository, gitRepositoryGitLabPath, *secret.Name)
+	receiver := newWebhookReceiver(&gitRepository, gitRepositoryGitLabPath, *secret.Name)
 	if err = c.reconcileWebhookReceiver(ctx, receiver); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
@@ -420,7 +460,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 
 // newWebhookReceiver instantiates a new Receiver object.
 // The name of the Receiver object must adhere to RFC 1123 with a length of max 63 characters.
-func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
+func newWebhookReceiver(repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
 	return &notificationv1.Receiver{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       notificationv1.ReceiverKind,
@@ -434,7 +474,6 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 				projectAnnotationKey:   project,
 			},
 		},
@@ -456,7 +495,7 @@ func newWebhookReceiver(agentID int64, repository *sourcev1.GitRepository, proje
 	}
 }
 
-func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
+func newWebhookReceiverSecret(repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
 	return applycorev1.Secret(objectWithPrefix("receiver-"+repository.Name, maxSecretNameLength), repository.Namespace).
 		WithOwnerReferences(
 			applymetav1.OwnerReference().
@@ -468,7 +507,6 @@ func newWebhookReceiverSecret(agentID int64, repository *sourcev1.GitRepository)
 				WithController(true)).
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
-			agentIDAnnotationKey:   strconv.FormatInt(agentID, 10),
 		}).
 		WithData(map[string][]byte{"token": {}})
 }
