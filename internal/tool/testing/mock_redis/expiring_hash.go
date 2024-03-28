@@ -192,6 +192,44 @@ func (c *MockExpiringHashGCForCall[K1, K2]) DoAndReturn(f func([]K1) func(contex
 	return c
 }
 
+// GetName mocks base method.
+func (m *MockExpiringHash[K1, K2]) GetName() string {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetName")
+	ret0, _ := ret[0].(string)
+	return ret0
+}
+
+// GetName indicates an expected call of GetName.
+func (mr *MockExpiringHashMockRecorder[K1, K2]) GetName() *MockExpiringHashGetNameCall[K1, K2] {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetName", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).GetName))
+	return &MockExpiringHashGetNameCall[K1, K2]{Call: call}
+}
+
+// MockExpiringHashGetNameCall wrap *gomock.Call
+type MockExpiringHashGetNameCall[K1 any, K2 any] struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockExpiringHashGetNameCall[K1, K2]) Return(arg0 string) *MockExpiringHashGetNameCall[K1, K2] {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockExpiringHashGetNameCall[K1, K2]) Do(f func() string) *MockExpiringHashGetNameCall[K1, K2] {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockExpiringHashGetNameCall[K1, K2]) DoAndReturn(f func() string) *MockExpiringHashGetNameCall[K1, K2] {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Len mocks base method.
 func (m *MockExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (int64, error) {
 	m.ctrl.T.Helper()
