@@ -28,6 +28,8 @@ type KeyToRedisKey[K any] func(key K) string
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
 // It is not safe for concurrent use.
 type ExpiringHash[K1 any, K2 any] interface {
+	// GetName returns the name of this hash
+	GetName() string
 	// Set sets the key -> hashKey -> value. The mapping is stored in RAM and in the backing store.
 	// Use Refresh to refresh the value in the backing store.
 	Set(ctx context.Context, key K1, hashKey K2, value []byte) error
@@ -61,6 +63,7 @@ type ExpiringHash[K1 any, K2 any] interface {
 }
 
 type RedisExpiringHash[K1 comparable, K2 comparable] struct {
+	name             string
 	client           rueidis.Client
 	key1ToRedisKey   KeyToRedisKey[K1]
 	key2ToRedisKey   KeyToRedisKey[K2]
@@ -96,6 +99,7 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client ruei
 	}
 
 	return &RedisExpiringHash[K1, K2]{
+		name:             name,
 		client:           client,
 		key1ToRedisKey:   key1ToRedisKey,
 		key2ToRedisKey:   key2ToRedisKey,
@@ -107,6 +111,10 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client ruei
 		metricAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
 		transactionalGC:  transactionalGC,
 	}, nil
+}
+
+func (h *RedisExpiringHash[K1, K2]) GetName() string {
+	return h.name
 }
 
 func (h *RedisExpiringHash[K1, K2]) Set(ctx context.Context, key K1, hashKey K2, value []byte) error {

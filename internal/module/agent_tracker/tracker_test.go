@@ -253,7 +253,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 				return 3, errors.New("err3")
 			}),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", matcher.ErrorEq("err3")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connected_agents Redis hash", matcher.ErrorEq("err3")),
 	)
 
 	gomock.InOrder(
@@ -264,7 +264,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 				return 2, errors.New("err2")
 			}),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", matcher.ErrorEq("err2")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_id Redis hash", matcher.ErrorEq("err2")),
 	)
 
 	gomock.InOrder(
@@ -275,7 +275,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 				return 1, errors.New("err1")
 			}),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", matcher.ErrorEq("err1")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_project_id Redis hash", matcher.ErrorEq("err1")),
 	)
 
 	err4 := errors.New("err4")
@@ -299,7 +299,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 			}),
 
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in Redis", errors.Join(err4, err5)),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_version Redis hash", errors.Join(err4, err5)),
 	)
 
 	assert.EqualValues(t, 15, r.runGC(context.Background()))
@@ -329,22 +329,31 @@ func TestRefresh_AllCalledOnError(t *testing.T) {
 		connectedAgents.EXPECT().
 			Refresh(gomock.Any(), gomock.Any()).
 			Return(errors.New("err3")),
+		connectedAgents.EXPECT().
+			GetName().
+			Return("connected_agents"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh hash data in Redis", matcher.ErrorEq("err3")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connected_agents hash data in Redis", matcher.ErrorEq("err3")),
 	)
 	gomock.InOrder(
 		byAgentID.EXPECT().
 			Refresh(gomock.Any(), gomock.Any()).
 			Return(errors.New("err1")),
+		byAgentID.EXPECT().
+			GetName().
+			Return("connections_by_agent_id"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh hash data in Redis", matcher.ErrorEq("err1")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connections_by_agent_id hash data in Redis", matcher.ErrorEq("err1")),
 	)
 	gomock.InOrder(
 		byProjectID.EXPECT().
 			Refresh(gomock.Any(), gomock.Any()).
 			Return(errors.New("err2")),
+		byProjectID.EXPECT().
+			GetName().
+			Return("connections_by_project_id"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh hash data in Redis", matcher.ErrorEq("err2")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connections_by_project_id hash data in Redis", matcher.ErrorEq("err2")),
 	)
 
 	r.refreshRegistrations(context.Background(), time.Now())
@@ -385,8 +394,11 @@ func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 				assert.False(t, done)
 				return 0, nil
 			}),
+		byProjectID.EXPECT().
+			GetName().
+			Return("connections_by_project_id"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis hash scan", matcher.ErrorEq("intended error")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_project_id hash scan", matcher.ErrorEq("intended error")),
 	)
 	err := r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
@@ -406,8 +418,11 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 				assert.False(t, done)
 				return 0, nil
 			}),
+		byProjectID.EXPECT().
+			GetName().
+			Return("connections_by_project_id"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error)),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_project_id hash scan: proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error)),
 	)
 	err := r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
@@ -451,8 +466,11 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 				assert.False(t, done)
 				return 0, nil
 			}),
+		byAgentID.EXPECT().
+			GetName().
+			Return("connections_by_agent_id"),
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis hash scan", matcher.ErrorEq("intended error")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan", matcher.ErrorEq("intended error")),
 	)
 	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
@@ -471,8 +489,11 @@ func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 			assert.False(t, done)
 			return 0, nil
 		})
+	byAgentID.EXPECT().
+		GetName().
+		Return("connections_by_agent_id")
 	rep.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error))
+		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error))
 	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil

@@ -25,10 +25,10 @@ const (
 	connectionsByAgentIDHashName         = "connections_by_agent_id"
 	connectionsByProjectIDHashName       = "connections_by_project_id"
 	connectedAgentsHashName              = "connected_agents"
-	agentVersionsName                    = "agent_versions"
+	agentVersionsHashName                = "agent_versions"
 	// agentVersionKey is not actually used as a key. See `agentVersionsHashKey` function.
-	agentVersionKey               int64 = 0
-	connectionsByAgentVersionName       = "connections_by_agent_version"
+	agentVersionKey                   int64 = 0
+	connectionsByAgentVersionHashName       = "connections_by_agent_version"
 )
 
 type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
@@ -93,11 +93,11 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 	if err != nil {
 		return nil, err
 	}
-	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false)
+	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsHashName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
+	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionHashName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
 	if err != nil {
 		return nil, err
 	}
@@ -269,27 +269,27 @@ func (t *RedisTracker) refreshHash(ctx context.Context, wg *wait.Group, h redist
 	wg.Start(func() {
 		err := h.Refresh(ctx, nextRefresh)
 		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, "Failed to refresh hash data in Redis", err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Failed to refresh %s hash data in Redis", h.GetName()), err)
 		}
 	})
 }
 
 func (t *RedisTracker) runGC(ctx context.Context) int {
-	var gcFuncs []func(context.Context) (int, error)
+	var gcFuncs map[string]func(context.Context) (int, error)
 	func() {
 		t.mu.Lock()
 		defer t.mu.Unlock()
-		gcFuncs = []func(context.Context) (int, error){
-			t.connectionsByProjectID.GC(),
-			t.connectionsByAgentID.GC(),
-			t.connectedAgents.GC(),
-			t.gcAgentVersionsAndConnections,
+		gcFuncs = map[string]func(context.Context) (int, error){
+			connectionsByProjectIDHashName:    t.connectionsByProjectID.GC(),
+			connectionsByAgentIDHashName:      t.connectionsByAgentID.GC(),
+			connectedAgentsHashName:           t.connectedAgents.GC(),
+			connectionsByAgentVersionHashName: t.gcAgentVersionsAndConnections,
 		}
 	}()
 	keysDeleted := 0
 	// No rush so run GC sequentially to not stress RAM/CPU/Redis/network.
 	// We have more important work to do that we shouldn't impact.
-	for _, gc := range gcFuncs {
+	for hashName, gc := range gcFuncs {
 		deleted, err := gc(ctx)
 		keysDeleted += deleted
 		if err != nil {
@@ -297,7 +297,7 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 				t.log.Debug("Redis GC interrupted", logz.Error(err))
 				break
 			}
-			t.errRep.HandleProcessingError(ctx, t.log, "Failed to GC data in Redis", err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Failed to GC data in %s Redis hash", hashName), err)
 			// continue anyway
 		}
 	}
@@ -307,13 +307,13 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentInfoCallback) error {
 	_, err := hash.ScanAndGC(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, "Redis hash scan", err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", hash.GetName()), err)
 			return false, nil
 		}
 		var info ConnectedAgentInfo
 		err = proto.Unmarshal(value, &info)
 		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, "Redis proto.Unmarshal(ConnectedAgentInfo)", err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentInfo)", hash.GetName()), err)
 			return false, nil
 		}
 		return cb(&info)
