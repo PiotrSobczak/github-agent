@@ -81,6 +81,7 @@ import (
 	"google.golang.org/grpc/credentials"
 	_ "google.golang.org/grpc/encoding/gzip" // Install the gzip compressor
 	"google.golang.org/grpc/stats"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 const (
@@ -841,13 +842,22 @@ func constructOTELResource() (*resource.Resource, error) {
 	)
 }
 
+type connectedAgentInfoMarshaler agent_tracker.ConnectedAgentInfo
+
+func (i *connectedAgentInfoMarshaler) MarshalJSON() ([]byte, error) {
+	return protojson.Marshal((*agent_tracker.ConnectedAgentInfo)(i))
+}
+
 type redisAgentInfoResolver struct {
 	agentQuerier agent_tracker.Querier
 }
 
 func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]interface{}, error) {
-	var infos agent_tracker.ConnectedAgentInfoCollector
-	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, infos.Collect)
+	var infos []*connectedAgentInfoMarshaler
+	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
+		infos = append(infos, (*connectedAgentInfoMarshaler)(i))
+		return false, nil
+	})
 	if err != nil {
 		return nil, err
 	}
