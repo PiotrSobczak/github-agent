@@ -133,6 +133,7 @@ go_custom_test(
         "//internal/tool/prototool",
         "//internal/tool/testing/mock_cache",
         "//internal/tool/testing/mock_gitlab",
+        "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/rpc",
         "@com_github_getsentry_sentry_go//:sentry-go",

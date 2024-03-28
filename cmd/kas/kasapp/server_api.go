@@ -52,14 +52,15 @@ type SentryHub interface {
 }
 
 type serverAPI struct {
-	log             *zap.Logger
-	Hub             SentryHub
-	redisClient     rueidis.Client
-	gitPushEvent    syncz.Subscriptions[*event.GitPushEvent]
-	redisPollConfig retry.PollConfigFactory
+	log               *zap.Logger
+	Hub               SentryHub
+	redisClient       rueidis.Client
+	gitPushEvent      syncz.Subscriptions[*event.GitPushEvent]
+	redisPollConfig   retry.PollConfigFactory
+	agentInfoResolver modserver.AgentInfoResolver
 }
 
-func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *serverAPI {
+func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
 	return &serverAPI{
 		log:         log,
 		Hub:         hub,
@@ -71,11 +72,12 @@ func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client) *s
 			redisBackoffFactor,
 			redisJitter,
 		)),
+		agentInfoResolver: agentInfoResolver,
 	}
 }
 
 func (a *serverAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(ctx, a.hub, log, agentID, msg, err)
+	handleProcessingError(ctx, a.hub, log, agentID, msg, err, a.agentInfoResolver)
 }
 
 func (a *serverAPI) hub() (SentryHub, string) {
@@ -148,7 +150,7 @@ func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	return a.UnmarshalNew()
 }
 
-func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentID int64, msg string, err error) {
+func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentID int64, msg string, err error, agentInfoResolver modserver.AgentInfoResolver) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return
@@ -160,12 +162,24 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		// Log at Info for now.
 		log.Info(msg, logz.Error(err))
 	} else {
+		var extraData map[string]interface{}
+		if agentID != modshared.NoAgentID {
+			if agentInfoResolver == nil {
+				panic("There is no AgentInfoResolver registered in the server api to add extra data to errors. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+			}
+			var airErr error
+			extraData, airErr = agentInfoResolver.Get(ctx, agentID)
+			if airErr != nil {
+				log.Error("Failed to retrieve extra agent information to send to sentry", logz.Error(airErr))
+				// we still continue here to not lose the error that we wanted to sent. It'll just not contain the extra agent information.
+			}
+		}
 		h, transaction := hub()
-		logAndCapture(ctx, h, transaction, log, agentID, msg, err)
+		logAndCapture(ctx, h, transaction, log, agentID, msg, err, extraData)
 	}
 }
 
-func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *zap.Logger, agentID int64, msg string, err error) {
+func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *zap.Logger, agentID int64, msg string, err error, extra map[string]interface{}) {
 	log.Error(msg, logz.Error(err))
 
 	errStr := removeRandomPort(err.Error())
@@ -193,9 +207,23 @@ func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *
 		e.Tags[modserver.SentryFieldTraceSampled] = sampled
 	}
 	e.Transaction = transaction
+	e.Extra = extra
 	hub.CaptureEvent(e)
 }
 
 func removeRandomPort(err string) string {
 	return removePortStdLibError.ReplaceAllString(err, "${1}x${2}")
+}
+
+func ErrReporterWithoutAgentInfos(hub SentryHub) errz.ErrReporter {
+	return &errReporterWithoutAgentInfos{hub: hub}
+}
+
+type errReporterWithoutAgentInfos struct {
+	hub SentryHub
+}
+
+func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
+	// we can safely pass a nil AgentInfoResolver here, because it won't be used with NoAgentID.
+	handleProcessingError(ctx, func() (SentryHub, string) { return r.hub, "" }, log, modshared.NoAgentID, msg, err, nil)
 }
