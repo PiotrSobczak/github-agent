@@ -244,7 +244,7 @@ switched_rules_by_language(
 # nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian12
 oci_pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:67686c9070e7179449c73943d89160c4834c0b4a969434022e11c5b9a8dc6131",
+    digest = "sha256:42c88655018248be5b8ed88261fca620f6d0dd55996fbb591de4969f250120e9",
     image = "gcr.io/distroless/static-debian12",
     platforms = [
         "linux/amd64",
