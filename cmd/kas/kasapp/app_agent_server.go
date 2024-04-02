@@ -67,6 +67,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 		srvAPI,
 		dt,
 		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
+		cfg.Agent.RedisConnInfoGc.AsDuration(),
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),
 		tracker,
 	)

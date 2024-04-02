@@ -30,8 +30,10 @@ type Registerer interface {
 	RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error
 	// UnregisterTunnel unregisters tunnel with the tracker.
 	UnregisterTunnel(ctx context.Context, agentID int64) error
+	// GC deletes expired tunnels from the underlying storage.
+	GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error)
 	// Refresh refreshes registered tunnels in the underlying storage.
-	Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error
+	Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error
 }
 
 type Tracker interface {
@@ -70,7 +72,7 @@ func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) erro
 func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
 	var urls []string
 	var errs []error
-	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := t.tunnelsByAgentID.Scan(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -84,14 +86,18 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 	return urls, errors.Join(errs...)
 }
 
-func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error {
+func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error {
 	b := t.tunnelsByAgentID.SetBuilder()
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
-	for _, agentID := range agentIds {
+	for _, agentID := range agentIDs {
 		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)
+}
+
+func (t *RedisTracker) GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error) {
+	return t.tunnelsByAgentID.GCFor(agentIDs, true)(ctx)
 }
 
 func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {

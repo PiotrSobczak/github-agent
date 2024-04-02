@@ -103,6 +103,45 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 	return m.recorder
 }
 
+// GC mocks base method.
+func (m *MockTracker) GC(arg0 context.Context, arg1 []int64) (int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GC", arg0, arg1)
+	ret0, _ := ret[0].(int)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GC indicates an expected call of GC.
+func (mr *MockTrackerMockRecorder) GC(arg0, arg1 any) *MockTrackerGCCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockTracker)(nil).GC), arg0, arg1)
+	return &MockTrackerGCCall{Call: call}
+}
+
+// MockTrackerGCCall wrap *gomock.Call
+type MockTrackerGCCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerGCCall) Return(arg0 int, arg1 error) *MockTrackerGCCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerGCCall) Do(f func(context.Context, []int64) (int, error)) *MockTrackerGCCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []int64) (int, error)) *MockTrackerGCCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // KASURLsByAgentID mocks base method.
 func (m *MockTracker) KASURLsByAgentID(arg0 context.Context, arg1 int64) ([]string, error) {
 	m.ctrl.T.Helper()
@@ -143,22 +182,17 @@ func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, in
 }
 
 // Refresh mocks base method.
-func (m *MockTracker) Refresh(arg0 context.Context, arg1 time.Duration, arg2 ...int64) error {
+func (m *MockTracker) Refresh(arg0 context.Context, arg1 time.Duration, arg2 []int64) error {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "Refresh", varargs...)
+	ret := m.ctrl.Call(m, "Refresh", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Refresh indicates an expected call of Refresh.
-func (mr *MockTrackerMockRecorder) Refresh(arg0, arg1 any, arg2 ...any) *MockTrackerRefreshCall {
+func (mr *MockTrackerMockRecorder) Refresh(arg0, arg1, arg2 any) *MockTrackerRefreshCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockTracker)(nil).Refresh), varargs...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockTracker)(nil).Refresh), arg0, arg1, arg2)
 	return &MockTrackerRefreshCall{Call: call}
 }
 
@@ -174,13 +208,13 @@ func (c *MockTrackerRefreshCall) Return(arg0 error) *MockTrackerRefreshCall {
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerRefreshCall) Do(f func(context.Context, time.Duration, ...int64) error) *MockTrackerRefreshCall {
+func (c *MockTrackerRefreshCall) Do(f func(context.Context, time.Duration, []int64) error) *MockTrackerRefreshCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerRefreshCall) DoAndReturn(f func(context.Context, time.Duration, ...int64) error) *MockTrackerRefreshCall {
+func (c *MockTrackerRefreshCall) DoAndReturn(f func(context.Context, time.Duration, []int64) error) *MockTrackerRefreshCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -118,7 +118,32 @@ func (r *registryStripe) Refresh(ctx context.Context) error {
 			r.tunsByAgentID[agentID] = info
 		}
 	}()
-	return r.tunnelTracker.Refresh(ctx, r.ttl, refresh...)
+	return r.tunnelTracker.Refresh(ctx, r.ttl, refresh)
+}
+
+func (r *registryStripe) GC(ctx context.Context) (int /* tunnelsDeleted */, error) {
+	var tunsToGC []int64
+	func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		tunsToGC = make([]int64, 0, len(r.tunsByAgentID))
+		for agentID, info := range r.tunsByAgentID {
+			if len(info.tuns) == 0 {
+				// Check if we can remove from the map.
+				select {
+				case <-info.waitForIO:
+					// Unregistration IO has completed already.
+					// Remove from map.
+					delete(r.tunsByAgentID, agentID)
+				default:
+					// Unregistration IO has not run yet or is running but has not completed yet.
+				}
+				continue // do not GC this id
+			}
+			tunsToGC = append(tunsToGC, agentID)
+		}
+	}()
+	return r.tunnelTracker.GC(ctx, tunsToGC)
 }
 
 func (r *registryStripe) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {

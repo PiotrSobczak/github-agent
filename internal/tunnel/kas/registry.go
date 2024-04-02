@@ -7,6 +7,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
@@ -22,6 +23,7 @@ const (
 	stripeBits  = 8
 
 	traceTunnelFoundAttr    attribute.Key = "found"
+	traceDeletedKeysAttr    attribute.Key = "deletedKeys"
 	traceStoppedTunnelsAttr attribute.Key = "stoppedTunnels"
 	traceAbortedFTRAttr     attribute.Key = "abortedFTR"
 )
@@ -39,16 +41,18 @@ type Registry struct {
 	api           modshared.API
 	tracer        trace.Tracer
 	refreshPeriod time.Duration
+	gcPeriod      time.Duration
 	stripes       syncz.StripedValue[registryStripe]
 }
 
-func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, ttl time.Duration,
+func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, gcPeriod, ttl time.Duration,
 	tunnelTracker Tracker) *Registry {
 	return &Registry{
 		log:           log,
 		api:           api,
 		tracer:        tracer,
 		refreshPeriod: refreshPeriod,
+		gcPeriod:      gcPeriod,
 		stripes: syncz.NewStripedValueInit(stripeBits, func() registryStripe {
 			return registryStripe{
 				log:                   log,
@@ -85,6 +89,8 @@ func (r *Registry) Run(ctx context.Context) error {
 	defer r.stopInternal(ctx)
 	refreshTicker := time.NewTicker(r.refreshPeriod)
 	defer refreshTicker.Stop()
+	gcTicker := time.NewTicker(r.gcPeriod)
+	defer gcTicker.Stop()
 	done := ctx.Done()
 	for {
 		select {
@@ -92,6 +98,8 @@ func (r *Registry) Run(ctx context.Context) error {
 			return nil
 		case <-refreshTicker.C:
 			r.refreshRegistrations(ctx)
+		case <-gcTicker.C:
+			r.runGC(ctx)
 		}
 	}
 }
@@ -148,4 +156,34 @@ func (r *Registry) refreshRegistrations(ctx context.Context) {
 			}
 		}()
 	}
+}
+
+func (r *Registry) runGC(ctx context.Context) int {
+	ctx, span := r.tracer.Start(ctx, "Registry.runGC", trace.WithSpanKind(trace.SpanKindInternal))
+	defer span.End()
+
+	total := 0
+	for s := range r.stripes.Stripes { // use index var to avoid copying embedded mutex
+		func() {
+			gcCtx, gcSpan := r.tracer.Start(ctx, "registryStripe.GC", trace.WithSpanKind(trace.SpanKindInternal))
+			defer gcSpan.End()
+
+			deletedKeys, err := r.stripes.Stripes[s].GC(gcCtx)
+			if err != nil {
+				r.api.HandleProcessingError(gcCtx, r.log, modshared.NoAgentID, "Failed to GC data of registry stripe", err)
+				gcSpan.SetStatus(otelcodes.Error, "Failed to GC data")
+				gcSpan.RecordError(err)
+				// fallthrough
+			} else {
+				gcSpan.SetStatus(otelcodes.Ok, "")
+			}
+			total += deletedKeys
+			gcSpan.SetAttributes(traceDeletedKeysAttr.Int(deletedKeys))
+		}()
+	}
+	span.SetAttributes(traceDeletedKeysAttr.Int(total))
+	if total > 0 {
+		r.log.Info("Deleted expired agent tunnel records", logz.RemovedHashKeys(total))
+	}
+	return total
 }
