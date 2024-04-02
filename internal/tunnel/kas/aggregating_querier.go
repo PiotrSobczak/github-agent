@@ -98,12 +98,12 @@ func (q *AggregatingQuerier) Run(ctx context.Context) error {
 		case <-done:
 			return nil
 		case <-t.C:
-			q.runGc()
+			q.runGC()
 		}
 	}
 }
 
-func (q *AggregatingQuerier) runGc() {
+func (q *AggregatingQuerier) runGC() {
 	before := time.Now().Add(-q.gcPeriod)
 	q.mu.Lock()
 	defer q.mu.Unlock()

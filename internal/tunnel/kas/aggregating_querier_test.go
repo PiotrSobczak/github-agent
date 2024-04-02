@@ -140,7 +140,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	assert.EqualValues(t, 1, count2)
 }
 
-func TestPollGatewayURLs_GcRemovesExpiredCache(t *testing.T) {
+func TestPollGatewayURLs_GCRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_tunnel_kas.NewMockQuerier(ctrl)
 	q.EXPECT().

@@ -110,7 +110,7 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 	require.NoError(t, err)
 	c1.Done()
 	tClock.SetTime(start.Add(2 * evictIdleConnAfter))
-	p.runGcLocked()
+	p.runGCLocked()
 	assert.Empty(t, p.conns)
 }
 
