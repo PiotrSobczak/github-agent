@@ -34,7 +34,7 @@ type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done
 
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	client           rueidis.Client
-	Key1ToRedisKey   KeyToRedisKey[K1]
+	key1ToRedisKey   KeyToRedisKey[K1]
 	Key2ToRedisKey   KeyToRedisKey[K2]
 	gcCounter        otelmetric.Int64Counter
 	gcConflict       otelmetric.Int64Counter
@@ -59,7 +59,7 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 
 	return &RedisExpiringHashAPI[K1, K2]{
 		client:           client,
-		Key1ToRedisKey:   key1ToRedisKey,
+		key1ToRedisKey:   key1ToRedisKey,
 		Key2ToRedisKey:   key2ToRedisKey,
 		gcCounter:        gcCounter,
 		gcConflict:       gcConflict,
@@ -70,19 +70,19 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 func (h *RedisExpiringHashAPI[K1, K2]) SetBuilder() SetBuilder[K1, K2] {
 	return &RedisSetBuilder[K1, K2]{
 		client:         h.client,
-		key1ToRedisKey: h.Key1ToRedisKey,
+		key1ToRedisKey: h.key1ToRedisKey,
 		key2ToRedisKey: h.Key2ToRedisKey,
 	}
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) Unset(ctx context.Context, key K1, hashKey K2) error {
-	hdelCmd := h.client.B().Hdel().Key(h.Key1ToRedisKey(key)).Field(h.Key2ToRedisKey(hashKey)).Build()
+	hdelCmd := h.client.B().Hdel().Key(h.key1ToRedisKey(key)).Field(h.Key2ToRedisKey(hashKey)).Build()
 	return h.client.Do(ctx, hdelCmd).Error()
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) error {
 	now := time.Now().Unix()
-	return scan(ctx, h.Key1ToRedisKey(key), h.client, func(k, v string) (bool /*done*/, error) {
+	return scan(ctx, h.key1ToRedisKey(key), h.client, func(k, v string) (bool /*done*/, error) {
 		var msg ExpiringValue
 		// Avoid creating a temporary copy
 		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
@@ -126,7 +126,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcForNonTransactional(ctx context.Context
 // gcHashNonTransactional iterates a hash and removes all expired values.
 // It assumes that values are marshaled ExpiringValue.
 func (h *RedisExpiringHashAPI[K1, K2]) gcHashNonTransactional(ctx context.Context, key K1) (int /* keysDeleted */, error) {
-	redisKey := h.Key1ToRedisKey(key)
+	redisKey := h.key1ToRedisKey(key)
 	keysToDelete, errs := h.getKeysToGC(ctx, redisKey, h.client)
 	if len(keysToDelete) == 0 {
 		return 0, errors.Join(errs...)
@@ -162,7 +162,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcForTransactional(ctx context.Context, k
 func (h *RedisExpiringHashAPI[K1, K2]) gcHashTransactional(ctx context.Context, key K1, c rueidis.DedicatedClient) (int /* keysDeleted */, error) {
 	var errs []error
 	keysDeleted := 0
-	redisKey := h.Key1ToRedisKey(key)
+	redisKey := h.key1ToRedisKey(key)
 	// We don't want to delete a k->v mapping that has just been overwritten by another client. So use a transaction.
 	// We don't want to retry too many times to GC to avoid spending too much time on it. Retry once.
 	err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.metricAttributes, func(ctx context.Context) ([]rueidis.Completed, error) {
