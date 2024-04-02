@@ -82,7 +82,7 @@ func (r *leaderRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFun
 }
 
 // Run starts the leader election process and starts and stops the modules depending on if it is the leader or not.
-func (r *leaderRunner) Run(ctx context.Context) {
+func (r *leaderRunner) Run(ctx context.Context) { //nolint:contextcheck
 	if r.status != notRunning {
 		panic(fmt.Errorf("the leader runner can only be started once; status is %d", r.status))
 	}

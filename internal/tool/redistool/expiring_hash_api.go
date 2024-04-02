@@ -99,7 +99,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb Scan
 
 func (h *RedisExpiringHashAPI[K1, K2]) GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error) {
 	return func(ctx context.Context) (deletedKeys int, retErr error) {
-		defer func() {
+		defer func() { //nolint:contextcheck
 			h.gcCounter.Add(context.Background(), int64(deletedKeys), otelmetric.WithAttributeSet(h.metricAttributes))
 		}()
 

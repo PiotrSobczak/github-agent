@@ -255,7 +255,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				}
 				return nil
 			}),
-			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error {
+			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error { //nolint:contextcheck
 				trace.SpanFromContext(gatewayStream.Context()).AddEvent("Ready")
 				return tunnelReadySentinelError
 			}),

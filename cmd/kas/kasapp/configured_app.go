@@ -398,7 +398,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			internalSrv.Start(stage)
 		},
 		// Start other gRPC servers.
-		func(stage stager.Stage) {
+		func(stage stager.Stage) { //nolint:contextcheck
 			agentSrv.Start(stage)
 			apiSrv.Start(stage)
 			privateAPISrv.Start(stage)
@@ -795,7 +795,7 @@ func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resour
 		tracesdk.WithBatcher(exporter),
 	)
 	p := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
-	tpStop := func() error {
+	tpStop := func() error { //nolint:contextcheck
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		return tp.Shutdown(ctx)
