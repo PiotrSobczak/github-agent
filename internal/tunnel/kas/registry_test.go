@@ -515,7 +515,7 @@ func TestRefreshRegistrations(t *testing.T) {
 	tunnelTracker := mock_tunnel_kas.NewMockTracker(ctrl)
 	r := NewRegistry(zaptest.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, tunnelTracker)
 	tunnelTracker.EXPECT().
-		Refresh(gomock.Any(), gomock.Any()).
+		Refresh(gomock.Any(), gomock.Any(), gomock.Any()).
 		Times(len(r.stripes.Stripes))
 
 	r.refreshRegistrations(context.Background())

@@ -31,7 +31,7 @@ type Registerer interface {
 	// UnregisterTunnel unregisters tunnel with the tracker.
 	UnregisterTunnel(ctx context.Context, agentID int64) error
 	// Refresh refreshes registered tunnels in the underlying storage.
-	Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error
+	Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error
 }
 
 type Tracker interface {
@@ -84,11 +84,11 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 	return urls, errors.Join(errs...)
 }
 
-func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIds ...int64) error {
+func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error {
 	b := t.tunnelsByAgentID.SetBuilder()
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
-	for _, agentID := range agentIds {
+	for _, agentID := range agentIDs {
 		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)

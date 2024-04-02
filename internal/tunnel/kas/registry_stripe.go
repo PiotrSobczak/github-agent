@@ -118,7 +118,7 @@ func (r *registryStripe) Refresh(ctx context.Context) error {
 			r.tunsByAgentID[agentID] = info
 		}
 	}()
-	return r.tunnelTracker.Refresh(ctx, r.ttl, refresh...)
+	return r.tunnelTracker.Refresh(ctx, r.ttl, refresh)
 }
 
 func (r *registryStripe) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
