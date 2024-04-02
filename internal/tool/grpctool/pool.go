@@ -123,10 +123,10 @@ func (p *Pool) connDone(conn *connHolder) {
 	defer p.mu.Unlock()
 	conn.numUsers--
 	conn.lastUsed = p.clk.Now()
-	p.runGcLocked()
+	p.runGCLocked()
 }
 
-func (p *Pool) runGcLocked() {
+func (p *Pool) runGCLocked() {
 	expireAt := p.clk.Now().Add(-evictIdleConnAfter)
 	for targetURL, conn := range p.conns {
 		if conn.numUsers == 0 && conn.lastUsed.Before(expireAt) {
