@@ -35,7 +35,7 @@ type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	client           rueidis.Client
 	key1ToRedisKey   KeyToRedisKey[K1]
-	Key2ToRedisKey   KeyToRedisKey[K2]
+	key2ToRedisKey   KeyToRedisKey[K2]
 	gcCounter        otelmetric.Int64Counter
 	gcConflict       otelmetric.Int64Counter
 	metricAttributes attribute.Set
@@ -60,7 +60,7 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 	return &RedisExpiringHashAPI[K1, K2]{
 		client:           client,
 		key1ToRedisKey:   key1ToRedisKey,
-		Key2ToRedisKey:   key2ToRedisKey,
+		key2ToRedisKey:   key2ToRedisKey,
 		gcCounter:        gcCounter,
 		gcConflict:       gcConflict,
 		metricAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
@@ -71,12 +71,12 @@ func (h *RedisExpiringHashAPI[K1, K2]) SetBuilder() SetBuilder[K1, K2] {
 	return &RedisSetBuilder[K1, K2]{
 		client:         h.client,
 		key1ToRedisKey: h.key1ToRedisKey,
-		key2ToRedisKey: h.Key2ToRedisKey,
+		key2ToRedisKey: h.key2ToRedisKey,
 	}
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) Unset(ctx context.Context, key K1, hashKey K2) error {
-	hdelCmd := h.client.B().Hdel().Key(h.key1ToRedisKey(key)).Field(h.Key2ToRedisKey(hashKey)).Build()
+	hdelCmd := h.client.B().Hdel().Key(h.key1ToRedisKey(key)).Field(h.key2ToRedisKey(hashKey)).Build()
 	return h.client.Do(ctx, hdelCmd).Error()
 }
 
