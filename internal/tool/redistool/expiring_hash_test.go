@@ -32,7 +32,7 @@ var (
 )
 
 func TestExpiringHash_Set(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 
@@ -40,7 +40,7 @@ func TestExpiringHash_Set(t *testing.T) {
 }
 
 func TestExpiringHash_Unset(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	require.NoError(t, hash.Unset(context.Background(), key, 123))
@@ -49,7 +49,7 @@ func TestExpiringHash_Unset(t *testing.T) {
 }
 
 func TestExpiringHash_Forget(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	hash.Forget(key, 123)
@@ -59,7 +59,7 @@ func TestExpiringHash_Forget(t *testing.T) {
 }
 
 func TestExpiringHash_Expires(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	time.Sleep(ttl + 100*time.Millisecond)
@@ -68,7 +68,7 @@ func TestExpiringHash_Expires(t *testing.T) {
 }
 
 func TestExpiringHash_GC(t *testing.T) {
-	client, hash, key, value, gcHistMock, _ := setupHash(t)
+	client, hash, key, value, gcHistMock := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	newExpireIn := 3 * ttl
@@ -95,16 +95,12 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	meter := mock_otel.NewMockMeter(ctrl)
 	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	gcConflictMock := mock_otel.NewMockInt64Counter(ctrl)
-	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
 		Int64Counter(gcDeletedKeysMetricName, gomock.Any()).
 		Return(gcCounterMock, nil)
 	meter.EXPECT().
 		Int64Counter(gcConflictMetricName, gomock.Any()).
 		Return(gcConflictMock, nil)
-	meter.EXPECT().
-		Int64Counter(scanAndGCDeletedKeysMetricName, gomock.Any()).
-		Return(scanAndGcCounterMock, nil)
 
 	gcCounterMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 	gcConflictMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
@@ -214,7 +210,7 @@ func s2s(key string) string {
 }
 
 func TestExpiringHash_Refresh_ToExpireSoonerThanNextRefresh(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	registrationTime := time.Now()
@@ -226,7 +222,7 @@ func TestExpiringHash_Refresh_ToExpireSoonerThanNextRefresh(t *testing.T) {
 }
 
 func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	h1 := getHash(t, client, key)
@@ -236,23 +232,22 @@ func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
 }
 
 func TestExpiringHash_ScanEmpty(t *testing.T) {
-	_, hash, key, _, _, _ := setupHash(t)
+	_, hash, key, _, _ := setupHash(t)
 
-	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := hash.Scan(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		require.NoError(t, err)
 		assert.FailNow(t, "unexpected callback invocation")
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.Zero(t, keysDeleted)
 }
 
 func TestExpiringHash_Scan(t *testing.T) {
-	_, hash, key, value, _, _ := setupHash(t)
+	_, hash, key, value, _ := setupHash(t)
 	cbCalled := false
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
+	err := hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
 		cbCalled = true
 		require.NoError(t, err)
 		assert.Equal(t, value, v)
@@ -260,20 +255,19 @@ func TestExpiringHash_Scan(t *testing.T) {
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.Zero(t, keysDeleted)
 	assert.True(t, cbCalled)
 }
 
 func TestExpiringHash_Len(t *testing.T) {
-	_, hash, key, value, _, _ := setupHash(t)
+	_, hash, key, value, _ := setupHash(t)
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	size, err := hash.Len(context.Background(), key)
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, size)
 }
 
-func TestExpiringHash_ScanGC(t *testing.T) {
-	client, hash, key, value, _, scanAndGcHistMock := setupHash(t)
+func TestExpiringHash_ScanExpired(t *testing.T) {
+	client, hash, key, value, _ := setupHash(t)
 
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	newExpireIn := 3 * ttl
@@ -283,12 +277,8 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 	time.Sleep(ttl + time.Second)
 	require.NoError(t, hash.Set(context.Background(), key, 321, value))
 
-	expectedKeysDeleted := 1
-
-	scanAndGcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
-
 	cbCalled := false
-	keysDeleted, err := hash.ScanAndGC(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
+	err = hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
 		cbCalled = true
 		require.NoError(t, err)
 		assert.Equal(t, "321", rawHashKey)
@@ -296,12 +286,11 @@ func TestExpiringHash_ScanGC(t *testing.T) {
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
 	assert.True(t, cbCalled)
 }
 
 func TestExpiringHash_Clear(t *testing.T) {
-	client, hash, key, value, _, _ := setupHash(t)
+	client, hash, key, value, _ := setupHash(t)
 	require.NoError(t, hash.Set(context.Background(), key, 123, value))
 	require.NoError(t, hash.Set(context.Background(), key+"123", 321, value))
 	size, err := hash.Clear(context.Background())
@@ -316,7 +305,7 @@ func TestExpiringHash_Clear(t *testing.T) {
 }
 
 func TestTransactionConflict_Sibling(t *testing.T) {
-	client, _, key, _, _, _ := setupHash(t)
+	client, _, key, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -352,7 +341,7 @@ func TestTransactionConflict_Sibling(t *testing.T) {
 }
 
 func TestTransactionConflict_SameKey(t *testing.T) {
-	client, _, key, _, _, _ := setupHash(t)
+	client, _, key, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -385,7 +374,7 @@ func TestTransactionConflict_SameKey(t *testing.T) {
 }
 
 func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
-	client, _, key, _, _, _ := setupHash(t)
+	client, _, key, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
 	defer cancel()
 	iteration := 0
@@ -463,23 +452,19 @@ func TestPrefixedInt64Key(t *testing.T) {
 	assert.Equal(t, prefix+"128hj8hamcts8", key)
 }
 
-func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Counter, *mock_otel.MockInt64Counter) {
+func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Counter) {
 	t.Parallel()
 	client := redisClient(t)
 	ctrl := gomock.NewController(t)
 	meter := mock_otel.NewMockMeter(ctrl)
 	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	gcConflictMock := mock_otel.NewMockInt64Counter(ctrl)
-	scanAndGcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
 	meter.EXPECT().
 		Int64Counter(gcDeletedKeysMetricName, gomock.Any()).
 		Return(gcCounterMock, nil)
 	meter.EXPECT().
 		Int64Counter(gcConflictMetricName, gomock.Any()).
 		Return(gcConflictMock, nil)
-	meter.EXPECT().
-		Int64Counter(scanAndGCDeletedKeysMetricName, gomock.Any()).
-		Return(scanAndGcCounterMock, nil)
 
 	t.Cleanup(client.Close)
 	prefix := make([]byte, 32)
@@ -491,7 +476,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	}
 	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter, true)
 	require.NoError(t, err)
-	return client, hash, key, []byte{1, 2, 3}, gcCounterMock, scanAndGcCounterMock
+	return client, hash, key, []byte{1, 2, 3}, gcCounterMock
 }
 
 func redisClient(t *testing.T) rueidis.Client {

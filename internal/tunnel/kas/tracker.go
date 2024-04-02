@@ -30,6 +30,8 @@ type Registerer interface {
 	RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error
 	// UnregisterTunnel unregisters tunnel with the tracker.
 	UnregisterTunnel(ctx context.Context, agentID int64) error
+	// GC deletes expired tunnels from the underlying storage.
+	GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error)
 	// Refresh refreshes registered tunnels in the underlying storage.
 	Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error
 }
@@ -70,7 +72,7 @@ func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) erro
 func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
 	var urls []string
 	var errs []error
-	_, err := t.tunnelsByAgentID.ScanAndGC(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := t.tunnelsByAgentID.Scan(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -92,6 +94,10 @@ func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs 
 		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)
+}
+
+func (t *RedisTracker) GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error) {
+	return t.tunnelsByAgentID.GCFor(agentIDs, true)(ctx)
 }
 
 func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {

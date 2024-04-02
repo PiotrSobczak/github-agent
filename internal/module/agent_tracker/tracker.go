@@ -238,7 +238,7 @@ func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, erro
 }
 
 func (t *RedisTracker) CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error) {
-	_, agentVersions, err := t.getAgentVersions(ctx)
+	agentVersions, err := t.getAgentVersions(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get agent versions from Redis: %w", err)
 	}
@@ -275,29 +275,49 @@ func (t *RedisTracker) refreshHash(ctx context.Context, wg *wait.Group, h redist
 }
 
 func (t *RedisTracker) runGC(ctx context.Context) int {
-	var gcFuncs map[string]func(context.Context) (int, error)
+	type gcFunc struct {
+		hashName string
+		gc       func(context.Context) (int, error)
+	}
+	var gcFuncs []gcFunc // slice ensures deterministic iteration order
 	func() {
 		t.mu.Lock()
 		defer t.mu.Unlock()
-		gcFuncs = map[string]func(context.Context) (int, error){
-			connectionsByProjectIDHashName:    t.connectionsByProjectID.GC(),
-			connectionsByAgentIDHashName:      t.connectionsByAgentID.GC(),
-			connectedAgentsHashName:           t.connectedAgents.GC(),
-			connectionsByAgentVersionHashName: t.gcAgentVersionsAndConnections,
+		gcFuncs = []gcFunc{
+			{
+				hashName: connectionsByProjectIDHashName,
+				gc:       t.connectionsByProjectID.GC(),
+			},
+			{
+				hashName: connectionsByAgentIDHashName,
+				gc:       t.connectionsByAgentID.GC(),
+			},
+			{
+				hashName: connectedAgentsHashName,
+				gc:       t.connectedAgents.GC(),
+			},
+			{
+				hashName: agentVersionsHashName,
+				gc:       t.agentVersions.GC(), // First GC agentVersions
+			},
+			{
+				hashName: connectionsByAgentVersionHashName,
+				gc:       t.gcConnectionsByAgentVersion, // Then GC hashes based on what is in agentVersions
+			},
 		}
 	}()
 	keysDeleted := 0
 	// No rush so run GC sequentially to not stress RAM/CPU/Redis/network.
 	// We have more important work to do that we shouldn't impact.
-	for hashName, gc := range gcFuncs {
-		deleted, err := gc(ctx)
+	for _, gf := range gcFuncs {
+		deleted, err := gf.gc(ctx)
 		keysDeleted += deleted
 		if err != nil {
 			if errz.ContextDone(err) {
 				t.log.Debug("Redis GC interrupted", logz.Error(err))
 				break
 			}
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Failed to GC data in %s Redis hash", hashName), err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Failed to GC data in %s Redis hash", gf.hashName), err)
 			// continue anyway
 		}
 	}
@@ -305,7 +325,7 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 }
 
 func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentInfoCallback) error {
-	_, err := hash.ScanAndGC(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := hash.Scan(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", hash.GetName()), err)
 			return false, nil
@@ -321,19 +341,19 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 	return err
 }
 
-func (t *RedisTracker) gcAgentVersionsAndConnections(ctx context.Context) (int, error) {
-	// Get a list of agent versions and GC at the same time.
-	deletedAgentVersions, agentVersions, err1 := t.getAgentVersions(ctx)
+func (t *RedisTracker) gcConnectionsByAgentVersion(ctx context.Context) (int, error) {
+	// Get a list of agent versions.
+	agentVersions, err1 := t.getAgentVersions(ctx)
 
 	// GC connectionsByAgentVersion for agent versions that we got from agentVersions hash.
 	deletedConnections, err2 := t.connectionsByAgentVersion.GCFor(agentVersions)(ctx)
 
-	return deletedAgentVersions + deletedConnections, errors.Join(err1, err2)
+	return deletedConnections, errors.Join(err1, err2)
 }
 
-func (t *RedisTracker) getAgentVersions(ctx context.Context) (int, []string, error) {
+func (t *RedisTracker) getAgentVersions(ctx context.Context) ([]string, error) {
 	var agentVersions []string
-	keysDeleted, err := t.agentVersions.ScanAndGC(ctx, agentVersionKey, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := t.agentVersions.Scan(ctx, agentVersionKey, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, "getAgentVersions: failed to scan redis hash", err)
 			return false, nil
@@ -342,7 +362,7 @@ func (t *RedisTracker) getAgentVersions(ctx context.Context) (int, []string, err
 		agentVersions = append(agentVersions, rawHashKey)
 		return false, nil
 	})
-	return keysDeleted, agentVersions, err
+	return agentVersions, err
 }
 
 // connectionsByAgentIDHashKey returns a key for agentID -> (connectionId -> marshaled ConnectedAgentInfo).

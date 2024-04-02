@@ -191,6 +191,7 @@ func TestGC_HappyPath(t *testing.T) {
 	wasCalled3 := false
 	wasCalled4 := false
 	wasCalled5 := false
+	wasCalled6 := false
 
 	connectedAgents.EXPECT().
 		GC().
@@ -213,27 +214,35 @@ func TestGC_HappyPath(t *testing.T) {
 			return 1, nil
 		})
 
-	agentVersions.EXPECT().
-		ScanAndGC(gomock.Any(), agentVersionKey, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
-			wasCalled4 = true
-			_, err := cb("v16.9.0", nil, nil)
-			return 4, err
-		})
+	gomock.InOrder(
+		agentVersions.EXPECT().
+			GC().
+			Return(func(_ context.Context) (int, error) {
+				wasCalled6 = true
+				return 4, nil
+			}),
+		agentVersions.EXPECT().
+			Scan(gomock.Any(), agentVersionKey, gomock.Any()).
+			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
+				wasCalled4 = true
+				_, err := cb("v16.9.0", nil, nil)
+				return err
+			}),
+		connectionsByAgentVersion.EXPECT().
+			GCFor([]string{"v16.9.0"}).
+			Return(func(_ context.Context) (int, error) {
+				wasCalled5 = true
+				return 5, nil
+			}),
+	)
 
-	connectionsByAgentVersion.EXPECT().
-		GCFor([]string{"v16.9.0"}).
-		Return(func(_ context.Context) (int, error) {
-			wasCalled5 = true
-			return 5, nil
-		})
-
-	assert.EqualValues(t, 15, r.runGC(context.Background()))
+	assert.EqualValues(t, 1+2+3+4+5, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
 	assert.True(t, wasCalled4)
 	assert.True(t, wasCalled5)
+	assert.True(t, wasCalled6)
 }
 
 func TestGC_AllCalledOnError(t *testing.T) {
@@ -244,6 +253,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 	wasCalled3 := false
 	wasCalled4 := false
 	wasCalled5 := false
+	wasCalled6 := false
 
 	gomock.InOrder(
 		connectedAgents.EXPECT().
@@ -279,18 +289,21 @@ func TestGC_AllCalledOnError(t *testing.T) {
 	)
 
 	err4 := errors.New("err4")
-	gomock.InOrder(
-		agentVersions.EXPECT().
-			ScanAndGC(gomock.Any(), agentVersionKey, gomock.Any()).
-			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
-				wasCalled4 = true
-				_, _ = cb("v16.9.0", nil, nil)
-				return 4, err4
-			}),
-	)
-
 	err5 := errors.New("err5")
 	gomock.InOrder(
+		agentVersions.EXPECT().
+			GC().
+			Return(func(_ context.Context) (int, error) {
+				wasCalled6 = true
+				return 4, nil
+			}),
+		agentVersions.EXPECT().
+			Scan(gomock.Any(), agentVersionKey, gomock.Any()).
+			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
+				wasCalled4 = true
+				_, _ = cb("v16.9.0", nil, nil)
+				return err4
+			}),
 		connectionsByAgentVersion.EXPECT().
 			GCFor([]string{"v16.9.0"}).
 			Return(func(_ context.Context) (int, error) {
@@ -302,12 +315,13 @@ func TestGC_AllCalledOnError(t *testing.T) {
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_version Redis hash", errors.Join(err4, err5)),
 	)
 
-	assert.EqualValues(t, 15, r.runGC(context.Background()))
+	assert.EqualValues(t, 1+2+3+4+5, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
 	assert.True(t, wasCalled4)
 	assert.True(t, wasCalled5)
+	assert.True(t, wasCalled6)
 }
 
 func TestRefresh_HappyPath(t *testing.T) {
@@ -364,14 +378,12 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byProjectID.EXPECT().
-		ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
-			var done bool
-			done, err = cb("k2", infoBytes, nil)
-			if err != nil || done {
-				return 0, err
-			}
-			return 0, nil
+		Scan(gomock.Any(), info.ProjectId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
+			done, cbErr := cb("k2", infoBytes, nil)
+			require.NoError(t, cbErr)
+			assert.False(t, done)
+			return nil
 		})
 	var cbCalled int
 	err = r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
@@ -387,12 +399,12 @@ func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 				done, err := cb("", nil, errors.New("intended error"))
 				require.NoError(t, err)
 				assert.False(t, done)
-				return 0, nil
+				return nil
 			}),
 		byProjectID.EXPECT().
 			GetName().
@@ -411,12 +423,12 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			ScanAndGC(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 				done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
 				require.NoError(t, err)                     // ignores error to keep going
 				assert.False(t, done)
-				return 0, nil
+				return nil
 			}),
 		byProjectID.EXPECT().
 			GetName().
@@ -436,14 +448,13 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byAgentID.EXPECT().
-		ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+		Scan(gomock.Any(), info.AgentId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 			var done bool
 			done, err = cb("k2", infoBytes, nil)
-			if err != nil || done {
-				return 0, err
-			}
-			return 0, nil
+			require.NoError(t, err)
+			assert.False(t, done)
+			return nil
 		})
 	var cbCalled int
 	err = r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
@@ -459,12 +470,12 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
-			ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+			Scan(gomock.Any(), info.AgentId, gomock.Any()).
+			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 				done, err := cb("", nil, errors.New("intended error"))
 				require.NoError(t, err)
 				assert.False(t, done)
-				return 0, nil
+				return nil
 			}),
 		byAgentID.EXPECT().
 			GetName().
@@ -482,12 +493,12 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
-		ScanAndGC(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanAndGCCallback) (int, error) {
+		Scan(gomock.Any(), info.AgentId, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 			done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
 			require.NoError(t, err)                     // ignores error to keep going
 			assert.False(t, done)
-			return 0, nil
+			return nil
 		})
 	byAgentID.EXPECT().
 		GetName().
