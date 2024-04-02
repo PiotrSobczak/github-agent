@@ -9,6 +9,11 @@ run:
   # default concurrency is a available CPU number
   concurrency: 4
 
+  # Define the Go version limit.
+  # Mainly related to generics support since go1.18.
+  # Default: use Go version from the go.mod file, fallback on the env var `GOVERSION`, fallback on 1.17
+  # go: '1.19'
+
   # timeout for analysis, e.g. 30s, 5m, default is 1m
   timeout: 20m
 
@@ -305,15 +310,6 @@ linters-settings:
     # minimal confidence for issues, default is 0.8
     min-confidence: 0.8
 
-  gomnd:
-    settings:
-      mnd:
-        # the list of enabled checks, see https://github.com/tommy-muehle/go-mnd/#checks for description.
-        checks: argument,case,condition,operation,return,assign
-        # ignored-numbers: 1000
-        # ignored-files: magic_.*.go
-        # ignored-functions: math.*
-
   gomoddirectives:
     # Allow local `replace` directives. Default is false.
     replace-local: false
@@ -368,8 +364,6 @@ linters-settings:
 #        truncate: "32"
 
   gosimple:
-    # Select the Go version to target. The default is '1.13'.
-    go: "1.21"
     # https://staticcheck.io/docs/options#checks
     checks: [ "all" ]
 
@@ -518,14 +512,10 @@ linters-settings:
 #            allowFloats: "0.0,0.,1.0,1.,2.0,2."
 
   staticcheck:
-    # Select the Go version to target. The default is '1.13'.
-    go: "1.21"
     # https://staticcheck.io/docs/options#checks
     checks: [ "all" ]
 
   stylecheck:
-    # Select the Go version to target. The default is '1.13'.
-    go: "1.21"
     # https://staticcheck.io/docs/options#checks
     checks: [ "ST1003" ]
     # https://staticcheck.io/docs/options#dot_import_whitelist
@@ -577,10 +567,6 @@ linters-settings:
     # if it's called for subdir of a project it can't find external interfaces. All text editor integrations
     # with golangci-lint call it on a directory with the changed file.
     check-exported: false
-
-  unused:
-    # Select the Go version to target. The default is '1.13'.
-    go: "1.21"
 
   whitespace:
     multi-if: false   # Enforces newlines (or comments) after every multi-line if statement
