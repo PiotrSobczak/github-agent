@@ -241,7 +241,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}
 
 		// 3. Wait for the gateway tunserver to say it's ready to start streaming i.e. has a suitable tunnel to an agent
-		err = rpc.GatewayResponseVisitor.Get().Visit(gatewayStream,
+		err = rpc.GatewayResponseVisitor().Visit(gatewayStream,
 			grpctool.WithCallback(noTunnelFieldNumber, func(noTunnel *rpc.GatewayResponse_NoTunnel) error {
 				trace.SpanFromContext(gatewayStream.Context()).AddEvent("No tunnel") //nolint: contextcheck
 				if !noTunnelSent {                                                   // send only once

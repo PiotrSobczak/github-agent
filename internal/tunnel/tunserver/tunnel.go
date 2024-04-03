@@ -150,7 +150,7 @@ func (t *TunnelImpl) forwardStream(log *zap.Logger, rpcAPI modshared.RPCAPI, inc
 	// Pipe tunnel stream (i.e. data agentk is sending us) into the incoming stream
 	goErrPair(res, func() (error /* forTunnel */, error /* forIncomingStream */) {
 		var forTunnel, forIncomingStream error
-		fromVisitor := rpc.ConnectRequestVisitor.Get().Visit(t.Tunnel,
+		fromVisitor := rpc.ConnectRequestVisitor().Visit(t.Tunnel,
 			grpctool.WithStartState(descriptorNumber),
 			grpctool.WithCallback(headerNumber, func(header *rpc.Header) error {
 				return cb.Header(header.Meta)

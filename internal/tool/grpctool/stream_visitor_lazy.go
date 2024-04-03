@@ -6,25 +6,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-type LazyStreamVisitor struct {
-	streamMessage proto.Message
-	once          sync.Once
-	sv            *StreamVisitor
-}
-
-func NewLazyStreamVisitor(streamMessage proto.Message) *LazyStreamVisitor {
-	return &LazyStreamVisitor{
-		streamMessage: streamMessage,
-	}
-}
-
-func (v *LazyStreamVisitor) Get() *StreamVisitor {
-	v.once.Do(func() {
-		var err error
-		v.sv, err = NewStreamVisitor(v.streamMessage)
+func NewLazyStreamVisitor(streamMessage proto.Message) func() *StreamVisitor {
+	return sync.OnceValue(func() *StreamVisitor {
+		sv, err := NewStreamVisitor(streamMessage)
 		if err != nil {
 			panic(err) // this will never panic as long as the proto file is correct
 		}
+		return sv
 	})
-	return v.sv
 }

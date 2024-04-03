@@ -76,7 +76,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 	})
 	// Read response
 	wg.Start(func() {
-		readErr := grpctool.HTTPResponseStreamVisitor.Get().Visit(client,
+		readErr := grpctool.HTTPResponseStreamVisitor().Visit(client,
 			grpctool.WithCallback(grpctool.HTTPResponseHeaderFieldNumber, func(header *grpctool.HttpResponse_Header) error {
 				val.SetValue(&modagent.GitLabResponse{
 					Status:     header.Response.Status,
