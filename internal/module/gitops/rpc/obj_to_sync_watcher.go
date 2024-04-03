@@ -46,7 +46,6 @@ type ObjectsToSynchronizeWatcher struct {
 }
 
 func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToSynchronizeRequest, callback ObjectsToSynchronizeCallback) {
-	sv := respVisitor.Get()
 	lastProcessedCommitID := req.CommitId
 	_ = retry.PollWithBackoff(ctx, o.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		ctx, cancel := context.WithCancel(ctx)
@@ -65,7 +64,7 @@ func (o *ObjectsToSynchronizeWatcher) Watch(ctx context.Context, req *ObjectsToS
 			return nil, retry.Backoff
 		}
 		v := objectsToSynchronizeVisitor{}
-		err = sv.Visit(res,
+		err = respVisitor().Visit(res,
 			grpctool.WithCallback(headerFieldNumber, v.OnHeader),
 			grpctool.WithCallback(objectFieldNumber, v.OnObject),
 			grpctool.WithCallback(trailerFieldNumber, v.OnTrailer),

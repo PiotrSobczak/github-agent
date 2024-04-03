@@ -140,7 +140,7 @@ func (x *InboundGRPCToOutboundHTTP) pipeInboundToOutbound(inbound InboundGRPCToO
 	var isUpgrade bool
 	var notExpectingBody bool
 	var upgradeConn net.Conn
-	return HTTPRequestStreamVisitor.Get().Visit(inbound,
+	return HTTPRequestStreamVisitor().Visit(inbound,
 		WithCallback(HTTPRequestHeaderFieldNumber, func(header *HttpRequest_Header) error {
 			x.logRequest(header)
 			isUpgrade = header.Request.IsUpgrade()
