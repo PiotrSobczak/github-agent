@@ -59,12 +59,11 @@ def go_proto_generate(src, deps = [], with_md_docs = False, with_jsonschema_for 
         jsonschema_compile(
             name = filename,
             options = {
-                str(Label("//build:protoc_gen_jsonschema_proto_plugin")):
-                [
+                str(Label("//build:protoc_gen_jsonschema_proto_plugin")): [
                     messages_opt,
                     "disallow_additional_properties",
                     "enforce_oneof",
-                    "enums_as_strings_only"
+                    "enums_as_strings_only",
                 ],
             },
             protos = [":proto"],

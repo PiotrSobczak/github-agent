@@ -3,9 +3,9 @@ package server
 import (
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
@@ -35,12 +35,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		)),
 	})
 	return &modserver.NopModule{
-		ModuleName: reverse_tunnel.ModuleName,
+		ModuleName: agentk2kas_tunnel.ModuleName,
 	}, nil
 }
 
 func (f *Factory) Name() string {
-	return reverse_tunnel.ModuleName
+	return agentk2kas_tunnel.ModuleName
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {

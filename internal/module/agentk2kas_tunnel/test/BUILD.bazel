@@ -9,11 +9,11 @@ go_custom_test(
     ],
     deps = [
         "//internal/api",
+        "//internal/module/agentk2kas_tunnel/agent",
+        "//internal/module/agentk2kas_tunnel/server",
         "//internal/module/modagent",
         "//internal/module/modserver",
         "//internal/module/modshared",
-        "//internal/module/reverse_tunnel/agent",
-        "//internal/module/reverse_tunnel/server",
         "//internal/tool/grpctool",
         "//internal/tool/grpctool/test",
         "//internal/tool/logz",

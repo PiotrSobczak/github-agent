@@ -10,9 +10,9 @@ import (
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
+	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	reverse_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
@@ -63,7 +63,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) //nolint: contextcheck
 	require.NoError(t, err)
 
-	serverFactory := reverse_tunnel_server.Factory{
+	serverFactory := agentk2kas_tunnel_server.Factory{
 		TunnelHandler: tunnelRegistry,
 	}
 	serverConfig := &modserver.Config{
