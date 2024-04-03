@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunclient"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"google.golang.org/grpc"
@@ -40,5 +40,5 @@ func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfigura
 }
 
 func (m *module) Name() string {
-	return reverse_tunnel.ModuleName
+	return agentk2kas_tunnel.ModuleName
 }

@@ -3,9 +3,9 @@ package agent
 import (
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
@@ -71,7 +71,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 }
 
 func (f *Factory) Name() string {
-	return reverse_tunnel.ModuleName
+	return agentk2kas_tunnel.ModuleName
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {

@@ -9,8 +9,8 @@ import (
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
-	reverse_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/reverse_tunnel/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modagent"
 	"go.uber.org/zap/zaptest"
@@ -28,7 +28,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 		assert.NoError(t, internalServerConn.Close())
 	})
 
-	f := reverse_tunnel_agent.Factory{
+	f := agentk2kas_tunnel_agent.Factory{
 		InternalServerConn: internalServerConn,
 	}
 	config := &modagent.Config{
