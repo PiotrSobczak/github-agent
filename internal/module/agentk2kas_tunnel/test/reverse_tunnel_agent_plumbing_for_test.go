@@ -22,7 +22,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	log := zaptest.NewLogger(t)
 	internalListener := grpctool.NewDialListener()
 	internalServer := agentConstructInternalServer(ctx)
-	internalServerConn, err := agentConstructInternalServerConn(internalListener.DialContext) //nolint: contextcheck
+	internalServerConn, err := agentConstructInternalServerConn(internalListener.DialContext)
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		assert.NoError(t, internalServerConn.Close())
@@ -74,7 +74,7 @@ func agentStartInternalServer(stage stager.Stage, internalServer *grpc.Server, i
 }
 
 func agentConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.DialContext(context.Background(), "passthrough:pipe",
+	return grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),

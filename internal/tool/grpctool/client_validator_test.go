@@ -32,7 +32,7 @@ func TestValidator(t *testing.T) {
 		assert.NoError(t, server.Serve(lis))
 	}()
 
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(StreamClientValidatingInterceptor),
 		grpc.WithChainUnaryInterceptor(UnaryClientValidatingInterceptor),

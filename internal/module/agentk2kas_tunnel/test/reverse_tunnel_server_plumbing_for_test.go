@@ -60,7 +60,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	tunnelRegistry := kas.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, time.Minute, tunnelTracker)
 
 	internalServer := serverConstructInternalServer(ctx, log)
-	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext) //nolint: contextcheck
+	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext)
 	require.NoError(t, err)
 
 	serverFactory := agentk2kas_tunnel_server.Factory{
@@ -81,7 +81,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	serverModule, err := serverFactory.New(serverConfig)
 	require.NoError(t, err)
 
-	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext) //nolint: contextcheck
+	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext)
 	require.NoError(t, err)
 
 	registerTestingServer(internalServer, &serverTestingServer{
@@ -126,7 +126,7 @@ func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.S
 }
 
 func serverConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.DialContext(context.Background(), "passthrough:pipe",
+	return grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(
@@ -139,7 +139,7 @@ func serverConstructInternalServerConn(dialContext func(ctx context.Context, add
 }
 
 func serverConstructKASConnection(agentToken api.AgentToken, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.DialContext(context.Background(), "passthrough:pipe",
+	return grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(agentToken, true)),

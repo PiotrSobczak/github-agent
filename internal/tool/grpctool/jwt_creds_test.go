@@ -63,7 +63,7 @@ func TestJWTCredentialsProducesValidToken(t *testing.T) {
 	wg.Start(func() {
 		assert.NoError(t, srv.Serve(listener))
 	})
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(listener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(c),

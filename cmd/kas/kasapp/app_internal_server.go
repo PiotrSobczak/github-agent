@@ -1,7 +1,6 @@
 package kasapp
 
 import (
-	"context"
 	"net"
 
 	"github.com/ash2k/stager"
@@ -31,7 +30,7 @@ func newInternalServer(tp trace.TracerProvider, mp otelmetric.MeterProvider, p p
 	listener := grpctool.NewDialListener()
 
 	// Construct connection to internal gRPC server
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithStatsHandler(otelgrpc.NewServerHandler(
 			otelgrpc.WithTracerProvider(tp),
 			otelgrpc.WithMeterProvider(mp),

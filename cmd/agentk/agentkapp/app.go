@@ -141,14 +141,14 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	mp := otel.GetMeterProvider()
 
 	// Construct gRPC connection to gitlab-kas
-	kasConn, err := a.constructKASConnection(ctx, tp, mp, p, streamClientProm, unaryClientProm)
+	kasConn, err := a.constructKASConnection(tp, mp, p, streamClientProm, unaryClientProm)
 	if err != nil {
 		return err
 	}
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(a.Log, tp, mp, p, streamProm, unaryProm) //nolint: contextcheck
+	internalSrv, err := newInternalServer(a.Log, tp, mp, p, streamProm, unaryProm)
 	if err != nil {
 		return err
 	}
@@ -325,7 +325,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 	return beforeServersModules, afterServersModules, nil
 }
 
-func (a *App) constructKASConnection(ctx context.Context, tp trace.TracerProvider, mp otelmetric.MeterProvider,
+func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.MeterProvider,
 	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
@@ -433,7 +433,7 @@ func (a *App) constructKASConnection(ctx context.Context, tp trace.TracerProvide
 		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
 	opts = append(opts, grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(a.AgentToken, !secure)))
-	conn, err := grpc.DialContext(ctx, addressToDial, opts...)
+	conn, err := grpc.NewClient(addressToDial, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("gRPC.dial: %w", err)
 	}
