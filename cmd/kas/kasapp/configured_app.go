@@ -237,6 +237,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
+	defer errz.SafeClose(privateAPISrv, &retErr)
 
 	// Server for handling agentk requests
 	agentSrv, err := newAgentServer(a.Log, a.Configuration, srvAPI, dt, dm, tp, mp, redisClient, ssh, agentRPCAPIFactory, //nolint: contextcheck
@@ -257,7 +258,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
-	defer errz.SafeClose(internalSrv.inMemConn, &retErr)
+	defer errz.SafeClose(internalSrv, &retErr)
 
 	// Kas to agentk router
 	pollConfig := retry.NewPollConfigFactory(routingAttemptInterval, retry.NewExponentialBackoffFactory(

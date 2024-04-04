@@ -1,6 +1,7 @@
 package kasapp
 
 import (
+	"errors"
 	"net"
 
 	"github.com/ash2k/stager"
@@ -81,4 +82,11 @@ func (s *internalServer) Start(stage stager.Stage) {
 		s.ready()
 		return s.inMemListener, nil
 	}, func() {})
+}
+
+func (s *internalServer) Close() error {
+	return errors.Join(
+		s.inMemConn.Close(),     // first close the client
+		s.inMemListener.Close(), // then close the listener (if not closed already)
+	)
 }

@@ -2,6 +2,7 @@ package kasapp
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"net"
@@ -144,6 +145,13 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 			s.auxCancel()    // ... signal running RPC handlers to stop.
 		})
 	})
+}
+
+func (s *privateAPIServer) Close() error {
+	return errors.Join(
+		s.kasPool.Close(),       // first close the client
+		s.inMemListener.Close(), // then close the listener (if not closed already)
+	)
 }
 
 // RegisterService should be used rather than directly registering on the field servers.
