@@ -238,8 +238,7 @@ func TestWSTunnel_TLS(t *testing.T) {
 	}()
 
 	t.Run("gRPC", func(t *testing.T) {
-		conn, err := grpc.DialContext(
-			context.Background(),
+		conn, err := grpc.NewClient(
 			"dns:"+l.Addr().String(),
 			grpc.WithTransportCredentials(credentials.NewTLS(clientTLSConfig)),
 		)
@@ -253,8 +252,7 @@ func TestWSTunnel_TLS(t *testing.T) {
 		assert.EqualValues(t, 42, resp.GetScalar())
 	})
 	t.Run("gRPC via WebSocket", func(t *testing.T) {
-		conn, err := grpc.DialContext(
-			context.Background(),
+		conn, err := grpc.NewClient(
 			"passthrough:wss://"+l.Addr().String(),
 			grpc.WithContextDialer(wstunnel.DialerForGRPC(0, &websocket.DialOptions{
 				HTTPClient: &http.Client{
@@ -296,8 +294,7 @@ func TestWSTunnel_Cleartext(t *testing.T) {
 	}()
 
 	t.Run("gRPC", func(t *testing.T) {
-		conn, err := grpc.DialContext(
-			context.Background(),
+		conn, err := grpc.NewClient(
 			"dns:"+l.Addr().String(),
 			grpc.WithTransportCredentials(insecure.NewCredentials()),
 		)
@@ -311,8 +308,7 @@ func TestWSTunnel_Cleartext(t *testing.T) {
 		assert.EqualValues(t, 42, resp.GetScalar())
 	})
 	t.Run("gRPC via WebSocket", func(t *testing.T) {
-		conn, err := grpc.DialContext(
-			context.Background(),
+		conn, err := grpc.NewClient(
 			"passthrough:ws://"+l.Addr().String(),
 			grpc.WithContextDialer(wstunnel.DialerForGRPC(0, &websocket.DialOptions{})),
 			grpc.WithTransportCredentials(insecure.NewCredentials()),
@@ -344,8 +340,7 @@ func testKeepalive(t *testing.T, webSocketClient, webSocketServer bool, kp keepa
 	go func() {
 		assert.NoError(t, s.Serve(l))
 	}()
-	conn, err := grpc.DialContext(
-		context.Background(),
+	conn, err := grpc.NewClient(
 		"passthrough:ws://pipe",
 		grpc.WithContextDialer(dial),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),

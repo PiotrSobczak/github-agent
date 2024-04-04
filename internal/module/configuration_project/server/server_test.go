@@ -138,7 +138,7 @@ func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grp
 	default:
 		t.Fatalf("unsupported scheme in GitLab Kubernetes Agent Server address: %q", u.Scheme)
 	}
-	conn, err := grpc.DialContext(context.Background(), addressToDial, opts...)
+	conn, err := grpc.NewClient(addressToDial, opts...)
 	require.NoError(t, err)
 	return conn
 }

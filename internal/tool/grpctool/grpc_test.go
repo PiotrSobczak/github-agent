@@ -108,7 +108,7 @@ func TestGRPCErrors_AbruptConnectionDrop(t *testing.T) {
 	defer func() {
 		assert.NoError(t, l.Close())
 	}()
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(l.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
@@ -145,7 +145,7 @@ func TestGRPCErrors_AbruptConnectionDrop(t *testing.T) {
 
 func TestGRPCErrors_ErrorReadingRequest(t *testing.T) {
 	cConn, sConn := net.Pipe()
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(onceDialer(cConn)),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
@@ -188,7 +188,7 @@ func TestGRPCErrors_ErrorReadingRequest(t *testing.T) {
 
 func TestGRPCErrors_ErrorWritingResponse(t *testing.T) {
 	cConn, sConn := net.Pipe()
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithContextDialer(onceDialer(cConn)),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 	)
@@ -271,7 +271,7 @@ func setupWithOpts(t *testing.T, srv test.TestingServer, serverOpts []grpc.Serve
 	}
 	d = append(d, dialOpts...)
 
-	conn, err := grpc.DialContext(context.Background(), "passthrough:pipe", d...)
+	conn, err := grpc.NewClient("passthrough:pipe", d...)
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		assert.NoError(t, conn.Close())

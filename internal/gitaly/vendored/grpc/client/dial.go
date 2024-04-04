@@ -74,7 +74,7 @@ func WithHandshaker(handshaker Handshaker) DialOption {
 }
 
 // WithGrpcOptions will set up the given gRPC dial options so that they will be used when calling
-// `grpc.DialContext()`.
+// `grpc.NewClient()`.
 func WithGrpcOptions(opts []grpc.DialOption) DialOption {
 	return func(cfg *dialConfig) {
 		cfg.grpcOpts = opts
@@ -203,7 +203,7 @@ func Dial(ctx context.Context, rawAddress string, opts ...DialOption) (*grpc.Cli
 		grpc.WithDefaultServiceConfig(defaultServiceConfig()),
 	)
 
-	conn, err := grpc.DialContext(ctx, canonicalAddress, connOpts...)
+	conn, err := grpc.NewClient(canonicalAddress, connOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial %q connection: %w", canonicalAddress, err)
 	}
