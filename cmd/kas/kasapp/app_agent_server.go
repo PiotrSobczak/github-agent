@@ -9,6 +9,7 @@ import (
 	"github.com/ash2k/stager"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/redis/rueidis"
+	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
@@ -19,7 +20,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/wstunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -42,7 +42,7 @@ type agentServer struct {
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
 	server         *grpc.Server
-	tunnelRegistry *kas.Registry
+	tunnelRegistry *agentk2kas_router.Registry
 	auxCancel      context.CancelFunc
 	ready          func()
 }
@@ -58,11 +58,11 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 		return nil, err
 	}
 	// Tunnel registry
-	tracker, err := kas.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, dm)
+	tracker, err := agentk2kas_router.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, dm)
 	if err != nil {
 		return nil, err
 	}
-	tunnelRegistry := kas.NewRegistry(
+	tunnelRegistry := agentk2kas_router.NewRegistry(
 		log,
 		srvAPI,
 		dt,

@@ -152,7 +152,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
-	defer errz.SafeClose(internalSrv.conn, &retErr)
+	defer errz.SafeClose(internalSrv, &retErr)
 
 	// Construct Kubernetes tools.
 	k8sFactory := util.NewFactory(a.K8sClientGetter)
@@ -184,7 +184,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	})
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.conn, k8sFactory, lr, reg, podID)
+	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.inMemConn, k8sFactory, lr, reg, podID)
 	if err != nil {
 		return err
 	}

@@ -2,6 +2,7 @@ package agentkapp
 
 import (
 	"context"
+	"errors"
 	"net"
 
 	"github.com/ash2k/stager"
@@ -19,9 +20,9 @@ import (
 )
 
 type internalServer struct {
-	server   *grpc.Server
-	conn     *grpc.ClientConn
-	listener net.Listener
+	server        *grpc.Server
+	inMemConn     *grpc.ClientConn
+	inMemListener net.Listener
 }
 
 func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
@@ -68,13 +69,20 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 				grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
 			),
 		),
-		conn:     conn,
-		listener: listener,
+		inMemConn:     conn,
+		inMemListener: listener,
 	}, nil
 }
 
 func (s *internalServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
-		return s.listener, nil
+		return s.inMemListener, nil
 	}, func() {})
+}
+
+func (s *internalServer) Close() error {
+	return errors.Join(
+		s.inMemConn.Close(),     // first close the client
+		s.inMemListener.Close(), // then close the listener (if not closed already)
+	)
 }

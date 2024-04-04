@@ -2,7 +2,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 
 go_library(
-    name = "kas",
+    name = "router",
     srcs = [
         "aggregating_querier.go",
         "registry.go",
@@ -10,7 +10,7 @@ go_library(
         "router_plugin.go",
         "tracker.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
@@ -38,24 +38,24 @@ go_library(
 )
 
 go_custom_test(
-    name = "kas_test",
+    name = "router_test",
     srcs = [
         "aggregating_querier_test.go",
         "registry_test.go",
         "tracker_test.go",
     ],
-    embed = [":kas"],
+    embed = [":router"],
     deps = [
         "//internal/tool/grpctool",
         "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//internal/tool/testing/matcher",
+        "//internal/tool/testing/mock_agentk2kas_router",
         "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/mock_modshared",
         "//internal/tool/testing/mock_redis",
         "//internal/tool/testing/mock_reverse_tunnel_rpc",
         "//internal/tool/testing/mock_rpc",
-        "//internal/tool/testing/mock_tunnel_kas",
         "//internal/tool/testing/mock_tunnel_tunserver",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/info",

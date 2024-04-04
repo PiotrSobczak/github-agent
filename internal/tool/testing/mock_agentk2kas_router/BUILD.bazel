@@ -1,13 +1,12 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 
 go_library(
-    name = "mock_tunnel_kas",
-    testonly = True,
+    name = "mock_agentk2kas_router",
     srcs = [
         "doc.go",
         "mock.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_kas",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_agentk2kas_router",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
