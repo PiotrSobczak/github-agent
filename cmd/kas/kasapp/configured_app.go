@@ -32,6 +32,7 @@ import (
 	agent_registrar_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_registrar/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/server"
+	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/server"
 	configuration_project_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/configuration_project/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker"
@@ -59,7 +60,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/tlstool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/kas"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -268,9 +268,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := kas.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
+	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
 	kasToAgentRouter, err := tunserver.NewRouter(
-		&kas.RouterPlugin{
+		&agentk2kas_router.RouterPlugin{
 			KASPool:               privateAPISrv.kasPool,
 			GatewayQuerier:        gatewayQuerier,
 			TunnelRegistry:        agentSrv.tunnelRegistry,
