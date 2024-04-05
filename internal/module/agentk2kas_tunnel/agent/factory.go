@@ -6,7 +6,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/rpc"
@@ -37,10 +36,6 @@ func (f *Factory) IsProducingLeaderModules() bool {
 }
 
 func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
-	sv, err := grpctool.NewStreamVisitor(&rpc.ConnectResponse{})
-	if err != nil {
-		return nil, err
-	}
 	rtClient := rpc.NewReverseTunnelClient(config.KASConn)
 	pollConfig := retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 		connectionInitBackoff,
@@ -61,7 +56,6 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				Descriptor:         descriptor,
 				Client:             rtClient,
 				InternalServerConn: f.InternalServerConn,
-				StreamVisitor:      sv,
 				PollConfig:         pollConfig,
 				OnActive:           onActive,
 				OnIdle:             onIdle,
