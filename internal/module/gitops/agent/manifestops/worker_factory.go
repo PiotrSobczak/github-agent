@@ -7,6 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.uber.org/zap"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -66,7 +67,7 @@ type workerFactory struct {
 	decodeRetryPolicy retry.BackoffManagerFactory
 }
 
-func (f *workerFactory) New(agentID int64, source modagent.WorkSource[*agentcfg.ManifestProjectCF]) modagent.Worker {
+func (f *workerFactory) New(agentID int64, source syncz.WorkSource[*agentcfg.ManifestProjectCF]) syncz.Worker {
 	project := source.Configuration()
 	l := f.log.With(logz.WorkerID(source.ID()))
 	return &worker{
@@ -106,8 +107,8 @@ func (f *workerFactory) New(agentID int64, source modagent.WorkSource[*agentcfg.
 	}
 }
 
-func (f *workerFactory) SourcesFromConfiguration(cfg *agentcfg.AgentConfiguration) []modagent.WorkSource[*agentcfg.ManifestProjectCF] {
-	res := make([]modagent.WorkSource[*agentcfg.ManifestProjectCF], 0, len(cfg.Gitops.ManifestProjects))
+func (f *workerFactory) SourcesFromConfiguration(cfg *agentcfg.AgentConfiguration) []syncz.WorkSource[*agentcfg.ManifestProjectCF] {
+	res := make([]syncz.WorkSource[*agentcfg.ManifestProjectCF], 0, len(cfg.Gitops.ManifestProjects))
 	for _, project := range cfg.Gitops.ManifestProjects {
 		res = append(res, (*manifestSource)(project))
 	}

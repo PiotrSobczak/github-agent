@@ -1,4 +1,4 @@
-package modagent
+package syncz
 
 import (
 	"context"
@@ -19,10 +19,6 @@ type WorkSource[C proto.Message] interface {
 type WorkerFactory[C proto.Message] interface {
 	New(agentID int64, source WorkSource[C]) Worker
 	SourcesFromConfiguration(*agentcfg.AgentConfiguration) []WorkSource[C]
-}
-
-type Worker interface {
-	Run(context.Context)
 }
 
 type WorkerManager[C proto.Message] struct {

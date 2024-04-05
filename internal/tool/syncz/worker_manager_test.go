@@ -1,4 +1,4 @@
-package modagent
+package syncz
 
 import (
 	"context"

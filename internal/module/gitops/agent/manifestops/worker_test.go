@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/kube_testing"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
@@ -40,10 +41,10 @@ const (
 var (
 	projectID = "bla123/bla-1"
 
-	_ modagent.Factory                                    = &Factory{}
-	_ modagent.Worker                                     = &worker{}
-	_ modagent.WorkerFactory[*agentcfg.ManifestProjectCF] = &workerFactory{}
-	_ modagent.WorkSource[*agentcfg.ManifestProjectCF]    = &manifestSource{}
+	_ modagent.Factory                                 = &Factory{}
+	_ syncz.Worker                                     = &worker{}
+	_ syncz.WorkerFactory[*agentcfg.ManifestProjectCF] = &workerFactory{}
+	_ syncz.WorkSource[*agentcfg.ManifestProjectCF]    = &manifestSource{}
 )
 
 func TestRun_HappyPath_NoObjects(t *testing.T) {

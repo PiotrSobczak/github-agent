@@ -4,29 +4,43 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 go_library(
     name = "syncz",
     srcs = [
+        "doc.go",
         "mutex.go",
         "striped.go",
         "subscriptions.go",
         "worker.go",
+        "worker_manager.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/tool/logz",
+        "//pkg/agentcfg",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@org_golang_google_protobuf//proto",
+        "@org_uber_go_zap//:zap",
     ],
 )
 
 go_custom_test(
     name = "syncz_test",
     srcs = [
+        "mock1_for_test.go",
+        "mock2_for_test.go",
         "striped_test.go",
         "subscriptions_test.go",
+        "worker_manager_test.go",
         "worker_test.go",
     ],
     embed = [":syncz"],
     deps = [
+        "//internal/tool/testing/testhelpers",
+        "//pkg/agentcfg",
         "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
+        "@org_golang_google_protobuf//proto",
+        "@org_uber_go_mock//gomock",
+        "@org_uber_go_zap//zaptest",
     ],
 )
