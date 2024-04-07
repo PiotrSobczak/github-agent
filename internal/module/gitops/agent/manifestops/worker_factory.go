@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/cli-runtime/pkg/resource"
 	"sigs.k8s.io/cli-utils/pkg/apply"
@@ -57,6 +58,15 @@ type Applier interface {
 	Run(ctx context.Context, invInfo inventory.Info, objects object.UnstructuredSet, options apply.ApplierOptions) <-chan event.Event
 }
 
+type workerConfig struct {
+	agentID int64
+	project *agentcfg.ManifestProjectCF
+}
+
+func workerConfigEqual(c1, c2 workerConfig) bool {
+	return c1.agentID == c2.agentID && proto.Equal(c1.project, c2.project)
+}
+
 type workerFactory struct {
 	log               *zap.Logger
 	applier           Applier
@@ -67,13 +77,12 @@ type workerFactory struct {
 	decodeRetryPolicy retry.BackoffManagerFactory
 }
 
-func (f *workerFactory) New(agentID int64, source syncz.WorkSource[*agentcfg.ManifestProjectCF]) syncz.Worker {
-	project := source.Configuration()
-	l := f.log.With(logz.WorkerID(source.ID()))
+func (f *workerFactory) New(source syncz.WorkSource[string, workerConfig]) syncz.Worker {
+	project := source.Configuration.project
+	l := f.log.With(logz.WorkerID(source.ID))
 	return &worker{
 		log:               l,
-		agentID:           agentID,
-		project:           project,
+		config:            source.Configuration,
 		applier:           f.applier,
 		restClientGetter:  f.restClientGetter,
 		applierPollConfig: f.applierPollConfig(),
@@ -107,14 +116,6 @@ func (f *workerFactory) New(agentID int64, source syncz.WorkSource[*agentcfg.Man
 	}
 }
 
-func (f *workerFactory) SourcesFromConfiguration(cfg *agentcfg.AgentConfiguration) []syncz.WorkSource[*agentcfg.ManifestProjectCF] {
-	res := make([]syncz.WorkSource[*agentcfg.ManifestProjectCF], 0, len(cfg.Gitops.ManifestProjects))
-	for _, project := range cfg.Gitops.ManifestProjects {
-		res = append(res, (*manifestSource)(project))
-	}
-	return res
-}
-
 func (f *workerFactory) mapDryRunStrategy(strategy string) common.DryRunStrategy {
 	ret, ok := dryRunStrategyMapping[strategy]
 	if !ok {
@@ -146,14 +147,4 @@ func (f *workerFactory) mapInventoryPolicy(policy string) inventory.Policy {
 		ret = inventory.PolicyMustMatch
 	}
 	return ret
-}
-
-type manifestSource agentcfg.ManifestProjectCF
-
-func (s *manifestSource) ID() string {
-	return *s.Id
-}
-
-func (s *manifestSource) Configuration() *agentcfg.ManifestProjectCF {
-	return (*agentcfg.ManifestProjectCF)(s)
 }

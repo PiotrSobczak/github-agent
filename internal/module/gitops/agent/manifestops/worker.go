@@ -5,7 +5,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.uber.org/zap"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/cli-runtime/pkg/resource"
@@ -14,8 +13,7 @@ import (
 
 type worker struct {
 	log               *zap.Logger
-	agentID           int64
-	project           *agentcfg.ManifestProjectCF
+	config            workerConfig
 	applier           Applier
 	restClientGetter  resource.RESTClientGetter
 	applierPollConfig retry.PollConfig

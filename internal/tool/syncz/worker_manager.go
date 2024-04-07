@@ -5,72 +5,68 @@ import (
 	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.uber.org/zap"
-	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
-type WorkSource[C proto.Message] interface {
-	ID() string
-	Configuration() C
+type WorkSource[ID comparable, C any] struct {
+	ID            ID
+	Configuration C
 }
 
-type WorkerFactory[C proto.Message] interface {
-	New(agentID int64, source WorkSource[C]) Worker
-	SourcesFromConfiguration(*agentcfg.AgentConfiguration) []WorkSource[C]
+type WorkerFactory[ID comparable, C any] interface {
+	New(WorkSource[ID, C]) Worker
 }
 
-type WorkerManager[C proto.Message] struct {
+type WorkerManager[ID comparable, C any] struct {
 	log           *zap.Logger
-	workerFactory WorkerFactory[C]
-	workers       map[string]*workerHolder[C] // source id -> worker holder instance
+	workerFactory WorkerFactory[ID, C]
+	equal         func(c1, c2 C) bool
+	workers       map[ID]*workerHolder[ID, C] // source id -> worker holder instance
 }
 
-func NewWorkerManager[C proto.Message](log *zap.Logger, workerFactory WorkerFactory[C]) *WorkerManager[C] {
-	return &WorkerManager[C]{
+func NewWorkerManager[ID comparable, C any](log *zap.Logger, workerFactory WorkerFactory[ID, C], equal func(c1, c2 C) bool) *WorkerManager[ID, C] {
+	return &WorkerManager[ID, C]{
 		log:           log,
 		workerFactory: workerFactory,
-		workers:       map[string]*workerHolder[C]{},
+		equal:         equal,
+		workers:       map[ID]*workerHolder[ID, C]{},
 	}
 }
 
-func (m *WorkerManager[C]) startNewWorker(agentID int64, source WorkSource[C]) {
-	id := source.ID()
-	m.log.Info("Starting worker", logz.WorkerID(id))
-	worker := m.workerFactory.New(agentID, source)
+func (m *WorkerManager[ID, C]) startNewWorker(source WorkSource[ID, C]) {
+	m.log.Info("Starting worker", logz.WorkerID(source.ID))
+	worker := m.workerFactory.New(source)
 	ctx, cancel := context.WithCancel(context.Background())
-	holder := &workerHolder[C]{
-		sourceID: id,
-		config:   source.Configuration(),
-		stop:     cancel,
+	holder := &workerHolder[ID, C]{
+		src:  source,
+		stop: cancel,
 	}
 	holder.wg.StartWithContext(ctx, worker.Run)
-	m.workers[id] = holder
+	m.workers[source.ID] = holder
 }
 
-func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.AgentConfiguration) error {
-	sources := m.workerFactory.SourcesFromConfiguration(cfg)
-	newSetOfSources := make(map[string]struct{}, len(sources))
-	var sourcesToStartWorkersFor []WorkSource[C]
-	var workersToStop []*workerHolder[C] //nolint:prealloc
+func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) error {
+	newSetOfSources := make(map[ID]struct{}, len(sources))
+	var sourcesToStartWorkersFor []WorkSource[ID, C]
+	var workersToStop []*workerHolder[ID, C] //nolint:prealloc
 
 	// Collect sources without workers or with updated configuration.
 	for _, source := range sources {
-		id := source.ID()
+		id := source.ID
 		if _, ok := newSetOfSources[id]; ok {
-			return fmt.Errorf("duplicate source id: %s", id)
+			return fmt.Errorf("duplicate source id: %v", id)
 		}
 		newSetOfSources[id] = struct{}{}
 		holder := m.workers[id]
 		if holder == nil { // New source added
 			sourcesToStartWorkersFor = append(sourcesToStartWorkersFor, source)
 		} else { // We have a worker for this source already
-			if proto.Equal(source.Configuration(), holder.config) {
+			if m.equal(source.Configuration, holder.src.Configuration) {
 				// Worker's configuration hasn't changed, nothing to do here
 				continue
 			}
-			m.log.Info("Configuration has been updated, restarting worker", logz.WorkerID(id))
+			m.log.Info("Configuration changed, restarting worker", logz.WorkerID(id))
 			workersToStop = append(workersToStop, holder)
 			sourcesToStartWorkersFor = append(sourcesToStartWorkersFor, source)
 		}
@@ -86,44 +82,43 @@ func (m *WorkerManager[C]) ApplyConfiguration(agentID int64, cfg *agentcfg.Agent
 
 	// Tell workers that should be stopped to stop.
 	for _, holder := range workersToStop {
-		m.log.Info("Stopping worker", logz.WorkerID(holder.sourceID))
+		m.log.Info("Stopping worker", logz.WorkerID(holder.src.ID))
 		holder.stop()
-		delete(m.workers, holder.sourceID)
+		delete(m.workers, holder.src.ID)
 	}
 
 	// Wait for stopped workers to finish.
 	for _, holder := range workersToStop {
-		m.log.Info("Waiting for worker to stop", logz.WorkerID(holder.sourceID))
+		m.log.Info("Waiting for worker to stop", logz.WorkerID(holder.src.ID))
 		holder.wg.Wait()
-		m.log.Info("Stopped worker", logz.WorkerID(holder.sourceID))
+		m.log.Info("Stopped worker", logz.WorkerID(holder.src.ID))
 	}
 
 	// Start new workers for new sources or because of updated configuration.
 	for _, source := range sourcesToStartWorkersFor {
-		m.startNewWorker(agentID, source)
+		m.startNewWorker(source)
 	}
 	return nil
 }
 
-func (m *WorkerManager[C]) StopAllWorkers() {
+func (m *WorkerManager[ID, C]) StopAllWorkers() {
 	// Tell all workers to stop
 	for _, holder := range m.workers {
-		m.log.Info("Stopping worker", logz.WorkerID(holder.sourceID))
+		m.log.Info("Stopping worker", logz.WorkerID(holder.src.ID))
 		holder.stop()
 	}
 	// Wait for all workers to stop
 	for k, holder := range m.workers {
-		m.log.Info("Waiting for worker to stop", logz.WorkerID(holder.sourceID))
+		m.log.Info("Waiting for worker to stop", logz.WorkerID(holder.src.ID))
 		holder.wg.Wait()
 		// we clear the workers map to allow for a proper restart of the workers.
 		delete(m.workers, k)
-		m.log.Info("Stopped worker", logz.WorkerID(holder.sourceID))
+		m.log.Info("Stopped worker", logz.WorkerID(holder.src.ID))
 	}
 }
 
-type workerHolder[C proto.Message] struct {
-	sourceID string
-	config   C
-	wg       wait.Group
-	stop     context.CancelFunc
+type workerHolder[ID comparable, C any] struct {
+	src  WorkSource[ID, C]
+	wg   wait.Group
+	stop context.CancelFunc
 }

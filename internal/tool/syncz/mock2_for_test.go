@@ -12,205 +12,66 @@ package syncz
 import (
 	reflect "reflect"
 
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	gomock "go.uber.org/mock/gomock"
-	proto "google.golang.org/protobuf/proto"
 )
 
-// MockWorkSource is a mock of WorkSource interface.
-type MockWorkSource[C proto.Message] struct {
-	ctrl     *gomock.Controller
-	recorder *MockWorkSourceMockRecorder[C]
-}
-
-// MockWorkSourceMockRecorder is the mock recorder for MockWorkSource.
-type MockWorkSourceMockRecorder[C proto.Message] struct {
-	mock *MockWorkSource[C]
-}
-
-// NewMockWorkSource creates a new mock instance.
-func NewMockWorkSource[C proto.Message](ctrl *gomock.Controller) *MockWorkSource[C] {
-	mock := &MockWorkSource[C]{ctrl: ctrl}
-	mock.recorder = &MockWorkSourceMockRecorder[C]{mock}
-	return mock
-}
-
-// EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockWorkSource[C]) EXPECT() *MockWorkSourceMockRecorder[C] {
-	return m.recorder
-}
-
-// Configuration mocks base method.
-func (m *MockWorkSource[C]) Configuration() C {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Configuration")
-	ret0, _ := ret[0].(C)
-	return ret0
-}
-
-// Configuration indicates an expected call of Configuration.
-func (mr *MockWorkSourceMockRecorder[C]) Configuration() *MockWorkSourceConfigurationCall[C] {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Configuration", reflect.TypeOf((*MockWorkSource[C])(nil).Configuration))
-	return &MockWorkSourceConfigurationCall[C]{Call: call}
-}
-
-// MockWorkSourceConfigurationCall wrap *gomock.Call
-type MockWorkSourceConfigurationCall[C proto.Message] struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockWorkSourceConfigurationCall[C]) Return(arg0 C) *MockWorkSourceConfigurationCall[C] {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockWorkSourceConfigurationCall[C]) Do(f func() C) *MockWorkSourceConfigurationCall[C] {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockWorkSourceConfigurationCall[C]) DoAndReturn(f func() C) *MockWorkSourceConfigurationCall[C] {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// ID mocks base method.
-func (m *MockWorkSource[C]) ID() string {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ID")
-	ret0, _ := ret[0].(string)
-	return ret0
-}
-
-// ID indicates an expected call of ID.
-func (mr *MockWorkSourceMockRecorder[C]) ID() *MockWorkSourceIDCall[C] {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ID", reflect.TypeOf((*MockWorkSource[C])(nil).ID))
-	return &MockWorkSourceIDCall[C]{Call: call}
-}
-
-// MockWorkSourceIDCall wrap *gomock.Call
-type MockWorkSourceIDCall[C proto.Message] struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockWorkSourceIDCall[C]) Return(arg0 string) *MockWorkSourceIDCall[C] {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockWorkSourceIDCall[C]) Do(f func() string) *MockWorkSourceIDCall[C] {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockWorkSourceIDCall[C]) DoAndReturn(f func() string) *MockWorkSourceIDCall[C] {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // MockWorkerFactory is a mock of WorkerFactory interface.
-type MockWorkerFactory[C proto.Message] struct {
+type MockWorkerFactory[ID comparable, C any] struct {
 	ctrl     *gomock.Controller
-	recorder *MockWorkerFactoryMockRecorder[C]
+	recorder *MockWorkerFactoryMockRecorder[ID, C]
 }
 
 // MockWorkerFactoryMockRecorder is the mock recorder for MockWorkerFactory.
-type MockWorkerFactoryMockRecorder[C proto.Message] struct {
-	mock *MockWorkerFactory[C]
+type MockWorkerFactoryMockRecorder[ID comparable, C any] struct {
+	mock *MockWorkerFactory[ID, C]
 }
 
 // NewMockWorkerFactory creates a new mock instance.
-func NewMockWorkerFactory[C proto.Message](ctrl *gomock.Controller) *MockWorkerFactory[C] {
-	mock := &MockWorkerFactory[C]{ctrl: ctrl}
-	mock.recorder = &MockWorkerFactoryMockRecorder[C]{mock}
+func NewMockWorkerFactory[ID comparable, C any](ctrl *gomock.Controller) *MockWorkerFactory[ID, C] {
+	mock := &MockWorkerFactory[ID, C]{ctrl: ctrl}
+	mock.recorder = &MockWorkerFactoryMockRecorder[ID, C]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockWorkerFactory[C]) EXPECT() *MockWorkerFactoryMockRecorder[C] {
+func (m *MockWorkerFactory[ID, C]) EXPECT() *MockWorkerFactoryMockRecorder[ID, C] {
 	return m.recorder
 }
 
 // New mocks base method.
-func (m *MockWorkerFactory[C]) New(agentID int64, source WorkSource[C]) Worker {
+func (m *MockWorkerFactory[ID, C]) New(arg0 WorkSource[ID, C]) Worker {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "New", agentID, source)
+	ret := m.ctrl.Call(m, "New", arg0)
 	ret0, _ := ret[0].(Worker)
 	return ret0
 }
 
 // New indicates an expected call of New.
-func (mr *MockWorkerFactoryMockRecorder[C]) New(agentID, source any) *MockWorkerFactoryNewCall[C] {
+func (mr *MockWorkerFactoryMockRecorder[ID, C]) New(arg0 any) *MockWorkerFactoryNewCall[ID, C] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockWorkerFactory[C])(nil).New), agentID, source)
-	return &MockWorkerFactoryNewCall[C]{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockWorkerFactory[ID, C])(nil).New), arg0)
+	return &MockWorkerFactoryNewCall[ID, C]{Call: call}
 }
 
 // MockWorkerFactoryNewCall wrap *gomock.Call
-type MockWorkerFactoryNewCall[C proto.Message] struct {
+type MockWorkerFactoryNewCall[ID comparable, C any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockWorkerFactoryNewCall[C]) Return(arg0 Worker) *MockWorkerFactoryNewCall[C] {
+func (c *MockWorkerFactoryNewCall[ID, C]) Return(arg0 Worker) *MockWorkerFactoryNewCall[ID, C] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockWorkerFactoryNewCall[C]) Do(f func(int64, WorkSource[C]) Worker) *MockWorkerFactoryNewCall[C] {
+func (c *MockWorkerFactoryNewCall[ID, C]) Do(f func(WorkSource[ID, C]) Worker) *MockWorkerFactoryNewCall[ID, C] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockWorkerFactoryNewCall[C]) DoAndReturn(f func(int64, WorkSource[C]) Worker) *MockWorkerFactoryNewCall[C] {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// SourcesFromConfiguration mocks base method.
-func (m *MockWorkerFactory[C]) SourcesFromConfiguration(arg0 *agentcfg.AgentConfiguration) []WorkSource[C] {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SourcesFromConfiguration", arg0)
-	ret0, _ := ret[0].([]WorkSource[C])
-	return ret0
-}
-
-// SourcesFromConfiguration indicates an expected call of SourcesFromConfiguration.
-func (mr *MockWorkerFactoryMockRecorder[C]) SourcesFromConfiguration(arg0 any) *MockWorkerFactorySourcesFromConfigurationCall[C] {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SourcesFromConfiguration", reflect.TypeOf((*MockWorkerFactory[C])(nil).SourcesFromConfiguration), arg0)
-	return &MockWorkerFactorySourcesFromConfigurationCall[C]{Call: call}
-}
-
-// MockWorkerFactorySourcesFromConfigurationCall wrap *gomock.Call
-type MockWorkerFactorySourcesFromConfigurationCall[C proto.Message] struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockWorkerFactorySourcesFromConfigurationCall[C]) Return(arg0 []WorkSource[C]) *MockWorkerFactorySourcesFromConfigurationCall[C] {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockWorkerFactorySourcesFromConfigurationCall[C]) Do(f func(*agentcfg.AgentConfiguration) []WorkSource[C]) *MockWorkerFactorySourcesFromConfigurationCall[C] {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockWorkerFactorySourcesFromConfigurationCall[C]) DoAndReturn(f func(*agentcfg.AgentConfiguration) []WorkSource[C]) *MockWorkerFactorySourcesFromConfigurationCall[C] {
+func (c *MockWorkerFactoryNewCall[ID, C]) DoAndReturn(f func(WorkSource[ID, C]) Worker) *MockWorkerFactoryNewCall[ID, C] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

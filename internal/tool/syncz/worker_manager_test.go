@@ -3,44 +3,30 @@ package syncz
 import (
 	"context"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
-	"google.golang.org/protobuf/proto"
 )
 
 func TestStartsWorkersAccordingToConfiguration(t *testing.T) {
 	for caseNum, config := range testConfigurations() {
 		t.Run(fmt.Sprintf("case %d", caseNum), func(t *testing.T) {
-			projects := config.GetGitops().GetManifestProjects()
-			expectedNumberOfWorkers := len(projects)
-			ws := make([]WorkSource[proto.Message], 0, len(projects))
-			for _, project := range projects {
-				ws = append(ws, &mockWorkSource{
-					id:     *project.Id,
-					config: project,
-				})
-			}
-
+			expectedNumberOfWorkers := len(config)
 			wm, ctrl, factory := setupWM(t)
 			worker := NewMockWorker(ctrl)
-			factory.EXPECT().
-				SourcesFromConfiguration(config).
-				Return(ws)
 			for i := 0; i < expectedNumberOfWorkers; i++ {
 				factory.EXPECT().
-					New(testhelpers.AgentID, ws[i]).
+					New(config[i]).
 					Return(worker)
 			}
 			worker.EXPECT().
 				Run(gomock.Any()).
 				Times(expectedNumberOfWorkers)
-			err := wm.ApplyConfiguration(testhelpers.AgentID, config)
+			err := wm.ApplyConfiguration(config)
 			require.NoError(t, err)
 		})
 	}
@@ -49,10 +35,10 @@ func TestStartsWorkersAccordingToConfiguration(t *testing.T) {
 func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 	normalOrder := testConfigurations()
 	reverseOrder := testConfigurations()
-	reverse(reverseOrder)
+	slices.Reverse(reverseOrder)
 	tests := []struct {
 		name    string
-		configs []*agentcfg.AgentConfiguration
+		configs [][]WorkSource[string, int]
 	}{
 		{
 			name:    "normal order",
@@ -65,7 +51,7 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			numProjects := numUniqueProjects(tc.configs)
+			numProjects := numUniqueConfigs(tc.configs)
 			wm, ctrl, factory := setupWM(t)
 			worker := NewMockWorker(ctrl)
 			worker.EXPECT().
@@ -75,22 +61,11 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 				}).
 				Times(numProjects)
 			factory.EXPECT().
-				New(testhelpers.AgentID, gomock.Any()).
+				New(gomock.Any()).
 				Return(worker).
 				Times(numProjects)
 			for _, config := range tc.configs {
-				projects := config.GetGitops().GetManifestProjects()
-				ws := make([]WorkSource[proto.Message], 0, len(projects))
-				for _, project := range projects {
-					ws = append(ws, &mockWorkSource{
-						id:     *project.Id,
-						config: project,
-					})
-				}
-				factory.EXPECT().
-					SourcesFromConfiguration(config).
-					Return(ws)
-				err := wm.ApplyConfiguration(testhelpers.AgentID, config)
+				err := wm.ApplyConfiguration(config)
 				require.NoError(t, err)
 			}
 		})
@@ -98,43 +73,46 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 }
 
 func TestErrorsOnDuplicateSourceID(t *testing.T) {
-	wm, _, factory := setupWM(t)
-	cfg := &agentcfg.AgentConfiguration{}
-	factory.EXPECT().
-		SourcesFromConfiguration(cfg).
-		Return([]WorkSource[proto.Message]{
-			&mockWorkSource{
-				id: "id1",
-			},
-			&mockWorkSource{
-				id: "id1",
-			},
-		})
-	err := wm.ApplyConfiguration(testhelpers.AgentID, cfg)
-	assert.EqualError(t, err, "duplicate source id: id1")
+	wm, _, _ := setupWM(t)
+	cfg := []WorkSource[string, int]{
+		{
+			ID:            "123",
+			Configuration: 123,
+		},
+		{
+			ID:            "123",
+			Configuration: 234,
+		},
+	}
+	err := wm.ApplyConfiguration(cfg)
+	assert.EqualError(t, err, "duplicate source id: 123")
 }
 
-func setupWM(t *testing.T) (*WorkerManager[proto.Message], *gomock.Controller, *MockWorkerFactory[proto.Message]) {
+func setupWM(t *testing.T) (*WorkerManager[string, int], *gomock.Controller, *MockWorkerFactory[string, int]) {
 	ctrl := gomock.NewController(t)
-	workerFactory := NewMockWorkerFactory[proto.Message](ctrl)
-	wm := NewWorkerManager[proto.Message](zaptest.NewLogger(t), workerFactory)
+	workerFactory := NewMockWorkerFactory[string, int](ctrl)
+	wm := NewWorkerManager[string, int](zaptest.NewLogger(t), workerFactory, testEqual)
 	t.Cleanup(wm.StopAllWorkers)
 	return wm, ctrl, workerFactory
 }
 
-func numUniqueProjects(cfgs []*agentcfg.AgentConfiguration) int {
+func testEqual(c1, c2 int) bool {
+	return c1 == c2
+}
+
+func numUniqueConfigs(cfgs [][]WorkSource[string, int]) int {
 	num := 0
-	projects := make(map[string]*agentcfg.ManifestProjectCF)
-	for _, config := range cfgs {
-		for _, proj := range config.GetGitops().GetManifestProjects() {
-			old, ok := projects[*proj.Id]
+	configs := make(map[string]int)
+	for _, cfg := range cfgs {
+		for _, c := range cfg {
+			old, ok := configs[c.ID]
 			if ok {
-				if !proto.Equal(old, proj) {
-					projects[*proj.Id] = proj
+				if old != c.Configuration {
+					configs[c.ID] = c.Configuration
 					num++
 				}
 			} else {
-				projects[*proj.Id] = proj
+				configs[c.ID] = c.Configuration
 				num++
 			}
 		}
@@ -142,74 +120,40 @@ func numUniqueProjects(cfgs []*agentcfg.AgentConfiguration) int {
 	return num
 }
 
-func testConfigurations() []*agentcfg.AgentConfiguration {
+func testConfigurations() [][]WorkSource[string, int] {
 	project1 := "bla1/project1"
 	project2 := "bla1/project2"
 	project3 := "bla3/project3"
-	return []*agentcfg.AgentConfiguration{
+	return [][]WorkSource[string, int]{
 		{
-			AgentId: testhelpers.AgentID,
+			// Empty
 		},
 		{
-			Gitops: &agentcfg.GitopsCF{
-				ManifestProjects: []*agentcfg.ManifestProjectCF{
-					{
-						Id: &project1,
-					},
-				},
+			{
+				ID:            project1,
+				Configuration: 1,
 			},
-			AgentId: testhelpers.AgentID,
 		},
 		{
-			Gitops: &agentcfg.GitopsCF{
-				ManifestProjects: []*agentcfg.ManifestProjectCF{
-					{
-						Id:               &project1,
-						DefaultNamespace: "abc", // update config
-					},
-					{
-						Id: &project2,
-					},
-				},
+			{
+				ID:            project1,
+				Configuration: 2, // update config
 			},
-			AgentId: testhelpers.AgentID,
+			{ // add new worker for project2
+				ID:            project2,
+				Configuration: 3,
+			},
 		},
 		{
-			Gitops: &agentcfg.GitopsCF{
-				ManifestProjects: []*agentcfg.ManifestProjectCF{
-					{
-						Id: &project3,
-					},
-					{
-						Id:               &project2,
-						DefaultNamespace: "abc", // update config
-					},
-				},
+			// remove project1 worker
+			{ // add new worker for project3
+				ID:            project3,
+				Configuration: 5,
 			},
-			AgentId: testhelpers.AgentID,
+			{
+				ID:            project2,
+				Configuration: 4, // update config
+			},
 		},
 	}
-}
-
-func reverse(cfgs []*agentcfg.AgentConfiguration) {
-	for i, j := 0, len(cfgs)-1; i < j; i, j = i+1, j-1 {
-		cfgs[i], cfgs[j] = cfgs[j], cfgs[i]
-	}
-}
-
-var (
-	_ WorkSource[proto.Message] = &mockWorkSource{}
-)
-
-type mockWorkSource struct {
-	id     string
-	config proto.Message
-}
-
-func (m *mockWorkSource) ID() string {
-	return m.id
-}
-
-func (m *mockWorkSource) Configuration() proto.Message {
-	return m.config
 }

@@ -31,10 +31,10 @@ type module struct {
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
-	wm := syncz.NewWorkerManager[*agentcfg.ManifestProjectCF](m.log, m.workerFactory)
+	wm := syncz.NewWorkerManager[string, workerConfig](m.log, m.workerFactory, workerConfigEqual)
 	defer wm.StopAllWorkers()
 	for config := range cfg {
-		err := wm.ApplyConfiguration(config.AgentId, config)
+		err := wm.ApplyConfiguration(sourcesFromConfiguration(config))
 		if err != nil {
 			m.log.Error("Failed to apply manifest projects configuration", logz.Error(err))
 			continue
@@ -56,6 +56,10 @@ func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfigura
 		}
 	}
 	return nil
+}
+
+func (m *module) Name() string {
+	return gitops.AgentManifestModuleName
 }
 
 func applyDefaultsToManifestProject(project *agentcfg.ManifestProjectCF) error {
@@ -87,6 +91,16 @@ func applyDefaultsToManifestProject(project *agentcfg.ManifestProjectCF) error {
 	return nil
 }
 
-func (m *module) Name() string {
-	return gitops.AgentManifestModuleName
+func sourcesFromConfiguration(cfg *agentcfg.AgentConfiguration) []syncz.WorkSource[string, workerConfig] {
+	res := make([]syncz.WorkSource[string, workerConfig], 0, len(cfg.Gitops.ManifestProjects))
+	for _, project := range cfg.Gitops.ManifestProjects {
+		res = append(res, syncz.WorkSource[string, workerConfig]{
+			ID: *project.Id,
+			Configuration: workerConfig{
+				agentID: cfg.AgentId,
+				project: project,
+			},
+		})
+	}
+	return res
 }
