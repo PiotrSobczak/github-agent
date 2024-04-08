@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/kube_testing"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_rpc"
@@ -40,10 +41,9 @@ const (
 var (
 	projectID = "bla123/bla-1"
 
-	_ modagent.Factory                                    = &Factory{}
-	_ modagent.Worker                                     = &worker{}
-	_ modagent.WorkerFactory[*agentcfg.ManifestProjectCF] = &workerFactory{}
-	_ modagent.WorkSource[*agentcfg.ManifestProjectCF]    = &manifestSource{}
+	_ modagent.Factory                          = &Factory{}
+	_ syncz.Worker                              = &worker{}
+	_ syncz.WorkerFactory[string, workerConfig] = &workerFactory{}
 )
 
 func TestRun_HappyPath_NoObjects(t *testing.T) {
@@ -52,7 +52,7 @@ func TestRun_HappyPath_NoObjects(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	gomock.InOrder(
 		watcher.EXPECT().
@@ -81,7 +81,7 @@ func TestRun_HappyPath_NoInventoryTemplate(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	objs := object.UnstructuredSet{
 		kube_testing.ToUnstructured(t, testMap1()),
@@ -111,7 +111,7 @@ func TestRun_HappyPath_NoInventoryTemplate(t *testing.T) {
 			Run(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, invInfo inventory.Info, objects object.UnstructuredSet, options apply.ApplierOptions) <-chan event.Event {
 				assertK8sObjectsMatch(t, objs, objects)
-				assert.Equal(t, w.project.DefaultNamespace, invInfo.Namespace())
+				assert.Equal(t, w.config.project.DefaultNamespace, invInfo.Namespace())
 				cancel() // all good, stop Run()
 				c := make(chan event.Event)
 				close(c)
@@ -127,7 +127,7 @@ func TestRun_HappyPath_InventoryTemplate(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	inv := invObject("some_id", "some_ns")
 	objs := object.UnstructuredSet{kube_testing.ToUnstructured(t, testMap1())}
@@ -167,7 +167,7 @@ func TestRun_SyncCancellation(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	objs := object.UnstructuredSet{
 		kube_testing.ToUnstructured(t, testMap1()),
@@ -233,7 +233,7 @@ func TestRun_ApplyIsRetriedOnError(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	watcher.EXPECT().
 		Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
@@ -276,7 +276,7 @@ func TestRun_PeriodicApply(t *testing.T) {
 	defer cancel()
 	req := &rpc.ObjectsToSynchronizeRequest{
 		ProjectId: projectID,
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	watcher.EXPECT().
 		Watch(gomock.Any(), matcher.ProtoEq(t, req), gomock.Any()).
@@ -318,12 +318,15 @@ func setupWorker(t *testing.T) (*worker, *MockApplier, *mock_rpc.MockObjectsToSy
 	t.Cleanup(tf.Cleanup)
 	w := &worker{
 		log: zaptest.NewLogger(t),
-		project: &agentcfg.ManifestProjectCF{
-			Id:               &projectID,
-			DefaultNamespace: defaultNamespace, // as if user didn't specify configuration so it's the default value
-			Paths: []*agentcfg.PathCF{
-				{
-					Glob: "*.yaml",
+		config: workerConfig{
+			agentID: testhelpers.AgentID,
+			project: &agentcfg.ManifestProjectCF{
+				Id:               &projectID,
+				DefaultNamespace: defaultNamespace, // as if user didn't specify configuration so it's the default value
+				Paths: []*agentcfg.PathCF{
+					{
+						Glob: "*.yaml",
+					},
 				},
 			},
 		},

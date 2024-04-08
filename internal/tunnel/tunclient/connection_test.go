@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_reverse_tunnel_rpc"
@@ -548,14 +547,11 @@ func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelCl
 	client := mock_reverse_tunnel_rpc.NewMockReverseTunnelClient(ctrl)
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
 	tunnel := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
-	sv, err := grpctool.NewStreamVisitor(&rpc.ConnectResponse{})
-	require.NoError(t, err)
 	c := &Connection{
 		Log:                zaptest.NewLogger(t),
 		Descriptor:         descriptor(),
 		Client:             client,
 		InternalServerConn: conn,
-		StreamVisitor:      sv,
 		OnIdle:             func(c ConnectionInterface) {},
 		OnActive:           func(c ConnectionInterface) {},
 	}

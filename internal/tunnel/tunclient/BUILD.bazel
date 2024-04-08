@@ -33,7 +33,6 @@ go_custom_test(
     ],
     embed = [":tunclient"],
     deps = [
-        "//internal/tool/grpctool",
         "//internal/tool/prototool",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_reverse_tunnel_rpc",

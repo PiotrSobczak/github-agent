@@ -21,7 +21,7 @@ func (w *worker) decode(desiredState <-chan rpc.ObjectsToSynchronizeData, jobs c
 
 	d := syncDecoder{
 		restClientGetter: w.restClientGetter,
-		defaultNamespace: w.project.DefaultNamespace,
+		defaultNamespace: w.config.project.DefaultNamespace,
 	}
 
 	p := retryPipeline[rpc.ObjectsToSynchronizeData, applyJob]{
@@ -75,14 +75,14 @@ func (w *worker) splitObjects(projectID int64, objs []*unstructured.Unstructured
 }
 
 func (w *worker) defaultInventoryObjTemplate(projectID int64) *unstructured.Unstructured {
-	id := inventoryID(w.agentID, projectID)
+	id := inventoryID(w.config.agentID, projectID)
 	return &unstructured.Unstructured{
 		Object: map[string]interface{}{
 			"apiVersion": "v1",
 			"kind":       "ConfigMap",
 			"metadata": map[string]interface{}{
 				"name":      "inventory-" + id,
-				"namespace": w.project.DefaultNamespace,
+				"namespace": w.config.project.DefaultNamespace,
 				"labels": map[string]interface{}{
 					common.InventoryLabel: id,
 				},

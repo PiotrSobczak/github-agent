@@ -9,9 +9,9 @@ import (
 
 func (w *worker) watch(ctx context.Context, desiredState chan<- rpc.ObjectsToSynchronizeData) {
 	req := &rpc.ObjectsToSynchronizeRequest{
-		ProjectId: *w.project.Id,
-		Ref:       rpc.NewRPCRef(w.project.Ref),
-		Paths:     configPathsToRPCPaths(w.project.Paths),
+		ProjectId: *w.config.project.Id,
+		Ref:       rpc.NewRPCRef(w.config.project.Ref),
+		Paths:     configPathsToRPCPaths(w.config.project.Paths),
 	}
 	w.objWatcher.Watch(ctx, req, func(ctx context.Context, data rpc.ObjectsToSynchronizeData) {
 		select {

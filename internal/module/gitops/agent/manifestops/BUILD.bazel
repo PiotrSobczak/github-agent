@@ -26,6 +26,7 @@ go_library(
         "//internal/tool/logz",
         "//internal/tool/prototool",
         "//internal/tool/retry",
+        "//internal/tool/syncz",
         "//pkg/agentcfg",
         "@io_k8s_apimachinery//pkg/api/meta",
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
@@ -43,6 +44,7 @@ go_library(
         "@io_k8s_sigs_cli_utils//pkg/object/validation",
         "@io_k8s_sigs_cli_utils//pkg/printers",
         "@io_k8s_utils//clock",
+        "@org_golang_google_protobuf//proto",
         "@org_uber_go_zap//:zap",
     ],
 )
@@ -61,6 +63,7 @@ go_custom_test(
         "//internal/module/gitops/rpc",
         "//internal/module/modagent",
         "//internal/tool/retry",
+        "//internal/tool/syncz",
         "//internal/tool/testing/kube_testing",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_k8s",

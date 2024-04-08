@@ -40,7 +40,6 @@ type Connection struct {
 	Descriptor         *info.APIDescriptor
 	Client             rpc.ReverseTunnelClient
 	InternalServerConn grpc.ClientConnInterface
-	StreamVisitor      *grpctool.StreamVisitor
 	PollConfig         retry.PollConfigFactory
 	OnActive           func(ConnectionInterface)
 	OnIdle             func(ConnectionInterface)
@@ -90,7 +89,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 		g            errgroup.Group
 	)
 	// pipe tunnel -> internal client
-	err1 := c.StreamVisitor.Visit(tunnel,
+	err1 := rpc.ConnectResponseVisitor().Visit(tunnel,
 		grpctool.WithCallback(requestInfoNumber, func(reqInfo *rpc.RequestInfo) error {
 			c.OnActive(c)
 			outgoingCtx := metadata.NewOutgoingContext(ctx, reqInfo.Metadata())
