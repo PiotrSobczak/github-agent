@@ -79,7 +79,7 @@ type workerFactory struct {
 
 func (f *workerFactory) New(source syncz.WorkSource[string, workerConfig]) syncz.Worker {
 	project := source.Configuration.project
-	l := f.log.With(logz.WorkerID(source.ID))
+	l := f.log.With(logz.ProjectID(source.ID))
 	return &worker{
 		log:               l,
 		config:            source.Configuration,

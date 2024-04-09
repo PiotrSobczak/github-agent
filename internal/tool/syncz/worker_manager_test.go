@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"
 )
 
@@ -91,9 +92,13 @@ func TestErrorsOnDuplicateSourceID(t *testing.T) {
 func setupWM(t *testing.T) (*WorkerManager[string, int], *gomock.Controller, *MockWorkerFactory[string, int]) {
 	ctrl := gomock.NewController(t)
 	workerFactory := NewMockWorkerFactory[string, int](ctrl)
-	wm := NewWorkerManager[string, int](zaptest.NewLogger(t), workerFactory, testEqual)
+	wm := NewWorkerManager[string, int](zaptest.NewLogger(t), testFld, workerFactory, testEqual)
 	t.Cleanup(wm.StopAllWorkers)
 	return wm, ctrl, workerFactory
+}
+
+func testFld(v string) zap.Field {
+	return zap.String("test_worker_id", v)
 }
 
 func testEqual(c1, c2 int) bool {
