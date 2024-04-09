@@ -94,7 +94,7 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 
 	// Server
 	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
-	server, inMemServer, err := newPrivateAPIServerImpl(auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
+	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
 	}
@@ -160,7 +160,7 @@ func (s *privateAPIServer) RegisterService(desc *grpc.ServiceDesc, impl interfac
 	s.inMemServer.RegisterService(desc, impl)
 }
 
-func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
+func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
 	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, ssh stats.Handler, jwtSecret []byte, factory modshared.RPCAPIFactory,
 	ownPrivateAPIHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
@@ -170,7 +170,8 @@ func newPrivateAPIServerImpl(auxCtx context.Context, cfg *kascfg.ConfigurationFi
 		return nil, nil, err
 	}
 	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
-		return nil, nil, fmt.Errorf("%s environment variable is not set. Set it to the kas' host name if you want to use TLS for kas->kas communication", envVarOwnPrivateAPIHost)
+		log.Sugar().Infof("%s environment variable is not set. Please set it if you want to "+
+			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost)
 	}
 
 	jwtAuther := grpctool.NewJWTAuther(jwtSecret, kasName, kasName, func(ctx context.Context) *zap.Logger {
