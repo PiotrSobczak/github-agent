@@ -89,6 +89,28 @@ func TestExpiringHash_GC(t *testing.T) {
 	equalHash(t, client, key, 321, value)
 }
 
+func TestExpiringHash_GC_for_SetEX(t *testing.T) {
+	client, hash, key, value, gcHistMock := setupHash(t)
+
+	require.NoError(t, hash.SetEX(context.Background(), key, 123, value, time.Now().Add(ttl)))
+	newExpireIn := 3 * ttl
+	cmd := client.B().Pexpire().Key(key).Milliseconds(newExpireIn.Milliseconds()).Build()
+	err := client.Do(context.Background(), cmd).Error()
+	require.NoError(t, err)
+	time.Sleep(ttl + time.Second)
+	require.NoError(t, hash.SetEX(context.Background(), key, 321, value, time.Now().Add(ttl)))
+
+	expectedKeysDeleted := 1
+
+	gcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
+
+	keysDeleted, err := hash.GC()(context.Background())
+	require.NoError(t, err)
+	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
+
+	equalHash(t, client, key, 321, value)
+}
+
 func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	client := rmock.NewClient(ctrl)
