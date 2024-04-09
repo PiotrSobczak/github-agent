@@ -41,45 +41,6 @@ func (m *MockExpiringHash[K1, K2]) EXPECT() *MockExpiringHashMockRecorder[K1, K2
 	return m.recorder
 }
 
-// Clear mocks base method.
-func (m *MockExpiringHash[K1, K2]) Clear(arg0 context.Context) (int, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Clear", arg0)
-	ret0, _ := ret[0].(int)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// Clear indicates an expected call of Clear.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Clear(arg0 any) *MockExpiringHashClearCall[K1, K2] {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Clear", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Clear), arg0)
-	return &MockExpiringHashClearCall[K1, K2]{Call: call}
-}
-
-// MockExpiringHashClearCall wrap *gomock.Call
-type MockExpiringHashClearCall[K1 any, K2 any] struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockExpiringHashClearCall[K1, K2]) Return(arg0 int, arg1 error) *MockExpiringHashClearCall[K1, K2] {
-	c.Call = c.Call.Return(arg0, arg1)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockExpiringHashClearCall[K1, K2]) Do(f func(context.Context) (int, error)) *MockExpiringHashClearCall[K1, K2] {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockExpiringHashClearCall[K1, K2]) DoAndReturn(f func(context.Context) (int, error)) *MockExpiringHashClearCall[K1, K2] {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // Forget mocks base method.
 func (m *MockExpiringHash[K1, K2]) Forget(key K1, hashKey K2) {
 	m.ctrl.T.Helper()
