@@ -31,7 +31,7 @@ type module struct {
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
-	wm := syncz.NewWorkerManager[string, workerConfig](m.log, m.workerFactory, workerConfigEqual)
+	wm := syncz.NewWorkerManager[string, workerConfig](m.log, logz.ProjectID, m.workerFactory, workerConfigEqual)
 	defer wm.StopAllWorkers()
 	for config := range cfg {
 		err := wm.ApplyConfiguration(sourcesFromConfiguration(config))
