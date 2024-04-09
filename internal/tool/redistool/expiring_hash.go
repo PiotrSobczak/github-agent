@@ -2,7 +2,6 @@ package redistool
 
 import (
 	"context"
-	"errors"
 	"strconv"
 	"time"
 
@@ -45,8 +44,6 @@ type ExpiringHash[K1 any, K2 any] interface {
 	// GCFor returns a function that iterates the hash for the given keys and deletes expired entries.
 	// GCFor is useful when executing GC for specific keys.
 	GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error)
-	// Clear clears all data in this hash and deletes it from the backing store.
-	Clear(context.Context) (int, error)
 	// Refresh refreshes data in the backing store to prevent it from expiring.
 	Refresh(ctx context.Context, nextRefresh time.Time) error
 }
@@ -141,23 +138,6 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 
 func (h *RedisExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error) {
 	return h.api.GCFor(keys, h.transactionalGC)
-}
-
-func (h *RedisExpiringHash[K1, K2]) Clear(ctx context.Context) (int, error) {
-	var toDel []string
-	keysDeleted := 0
-	cmds := make([]rueidis.Completed, 0, len(h.data))
-	for k1, m := range h.data {
-		toDel = toDel[:0] // reuse backing array, but reset length
-		for k2 := range m {
-			toDel = append(toDel, h.key2ToRedisKey(k2))
-		}
-		cmds = append(cmds, h.client.B().Hdel().Key(h.key1ToRedisKey(k1)).Field(toDel...).Build())
-		delete(h.data, k1)
-		keysDeleted += len(toDel)
-	}
-	errs := MultiErrors(h.client.DoMulti(ctx, cmds...))
-	return keysDeleted, errors.Join(errs...)
 }
 
 func (h *RedisExpiringHash[K1, K2]) Refresh(ctx context.Context, nextRefresh time.Time) error {

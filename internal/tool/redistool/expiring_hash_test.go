@@ -289,21 +289,6 @@ func TestExpiringHash_ScanExpired(t *testing.T) {
 	assert.True(t, cbCalled)
 }
 
-func TestExpiringHash_Clear(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	require.NoError(t, hash.Set(context.Background(), key+"123", 321, value))
-	size, err := hash.Clear(context.Background())
-	require.NoError(t, err)
-	assert.EqualValues(t, 2, size)
-	assert.Empty(t, hash.data)
-	h := getHash(t, client, key)
-	assert.Empty(t, h)
-	size, err = hash.Clear(context.Background())
-	require.NoError(t, err)
-	assert.Zero(t, size)
-}
-
 func TestTransactionConflict_Sibling(t *testing.T) {
 	client, _, key, _, _ := setupHash(t)
 	c, cancel := client.Dedicate()
