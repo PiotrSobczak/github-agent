@@ -56,6 +56,7 @@ type RedisExpiringHash[K1 comparable, K2 comparable] struct {
 	ttl             time.Duration
 	api             *RedisExpiringHashAPI[K1, K2]
 	data            map[K1]map[K2]*ExpiringValue // key -> hash key -> value
+	dataEX          map[K1]struct{}
 	transactionalGC bool
 }
 
@@ -74,6 +75,7 @@ func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client ruei
 		ttl:             ttl,
 		api:             api,
 		data:            make(map[K1]map[K2]*ExpiringValue),
+		dataEX:          make(map[K1]struct{}),
 		transactionalGC: transactionalGC,
 	}, nil
 }
@@ -98,6 +100,8 @@ func (h *RedisExpiringHash[K1, K2]) Set(ctx context.Context, key K1, hashKey K2,
 }
 
 func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error {
+	h.dataEX[key] = struct{}{}
+
 	b := h.api.SetBuilder()
 	b.Set(key, h.ttl, BuilderKV[K2]{
 		HashKey: hashKey,
@@ -129,10 +133,14 @@ func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCal
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
 	// Copy keys for safe concurrent access.
-	keys := make([]K1, 0, len(h.data))
+	keys := make([]K1, 0, len(h.data)+len(h.dataEX))
 	for key := range h.data {
 		keys = append(keys, key)
 	}
+	for key := range h.dataEX {
+		keys = append(keys, key)
+	}
+	clear(h.dataEX)
 	return h.GCFor(keys)
 }
 
