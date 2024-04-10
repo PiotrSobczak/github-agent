@@ -15,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
-	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
@@ -32,7 +31,6 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -83,7 +81,7 @@ type proxyUserCacheKey struct {
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.API
-	kubernetesAPIClient      rpc.KubernetesApiClient
+	agentConnPool            func(agentID int64) rpc.KubernetesApiClient
 	gitLabClient             gitlab.ClientInterface
 	allowedOriginURLs        []string
 	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
@@ -202,8 +200,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
-	md := agentk2kas_router.RoutingMetadata(agentID)
-	mkClient, err := p.kubernetesAPIClient.MakeRequest(metadata.NewOutgoingContext(ctx, md))
+	mkClient, err := p.agentConnPool(agentID).MakeRequest(ctx)
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
 		p.api.HandleProcessingError(ctx, log, agentID, msg, err)

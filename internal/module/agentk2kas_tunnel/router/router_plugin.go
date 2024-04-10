@@ -74,8 +74,12 @@ func (p *RouterPlugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPC
 	return found, log, handle, nil
 }
 
-func RoutingMetadata(agentID int64) metadata.MD {
-	return metadata.Pairs(routingAgentIDMetadataKey, strconv.FormatInt(agentID, 10))
+func SetRoutingMetadata(md metadata.MD, agentID int64) metadata.MD {
+	if md == nil {
+		md = metadata.MD{}
+	}
+	md[routingAgentIDMetadataKey] = []string{strconv.FormatInt(agentID, 10)}
+	return md
 }
 
 // agentIDFromMeta returns agent ID or an gRPC status error.
