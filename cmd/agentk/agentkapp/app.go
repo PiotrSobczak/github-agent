@@ -343,7 +343,7 @@ func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.Mete
 	}
 	userAgent := fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
 	opts := []grpc.DialOption{
-		grpc.WithStatsHandler(otelgrpc.NewServerHandler(
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(tp),
 			otelgrpc.WithMeterProvider(mp),
 			otelgrpc.WithPropagators(p),

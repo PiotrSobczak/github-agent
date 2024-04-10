@@ -229,7 +229,7 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			Backoff:           backoff.DefaultConfig,
 			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
 		}),
-		grpc.WithStatsHandler(otelgrpc.NewServerHandler(
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(tp),
 			otelgrpc.WithMeterProvider(mp),
 			otelgrpc.WithPropagators(p),
