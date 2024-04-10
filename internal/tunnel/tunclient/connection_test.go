@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
@@ -27,7 +28,7 @@ var (
 	_ ConnectionInterface = (*Connection)(nil)
 )
 
-func TestPropagateUntilStop(t *testing.T) {
+func TestPropagateUntil_Stop(t *testing.T) {
 	ctxParent, cancelParent := context.WithCancel(context.Background())
 	ctx, cancel, stop := propagateUntil(ctxParent)
 	stop()
@@ -35,16 +36,12 @@ func TestPropagateUntilStop(t *testing.T) {
 	// It should exit so that this test doesn't flake.
 	time.Sleep(10 * time.Millisecond)
 	cancelParent()
-	select {
-	case <-ctx.Done():
-		require.FailNow(t, "Unexpected context cancellation")
-	default:
-	}
+	require.NoError(t, ctx.Err(), "Unexpected context cancellation")
 	cancel()
-	<-ctx.Done()
+	assert.Equal(t, context.Canceled, ctx.Err())
 }
 
-func TestPropagateUntilNoStop(t *testing.T) {
+func TestPropagateUntil_NoStop(t *testing.T) {
 	ctxParent, cancelParent := context.WithCancel(context.Background())
 	cancelParent()
 	ctx, cancel, _ := propagateUntil(ctxParent)

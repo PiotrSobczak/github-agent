@@ -228,16 +228,10 @@ func sendErrorToTunnel(errToSend error, tunnel rpc.ReverseTunnel_ConnectClient) 
 // To cancel the returned context use the returned context.CancelFunc.
 func propagateUntil(ctx context.Context) (context.Context, context.CancelFunc, func() /* stop */) {
 	ctxInternal, cancel := context.WithCancel(context.Background())
-	stopPropagation := make(chan struct{})
-	go func() {
-		select {
-		case <-ctx.Done():
-			cancel()
-		case <-ctxInternal.Done():
-		case <-stopPropagation:
-		}
-	}()
+	stopPropagation := context.AfterFunc(ctx, func() {
+		cancel()
+	})
 	return ctxInternal, cancel, func() {
-		close(stopPropagation)
+		stopPropagation()
 	}
 }
