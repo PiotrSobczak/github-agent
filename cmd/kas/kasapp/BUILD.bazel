@@ -4,6 +4,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 go_library(
     name = "kasapp",
     srcs = [
+        "agent_conn_pool.go",
         "agent_rpc_api.go",
         "app.go",
         "app_agent_server.go",
@@ -100,6 +101,7 @@ go_library(
         "@org_golang_google_grpc//encoding/gzip",
         "@org_golang_google_grpc//grpclog",
         "@org_golang_google_grpc//keepalive",
+        "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//stats",
         "@org_golang_google_grpc//status",
         "@org_golang_google_protobuf//encoding/protojson",

@@ -77,11 +77,13 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
-			log:                 config.Log,
-			api:                 config.API,
-			kubernetesAPIClient: rpc.NewKubernetesApiClient(config.AgentConn),
-			gitLabClient:        config.GitLabClient,
-			allowedOriginURLs:   allowedOriginURLs,
+			log: config.Log,
+			api: config.API,
+			agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
+				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID))
+			},
+			gitLabClient:      config.GitLabClient,
+			allowedOriginURLs: allowedOriginURLs,
 			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
 				allowedAgentCacheTTL,
 				allowedAgentCacheErrorTTL,
@@ -146,7 +148,7 @@ func (f *Factory) Name() string {
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// Start after servers because proxy uses agent connection (config.AgentConn), which works by accessing
+	// Start after servers because proxy uses agent connection (config.AgentConnPool), which works by accessing
 	// in-memory private API server. So proxy needs to start after and stop before that server.
 	return modshared.ModuleStartAfterServers
 }

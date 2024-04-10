@@ -76,7 +76,9 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 			},
 		},
 		AgentServer: agentServer,
-		AgentConn:   internalServerConn,
+		AgentConnPool: func(agentID int64) grpc.ClientConnInterface {
+			return internalServerConn
+		},
 	}
 	serverModule, err := serverFactory.New(serverConfig)
 	require.NoError(t, err)

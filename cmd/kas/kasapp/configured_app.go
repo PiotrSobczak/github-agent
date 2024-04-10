@@ -287,18 +287,21 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		return err
 	}
 
-	// Usage tracker
-	usageTracker := usage_metrics.NewUsageTracker()
-
-	// Event tracker
-	eventTracker := event_tracker.NewEventTracker()
-
 	// Gitaly client
 	gitalyClientPool, err := a.constructGitalyPool(csh, dt, dm, tp, mp, p, streamClientProm, unaryClientProm)
 	if err != nil {
 		return err
 	}
 	defer errz.SafeClose(gitalyClientPool, &retErr)
+
+	// kas->agentk connection pool
+	agentPool := newAgentConnPool(internalSrv.inMemConn)
+
+	// Usage tracker
+	usageTracker := usage_metrics.NewUsageTracker()
+
+	// Event tracker
+	eventTracker := event_tracker.NewEventTracker()
 
 	// Module factories
 	factories := []modserver.Factory{
@@ -355,7 +358,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			AgentServer:      agentSrv.server,
 			APIServer:        apiSrv.server,
 			RegisterAgentAPI: kasToAgentRouter.RegisterTunclientAPI,
-			AgentConn:        internalSrv.inMemConn,
+			AgentConnPool:    agentPool.Get,
 			Gitaly:           poolWrapper,
 			TraceProvider:    tp,
 			TracePropagator:  p,

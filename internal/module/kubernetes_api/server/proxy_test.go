@@ -18,7 +18,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
-	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/cache"
@@ -39,8 +38,6 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
@@ -875,10 +872,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
 	mrCall := k8sClient.EXPECT().
 		MakeRequest(gomock.Any()).
-		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (rpc.KubernetesApi_MakeRequestClient, error) {
-			requireCorrectOutgoingMeta(t, ctx)
-			return mrClient, nil
-		})
+		Return(mrClient, nil)
 	var extra *anypb.Any
 	if expectedExtra != nil {
 		var err error
@@ -1042,12 +1036,6 @@ func TestFormatStatusMessage(t *testing.T) {
 	}
 }
 
-func requireCorrectOutgoingMeta(t *testing.T, ctx context.Context) {
-	md, _ := metadata.FromOutgoingContext(ctx)
-	expectedMD := agentk2kas_router.RoutingMetadata(testhelpers.AgentID)
-	assert.Equal(t, expectedMD, md)
-}
-
 func assertToken(t *testing.T, r *http.Request) bool {
 	return assert.Equal(t, jobToken, r.Header.Get("Job-Token"))
 }
@@ -1124,11 +1112,13 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	tracer := tp.Tracer(kubernetes_api.ModuleName)
 
 	p := kubernetesAPIProxy{
-		log:                 zaptest.NewLogger(t),
-		api:                 mockAPI,
-		kubernetesAPIClient: k8sClient,
-		gitLabClient:        mock_gitlab.SetupClient(t, "/", handler),
-		allowedOriginURLs:   []string{"kas.gitlab.example.com"},
+		log: zaptest.NewLogger(t),
+		api: mockAPI,
+		agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
+			return k8sClient
+		},
+		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
+		allowedOriginURLs: []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
 		authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](0, 0, proxyErrCache, tracer,
