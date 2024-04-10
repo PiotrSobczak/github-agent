@@ -570,7 +570,7 @@ func (a *ConfiguredApp) constructGitalyPool(csh stats.Handler, dt trace.Tracer, 
 		client.WithDialOptions(
 			grpc.WithUserAgent(kasServerName()),
 			grpc.WithStatsHandler(csh),
-			grpc.WithStatsHandler(otelgrpc.NewServerHandler(
+			grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 				otelgrpc.WithTracerProvider(tp),
 				otelgrpc.WithMeterProvider(mp),
 				otelgrpc.WithPropagators(p),

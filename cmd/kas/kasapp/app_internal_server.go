@@ -32,7 +32,7 @@ func newInternalServer(tp trace.TracerProvider, mp otelmetric.MeterProvider, p p
 
 	// Construct connection to internal gRPC server
 	conn, err := grpc.NewClient("passthrough:pipe",
-		grpc.WithStatsHandler(otelgrpc.NewServerHandler(
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(tp),
 			otelgrpc.WithMeterProvider(mp),
 			otelgrpc.WithPropagators(p),
