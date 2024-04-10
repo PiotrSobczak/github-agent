@@ -49,6 +49,14 @@ func TestPropagateUntil_NoStop(t *testing.T) {
 	<-ctx.Done()
 }
 
+func TestPropagateUntil_PreservesValues(t *testing.T) {
+	type key string
+	ctxParent := context.WithValue(context.Background(), key("123"), 42)
+	ctx, cancel, _ := propagateUntil(ctxParent)
+	defer cancel()
+	assert.Equal(t, 42, ctx.Value(key("123")))
+}
+
 func TestConnectUnblocksIfNotStartedStreaming(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
