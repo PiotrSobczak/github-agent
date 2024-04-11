@@ -9,7 +9,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
 )
 
 var (
@@ -90,7 +89,7 @@ func setupConnManager(t *testing.T) (*ConnectionManager, *[]*mockConnection, *sy
 		maxConnections:     100,
 		scaleUpStep:        2,
 		maxIdleTime:        time.Minute,
-		connectionFactory: func(descriptor *info.APIDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
+		connectionFactory: func(onActive, onIdle func(ConnectionInterface)) ConnectionInterface {
 			c := &mockConnection{
 				onActive: onActive,
 				onIdle:   onIdle,
