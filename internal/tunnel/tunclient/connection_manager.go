@@ -23,7 +23,7 @@ const (
 )
 
 // ConnectionFactory helps to inject fake connections for testing.
-type ConnectionFactory func(descriptor *info.APIDescriptor, onActive, onIdle func(ConnectionInterface)) ConnectionInterface
+type ConnectionFactory func(onActive, onIdle func(ConnectionInterface)) ConnectionInterface
 
 type connectionInfo struct {
 	pollCancel context.CancelFunc
@@ -49,19 +49,17 @@ type ConnectionManager struct {
 	scaleUpStep int32
 	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
 	maxIdleTime       time.Duration
-	descriptor        *info.APIDescriptor
 	connectionFactory ConnectionFactory
 }
 
 func NewConnectionManager(minIdleConnections, maxConnections, scaleUpStep int32, maxIdleTime time.Duration,
-	descriptor *info.APIDescriptor, connectionFactory ConnectionFactory) *ConnectionManager {
+	connectionFactory ConnectionFactory) *ConnectionManager {
 	return &ConnectionManager{
 		connections:        make(map[ConnectionInterface]connectionInfo),
 		minIdleConnections: minIdleConnections,
 		maxConnections:     maxConnections,
 		scaleUpStep:        scaleUpStep,
 		maxIdleTime:        maxIdleTime,
-		descriptor:         descriptor,
 		connectionFactory:  connectionFactory,
 	}
 }
@@ -77,11 +75,12 @@ func (m *ConnectionManager) Run(ctx context.Context) {
 
 func (m *ConnectionManager) startConnectionLocked(rootCtx context.Context) {
 	m.idleConnections++
-	c := m.connectionFactory(m.descriptor,
+	c := m.connectionFactory(
 		func(c ConnectionInterface) {
 			m.onActive(rootCtx, c)
 		},
-		m.onIdle)
+		m.onIdle,
+	)
 	pollCtx, pollCancel := context.WithCancel(rootCtx)
 	m.connections[c] = connectionInfo{
 		pollCancel: pollCancel,

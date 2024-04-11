@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"sync"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel"
@@ -44,23 +45,27 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		connectionBackoffFactor,
 		connectionJitter,
 	))
+	descriptor := sync.OnceValue(func() *info.APIDescriptor {
+		return tunclient.APIDescriptor(config.Server)
+	})
 	return &module{
-		server:             config.Server,
-		minIdleConnections: minIdleConnections,
-		maxConnections:     maxConnections,
-		scaleUpStep:        scaleUpStep,
-		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(descriptor *info.APIDescriptor, onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
-			return &tunclient.Connection{
-				Log:                config.Log,
-				Descriptor:         descriptor,
-				Client:             rtClient,
-				InternalServerConn: f.InternalServerConn,
-				PollConfig:         pollConfig,
-				OnActive:           onActive,
-				OnIdle:             onIdle,
-			}
-		},
+		cm: tunclient.NewConnectionManager(
+			minIdleConnections,
+			maxConnections,
+			scaleUpStep,
+			maxIdleTime,
+			func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
+				return &tunclient.Connection{
+					Log:                config.Log,
+					Descriptor:         descriptor(),
+					Client:             rtClient,
+					InternalServerConn: f.InternalServerConn,
+					PollConfig:         pollConfig,
+					OnActive:           onActive,
+					OnIdle:             onIdle,
+				}
+			},
+		),
 	}, nil
 }
 
