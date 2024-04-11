@@ -49,21 +49,23 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return tunclient.APIDescriptor(config.Server)
 	})
 	return &module{
-		minIdleConnections: minIdleConnections,
-		maxConnections:     maxConnections,
-		scaleUpStep:        scaleUpStep,
-		maxIdleTime:        maxIdleTime,
-		connectionFactory: func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
-			return &tunclient.Connection{
-				Log:                config.Log,
-				Descriptor:         descriptor(),
-				Client:             rtClient,
-				InternalServerConn: f.InternalServerConn,
-				PollConfig:         pollConfig,
-				OnActive:           onActive,
-				OnIdle:             onIdle,
-			}
-		},
+		cm: tunclient.NewConnectionManager(
+			minIdleConnections,
+			maxConnections,
+			scaleUpStep,
+			maxIdleTime,
+			func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
+				return &tunclient.Connection{
+					Log:                config.Log,
+					Descriptor:         descriptor(),
+					Client:             rtClient,
+					InternalServerConn: f.InternalServerConn,
+					PollConfig:         pollConfig,
+					OnActive:           onActive,
+					OnIdle:             onIdle,
+				}
+			},
+		),
 	}, nil
 }
 
