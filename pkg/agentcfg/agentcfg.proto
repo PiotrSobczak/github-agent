@@ -277,10 +277,10 @@ message WorkspaceNetworkPolicy {
 }
 
 message RemoteDevelopmentCF {
+  reserved 3,4;
+  reserved "partial_sync_interval", "full_sync_interval";
   bool enabled = 1 [json_name = "enabled"];
   string dns_zone = 2 [json_name = "dns_zone"];
-  google.protobuf.Duration partial_sync_interval = 3 [json_name = "partial_sync_interval", deprecated = true, (validate.rules).duration = {gt: {}}];
-  google.protobuf.Duration full_sync_interval = 4 [json_name = "full_sync_interval", deprecated = true, (validate.rules).duration = {gt: {}}];
   GitLabWorkspacesProxy gitlab_workspaces_proxy = 5 [json_name = "gitlab_workspaces_proxy"];
   WorkspaceNetworkPolicy network_policy = 6 [json_name = "network_policy"];
   ResourceRequirements default_resources_per_workspace_container = 7 [json_name = "default_resources_per_workspace_container"];

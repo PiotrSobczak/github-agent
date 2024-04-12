@@ -4896,66 +4896,6 @@ func (m *RemoteDevelopmentCF) validate(all bool) error {
 
 	// no validation rules for DnsZone
 
-	if d := m.GetPartialSyncInterval(); d != nil {
-		dur, err := d.AsDuration(), d.CheckValid()
-		if err != nil {
-			err = RemoteDevelopmentCFValidationError{
-				field:  "PartialSyncInterval",
-				reason: "value is not a valid duration",
-				cause:  err,
-			}
-			if !all {
-				return err
-			}
-			errors = append(errors, err)
-		} else {
-
-			gt := time.Duration(0*time.Second + 0*time.Nanosecond)
-
-			if dur <= gt {
-				err := RemoteDevelopmentCFValidationError{
-					field:  "PartialSyncInterval",
-					reason: "value must be greater than 0s",
-				}
-				if !all {
-					return err
-				}
-				errors = append(errors, err)
-			}
-
-		}
-	}
-
-	if d := m.GetFullSyncInterval(); d != nil {
-		dur, err := d.AsDuration(), d.CheckValid()
-		if err != nil {
-			err = RemoteDevelopmentCFValidationError{
-				field:  "FullSyncInterval",
-				reason: "value is not a valid duration",
-				cause:  err,
-			}
-			if !all {
-				return err
-			}
-			errors = append(errors, err)
-		} else {
-
-			gt := time.Duration(0*time.Second + 0*time.Nanosecond)
-
-			if dur <= gt {
-				err := RemoteDevelopmentCFValidationError{
-					field:  "FullSyncInterval",
-					reason: "value must be greater than 0s",
-				}
-				if !all {
-					return err
-				}
-				errors = append(errors, err)
-			}
-
-		}
-	}
-
 	if all {
 		switch v := interface{}(m.GetGitlabWorkspacesProxy()).(type) {
 		case interface{ ValidateAll() error }:
