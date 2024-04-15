@@ -44,8 +44,6 @@ const (
 )
 
 var (
-	projectID = "some/project"
-
 	_ modserver.Factory            = (*Factory)(nil)
 	_ modserver.ApplyDefaults      = ApplyDefaults
 	_ rpc.AgentConfigurationServer = (*server)(nil)
@@ -54,11 +52,9 @@ var (
 func TestEmptyConfig(t *testing.T) {
 	t.Run("comments", func(t *testing.T) {
 		data := []byte(`
-#gitops:
-#  manifest_projects:
-#  - id: "root/gitops-manifests"
-#    paths:
-#      - glob: "/bla/**"
+#observability:
+#  logging:
+#    level: info
 `)
 		assertEmpty(t, data)
 	})
@@ -94,27 +90,18 @@ func TestYAMLToConfigurationAndBack(t *testing.T) {
 `,
 		},
 		{
-			given: `gitops: {}
+			given: `observability: {}
 `,
-			expected: `gitops: {}
+			expected: `observability: {}
 `,
 		},
 		{
-			given: `gitops:
-  manifest_projects: []
+			given: `observability:
+  logging: {}
 `,
-			expected: `gitops: {}
+			expected: `observability:
+  logging: {}
 `, // empty slice is omitted
-		},
-		{
-			expected: `gitops:
-  manifest_projects:
-  - id: gitlab-org/cluster-integration/gitlab-agent
-`,
-			given: `gitops:
-  manifest_projects:
-  - id: gitlab-org/cluster-integration/gitlab-agent
-`,
 		},
 	}
 
@@ -138,11 +125,9 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
-				Gitops: &agentcfg.GitopsCF{
-					ManifestProjects: []*agentcfg.ManifestProjectCF{
-						{
-							Id: &projectID,
-						},
+				Observability: &agentcfg.ObservabilityCF{
+					Logging: &agentcfg.LoggingCF{
+						Level: agentcfg.LogLevelEnum_info,
 					},
 				},
 				AgentId:     agentInfo.ID,
@@ -397,11 +382,9 @@ func configToBytes(t *testing.T, configFile *agentcfg.ConfigurationFile) []byte 
 
 func sampleConfig() *agentcfg.ConfigurationFile {
 	return &agentcfg.ConfigurationFile{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &projectID,
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 	}
