@@ -25,18 +25,12 @@ const (
 	revision2 = "rev12341234_2"
 )
 
-var (
-	projectID = "some/project"
-)
-
 func TestConfigurationIsApplied(t *testing.T) {
 	cfg1 := &agentcfg.AgentConfiguration{}
 	cfg2 := &agentcfg.AgentConfiguration{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &projectID,
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 	}
@@ -95,14 +89,9 @@ func TestConfigurationIsApplied(t *testing.T) {
 func TestConfigurationIsSquashed(t *testing.T) {
 	cfg1 := &agentcfg.AgentConfiguration{}
 	cfg2 := &agentcfg.AgentConfiguration{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &projectID,
-				},
-				{
-					DefaultNamespace: "abc",
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 	}
