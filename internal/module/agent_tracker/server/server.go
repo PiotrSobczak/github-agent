@@ -31,11 +31,6 @@ func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.Ge
 	}, nil
 }
 
-// This method has been deprecated and will be removed in favor of GetConnectedAgentsByProjectIDs.
-func (s *server) GetConnectedAgentsByProjectIds(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
-	return s.GetConnectedAgentsByProjectIDs(ctx, req)
-}
-
 func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
@@ -50,11 +45,6 @@ func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetC
 	return &rpc.GetConnectedAgentsByAgentIDsResponse{
 		Agents: infos,
 	}, nil
-}
-
-// This method has been deprecated and will be removed in favor of GetConnectedAgentsByAgentIDs.
-func (s *server) GetConnectedAgentsByAgentIds(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
-	return s.GetConnectedAgentsByAgentIDs(ctx, req)
 }
 
 func (s *server) GetConnectedAgents(ctx context.Context, req *rpc.GetConnectedAgentsRequest) (*rpc.GetConnectedAgentsResponse, error) {
