@@ -12,7 +12,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/entity"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 )
@@ -20,76 +19,6 @@ import (
 var (
 	_ modserver.Factory = (*Factory)(nil)
 )
-
-func TestServer_GetConnectedAgents_HappyPathWithProjectID(t *testing.T) {
-	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
-
-	req := &rpc.GetConnectedAgentsRequest{
-		Request: &rpc.GetConnectedAgentsRequest_ProjectId{
-			ProjectId: 123,
-		},
-	}
-
-	mockRPCAPI.EXPECT().
-		Log().
-		Return(zaptest.NewLogger(t))
-
-	projectID := req.Request.(*rpc.GetConnectedAgentsRequest_ProjectId).ProjectId
-	mockTracker.EXPECT().
-		GetConnectionsByProjectID(ctx, projectID, gomock.Any()).
-		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentInfo{
-				AgentMeta: &entity.AgentMeta{
-					Version:      "v1.0.0",
-					CommitId:     "commit-id",
-					PodNamespace: "agentk-pod-namespace",
-					PodName:      "agentk-pod-name",
-				},
-				ConnectionId: 123123123,
-				AgentId:      123123,
-				ProjectId:    projectID,
-			})
-			require.NoError(t, err)
-			return err
-		})
-
-	resp, err := s.GetConnectedAgents(ctx, req)
-	require.NoError(t, err)
-	assert.Len(t, resp.Agents, 1)
-	assert.EqualValues(t, 123123123, resp.Agents[0].ConnectionId)
-}
-
-func TestServer_GetConnectedAgents_HappyPathWithAgentId(t *testing.T) {
-	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
-
-	req := &rpc.GetConnectedAgentsRequest{
-		Request: &rpc.GetConnectedAgentsRequest_AgentId{
-			AgentId: 123,
-		},
-	}
-
-	mockRPCAPI.EXPECT().
-		Log().
-		Return(zaptest.NewLogger(t))
-
-	agentID := req.Request.(*rpc.GetConnectedAgentsRequest_AgentId).AgentId
-	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentID, gomock.Any()).
-		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentInfo{
-				ConnectionId: 123123123,
-				AgentId:      agentID,
-				ProjectId:    123123,
-			})
-			require.NoError(t, err)
-			return err
-		})
-
-	resp, err := s.GetConnectedAgents(ctx, req)
-	require.NoError(t, err)
-	assert.Len(t, resp.Agents, 1)
-	assert.EqualValues(t, 123123123, resp.Agents[0].ConnectionId)
-}
 
 func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	mockRPCAPI, mockTracker, s, ctx := setupServer(t)

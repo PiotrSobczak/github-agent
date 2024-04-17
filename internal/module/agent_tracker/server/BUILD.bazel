@@ -31,7 +31,6 @@ go_custom_test(
         "//internal/module/modshared",
         "//internal/tool/testing/mock_agent_tracker",
         "//internal/tool/testing/mock_modserver",
-        "//pkg/entity",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@org_uber_go_mock//gomock",
