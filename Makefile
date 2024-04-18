@@ -8,11 +8,10 @@ ifeq ($(GIT_TAG), )
 	GIT_TAG = v0.0.0
 endif
 
-FIPS_TAG_GIT = $(CI_REGISTRY_IMAGE)/agentk-fips:$(GIT_TAG)
-FIPS_TAG_GIT_ARCH = $(FIPS_TAG_GIT)-$(ARCH)
-
-FIPS_TAG_STABLE = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
-FIPS_TAG_STABLE_ARCH = $(FIPS_TAG_STABLE)-$(ARCH)
+AGENTK_FIPS_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:$(GIT_TAG)
+AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
+AGENTK_FIPS_STABLE_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
+AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
 
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Version=$(GIT_TAG)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Commit=$(GIT_COMMIT)"
@@ -162,20 +161,20 @@ release-stable:
 # Set BUILDER_IMAGE to the image to be used for building the agentk binary.
 .PHONY: release-tag-and-stable-fips
 release-tag-and-stable-fips:
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(FIPS_TAG_GIT_ARCH)' --tag '$(FIPS_TAG_STABLE_ARCH)' .
-	docker push '$(FIPS_TAG_GIT_ARCH)'
-	docker push '$(FIPS_TAG_STABLE_ARCH)'
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
+	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
+	docker push '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)'
 
 .PHONY: release-tag-and-stable-fips-manifest
 release-tag-and-stable-fips-manifest:
-	docker manifest create '$(FIPS_TAG_GIT)' \
-		--amend '$(FIPS_TAG_GIT)-amd64' \
-		--amend '$(FIPS_TAG_GIT)-arm64'
-	docker manifest push '$(FIPS_TAG_GIT)'
-	docker manifest create '$(FIPS_TAG_STABLE)' \
-		--amend '$(FIPS_TAG_STABLE)-amd64' \
-		--amend '$(FIPS_TAG_STABLE)-arm64'
-	docker manifest push '$(FIPS_TAG_STABLE)'
+	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG)' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG)-amd64' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
+	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
+	docker manifest create '$(AGENTK_FIPS_STABLE_IMAGE_TAG)' \
+		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-amd64' \
+		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-arm64'
+	docker manifest push '$(AGENTK_FIPS_STABLE_IMAGE_TAG)'
 
 # Build and push all docker images tagged with the tag on the current commit.
 # This only works on a linux machine
@@ -192,15 +191,15 @@ release-tag:
 # Set BUILDER_IMAGE to the image to be used for building the agentk binary.
 .PHONY: release-tag-fips
 release-tag-fips:
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(FIPS_TAG_GIT_ARCH)' .
-	docker push '$(FIPS_TAG_GIT_ARCH)'
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' .
+	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
 
 .PHONY: release-tag-fips-manifest
 release-tag-fips-manifest:
-	docker manifest create '$(FIPS_TAG_GIT)' \
-		--amend '$(FIPS_TAG_GIT)-amd64' \
-		--amend '$(FIPS_TAG_GIT)-arm64'
-	docker manifest push '$(FIPS_TAG_GIT)'
+	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG)' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG)-amd64' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
+	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
 
 # Build and push all docker images tagged with as the current commit.
 # This only works on a linux machine
