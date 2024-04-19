@@ -39,7 +39,6 @@ import (
 	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker/server"
 	flux_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/flux/server"
 	gitlab_access_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitlab_access/server"
-	gitops_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/gitops/server"
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/google_profiler/server"
 	kubernetes_api_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
@@ -319,7 +318,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			SubscribeToEvents: srvAPI.subscribeToEvents,
 		},
 		&flux_server.Factory{},
-		&gitops_server.Factory{},
 		&usage_metrics_server.Factory{
 			UsageTracker: usageTracker,
 		},

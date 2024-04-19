@@ -37,16 +37,6 @@ func TestValidation_Valid(t *testing.T) {
 			},
 		},
 		{
-			Name: "GitopsCF",
-			Valid: &GitopsCF{
-				ProjectInfoCacheTtl:      durationpb.New(0), // zero means "disabled"
-				MaxManifestFileSize:      0,                 // zero means "use default value"
-				MaxTotalManifestFileSize: 0,                 // zero means "use default value"
-				MaxNumberOfPaths:         0,                 // zero means "use default value"
-				MaxNumberOfFiles:         0,                 // zero means "use default value"
-			},
-		},
-		{
 			Name: "AgentCF",
 			Valid: &AgentCF{
 				InfoCacheTtl: durationpb.New(0), // zero means "disabled"
@@ -119,36 +109,6 @@ func TestValidation_Valid(t *testing.T) {
 
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
-		{
-			ErrString: "invalid GitopsCF.PollPeriod: value must be greater than 0s",
-			Invalid: &GitopsCF{
-				PollPeriod: durationpb.New(0),
-			},
-		},
-		{
-			ErrString: "invalid GitopsCF.PollPeriod: value must be greater than 0s",
-			Invalid: &GitopsCF{
-				PollPeriod: durationpb.New(-1),
-			},
-		},
-		{
-			ErrString: "invalid GitopsCF.ProjectInfoCacheTtl: value must be greater than or equal to 0s",
-			Invalid: &GitopsCF{
-				ProjectInfoCacheTtl: durationpb.New(-1),
-			},
-		},
-		{
-			ErrString: "invalid GitopsCF.ProjectInfoCacheErrorTtl: value must be greater than 0s",
-			Invalid: &GitopsCF{
-				ProjectInfoCacheErrorTtl: durationpb.New(0),
-			},
-		},
-		{
-			ErrString: "invalid GitopsCF.ProjectInfoCacheErrorTtl: value must be greater than 0s",
-			Invalid: &GitopsCF{
-				ProjectInfoCacheErrorTtl: durationpb.New(-1),
-			},
-		},
 		{
 			ErrString: "invalid AgentCF.InfoCacheTtl: value must be greater than or equal to 0s",
 			Invalid: &AgentCF{

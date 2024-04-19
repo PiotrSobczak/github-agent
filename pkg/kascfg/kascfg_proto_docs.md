@@ -57,7 +57,7 @@
 | ----- | ---- | ----- | ----------- |
 | listen | [ListenAgentCF](#gitlab-agent-kascfg-ListenAgentCF) |  | RPC listener configuration for agentk connections. |
 | configuration | [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF) |  | Configuration for agent&#39;s configuration repository. |
-| gitops | [GitopsCF](#gitlab-agent-kascfg-GitopsCF) |  | Configuration for GitOps. |
+| gitops | [GitopsCF](#gitlab-agent-kascfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful agent info lookups. /api/v4/internal/kubernetes/agent_info Set to zero to disable. |
 | info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed agent info lookups. /api/v4/internal/kubernetes/agent_info |
 | redis_conn_info_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for information about connected agents, stored in Redis. |
@@ -177,7 +177,7 @@ ConfigurationFile represents kas configuration file.
 <a name="gitlab-agent-kascfg-GitopsCF"></a>
 
 ### GitopsCF
-
+Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 | Field | Type | Label | Description |

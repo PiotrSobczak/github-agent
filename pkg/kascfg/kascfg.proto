@@ -104,6 +104,7 @@ message GitLabCF {
   TokenBucketRateLimitCF api_rate_limit = 4 [json_name = "api_rate_limit"];
 }
 
+// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message GitopsCF {
   // How often to poll GitOps manifest repositories for changes.
   google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
@@ -177,7 +178,7 @@ message AgentCF {
   ListenAgentCF listen = 1 [json_name = "listen"];
   // Configuration for agent's configuration repository.
   AgentConfigurationCF configuration = 2 [json_name = "configuration"];
-  // Configuration for GitOps.
+  // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
   GitopsCF gitops = 3 [json_name = "gitops"];
   // TTL for successful agent info lookups.
   // /api/v4/internal/kubernetes/agent_info

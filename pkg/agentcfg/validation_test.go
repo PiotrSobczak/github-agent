@@ -69,10 +69,6 @@ func TestValidation_Valid(t *testing.T) {
 			},
 		},
 		{
-			Name:  "ManifestProjectCF with no Id",
-			Valid: &ManifestProjectCF{},
-		},
-		{
 			Name:  "minimal RemoteDevelopmentCF",
 			Valid: &RemoteDevelopmentCF{},
 		},
@@ -83,18 +79,6 @@ func TestValidation_Valid(t *testing.T) {
 func TestValidation_Invalid(t *testing.T) {
 	emptyID := ""
 	tests := []testhelpers.InvalidTestcase{
-		{
-			ErrString: "invalid ManifestProjectCF.Id: value length must be at least 1 bytes",
-			Invalid: &ManifestProjectCF{
-				Id: &emptyID, // empty id is not ok
-			},
-		},
-		{
-			ErrString: "invalid PathCF.Glob: value length must be at least 1 bytes",
-			Invalid: &PathCF{
-				Glob: emptyID,
-			},
-		},
 		{
 			ErrString: "invalid CiAccessGroupCF.Id: value length must be at least 1 bytes",
 			Invalid: &CiAccessGroupCF{

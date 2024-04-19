@@ -13,6 +13,7 @@ import "google/protobuf/duration.proto";
 // CF suffix stands for Configuration File, meaning a message is
 // part of ConfigurationFile.
 
+// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message PathCF {
   // Glob to use to scan for files in the repository.
   // Directories with names starting with a dot are ignored.
@@ -23,6 +24,7 @@ message PathCF {
 }
 
 // Project with Kubernetes object manifests.
+// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message ManifestProjectCF {
   // Project id.
   // e.g. gitlab-org/cluster-integration/gitlab-agent
@@ -69,6 +71,7 @@ message ManifestProjectCF {
 }
 
 // GitRef in the repository to fetch manifests from.
+// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message GitRefCF {
   oneof ref {
     option (validate.required) = true;
@@ -82,6 +85,7 @@ message GitRefCF {
   }
 }
 
+// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message GitopsCF {
   reserved 2;
   reserved "charts";
@@ -226,6 +230,7 @@ message Resource {
 
 // ConfigurationFile represents user-facing configuration file.
 message ConfigurationFile {
+  // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
   GitopsCF gitops = 1 [json_name = "gitops"];
   // Configuration related to all things observability. This is about the
   // agent itself, not any observability-related features.
@@ -243,6 +248,7 @@ message ConfigurationFile {
 // may contain bits that are not relevant for the agent. For example, some
 // additional config for kas.
 message AgentConfiguration {
+  // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
   GitopsCF gitops = 1;
   ObservabilityCF observability = 2;
   reserved 3;
