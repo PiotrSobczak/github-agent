@@ -21,7 +21,7 @@ variables:
   # must use image digest to invalidate cache if image is updated.
   BUILD_IMAGE_SHA: "latest@sha256:12b27bbb62c84b783b2af7bc5344c611ab67275d71a15793d23ab35da24fa558"
   FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:8c1a93214a1db2ba2c4ef3d585e6705f9c6bcb12296e6270847a7d0039b0b48a"
-  DOCKER_VERSION: "26.0.1" # https://hub.docker.com/_/docker
+  DOCKER_VERSION: "26.0.2" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
 
 stages:
