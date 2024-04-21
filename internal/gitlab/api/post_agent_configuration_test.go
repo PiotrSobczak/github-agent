@@ -16,13 +16,10 @@ import (
 )
 
 func TestPostAgentConfiguration(t *testing.T) {
-	id := "bla"
 	config := &agentcfg.ConfigurationFile{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &id,
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 		// don't need to test all fields, some is good enough

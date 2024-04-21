@@ -23,8 +23,6 @@ const (
 )
 
 var (
-	projectID = "some/project"
-
 	_ rpc.ConfigurationWatcherInterface = &rpc.ConfigurationWatcher{}
 )
 
@@ -35,11 +33,9 @@ func TestConfigurationWatcher(t *testing.T) {
 	client := mock_rpc.NewMockAgentConfigurationClient(ctrl)
 	configStream := mock_rpc.NewMockAgentConfiguration_GetConfigurationClient(ctrl)
 	cfg1 := &agentcfg.AgentConfiguration{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &projectID,
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 	}
@@ -144,11 +140,9 @@ func TestConfigurationWatcher_ImmediateReconnectOnEOF(t *testing.T) {
 	configStream1 := mock_rpc.NewMockAgentConfiguration_GetConfigurationClient(ctrl)
 	configStream2 := mock_rpc.NewMockAgentConfiguration_GetConfigurationClient(ctrl)
 	cfg1 := &agentcfg.AgentConfiguration{
-		Gitops: &agentcfg.GitopsCF{
-			ManifestProjects: []*agentcfg.ManifestProjectCF{
-				{
-					Id: &projectID,
-				},
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
 	}

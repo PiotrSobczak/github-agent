@@ -407,7 +407,7 @@ If there is an error invoking the endpoint, `kas` still proceeds with returning 
 impacting the user if there is an internal communication issue.
 
 `kas` might send the same configuration more than once because it sends it on each new commit, even if there are no
-changes. This is consistent with `kas` sending configuration and GitOps manifests on each commit.
+changes. This is consistent with `kas` sending configuration on each commit.
 We may optimize all three later or handle this on the Rails side to avoid doing duplicate work and
 causing unnecessary DB load. One option is to cache `agent id` -> `configuration hash` in Redis and
 compare the new/cached hashes before making any queries to the DB. This is not in scope of this document.

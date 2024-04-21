@@ -517,7 +517,7 @@ KAS-->>-Frontend: Kube API response or unauthorized error
 
 - Token-based access must always be explicitly configured.
 - Consider allowing cookie-based access on GitLab frontend implicitly based on
-  other configuration such as `ci_access` and `gitops`.
+  other configuration such as `ci_access`.
 
 ### Notifying GitLab of agent's configuration
 

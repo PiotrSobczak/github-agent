@@ -7,7 +7,6 @@ go_library(
         "agent_configuration.go",
         "doc.go",
         "gitlab_access.go",
-        "gitops.go",
         "grpc.go",
         "grpctool.go",
         "testing_helpers.go",
@@ -16,7 +15,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agent_configuration/rpc",
-        "//internal/module/gitops/rpc",
         "//internal/tool/grpctool",
         "//internal/tool/testing/testhelpers",
         "@org_golang_google_grpc//:grpc",

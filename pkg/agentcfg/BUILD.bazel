@@ -31,17 +31,7 @@ go_library(
 
 go_custom_test(
     name = "agentcfg_test",
-    srcs = [
-        "roundtrip_test.go",
-        "validation_test.go",
-    ],
+    srcs = ["validation_test.go"],
     embed = [":agentcfg"],
-    deps = [
-        "//internal/tool/testing/testhelpers",
-        "@com_github_google_go_cmp//cmp",
-        "@com_github_stretchr_testify//assert",
-        "@com_github_stretchr_testify//require",
-        "@org_golang_google_protobuf//encoding/protojson",
-        "@org_golang_google_protobuf//testing/protocmp",
-    ],
+    deps = ["//internal/tool/testing/testhelpers"],
 )

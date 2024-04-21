@@ -62,7 +62,7 @@ additional config for kas.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  |  |
+| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | observability | [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF) |  |  |
 | agent_id | [int64](#int64) |  | GitLab-wide unique id of the agent. |
 | project_id | [int64](#int64) |  | Id of the configuration project. |
@@ -193,7 +193,7 @@ ConfigurationFile represents user-facing configuration file.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  |  |
+| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | observability | [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF) |  | Configuration related to all things observability. This is about the agent itself, not any observability-related features. |
 | ci_access | [CiAccessCF](#gitlab-agent-agentcfg-CiAccessCF) |  |  |
 | container_scanning | [ContainerScanningCF](#gitlab-agent-agentcfg-ContainerScanningCF) |  |  |
@@ -292,6 +292,7 @@ GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for t
 
 ### GitRefCF
 GitRef in the repository to fetch manifests from.
+Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 | Field | Type | Label | Description |
@@ -308,7 +309,7 @@ GitRef in the repository to fetch manifests from.
 <a name="gitlab-agent-agentcfg-GitopsCF"></a>
 
 ### GitopsCF
-
+Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 | Field | Type | Label | Description |
@@ -358,6 +359,7 @@ GitRef in the repository to fetch manifests from.
 
 ### ManifestProjectCF
 Project with Kubernetes object manifests.
+Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 | Field | Type | Label | Description |
@@ -397,7 +399,7 @@ Project with Kubernetes object manifests.
 <a name="gitlab-agent-agentcfg-PathCF"></a>
 
 ### PathCF
-
+Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 | Field | Type | Label | Description |
