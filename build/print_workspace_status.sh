@@ -10,11 +10,11 @@ set -o pipefail
 # If the GIT_COMMIT or GIT_TAG variables are not already set
 # then it will not try and use git commands to set them.
 # See: https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/253
-[ -z "${GIT_COMMIT:-}" ] && GIT_COMMIT=$(git rev-parse --short HEAD)
-[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git tag --points-at HEAD --list 'v*' --sort v:refname 2>/dev/null | head -n 1 || true)
-GIT_TAG="${GIT_TAG:="v0.0.0"}"
+[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git describe --match v* 2>/dev/null || cat ./VERSION 2>/dev/null || echo unknown)
+[ -z "${GIT_COMMIT:-}" ] && GIT_COMMIT=$(git rev-parse --short HEAD || echo "$GIT_TAG")
 
 BUILD_TIME=$(date -u +%Y%m%d.%H%M%S)
+
 # Prefix with STABLE_ so that these values are saved to stable-status.txt
 # instead of volatile-status.txt.
 # Stamped rules will be retriggered by changes to stable-status.txt, but not by
