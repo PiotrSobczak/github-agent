@@ -16,11 +16,9 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/matcher"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_internalgitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_modserver"
@@ -296,7 +294,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 }
 
 func TestGetConfiguration_GetAgentInfo_Error(t *testing.T) {
-	s, _, _, resp, mockRPCAPI, _, _ := setupServerBare(t, 1)
+	s, _, _, resp, mockRPCAPI, _ := setupServerBare(t, 1)
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.PermissionDenied, "expected err")) // code doesn't matter, we test that we return on error
@@ -307,7 +305,7 @@ func TestGetConfiguration_GetAgentInfo_Error(t *testing.T) {
 }
 
 func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
-	s, _, _, resp, mockRPCAPI, _, _ := setupServerBare(t, 2)
+	s, _, _, resp, mockRPCAPI, _ := setupServerBare(t, 2)
 	gomock.InOrder(
 		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
@@ -322,18 +320,16 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 	assert.EqualError(t, err, "rpc error: code = PermissionDenied desc = expected err")
 }
 
-func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI, *mock_agent_tracker.MockTracker) {
+func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, pollTimes)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
-	agentTracker := mock_agent_tracker.NewMockTracker(ctrl)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
 	s := &server{
 		serverAPI:                  mockAPI,
-		agentRegisterer:            agentTracker,
 		gitaly:                     gitalyPool,
 		gitLabClient:               gitLabClient,
 		getConfigurationPollConfig: testhelpers.NewPollConfig(10 * time.Minute),
@@ -344,31 +340,22 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 		Context().
 		Return(mock_modserver.IncomingAgentCtx(t, mockRPCAPI)).
 		MinTimes(1)
-	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI, agentTracker
+	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI
 }
 
 func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
-	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI, agentTracker := setupServerBare(t, 1)
+	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI := setupServerBare(t, 1)
 	agentInfo := testhelpers.AgentInfoObj()
-	connMatcher := matcher.ProtoEq(t, &agent_tracker.ConnectedAgentInfo{
-		AgentMeta: mock_modserver.AgentMeta(),
-		AgentId:   agentInfo.ID,
-		ProjectId: agentInfo.ProjectID,
-	}, protocmp.IgnoreFields(&agent_tracker.ConnectedAgentInfo{}, "connected_at", "connection_id"))
 	gomock.InOrder(
 		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(agentInfo, nil),
-		agentTracker.EXPECT().
-			RegisterConnection(gomock.Any(), connMatcher),
 	)
 	mockAPI.EXPECT().
 		OnGitPushEvent(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
 			<-ctx.Done()
 		})
-	agentTracker.EXPECT().
-		UnregisterConnection(gomock.Any(), connMatcher)
 	return s, agentInfo, ctrl, gitalyPool, resp, mockRPCAPI
 }
 

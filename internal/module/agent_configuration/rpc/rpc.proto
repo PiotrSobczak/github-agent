@@ -20,7 +20,7 @@ message ConfigurationRequest {
   // Information about the agent.
   entity.AgentMeta agent_meta = 2;
   // Flag to skip agent registration.
-  bool skip_register = 3;
+  reserved 3;
 }
 
 message ConfigurationResponse {

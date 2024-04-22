@@ -309,9 +309,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			Registerer: reg,
 		},
 		&google_profiler_server.Factory{},
-		&agent_configuration_server.Factory{
-			AgentRegisterer: agentTracker,
-		},
+		&agent_configuration_server.Factory{},
 		&configuration_project_server.Factory{},
 		&notifications_server.Factory{
 			PublishEvent:      srvAPI.publishEvent,

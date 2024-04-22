@@ -194,44 +194,6 @@ func (c *MockTrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Co
 	return c
 }
 
-// RegisterConnection mocks base method.
-func (m *MockTracker) RegisterConnection(arg0 context.Context, arg1 *agent_tracker.ConnectedAgentInfo) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterConnection", arg0, arg1)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// RegisterConnection indicates an expected call of RegisterConnection.
-func (mr *MockTrackerMockRecorder) RegisterConnection(arg0, arg1 any) *MockTrackerRegisterConnectionCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterConnection", reflect.TypeOf((*MockTracker)(nil).RegisterConnection), arg0, arg1)
-	return &MockTrackerRegisterConnectionCall{Call: call}
-}
-
-// MockTrackerRegisterConnectionCall wrap *gomock.Call
-type MockTrackerRegisterConnectionCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockTrackerRegisterConnectionCall) Return(arg0 error) *MockTrackerRegisterConnectionCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockTrackerRegisterConnectionCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerRegisterConnectionCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerRegisterConnectionCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerRegisterConnectionCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // RegisterExpiring mocks base method.
 func (m *MockTracker) RegisterExpiring(arg0 context.Context, arg1 *agent_tracker.ConnectedAgentInfo) error {
 	m.ctrl.T.Helper()
@@ -304,44 +266,6 @@ func (c *MockTrackerRunCall) Do(f func(context.Context) error) *MockTrackerRunCa
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockTrackerRunCall) DoAndReturn(f func(context.Context) error) *MockTrackerRunCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// UnregisterConnection mocks base method.
-func (m *MockTracker) UnregisterConnection(arg0 context.Context, arg1 *agent_tracker.ConnectedAgentInfo) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UnregisterConnection", arg0, arg1)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// UnregisterConnection indicates an expected call of UnregisterConnection.
-func (mr *MockTrackerMockRecorder) UnregisterConnection(arg0, arg1 any) *MockTrackerUnregisterConnectionCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnregisterConnection", reflect.TypeOf((*MockTracker)(nil).UnregisterConnection), arg0, arg1)
-	return &MockTrackerUnregisterConnectionCall{Call: call}
-}
-
-// MockTrackerUnregisterConnectionCall wrap *gomock.Call
-type MockTrackerUnregisterConnectionCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockTrackerUnregisterConnectionCall) Return(arg0 error) *MockTrackerUnregisterConnectionCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockTrackerUnregisterConnectionCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerUnregisterConnectionCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerUnregisterConnectionCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerUnregisterConnectionCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

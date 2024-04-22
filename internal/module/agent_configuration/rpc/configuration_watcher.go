@@ -39,9 +39,8 @@ func (w *ConfigurationWatcher) Watch(ctx context.Context, callback Configuration
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel() // ensure streaming call is canceled
 		res, err := w.Client.GetConfiguration(ctx, &ConfigurationRequest{
-			CommitId:     lastProcessedCommitID,
-			AgentMeta:    w.AgentMeta,
-			SkipRegister: true,
+			CommitId:  lastProcessedCommitID,
+			AgentMeta: w.AgentMeta,
 		}, grpc.WaitForReady(true))
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {
