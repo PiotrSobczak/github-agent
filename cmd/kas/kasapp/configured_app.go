@@ -448,7 +448,6 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 		redisClient,
 		a.Configuration.Redis.KeyPrefix+":agent_tracker2",
 		agent_registrar.RegisterAttemptInterval*3, // TTL
-		agent_registrar.RegisterAttemptInterval,   // Refresh
 		agent_registrar.RegisterAttemptInterval*2, // GC
 		m,
 	)

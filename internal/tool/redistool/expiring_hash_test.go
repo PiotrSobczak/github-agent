@@ -31,62 +31,13 @@ var (
 	_ ExpiringHashAPI[int, int] = (*RedisExpiringHashAPI[int, int])(nil)
 )
 
-func TestExpiringHash_Set(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-
-	equalHash(t, client, key, 123, value)
-}
-
-func TestExpiringHash_Unset(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	require.NoError(t, hash.Unset(context.Background(), key, 123))
-
-	require.Empty(t, getHash(t, client, key))
-}
-
-func TestExpiringHash_Forget(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	hash.Forget(key, 123)
-
-	equalHash(t, client, key, 123, value)
-	require.Empty(t, hash.data)
-}
-
 func TestExpiringHash_Expires(t *testing.T) {
 	client, hash, key, value, _ := setupHash(t)
 
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
+	require.NoError(t, hash.SetEX(context.Background(), key, 123, value, time.Now()))
 	time.Sleep(ttl + 100*time.Millisecond)
 
 	require.Empty(t, getHash(t, client, key))
-}
-
-func TestExpiringHash_GC(t *testing.T) {
-	client, hash, key, value, gcHistMock := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	newExpireIn := 3 * ttl
-	cmd := client.B().Pexpire().Key(key).Milliseconds(newExpireIn.Milliseconds()).Build()
-	err := client.Do(context.Background(), cmd).Error()
-	require.NoError(t, err)
-	time.Sleep(ttl + time.Second)
-	require.NoError(t, hash.Set(context.Background(), key, 321, value))
-
-	expectedKeysDeleted := 1
-
-	gcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
-
-	keysDeleted, err := hash.GC()(context.Background())
-	require.NoError(t, err)
-	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
-
-	equalHash(t, client, key, 321, value)
 }
 
 func TestExpiringHash_GC_for_SetEX(t *testing.T) {
@@ -209,11 +160,11 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 			}),
 	)
 
-	hash, err := NewRedisExpiringHash[string, string]("test", client, s2s, s2s, ttl, meter, true)
+	hash, err := NewRedisExpiringHash("test", client, s2s, s2s, ttl, meter, true)
 	require.NoError(t, err)
-	err = hash.Set(context.Background(), "1", "key", nil)
+	err = hash.SetEX(context.Background(), "1", "key", nil, time.Now().Add(1*time.Hour))
 	require.NoError(t, err)
-	err = hash.Set(context.Background(), "2", "key", nil)
+	err = hash.SetEX(context.Background(), "2", "key", nil, time.Now().Add(1*time.Hour))
 	require.NoError(t, err)
 
 	deleted, err := hash.GC()(context.Background())
@@ -231,28 +182,6 @@ func s2s(key string) string {
 	return key
 }
 
-func TestExpiringHash_Refresh_ToExpireSoonerThanNextRefresh(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	registrationTime := time.Now()
-	time.Sleep(ttl / 2)
-	require.NoError(t, hash.Refresh(context.Background(), registrationTime.Add(ttl*2)))
-
-	expireAfter := registrationTime.Add(ttl)
-	valuesExpireAfter(t, client, key, expireAfter)
-}
-
-func TestExpiringHash_Refresh_ToExpireAfterNextRefresh(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	h1 := getHash(t, client, key)
-	require.NoError(t, hash.Refresh(context.Background(), time.Now().Add(ttl/10)))
-	h2 := getHash(t, client, key)
-	assert.Equal(t, h1, h2)
-}
-
 func TestExpiringHash_ScanEmpty(t *testing.T) {
 	_, hash, key, _, _ := setupHash(t)
 
@@ -268,7 +197,7 @@ func TestExpiringHash_Scan(t *testing.T) {
 	_, hash, key, value, _ := setupHash(t)
 	cbCalled := false
 
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
+	require.NoError(t, hash.SetEX(context.Background(), key, 123, value, time.Now().Add(1*time.Hour)))
 	err := hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
 		cbCalled = true
 		require.NoError(t, err)
@@ -282,33 +211,10 @@ func TestExpiringHash_Scan(t *testing.T) {
 
 func TestExpiringHash_Len(t *testing.T) {
 	_, hash, key, value, _ := setupHash(t)
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
+	require.NoError(t, hash.SetEX(context.Background(), key, 123, value, time.Now().Add(1*time.Hour)))
 	size, err := hash.Len(context.Background(), key)
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, size)
-}
-
-func TestExpiringHash_ScanExpired(t *testing.T) {
-	client, hash, key, value, _ := setupHash(t)
-
-	require.NoError(t, hash.Set(context.Background(), key, 123, value))
-	newExpireIn := 3 * ttl
-	cmd := client.B().Pexpire().Key(key).Milliseconds(newExpireIn.Milliseconds()).Build()
-	err := client.Do(context.Background(), cmd).Error()
-	require.NoError(t, err)
-	time.Sleep(ttl + time.Second)
-	require.NoError(t, hash.Set(context.Background(), key, 321, value))
-
-	cbCalled := false
-	err = hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
-		cbCalled = true
-		require.NoError(t, err)
-		assert.Equal(t, "321", rawHashKey)
-		assert.Equal(t, value, v)
-		return false, nil
-	})
-	require.NoError(t, err)
-	assert.True(t, cbCalled)
 }
 
 func TestTransactionConflict_Sibling(t *testing.T) {
@@ -481,7 +387,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	strToStr := func(key string) string {
 		return key
 	}
-	hash, err := NewRedisExpiringHash[string, int64]("test", client, strToStr, int64ToStr, ttl, meter, true)
+	hash, err := NewRedisExpiringHash("test", client, strToStr, int64ToStr, ttl, meter, true)
 	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}, gcCounterMock
 }
@@ -532,17 +438,6 @@ func equalHash(t *testing.T, client rueidis.Client, key string, hashKey int64, v
 	err := proto.Unmarshal([]byte(val), &msg)
 	require.NoError(t, err)
 	assert.Equal(t, value, msg.Value)
-}
-
-func valuesExpireAfter(t *testing.T, client rueidis.Client, key string, expireAfter time.Time) {
-	hash := getHash(t, client, key)
-	require.NotEmpty(t, hash)
-	for _, val := range hash {
-		var msg ExpiringValue
-		err := proto.Unmarshal([]byte(val), &msg)
-		require.NoError(t, err)
-		assert.Greater(t, msg.ExpiresAt, expireAfter.Unix())
-	}
 }
 
 func int64ToStr(key int64) string {
