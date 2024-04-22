@@ -33,13 +33,6 @@ const (
 
 type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
 
-type Registerer interface {
-	// RegisterConnection registers connection with the tracker.
-	RegisterConnection(ctx context.Context, info *ConnectedAgentInfo) error
-	// UnregisterConnection unregisters connection with the tracker.
-	UnregisterConnection(ctx context.Context, info *ConnectedAgentInfo) error
-}
-
 type ExpiringRegisterer interface {
 	// RegisterExpiring registers connection with the tracker.
 	// Registration will expire if not refreshed using this method.
@@ -54,7 +47,6 @@ type Querier interface {
 }
 
 type Tracker interface {
-	Registerer
 	ExpiringRegisterer
 	Querier
 	Run(ctx context.Context) error
@@ -135,60 +127,6 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 			}
 		}
 	}
-}
-
-func (t *RedisTracker) RegisterConnection(ctx context.Context, info *ConnectedAgentInfo) error {
-	infoBytes, err := proto.Marshal(info)
-	if err != nil {
-		// This should never happen
-		return fmt.Errorf("failed to marshal object: %w", err)
-	}
-	exp := time.Now().Add(t.ttl)
-
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	var wg errgroup.Group
-	wg.Go(func() error {
-		return t.connectionsByProjectID.Set(ctx, info.ProjectId, info.ConnectionId, infoBytes)
-	})
-	wg.Go(func() error {
-		return t.connectionsByAgentID.Set(ctx, info.AgentId, info.ConnectionId, infoBytes)
-	})
-	wg.Go(func() error {
-		return t.connectedAgents.Set(ctx, connectedAgentsKey, info.AgentId, nil)
-	})
-	wg.Go(func() error {
-		agentPodInfoBytes, err := proto.Marshal(&AgentPodInfo{
-			AgentId: info.AgentId,
-			PodId:   info.ConnectionId,
-		})
-		if err != nil {
-			// This should never happen
-			return fmt.Errorf("failed to marshal AgentPodInfo object: %w", err)
-		}
-		return t.connectionsByAgentVersion.SetEX(ctx, info.AgentMeta.Version, info.ConnectionId, agentPodInfoBytes, exp)
-	})
-	wg.Go(func() error {
-		return t.agentVersions.SetEX(ctx, agentVersionKey, info.AgentMeta.Version, nil, exp)
-	})
-	return wg.Wait()
-}
-
-func (t *RedisTracker) UnregisterConnection(ctx context.Context, info *ConnectedAgentInfo) error {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	var wg errgroup.Group
-	wg.Go(func() error {
-		return t.connectionsByProjectID.Unset(ctx, info.ProjectId, info.ConnectionId)
-	})
-	wg.Go(func() error {
-		return t.connectionsByAgentID.Unset(ctx, info.AgentId, info.ConnectionId)
-	})
-	t.connectedAgents.Forget(connectedAgentsKey, info.AgentId)
-	wg.Go(func() error {
-		return t.connectionsByAgentVersion.Unset(ctx, info.AgentMeta.Version, info.ConnectionId)
-	})
-	return wg.Wait()
 }
 
 func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {

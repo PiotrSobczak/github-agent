@@ -5,7 +5,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
@@ -20,7 +19,6 @@ const (
 )
 
 type Factory struct {
-	AgentRegisterer agent_tracker.Registerer
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -29,7 +27,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		serverAPI:                config.API,
 		gitaly:                   config.Gitaly,
 		gitLabClient:             config.GitLabClient,
-		agentRegisterer:          f.AgentRegisterer,
 		maxConfigurationFileSize: int64(agentCfg.MaxConfigurationFileSize),
 		getConfigurationPollConfig: retry.NewPollConfigFactory(agentCfg.PollPeriod.AsDuration(), retry.NewExponentialBackoffFactory(
 			getConfigurationInitBackoff,

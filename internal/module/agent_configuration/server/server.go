@@ -13,20 +13,16 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/event"
-	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/types/known/timestamppb"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"sigs.k8s.io/yaml"
 )
@@ -36,22 +32,15 @@ type server struct {
 	serverAPI                  modserver.API
 	gitaly                     gitaly.PoolInterface
 	gitLabClient               gitlab.ClientInterface
-	agentRegisterer            agent_tracker.Registerer
 	maxConfigurationFileSize   int64
 	getConfigurationPollConfig retry.PollConfigFactory
 	gitLabExternalURL          string
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.AgentConfiguration_GetConfigurationServer) error {
-	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{
-		AgentMeta:    req.AgentMeta,
-		ConnectedAt:  timestamppb.Now(),
-		ConnectionId: mathz.Int63(),
-	}
 	ctx := server.Context()
 	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
-	defer s.maybeUnregisterAgent(log, rpcAPI, connectedAgentInfo, req.SkipRegister)
 
 	pollCfg := s.getConfigurationPollConfig()
 
@@ -84,7 +73,6 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
-		s.maybeRegisterAgent(ctx, log, rpcAPI, connectedAgentInfo, agentInfo, req.SkipRegister)
 		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
 		if err != nil {
 			switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
@@ -193,40 +181,6 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 		return nil, errz.NewUserErrorWithCause(err, "invalid agent configuration")
 	}
 	return configFile, nil
-}
-
-func (s *server) maybeRegisterAgent(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRPCAPI,
-	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, agentInfo *api.AgentInfo, skipRegister bool) {
-	// Skip registering agent if skipRegister is true. The agent will call "Register" gRPC method instead.
-	if skipRegister {
-		return
-	}
-
-	if connectedAgentInfo.AgentId != 0 {
-		return
-	}
-	connectedAgentInfo.AgentId = agentInfo.ID
-	connectedAgentInfo.ProjectId = agentInfo.ProjectID
-	err := s.agentRegisterer.RegisterConnection(ctx, connectedAgentInfo)
-	if err != nil {
-		rpcAPI.HandleProcessingError(log, agentInfo.ID, "Failed to register agent", err)
-	}
-}
-
-func (s *server) maybeUnregisterAgent(log *zap.Logger, rpcAPI modserver.AgentRPCAPI,
-	connectedAgentInfo *agent_tracker.ConnectedAgentInfo, skipRegister bool) {
-	// Skip unregistering agent if skipRegister is true. GC will clean up the agent from the storage.
-	if skipRegister {
-		return
-	}
-
-	if connectedAgentInfo.AgentId == 0 {
-		return
-	}
-	err := s.agentRegisterer.UnregisterConnection(context.Background(), connectedAgentInfo)
-	if err != nil {
-		rpcAPI.HandleProcessingError(log, connectedAgentInfo.AgentId, "Failed to unregister agent", err)
-	}
 }
 
 func parseYAMLToConfiguration(configYAML []byte) (*agentcfg.ConfigurationFile, error) {
