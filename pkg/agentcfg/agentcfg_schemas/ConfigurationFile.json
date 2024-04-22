@@ -441,16 +441,6 @@
                 "dns_zone": {
                     "type": "string"
                 },
-                "partial_sync_interval": {
-                    "pattern": "^([0-9]+\\.?[0-9]*|\\.[0-9]+)s$",
-                    "type": "string",
-                    "format": "regex"
-                },
-                "full_sync_interval": {
-                    "pattern": "^([0-9]+\\.?[0-9]*|\\.[0-9]+)s$",
-                    "type": "string",
-                    "format": "regex"
-                },
                 "gitlab_workspaces_proxy": {
                     "$ref": "#/definitions/gitlab.agent.agentcfg.GitLabWorkspacesProxy",
                     "additionalProperties": false
