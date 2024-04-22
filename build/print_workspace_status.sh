@@ -29,7 +29,7 @@ set -o pipefail
 #
 # The `BUILD_REF` is populated by the HEADs commit SHA if Git is available,
 # or the value of `VERSION` is used otherwise.
-[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git describe --match v* 2>/dev/null || (test -f ./VERSION && echo v$(cat ./VERSION) || echo unknown))
+[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git describe --tags --match v* 2>/dev/null || (test -f ./VERSION && echo v$(cat ./VERSION) || echo unknown))
 [ -z "${GIT_COMMIT:-}" ] && GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "$GIT_TAG")
 
 BUILD_TIME=$(date -u +%Y%m%d.%H%M%S)
