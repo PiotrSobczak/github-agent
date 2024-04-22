@@ -3,7 +3,7 @@ package kascfg
 import (
 	"testing"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 

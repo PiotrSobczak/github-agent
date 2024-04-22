@@ -4,7 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "event_tracker",
     srcs = ["api.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/event_tracker",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker",
     visibility = ["//:__subpackages__"],
 )
 

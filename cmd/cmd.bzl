@@ -7,9 +7,9 @@ load("@rules_oci//oci:defs.bzl", "oci_image", "oci_image_index", "oci_push")
 load("@rules_pkg//:pkg.bzl", "pkg_tar")
 
 _x_defs = {
-    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Version": "{STABLE_BUILD_GIT_TAG}",
-    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.Commit": "{STABLE_BUILD_GIT_COMMIT}",
-    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd.BuildTime": "{BUILD_TIME}",
+    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version": "{STABLE_BUILD_GIT_TAG}",
+    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Commit": "{STABLE_BUILD_GIT_COMMIT}",
+    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.BuildTime": "{BUILD_TIME}",
 }
 
 # This can be overridden using command line flags. See https://docs.aspect.build/rules/rules_oci/docs/push.

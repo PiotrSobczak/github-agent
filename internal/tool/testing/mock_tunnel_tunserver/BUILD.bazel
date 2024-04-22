@@ -7,7 +7,7 @@ go_library(
         "doc.go",
         "tunnel.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_tunnel_tunserver",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/prototool",

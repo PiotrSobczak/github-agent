@@ -7,7 +7,7 @@ go_library(
         "pool.go",
         "pool_options.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/client",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/client",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/backoff",

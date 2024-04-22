@@ -9,7 +9,7 @@ go_library(
         "mock_profiler_runner.go",
         "module.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/google_profiler/agent",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/google_profiler",

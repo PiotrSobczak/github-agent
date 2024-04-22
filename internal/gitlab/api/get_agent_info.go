@@ -3,8 +3,8 @@ package api
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 )
 
 const (

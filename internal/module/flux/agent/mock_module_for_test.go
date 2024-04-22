@@ -13,7 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/agentcfg"
+	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	gomock "go.uber.org/mock/gomock"
 )
 

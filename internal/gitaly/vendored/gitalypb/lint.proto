@@ -4,7 +4,7 @@ package gitaly;
 
 import "google/protobuf/descriptor.proto";
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb";
 
 // This comment is left unintentionally blank.
 message OperationMsg {

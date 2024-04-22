@@ -3,7 +3,7 @@ package kasapp
 import (
 	"context"
 
-	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agentk2kas_tunnel/router"
+	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

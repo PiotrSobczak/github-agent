@@ -16,7 +16,7 @@ go_library(
         "rpc.pb.validate.go",
         "rpc_grpc.pb.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/agent_tracker/rpc",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agent_tracker",

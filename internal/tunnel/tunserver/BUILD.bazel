@@ -12,7 +12,7 @@ go_library(
         "router_to_tunclient.go",
         "tunnel.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunserver",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modshared",

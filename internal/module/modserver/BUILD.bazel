@@ -7,7 +7,7 @@ go_library(
         "api.go",
         "nop_module.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/modserver",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver",
     visibility = [
         "//cmd/kas:__subpackages__",
         "//internal/module/agent_configuration/server:__subpackages__",

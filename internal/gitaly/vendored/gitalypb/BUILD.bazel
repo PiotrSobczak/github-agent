@@ -112,7 +112,7 @@ go_library(
         "service_config.pb.go",
         "shared.pb.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored/gitalypb",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb",
     visibility = ["//:__subpackages__"],
     deps = [
         "@org_golang_google_grpc//:grpc",

@@ -7,7 +7,7 @@ go_library(
         "factory.go",
         "server.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/module/kubernetes_api/agent",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api",
