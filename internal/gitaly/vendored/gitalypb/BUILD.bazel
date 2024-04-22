@@ -1,7 +1,7 @@
+load("@aspect_bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
 load("@rules_proto_grpc//go:defs.bzl", "go_proto_compile")
-load("@aspect_bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("//build:proto_def.bzl", "go_grpc_compile")
 
 proto_library(
