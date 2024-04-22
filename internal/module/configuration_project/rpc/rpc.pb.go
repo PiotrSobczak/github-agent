@@ -11,7 +11,7 @@ import (
 	sync "sync"
 
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/pkg/entity"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )

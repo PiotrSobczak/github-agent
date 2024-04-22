@@ -11,9 +11,9 @@ import (
 	sync "sync"
 
 	_ "github.com/envoyproxy/protoc-gen-validate/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool/automata"
-	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/prototool"
-	info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/info"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
+	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
 	status "google.golang.org/genproto/googleapis/rpc/status"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"

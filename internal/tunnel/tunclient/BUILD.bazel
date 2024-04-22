@@ -7,7 +7,7 @@ go_library(
         "connection.go",
         "connection_manager.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tunnel/tunclient",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunclient",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/grpctool",

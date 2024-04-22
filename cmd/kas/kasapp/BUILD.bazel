@@ -17,7 +17,7 @@ go_library(
         "rpc_api.go",
         "server_api.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd/kas/kasapp",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/kas/kasapp",
     visibility = ["//visibility:public"],
     deps = [
         "//cmd",

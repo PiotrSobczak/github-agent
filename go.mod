@@ -1,4 +1,4 @@
-module gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16
+module gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17
 
 go 1.21
 

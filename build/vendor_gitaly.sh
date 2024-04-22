@@ -41,7 +41,7 @@ do
 done
 
 GP='gitlab.com/gitlab-org/gitaly/v16'
-AV='gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitaly/vendored'
+AV='gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored'
 
 sed -i '' -e "s|\"$GP/internal/backoff\"|\"$AV/backoff\"|g" -- "$A/dnsresolver/"*.go "$A/client/"*.go
 sed -i '' -e "s|\"$GP/internal/structerr\"|\"$AV/structerr\"|g" -- "$A/dnsresolver/"*.go

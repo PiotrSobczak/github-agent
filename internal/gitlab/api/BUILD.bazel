@@ -28,7 +28,7 @@ go_library(
         "send_usage_ping.go",
         "verify_project_access.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/gitlab/api",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

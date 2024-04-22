@@ -41,7 +41,7 @@ go_library(
         "token_creds.go",
         "tools.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/grpctool",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

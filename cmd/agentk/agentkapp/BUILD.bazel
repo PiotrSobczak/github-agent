@@ -15,7 +15,7 @@ go_library(
         "rpc_api.go",
         "value_holder.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/cmd/agentk/agentkapp",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/agentk/agentkapp",
     visibility = ["//visibility:public"],
     deps = [
         "//cmd",

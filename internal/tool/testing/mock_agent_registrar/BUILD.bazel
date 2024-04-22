@@ -7,7 +7,7 @@ go_library(
         "agent_registrar.go",
         "doc.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v16/internal/tool/testing/mock_agent_registrar",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agent_registrar",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agent_registrar/rpc",
