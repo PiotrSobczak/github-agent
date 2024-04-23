@@ -169,55 +169,6 @@ func TestGC_AllCalledOnError(t *testing.T) {
 	assert.True(t, wasCalled6)
 }
 
-func TestRefresh_HappyPath(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, _, _, _, _ := setupTracker(t)
-
-	connectedAgents.EXPECT().
-		Refresh(gomock.Any(), gomock.Any())
-	byAgentID.EXPECT().
-		Refresh(gomock.Any(), gomock.Any())
-	byProjectID.EXPECT().
-		Refresh(gomock.Any(), gomock.Any())
-	r.refreshRegistrations(context.Background(), time.Now())
-}
-
-func TestRefresh_AllCalledOnError(t *testing.T) {
-	r, connectedAgents, byAgentID, byProjectID, _, _, rep, _ := setupTracker(t)
-
-	gomock.InOrder(
-		connectedAgents.EXPECT().
-			Refresh(gomock.Any(), gomock.Any()).
-			Return(errors.New("err3")),
-		connectedAgents.EXPECT().
-			GetName().
-			Return("connected_agents"),
-		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connected_agents hash data in Redis", matcher.ErrorEq("err3")),
-	)
-	gomock.InOrder(
-		byAgentID.EXPECT().
-			Refresh(gomock.Any(), gomock.Any()).
-			Return(errors.New("err1")),
-		byAgentID.EXPECT().
-			GetName().
-			Return("connections_by_agent_id"),
-		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connections_by_agent_id hash data in Redis", matcher.ErrorEq("err1")),
-	)
-	gomock.InOrder(
-		byProjectID.EXPECT().
-			Refresh(gomock.Any(), gomock.Any()).
-			Return(errors.New("err2")),
-		byProjectID.EXPECT().
-			GetName().
-			Return("connections_by_project_id"),
-		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to refresh connections_by_project_id hash data in Redis", matcher.ErrorEq("err2")),
-	)
-
-	r.refreshRegistrations(context.Background(), time.Now())
-}
-
 func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	r, _, _, byProjectID, _, _, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
@@ -391,7 +342,6 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 	tr := &RedisTracker{
 		log:                       zaptest.NewLogger(t),
 		errRep:                    rep,
-		refreshPeriod:             time.Minute,
 		gcPeriod:                  time.Minute,
 		connectionsByAgentID:      byAgentID,
 		connectionsByProjectID:    byProjectID,

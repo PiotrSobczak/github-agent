@@ -16,11 +16,9 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
-	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 const (
-	refreshOverlap                       = 5 * time.Second
 	connectedAgentsKey             int64 = 0
 	connectionsByAgentIDHashName         = "connections_by_agent_id"
 	connectionsByProjectIDHashName       = "connections_by_project_id"
@@ -53,11 +51,10 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	log           *zap.Logger
-	errRep        errz.ErrReporter
-	ttl           time.Duration
-	refreshPeriod time.Duration
-	gcPeriod      time.Duration
+	log      *zap.Logger
+	errRep   errz.ErrReporter
+	ttl      time.Duration
+	gcPeriod time.Duration
 
 	// mu protects fields below
 	mu                     sync.Mutex
@@ -72,7 +69,7 @@ type RedisTracker struct {
 }
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
-	ttl, refreshPeriod, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
+	ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
 	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
@@ -98,7 +95,6 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 		log:                       log,
 		errRep:                    errRep,
 		ttl:                       ttl,
-		refreshPeriod:             refreshPeriod,
 		gcPeriod:                  gcPeriod,
 		connectionsByAgentID:      connectionsByAgentID,
 		connectionsByProjectID:    connectionsByProjectID,
@@ -109,8 +105,6 @@ func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Cl
 }
 
 func (t *RedisTracker) Run(ctx context.Context) error {
-	refreshTicker := time.NewTicker(t.refreshPeriod)
-	defer refreshTicker.Stop()
 	gcTicker := time.NewTicker(t.gcPeriod)
 	defer gcTicker.Stop()
 	done := ctx.Done()
@@ -118,8 +112,6 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 		select {
 		case <-done:
 			return nil
-		case <-refreshTicker.C:
-			t.refreshRegistrations(ctx, time.Now().Add(t.refreshPeriod-refreshOverlap))
 		case <-gcTicker.C:
 			keysDeleted := t.runGC(ctx)
 			if keysDeleted > 0 {
@@ -190,26 +182,6 @@ func (t *RedisTracker) CountAgentsByAgentVersions(ctx context.Context) (map[stri
 		counts[version] = count
 	}
 	return counts, nil
-}
-
-func (t *RedisTracker) refreshRegistrations(ctx context.Context, nextRefresh time.Time) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	// Run refreshes concurrently to release mu ASAP.
-	var wg wait.Group
-	t.refreshHash(ctx, &wg, t.connectionsByProjectID, nextRefresh)
-	t.refreshHash(ctx, &wg, t.connectionsByAgentID, nextRefresh)
-	t.refreshHash(ctx, &wg, t.connectedAgents, nextRefresh)
-	wg.Wait()
-}
-
-func (t *RedisTracker) refreshHash(ctx context.Context, wg *wait.Group, h redistool.ExpiringHash[int64, int64], nextRefresh time.Time) {
-	wg.Start(func() {
-		err := h.Refresh(ctx, nextRefresh)
-		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Failed to refresh %s hash data in Redis", h.GetName()), err)
-		}
-	})
 }
 
 func (t *RedisTracker) runGC(ctx context.Context) int {
