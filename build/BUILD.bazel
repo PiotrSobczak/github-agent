@@ -21,6 +21,8 @@ multirun(
         "//internal/module/gitlab_access/rpc:extract_generated",
         "//internal/module/kubernetes_api/rpc:extract_generated",
         "//internal/module/notifications/rpc:extract_generated",
+        "//internal/module/server_info/rpc:extract_generated",
+        "//internal/module/server_info:extract_generated",
         "//internal/tool/grpctool/automata:extract_generated",
         "//internal/tool/grpctool/test:extract_generated",
         "//internal/tool/grpctool:extract_generated",

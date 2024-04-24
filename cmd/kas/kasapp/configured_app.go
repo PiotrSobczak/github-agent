@@ -46,6 +46,7 @@ import (
 	notifications_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	observability_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability/server"
+	server_info_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	usage_metrics_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
@@ -333,6 +334,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			TunnelHandler: agentSrv.tunnelRegistry,
 		},
 		&kubernetes_api_server.Factory{},
+		&server_info_server.Factory{},
 	}
 
 	// Construct modules
@@ -364,6 +366,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			KASName:          kasName,
 			Version:          cmd.Version,
 			CommitID:         cmd.Commit,
+			BuildTime:        cmd.BuildTime,
 			ProbeRegistry:    probeRegistry,
 		})
 		if err != nil {

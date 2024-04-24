@@ -2,6 +2,7 @@ package modserver
 
 import (
 	"context"
+	"time"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -69,11 +70,13 @@ type Config struct {
 	RedisClient     rueidis.Client
 	// KASName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
 	KASName string
-	// Version is gitlab-kas version.
+	// Version is the KAS version.
 	Version string
-	// CommitID is gitlab-kas commit sha.
+	// CommitID is the KAS build reference, either a commit SHA or version (from the VERSION) file.
 	CommitID string
-	// ProbeRegistry is for registering liveness probes and readiness probes
+	// BuildTime is KAS build time.
+	BuildTime time.Time
+	// ProbeRegistry is for registering liveness probes and readiness probes.
 	ProbeRegistry *observability.ProbeRegistry
 }
 
