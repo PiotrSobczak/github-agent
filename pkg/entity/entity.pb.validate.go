@@ -57,10 +57,10 @@ func (m *AgentMeta) validate(all bool) error {
 
 	var errors []error
 
-	if len(m.GetVersion()) > 20 {
+	if len(m.GetVersion()) > 50 {
 		err := AgentMetaValidationError{
 			field:  "Version",
-			reason: "value length must be at most 20 bytes",
+			reason: "value length must be at most 50 bytes",
 		}
 		if !all {
 			return err
