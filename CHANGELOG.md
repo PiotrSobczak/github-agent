@@ -1,3 +1,15 @@
+## 16.11.1 (2024-04-24)
+
+### Removed (3 changes)
+
+- [Remove GetConnectedAgents gRPC service](gitlab-org/security/cluster-integration/gitlab-agent@2f349b55ad3b1473d11a477f49ea61e72e584b91)
+- [Remove deprecated gRPC services](gitlab-org/security/cluster-integration/gitlab-agent@deaaa02c20861140917c184b30ec10fcf1ae3c8c)
+- [Remove `ca-cert-file` CLI option in agentk](gitlab-org/security/cluster-integration/gitlab-agent@c5ee86f8c38171f20a6347eabff358361b85e657)
+
+### Other (1 change)
+
+- [Introduce support for VERSION file](gitlab-org/security/cluster-integration/gitlab-agent@19674f3d5a629086abafa2ec93922c2818ef8139)
+
 ## 16.11.0 (2024-04-17)
 
 ### Added (1 change)
