@@ -3,6 +3,7 @@ package tunserver
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"sync"
 	"time"
@@ -65,11 +66,24 @@ type GatewayFinder interface {
 	Find(ctx context.Context) (ReadyGateway, error)
 }
 
+type AgentFinder interface {
+	AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error)
+}
+
+type RecentlyConnectedAgentNotFound struct {
+	LastConnectedAt time.Time
+}
+
+func (e *RecentlyConnectedAgentNotFound) Error() string {
+	return fmt.Sprintf("tunnel not found for recently connected agent at %s", e.LastConnectedAt)
+}
+
 type gatewayFinder struct {
 	outgoingCtx           context.Context
 	log                   *zap.Logger
 	gatewayPool           grpctool.PoolInterface
 	gatewayQuerier        PollingGatewayURLQuerier
+	agentFinder           AgentFinder
 	api                   modshared.API
 	fullMethod            string // /service/method
 	ownPrivateAPIURL      string
@@ -88,13 +102,14 @@ type gatewayFinder struct {
 }
 
 func NewGatewayFinder(outgoingCtx context.Context, log *zap.Logger, gatewayPool grpctool.PoolInterface,
-	gatewayQuerier PollingGatewayURLQuerier, api modshared.API, fullMethod string, ownPrivateAPIURL string,
-	agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
+	gatewayQuerier PollingGatewayURLQuerier, agentFinder AgentFinder, api modshared.API, fullMethod string,
+	ownPrivateAPIURL string, agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
 	return &gatewayFinder{
 		outgoingCtx:           outgoingCtx,
 		log:                   log,
 		gatewayPool:           gatewayPool,
 		gatewayQuerier:        gatewayQuerier,
+		agentFinder:           agentFinder,
 		api:                   api,
 		fullMethod:            fullMethod,
 		ownPrivateAPIURL:      ownPrivateAPIURL,
@@ -160,6 +175,20 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		select {
 		case <-done:
 			f.stopAllConnectionAttempts()
+
+			errCtx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+			defer cancel()
+			// NOTE: we know at this point that we failed to find a tunnel within the timeout.
+			// However, we don't know if the agent is simply not connected or if we fail to find the gateway.
+			// We have the chance here to correlate the error with the data from the agent registration.
+			lastConnected, err := f.agentFinder.AgentLastConnected(errCtx, f.agentID) //nolint:contextcheck
+			if err != nil {
+				f.api.HandleProcessingError(errCtx, f.log, f.agentID, "Unable to correlate tunnel timeout error with agent registration data", err) //nolint:contextcheck
+				// we can continue here as we still want to report the original error.
+			} else if lastConnected != (time.Time{}) {
+				// we determined that the agent is registered and should be connected, but yet we failed to find the gateway for it.
+				return ReadyGateway{}, &RecentlyConnectedAgentNotFound{lastConnected}
+			}
 			return ReadyGateway{}, ctx.Err()
 		case <-f.noTunnel:
 			stopAndDrain(t)

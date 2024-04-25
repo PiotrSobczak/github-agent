@@ -229,9 +229,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingJitter,
 	))
 	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	agentFinder := constructAgentFinder(agentTracker)
 	routerPlugin := &agentk2kas_router.RouterPlugin{
 		KASPool:               privateAPISrv.kasPool,
 		GatewayQuerier:        gatewayQuerier,
+		AgentFinder:           agentFinder,
 		API:                   srvAPI,
 		TunnelRegistry:        agentSrv.tunnelRegistry,
 		OwnPrivateAPIURL:      privateAPISrv.ownURL,
@@ -909,6 +911,29 @@ func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[str
 
 func constructAgentInfoResolver(agentQuerier agent_tracker.Querier) modserver.AgentInfoResolver {
 	return redisAgentInfoResolver{agentQuerier: agentQuerier}
+}
+
+type agentFinder struct {
+	agentQuerier agent_tracker.Querier
+}
+
+func (a *agentFinder) AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error) {
+	lastConnectedAt := time.Time{}
+	err := a.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
+		if t := i.ConnectedAt.AsTime(); t.After(lastConnectedAt) {
+			lastConnectedAt = t
+		}
+		return false, nil
+	})
+	if err != nil {
+		return time.Time{}, err
+	}
+
+	return lastConnectedAt, nil
+}
+
+func constructAgentFinder(agentQuerier agent_tracker.Querier) *agentFinder {
+	return &agentFinder{agentQuerier: agentQuerier}
 }
 
 func gitlabBuildInfoGauge(m otelmetric.Meter) error {

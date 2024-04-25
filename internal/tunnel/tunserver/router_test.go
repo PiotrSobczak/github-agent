@@ -2,6 +2,7 @@ package tunserver
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"testing"
@@ -15,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
@@ -227,11 +229,14 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	})
 }
 
-func TestRouter_FindTunnelTimeout(t *testing.T) {
+func TestRouter_FindTunnelTimeout_ConnectedRecently(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	agentFinder := NewMockAgentFinder(ctrl)
+	agentLastConnected := time.Now()
+	agentFinder.EXPECT().AgentLastConnected(gomock.Any(), gomock.Any()).Return(agentLastConnected, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	api.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
@@ -269,8 +274,9 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	routingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
-	routingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
-	require.NoError(t, err)
+	routingTimeoutConnected := mock_otel.NewMockInt64Counter(ctrl)
+	routingTimeoutConnected.EXPECT().Add(gomock.Any(), int64(1)).Times(1)
+	routingTimeoutRegistered := mock_otel.NewMockInt64Counter(ctrl)
 
 	kasPool := grpctool.NewPool(log, rep,
 		credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
@@ -291,6 +297,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 				log,
 				kasPool,
 				querier,
+				agentFinder,
 				api,
 				method,
 				"grpc://"+privateAPIServerListener.Addr().String(),
@@ -313,19 +320,126 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
 	routingConn := &RoutingClientConn{
-		log:               log,
-		api:               api,
-		plugin:            rp,
-		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
-		routingDuration:   routingDuration,
-		routingTimeout:    routingTimeout,
-		tunnelFindTimeout: time.Second,
+		log:                                    log,
+		api:                                    api,
+		plugin:                                 rp,
+		tracer:                                 tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:                        routingDuration,
+		routingTimeoutConnectedRecentlyCounter: routingTimeoutConnected,
+		routingTimeoutNotConnectedRecentlyCounter: routingTimeoutRegistered,
+		tunnelFindTimeout:                         time.Second,
 	}
 	client := test.NewTestingClient(routingConn)
 	routingMeta := routingMetadata()
 	ctx := metadata.NewOutgoingContext(context.Background(), routingMeta)
 	_, err = client.RequestResponse(ctx, &test.Request{})
-	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = agent connection not found. Is agent up to date and connected?")
+	assert.EqualError(t, err, fmt.Sprintf("rpc error: code = DeadlineExceeded desc = finding tunnel timed out. An agent recently connected at %s", agentLastConnected))
+}
+
+func TestRouter_FindTunnelTimeout_NotConnectedRecently(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	rep := mock_tool.NewMockErrReporter(ctrl)
+	log := zaptest.NewLogger(t)
+	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	agentFinder := NewMockAgentFinder(ctrl)
+	agentFinder.EXPECT().AgentLastConnected(gomock.Any(), gomock.Any()).Return(time.Time{}, nil)
+	api := mock_modshared.NewMockAPI(ctrl)
+	api.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
+		Do(func(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
+			log.Info(msg, logz.Error(err))
+		}).
+		AnyTimes()
+	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
+	require.NoError(t, err)
+	defer privateAPIServerListener.Close()
+
+	gomock.InOrder(
+		querier.EXPECT().
+			CachedGatewayURLs(testhelpers.AgentID),
+		querier.EXPECT().
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
+				<-ctx.Done()
+			}),
+	)
+	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
+		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
+		return rpcAPI
+	}
+	privateAPIServer := grpc.NewServer(
+		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
+		grpc.ChainStreamInterceptor(
+			modshared.StreamRPCAPIInterceptor(factory),
+		),
+		grpc.ChainUnaryInterceptor(
+			modshared.UnaryRPCAPIInterceptor(factory),
+		),
+		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
+	)
+	tm := metricnoop.NewMeterProvider().Meter("test")
+	routingDuration, err := tm.Float64Histogram(routingDurationMetricName)
+	require.NoError(t, err)
+	routingTimeoutConnected := mock_otel.NewMockInt64Counter(ctrl)
+	routingTimeoutRegistered := mock_otel.NewMockInt64Counter(ctrl)
+	routingTimeoutRegistered.EXPECT().Add(gomock.Any(), int64(1)).Times(1)
+
+	kasPool := grpctool.NewPool(log, rep,
+		credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}),
+	)
+	defer func() {
+		assert.NoError(t, kasPool.Close())
+	}()
+	rp := NewMockRouterPlugin(ctrl)
+	rp.EXPECT().
+		GatewayFinder(gomock.Any(), gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctx context.Context, log *zap.Logger, method string) (GatewayFinder, *zap.Logger, int64, error) {
+			gf := NewGatewayFinder(
+				ctx,
+				log,
+				kasPool,
+				querier,
+				agentFinder,
+				api,
+				method,
+				"grpc://"+privateAPIServerListener.Addr().String(),
+				testhelpers.AgentID,
+				testhelpers.NewPollConfig(time.Minute),
+				20*time.Millisecond,
+			)
+			return gf, log, testhelpers.AgentID, nil
+		})
+
+	r := &Router{
+		Plugin:           rp,
+		PrivateAPIServer: privateAPIServer,
+	}
+	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
+	var wg wait.Group
+	defer wg.Wait()
+	defer privateAPIServer.GracefulStop()
+	wg.Start(func() {
+		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
+	})
+	routingConn := &RoutingClientConn{
+		log:                                    log,
+		api:                                    api,
+		plugin:                                 rp,
+		tracer:                                 tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:                        routingDuration,
+		routingTimeoutConnectedRecentlyCounter: routingTimeoutConnected,
+		routingTimeoutNotConnectedRecentlyCounter: routingTimeoutRegistered,
+		tunnelFindTimeout:                         time.Second,
+	}
+	client := test.NewTestingClient(routingConn)
+	routingMeta := routingMetadata()
+	ctx := metadata.NewOutgoingContext(context.Background(), routingMeta)
+	_, err = client.RequestResponse(ctx, &test.Request{})
+	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = finding tunnel timed out. An agent hasn't connected recently. Make sure the agent is connected and up to date")
 }
 
 func meta() (metadata.MD, metadata.MD, metadata.MD) {
@@ -380,6 +494,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	agentFinder := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
@@ -406,7 +521,9 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	kasRoutingDuration, err := tm.Float64Histogram(routingDurationMetricName)
 	require.NoError(t, err)
-	kasRoutingTimeout, err := tm.Int64Counter(routingTimeoutMetricName)
+	kasRoutingTimeoutConnected, err := tm.Int64Counter(routingTunnelTimeoutNotConnectedRecently)
+	require.NoError(t, err)
+	kasRoutingTimeoutRegistered, err := tm.Int64Counter(routingTunnelTimeoutConnectedRecently)
 	require.NoError(t, err)
 
 	kasPool := grpctool.NewPool(log, rep,
@@ -424,6 +541,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 				log,
 				kasPool,
 				querier,
+				agentFinder,
 				api,
 				method,
 				"grpc://"+privateAPIServerListener.Addr().String(),
@@ -457,13 +575,14 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
 	routingConn := &RoutingClientConn{
-		log:               log,
-		api:               api,
-		plugin:            rp,
-		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
-		routingDuration:   kasRoutingDuration,
-		routingTimeout:    kasRoutingTimeout,
-		tunnelFindTimeout: 20 * time.Second,
+		log:                                    log,
+		api:                                    api,
+		plugin:                                 rp,
+		tracer:                                 tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:                        kasRoutingDuration,
+		routingTimeoutConnectedRecentlyCounter: kasRoutingTimeoutConnected,
+		routingTimeoutNotConnectedRecentlyCounter: kasRoutingTimeoutRegistered,
+		tunnelFindTimeout:                         20 * time.Second,
 	}
 	client := test.NewTestingClient(routingConn)
 	runTest(client)

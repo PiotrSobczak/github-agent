@@ -31,6 +31,7 @@ const (
 type RouterPlugin struct {
 	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
+	AgentFinder           tunserver.AgentFinder
 	API                   modshared.API
 	TunnelRegistry        *Registry
 	OwnPrivateAPIURL      string
@@ -51,6 +52,7 @@ func (p *RouterPlugin) GatewayFinder(ctx context.Context, log *zap.Logger, metho
 		log,
 		p.KASPool,
 		p.GatewayQuerier,
+		p.AgentFinder,
 		p.API,
 		method,
 		p.OwnPrivateAPIURL,

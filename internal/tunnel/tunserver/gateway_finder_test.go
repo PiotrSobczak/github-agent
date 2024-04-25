@@ -181,14 +181,18 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	agentFinder := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface(ctrl)
+
+	agentFinder.EXPECT().AgentLastConnected(gomock.Any(), gomock.Any()).Return(time.Time{}, nil)
 
 	tf := NewGatewayFinder(
 		ctx,
 		zaptest.NewLogger(t),
 		kasPool,
 		querier,
+		agentFinder,
 		api,
 		test.Testing_RequestResponse_FullMethodName,
 		selfAddr,
