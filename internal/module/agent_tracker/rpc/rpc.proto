@@ -7,8 +7,6 @@ package gitlab.agent.agent_tracker.rpc;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc";
 
 import "internal/module/agent_tracker/agent_tracker.proto";
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
 
 message GetConnectedAgentsByProjectIDsRequest {
   repeated int64 project_ids = 1;
