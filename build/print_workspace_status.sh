@@ -29,7 +29,7 @@ set -o pipefail
 #
 # The `BUILD_REF` is populated by the HEADs commit SHA if Git is available,
 # or the value of `VERSION` is used otherwise.
-[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git describe --tags --match v* 2>/dev/null || (test -f ./VERSION && echo v$(cat ./VERSION) || echo unknown))
+[ -z "${GIT_TAG:-}" ] && GIT_TAG=$(git describe --tags --match v* 2>/dev/null || (test -f ./VERSION && echo "v$(cat ./VERSION)" || echo unknown))
 [ -z "${GIT_COMMIT:-}" ] && GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "$GIT_TAG")
 
 BUILD_TIME=$(date -u +%Y%m%d.%H%M%S)
@@ -39,6 +39,7 @@ BUILD_TIME=$(date -u +%Y%m%d.%H%M%S)
 # Stamped rules will be retriggered by changes to stable-status.txt, but not by
 # changes to volatile-status.txt.
 # See https://docs.bazel.build/versions/master/user-manual.html#flag--workspace_status_command
+# DO NOT CHANGE ORDER OR ADD ANYTHING HERE without also adjusting column numbers in the "version" target in the makefile.
 cat <<EOF
 STABLE_BUILD_GIT_TAG ${GIT_TAG-}
 STABLE_BUILD_GIT_COMMIT ${GIT_COMMIT-}
