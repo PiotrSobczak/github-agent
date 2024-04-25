@@ -2,9 +2,9 @@ SHELL = /usr/bin/env bash -eo pipefail
 
 # NOTE: see ./build/print_workspace_status.sh for details about SSoT of these values
 WORKSPACE_STATUS := $(shell ./build/print_workspace_status.sh)
-VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '/STABLE_BUILD_GIT_TAG/ { print $$2 }' )
-BUILD_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '/STABLE_BUILD_GIT_COMMIT/ { print $$2 }' )
-BUILD_TIME := $(shell echo '$(WORKSPACE_STATUS)' | awk '/BUILD_TIME/ { print $$2 }' )
+VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
+BUILD_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
+BUILD_TIME := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$6 }' )
 
 AGENTK_IMAGE_TAG_VERSION = $(VERSION)
 AGENTK_IMAGE_TAG_DEBUG_VERSION = $(VERSION)-debug
