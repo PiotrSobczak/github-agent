@@ -11,7 +11,7 @@ import "validate/validate.proto";
 // AgentMeta contains information about agentk.
 message AgentMeta {
   // Version of the binary.
-  string version = 1 [json_name = "version", (validate.rules).string = {max_bytes: 20}];
+  string version = 1 [json_name = "version", (validate.rules).string = {max_bytes: 50}];
   // Short commit sha of the binary.
   string commit_id = 2 [json_name = "commit_id", (validate.rules).string = {max_bytes: 255}];
   // Namespace of the Pod running the binary.
