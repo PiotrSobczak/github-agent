@@ -22,7 +22,7 @@ AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
 
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(VERSION)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Commit=$(BUILD_REF)"
-LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.BuildTime=$(BUILD_TIME)"
+LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.BuildTimeFormatted=$(BUILD_TIME)"
 
 GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 
