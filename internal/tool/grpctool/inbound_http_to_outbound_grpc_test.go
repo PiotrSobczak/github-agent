@@ -302,9 +302,10 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 				},
 			})),
 		mrClient.EXPECT().
+			CloseSend(),
+		mrClient.EXPECT().
 			RecvMsg(gomock.Any()).
 			Return(io.EOF),
-		mrClient.EXPECT().CloseSend(),
 	}
 	calls := send
 	calls = append(calls, recv...)
