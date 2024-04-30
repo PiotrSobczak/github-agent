@@ -34,7 +34,7 @@ set -o pipefail
 
 # BUILD_TIME is a date time formatted like '2006-08-14T02:34:56-06:00'
 # which is both ISO8601 and RFC3339 compatible.
-BUILD_TIME=$(date --utc -I'seconds')
+BUILD_TIME=$(date -u -Iseconds)
 
 # Prefix with STABLE_ so that these values are saved to stable-status.txt
 # instead of volatile-status.txt.
