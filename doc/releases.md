@@ -15,36 +15,34 @@ The `gitlab-agent` maintainers are responsible to release and deliver pre-releas
 
 1. Bump the version in the [`/VERSION`](./VERSION) file to the version you want to release
 1. Create, go through the review process and eventually merge a Merge Request with that version bump.
-1. Create a tag with the format `v<VERSION>` (where `VERSION` is what is in the `./VERSION` file)
+1. Create an **annotated** tag with the format `v<VERSION>` (where `VERSION` is what is in the `./VERSION` file)
    in the canonical [`gitlab-org/cluster-integration/gitlab-agent`](httsp://gitlab.com/gitlab-org/cluster-integration/gitlab-agent) project.
+   (it's very important that the Git tag is annotated, because our build system relies on tag creation date
+   for proper sorting.)
 1. Review and merge the Merge Request created by the renovate bot in the canonical GitLab project.
    *(the Merge Request is automatically assigned to the [KAS Version Maintainers](https://gitlab.com/groups/gitlab-org/maintainers/kas-version-maintainers/-/group_members?with_inherited_permissions=exclude) and labeled with `~KAS`)*
 1. [Release the GitLab Agent Helm Chart](#release-the-gitlab-agent-helm-chart).
 
 The issue https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20132 addresses the continuous release of KAS to production.
 
-## Releasing a milestone release
+## Releasing a monthly releases (for self-managed for each milestone)
 
-The release managers of the milestone release are responsible to release milestone releases of KAS.
+The release managers of the monthly release are responsible to release milestone releases of KAS.
 
 We are currently missing integration of the agentk and GitLab Agent Helm Chart releases.
 This should be addressed in the context of https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20168.
 
 The release managers will create a release branch in the format of `MAJOR-MINOR-stable` on the revision
 of the latest release candidate tag. The latest commit on that release branch will be tagged with
-the milestone release tag.
+the monthly release tag.
 
-## Releasing a bug fix release
+## Releasing a patch release (includes all security releases)
 
-Same as [releasing a milestone release](#releasing-a-milestone-release).
+The [GitLab release managers](https://about.gitlab.com/community/release-managers/)
+are responsible for releasing a GitLab monthly and patch releases for all projects under
+[managed versioning](https://gitlab.com/gitlab-org/release/docs/-/tree/master/components/managed-versioning), including KAS.
 
-## Releasing a security release
-
-The release managers of a security release are responsible to release a security release of KAS.
-
-The release managers will create the release branches and tags in the
-[security mirror](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/).
-Once the release assets are available they will sync back these changes to the canonical repository.
+After the patch release has been published, security fixes will be mirrored to the canonical repository.
 
 ## Release the GitLab Agent Helm Chart
 
@@ -54,8 +52,54 @@ The issue https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20169 propose
 Managed Versioning process.
 
 1. Review and merge the Merge Request created by the renovate bot to update the `appVersion` in the canonical [GitLab Agent Helm Chart](https://gitlab.com/gitlab-org/charts/gitlab-agent) project.
-1. Bump `version` according to semantic versioning. For a GitLab milestone release, this will generally be the minor version.
+1. Bump `version` according to semantic versioning. For a GitLab monthly release, this will generally be the minor version.
 1. Push a tag `vX.Y.Z` where `X.Y.Z` is the `version` in `Chart.yaml`.
+
+## Implementation Details
+
+The following bullet point list highlights a few noteworthy implementation details about the `gitlab-agent` project release process.
+
+- There are three GitLab projects that matter for the `gitlab-agent` release process:
+    - The canonical project at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent.
+    - The security mirror at https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent.
+    - The dev mirror at https://dev.gitlab.org/gitlab/cluster-integration/gitlab-agent.
+- The canonical project has a push mirror to keep the security mirror in sync. All tags and protected branches are synced.
+- The security mirror has a push mirror to keep the dev mirror in sync. All tags and protected branches are synced.
+- Regular development happens in the canonical project.
+- Undisclosed security development happens in the security mirror.
+- The pipeline in the security mirror is only relevant for development branches and the default branch, but not for tags.
+- The pipeline in the dev mirror is not relevant.
+- The SSoT of the binary versions being built by the `gitlab-agent` project `Makefile` and `bazel` builds is
+  the contents of the `VERSION` file (no matter who builds it and where it is built).
+- The KAS release schedule is aligned with GitLab releases, which means that
+  the [monthly release](#releasing-a-monthly-releases-for-self-managed-for-each-milestone) is performed on the third Tuesday of the month
+  and patch releases are performed on the second and fourth Wednesday of the month.
+- The KAS release process is controlled by [Managed Versioning](https://gitlab.com/gitlab-org/release/docs/-/tree/master/components/managed-versioning)
+  and [release-tools](https://gitlab.com/gitlab-org/release-tools).
+- The [release-tools](https://gitlab.com/gitlab-org/release-tools) creates the `VERSION` file update, changelog commits
+  and tags for [monthly](#releasing-a-pre-release-alpha-beta-and-release-candidates) and
+  [patch](#releasing-a-patch-release) releases
+  in the security mirror based on the `*-stable` branches.
+- The [release-tools](https://gitlab.com/gitlab-org/release-tools) creates
+  [monthly releases](#releasing-a-monthly-releases-for-self-managed-for-each-milestone)
+  based off of the revision from the last Git tag in the *MAJOR.MINOR* lineage - that is most likely a release candidate.
+- On the monthly release week preparation (done by release managers with help of [release-tools](https://gitlab.com/gitlab-org/release-tools)):
+  - A stable branch is created based on a commit that is running on production.
+  - A release candidate is tagged from the stable branch content. Additional bug fixes can be added on the GitLab release which might originate a new release candidate
+  - A final tag is created from the last release candidate.
+- New packages are tagged and published on patch releases based on the stable branch content.
+- KAS Maintainers create the `VERSION` file update, the changelog commit and tag
+  for [pre-releases](#releasing-a-pre-release-alpha-beta-and-release-candidates) in the canonical project.
+- KAS is built by the CNG and Omnibus project for a GitLab release.
+- The KAS images built by CNG are used by the GitLab Helm Chart (that includes the deployment on GitLab.com).
+- The KAS binaries built by Omnibus are used for Omnibus in the context of GitLab self-managed installations.
+- The version to link into the KAS binaries is taken from the `VERSION` file.
+- agentk builds are not yet part of Managed Versioning.
+- agentk is built in the canonical `gitlab-agent` project using pipelines that run for Git tags.
+- If Git refs are recreated in the canonical project (first and foremost branches and tags)
+  they need to manually be removed in the security and then in the dev mirror after the deletion
+  and before the creation of the recreate. Otherwise, there will be conflicts in the push mirror synced.
+  In case this happens, KAS maintainers get an email notification and need to take action.
 
 ## References
 
