@@ -112,13 +112,14 @@ func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w htt
 	}
 	if responseStatusCode != http.StatusSwitchingProtocols {
 		// Remote doesn't want to upgrade the connection
-		return true, x.sendCloseSend(outboundClient)
+		return true, nil
 	}
 	return true, x.pipeUpgradedConnection(outboundClient, w)
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
 	writeFailed := false
+	closeSendFailed := false
 	headerWritten := false
 	var responseStatusCode int32
 	// ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
@@ -157,9 +158,22 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 			return nil
 		}),
 		WithCallback(HTTPResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
-			if isUpgrade && responseStatusCode == http.StatusSwitchingProtocols {
-				// Successful upgrade.
-				return earlyExitError
+			if isUpgrade {
+				if responseStatusCode == http.StatusSwitchingProtocols {
+					// Successful upgrade.
+					return earlyExitError
+				} else {
+					// We were trying to upgrade but the server doesn't want to switch protocols.
+					// Hence, we need to close the outbound client stream as we are not going to be sending
+					// any traffic via the upgraded connection.
+					// This would allow server to finish reading from the incoming stream and unblock.
+					// Then the server would return, closing the stream we are reading here - this visitor will unblock.
+					err := outboundClient.CloseSend()
+					if err != nil {
+						closeSendFailed = true
+						return err
+					}
+				}
 			}
 			return nil
 		}),
@@ -167,12 +181,18 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 		// otherwise, (unsuccessful upgrade or not an upgrade) the remote must not send this field.
 		WithNotExpectingToGet(codes.Internal, HTTPResponseUpgradeDataFieldNumber),
 	)
-	if err != nil && err != earlyExitError { //nolint: errorlint
-		if writeFailed {
+	if err != nil {
+		switch {
+		case err == earlyExitError: //nolint: errorlint
+			// Return no error.
+		case writeFailed:
 			// there is likely a connection problem so the client will likely not receive this
 			return headerWritten, responseStatusCode, x.handleIOError("failed to write HTTP response", err)
+		case closeSendFailed:
+			return headerWritten, responseStatusCode, x.handleIOError("failed to send close frame", err)
+		default:
+			return headerWritten, responseStatusCode, x.handleIOError("failed to read gRPC response", err)
 		}
-		return headerWritten, responseStatusCode, x.handleIOError("failed to read gRPC response", err)
 	}
 	return headerWritten, responseStatusCode, nil
 }
