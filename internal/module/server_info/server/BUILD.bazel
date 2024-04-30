@@ -1,0 +1,36 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "server",
+    srcs = [
+        "factory.go",
+        "server.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/server",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/modserver",
+        "//internal/module/modshared",
+        "//internal/module/server_info",
+        "//internal/module/server_info/rpc",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)
+
+go_custom_test(
+    name = "server_test",
+    srcs = ["server_test.go"],
+    embed = [":server"],
+    deps = [
+        "//internal/module/modserver",
+        "//internal/module/modshared",
+        "//internal/module/server_info",
+        "//internal/module/server_info/rpc",
+        "//internal/tool/testing/mock_modserver",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+        "@org_uber_go_mock//gomock",
+    ],
+)

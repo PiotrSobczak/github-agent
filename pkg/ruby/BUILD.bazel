@@ -7,12 +7,14 @@ PROTO = [
     "pkg/entity",
     "pkg/event",
     "internal/module/agent_tracker",
+    "internal/module/server_info",
 ]
 
 RPC = [
     "internal/module/agent_tracker",
     "internal/module/configuration_project",
     "internal/module/notifications",
+    "internal/module/server_info",
 ]
 
 [
