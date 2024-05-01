@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/golang-jwt/jwt/v5"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
@@ -242,10 +243,11 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			PermitWithoutStream: true,
 		}),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
-			Secret:   jwtSecret,
-			Audience: kasName,
-			Issuer:   kasName,
-			Insecure: true, // We may or may not have TLS setup, so always say creds don't need TLS.
+			Secret:        jwtSecret,
+			Audience:      kasName,
+			Issuer:        kasName,
+			SigningMethod: jwt.SigningMethodHS256,
+			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),
 		grpc.WithChainStreamInterceptor(
 			streamClientProm,

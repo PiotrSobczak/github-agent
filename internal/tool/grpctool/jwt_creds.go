@@ -13,10 +13,11 @@ const (
 )
 
 type JWTCredentials struct {
-	Secret   []byte
-	Audience string
-	Issuer   string
-	Insecure bool
+	Secret        []byte
+	Audience      string
+	Issuer        string
+	SigningMethod jwt.SigningMethod
+	Insecure      bool
 }
 
 func (c *JWTCredentials) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
@@ -28,7 +29,7 @@ func (c *JWTCredentials) GetRequestMetadata(ctx context.Context, uri ...string) 
 		NotBefore: jwt.NewNumericDate(now.Add(-jwtNotBefore)),
 		IssuedAt:  jwt.NewNumericDate(now),
 	}
-	signedClaims, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).
+	signedClaims, err := jwt.NewWithClaims(c.SigningMethod, claims).
 		SignedString(c.Secret)
 	if err != nil {
 		return nil, err
