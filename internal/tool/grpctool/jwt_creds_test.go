@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
@@ -27,10 +28,11 @@ const (
 
 func TestJWTCredentialsProducesValidToken(t *testing.T) {
 	c := &JWTCredentials{
-		Secret:   []byte(secret),
-		Audience: audience,
-		Issuer:   issuer,
-		Insecure: true,
+		Secret:        []byte(secret),
+		Audience:      audience,
+		Issuer:        issuer,
+		SigningMethod: jwt.SigningMethodHS256,
+		Insecure:      true,
 	}
 	auther := NewJWTAuther([]byte(secret), issuer, audience, func(ctx context.Context) *zap.Logger { //nolint: misspell
 		return zaptest.NewLogger(t)

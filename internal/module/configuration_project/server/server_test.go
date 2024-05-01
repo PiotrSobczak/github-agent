@@ -6,6 +6,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/stretchr/testify/assert"
@@ -125,10 +126,11 @@ func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grp
 		),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
-			Secret:   jwtSecret,
-			Audience: "gitlab-kas",
-			Issuer:   "gitlab-kas",
-			Insecure: true,
+			Secret:        jwtSecret,
+			Audience:      "gitlab-kas",
+			Issuer:        "gitlab-kas",
+			SigningMethod: jwt.SigningMethodHS256,
+			Insecure:      true,
 		}),
 	}
 	var addressToDial string
