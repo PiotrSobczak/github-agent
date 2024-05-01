@@ -109,18 +109,14 @@ test-fips:
   parallel:
     matrix:
       - ARCH: arm64
-        RUNNER_TAG: arm64
-        RUN_IN_FORKS: 'false'
+        RUNNER_TAG: saas-linux-medium-arm64
       - ARCH: amd64
         RUNNER_TAG: saas-linux-large-amd64
-        RUN_IN_FORKS: 'true'
   tags:
     - "${RUNNER_TAG}"
   script:
     - export REDIS_URL=redis://redis:6379
     - docker run --rm --platform "linux/${ARCH}" --entrypoint /bin/sh -v "$(pwd):/src" -w /src "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}" -c 'make test-ci-fips'
-  rules:
-    - if: '$RUN_IN_FORKS || $CI_PROJECT_PATH == "gitlab-org/cluster-integration/gitlab-agent"'
 
 verify:
   stage: test
@@ -182,11 +178,9 @@ push_image_tag_fips:
   parallel:
     matrix:
       - ARCH: arm64
-        RUNNER_TAG: arm64
-        RUN_IN_FORKS: 'false'
+        RUNNER_TAG: saas-linux-medium-arm64
       - ARCH: amd64
         RUNNER_TAG: saas-linux-large-amd64
-        RUN_IN_FORKS: 'true'
   tags:
     - "${RUNNER_TAG}"
   variables:
@@ -198,7 +192,7 @@ push_image_tag_fips:
     DOCKER_TLS_VERIFY: "1"
     DOCKER_CERT_PATH: "${DOCKER_TLS_CERTDIR}/client"
   rules:
-    - if: '$CI_COMMIT_TAG && ($RUN_IN_FORKS || $CI_PROJECT_PATH == "gitlab-org/cluster-integration/gitlab-agent")'
+    - if: $CI_COMMIT_TAG
   script:
     - *registry_creds
     - git fetch
@@ -312,7 +306,7 @@ build-package-and-qa:
     # For MRs that change dependencies, we want to automatically ensure builds
     # aren't broken. In such cases, we don't want the QA tests to be run
     # automatically, but still available for developers to manually run.
-    - if: '$CI_MERGE_REQUEST_IID'
+    - if: $CI_MERGE_REQUEST_IID
       changes:
         - go.sum
       variables:
@@ -321,7 +315,7 @@ build-package-and-qa:
       allow_failure: false
     # For other MRs, we still provide this job as a manual job for developers
     # to obtain a package for testing and run QA tests.
-    - if: '$CI_MERGE_REQUEST_IID'
+    - if: $CI_MERGE_REQUEST_IID
       when: manual
       allow_failure: true
   needs: []
