@@ -8,7 +8,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
@@ -27,7 +26,6 @@ type ConfigurationWatcherInterface interface {
 
 type ConfigurationWatcher struct {
 	Log                *zap.Logger
-	AgentMeta          *entity.AgentMeta
 	Client             AgentConfigurationClient
 	PollConfig         retry.PollConfigFactory
 	ConfigPreProcessor func(ConfigurationData) error
@@ -39,8 +37,7 @@ func (w *ConfigurationWatcher) Watch(ctx context.Context, callback Configuration
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel() // ensure streaming call is canceled
 		res, err := w.Client.GetConfiguration(ctx, &ConfigurationRequest{
-			CommitId:  lastProcessedCommitID,
-			AgentMeta: w.AgentMeta,
+			CommitId: lastProcessedCommitID,
 		}, grpc.WaitForReady(true))
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {

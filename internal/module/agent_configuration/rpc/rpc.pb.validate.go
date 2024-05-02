@@ -59,35 +59,6 @@ func (m *ConfigurationRequest) validate(all bool) error {
 
 	// no validation rules for CommitId
 
-	if all {
-		switch v := interface{}(m.GetAgentMeta()).(type) {
-		case interface{ ValidateAll() error }:
-			if err := v.ValidateAll(); err != nil {
-				errors = append(errors, ConfigurationRequestValidationError{
-					field:  "AgentMeta",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		case interface{ Validate() error }:
-			if err := v.Validate(); err != nil {
-				errors = append(errors, ConfigurationRequestValidationError{
-					field:  "AgentMeta",
-					reason: "embedded message failed validation",
-					cause:  err,
-				})
-			}
-		}
-	} else if v, ok := interface{}(m.GetAgentMeta()).(interface{ Validate() error }); ok {
-		if err := v.Validate(); err != nil {
-			return ConfigurationRequestValidationError{
-				field:  "AgentMeta",
-				reason: "embedded message failed validation",
-				cause:  err,
-			}
-		}
-	}
-
 	if len(errors) > 0 {
 		return ConfigurationRequestMultiError(errors)
 	}

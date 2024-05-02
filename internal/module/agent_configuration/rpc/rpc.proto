@@ -7,7 +7,6 @@ package gitlab.agent.agent_configuration.rpc;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc";
 
 import "pkg/agentcfg/agentcfg.proto";
-import "pkg/entity/entity.proto";
 //import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
 import "validate/validate.proto";
 
@@ -17,10 +16,7 @@ message ConfigurationRequest {
   // is a different one. If a connection breaks, this allows to resume
   // the stream without sending the same data again.
   string commit_id = 1;
-  // Information about the agent.
-  entity.AgentMeta agent_meta = 2;
-  // Flag to skip agent registration.
-  reserved 3;
+  reserved 2, 3;
 }
 
 message ConfigurationResponse {
