@@ -15,10 +15,8 @@ import (
 )
 
 const (
-	// TODO: use consistent domain language
-	//       https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/503
-	defaultFullSyncInterval    = 1 * time.Hour
-	defaultPartialSyncInterval = 10 * time.Second
+	defaultFullReconciliationInterval    = 1 * time.Hour
+	defaultPartialReconciliationInterval = 10 * time.Second
 )
 
 type remoteDevReconciler interface {
@@ -46,11 +44,11 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 				defer m.log.Debug("Remote Development - reconciler run ended")
 
 				w := &worker{
-					log:                 m.log,
-					api:                 m.api,
-					fullSyncInterval:    defaultFullSyncInterval,
-					partialSyncInterval: defaultPartialSyncInterval,
-					reconcilerFactory:   m.reconcilerFactory,
+					log:                           m.log,
+					api:                           m.api,
+					fullReconciliationInterval:    defaultFullReconciliationInterval,
+					partialReconciliationInterval: defaultPartialReconciliationInterval,
+					reconcilerFactory:             m.reconcilerFactory,
 				}
 
 				err := w.Run(ctx)

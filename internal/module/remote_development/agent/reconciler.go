@@ -53,10 +53,10 @@ type reconciler struct {
 	k8sClient    k8s.Client
 
 	// This is used to determine whether the reconciliation cycle corresponds to
-	// a full or partial sync. When a reconciler runs for the first time, this will be false
-	// indicating a full sync. After the full sync successfully completes, this will be
-	// indicating partial sync for subsequent cycles for the same reconciler
-	hasFullSyncRunBefore bool
+	// a full or partial reconciliation. When a reconciler runs for the first time, this will be false
+	// indicating a full reconciliation. After the full reconciliation successfully completes, this will be
+	// indicating partial reconciliation for subsequent cycles for the same reconciler
+	hasFullReconciliationRunBefore bool
 
 	// terminationTracker tracks all workspaces for whom termination has been initiated or
 	// they have been terminated.  These workspaces are evicted from the tracker once a workspace
@@ -124,7 +124,7 @@ func (r *reconciler) Run(ctx context.Context) error {
 	workspaceAgentInfos := r.generateWorkspaceAgentInfos(errDetailsSnapshot)
 
 	updateType := WorkspaceUpdateTypePartial
-	if !r.hasFullSyncRunBefore {
+	if !r.hasFullReconciliationRunBefore {
 		updateType = WorkspaceUpdateTypeFull
 	}
 
@@ -149,7 +149,7 @@ func (r *reconciler) Run(ctx context.Context) error {
 		r.errDetailsTracker.watchForLatestErrors(ctx, workspaceRailsInfo.Name, workspaceRailsInfo.Namespace, version, errDetailsCh)
 	}
 
-	r.hasFullSyncRunBefore = true
+	r.hasFullReconciliationRunBefore = true
 	return nil
 }
 
@@ -321,17 +321,17 @@ func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload 
 		// but no longer exists in the workspace
 		if lastSavedProgress == TerminationProgressTerminating && !existsInCluster {
 			latestDetails := terminationDetails{
-				progress: TerminationProgressTerminated,
-				isSynced: false,
+				progress:     TerminationProgressTerminated,
+				isReconciled: false,
 			}
 			r.terminationTracker.set(entry.name, entry.namespace, latestDetails)
 		}
 	}
 
 	// enrich payload with termination progress for workspaces that haven't been
-	// synced with Rails yet
+	// reconciled with Rails yet
 	for entry, latestTerminationDetails := range r.terminationTracker {
-		if latestTerminationDetails.isSynced {
+		if latestTerminationDetails.isReconciled {
 			continue
 		}
 
@@ -431,8 +431,8 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 
 	if !namespaceExists {
 		details := terminationDetails{
-			progress: TerminationProgressTerminated,
-			isSynced: false,
+			progress:     TerminationProgressTerminated,
+			isReconciled: false,
 		}
 		r.terminationTracker.set(name, namespace, details)
 		// nothing to do as the workspace is already absent in the cluster
@@ -449,7 +449,7 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 		// workspace is already being tracked in the terminationTracker so there
 		// is no need to try to delete the namespace again
 		r.log.Debug("Namespace termination has been attempted before so ignoring this attempt", logz.WorkspaceNamespace(namespace))
-		details.isSynced = true
+		details.isReconciled = true
 		r.terminationTracker.set(name, namespace, details)
 
 		return nil
@@ -460,15 +460,15 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 	r.log.Debug("Namespace for terminated workspace exists, so deleting the namespace", logz.WorkspaceNamespace(namespace))
 
 	// DeleteNamespace may be called while a delete operation is ongoing for the same workspace
-	// This may occur in cases where a partial sync cycle (with termination request) is followed by a full sync
+	// This may occur in cases where a partial reconciliation cycle (with termination request) is followed by a full reconciliation
 	err = r.k8sClient.DeleteNamespace(ctx, namespace)
 	if err != nil {
 		return fmt.Errorf("failed to terminate workspace by deleting namespace: %w", err)
 	}
 
 	details = terminationDetails{
-		progress: TerminationProgressTerminating,
-		isSynced: false,
+		progress:     TerminationProgressTerminating,
+		isReconciled: false,
 	}
 	r.terminationTracker.set(name, namespace, details)
 
@@ -478,7 +478,7 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 func (r *reconciler) Stop() {
 	// this will be invoked at the end of each full cycle with the outgoing reconciler and its informer being stopped
 	// and new reconcilers (with new informers) created from scratch. The underlying principle is to prevent a re-use of
-	// reconciler state when a full sync occurs to prevent issues due to corruption of internal state
+	// reconciler state when a full reconciliation occurs to prevent issues due to corruption of internal state
 	// However, this decision can be revisited in the future in of any issues
 	// issue: https://gitlab.com/gitlab-org/gitlab/-/issues/404748
 	r.informer.Stop()

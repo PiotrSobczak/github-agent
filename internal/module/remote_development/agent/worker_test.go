@@ -11,7 +11,7 @@ import (
 	"go.uber.org/zap/zaptest"
 )
 
-func TestFullSyncExecution(t *testing.T) {
+func TestFullReconciliationExecution(t *testing.T) {
 	logger := zaptest.NewLogger(t)
 	mockAPI := newMockAPI(t)
 
@@ -19,29 +19,29 @@ func TestFullSyncExecution(t *testing.T) {
 	// the test results can be flaky. Running the test via runFlakyTest allows the wrapped section
 	// to be attempted at most 3 times and the first successful attempt is accepted as test success
 	runFlakyTest(t, func(t require.TestingT) {
-		// the test will be configured to run for a target number of full sync cycles
-		// and the number of intermittent partial syncs will be compared to an expected value
-		targetFullSyncCount := uint32(3)
+		// the test will be configured to run for a target number of full reconciliations
+		// and the number of intermittent partial reconciliations will be compared to an expected value
+		targetFullReconciliationCount := uint32(3)
 
-		// 3 full sync cycles are expected to occur at 0ms, 70ms, 140ms.
-		// Between the first and the last full sync, partial syncs are expected to occur
+		// 3 full reconciliations are expected to occur at 0ms, 70ms, 140ms.
+		// Between the first and the last full reconciliation, partial reconciliations are expected to occur
 		// at 30ms, 60ms, 90ms and 120ms i.e. 4 times
-		expectedPartialSyncCount := uint32(4)
+		expectedPartialReconciliationCount := uint32(4)
 
-		fullSyncCallCounter := uint32(0)
+		fullReconciliationCallCounter := uint32(0)
 
 		ctx, cancel := context.WithCancel(context.Background())
 		mock := &mockReconciler{}
 
 		w := &worker{
-			log:                 logger,
-			api:                 mockAPI,
-			partialSyncInterval: 30 * time.Millisecond,
-			fullSyncInterval:    70 * time.Millisecond,
+			log:                           logger,
+			api:                           mockAPI,
+			partialReconciliationInterval: 30 * time.Millisecond,
+			fullReconciliationInterval:    70 * time.Millisecond,
 			reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
-				fullSyncCallCounter++
+				fullReconciliationCallCounter++
 
-				if fullSyncCallCounter == targetFullSyncCount {
+				if fullReconciliationCallCounter == targetFullReconciliationCount {
 					cancel()
 				}
 
@@ -52,11 +52,11 @@ func TestFullSyncExecution(t *testing.T) {
 		err := w.Run(ctx)
 		require.NoError(t, err)
 
-		// mock reconciler will be invoked for every full sync cycle
-		// so full sync call counter must be subtracted to get partial sync cycles
-		partialSyncCallCounter := mock.timesCalled - fullSyncCallCounter
+		// mock reconciler will be invoked for every full reconciliation
+		// so full reconciliation call counter must be subtracted to get partial reconciliations
+		partialReconciliationCallCounter := mock.timesCalled - fullReconciliationCallCounter
 
-		require.EqualValues(t, expectedPartialSyncCount, partialSyncCallCounter, "partial sync call count: %d", partialSyncCallCounter)
+		require.EqualValues(t, expectedPartialReconciliationCount, partialReconciliationCallCounter, "partial reconciliation call count: %d", partialReconciliationCallCounter)
 	})
 }
 

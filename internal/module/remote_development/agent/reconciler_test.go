@@ -58,7 +58,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	// simulate "Terminating" state for workspace i.e. create workspace if it doesn't already exist
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
 
-	// In the next partial sync, agent will report its termination progress to be Terminating
+	// In the next partial reconciliation, agent will report its termination progress to be Terminating
 	// info with termination progress as Terminating
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Terminating")
 	r.expectRequestAndReturnReply(
@@ -71,7 +71,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
-	// In the next partial sync, let's assume that the workspace is still terminating. However,
+	// In the next partial reconciliation, let's assume that the workspace is still terminating. However,
 	// agent will no longer report its termination progress to Rails as it has been already reported
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
 	r.expectRequestAndReturnReply(
@@ -134,7 +134,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
 	// In this cycle, agent will discover that the workspace has been deleted
-	// However, due to API error when communicating with Rails, the reporting fails and will be retried in the subsequent partial sync
+	// However, due to API error when communicating with Rails, the reporting fails and will be retried in the subsequent partial reconciliation
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
 	r.expectRequestAndReturnError(
 		r.mockAPI,
@@ -293,7 +293,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(terminatedWorkspace.Name, terminatedWorkspace.Namespace, TerminationProgressTerminated, false)
 
-	// In the next partial sync, agent is expected to not find the workspace in the cluster and consequently
+	// In the next partial reconciliation, agent is expected to not find the workspace in the cluster and consequently
 	// inform Rails that the workspace has already been deleted
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
@@ -321,7 +321,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 		expectedSerialization string
 	}{
 		{
-			testCase: "partial sync payload with latest k8s info",
+			testCase: "partial reconciliation payload with latest k8s info",
 			request: r.generateRailsRequest(
 				WorkspaceUpdateTypePartial,
 				WorkspaceAgentInfo{
@@ -333,7 +333,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"latest_k8s_deployment_info\":{\"a\":1}}]}",
 		},
 		{
-			testCase: "partial sync payload with only terminating progress",
+			testCase: "partial reconciliation payload with only terminating progress",
 			request: r.generateRailsRequest(
 				WorkspaceUpdateTypePartial,
 				r.agentInfoWithTerminationProgress(workspace, TerminationProgressTerminating),
@@ -341,7 +341,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"termination_progress\":\"Terminating\"}]}",
 		},
 		{
-			testCase: "partial sync payload with applier errors",
+			testCase: "partial reconciliation payload with applier errors",
 			request: r.generateRailsRequest(
 				WorkspaceUpdateTypePartial,
 				r.agentInfoWithApplierErrors(workspace, errors.New("applierError")),
@@ -349,7 +349,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"error_details\":{\"error_type\":\"applier\",\"error_message\":\"applierError\"}}]}",
 		},
 		{
-			testCase: "partial sync payload with kubernetes errors",
+			testCase: "partial reconciliation payload with kubernetes errors",
 			request: r.generateRailsRequest(
 				WorkspaceUpdateTypePartial,
 				r.agentInfoWithKubernetesErrors(workspace, errors.New("kubernetesError")),
@@ -357,7 +357,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 			expectedSerialization: "{\"update_type\":\"partial\",\"workspace_agent_infos\":[{\"name\":\"workspace1\",\"namespace\":\"namespace1\",\"error_details\":{\"error_type\":\"kubernetes\",\"error_message\":\"kubernetesError\"}}]}",
 		},
 		{
-			testCase:              "full sync payload",
+			testCase:              "full reconciliation payload",
 			request:               r.generateRailsRequest(WorkspaceUpdateTypeFull),
 			expectedSerialization: "{\"update_type\":\"full\",\"workspace_agent_infos\":[]}",
 		},
@@ -371,7 +371,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 	}
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespace string, expectedProgress TerminationProgress, isSynced bool) {
+func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespace string, expectedProgress TerminationProgress, isReconciled bool) {
 	trackerKey := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -379,8 +379,8 @@ func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespa
 
 	r.Contains(r.runner.terminationTracker, trackerKey)
 	expectedDetails := terminationDetails{
-		progress: expectedProgress,
-		isSynced: isSynced,
+		progress:     expectedProgress,
+		isReconciled: isReconciled,
 	}
 	r.Equal(expectedDetails, r.runner.terminationTracker[trackerKey])
 }

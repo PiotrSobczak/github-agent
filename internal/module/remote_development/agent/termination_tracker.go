@@ -10,8 +10,8 @@ type terminationTrackerKey struct {
 type terminationDetails struct {
 	progress TerminationProgress
 
-	// isSynced indicates whether progress has been synced with Rails or not
-	isSynced bool
+	// isReconciled indicates whether progress has been reconciled with Rails or not
+	isReconciled bool
 }
 
 // terminationTracker is a set to track workspaces that exist in Terminating/Terminated state

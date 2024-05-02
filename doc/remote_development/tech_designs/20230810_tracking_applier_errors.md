@@ -7,7 +7,7 @@
 
 # Special considerations
 
-- Implementation of the tracking logic interleaves well with any combination of full/partial sync cycle
+- Implementation of the tracking logic interleaves well with any combination of full/partial reconciliation cycle
 - Since applier errors are received asynchronously, the implementation should be able to accommodate edge cases pertaining to concurrency issues
 
 # Solution Overview
@@ -45,7 +45,7 @@ const (
 )
 ```
 
-The error tracker will be created and bound to the lifecycle of the reconciler. Therefore, for every full sync, both the existing reconciler and the `errorTracker` shall be dropped and created from scratch for subsequent loops.
+The error tracker will be created and bound to the lifecycle of the reconciler. Therefore, for every full reconciliation, both the existing reconciler and the `errorTracker` shall be dropped and created from scratch for subsequent loops.
 
 The `errorTracker` works similar to the `terminationTracker` in that it may require multiple reconciliation cycles to fully report the error details being tracked to rails as well as clean up the state.
 
@@ -86,19 +86,19 @@ The errorTracker _may_ cleanup an entry of a workspace within the `applyWorkspac
 
 One notable aspect of the errorTracker is that it only tracks the latest **version** of errors received per workspace/namespace. In order to understand why this is necessary, consider a hypothetical implementation errorTracker that doesn't have any concept of versioning i.e. it is essentially a `map[(workspace, namespace)]err`. Let's evaluate how this implementation behaves when subject to the following sequence of actions:
 
-- partial sync 1: receive config 1 for workspace A
-- partial sync 2: receive config 2 for workspace A
-- (async): applying config 1 throws an error which is captured by the error tracker
-- (async): config 2 can be applied successfully without an error
-- partial sync 3: an error will be reported for a stale operation where instead it should be Running
+- partial reconciliation 1: receive config 1 for workspace A
+- partial reconciliation 2: receive config 2 for workspace A
+- (async reconciliation): applying config 1 throws an error which is captured by the error tracker
+- (async reconciliation): config 2 can be applied successfully without an error
+- partial reconciliation 3: an error will be reported for a stale operation where instead it should be Running
 
 With versioning, stale writes can be avoided. Rewriting the same scenario with versioning support:
 
-- partial sync 1: receive config 1 for workspace A. Create entry in errorTracker for workspace A with version 1 and `err` nil
-- partial sync 2: receive config 2 for workspace A. Update entry in errorTracker for workspace A with version 2 and `err` nil
-- (async): applying config 1 throws an error. The errorTracker will ignore writes for workspace A with version 1 as the latest entry has a higher version
-- (async): config 2 can be applied successfully without an error. Since there are no errors, entry for workspace A in errorTracker will be removed IFF the version is 2. This protects entries with a higher version from being removed by a different goroutine
-- partial sync 3: no error is reported for a stale operation
+- partial reconciliation 1: receive config 1 for workspace A. Create entry in errorTracker for workspace A with version 1 and `err` nil
+- partial reconciliation 2: receive config 2 for workspace A. Update entry in errorTracker for workspace A with version 2 and `err` nil
+- (async reconciliation): applying config 1 throws an error. The errorTracker will ignore writes for workspace A with version 1 as the latest entry has a higher version
+- (async reconciliation): config 2 can be applied successfully without an error. Since there are no errors, entry for workspace A in errorTracker will be removed IFF the version is 2. This protects entries with a higher version from being removed by a different goroutine
+- partial reconciliation 3: no error is reported for a stale operation
 
 The above example also works for cases where a stale error for an earlier action may override errors captured for a more recent action. Since the versions will be synchronously created per reconciliation cycle, they can be made to be monotonically increasing either by using an atomic counter.
 
