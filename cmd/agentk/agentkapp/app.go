@@ -230,9 +230,8 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 	return &moduleRunner{
 		log: a.Log,
 		configurationWatcher: &rpc.ConfigurationWatcher{
-			Log:       a.Log,
-			AgentMeta: a.AgentMeta,
-			Client:    rpc.NewAgentConfigurationClient(kasConn),
+			Log:    a.Log,
+			Client: rpc.NewAgentConfigurationClient(kasConn),
 			PollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 				getConfigurationInitBackoff,
 				getConfigurationMaxBackoff,

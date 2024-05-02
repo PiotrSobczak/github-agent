@@ -154,9 +154,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
 			Return(configToBytes(t, configFile), nil),
 	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.NoError(t, err)
 }
 
@@ -175,8 +173,7 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 			}, nil),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		CommitId:  revision, // same commit id
-		AgentMeta: mock_modserver.AgentMeta(),
+		CommitId: revision, // same commit id
 	}, resp)
 	require.NoError(t, err)
 }
@@ -192,9 +189,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
 			Return(nil, gitaly.NewNotFoundError("Bla", "some/ref")),
 	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.EqualError(t, err, "rpc error: code = NotFound desc = config: repository poll failed: NotFound: Bla: file/directory/ref not found: some/ref")
 }
 
@@ -229,9 +224,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
 			Return(nil, gitaly.NewNotFoundError("Bla", "some/file")),
 	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.NoError(t, err)
 }
 
@@ -248,9 +241,7 @@ func TestGetConfiguration_EmptyRepository(t *testing.T) {
 				RefNotFound: true,
 			}, nil),
 	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.NoError(t, err)
 }
 
@@ -285,9 +276,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					HandleProcessingError(gomock.Any(), testhelpers.AgentID, "Config: failed to fetch",
 						matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr))),
 			)
-			err := s.GetConfiguration(&rpc.ConfigurationRequest{
-				AgentMeta: mock_modserver.AgentMeta(),
-			}, resp)
+			err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 			assert.EqualError(t, err, fmt.Sprintf("rpc error: code = FailedPrecondition desc = config: agent configuration file: %v", gitalyErr))
 		})
 	}
@@ -298,9 +287,7 @@ func TestGetConfiguration_GetAgentInfo_Error(t *testing.T) {
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.PermissionDenied, "expected err")) // code doesn't matter, we test that we return on error
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	assert.EqualError(t, err, "rpc error: code = PermissionDenied desc = expected err")
 }
 
@@ -314,9 +301,7 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 			AgentInfo(gomock.Any(), gomock.Any()).
 			Return(nil, status.Error(codes.PermissionDenied, "expected err")), // code doesn't matter, we test that we return on error
 	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-	}, resp)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	assert.EqualError(t, err, "rpc error: code = PermissionDenied desc = expected err")
 }
 
