@@ -19,7 +19,105 @@ import (
 	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	gomock "go.uber.org/mock/gomock"
 	zap "go.uber.org/zap"
+	grpc "google.golang.org/grpc"
 )
+
+// MockGRPCServer is a mock of GRPCServer interface.
+type MockGRPCServer struct {
+	ctrl     *gomock.Controller
+	recorder *MockGRPCServerMockRecorder
+}
+
+// MockGRPCServerMockRecorder is the mock recorder for MockGRPCServer.
+type MockGRPCServerMockRecorder struct {
+	mock *MockGRPCServer
+}
+
+// NewMockGRPCServer creates a new mock instance.
+func NewMockGRPCServer(ctrl *gomock.Controller) *MockGRPCServer {
+	mock := &MockGRPCServer{ctrl: ctrl}
+	mock.recorder = &MockGRPCServerMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockGRPCServer) EXPECT() *MockGRPCServerMockRecorder {
+	return m.recorder
+}
+
+// GetServiceInfo mocks base method.
+func (m *MockGRPCServer) GetServiceInfo() map[string]grpc.ServiceInfo {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetServiceInfo")
+	ret0, _ := ret[0].(map[string]grpc.ServiceInfo)
+	return ret0
+}
+
+// GetServiceInfo indicates an expected call of GetServiceInfo.
+func (mr *MockGRPCServerMockRecorder) GetServiceInfo() *MockGRPCServerGetServiceInfoCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetServiceInfo", reflect.TypeOf((*MockGRPCServer)(nil).GetServiceInfo))
+	return &MockGRPCServerGetServiceInfoCall{Call: call}
+}
+
+// MockGRPCServerGetServiceInfoCall wrap *gomock.Call
+type MockGRPCServerGetServiceInfoCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGRPCServerGetServiceInfoCall) Return(arg0 map[string]grpc.ServiceInfo) *MockGRPCServerGetServiceInfoCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGRPCServerGetServiceInfoCall) Do(f func() map[string]grpc.ServiceInfo) *MockGRPCServerGetServiceInfoCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGRPCServerGetServiceInfoCall) DoAndReturn(f func() map[string]grpc.ServiceInfo) *MockGRPCServerGetServiceInfoCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// RegisterService mocks base method.
+func (m *MockGRPCServer) RegisterService(desc *grpc.ServiceDesc, impl any) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "RegisterService", desc, impl)
+}
+
+// RegisterService indicates an expected call of RegisterService.
+func (mr *MockGRPCServerMockRecorder) RegisterService(desc, impl any) *MockGRPCServerRegisterServiceCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterService", reflect.TypeOf((*MockGRPCServer)(nil).RegisterService), desc, impl)
+	return &MockGRPCServerRegisterServiceCall{Call: call}
+}
+
+// MockGRPCServerRegisterServiceCall wrap *gomock.Call
+type MockGRPCServerRegisterServiceCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGRPCServerRegisterServiceCall) Return() *MockGRPCServerRegisterServiceCall {
+	c.Call = c.Call.Return()
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGRPCServerRegisterServiceCall) Do(f func(*grpc.ServiceDesc, any)) *MockGRPCServerRegisterServiceCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGRPCServerRegisterServiceCall) DoAndReturn(f func(*grpc.ServiceDesc, any)) *MockGRPCServerRegisterServiceCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
 
 // MockAPI is a mock of API interface.
 type MockAPI struct {
