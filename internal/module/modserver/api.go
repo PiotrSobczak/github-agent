@@ -19,6 +19,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 const (
@@ -32,6 +33,11 @@ const (
 // ApplyDefaults is a signature of a public function, exposed by modules to perform defaulting.
 // The function should be called ApplyDefaults.
 type ApplyDefaults func(*kascfg.ConfigurationFile)
+
+type GRPCServer interface {
+	grpc.ServiceRegistrar
+	reflection.ServiceInfoProvider
+}
 
 // Config holds configuration for a Module.
 type Config struct {
@@ -49,14 +55,14 @@ type Config struct {
 	// Request handlers that block for a while must use context from
 	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
 	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
-	AgentServer *grpc.Server
+	AgentServer GRPCServer
 	// APIServer is the gRPC server GitLab is talking to.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
 	// Request handlers that block for a while must use context from
 	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
 	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
-	APIServer *grpc.Server
+	APIServer GRPCServer
 	// RegisterAgentAPI allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentAPI func(*grpc.ServiceDesc)
 	// AgentConnPool returns a gRPC connection that can be used to send requests to an agentk instance.
