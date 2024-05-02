@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
-	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -166,7 +166,7 @@ func (m *ConnectionManager) onStop(c ConnectionInterface) {
 	}
 }
 
-func APIDescriptor(server *grpc.Server) *info.APIDescriptor {
+func APIDescriptor(server reflection.ServiceInfoProvider) *info.APIDescriptor {
 	serverInfo := server.GetServiceInfo()
 	services := make([]*info.Service, 0, len(serverInfo))
 	for svcName, svcInfo := range serverInfo {
