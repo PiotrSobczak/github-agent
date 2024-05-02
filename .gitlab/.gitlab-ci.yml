@@ -158,6 +158,8 @@ push_image_tag:
   extends: .bazel_build
   rules:
     - if: $CI_COMMIT_TAG
+  tags:
+    - saas-linux-medium-amd64
   script:
     - *registry_creds
     - git fetch
@@ -279,6 +281,8 @@ appsec_container_scanning:
   environment:
     name: appsec_container_scanning
     action: prepare
+  tags:
+    - saas-linux-medium-amd64
   script:
     - /run/appsec-container-scan "$CI_REGISTRY_IMAGE/agentk:latest,$CI_REGISTRY_IMAGE/agentk:latest-race,$CI_REGISTRY_IMAGE/agentk-fips:stable" > gl-container-scanning-report.json
   artifacts:
