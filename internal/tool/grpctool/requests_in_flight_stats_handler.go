@@ -19,8 +19,8 @@ const (
 type rpcTagCtxKey struct{}
 
 type RequestsInFlightStatsHandler struct {
-	mu      sync.Mutex               // protects attrs only
-	attrs   map[string]attribute.Set // full method name -> attribute set
+	mu      sync.Mutex                      // protects addOpts only
+	addOpts map[string]otelmetric.AddOption // full method name -> add option
 	counter otelmetric.Int64UpDownCounter
 }
 
@@ -41,20 +41,23 @@ func NewRequestsInFlightStatsHandler(sub string, m otelmetric.Meter) (*RequestsI
 	}
 	return &RequestsInFlightStatsHandler{
 		counter: c,
-		attrs:   make(map[string]attribute.Set),
+		addOpts: make(map[string]otelmetric.AddOption),
 	}, nil
 }
 
 func (h *RequestsInFlightStatsHandler) TagRPC(ctx context.Context, inf *stats.RPCTagInfo) context.Context {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	attrs, ok := h.attrs[inf.FullMethodName]
+	opts, ok := h.addOpts[inf.FullMethodName]
 	if !ok {
 		service, method := parseMethod(inf.FullMethodName)
-		attrs = attribute.NewSet(grpcServiceAttr.String(service), grpcMethodAttr.String(method))
-		h.attrs[inf.FullMethodName] = attrs
+		opts = otelmetric.WithAttributeSet(attribute.NewSet(
+			grpcServiceAttr.String(service),
+			grpcMethodAttr.String(method),
+		))
+		h.addOpts[inf.FullMethodName] = opts
 	}
-	return context.WithValue(ctx, rpcTagCtxKey{}, attrs)
+	return context.WithValue(ctx, rpcTagCtxKey{}, opts)
 }
 
 func (h *RequestsInFlightStatsHandler) TagConn(ctx context.Context, _ *stats.ConnTagInfo) context.Context {
@@ -67,11 +70,11 @@ func (h *RequestsInFlightStatsHandler) HandleConn(_ context.Context, _ stats.Con
 func (h *RequestsInFlightStatsHandler) HandleRPC(ctx context.Context, stat stats.RPCStats) {
 	switch stat.(type) {
 	case *stats.Begin:
-		attrs := ctx.Value(rpcTagCtxKey{}).(attribute.Set)
-		h.counter.Add(context.Background(), 1, otelmetric.WithAttributeSet(attrs)) //nolint:contextcheck
+		opts := ctx.Value(rpcTagCtxKey{}).(otelmetric.AddOption)
+		h.counter.Add(context.Background(), 1, opts) //nolint:contextcheck
 	case *stats.End:
-		attrs := ctx.Value(rpcTagCtxKey{}).(attribute.Set)
-		h.counter.Add(context.Background(), -1, otelmetric.WithAttributeSet(attrs)) //nolint:contextcheck
+		opts := ctx.Value(rpcTagCtxKey{}).(otelmetric.AddOption)
+		h.counter.Add(context.Background(), -1, opts) //nolint:contextcheck
 	}
 }
 
