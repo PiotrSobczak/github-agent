@@ -31,7 +31,7 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 	listener := grpctool.NewDialListener()
 
 	// Construct connection to internal gRPC server
-	conn, err := grpc.NewClient("passthrough:pipe",
+	conn, err := grpc.NewClient("passthrough:internal-server",
 		grpc.WithSharedWriteBuffer(true),
 		grpc.WithContextDialer(listener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),

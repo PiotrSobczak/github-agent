@@ -128,7 +128,7 @@ func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.S
 }
 
 func serverConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.NewClient("passthrough:pipe",
+	return grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(
@@ -141,7 +141,7 @@ func serverConstructInternalServerConn(dialContext func(ctx context.Context, add
 }
 
 func serverConstructKASConnection(agentToken api.AgentToken, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.NewClient("passthrough:pipe",
+	return grpc.NewClient("passthrough:conn-to-kas",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(agentToken, true)),

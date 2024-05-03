@@ -74,7 +74,7 @@ func agentStartInternalServer(stage stager.Stage, internalServer *grpc.Server, i
 }
 
 func agentConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
-	return grpc.NewClient("passthrough:pipe",
+	return grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),

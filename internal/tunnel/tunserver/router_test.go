@@ -338,7 +338,7 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	wg.Start(func() {
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
-	internalServerConn, err := grpc.NewClient("passthrough:pipe",
+	internalServerConn, err := grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(internalServerListener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(
@@ -515,7 +515,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	wg.Start(func() {
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
-	internalServerConn, err := grpc.NewClient("passthrough:pipe",
+	internalServerConn, err := grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(internalServerListener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(
