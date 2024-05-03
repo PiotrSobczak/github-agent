@@ -68,8 +68,8 @@ def go_repositories():
         name = "com_github_ash2k_stager",
         build_file_proto_mode = "disable_global",
         importpath = "github.com/ash2k/stager",
-        sum = "h1:3gpvrLGQzRmUCk1+A1EmrcSBu/JyeoU09fnITBl4Z/k=",
-        version = "v0.3.0",
+        sum = "h1:QP6oONT0xRDLXO9oOF5yOaMQ4U0oJsZahQGq36w63kk=",
+        version = "v0.4.0",
     )
     go_repository(
         name = "com_github_aymerick_douceur",
