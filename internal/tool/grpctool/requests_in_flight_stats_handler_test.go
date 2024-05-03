@@ -10,8 +10,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.opentelemetry.io/otel/metric/noop"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/stats"
 )
 
 func TestRequestsInFlightStatsHandler(t *testing.T) {
@@ -71,4 +73,20 @@ func TestRequestsInFlightStatsHandler(t *testing.T) {
 
 	_, err = client.RequestResponse(context.Background(), &test.Request{})
 	require.NoError(t, err)
+}
+
+func Benchmark_RequestsInFlightStatsHandler_HandleRPC(b *testing.B) {
+	h, err := NewClientRequestsInFlightStatsHandler(noop.NewMeterProvider().Meter("test"))
+	b.ReportAllocs()
+	require.NoError(b, err)
+	begin := &stats.Begin{}
+	info := &stats.RPCTagInfo{
+		FullMethodName: "/service1/rpc1",
+	}
+	bg := context.Background()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		ctx := h.TagRPC(bg, info)
+		h.HandleRPC(ctx, begin)
+	}
 }

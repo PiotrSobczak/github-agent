@@ -41,6 +41,7 @@ func NewRequestsInFlightStatsHandler(sub string, m otelmetric.Meter) (*RequestsI
 	}
 	return &RequestsInFlightStatsHandler{
 		counter: c,
+		attrs:   make(map[string]attribute.Set),
 	}, nil
 }
 
@@ -51,6 +52,7 @@ func (h *RequestsInFlightStatsHandler) TagRPC(ctx context.Context, inf *stats.RP
 	if !ok {
 		service, method := parseMethod(inf.FullMethodName)
 		attrs = attribute.NewSet(grpcServiceAttr.String(service), grpcMethodAttr.String(method))
+		h.attrs[inf.FullMethodName] = attrs
 	}
 	return context.WithValue(ctx, rpcTagCtxKey{}, attrs)
 }
