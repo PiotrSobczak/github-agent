@@ -19,8 +19,8 @@ const (
 type rpcTagCtxKey struct{}
 
 type RequestsInFlightStatsHandler struct {
-	mu      sync.Mutex                      // protects addOpts only
-	addOpts map[string]otelmetric.AddOption // full method name -> add option
+	mu      sync.Mutex                         // protects addOpts only
+	addOpts map[string]*[]otelmetric.AddOption // full method name -> add options
 	counter otelmetric.Int64UpDownCounter
 }
 
@@ -41,7 +41,7 @@ func NewRequestsInFlightStatsHandler(sub string, m otelmetric.Meter) (*RequestsI
 	}
 	return &RequestsInFlightStatsHandler{
 		counter: c,
-		addOpts: make(map[string]otelmetric.AddOption),
+		addOpts: make(map[string]*[]otelmetric.AddOption),
 	}, nil
 }
 
@@ -51,10 +51,12 @@ func (h *RequestsInFlightStatsHandler) TagRPC(ctx context.Context, inf *stats.RP
 	opts, ok := h.addOpts[inf.FullMethodName]
 	if !ok {
 		service, method := parseMethod(inf.FullMethodName)
-		opts = otelmetric.WithAttributeSet(attribute.NewSet(
-			grpcServiceAttr.String(service),
-			grpcMethodAttr.String(method),
-		))
+		opts = &[]otelmetric.AddOption{
+			otelmetric.WithAttributeSet(attribute.NewSet(
+				grpcServiceAttr.String(service),
+				grpcMethodAttr.String(method),
+			)),
+		}
 		h.addOpts[inf.FullMethodName] = opts
 	}
 	return context.WithValue(ctx, rpcTagCtxKey{}, opts)
@@ -70,11 +72,11 @@ func (h *RequestsInFlightStatsHandler) HandleConn(_ context.Context, _ stats.Con
 func (h *RequestsInFlightStatsHandler) HandleRPC(ctx context.Context, stat stats.RPCStats) {
 	switch stat.(type) {
 	case *stats.Begin:
-		opts := ctx.Value(rpcTagCtxKey{}).(otelmetric.AddOption)
-		h.counter.Add(context.Background(), 1, opts) //nolint:contextcheck
+		opts := ctx.Value(rpcTagCtxKey{}).(*[]otelmetric.AddOption)
+		h.counter.Add(context.Background(), 1, *opts...) //nolint:contextcheck
 	case *stats.End:
-		opts := ctx.Value(rpcTagCtxKey{}).(otelmetric.AddOption)
-		h.counter.Add(context.Background(), -1, opts) //nolint:contextcheck
+		opts := ctx.Value(rpcTagCtxKey{}).(*[]otelmetric.AddOption)
+		h.counter.Add(context.Background(), -1, *opts...) //nolint:contextcheck
 	}
 }
 
