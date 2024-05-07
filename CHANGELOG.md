@@ -54,6 +54,20 @@ No changes.
 
 No changes.
 
+## 16.9.7 (2024-05-07)
+
+### Fixed (1 change)
+
+- [Do not allow to inject version from outside](gitlab-org/security/cluster-integration/gitlab-agent@ccfbedc0b0509fe37250042744d578bc3491325a)
+
+### Changed (1 change)
+
+- [Increase max size of Agent Meta Version string](gitlab-org/security/cluster-integration/gitlab-agent@37a22cc5e72f82f5168314fd62a6734a232ede9c)
+
+### Other (1 change)
+
+- [Introduce support for VERSION file](gitlab-org/security/cluster-integration/gitlab-agent@de9d1e4ea520890b8531335dd006c8c7e3c9c144)
+
 ## 16.9.6 (2024-04-24)
 
 No changes.
