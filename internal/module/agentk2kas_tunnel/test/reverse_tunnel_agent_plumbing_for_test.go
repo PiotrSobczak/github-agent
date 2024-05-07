@@ -20,22 +20,22 @@ import (
 
 func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.ClientConnInterface, agentAPI *mock_modagent.MockAPI) (func(context.Context) error, *grpc.Server) {
 	log := zaptest.NewLogger(t)
-	internalListener := grpctool.NewDialListener()
-	internalServer := agentConstructInternalServer(ctx)
-	internalServerConn, err := agentConstructInternalServerConn(internalListener.DialContext)
+	apiServerListener := grpctool.NewDialListener()
+	apiServer := agentConstructAPIServer(ctx)
+	apiServerConn, err := agentConstructInternalServerConn(apiServerListener.DialContext)
 	require.NoError(t, err)
 	t.Cleanup(func() {
-		assert.NoError(t, internalServerConn.Close())
+		assert.NoError(t, apiServerConn.Close())
 	})
 
 	f := agentk2kas_tunnel_agent.Factory{
-		InternalServerConn: internalServerConn,
+		InternalServerConn: apiServerConn,
 	}
 	config := &modagent.Config{
-		Log:     log,
-		API:     agentAPI,
-		KASConn: kasConn,
-		Server:  internalServer,
+		Log:       log,
+		API:       agentAPI,
+		KASConn:   kasConn,
+		APIServer: apiServer,
 	}
 	m, err := f.New(config)
 	require.NoError(t, err)
@@ -48,14 +48,14 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 				})
 			},
 			func(stage stager.Stage) {
-				// Start internal gRPC server.
-				agentStartInternalServer(stage, internalServer, internalListener)
+				// Start API gRPC server.
+				agentStartAPIServer(stage, apiServer, apiServerListener)
 			},
 		)
-	}, internalServer
+	}, apiServer
 }
 
-func agentConstructInternalServer(ctx context.Context) *grpc.Server {
+func agentConstructAPIServer(ctx context.Context) *grpc.Server {
 	return grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(ctx, 0)),
 		grpc.ChainStreamInterceptor(
@@ -67,9 +67,9 @@ func agentConstructInternalServer(ctx context.Context) *grpc.Server {
 	)
 }
 
-func agentStartInternalServer(stage stager.Stage, internalServer *grpc.Server, internalListener net.Listener) {
-	grpctool.StartServer(stage, internalServer, func() (net.Listener, error) {
-		return internalListener, nil
+func agentStartAPIServer(stage stager.Stage, apiServer *grpc.Server, apiServerListener net.Listener) {
+	grpctool.StartServer(stage, apiServer, func() (net.Listener, error) {
+		return apiServerListener, nil
 	}, func() {})
 }
 

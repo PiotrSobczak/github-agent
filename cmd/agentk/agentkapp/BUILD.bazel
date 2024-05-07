@@ -6,7 +6,7 @@ go_library(
     srcs = [
         "api.go",
         "app.go",
-        "app_internal_server.go",
+        "app_api_server.go",
         "doc.go",
         "leader_module_wrapper.go",
         "leader_runner.go",

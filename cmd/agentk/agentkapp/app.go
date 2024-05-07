@@ -147,12 +147,12 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	}
 	defer errz.SafeClose(kasConn, &retErr)
 
-	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(a.Log, tp, mp, p, streamProm, unaryProm)
+	// Construct API gRPC server
+	apiSrv, err := newAPIServer(a.Log, tp, mp, p, streamProm, unaryProm)
 	if err != nil {
 		return err
 	}
-	defer errz.SafeClose(internalSrv, &retErr)
+	defer errz.SafeClose(apiSrv, &retErr)
 
 	// Construct Kubernetes tools.
 	k8sFactory := util.NewFactory(a.K8sClientGetter)
@@ -184,7 +184,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	})
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(internalSrv.server, kasConn, internalSrv.inMemConn, k8sFactory, lr, reg, podID)
+	beforeServersModules, afterServersModules, err := a.constructModules(apiSrv.server, kasConn, apiSrv.inMemConn, k8sFactory, lr, reg, podID)
 	if err != nil {
 		return err
 	}
@@ -212,11 +212,11 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			stage.Go(beforeServersModulesRun)
 		},
 		func(stage stager.Stage) {
-			// Start internal gRPC server. It is used by internal modules, so it is shut down after them.
-			internalSrv.Start(stage)
+			// Start API gRPC server. It is used by some modules, so it is shut down after them.
+			apiSrv.Start(stage)
 		},
 		func(stage stager.Stage) {
-			// Start modules that use internal server.
+			// Start modules that use the API server.
 			stage.Go(afterServersModulesRun)
 		},
 		func(stage stager.Stage) {
@@ -254,7 +254,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 	}
 }
 
-func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalServerConn grpc.ClientConnInterface,
+func (a *App) constructModules(apiServer *grpc.Server, kasConn, internalServerConn grpc.ClientConnInterface,
 	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
@@ -297,7 +297,7 @@ func (a *App) constructModules(internalServer *grpc.Server, kasConn, internalSer
 			},
 			K8sUtilFactory:     k8sFactory,
 			KASConn:            kasConn,
-			Server:             internalServer,
+			APIServer:          apiServer,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,
 		})
