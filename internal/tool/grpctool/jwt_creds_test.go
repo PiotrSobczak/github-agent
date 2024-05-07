@@ -41,10 +41,10 @@ func TestJWTCredentialsProducesValidToken(t *testing.T) {
 
 	srv := grpc.NewServer(
 		grpc.ChainStreamInterceptor(
-			auther.StreamServerInterceptor,
+			auther.StreamServerInterceptor, //nolint: misspell
 		),
 		grpc.ChainUnaryInterceptor(
-			auther.UnaryServerInterceptor,
+			auther.UnaryServerInterceptor, //nolint: misspell
 		),
 	)
 	test.RegisterTestingServer(srv, &test.GRPCTestingServer{

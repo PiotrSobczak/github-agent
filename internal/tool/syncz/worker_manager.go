@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -33,6 +34,12 @@ func NewWorkerManager[ID comparable, C any](log *zap.Logger, fld func(ID) zap.Fi
 		equal:         equal,
 		workers:       map[ID]*workerHolder[ID, C]{},
 	}
+}
+
+func NewProtoWorkerManager[ID comparable, C proto.Message](log *zap.Logger, fld func(ID) zap.Field, workerFactory WorkerFactory[ID, C]) *WorkerManager[ID, C] {
+	return NewWorkerManager(log, fld, workerFactory, func(c1, c2 C) bool {
+		return proto.Equal(c1, c2)
+	})
 }
 
 func (m *WorkerManager[ID, C]) startNewWorker(source WorkSource[ID, C]) {

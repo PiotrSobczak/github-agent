@@ -630,7 +630,7 @@ linters:
     - godox
     - perfsprint
     - wrapcheck
-    - goerr113
+    - err113
     - depguard
     - protogetter
   presets:
