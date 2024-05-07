@@ -46,7 +46,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		connectionJitter,
 	))
 	descriptor := sync.OnceValue(func() *info.APIDescriptor {
-		return tunclient.APIDescriptor(config.Server)
+		return tunclient.APIDescriptor(config.APIServer)
 	})
 	return &module{
 		cm: tunclient.NewConnectionManager(

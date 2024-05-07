@@ -19,19 +19,19 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-type internalServer struct {
+type apiServer struct {
 	server        *grpc.Server
 	inMemConn     *grpc.ClientConn
 	inMemListener net.Listener
 }
 
-func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
-	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor) (*internalServer, error) {
-	// Internal gRPC client->listener pipe
+func newAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
+	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor) (*apiServer, error) {
+	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
-	// Construct connection to internal gRPC server
-	conn, err := grpc.NewClient("passthrough:internal-server",
+	// Construct connection to the API gRPC server
+	conn, err := grpc.NewClient("passthrough:api-server",
 		grpc.WithSharedWriteBuffer(true),
 		grpc.WithContextDialer(listener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
@@ -48,7 +48,7 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 			},
 		}
 	}
-	return &internalServer{
+	return &apiServer{
 		server: grpc.NewServer(
 			grpc.StatsHandler(otelgrpc.NewServerHandler(
 				otelgrpc.WithTracerProvider(tp),
@@ -74,13 +74,13 @@ func newInternalServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 	}, nil
 }
 
-func (s *internalServer) Start(stage stager.Stage) {
+func (s *apiServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
 		return s.inMemListener, nil
 	}, func() {})
 }
 
-func (s *internalServer) Close() error {
+func (s *apiServer) Close() error {
 	return errors.Join(
 		s.inMemConn.Close(),     // first close the client
 		s.inMemListener.Close(), // then close the listener (if not closed already)

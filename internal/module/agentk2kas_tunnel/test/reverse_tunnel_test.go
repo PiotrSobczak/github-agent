@@ -277,7 +277,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 	defer cancel()
 
 	agentAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
-	runAgent, agentInternalServer := agentConstructComponents(ctx, t, kasConn, agentAPI)
+	runAgent, agentAPIServer := agentConstructComponents(ctx, t, kasConn, agentAPI)
 	agentInfo := testhelpers.AgentInfoObj()
 
 	serverRPCAPI.EXPECT().
@@ -292,7 +292,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 		UnregisterTunnel(gomock.Any(), gomock.Any()).
 		AnyTimes()
 
-	test.RegisterTestingServer(agentInternalServer, ats)
+	test.RegisterTestingServer(agentAPIServer, ats)
 
 	// Run all
 	g.Go(func() error {

@@ -37,10 +37,10 @@ type Config struct {
 	K8sUtilFactory util.Factory
 	// KASConn is the gRPC connection to gitlab-kas.
 	KASConn grpc.ClientConnInterface
-	// Server is a gRPC server that can be used to expose API endpoints to gitlab-kas and/or GitLab.
+	// APIServer is a gRPC server that can be used to expose API endpoints to gitlab-kas and/or GitLab.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	Server *grpc.Server
+	APIServer *grpc.Server
 	// AgentName is a string "gitlab-agent". Can be used as a user agent, server name, service name, etc.
 	AgentName string
 	// ServiceAccountName is a string defined by default as "gitlab-agent".
