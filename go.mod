@@ -4,7 +4,7 @@ go 1.21
 
 require (
 	cloud.google.com/go/profiler v0.4.0
-	github.com/ash2k/stager v0.3.0
+	github.com/ash2k/stager v0.4.0
 	github.com/bmatcuk/doublestar/v2 v2.0.4
 	github.com/envoyproxy/protoc-gen-validate v1.0.4
 	github.com/fluxcd/notification-controller/api v1.2.4
