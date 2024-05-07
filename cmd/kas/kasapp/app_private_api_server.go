@@ -260,7 +260,7 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 	}
 
 	// Construct in-memory connection to private API gRPC server
-	inMemConn, err := grpc.NewClient("passthrough:pipe",
+	inMemConn, err := grpc.NewClient("passthrough:private-server",
 		append([]grpc.DialOption{
 			grpc.WithContextDialer(dialer),
 			grpc.WithTransportCredentials(insecure.NewCredentials()),
