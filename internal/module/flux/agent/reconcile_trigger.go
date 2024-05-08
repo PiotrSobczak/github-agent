@@ -25,26 +25,26 @@ type reconcileTrigger interface {
 	reconcile(ctx context.Context, webhookPath string) error
 }
 
-type gitrepositoryReconcileTrigger struct {
+type gitRepositoryReconcileTrigger struct {
 	baseURL url.URL
 	rt      http.RoundTripper
 }
 
-func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIURL *url.URL, kubeAPIRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitrepositoryReconcileTrigger, error) {
+func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIURL *url.URL, kubeAPIRoundTripper http.RoundTripper, defaultRoundTripper http.RoundTripper) (*gitRepositoryReconcileTrigger, error) {
 	if kubeProxyAPIPathRegex.MatchString(cfgURL) {
 		u := *kubeAPIURL
 		u.Path = path.Join(u.Path, cfgURL)
-		return &gitrepositoryReconcileTrigger{baseURL: u, rt: kubeAPIRoundTripper}, nil
+		return &gitRepositoryReconcileTrigger{baseURL: u, rt: kubeAPIRoundTripper}, nil
 	} else {
 		u, err := url.Parse(cfgURL)
 		if err != nil {
 			return nil, err
 		}
-		return &gitrepositoryReconcileTrigger{baseURL: *u, rt: defaultRoundTripper}, nil
+		return &gitRepositoryReconcileTrigger{baseURL: *u, rt: defaultRoundTripper}, nil
 	}
 }
 
-func (t *gitrepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPath string) (retErr error) {
+func (t *gitRepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPath string) (retErr error) {
 	u := t.baseURL
 	u.Path = path.Join(u.Path, webhookPath)
 
