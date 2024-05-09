@@ -54,6 +54,10 @@ No changes.
 
 No changes.
 
+## 16.9.8 (2024-05-09)
+
+No changes.
+
 ## 16.9.7 (2024-05-07)
 
 ### Fixed (1 change)
