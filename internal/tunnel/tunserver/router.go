@@ -2,11 +2,8 @@ package tunserver
 
 import (
 	"context"
-	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
@@ -15,11 +12,6 @@ const (
 	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
 	// the gateway kas instances and not passed along to agentk.
 	RoutingHopPrefix = "kas-hop-"
-
-	routingDurationMetricName = "tunnel_routing_duration"
-	routingTimeoutMetricName  = "tunnel_routing_timeout_total"
-
-	routerTracerName = "tunnel-router"
 )
 
 type FindHandle interface {
@@ -33,9 +25,9 @@ type FindHandle interface {
 }
 
 type RouterPlugin interface {
-	// GatewayFinderForStream
+	// GatewayFinder finds a gateway tunserver to route the request through.
 	// It returns an error, compatible with gRPC status package.
-	GatewayFinderForStream(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
+	GatewayFinder(ctx context.Context, log *zap.Logger, method string) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
 	// FindTunnel starts searching for a tunnel to a matching tunclient.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
@@ -45,71 +37,21 @@ type RouterPlugin interface {
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
 type Router struct {
-	plugin RouterPlugin
-	// internalServer is the internal gRPC server for use inside of kas.
+	Plugin RouterPlugin
+	// PrivateAPIServer is the gRPC server that other kas instances can talk to.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	internalServer grpc.ServiceRegistrar
-	// privateAPIServer is the gRPC server that other kas instances can talk to.
-	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	privateAPIServer  grpc.ServiceRegistrar
-	tracer            trace.Tracer
-	routingDuration   otelmetric.Float64Histogram
-	routingTimeout    otelmetric.Int64Counter
-	tunnelFindTimeout time.Duration
-}
-
-func NewRouter(plugin RouterPlugin,
-	internalServer, privateAPIServer grpc.ServiceRegistrar,
-	tunnelFindTimeout time.Duration, tp trace.TracerProvider, dm otelmetric.Meter) (*Router, error) {
-	routingDuration, timeoutCounter, err := constructKASRoutingMetrics(dm)
-	if err != nil {
-		return nil, err
-	}
-	return &Router{
-		plugin:            plugin,
-		internalServer:    internalServer,
-		privateAPIServer:  privateAPIServer,
-		tracer:            tp.Tracer(routerTracerName),
-		routingDuration:   routingDuration,
-		routingTimeout:    timeoutCounter,
-		tunnelFindTimeout: tunnelFindTimeout,
-	}, nil
-}
-
-func constructKASRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, error) {
-	hist, err := dm.Float64Histogram(
-		routingDurationMetricName,
-		otelmetric.WithUnit("s"),
-		otelmetric.WithDescription("The time it takes the tunnel router to find a suitable tunnel in seconds"),
-		otelmetric.WithExplicitBucketBoundaries(0.001, 0.004, 0.016, 0.064, 0.256, 1.024, 4.096, 16.384),
-	)
-	if err != nil {
-		return nil, nil, err
-	}
-	timeoutCounter, err := dm.Int64Counter(
-		routingTimeoutMetricName,
-		otelmetric.WithDescription("The total number of times routing timed out i.e. didn't find a suitable tunnel within allocated time"),
-	)
-	if err != nil {
-		return nil, nil, err
-	}
-	return hist, timeoutCounter, nil
+	PrivateAPIServer grpc.ServiceRegistrar
 }
 
 func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 	// 1. Munge the descriptor into the right shape:
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers
-	internalServerDesc := mungeDescriptor(desc, r.routeToGatewayTunserver)
 	privateAPIServerDesc := mungeDescriptor(desc, r.routeToTunclient)
 
-	// 2. Register on InternalServer gRPC server so that ReverseTunnelClient can be used in kas to send data to
-	//    this API within this kas instance. This kas instance then routes the stream to the gateway kas instance.
-	r.internalServer.RegisterService(internalServerDesc, nil)
-
-	// 3. Register on PrivateApiServer gRPC server so that this kas instance can act as the gateway kas instance
-	//    from above and then route to one of the matching connected agentk instances.
-	r.privateAPIServer.RegisterService(privateAPIServerDesc, nil)
+	// 2. Register on PrivateApiServer gRPC server so that this tunserver instance can act as the gateway tunserver instance
+	//    and route to one of the matching connected tunclient instances.
+	r.PrivateAPIServer.RegisterService(privateAPIServerDesc, nil)
 }
 
 func mungeDescriptor(in *grpc.ServiceDesc, handler grpc.StreamHandler) *grpc.ServiceDesc {

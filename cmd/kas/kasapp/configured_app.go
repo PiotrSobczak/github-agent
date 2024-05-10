@@ -253,13 +253,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		return fmt.Errorf("API server: %w", err)
 	}
 
-	// Construct internal gRPC server
-	internalSrv, err := newInternalServer(tp, mp, p, rpcAPIFactory, probeRegistry, grpcServerErrorReporter) //nolint: contextcheck
-	if err != nil {
-		return err
-	}
-	defer errz.SafeClose(internalSrv, &retErr)
-
 	// Kas to agentk router
 	pollConfig := retry.NewPollConfigFactory(routingAttemptInterval, retry.NewExponentialBackoffFactory(
 		routingInitBackoff,
@@ -269,22 +262,18 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingJitter,
 	))
 	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, dt, pollConfig, routingCachePeriod)
-	kasToAgentRouter, err := tunserver.NewRouter(
-		&agentk2kas_router.RouterPlugin{
-			KASPool:               privateAPISrv.kasPool,
-			GatewayQuerier:        gatewayQuerier,
-			TunnelRegistry:        agentSrv.tunnelRegistry,
-			OwnPrivateAPIURL:      privateAPISrv.ownURL,
-			PollConfig:            pollConfig,
-			TryNewGatewayInterval: routingTryNewKASInterval,
-		},
-		internalSrv.server,
-		privateAPISrv,
-		routingTunnelFindTimeout,
-		tp,
-		dm)
-	if err != nil {
-		return err
+	routerPlugin := &agentk2kas_router.RouterPlugin{
+		KASPool:               privateAPISrv.kasPool,
+		GatewayQuerier:        gatewayQuerier,
+		API:                   srvAPI,
+		TunnelRegistry:        agentSrv.tunnelRegistry,
+		OwnPrivateAPIURL:      privateAPISrv.ownURL,
+		PollConfig:            pollConfig,
+		TryNewGatewayInterval: routingTryNewKASInterval,
+	}
+	kasToAgentRouter := &tunserver.Router{
+		Plugin:           routerPlugin,
+		PrivateAPIServer: privateAPISrv,
 	}
 
 	// Gitaly client
@@ -295,7 +284,18 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(gitalyClientPool, &retErr)
 
 	// kas->agentk connection pool
-	agentPool := newAgentConnPool(internalSrv.inMemConn)
+	routingClientConn, err := tunserver.NewRoutingClientConn(
+		a.Log,
+		srvAPI,
+		routerPlugin,
+		tp,
+		dm,
+		routingTunnelFindTimeout,
+	)
+	if err != nil {
+		return err
+	}
+	agentPool := newAgentConnPool(routingClientConn)
 
 	// Usage tracker
 	usageTracker := usage_metrics.NewUsageTracker()
@@ -393,12 +393,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, beforeServersModules)
-		},
-		// Start internal gRPC server. This one must be shut down after all other servers have stopped to ensure
-		// it's impossible for them to make a request to the internal server and get a failure because
-		// it has stopped already.
-		func(stage stager.Stage) {
-			internalSrv.Start(stage)
 		},
 		// Start other gRPC servers.
 		func(stage stager.Stage) { //nolint:contextcheck
