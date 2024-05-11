@@ -65,7 +65,6 @@ go_library(
         "@io_k8s_client_go//tools/record",
         "@io_k8s_klog_v2//:klog",
         "@io_k8s_kubectl//pkg/cmd/util",
-        "@io_k8s_sigs_controller_runtime//pkg/log",
         "@io_nhooyr_websocket//:websocket",
         "@io_opentelemetry_go_contrib_instrumentation_google_golang_org_grpc_otelgrpc//:otelgrpc",
         "@io_opentelemetry_go_otel//:otel",

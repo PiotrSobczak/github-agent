@@ -67,7 +67,6 @@ import (
 	"k8s.io/klog/v2"
 	"k8s.io/kubectl/pkg/cmd/util"
 	"nhooyr.io/websocket"
-	"sigs.k8s.io/controller-runtime/pkg/log"
 )
 
 const (
@@ -508,7 +507,6 @@ func NewCommand() *cobra.Command {
 			logrLogger := zapr.NewLogger(a.Log)
 			// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 			klog.SetLogger(logrLogger)
-			log.SetLogger(logrLogger) // controller-runtime is a special snowflake, why not use klog like all of Kubernetes?!
 			otel.SetLogger(logrLogger)
 			otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
 
