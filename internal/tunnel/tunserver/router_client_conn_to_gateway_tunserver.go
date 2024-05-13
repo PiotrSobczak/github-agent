@@ -74,6 +74,12 @@ func (c *RoutingClientConn) Invoke(ctx context.Context, method string, args any,
 	}
 	err = stream.SendMsg(args)
 	if err != nil {
+		if err == io.EOF { //nolint:errorlint
+			// It's useless to return the EOF error as the calling code has no means to get the actual server error.
+			// So, while this behavior is different from gRPC, we do the right thing here - get and return the actual error.
+			// See https://github.com/grpc/grpc-go/issues/7230 for more info.
+			return stream.RecvMsg(reply) // return the actual underlying error
+		}
 		return err
 	}
 	err = stream.CloseSend() // We send close send even for unary RPCs.
