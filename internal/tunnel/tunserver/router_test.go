@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -25,7 +26,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -34,7 +34,6 @@ import (
 )
 
 var (
-	_ grpc.StreamHandler = (*Router)(nil).routeToGatewayTunserver
 	_ grpc.StreamHandler = (*Router)(nil).routeToTunclient
 	_ DataCallback       = (*wrappingCallback)(nil)
 )
@@ -233,8 +232,13 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
-	internalServerListener := grpctool.NewDialListener()
-	defer internalServerListener.Close()
+	api := mock_modshared.NewMockAPI(ctrl)
+	api.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
+		Do(func(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
+			log.Info(msg, logz.Error(err))
+		}).
+		AnyTimes()
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
 	defer privateAPIServerListener.Close()
@@ -250,26 +254,8 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
-		rpcAPI.EXPECT().
-			Log().
-			Return(log).
-			AnyTimes()
-		rpcAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-			AnyTimes()
 		return rpcAPI
 	}
-
-	internalServer := grpc.NewServer(
-		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
-		grpc.ChainStreamInterceptor(
-			modshared.StreamRPCAPIInterceptor(factory),
-		),
-		grpc.ChainUnaryInterceptor(
-			modshared.UnaryRPCAPIInterceptor(factory),
-		),
-		grpc.ForceServerCodec(grpctool.RawCodec{}),
-	)
 	privateAPIServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
@@ -298,59 +284,44 @@ func TestRouter_FindTunnelTimeout(t *testing.T) {
 	}()
 	rp := NewMockRouterPlugin(ctrl)
 	rp.EXPECT().
-		GatewayFinderForStream(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
-			ctx := stream.Context()
-			l := rpcAPI.Log()
-			md, _ := metadata.FromIncomingContext(ctx)
+		GatewayFinder(gomock.Any(), gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctx context.Context, log *zap.Logger, method string) (GatewayFinder, *zap.Logger, int64, error) {
 			gf := NewGatewayFinder(
-				l,
+				ctx,
+				log,
 				kasPool,
 				querier,
-				rpcAPI,
-				grpc.ServerTransportStreamFromContext(ctx).Method(),
+				api,
+				method,
 				"grpc://"+privateAPIServerListener.Addr().String(),
 				testhelpers.AgentID,
-				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
 				20*time.Millisecond,
 			)
-			return gf, l, testhelpers.AgentID, nil
+			return gf, log, testhelpers.AgentID, nil
 		})
 
 	r := &Router{
-		plugin:            rp,
-		internalServer:    internalServer,
-		privateAPIServer:  privateAPIServer,
-		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
-		routingDuration:   routingDuration,
-		routingTimeout:    routingTimeout,
-		tunnelFindTimeout: 100 * time.Millisecond,
+		Plugin:           rp,
+		PrivateAPIServer: privateAPIServer,
 	}
 	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
 	var wg wait.Group
 	defer wg.Wait()
-	defer internalServer.GracefulStop()
 	defer privateAPIServer.GracefulStop()
-	wg.Start(func() {
-		assert.NoError(t, internalServer.Serve(internalServerListener))
-	})
 	wg.Start(func() {
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
-	internalServerConn, err := grpc.NewClient("passthrough:internal-server",
-		grpc.WithContextDialer(internalServerListener.DialContext),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainStreamInterceptor(
-			grpctool.StreamClientValidatingInterceptor,
-		),
-		grpc.WithChainUnaryInterceptor(
-			grpctool.UnaryClientValidatingInterceptor,
-		),
-	)
-	require.NoError(t, err)
-	defer internalServerConn.Close()
-	client := test.NewTestingClient(internalServerConn)
+	routingConn := &RoutingClientConn{
+		log:               log,
+		api:               api,
+		plugin:            rp,
+		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
+		routingDuration:   routingDuration,
+		routingTimeout:    routingTimeout,
+		tunnelFindTimeout: time.Second,
+	}
+	client := test.NewTestingClient(routingConn)
 	routingMeta := routingMetadata()
 	ctx := metadata.NewOutgoingContext(context.Background(), routingMeta)
 	_, err = client.RequestResponse(ctx, &test.Request{})
@@ -409,9 +380,8 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
-	internalServerListener := grpctool.NewDialListener()
-	defer internalServerListener.Close()
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
 	defer privateAPIServerListener.Close()
@@ -420,26 +390,9 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		CachedGatewayURLs(testhelpers.AgentID)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
-		rpcAPI.EXPECT().
-			Log().
-			Return(log).
-			AnyTimes()
-		rpcAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-			AnyTimes()
 		return rpcAPI
 	}
 
-	internalServer := grpc.NewServer(
-		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
-		grpc.ChainStreamInterceptor(
-			modshared.StreamRPCAPIInterceptor(factory),
-		),
-		grpc.ChainUnaryInterceptor(
-			modshared.UnaryRPCAPIInterceptor(factory),
-		),
-		grpc.ForceServerCodec(grpctool.RawCodec{}),
-	)
 	privateAPIServer := grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(context.Background(), 0)),
 		grpc.ChainStreamInterceptor(
@@ -464,25 +417,22 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	}()
 	rp := NewMockRouterPlugin(ctrl)
 	rp.EXPECT().
-		GatewayFinderForStream(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
-			ctx := stream.Context()
-			l := rpcAPI.Log()
-			md, _ := metadata.FromIncomingContext(ctx)
+		GatewayFinder(gomock.Any(), gomock.Any(), gomock.Any()).
+		DoAndReturn(func(ctx context.Context, log *zap.Logger, method string) (GatewayFinder, *zap.Logger, int64, error) {
 			gf := NewGatewayFinder(
-				l,
+				ctx,
+				log,
 				kasPool,
 				querier,
-				rpcAPI,
-				grpc.ServerTransportStreamFromContext(ctx).Method(),
+				api,
+				method,
 				"grpc://"+privateAPIServerListener.Addr().String(),
 				testhelpers.AgentID,
-				metadata.NewOutgoingContext(ctx, md),
 				testhelpers.NewPollConfig(time.Minute),
 				// We don't want any nondeterministic polls to other KAS
 				5*time.Second,
 			)
-			return gf, l, testhelpers.AgentID, nil
+			return gf, log, testhelpers.AgentID, nil
 		})
 	gomock.InOrder(
 		rp.EXPECT().
@@ -496,38 +446,26 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	)
 
 	r := &Router{
+		Plugin:           rp,
+		PrivateAPIServer: privateAPIServer,
+	}
+	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
+	var wg wait.Group
+	defer wg.Wait()
+	defer privateAPIServer.GracefulStop()
+	wg.Start(func() {
+		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
+	})
+	routingConn := &RoutingClientConn{
+		log:               log,
+		api:               api,
 		plugin:            rp,
-		internalServer:    internalServer,
-		privateAPIServer:  privateAPIServer,
 		tracer:            tracenoop.NewTracerProvider().Tracer(routerTracerName),
 		routingDuration:   kasRoutingDuration,
 		routingTimeout:    kasRoutingTimeout,
 		tunnelFindTimeout: 20 * time.Second,
 	}
-	r.RegisterTunclientAPI(&test.Testing_ServiceDesc)
-	var wg wait.Group
-	defer wg.Wait()
-	defer internalServer.GracefulStop()
-	defer privateAPIServer.GracefulStop()
-	wg.Start(func() {
-		assert.NoError(t, internalServer.Serve(internalServerListener))
-	})
-	wg.Start(func() {
-		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
-	})
-	internalServerConn, err := grpc.NewClient("passthrough:internal-server",
-		grpc.WithContextDialer(internalServerListener.DialContext),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainStreamInterceptor(
-			grpctool.StreamClientValidatingInterceptor,
-		),
-		grpc.WithChainUnaryInterceptor(
-			grpctool.UnaryClientValidatingInterceptor,
-		),
-	)
-	require.NoError(t, err)
-	defer internalServerConn.Close()
-	client := test.NewTestingClient(internalServerConn)
+	client := test.NewTestingClient(routingConn)
 	runTest(client)
 }
 

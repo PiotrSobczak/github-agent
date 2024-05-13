@@ -9,40 +9,40 @@ import (
 )
 
 type agentConnPool struct {
-	internalServerConn grpc.ClientConnInterface
+	routingConn grpc.ClientConnInterface
 }
 
-func newAgentConnPool(internalServerConn grpc.ClientConnInterface) *agentConnPool {
+func newAgentConnPool(routingConn grpc.ClientConnInterface) *agentConnPool {
 	return &agentConnPool{
-		internalServerConn: internalServerConn,
+		routingConn: routingConn,
 	}
 }
 
 func (p *agentConnPool) Get(agentID int64) grpc.ClientConnInterface {
-	return &internalServerConnWrapper{
-		delegate: p.internalServerConn,
+	return &routingMetadataWrapper{
+		delegate: p.routingConn,
 		agentID:  agentID,
 	}
 }
 
 var (
-	_ grpc.ClientConnInterface = (*internalServerConnWrapper)(nil)
+	_ grpc.ClientConnInterface = (*routingMetadataWrapper)(nil)
 )
 
-type internalServerConnWrapper struct {
+type routingMetadataWrapper struct {
 	delegate grpc.ClientConnInterface
 	agentID  int64
 }
 
-func (w *internalServerConnWrapper) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {
+func (w *routingMetadataWrapper) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {
 	return w.delegate.Invoke(w.setRoutingMetadata(ctx), method, args, reply, opts...)
 }
 
-func (w *internalServerConnWrapper) NewStream(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+func (w *routingMetadataWrapper) NewStream(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 	return w.delegate.NewStream(w.setRoutingMetadata(ctx), desc, method, opts...)
 }
 
-func (w *internalServerConnWrapper) setRoutingMetadata(ctx context.Context) context.Context {
+func (w *routingMetadataWrapper) setRoutingMetadata(ctx context.Context) context.Context {
 	md, _ := metadata.FromOutgoingContext(ctx)
 	md = agentk2kas_router.SetRoutingMetadata(md, w.agentID)
 	return metadata.NewOutgoingContext(ctx, md)

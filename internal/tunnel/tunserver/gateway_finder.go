@@ -16,7 +16,19 @@ import (
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/encoding"
+	"google.golang.org/grpc/encoding/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 	"k8s.io/apimachinery/pkg/util/wait"
+)
+
+const (
+	tunnelReadyFieldNumber protoreflect.FieldNumber = 1
+	headerFieldNumber      protoreflect.FieldNumber = 2
+	messageFieldNumber     protoreflect.FieldNumber = 3
+	trailerFieldNumber     protoreflect.FieldNumber = 4
+	errorFieldNumber       protoreflect.FieldNumber = 5
+	noTunnelFieldNumber    protoreflect.FieldNumber = 6
 )
 
 var (
@@ -27,6 +39,7 @@ var (
 
 	// tunnelReadySentinelError is a sentinel error value to make stream visitor exit early.
 	tunnelReadySentinelError = errors.New("")
+	protoCodec               = encoding.GetCodec(proto.Name)
 )
 
 type connAttempt struct {
@@ -36,13 +49,8 @@ type connAttempt struct {
 type ReadyGateway struct {
 	URL          string
 	Stream       grpc.ClientStream
-	Conn         grpctool.PoolConn
 	StreamCancel context.CancelFunc
-}
-
-func (g ReadyGateway) Done() {
-	g.StreamCancel()
-	g.Conn.Done()
+	Codec        encoding.Codec
 }
 
 // PollGatewayURLsCallback is called periodically with found kas URLs for a particular agent id.
@@ -58,14 +66,14 @@ type GatewayFinder interface {
 }
 
 type gatewayFinder struct {
+	outgoingCtx           context.Context
 	log                   *zap.Logger
 	gatewayPool           grpctool.PoolInterface
 	gatewayQuerier        PollingGatewayURLQuerier
-	rpcAPI                modshared.RPCAPI
+	api                   modshared.API
 	fullMethod            string // /service/method
 	ownPrivateAPIURL      string
 	agentID               int64
-	outgoingCtx           context.Context
 	pollConfig            retry.PollConfigFactory
 	foundGateway          chan ReadyGateway
 	noTunnel              chan struct{}
@@ -79,18 +87,18 @@ type gatewayFinder struct {
 	done        bool                   // successfully done searching
 }
 
-func NewGatewayFinder(log *zap.Logger, gatewayPool grpctool.PoolInterface, gatewayQuerier PollingGatewayURLQuerier,
-	rpcAPI modshared.RPCAPI, fullMethod string, ownPrivateAPIURL string, agentID int64, outgoingCtx context.Context,
-	pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
+func NewGatewayFinder(outgoingCtx context.Context, log *zap.Logger, gatewayPool grpctool.PoolInterface,
+	gatewayQuerier PollingGatewayURLQuerier, api modshared.API, fullMethod string, ownPrivateAPIURL string,
+	agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
 	return &gatewayFinder{
+		outgoingCtx:           outgoingCtx,
 		log:                   log,
 		gatewayPool:           gatewayPool,
 		gatewayQuerier:        gatewayQuerier,
-		rpcAPI:                rpcAPI,
+		api:                   api,
 		fullMethod:            fullMethod,
 		ownPrivateAPIURL:      ownPrivateAPIURL,
 		agentID:               agentID,
-		outgoingCtx:           outgoingCtx,
 		pollConfig:            pollConfig,
 		tryNewGatewayInterval: tryNewGatewayInterval,
 		foundGateway:          make(chan ReadyGateway),
@@ -202,7 +210,7 @@ func (f *gatewayFinder) tryGatewayLocked(gatewayURL string) {
 }
 
 func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
-	log := f.log.With(logz.KASURL(gatewayURL))
+	log := f.log.With(logz.GatewayURL(gatewayURL))
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false
@@ -218,7 +226,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}()
 		gatewayConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
 		if err != nil {
-			f.rpcAPI.HandleProcessingError(log, f.agentID, "Failed to dial gateway tunserver", err)
+			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "Failed to dial gateway tunserver", err)
 			return nil, retry.Backoff
 		}
 		defer func() {
@@ -232,11 +240,10 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			attemptCtx,
 			&proxyStreamDesc,
 			f.fullMethod,
-			grpc.ForceCodec(grpctool.RawCodecWithProtoFallback{}),
 			grpc.WaitForReady(true),
 		)
 		if err != nil {
-			f.rpcAPI.HandleProcessingError(log, f.agentID, "Failed to open a new stream to gateway tunserver", err)
+			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "Failed to open a new stream to gateway tunserver", err)
 			return nil, retry.Backoff
 		}
 
@@ -268,7 +275,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		case tunnelReadySentinelError:
 			// fallthrough
 		default:
-			f.rpcAPI.HandleProcessingError(log, f.agentID, "RecvMsg(GatewayResponse)", err)
+			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "RecvMsg(GatewayResponse)", err)
 			return nil, retry.Backoff
 		}
 
@@ -286,7 +293,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
-			_ = f.rpcAPI.HandleIOError(log, "SendMsg(StartStreaming)", err)
+			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "SendMsg(StartStreaming)", err)
 			return nil, retry.Backoff
 		}
 		f.done = true
@@ -295,13 +302,14 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		rt := ReadyGateway{
 			URL:          gatewayURL,
 			Stream:       gatewayStream,
-			Conn:         gatewayConn,
 			StreamCancel: cancel,
+			Codec:        protoCodec,
 		}
 		select {
 		case <-attemptCtx.Done():
 		case f.foundGateway <- rt:
 			success = true
+			context.AfterFunc(attemptCtx, gatewayConn.Done)
 		}
 		return nil, retry.Done
 	})

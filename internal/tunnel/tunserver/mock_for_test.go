@@ -552,10 +552,10 @@ func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, m
 	return c
 }
 
-// GatewayFinderForStream mocks base method.
-func (m *MockRouterPlugin) GatewayFinderForStream(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error) {
+// GatewayFinder mocks base method.
+func (m *MockRouterPlugin) GatewayFinder(arg0 context.Context, arg1 *zap.Logger, arg2 string) (GatewayFinder, *zap.Logger, int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GatewayFinderForStream", arg0, arg1)
+	ret := m.ctrl.Call(m, "GatewayFinder", arg0, arg1, arg2)
 	ret0, _ := ret[0].(GatewayFinder)
 	ret1, _ := ret[1].(*zap.Logger)
 	ret2, _ := ret[2].(int64)
@@ -563,32 +563,32 @@ func (m *MockRouterPlugin) GatewayFinderForStream(arg0 grpc.ServerStream, arg1 m
 	return ret0, ret1, ret2, ret3
 }
 
-// GatewayFinderForStream indicates an expected call of GatewayFinderForStream.
-func (mr *MockRouterPluginMockRecorder) GatewayFinderForStream(arg0, arg1 any) *MockRouterPluginGatewayFinderForStreamCall {
+// GatewayFinder indicates an expected call of GatewayFinder.
+func (mr *MockRouterPluginMockRecorder) GatewayFinder(arg0, arg1, arg2 any) *MockRouterPluginGatewayFinderCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GatewayFinderForStream", reflect.TypeOf((*MockRouterPlugin)(nil).GatewayFinderForStream), arg0, arg1)
-	return &MockRouterPluginGatewayFinderForStreamCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GatewayFinder", reflect.TypeOf((*MockRouterPlugin)(nil).GatewayFinder), arg0, arg1, arg2)
+	return &MockRouterPluginGatewayFinderCall{Call: call}
 }
 
-// MockRouterPluginGatewayFinderForStreamCall wrap *gomock.Call
-type MockRouterPluginGatewayFinderForStreamCall struct {
+// MockRouterPluginGatewayFinderCall wrap *gomock.Call
+type MockRouterPluginGatewayFinderCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginGatewayFinderForStreamCall) Return(arg0 GatewayFinder, arg1 *zap.Logger, arg2 int64, arg3 error) *MockRouterPluginGatewayFinderForStreamCall {
+func (c *MockRouterPluginGatewayFinderCall) Return(arg0 GatewayFinder, arg1 *zap.Logger, arg2 int64, arg3 error) *MockRouterPluginGatewayFinderCall {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginGatewayFinderForStreamCall) Do(f func(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderForStreamCall {
+func (c *MockRouterPluginGatewayFinderCall) Do(f func(context.Context, *zap.Logger, string) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginGatewayFinderForStreamCall) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderForStreamCall {
+func (c *MockRouterPluginGatewayFinderCall) DoAndReturn(f func(context.Context, *zap.Logger, string) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

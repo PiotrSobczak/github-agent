@@ -9,7 +9,6 @@ go_library(
         "app.go",
         "app_agent_server.go",
         "app_api_server.go",
-        "app_internal_server.go",
         "app_private_api_server.go",
         "configured_app.go",
         "defaulting.go",

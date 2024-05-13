@@ -1,6 +1,7 @@
 package router
 
 import (
+	"context"
 	"strconv"
 	"time"
 
@@ -30,30 +31,30 @@ const (
 type RouterPlugin struct {
 	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
+	API                   modshared.API
 	TunnelRegistry        *Registry
 	OwnPrivateAPIURL      string
 	PollConfig            retry.PollConfigFactory
 	TryNewGatewayInterval time.Duration
 }
 
-func (p *RouterPlugin) GatewayFinderForStream(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
-	ctx := stream.Context()
-	md, _ := metadata.FromIncomingContext(ctx)
+func (p *RouterPlugin) GatewayFinder(ctx context.Context, log *zap.Logger, method string) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
+	md, _ := metadata.FromOutgoingContext(ctx)
 	agentID, err := agentIDFromMeta(md)
 	if err != nil {
 		return nil, nil, 0, err // returns gRPC status error
 	}
 
-	log := rpcAPI.Log().With(logz.AgentID(agentID))
+	log = log.With(logz.AgentID(agentID))
 	gf := tunserver.NewGatewayFinder(
+		ctx,
 		log,
 		p.KASPool,
 		p.GatewayQuerier,
-		rpcAPI,
-		grpc.ServerTransportStreamFromContext(ctx).Method(),
+		p.API,
+		method,
 		p.OwnPrivateAPIURL,
 		agentID,
-		metadata.NewOutgoingContext(ctx, md),
 		p.PollConfig,
 		p.TryNewGatewayInterval,
 	)
