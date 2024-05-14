@@ -78,7 +78,6 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/time/rate"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
 	_ "google.golang.org/grpc/encoding/gzip" // Install the gzip compressor
 	"google.golang.org/grpc/stats"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -878,17 +877,6 @@ func gitlabBuildInfoGauge(m otelmetric.Meter) error {
 		}),
 	)
 	return err
-}
-
-func maybeTLSCreds(certFile, keyFile string) ([]grpc.ServerOption, error) {
-	config, err := tlstool.MaybeDefaultServerTLSConfig(certFile, keyFile)
-	if err != nil {
-		return nil, err
-	}
-	if config != nil {
-		return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
-	}
-	return nil, nil
 }
 
 func kasServerName() string {

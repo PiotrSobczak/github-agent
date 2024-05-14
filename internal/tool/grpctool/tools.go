@@ -10,8 +10,10 @@ import (
 	"github.com/ash2k/stager"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
@@ -183,4 +185,15 @@ func HostWithPort(u *url.URL) string {
 		// Function called with unknown scheme, just return the original host.
 		return u.Host
 	}
+}
+
+func MaybeTLSCreds(certFile, keyFile string) ([]grpc.ServerOption, error) {
+	config, err := tlstool.MaybeDefaultServerTLSConfig(certFile, keyFile)
+	if err != nil {
+		return nil, err
+	}
+	if config != nil {
+		return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
+	}
+	return nil, nil
 }

@@ -553,12 +553,12 @@ func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelCl
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
 	tunnel := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
 	c := &Connection{
-		Log:                zaptest.NewLogger(t),
-		Descriptor:         descriptor(),
-		Client:             client,
-		InternalServerConn: conn,
-		OnIdle:             func(c ConnectionInterface) {},
-		OnActive:           func(c ConnectionInterface) {},
+		Log:           zaptest.NewLogger(t),
+		Descriptor:    descriptor(),
+		Client:        client,
+		OwnServerConn: conn,
+		OnIdle:        func(c ConnectionInterface) {},
+		OnActive:      func(c ConnectionInterface) {},
 	}
 	return client, conn, tunnel, c
 }

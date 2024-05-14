@@ -36,13 +36,14 @@ type ConnectionInterface interface {
 }
 
 type Connection struct {
-	Log                *zap.Logger
-	Descriptor         *info.APIDescriptor
-	Client             rpc.ReverseTunnelClient
-	InternalServerConn grpc.ClientConnInterface
-	PollConfig         retry.PollConfigFactory
-	OnActive           func(ConnectionInterface)
-	OnIdle             func(ConnectionInterface)
+	Log        *zap.Logger
+	Descriptor *info.APIDescriptor
+	Client     rpc.ReverseTunnelClient
+	// OwnServerConn is a connection to the gRPC server tunclient tunnels requests to.
+	OwnServerConn grpc.ClientConnInterface
+	PollConfig    retry.PollConfigFactory
+	OnActive      func(ConnectionInterface)
+	OnIdle        func(ConnectionInterface)
 }
 
 func (c *Connection) Run(attemptCtx, pollCtx context.Context) {
@@ -93,7 +94,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 		grpctool.WithCallback(requestInfoNumber, func(reqInfo *rpc.RequestInfo) error {
 			c.OnActive(c)
 			outgoingCtx := metadata.NewOutgoingContext(ctx, reqInfo.Metadata())
-			clientStream, err = c.InternalServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
+			clientStream, err = c.OwnServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
 			if err != nil {
 				return fmt.Errorf("NewStream(): %w", err)
 			}
@@ -103,7 +104,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 			stopPropagation()
 			g.Go(func() error {
 				// pipe internal client -> tunnel
-				return pipeInternalClientIntoTunnel(tunnel, clientStream)
+				return pipeClientIntoTunnel(tunnel, clientStream)
 			})
 			return nil
 		}),
@@ -137,7 +138,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 	return err1
 }
 
-func pipeInternalClientIntoTunnel(tunnel rpc.ReverseTunnel_ConnectClient, clientStream grpc.ClientStream) error {
+func pipeClientIntoTunnel(tunnel rpc.ReverseTunnel_ConnectClient, clientStream grpc.ClientStream) error {
 	header, err := clientStream.Header()
 	if err != nil {
 		return sendErrorToTunnel(err, tunnel)

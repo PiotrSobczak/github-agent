@@ -29,7 +29,7 @@ const (
 )
 
 type Factory struct {
-	InternalServerConn grpc.ClientConnInterface
+	APIServerConn grpc.ClientConnInterface
 }
 
 func (f *Factory) IsProducingLeaderModules() bool {
@@ -56,13 +56,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			maxIdleTime,
 			func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
 				return &tunclient.Connection{
-					Log:                config.Log,
-					Descriptor:         descriptor(),
-					Client:             rtClient,
-					InternalServerConn: f.InternalServerConn,
-					PollConfig:         pollConfig,
-					OnActive:           onActive,
-					OnIdle:             onIdle,
+					Log:           config.Log,
+					Descriptor:    descriptor(),
+					Client:        rtClient,
+					OwnServerConn: f.APIServerConn,
+					PollConfig:    pollConfig,
+					OnActive:      onActive,
+					OnIdle:        onIdle,
 				}
 			},
 		),
