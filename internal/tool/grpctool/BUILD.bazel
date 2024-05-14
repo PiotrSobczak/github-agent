@@ -15,6 +15,7 @@ go_proto_generate(
 go_library(
     name = "grpctool",
     srcs = [
+        "aggregate_server.go",
         "client_limiting.go",
         "client_validator.go",
         "dial_listener.go",
@@ -67,6 +68,7 @@ go_library(
         "@org_golang_google_grpc//encoding/proto",
         "@org_golang_google_grpc//keepalive",
         "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//reflection",
         "@org_golang_google_grpc//stats",
         "@org_golang_google_grpc//status",
         "@org_golang_google_protobuf//proto",

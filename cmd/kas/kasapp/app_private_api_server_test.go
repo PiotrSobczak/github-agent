@@ -6,11 +6,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc"
-)
-
-var (
-	_ grpc.ServiceRegistrar = (*privateAPIServer)(nil)
 )
 
 func TestConstructOwnUrl(t *testing.T) {

@@ -47,7 +47,8 @@ type privateAPIServer struct {
 	log           *zap.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
 	ownURL        string
-	server        *grpc.Server
+	server        grpctool.GRPCServer
+	listenServer  *grpc.Server
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
 	kasPool       grpctool.PoolInterface
@@ -103,7 +104,8 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		log:           log,
 		listenCfg:     listenCfg,
 		ownURL:        ownURL,
-		server:        server,
+		server:        grpctool.AggregateServer{server, inMemServer},
+		listenServer:  server,
 		inMemServer:   inMemServer,
 		inMemListener: listener,
 		kasPool:       kasPool,
@@ -123,7 +125,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 			s.log.Error("Failed to close KAS connection pool", logz.Error(err))
 		}
 	})
-	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
+	grpctool.StartServer(stage, s.listenServer, func() (net.Listener, error) {
 		lis, err := nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
 		if err != nil {
 			return nil, err
@@ -153,12 +155,6 @@ func (s *privateAPIServer) Close() error {
 		s.kasPool.Close(),       // first close the client
 		s.inMemListener.Close(), // then close the listener (if not closed already)
 	)
-}
-
-// RegisterService should be used rather than directly registering on the field servers.
-func (s *privateAPIServer) RegisterService(desc *grpc.ServiceDesc, impl interface{}) {
-	s.server.RegisterService(desc, impl)
-	s.inMemServer.RegisterService(desc, impl)
 }
 
 func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,

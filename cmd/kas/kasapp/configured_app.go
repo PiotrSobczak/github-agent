@@ -273,7 +273,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 	kasToAgentRouter := &tunserver.Router{
 		Plugin:           routerPlugin,
-		PrivateAPIServer: privateAPISrv,
+		PrivateAPIServer: privateAPISrv.server,
 	}
 
 	// Gitaly client
