@@ -14,7 +14,7 @@ var (
 	errorType = reflect.TypeOf((*error)(nil)).Elem()
 )
 
-type config struct {
+type svConfig struct {
 	reflectMessage            protoreflect.Message
 	goMessageType             reflect.Type
 	oneof                     protoreflect.OneofDescriptor
@@ -28,11 +28,11 @@ type config struct {
 
 // StreamVisitorOption is an option for the visitor.
 // Must return nil or an error, compatible with the gRPC status package.
-type StreamVisitorOption func(*config) error
+type StreamVisitorOption func(*svConfig) error
 
 // WithEOFCallback sets a callback for end of stream.
 func WithEOFCallback(cb EOFCallback) StreamVisitorOption {
-	return func(c *config) error {
+	return func(c *svConfig) error {
 		c.eofCallback = cb
 		return nil
 	}
@@ -40,7 +40,7 @@ func WithEOFCallback(cb EOFCallback) StreamVisitorOption {
 
 // WithNotExpectingToGet is used to list fields that the caller is not expecting to get during this Visit() invocation.
 func WithNotExpectingToGet(code codes.Code, transitionTo ...protoreflect.FieldNumber) StreamVisitorOption {
-	return func(c *config) error {
+	return func(c *svConfig) error {
 		if len(transitionTo) == 0 {
 			return status.Error(codes.Internal, "at least one field number is required")
 		}
@@ -57,7 +57,7 @@ func WithNotExpectingToGet(code codes.Code, transitionTo ...protoreflect.FieldNu
 
 // WithCallback registers cb to be called when entering transitionTo when parsing the stream. Only one callback can be registered per target
 func WithCallback(transitionTo protoreflect.FieldNumber, cb MessageCallback) StreamVisitorOption {
-	return func(c *config) error {
+	return func(c *svConfig) error {
 		cbType := reflect.TypeOf(cb)
 		if cbType.Kind() != reflect.Func {
 			return status.Errorf(codes.Internal, "cb must be a function, got: %T", cb)
@@ -104,13 +104,13 @@ func WithCallback(transitionTo protoreflect.FieldNumber, cb MessageCallback) Str
 // WithStartState allows to specify a custom automata start state.
 // The visitor then acts as if it has just visited field with startState number.
 func WithStartState(startState protoreflect.FieldNumber) StreamVisitorOption {
-	return func(c *config) error {
+	return func(c *svConfig) error {
 		c.startState = startState
 		return nil
 	}
 }
 
-func checkField(c *config, transitionTo protoreflect.FieldNumber) (protoreflect.FieldDescriptor, error) {
+func checkField(c *svConfig, transitionTo protoreflect.FieldNumber) (protoreflect.FieldDescriptor, error) {
 	if _, exists := c.notExpectingFields[transitionTo]; exists {
 		return nil, status.Errorf(codes.Internal, "field %d has already been marked as unexpected", transitionTo)
 	}

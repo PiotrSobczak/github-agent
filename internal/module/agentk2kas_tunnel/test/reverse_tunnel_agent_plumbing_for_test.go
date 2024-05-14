@@ -29,7 +29,7 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	})
 
 	f := agentk2kas_tunnel_agent.Factory{
-		InternalServerConn: apiServerConn,
+		APIServerConn: apiServerConn,
 	}
 	config := &modagent.Config{
 		Log:       log,

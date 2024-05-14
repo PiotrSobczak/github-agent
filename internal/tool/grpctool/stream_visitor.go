@@ -135,12 +135,12 @@ func (s *StreamVisitor) Visit(stream Stream, opts ...StreamVisitorOption) error 
 	}
 }
 
-func (s *StreamVisitor) applyOptions(opts []StreamVisitorOption) (config, error) {
+func (s *StreamVisitor) applyOptions(opts []StreamVisitorOption) (svConfig, error) {
 	cfg := s.defaultOptions()
 	for _, o := range opts {
 		err := o(&cfg)
 		if err != nil {
-			return config{}, err
+			return svConfig{}, err
 		}
 	}
 	// We only require reachable fields to have a callback
@@ -166,13 +166,13 @@ func (s *StreamVisitor) applyOptions(opts []StreamVisitorOption) (config, error)
 		if ok {
 			continue
 		}
-		return config{}, status.Errorf(codes.Internal, "no callback defined for field %s (%d)", field.FullName(), fieldNumber)
+		return svConfig{}, status.Errorf(codes.Internal, "no callback defined for field %s (%d)", field.FullName(), fieldNumber)
 	}
 	return cfg, nil
 }
 
-func (s *StreamVisitor) defaultOptions() config {
-	return config{
+func (s *StreamVisitor) defaultOptions() svConfig {
+	return svConfig{
 		reflectMessage:            s.reflectMessage,
 		goMessageType:             s.goMessageType,
 		oneof:                     s.oneof,

@@ -253,7 +253,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 	}
 }
 
-func (a *App) constructModules(apiServer *grpc.Server, kasConn, internalServerConn grpc.ClientConnInterface,
+func (a *App) constructModules(apiServer *grpc.Server, kasConn, apiServerConn grpc.ClientConnInterface,
 	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
@@ -272,7 +272,7 @@ func (a *App) constructModules(apiServer *grpc.Server, kasConn, internalServerCo
 		&manifestops.Factory{},
 		&starboard_vulnerability.Factory{},
 		&agentk2kas_tunnel_agent.Factory{
-			InternalServerConn: internalServerConn,
+			APIServerConn: apiServerConn,
 		},
 		&kubernetes_api_agent.Factory{},
 		&remote_development_agent.Factory{},

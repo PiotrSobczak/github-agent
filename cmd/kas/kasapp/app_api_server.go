@@ -42,7 +42,7 @@ func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 	if err != nil {
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
-	credsOpt, err := maybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
+	credsOpt, err := grpctool.MaybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
 		return nil, err
 	}
