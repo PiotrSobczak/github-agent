@@ -225,7 +225,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
+func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	return &moduleRunner{
 		log: a.Log,
 		configurationWatcher: &rpc.ConfigurationWatcher{
@@ -253,7 +253,7 @@ func (a *App) newModuleRunner(kasConn *grpc.ClientConn) *moduleRunner {
 	}
 }
 
-func (a *App) constructModules(apiServer *grpc.Server, kasConn, apiServerConn grpc.ClientConnInterface,
+func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServerConn grpc.ClientConnInterface,
 	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
