@@ -147,7 +147,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct API gRPC server
-	apiSrv, err := newAPIServer(a.Log, tp, mp, p, streamProm, unaryProm)
+	apiSrv, err := newInMemAPIServer(a.Log, tp, mp, p, streamProm, unaryProm)
 	if err != nil {
 		return err
 	}

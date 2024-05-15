@@ -19,14 +19,15 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-type apiServer struct {
+// inMemAPIServer represents agentk API that kas can talk to when running in agentk->kas tunnel mode.
+type inMemAPIServer struct {
 	server        *grpc.Server
 	inMemConn     *grpc.ClientConn
 	inMemListener net.Listener
 }
 
-func newAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
-	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor) (*apiServer, error) {
+func newInMemAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
+	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor) (*inMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
@@ -48,7 +49,7 @@ func newAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterP
 			},
 		}
 	}
-	return &apiServer{
+	return &inMemAPIServer{
 		server: grpc.NewServer(
 			grpc.StatsHandler(otelgrpc.NewServerHandler(
 				otelgrpc.WithTracerProvider(tp),
@@ -74,13 +75,13 @@ func newAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterP
 	}, nil
 }
 
-func (s *apiServer) Start(stage stager.Stage) {
+func (s *inMemAPIServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
 		return s.inMemListener, nil
 	}, func() {})
 }
 
-func (s *apiServer) Close() error {
+func (s *inMemAPIServer) Close() error {
 	return errors.Join(
 		s.inMemConn.Close(),     // first close the client
 		s.inMemListener.Close(), // then close the listener (if not closed already)
