@@ -42,9 +42,10 @@ func newInMemAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 		return nil, err
 	}
 	factory := func(ctx context.Context, method string) modshared.RPCAPI {
+		service, method := grpctool.SplitGRPCMethod(method)
 		return &agentRPCAPI{
 			RPCAPIStub: modshared.RPCAPIStub{
-				Logger:    log.With(logz.TraceIDFromContext(ctx)),
+				Logger:    log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
 				StreamCtx: ctx,
 			},
 		}
