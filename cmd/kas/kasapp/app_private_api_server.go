@@ -13,6 +13,7 @@ import (
 	"github.com/ash2k/stager"
 	"github.com/golang-jwt/jwt/v5"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
@@ -171,7 +172,7 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascf
 			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost)
 	}
 
-	jwtAuther := grpctool.NewJWTAuther(jwtSecret, kasName, kasName, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
@@ -240,8 +241,8 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 		}),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			Secret:        jwtSecret,
-			Audience:      kasName,
-			Issuer:        kasName,
+			Audience:      api.JWTKAS,
+			Issuer:        api.JWTKAS,
 			SigningMethod: jwt.SigningMethodHS256,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),

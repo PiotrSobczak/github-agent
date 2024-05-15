@@ -53,12 +53,12 @@ const (
 
 var (
 	defaulters = []modserver.ApplyDefaults{
-		observability_server.ApplyDefaults,
-		google_profiler_server.ApplyDefaults,
 		agent_configuration_server.ApplyDefaults,
-		usage_metrics_server.ApplyDefaults,
-		kubernetes_api_server.ApplyDefaults,
 		event_tracker_server.ApplyDefaults,
+		google_profiler_server.ApplyDefaults,
+		kubernetes_api_server.ApplyDefaults,
+		observability_server.ApplyDefaults,
+		usage_metrics_server.ApplyDefaults,
 	}
 )
 

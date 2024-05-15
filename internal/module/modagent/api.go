@@ -12,6 +12,7 @@ import (
 	"net/url"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
@@ -40,7 +41,7 @@ type Config struct {
 	// APIServer is a gRPC server that can be used to expose API endpoints to gitlab-kas and/or GitLab.
 	// This can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
-	APIServer *grpc.Server
+	APIServer grpctool.GRPCServer
 	// AgentName is a string "gitlab-agent". Can be used as a user agent, server name, service name, etc.
 	AgentName string
 	// ServiceAccountName is a string defined by default as "gitlab-agent".

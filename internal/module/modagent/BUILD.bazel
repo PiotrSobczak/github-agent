@@ -21,6 +21,7 @@ go_library(
     ],
     deps = [
         "//internal/module/modshared",
+        "//internal/tool/grpctool",
         "//internal/tool/httpz",
         "//pkg/agentcfg",
         "//pkg/entity",
