@@ -11,6 +11,9 @@ import (
 const (
 	// TraceAgentIDAttr is tracing attribute that holds an agent id.
 	TraceAgentIDAttr attribute.Key = "agent_id"
+
+	JWTAgentk = "gitlab-agent"
+	JWTKAS    = "gitlab-kas"
 )
 
 // AgentToken is agentk's bearer access token.

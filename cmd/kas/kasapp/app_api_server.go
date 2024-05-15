@@ -8,6 +8,7 @@ import (
 
 	"github.com/ash2k/stager"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -47,7 +48,7 @@ func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 		return nil, err
 	}
 
-	jwtAuther := grpctool.NewJWTAuther(jwtSecret, "", kasName, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *zap.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
