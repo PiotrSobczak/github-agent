@@ -123,7 +123,6 @@ go_custom_test(
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
-        "@io_k8s_apimachinery//pkg/util/rand",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@io_k8s_utils//clock/testing",
         "@io_nhooyr_websocket//:websocket",

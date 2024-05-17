@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"io"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"testing"
@@ -21,7 +22,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/stats"
-	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"nhooyr.io/websocket"
 )
@@ -116,7 +116,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
-			case <-time.After(time.Duration(rand.Int63nRange(0, int64(maxAge)))):
+			case <-time.After(time.Duration(rand.Int64N(int64(maxAge)))):
 			}
 			return nil
 		},
@@ -150,7 +150,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
-			case <-time.After(time.Duration(rand.Int63nRange(0, int64(maxAge)))):
+			case <-time.After(time.Duration(rand.Int64N(int64(maxAge)))):
 			}
 			return nil
 		},
@@ -161,7 +161,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 		for i := 0; i < 10; i++ {
 			wg.Start(func() {
 				for j := 0; j < 3; j++ {
-					time.Sleep(time.Duration(rand.Int63nRange(0, int64(maxAge)/10)))
+					time.Sleep(time.Duration(rand.Int64N(int64(maxAge) / 10)))
 					start := time.Now()
 					resp, err := client.StreamingRequestResponse(context.Background())
 					if !assert.NoError(t, err) {

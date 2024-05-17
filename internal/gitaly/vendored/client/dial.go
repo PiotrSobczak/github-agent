@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"math/rand"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/backoff"
@@ -33,7 +32,7 @@ func DefaultDNSResolverBuilderConfig() *DNSResolverBuilderConfig {
 	return &DNSResolverBuilderConfig{
 		RefreshRate:     5 * time.Minute,
 		LookupTimeout:   15 * time.Second,
-		Backoff:         backoff.NewDefaultExponential(rand.New(rand.NewSource(time.Now().UnixNano()))), //nolint: gosec
+		Backoff:         backoff.NewDefaultExponential(),
 		DefaultGrpcPort: "443",
 	}
 }

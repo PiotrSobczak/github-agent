@@ -31,7 +31,6 @@ go_custom_test(
     embed = [":agent"],
     deps = [
         "//internal/module/agent_registrar/rpc",
-        "//internal/tool/mathz",
         "//internal/tool/testing/mock_agent_registrar",
         "//internal/tool/testing/testhelpers",
         "//pkg/entity",
