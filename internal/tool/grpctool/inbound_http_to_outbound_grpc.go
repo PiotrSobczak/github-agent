@@ -51,6 +51,10 @@ type HTTPRequestClient interface {
 type MergeHeadersFunc func(outboundResponse, inboundResponse http.Header)
 type WriteErrorResponse func(w http.ResponseWriter, r *http.Request, eResp *ErrResp)
 
+// CheckHeader checks the status code and header of the upstream server's HTTP response.
+// It may return an error or alter the header.
+type CheckHeader func(statusCode int32, header http.Header) error
+
 type ErrResp struct {
 	StatusCode int32
 	Msg        string
@@ -63,6 +67,7 @@ type InboundHTTPToOutboundGRPC struct {
 	HandleProcessingError HandleProcessingErrorFunc
 	WriteErrorResponse    WriteErrorResponse
 	MergeHeaders          MergeHeadersFunc
+	CheckHeader           CheckHeader
 }
 
 func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) {
@@ -120,6 +125,7 @@ func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w htt
 func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
 	writeFailed := false
 	closeSendFailed := false
+	checkHeaderFailed := false
 	headerWritten := false
 	var responseStatusCode int32
 	// ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
@@ -130,16 +136,20 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
 			responseStatusCode = header.Response.StatusCode
 			outboundResponse := header.Response.HTTPHeader()
+			err := x.CheckHeader(responseStatusCode, outboundResponse)
+			if err != nil {
+				checkHeaderFailed = true
+				return err
+			}
 			cleanHeader(outboundResponse)
 			x.MergeHeaders(outboundResponse, w.Header())
-			w.WriteHeader(int(header.Response.StatusCode))
+			w.WriteHeader(int(responseStatusCode))
 			headerWritten = true
 			// NOTE: the HTTP standard library doesn't no-op for a flush when WriteHeader() was already called with a 1xx status code
 			// and already flushed. This leads to the response being sent twice once with the correct status code and once with `200 OK`.
 			// Thus, we avoid flushing manually for all 1xx responses.
 			// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
-			var err error
-			if header.Response.StatusCode >= 200 {
+			if responseStatusCode >= 200 {
 				err = flush()
 			}
 			return err
@@ -190,6 +200,8 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 			return headerWritten, responseStatusCode, x.handleIOError("failed to write HTTP response", err)
 		case closeSendFailed:
 			return headerWritten, responseStatusCode, x.handleIOError("failed to send close frame", err)
+		case checkHeaderFailed:
+			return headerWritten, responseStatusCode, x.handleProcessingError(http.StatusBadGateway, "bad server response", err)
 		default:
 			return headerWritten, responseStatusCode, x.handleIOError("failed to read gRPC response", err)
 		}
@@ -294,11 +306,15 @@ func (x *InboundHTTPToOutboundGRPC) handleIOError(msg string, err error) *ErrRes
 }
 
 func (x *InboundHTTPToOutboundGRPC) handleInternalError(msg string, err error) *ErrResp {
+	// See https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1
+	return x.handleProcessingError(http.StatusInternalServerError, msg, err)
+}
+
+func (x *InboundHTTPToOutboundGRPC) handleProcessingError(statusCode int32, msg string, err error) *ErrResp {
 	msg = "HTTP->gRPC: " + msg
 	x.HandleProcessingError(msg, err)
 	return &ErrResp{
-		// See https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1
-		StatusCode: http.StatusInternalServerError,
+		StatusCode: statusCode,
 		Msg:        msg,
 		Err:        err,
 	}

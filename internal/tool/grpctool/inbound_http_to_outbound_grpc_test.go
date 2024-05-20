@@ -478,6 +478,9 @@ func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 				inboundResponse[k] = append(inboundResponse[k], v...)
 			}
 		},
+		CheckHeader: func(statusCode int32, header http.Header) error {
+			return nil
+		},
 	}
 	return mrClient, w, r, x
 }
