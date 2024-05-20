@@ -53,7 +53,7 @@ const (
 	personalAccessToken = "glpat-asdfgasdfxadf"
 	requestPath         = "/api/bla"
 	requestPayload      = "asdfndaskjfadsbfjsadhvfjhavfjasvf"
-	responsePayload     = "jknkjnjkasdnfkjasdnfkasdnfjnkjn"
+	responsePayload     = `{"key":"value"}`
 	queryParamValue     = "query-param-value with a space"
 	queryParamName      = "q with a space"
 )
@@ -594,7 +594,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
-			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount)
+			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount, true)
 		})
 	}
 }
@@ -614,7 +614,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
-	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount)
+	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount, true)
 }
 
 func TestProxy_UserAccessHappyPath(t *testing.T) {
@@ -704,9 +704,239 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				mockUserAccessRequestCounter.EXPECT().Inc()
 				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 				mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
-				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount)
+				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount, false)
 			})
 		}
+	}
+}
+
+func TestProxy_StatusResponses(t *testing.T) {
+	userHandler := func(t *testing.T) func(http.ResponseWriter, *http.Request) {
+		auth := &gapi.AuthorizeProxyUserResponse{
+			Agent: &gapi.AuthorizedAgentForUser{
+				Id:            testhelpers.AgentID,
+				ConfigProject: &gapi.ConfigProject{Id: 5},
+			},
+			User: &gapi.User{
+				Id:       testhelpers.UserID,
+				Username: "testuser",
+			},
+			AccessAs: &gapi.AccessAsProxyAuthorization{
+				AccessAs: &gapi.AccessAsProxyAuthorization_Agent{
+					Agent: &gapi.AccessAsAgentAuthorization{},
+				},
+			},
+		}
+		return configUserAccessGitLabHandler(t, auth)
+	}
+
+	req := &prototool.HttpRequest{
+		Method: http.MethodPost,
+		Header: map[string]*prototool.Values{
+			"Accept-Encoding": { // added by the Go client
+				Value: []string{"gzip"},
+			},
+			httpz.UserAgentHeader: {
+				Value: []string{"test-agent"},
+			},
+			"Content-Length": { // added by the Go client
+				Value: []string{strconv.Itoa(len(requestPayload))},
+			},
+			httpz.ViaHeader: {
+				Value: []string{"gRPC/1.0 sv1"},
+			},
+			httpz.OriginHeader: {
+				Value: []string{"kas.gitlab.example.com"},
+			},
+		},
+		UrlPath: requestPath,
+		Query: map[string]*prototool.Values{
+			queryParamName: {
+				Value: []string{queryParamValue},
+			},
+		},
+	}
+
+	type testcase struct {
+		name                  string
+		authn                 func(*http.Request)
+		handler               func(*testing.T) func(http.ResponseWriter, *http.Request)
+		request               *prototool.HttpRequest
+		response              *prototool.HttpResponse
+		expectedErr           string
+		expectedStatus        metav1.Status
+		expectedStatusCode    int
+		expectedMessagePrefix string
+	}
+	var testcases []testcase //nolint:prealloc
+	addRedirectTC := func(status int, authType string, authn func(*http.Request)) testcase {
+		return testcase{
+			name:    fmt.Sprintf("%s/redirect/%d", authType, status),
+			authn:   authn,
+			handler: userHandler,
+			request: req,
+			response: &prototool.HttpResponse{
+				StatusCode: int32(status),
+				Status:     http.StatusText(status),
+				Header: map[string]*prototool.Values{
+					"Date": {
+						Value: []string{"NOW!"},
+					},
+					"Location": {
+						Value: []string{"https://example.com/"},
+					},
+				},
+			},
+			expectedErr: "redirects are not allowed",
+			expectedStatus: metav1.Status{
+				TypeMeta: metav1.TypeMeta{
+					Kind:       "Status",
+					APIVersion: "v1",
+				},
+				Status: metav1.StatusFailure,
+				Reason: metav1.StatusReasonInternalError,
+				Code:   http.StatusBadGateway,
+			},
+			expectedStatusCode:    http.StatusBadGateway,
+			expectedMessagePrefix: "GitLab Agent Server: HTTP->gRPC: bad server response: redirects are not allowed. Trace ID: ",
+		}
+	}
+
+	for status := 300; status < 400; status++ {
+		testcases = append(testcases,
+			addRedirectTC(status, "auth in header", setExpectedSessionCookieParamsInHeader),
+			addRedirectTC(status, "auth in params", setExpectedSessionCookieParamsInQuery),
+		)
+	}
+
+	addBadContentTypeTC := func(contentType []string, errMsg string, authType string, authn func(*http.Request)) testcase {
+		return testcase{
+			name:    fmt.Sprintf("%s/%s", authType, contentType),
+			authn:   authn,
+			handler: userHandler,
+			request: req,
+			response: &prototool.HttpResponse{
+				StatusCode: http.StatusOK,
+				Status:     http.StatusText(http.StatusOK),
+				Header: map[string]*prototool.Values{
+					"Date": {
+						Value: []string{"NOW!"},
+					},
+					httpz.ContentTypeHeader: {
+						Value: contentType,
+					},
+				},
+			},
+			expectedErr: errMsg,
+			expectedStatus: metav1.Status{
+				TypeMeta: metav1.TypeMeta{
+					Kind:       "Status",
+					APIVersion: "v1",
+				},
+				Status: metav1.StatusFailure,
+				Reason: metav1.StatusReasonInternalError,
+				Code:   http.StatusBadGateway,
+			},
+			expectedStatusCode:    http.StatusBadGateway,
+			expectedMessagePrefix: "GitLab Agent Server: HTTP->gRPC: bad server response: " + errMsg + ". Trace ID: ",
+		}
+	}
+
+	ctCases := [][]string{
+		{"text/html"},
+		{"text/html; encoding=utf8"},
+		// two headers. Invalid, but we must ensure our code does not get confused somehow
+		{"application/json", "text/html"},
+		{"text/html", "application/json"},
+		{"text/html; encoding=utf8", "application/json"},
+		{"application/json", "text/html; encoding=utf8"},
+		{"application/json; encoding=utf8", "text/html"},
+		{"application/json; encoding=utf8", "text/html; encoding=utf8"},
+	}
+
+	for _, tc := range ctCases {
+		testcases = append(testcases,
+			addBadContentTypeTC(tc, "Content-Type not allowed: text/html", "auth in header", setExpectedSessionCookieParamsInHeader),
+			addBadContentTypeTC(tc, "Content-Type not allowed: text/html", "auth in params", setExpectedSessionCookieParamsInQuery),
+		)
+	}
+
+	invalidCTCases := [][]string{
+		{"123=;;;444-22"}, // invalid
+		// two headers, one invalid. Invalid, but we must ensure our code does not get confused somehow
+		{"123=;;;444-22", "application/json"},
+	}
+
+	for _, tc := range invalidCTCases {
+		testcases = append(testcases,
+			addBadContentTypeTC(tc, "check Content-Type: mime: expected slash after first token", "auth in header", setExpectedSessionCookieParamsInHeader),
+			addBadContentTypeTC(tc, "check Content-Type: mime: expected slash after first token", "auth in params", setExpectedSessionCookieParamsInQuery),
+		)
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			api, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, "/", tc.handler(t))
+			mockUserAccessRequestCounter.EXPECT().Inc()
+			mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
+			requestCount.EXPECT().Inc()
+			api.EXPECT().
+				HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
+					matcher.ErrorEq(tc.expectedErr))
+			mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
+			mrCall := k8sClient.EXPECT().
+				MakeRequest(gomock.Any()).
+				Return(mrClient, nil)
+			contentLength := int64(len(requestPayload))
+			send := mockSendStream(t, mrClient,
+				&grpctool.HttpRequest{
+					Message: &grpctool.HttpRequest_Header_{
+						Header: &grpctool.HttpRequest_Header{
+							Request:       tc.request,
+							ContentLength: &contentLength,
+						},
+					},
+				},
+				&grpctool.HttpRequest{
+					Message: &grpctool.HttpRequest_Data_{
+						Data: &grpctool.HttpRequest_Data{
+							Data: []byte(requestPayload),
+						},
+					},
+				},
+				&grpctool.HttpRequest{
+					Message: &grpctool.HttpRequest_Trailer_{
+						Trailer: &grpctool.HttpRequest_Trailer{},
+					},
+				},
+			)
+			recv := mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+					Message: &grpctool.HttpResponse_Header_{
+						Header: &grpctool.HttpResponse_Header{
+							Response: tc.response,
+						},
+					},
+				}))
+			calls := []any{mrCall}
+			calls = append(calls, send...)
+			calls = append(calls, recv)
+			gomock.InOrder(calls...)
+			tc.authn(req)
+			req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
+			req.Header.Set(httpz.UserAgentHeader, "test-agent") // added manually to override what is added by the Go client
+			resp, err := client.Do(req)
+			require.NoError(t, err)
+			defer func() {
+				assert.NoError(t, resp.Body.Close())
+			}()
+			assert.EqualValues(t, tc.expectedStatusCode, resp.StatusCode)
+			actualStatus := readStatus(t, resp)
+			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.expectedMessagePrefix), actualStatus.Message)
+			assert.Empty(t, cmp.Diff(tc.expectedStatus, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
+		})
 	}
 }
 
@@ -835,7 +1065,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 			mockPatAccessRequestCounter.EXPECT().Inc()
 			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockPatAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
-			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount)
+			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount, true)
 		})
 	}
 }
@@ -866,7 +1096,7 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 		assert.Empty(t, auth.CsrfToken)
 }
 
-func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter) {
+func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter, expectSetCookie bool) {
 	prepareRequest(req)
 	requestCount.EXPECT().Inc()
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
@@ -943,7 +1173,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 								Value: []string{"a1", "a2"},
 							},
 							"Content-Type": {
-								Value: []string{"application/octet-stream"},
+								Value: []string{"application/json; encoding=utf-8"},
 							},
 							"Date": {
 								Value: []string{"NOW!"},
@@ -951,6 +1181,9 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 							// These headers are CORS headers and are being removed by the proxy
 							httpz.AccessControlMaxAgeHeader: {
 								Value: []string{"42"},
+							},
+							httpz.SetCookieHeader: {
+								Value: []string{"key=val"},
 							},
 						},
 					},
@@ -987,14 +1220,18 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
 	assert.Equal(t, responsePayload, string(readAll(t, resp.Body)))
 	delete(resp.Header, "Date")
-	assert.Empty(t, cmp.Diff(map[string][]string{
+	expectedHeader := map[string][]string{
 		"Resp-Header":                      {"a1", "a2"},
-		"Content-Type":                     {"application/octet-stream"},
+		"Content-Type":                     {"application/json; encoding=utf-8"},
 		"Via":                              {"gRPC/1.0 sv1"},
 		"Access-Control-Allow-Credentials": {"true"},
 		"Access-Control-Allow-Origin":      {"kas.gitlab.example.com"},
 		"Vary":                             {"Origin"},
-	}, (map[string][]string)(resp.Header)))
+	}
+	if expectSetCookie {
+		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
+	}
+	assert.Empty(t, cmp.Diff(expectedHeader, (map[string][]string)(resp.Header)))
 }
 
 func TestFormatStatusMessage(t *testing.T) {
@@ -1164,8 +1401,8 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		"http://any_host_will_do.local"+path.Join(urlPathPrefix, requestPath)+"?"+url.QueryEscape(queryParamName)+"="+url.QueryEscape(queryParamValue),
 		strings.NewReader(requestPayload),
 	)
-	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	require.NoError(t, err)
+	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	return mockAPI, k8sClient, client, req, requestCount,
 		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,
