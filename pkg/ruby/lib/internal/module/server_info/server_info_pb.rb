@@ -10,7 +10,6 @@ Google::Protobuf::DescriptorPool.generated_pool.build do
     add_message "gitlab.agent.server_info.ServerInfo" do
       optional :version, :string, 1, json_name: "version"
       optional :build_ref, :string, 2, json_name: "build_ref"
-      optional :build_time, :message, 3, "google.protobuf.Timestamp", json_name: "build_time"
     end
   end
 end

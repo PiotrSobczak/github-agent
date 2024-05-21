@@ -32,10 +32,6 @@ set -o pipefail
 GIT_TAG=$(git describe --tags --match v* 2>/dev/null || (test -f ./VERSION && echo "v$(cat ./VERSION)" || echo unknown))
 GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "$GIT_TAG")
 
-# BUILD_TIME is a date time formatted like '2006-08-14T02:34:56-06:00'
-# which is both ISO8601 and RFC3339 compatible.
-BUILD_TIME=$(date -u -Iseconds)
-
 # Prefix with STABLE_ so that these values are saved to stable-status.txt
 # instead of volatile-status.txt.
 # Stamped rules will be retriggered by changes to stable-status.txt, but not by
@@ -45,5 +41,4 @@ BUILD_TIME=$(date -u -Iseconds)
 cat <<EOF
 STABLE_BUILD_GIT_TAG ${GIT_TAG-}
 STABLE_BUILD_GIT_COMMIT ${GIT_COMMIT-}
-BUILD_TIME ${BUILD_TIME-}
 EOF

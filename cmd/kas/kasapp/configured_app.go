@@ -103,7 +103,6 @@ const (
 
 	gitlabBuildInfoGaugeMetricName               = "gitlab_build_info"
 	kasVersionAttr                 attribute.Key = "version"
-	kasBuiltAttr                   attribute.Key = "built"
 )
 
 type obsTools struct {
@@ -334,7 +333,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			KASName:          kasName,
 			Version:          cmd.Version,
 			CommitID:         cmd.Commit,
-			BuildTime:        cmd.BuildTime,
 			ProbeRegistry:    ot.probeRegistry,
 		})
 		if err != nil {
@@ -910,7 +908,7 @@ func constructAgentInfoResolver(agentQuerier agent_tracker.Querier) modserver.Ag
 
 func gitlabBuildInfoGauge(m otelmetric.Meter) error {
 	// Only allocate the option once
-	attributes := otelmetric.WithAttributeSet(attribute.NewSet(kasVersionAttr.String(cmd.Version), kasBuiltAttr.String(cmd.BuildTimeFormatted)))
+	attributes := otelmetric.WithAttributeSet(attribute.NewSet(kasVersionAttr.String(cmd.Version)))
 	_, err := m.Int64ObservableGauge(gitlabBuildInfoGaugeMetricName,
 		otelmetric.WithDescription("Current build info for this GitLab Service"),
 		otelmetric.WithInt64Callback(func(ctx context.Context, observer otelmetric.Int64Observer) error {

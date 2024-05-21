@@ -15,6 +15,4 @@ message ServerInfo {
   // BuildRef contains the build reference the server was built with.
   // This may either be a Git commit SHA or if Git wasn't available during the build the same as the version field.
   string build_ref = 2 [json_name = "build_ref"];
-  // BuildTime contains the date and time of when the server was built.
-  google.protobuf.Timestamp build_time = 3 [json_name = "build_time"];
 }
