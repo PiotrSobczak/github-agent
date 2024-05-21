@@ -25,8 +25,9 @@ var (
 )
 
 const (
-	routingDurationMetricName = "tunnel_routing_duration"
-	routingTimeoutMetricName  = "tunnel_routing_timeout_total"
+	routingDurationMetricName                = "tunnel_routing_duration"
+	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently_total"
+	routingTunnelTimeoutNotConnectedRecently = "tunnel_routing_timeout_not_connected_recently_total"
 
 	routerTracerName = "tunnel-router"
 
@@ -39,29 +40,31 @@ var (
 )
 
 type RoutingClientConn struct {
-	log               *zap.Logger
-	api               modshared.API
-	plugin            RouterPlugin
-	tracer            trace.Tracer
-	routingDuration   otelmetric.Float64Histogram
-	routingTimeout    otelmetric.Int64Counter
-	tunnelFindTimeout time.Duration
+	log                                       *zap.Logger
+	api                                       modshared.API
+	plugin                                    RouterPlugin
+	tracer                                    trace.Tracer
+	routingDuration                           otelmetric.Float64Histogram
+	routingTimeoutConnectedRecentlyCounter    otelmetric.Int64Counter
+	routingTimeoutNotConnectedRecentlyCounter otelmetric.Int64Counter
+	tunnelFindTimeout                         time.Duration
 }
 
 func NewRoutingClientConn(log *zap.Logger, api modshared.API, plugin RouterPlugin, tp trace.TracerProvider,
 	dm otelmetric.Meter, tunnelFindTimeout time.Duration) (*RoutingClientConn, error) {
-	routingDuration, timeoutCounter, err := constructRoutingMetrics(dm)
+	routingDuration, routingTimeoutConnectedRecentlyCounter, routingTimeoutNotConnectedRecentlyCounter, err := constructRoutingMetrics(dm)
 	if err != nil {
 		return nil, err
 	}
 	return &RoutingClientConn{
-		log:               log,
-		api:               api,
-		plugin:            plugin,
-		tracer:            tp.Tracer(routerTracerName),
-		routingDuration:   routingDuration,
-		routingTimeout:    timeoutCounter,
-		tunnelFindTimeout: tunnelFindTimeout,
+		log:                                    log,
+		api:                                    api,
+		plugin:                                 plugin,
+		tracer:                                 tp.Tracer(routerTracerName),
+		routingDuration:                        routingDuration,
+		routingTimeoutConnectedRecentlyCounter: routingTimeoutConnectedRecentlyCounter,
+		routingTimeoutNotConnectedRecentlyCounter: routingTimeoutNotConnectedRecentlyCounter,
+		tunnelFindTimeout:                         tunnelFindTimeout,
 	}, nil
 }
 
@@ -148,12 +151,24 @@ func (c *RoutingClientConn) findReadyGateway(ctx context.Context, log *zap.Logge
 			span.RecordError(ctx.Err())
 			return ReadyGateway{}, nil, 0, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
-			c.routingTimeout.Add(context.Background(), 1) //nolint: contextcheck
 			findCtxErr := findCtx.Err()
-			span.SetStatus(otelcodes.Error, "Timed out")
-			span.RecordError(findCtxErr)
-			c.api.HandleProcessingError(findCtx, log, agentID, "Agent connection not found", errors.New(findCtxErr.Error()))
-			return ReadyGateway{}, nil, 0, status.Error(codes.DeadlineExceeded, "agent connection not found. Is agent up to date and connected?")
+
+			var targetErr *RecentlyConnectedAgentNotFound
+			if errors.As(err, &targetErr) {
+				c.routingTimeoutConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
+				span.SetStatus(otelcodes.Error, "Timed out, agent connected recently")
+				span.RecordError(findCtxErr)
+
+				c.api.HandleProcessingError(context.Background(), log, agentID, "Finding tunnel timed out. An agent recently connected", targetErr) //nolint:contextcheck
+				return ReadyGateway{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. An agent recently connected at %s", targetErr.LastConnectedAt)
+			} else {
+				c.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
+				span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
+				span.RecordError(findCtxErr)
+
+				c.api.HandleProcessingError(context.Background(), log, agentID, "Finding tunnel timed out. An agent hasn't connected recently", errors.New(findCtxErr.Error())) //nolint:contextcheck
+				return ReadyGateway{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. An agent hasn't connected recently. Make sure the agent is connected and up to date")
+			}
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
@@ -195,7 +210,7 @@ func newRoutingOpts(opts []grpc.CallOption) (routingOpts, error) {
 	return r, nil
 }
 
-func constructRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, error) {
+func constructRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, otelmetric.Int64Counter, error) {
 	hist, err := dm.Float64Histogram(
 		routingDurationMetricName,
 		otelmetric.WithUnit("s"),
@@ -203,14 +218,21 @@ func constructRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, 
 		otelmetric.WithExplicitBucketBoundaries(0.001, 0.004, 0.016, 0.064, 0.256, 1.024, 4.096, 16.384),
 	)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	timeoutCounter, err := dm.Int64Counter(
-		routingTimeoutMetricName,
-		otelmetric.WithDescription("The total number of times routing timed out i.e. didn't find a suitable tunnel within allocated time"),
+	connectedTimeoutCounter, err := dm.Int64Counter(
+		routingTunnelTimeoutNotConnectedRecently,
+		otelmetric.WithDescription("The total number of times routing timed out for agents that are seemingly connected but no connection was found to use for the tunnel"),
 	)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return hist, timeoutCounter, nil
+	registeredTimeoutCounter, err := dm.Int64Counter(
+		routingTunnelTimeoutConnectedRecently,
+		otelmetric.WithDescription("The total number of times routing timed out for agents that are registered but not connected"),
+	)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return hist, connectedTimeoutCounter, registeredTimeoutCounter, nil
 }
