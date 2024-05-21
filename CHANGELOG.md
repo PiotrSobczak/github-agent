@@ -75,6 +75,10 @@ No changes.
 - [Fix KAS shutdown issue](gitlab-org/cluster-integration/gitlab-agent@9ace31f290dbef83724abb48d3665cf80f41a083)
 - [Don't panic if module exits when config channel is closed](gitlab-org/cluster-integration/gitlab-agent@04d8e67a63c900e68e6aa5bd0f162d20ac3bc643)
 
+## 16.10.6 (2024-05-21)
+
+No changes.
+
 ## 16.10.5 (2024-05-07)
 
 ### Fixed (1 change)
