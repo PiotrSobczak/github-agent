@@ -96,6 +96,7 @@ type AgentInfoResolver interface {
 type Factory interface {
 	modshared.Factory
 	// New creates a new instance of a Module.
+	// Can return nil if no module is necessary.
 	New(*Config) (Module, error)
 }
 

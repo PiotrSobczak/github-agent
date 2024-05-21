@@ -17,9 +17,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		agentRegisterer: f.AgentRegisterer,
 	})
 
-	return &modserver.NopModule{
-		ModuleName: agent_registrar.ModuleName,
-	}, nil
+	return nil, nil
 }
 
 func (f *Factory) Name() string {

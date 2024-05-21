@@ -94,7 +94,9 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 		return stager.RunStages(ctx,
 			// Start modules.
 			func(stage stager.Stage) {
-				stage.Go(serverModule.Run)
+				if serverModule != nil {
+					stage.Go(serverModule.Run)
+				}
 			},
 			// Start gRPC servers.
 			func(stage stager.Stage) {

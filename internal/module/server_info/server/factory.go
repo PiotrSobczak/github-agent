@@ -17,7 +17,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 	})
 
-	return &modserver.NopModule{ModuleName: server_info.ModuleName}, nil
+	return nil, nil
 }
 
 func (f *Factory) Name() string {

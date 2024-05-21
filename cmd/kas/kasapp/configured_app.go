@@ -313,8 +313,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		// factory.New() must be called from the main goroutine because it may mutate a gRPC server (register an API)
 		// and that can only be done before Serve() is called on the server.
 		moduleName := factory.Name()
+		moduleLog := a.Log.With(logz.ModuleName(moduleName))
 		module, err := factory.New(&modserver.Config{
-			Log:              a.Log.With(logz.ModuleName(moduleName)),
+			Log:              moduleLog,
 			API:              srvAPI,
 			Config:           a.Configuration,
 			GitLabClient:     gitLabClient,
@@ -337,6 +338,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		})
 		if err != nil {
 			return fmt.Errorf("%s: %w", moduleName, err)
+		}
+		if module == nil {
+			moduleLog.Debug("Module is not started, because the factory did not create it")
+			continue
 		}
 		phase := factory.StartStopPhase()
 		switch phase {
