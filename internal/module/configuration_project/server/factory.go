@@ -14,9 +14,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	rpc.RegisterConfigurationProjectServer(config.APIServer, &server{
 		gitaly: config.Gitaly,
 	})
-	return &modserver.NopModule{
-		ModuleName: configuration_project.ModuleName,
-	}, nil
+	return nil, nil
 }
 
 func (f *Factory) Name() string {
