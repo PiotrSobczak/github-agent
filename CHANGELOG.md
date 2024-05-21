@@ -1,3 +1,9 @@
+## 17.0.1 (2024-05-21)
+
+### Fixed (1 change)
+
+- [Fix build date parsing for CentOS 7-based distros](gitlab-org/security/cluster-integration/gitlab-agent@0642f68cd0b7a9046aec97daec722f52b4b209be)
+
 ## 17.0.0 (2024-05-15)
 
 ### Added (2 changes)
