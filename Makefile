@@ -4,7 +4,6 @@ SHELL = /usr/bin/env bash -eo pipefail
 WORKSPACE_STATUS := $(shell ./build/print_workspace_status.sh)
 VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
 BUILD_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
-BUILD_TIME := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$6 }' )
 
 AGENTK_IMAGE_TAG_VERSION = $(VERSION)
 AGENTK_IMAGE_TAG_DEBUG_VERSION = $(VERSION)-debug
@@ -22,7 +21,6 @@ AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
 
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(VERSION)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Commit=$(BUILD_REF)"
-LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.BuildTimeFormatted=$(BUILD_TIME)"
 
 GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 
@@ -39,7 +37,6 @@ OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
 version:
 	@echo "VERSION: '$(VERSION)'"
 	@echo "BUILD_REF: '$(BUILD_REF)'"
-	@echo "BUILD_TIME: '$(BUILD_TIME)'"
 
 # Install using your package manager, as recommended by
 # https://golangci-lint.run/usage/install/#local-installation

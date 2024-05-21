@@ -12,7 +12,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"go.uber.org/mock/gomock"
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var (
@@ -24,12 +23,10 @@ func TestServer_GetServerInfos(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	ctx := modshared.InjectRPCAPI(context.Background(), mockRPCAPI)
-	ts := timestamppb.Now()
 	s := &server{
 		info: &server_info.ServerInfo{
-			Version:   "any-version",
-			BuildRef:  "any-build-ref",
-			BuildTime: ts,
+			Version:  "any-version",
+			BuildRef: "any-build-ref",
 		},
 	}
 
@@ -43,5 +40,4 @@ func TestServer_GetServerInfos(t *testing.T) {
 	require.NotNil(t, resp.CurrentServerInfo)
 	assert.Equal(t, "any-version", resp.CurrentServerInfo.Version)
 	assert.Equal(t, "any-build-ref", resp.CurrentServerInfo.BuildRef)
-	assert.Equal(t, ts, resp.CurrentServerInfo.BuildTime)
 }

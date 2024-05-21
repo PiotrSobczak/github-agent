@@ -2,7 +2,6 @@ package modserver
 
 import (
 	"context"
-	"time"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -75,8 +74,6 @@ type Config struct {
 	Version string
 	// CommitID is the KAS build reference, either a commit SHA or version (from the VERSION) file.
 	CommitID string
-	// BuildTime is KAS build time.
-	BuildTime time.Time
 	// ProbeRegistry is for registering liveness probes and readiness probes.
 	ProbeRegistry *observability.ProbeRegistry
 }
