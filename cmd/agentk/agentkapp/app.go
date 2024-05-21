@@ -90,6 +90,17 @@ const (
 	getConfigurationJitter        = 1.0
 )
 
+type obsTools struct {
+	reg              *prometheus.Registry
+	tp               trace.TracerProvider
+	mp               otelmetric.MeterProvider
+	p                propagation.TextMapPropagator
+	streamProm       grpc.StreamServerInterceptor
+	unaryProm        grpc.UnaryServerInterceptor
+	streamClientProm grpc.StreamClientInterceptor
+	unaryClientProm  grpc.UnaryClientInterceptor
+}
+
 type App struct {
 	Log               *zap.Logger
 	LogLevel          zap.AtomicLevel
@@ -116,38 +127,21 @@ type App struct {
 func (a *App) Run(ctx context.Context) (retErr error) {
 	// podID is used to distinguish agentk pods from each other.
 	podID := mathz.Int63()
-
-	// Metrics
-	reg := prometheus.NewPedanticRegistry()
-	goCollector := collectors.NewGoCollector()
-	procCollector := collectors.NewProcessCollector(collectors.ProcessCollectorOpts{})
-	srvProm := grpc_prometheus.NewServerMetrics()
-	clientProm := grpc_prometheus.NewClientMetrics()
-	err := metric.Register(reg, goCollector, procCollector, srvProm, clientProm)
+	ot, stop, err := a.constructObservabilityTools()
 	if err != nil {
 		return err
 	}
-	streamProm := srvProm.StreamServerInterceptor()
-	unaryProm := srvProm.UnaryServerInterceptor()
-	streamClientProm := clientProm.StreamClientInterceptor()
-	unaryClientProm := clientProm.UnaryClientInterceptor()
-
-	// TODO Tracing
-	tp := noop.NewTracerProvider()
-	p := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
-
-	// TODO metrics via OTEL
-	mp := otel.GetMeterProvider()
+	defer errz.SafeCall(stop, &retErr)
 
 	// Construct gRPC connection to gitlab-kas
-	kasConn, err := a.constructKASConnection(tp, mp, p, streamClientProm, unaryClientProm)
+	kasConn, err := a.constructKASConnection(ot)
 	if err != nil {
 		return err
 	}
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct API gRPC server
-	apiSrv, err := newInMemAPIServer(a.Log, tp, mp, p, streamProm, unaryProm)
+	apiSrv, err := newInMemAPIServer(a.Log, ot)
 	if err != nil {
 		return err
 	}
@@ -183,7 +177,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	})
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(apiSrv.server, kasConn, apiSrv.inMemConn, k8sFactory, lr, reg, podID)
+	beforeServersModules, afterServersModules, err := a.constructModules(apiSrv.server, kasConn, apiSrv.inMemConn, k8sFactory, lr, ot.reg, podID)
 	if err != nil {
 		return err
 	}
@@ -323,8 +317,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 	return beforeServersModules, afterServersModules, nil
 }
 
-func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (*grpc.ClientConn, error) {
+func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -342,9 +335,9 @@ func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.Mete
 	userAgent := fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
 	opts := []grpc.DialOption{
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
-			otelgrpc.WithTracerProvider(tp),
-			otelgrpc.WithMeterProvider(mp),
-			otelgrpc.WithPropagators(p),
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
+			otelgrpc.WithPropagators(ot.p),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
 		// Default gRPC parameters are good, no need to change them at the moment.
@@ -367,11 +360,11 @@ func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.Mete
 			PermitWithoutStream: true,
 		}),
 		grpc.WithChainStreamInterceptor(
-			streamClientProm,
+			ot.streamClientProm,
 			grpctool.StreamClientValidatingInterceptor,
 		),
 		grpc.WithChainUnaryInterceptor(
-			unaryClientProm,
+			ot.unaryClientProm,
 			grpctool.UnaryClientValidatingInterceptor,
 		),
 	}
@@ -436,6 +429,43 @@ func (a *App) constructKASConnection(tp trace.TracerProvider, mp otelmetric.Mete
 		return nil, fmt.Errorf("gRPC.dial: %w", err)
 	}
 	return conn, nil
+}
+
+func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, retErr error) {
+	// Metrics
+	reg := prometheus.NewPedanticRegistry()
+	goCollector := collectors.NewGoCollector()
+	procCollector := collectors.NewProcessCollector(collectors.ProcessCollectorOpts{})
+	srvProm := grpc_prometheus.NewServerMetrics()
+	clientProm := grpc_prometheus.NewClientMetrics()
+	err := metric.Register(reg, goCollector, procCollector, srvProm, clientProm)
+	if err != nil {
+		return nil, nil, err
+	}
+	streamProm := srvProm.StreamServerInterceptor()
+	unaryProm := srvProm.UnaryServerInterceptor()
+	streamClientProm := clientProm.StreamClientInterceptor()
+	unaryClientProm := clientProm.UnaryClientInterceptor()
+
+	// TODO Tracing
+	tp := noop.NewTracerProvider()
+	p := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
+
+	// TODO metrics via OTEL
+	mp := otel.GetMeterProvider()
+
+	return &obsTools{
+			reg:              reg,
+			tp:               tp,
+			mp:               mp,
+			p:                p,
+			streamProm:       streamProm,
+			unaryProm:        unaryProm,
+			streamClientProm: streamClientProm,
+			unaryClientProm:  unaryClientProm,
+		}, func() error {
+			return nil
+		}, nil
 }
 
 func NewCommand() *cobra.Command {

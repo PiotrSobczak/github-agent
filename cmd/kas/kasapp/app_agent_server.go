@@ -11,7 +11,6 @@ import (
 	"github.com/redis/rueidis"
 	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
@@ -22,14 +21,11 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/wstunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
-	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/keepalive"
-	"google.golang.org/grpc/stats"
 	"nhooyr.io/websocket"
 )
 
@@ -47,25 +43,23 @@ type agentServer struct {
 	ready          func()
 }
 
-func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modserver.API, dt trace.Tracer, dm otelmetric.Meter,
-	tp trace.TracerProvider, mp otelmetric.MeterProvider, redisClient rueidis.Client, ssh stats.Handler, factory modserver.AgentRPCAPIFactory,
-	ownPrivateAPIURL string, probeRegistry *observability.ProbeRegistry,
-	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
+func newAgentServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
+	redisClient rueidis.Client, factory modserver.AgentRPCAPIFactory,
+	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
 	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
 		return nil, err
 	}
 	// Tunnel registry
-	tracker, err := agentk2kas_router.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, dm)
+	tracker, err := agentk2kas_router.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, ot.meter)
 	if err != nil {
 		return nil, err
 	}
 	tunnelRegistry := agentk2kas_router.NewRegistry(
 		log,
 		srvAPI,
-		dt,
+		ot.tracer,
 		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
 		cfg.Agent.RedisConnInfoGc.AsDuration(),
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),
@@ -86,8 +80,8 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 		"agent_connection",
 		float64(listenCfg.ConnectionsPerTokenPerMinute),
 		"{connection/token/m}",
-		dt,
-		dm,
+		ot.tracer,
+		ot.meter,
 		agentConnectionLimiter,
 	)
 	if err != nil {
@@ -98,23 +92,23 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
 	serverOpts := []grpc.ServerOption{
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(tp),
-			otelgrpc.WithMeterProvider(mp),
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
 			otelgrpc.WithPropagators(traceContextProp),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
-		grpc.StatsHandler(ssh),
+		grpc.StatsHandler(ot.ssh),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
-			streamProm, // 1. measure all invocations
+			ot.streamProm, // 1. measure all invocations
 			modserver.StreamAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.StreamServerInterceptor(),        // x. wrap with validator
 			grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 		),
 		grpc.ChainUnaryInterceptor(
-			unaryProm, // 1. measure all invocations
+			ot.unaryProm, // 1. measure all invocations
 			modserver.UnaryAgentRPCAPIInterceptor(factory), // 2. inject RPC API
 			grpc_validator.UnaryServerInterceptor(),        // x. wrap with validator
 			grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
@@ -140,7 +134,7 @@ func newAgentServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, srvAPI modse
 		server:         grpc.NewServer(serverOpts...),
 		tunnelRegistry: tunnelRegistry,
 		auxCancel:      auxCancel,
-		ready:          probeRegistry.RegisterReadinessToggle("agentServer"),
+		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
 	}, nil
 }
 

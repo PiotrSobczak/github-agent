@@ -10,20 +10,15 @@ import (
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/propagation"
-	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
-	"google.golang.org/grpc/stats"
 )
 
 type apiServer struct {
@@ -34,10 +29,8 @@ type apiServer struct {
 	ready     func()
 }
 
-func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, ssh stats.Handler, factory modshared.RPCAPIFactory,
-	probeRegistry *observability.ProbeRegistry, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*apiServer, error) {
+func newAPIServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
+	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter) (*apiServer, error) {
 	listenCfg := cfg.Api.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -56,23 +49,23 @@ func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
 	serverOpts := []grpc.ServerOption{
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(tp),
-			otelgrpc.WithMeterProvider(mp),
-			otelgrpc.WithPropagators(p),
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
+			otelgrpc.WithPropagators(ot.p),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
-		grpc.StatsHandler(ssh),
+		grpc.StatsHandler(ot.ssh),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
-			streamProm, // 1. measure all invocations
+			ot.streamProm, // 1. measure all invocations
 			modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,          // 3. auth and maybe log
 			grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 		),
 		grpc.ChainUnaryInterceptor(
-			unaryProm, // 1. measure all invocations
+			ot.unaryProm, // 1. measure all invocations
 			modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 			jwtAuther.UnaryServerInterceptor,          // 3. auth and maybe log
 			grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
@@ -92,7 +85,7 @@ func newAPIServer(log *zap.Logger, cfg *kascfg.ConfigurationFile, tp trace.Trace
 		listenCfg: listenCfg,
 		server:    grpc.NewServer(serverOpts...),
 		auxCancel: auxCancel,
-		ready:     probeRegistry.RegisterReadinessToggle("apiServer"),
+		ready:     ot.probeRegistry.RegisterReadinessToggle("apiServer"),
 	}, nil
 }
 

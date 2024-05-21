@@ -11,9 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/propagation"
-	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -26,8 +23,7 @@ type inMemAPIServer struct {
 	inMemListener net.Listener
 }
 
-func newInMemAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.MeterProvider, p propagation.TextMapPropagator,
-	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor) (*inMemAPIServer, error) {
+func newInMemAPIServer(log *zap.Logger, ot *obsTools) (*inMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
@@ -53,20 +49,20 @@ func newInMemAPIServer(log *zap.Logger, tp trace.TracerProvider, mp otelmetric.M
 	return &inMemAPIServer{
 		server: grpc.NewServer(
 			grpc.StatsHandler(otelgrpc.NewServerHandler(
-				otelgrpc.WithTracerProvider(tp),
-				otelgrpc.WithMeterProvider(mp),
-				otelgrpc.WithPropagators(p),
+				otelgrpc.WithTracerProvider(ot.tp),
+				otelgrpc.WithMeterProvider(ot.mp),
+				otelgrpc.WithPropagators(ot.p),
 				otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 			)),
 			grpc.StatsHandler(grpctool.ServerNoopMaxConnAgeStatsHandler{}),
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
-				streamProm, // 1. measure all invocations
+				ot.streamProm, // 1. measure all invocations
 				modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
 			),
 			grpc.ChainUnaryInterceptor(
-				unaryProm, // 1. measure all invocations
+				ot.unaryProm, // 1. measure all invocations
 				modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 				grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
 			),

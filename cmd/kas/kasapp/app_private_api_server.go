@@ -15,7 +15,6 @@ import (
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
@@ -24,16 +23,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/propagation"
-	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
-	"google.golang.org/grpc/stats"
 )
 
 const (
@@ -57,12 +52,8 @@ type privateAPIServer struct {
 	ready         func()
 }
 
-func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
-	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, csh, ssh stats.Handler, factory modshared.RPCAPIFactory,
-	probeRegistry *observability.ProbeRegistry,
-	streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
-	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
+func newPrivateAPIServer(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
+	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -89,15 +80,15 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKASPool(log, errRep, tp, mp, p, csh, jwtSecret, ownURL, ownHost,
-		listenCfg.CaCertificateFile, listener.DialContext, streamClientProm, unaryClientProm)
+	kasPool, err := newKASPool(log, ot, errRep, jwtSecret, ownURL, ownHost,
+		listenCfg.CaCertificateFile, listener.DialContext)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
 	}
 
 	// Server
 	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
-	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, cfg, tp, mp, p, ssh, jwtSecret, factory, ownHost, streamProm, unaryProm, grpcServerErrorReporter)
+	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, ot, cfg, jwtSecret, factory, ownHost, grpcServerErrorReporter)
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
 	}
@@ -111,7 +102,7 @@ func newPrivateAPIServer(log *zap.Logger, errRep errz.ErrReporter, cfg *kascfg.C
 		inMemListener: listener,
 		kasPool:       kasPool,
 		auxCancel:     auxCancel,
-		ready:         probeRegistry.RegisterReadinessToggle("privateAPIServer"),
+		ready:         ot.probeRegistry.RegisterReadinessToggle("privateAPIServer"),
 	}, nil
 }
 
@@ -158,9 +149,8 @@ func (s *privateAPIServer) Close() error {
 	)
 }
 
-func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascfg.ConfigurationFile, tp trace.TracerProvider,
-	mp otelmetric.MeterProvider, p propagation.TextMapPropagator, ssh stats.Handler, jwtSecret []byte, factory modshared.RPCAPIFactory,
-	ownPrivateAPIHost string, streamProm grpc.StreamServerInterceptor, unaryProm grpc.UnaryServerInterceptor,
+func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
+	jwtSecret []byte, factory modshared.RPCAPIFactory, ownPrivateAPIHost string,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	credsOpt, err := grpctool.MaybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
@@ -180,23 +170,23 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascf
 	sharedOpts := []grpc.ServerOption{
 		keepaliveOpt,
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(tp),
-			otelgrpc.WithMeterProvider(mp),
-			otelgrpc.WithPropagators(p),
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
+			otelgrpc.WithPropagators(ot.p),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
-		grpc.StatsHandler(ssh),
+		grpc.StatsHandler(ot.ssh),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
-			streamProm, // 1. measure all invocations
+			ot.streamProm, // 1. measure all invocations
 			modshared.StreamRPCAPIInterceptor(factory),                             // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,                                      // 3. auth and maybe log
 			grpc_validator.StreamServerInterceptor(),                               // x. wrap with validator
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter), //nolint:contextcheck
 		),
 		grpc.ChainUnaryInterceptor(
-			unaryProm, // 1. measure all invocations
+			ot.unaryProm, // 1. measure all invocations
 			modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 			jwtAuther.UnaryServerInterceptor,          // 3. auth and maybe log
 			grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
@@ -213,10 +203,9 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, cfg *kascf
 	return server, inMemServer, nil
 }
 
-func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvider, mp otelmetric.MeterProvider,
-	p propagation.TextMapPropagator, csh stats.Handler, jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
-	dialer func(context.Context, string) (net.Conn, error),
-	streamClientProm grpc.StreamClientInterceptor, unaryClientProm grpc.UnaryClientInterceptor) (grpctool.PoolInterface, error) {
+func newKASPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
+	ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
+	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
 
 	sharedPoolOpts := []grpc.DialOption{
 		grpc.WithSharedWriteBuffer(true),
@@ -228,12 +217,12 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
 		}),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
-			otelgrpc.WithTracerProvider(tp),
-			otelgrpc.WithMeterProvider(mp),
-			otelgrpc.WithPropagators(p),
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
+			otelgrpc.WithPropagators(ot.p),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
-		grpc.WithStatsHandler(csh),
+		grpc.WithStatsHandler(ot.csh),
 		grpc.WithUserAgent(kasServerName()),
 		grpc.WithKeepaliveParams(keepalive.ClientParameters{
 			Time:                55 * time.Second,
@@ -247,11 +236,11 @@ func newKASPool(log *zap.Logger, errRep errz.ErrReporter, tp trace.TracerProvide
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),
 		grpc.WithChainStreamInterceptor(
-			streamClientProm,
+			ot.streamClientProm,
 			grpctool.StreamClientValidatingInterceptor,
 		),
 		grpc.WithChainUnaryInterceptor(
-			unaryClientProm,
+			ot.unaryClientProm,
 			grpctool.UnaryClientValidatingInterceptor,
 		),
 	}
