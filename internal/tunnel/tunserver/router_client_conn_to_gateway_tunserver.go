@@ -30,8 +30,6 @@ const (
 	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently_total"
 	routingTunnelTimeoutNotConnectedRecently = "tunnel_routing_timeout_not_connected_recently_total"
 
-	routerTracerName = "tunnel-router"
-
 	routingStatusAttributeName attribute.Key = "status"
 )
 
@@ -51,7 +49,7 @@ type RoutingClientConn struct {
 	tunnelFindTimeout                         time.Duration
 }
 
-func NewRoutingClientConn(log *zap.Logger, api modshared.API, plugin RouterPlugin, tp trace.TracerProvider,
+func NewRoutingClientConn(log *zap.Logger, api modshared.API, plugin RouterPlugin, tracer trace.Tracer,
 	dm otelmetric.Meter, tunnelFindTimeout time.Duration) (*RoutingClientConn, error) {
 	routingDuration, routingTimeoutConnectedRecentlyCounter, routingTimeoutNotConnectedRecentlyCounter, err := constructRoutingMetrics(dm)
 	if err != nil {
@@ -61,7 +59,7 @@ func NewRoutingClientConn(log *zap.Logger, api modshared.API, plugin RouterPlugi
 		log:                                    log,
 		api:                                    api,
 		plugin:                                 plugin,
-		tracer:                                 tp.Tracer(routerTracerName),
+		tracer:                                 tracer,
 		routingDuration:                        routingDuration,
 		routingTimeoutConnectedRecentlyCounter: routingTimeoutConnectedRecentlyCounter,
 		routingTimeoutNotConnectedRecentlyCounter: routingTimeoutNotConnectedRecentlyCounter,

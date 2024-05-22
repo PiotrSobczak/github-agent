@@ -257,7 +257,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		a.Log,
 		srvAPI,
 		routerPlugin,
-		ot.tp,
+		ot.tracer,
 		ot.meter,
 		routingTunnelFindTimeout,
 	)
