@@ -43,6 +43,14 @@ are responsible for releasing a GitLab monthly and patch releases for all projec
 [managed versioning](https://gitlab.com/gitlab-org/release/docs/-/tree/master/components/managed-versioning), including KAS.
 
 After the patch release has been published, security fixes will be mirrored to the canonical repository.
+Note that during the patch release process (starting roughly two days before the actual release day)
+the project mirroring may be broken in case security patches got merged into the stable branches
+in the security mirror.
+
+See the following documents for patching processes:
+
+- [Backports](/doc/backports.md)
+- [Security Patches](/doc/security_patch.md)
 
 ## Release the GitLab Agent Helm Chart
 
