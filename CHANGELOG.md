@@ -1,3 +1,9 @@
+## 17.0.1 (2024-05-21)
+
+### Fixed (1 change)
+
+- [Fix build date parsing for CentOS 7-based distros](gitlab-org/security/cluster-integration/gitlab-agent@0642f68cd0b7a9046aec97daec722f52b4b209be)
+
 ## 17.0.0 (2024-05-15)
 
 ### Added (2 changes)
@@ -26,6 +32,10 @@
 ### Other (1 change)
 
 - [Introduce support for VERSION file](gitlab-org/cluster-integration/gitlab-agent@19674f3d5a629086abafa2ec93922c2818ef8139) ([merge request](gitlab-org/cluster-integration/gitlab-agent!1434))
+
+## 16.11.3 (2024-05-21)
+
+No changes.
 
 ## 16.11.2 (2024-05-07)
 
@@ -64,6 +74,10 @@ No changes.
 - [Fix garbage collection for keys registered with SetEX](gitlab-org/cluster-integration/gitlab-agent@3fd1c3df686fc07db7fba0ab98c3bf6a7490703b)
 - [Fix KAS shutdown issue](gitlab-org/cluster-integration/gitlab-agent@9ace31f290dbef83724abb48d3665cf80f41a083)
 - [Don't panic if module exits when config channel is closed](gitlab-org/cluster-integration/gitlab-agent@04d8e67a63c900e68e6aa5bd0f162d20ac3bc643)
+
+## 16.10.6 (2024-05-21)
+
+No changes.
 
 ## 16.10.5 (2024-05-07)
 
