@@ -18,7 +18,7 @@ import (
 )
 
 var (
-	_ tunserver.RouterPlugin = (*RouterPlugin)(nil)
+	_ tunserver.RouterPlugin = (*Plugin)(nil)
 )
 
 const (
@@ -28,7 +28,7 @@ const (
 	routingAgentIDMetadataKey = tunserver.RoutingHopPrefix + "routing-agent-id"
 )
 
-type RouterPlugin struct {
+type Plugin struct {
 	KASPool               grpctool.PoolInterface
 	GatewayQuerier        tunserver.PollingGatewayURLQuerier
 	AgentFinder           tunserver.AgentFinder
@@ -39,7 +39,7 @@ type RouterPlugin struct {
 	TryNewGatewayInterval time.Duration
 }
 
-func (p *RouterPlugin) GatewayFinder(ctx context.Context, log *zap.Logger, method string) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
+func (p *Plugin) GatewayFinder(ctx context.Context, log *zap.Logger, method string) (tunserver.GatewayFinder, *zap.Logger, int64, error) {
 	md, _ := metadata.FromOutgoingContext(ctx)
 	agentID, err := agentIDFromMeta(md)
 	if err != nil {
@@ -63,7 +63,7 @@ func (p *RouterPlugin) GatewayFinder(ctx context.Context, log *zap.Logger, metho
 	return gf, log, agentID, nil
 }
 
-func (p *RouterPlugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *zap.Logger, tunserver.FindHandle, error) {
+func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *zap.Logger, tunserver.FindHandle, error) {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
 	agentID, err := agentIDFromMeta(md)

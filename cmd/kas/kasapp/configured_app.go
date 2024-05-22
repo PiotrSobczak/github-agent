@@ -230,7 +230,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	))
 	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
 	agentFinder := constructAgentFinder(agentTracker)
-	routerPlugin := &agentk2kas_router.RouterPlugin{
+	routerPlugin := &agentk2kas_router.Plugin{
 		KASPool:               privateAPISrv.kasPool,
 		GatewayQuerier:        gatewayQuerier,
 		AgentFinder:           agentFinder,
