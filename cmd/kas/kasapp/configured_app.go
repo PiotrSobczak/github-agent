@@ -230,15 +230,21 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	))
 	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
 	agentFinder := constructAgentFinder(agentTracker)
-	routerPlugin := &agentk2kas_router.Plugin{
-		KASPool:               privateAPISrv.kasPool,
-		GatewayQuerier:        gatewayQuerier,
-		AgentFinder:           agentFinder,
-		API:                   srvAPI,
-		TunnelRegistry:        agentSrv.tunnelRegistry,
-		OwnPrivateAPIURL:      privateAPISrv.ownURL,
-		PollConfig:            pollConfig,
-		TryNewGatewayInterval: routingTryNewKASInterval,
+	routerPlugin, err := agentk2kas_router.NewPlugin(
+		privateAPISrv.kasPool,
+		gatewayQuerier,
+		agentFinder,
+		srvAPI,
+		ot.tracer,
+		agentSrv.tunnelRegistry,
+		privateAPISrv.ownURL,
+		pollConfig,
+		routingTryNewKASInterval,
+		routingTunnelFindTimeout,
+		ot.meter,
+	)
+	if err != nil {
+		return err
 	}
 	kasToAgentRouter := &tunserver.Router{
 		Plugin:           routerPlugin,
@@ -253,18 +259,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(gitalyClientPool, &retErr)
 
 	// kas->agentk connection pool
-	routingClientConn, err := tunserver.NewRoutingClientConn(
-		a.Log,
-		srvAPI,
-		routerPlugin,
-		ot.tracer,
-		ot.meter,
-		routingTunnelFindTimeout,
-	)
-	if err != nil {
-		return err
-	}
-	agentPool := newAgentConnPool(routingClientConn)
+	agentPool := newAgentConnPool(&tunserver.RoutingClientConn{
+		Log:    a.Log,
+		API:    srvAPI,
+		Plugin: routerPlugin,
+	})
 
 	// Usage tracker
 	usageTracker := usage_metrics.NewUsageTracker()

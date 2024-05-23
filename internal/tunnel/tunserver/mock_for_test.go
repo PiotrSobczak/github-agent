@@ -512,6 +512,47 @@ func (m *MockRouterPlugin) EXPECT() *MockRouterPluginMockRecorder {
 	return m.recorder
 }
 
+// FindReadyGateway mocks base method.
+func (m *MockRouterPlugin) FindReadyGateway(arg0 context.Context, arg1 *zap.Logger, arg2 string) (ReadyGateway, *zap.Logger, int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindReadyGateway", arg0, arg1, arg2)
+	ret0, _ := ret[0].(ReadyGateway)
+	ret1, _ := ret[1].(*zap.Logger)
+	ret2, _ := ret[2].(int64)
+	ret3, _ := ret[3].(error)
+	return ret0, ret1, ret2, ret3
+}
+
+// FindReadyGateway indicates an expected call of FindReadyGateway.
+func (mr *MockRouterPluginMockRecorder) FindReadyGateway(arg0, arg1, arg2 any) *MockRouterPluginFindReadyGatewayCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindReadyGateway", reflect.TypeOf((*MockRouterPlugin)(nil).FindReadyGateway), arg0, arg1, arg2)
+	return &MockRouterPluginFindReadyGatewayCall{Call: call}
+}
+
+// MockRouterPluginFindReadyGatewayCall wrap *gomock.Call
+type MockRouterPluginFindReadyGatewayCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRouterPluginFindReadyGatewayCall) Return(arg0 ReadyGateway, arg1 *zap.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall {
+	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRouterPluginFindReadyGatewayCall) Do(f func(context.Context, *zap.Logger, string) (ReadyGateway, *zap.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRouterPluginFindReadyGatewayCall) DoAndReturn(f func(context.Context, *zap.Logger, string) (ReadyGateway, *zap.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // FindTunnel mocks base method.
 func (m *MockRouterPlugin) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error) {
 	m.ctrl.T.Helper()
@@ -549,47 +590,6 @@ func (c *MockRouterPluginFindTunnelCall) Do(f func(grpc.ServerStream, modshared.
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// GatewayFinder mocks base method.
-func (m *MockRouterPlugin) GatewayFinder(arg0 context.Context, arg1 *zap.Logger, arg2 string) (GatewayFinder, *zap.Logger, int64, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GatewayFinder", arg0, arg1, arg2)
-	ret0, _ := ret[0].(GatewayFinder)
-	ret1, _ := ret[1].(*zap.Logger)
-	ret2, _ := ret[2].(int64)
-	ret3, _ := ret[3].(error)
-	return ret0, ret1, ret2, ret3
-}
-
-// GatewayFinder indicates an expected call of GatewayFinder.
-func (mr *MockRouterPluginMockRecorder) GatewayFinder(arg0, arg1, arg2 any) *MockRouterPluginGatewayFinderCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GatewayFinder", reflect.TypeOf((*MockRouterPlugin)(nil).GatewayFinder), arg0, arg1, arg2)
-	return &MockRouterPluginGatewayFinderCall{Call: call}
-}
-
-// MockRouterPluginGatewayFinderCall wrap *gomock.Call
-type MockRouterPluginGatewayFinderCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginGatewayFinderCall) Return(arg0 GatewayFinder, arg1 *zap.Logger, arg2 int64, arg3 error) *MockRouterPluginGatewayFinderCall {
-	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginGatewayFinderCall) Do(f func(context.Context, *zap.Logger, string) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginGatewayFinderCall) DoAndReturn(f func(context.Context, *zap.Logger, string) (GatewayFinder, *zap.Logger, int64, error)) *MockRouterPluginGatewayFinderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
