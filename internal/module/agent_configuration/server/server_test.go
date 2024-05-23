@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
@@ -361,8 +362,8 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
 					Return(nil, gitalyErr),
 				mockRPCAPI.EXPECT().
-					HandleProcessingError(gomock.Any(), testhelpers.AgentID, "Config: failed to fetch",
-						matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr))),
+					HandleProcessingError(gomock.Any(), "Config: failed to fetch", matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr)),
+						fieldz.AgentID(testhelpers.AgentID)),
 			)
 			err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 			assert.EqualError(t, err, fmt.Sprintf("rpc error: code = FailedPrecondition desc = config: agent configuration file: %v", gitalyErr))

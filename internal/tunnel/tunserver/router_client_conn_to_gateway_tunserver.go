@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/otel/attribute"
@@ -159,14 +160,14 @@ func (c *RoutingClientConn) findReadyGateway(ctx context.Context, log *zap.Logge
 				span.SetStatus(otelcodes.Error, "Timed out, agent connected recently")
 				span.RecordError(findCtxErr)
 
-				c.api.HandleProcessingError(context.Background(), log, agentID, "Finding tunnel timed out. An agent recently connected", targetErr) //nolint:contextcheck
+				c.api.HandleProcessingError(context.Background(), log, "Finding tunnel timed out. An agent recently connected", targetErr, fieldz.AgentID(agentID)) //nolint:contextcheck
 				return ReadyGateway{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. An agent recently connected at %s", targetErr.LastConnectedAt)
 			} else {
 				c.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
 				span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
 				span.RecordError(findCtxErr)
 
-				c.api.HandleProcessingError(context.Background(), log, agentID, "Finding tunnel timed out. An agent hasn't connected recently", errors.New(findCtxErr.Error())) //nolint:contextcheck
+				c.api.HandleProcessingError(context.Background(), log, "Finding tunnel timed out. An agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentID(agentID)) //nolint:contextcheck
 				return ReadyGateway{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. An agent hasn't connected recently. Make sure the agent is connected and up to date")
 			}
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.

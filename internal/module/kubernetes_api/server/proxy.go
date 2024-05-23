@@ -22,6 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
@@ -212,7 +213,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 	mkClient, err := p.agentConnPool(agentID).MakeRequest(ctx)
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
-		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 		return log, agentID, &grpctool.ErrResp{
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
@@ -264,7 +265,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		impConfig, err = constructJobImpersonationConfig(allowedForJob, aa)
 		if err != nil {
 			msg := "Failed to construct impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 			return log, agentID, nil, creds, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
@@ -285,7 +286,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		impConfig, err = constructUserImpersonationConfig(auth, "session_cookie")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 			return log, agentID, nil, creds, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
@@ -306,7 +307,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		impConfig, err = constructUserImpersonationConfig(auth, "personal_access_token")
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
-			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 			return log, agentID, nil, creds, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
@@ -320,7 +321,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.patAccessEventTracker.EmitEvent(userID, auth.Agent.ConfigProject.Id)
 	default: // This should never happen
 		msg := "Invalid authorization type"
-		p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 		return log, agentID, nil, creds, &grpctool.ErrResp{
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
@@ -352,7 +353,7 @@ func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *za
 		default:
 			status = http.StatusInternalServerError
 			msg = "Failed to get allowed agents for CI job token"
-			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 		}
 		return nil, &grpctool.ErrResp{
 			StatusCode: status,
@@ -383,7 +384,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *zap.Lo
 			}
 		default:
 			msg := "Failed to authorize user session"
-			p.api.HandleProcessingError(ctx, log, agentID, msg, err)
+			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
 			return nil, &grpctool.ErrResp{
 				StatusCode: http.StatusInternalServerError,
 				Msg:        msg,
@@ -417,7 +418,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			p.api.HandleProcessingError(r.Context(), log, agentID, msg, err)
+			p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
 		},
 		WriteErrorResponse: p.writeErrorResponse(log, agentID),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
@@ -501,7 +502,7 @@ func (p *kubernetesAPIProxy) writeErrorResponse(log *zap.Logger, agentID int64) 
 		b := bytes.NewBuffer(buf)
 		err = info.Serializer.Encode(s, b) // encoding errors
 		if err != nil {
-			p.api.HandleProcessingError(ctx, log, agentID, "Failed to encode status response", err)
+			p.api.HandleProcessingError(ctx, log, "Failed to encode status response", err, fieldz.AgentID(agentID))
 			http.Error(w, message, int(errResp.StatusCode))
 			return
 		}

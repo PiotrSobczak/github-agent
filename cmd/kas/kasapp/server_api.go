@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 	"unsafe"
@@ -15,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -76,8 +79,8 @@ func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client, ag
 	}
 }
 
-func (a *serverAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(ctx, a.hub, log, agentID, msg, err, a.agentInfoResolver)
+func (a *serverAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	handleProcessingError(ctx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
 func (a *serverAPI) hub() (SentryHub, string) {
@@ -105,7 +108,7 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 		err := a.redisClient.Receive(ctx, subCmd, func(msg rueidis.PubSubMessage) {
 			protoMessage, err := redisProtoUnmarshal(msg.Message)
 			if err != nil {
-				a.HandleProcessingError(ctx, a.log, modshared.NoAgentID, fmt.Sprintf("receiver message in channel %q cannot be unmarshalled into proto message", eventsRedisChannel), err)
+				a.HandleProcessingError(ctx, a.log, fmt.Sprintf("receiver message in channel %q cannot be unmarshalled into proto message", eventsRedisChannel), err)
 				return
 			}
 
@@ -113,19 +116,14 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 			case *event.GitPushEvent:
 				a.gitPushEvent.Dispatch(ctx, e)
 			default:
-				a.HandleProcessingError(
-					ctx,
-					a.log,
-					modshared.NoAgentID,
-					"Unable to handle received event",
-					fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
+				a.HandleProcessingError(ctx, a.log, "Unable to handle received event", fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}
 		})
 		switch err { //nolint:errorlint
 		case nil, context.Canceled, context.DeadlineExceeded:
 			return nil, retry.ContinueImmediately
 		default:
-			a.HandleProcessingError(ctx, a.log, modshared.NoAgentID, "Error handling Redis SUBSCRIBE", err)
+			a.HandleProcessingError(ctx, a.log, "Error handling Redis SUBSCRIBE", err)
 			return nil, retry.Backoff
 		}
 	})
@@ -150,38 +148,49 @@ func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	return a.UnmarshalNew()
 }
 
-func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, agentID int64, msg string, err error, agentInfoResolver modserver.AgentInfoResolver) {
+func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, msg string, err error, agentInfoResolver modserver.AgentInfoResolver, fields ...fieldz.Field) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return
 	}
 	var ue errz.UserError
+	zapFields := logz.ToZapFields(fields, logz.Error(err))
 	isUserError := errors.As(err, &ue)
 	if isUserError {
 		// TODO Don't log it, send it somewhere the user can see it https://gitlab.com/gitlab-org/gitlab/-/issues/277323
 		// Log at Info for now.
-		log.Info(msg, logz.Error(err))
+		log.Info(msg, zapFields...)
 	} else {
-		var extraData map[string]interface{}
+		// FIXME: this should be moved to capture once we do not resolve agent information implicitly for all HandleProcessError calls.
+		agentID := func() int64 {
+			if i := slices.IndexFunc(fields, func(f fieldz.Field) bool { return f.Key == fieldz.AgentIDFieldName }); i != -1 {
+				return fields[i].Value.(int64)
+			}
+			return modshared.NoAgentID
+		}()
+
+		extraData := fieldz.ToMap(fields)
+		// FIXME: once we have usage data available to map agent id to agent version we don't need to send this implicitly anymore.
 		if agentID != modshared.NoAgentID {
 			if agentInfoResolver == nil {
 				panic("There is no AgentInfoResolver registered in the server api to add extra data to errors. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 			}
-			var airErr error
-			extraData, airErr = agentInfoResolver.Get(ctx, agentID)
+			agentInfo, airErr := agentInfoResolver.Get(ctx, agentID)
 			if airErr != nil {
 				log.Error("Failed to retrieve extra agent information to send to sentry", logz.Error(airErr))
 				// we still continue here to not lose the error that we wanted to sent. It'll just not contain the extra agent information.
 			}
+			maps.Copy(extraData, agentInfo)
 		}
+
+		log.Error(msg, zapFields...)
+
 		h, transaction := hub()
-		logAndCapture(ctx, h, transaction, log, agentID, msg, err, extraData)
+		capture(ctx, h, transaction, agentID, msg, err, extraData)
 	}
 }
 
-func logAndCapture(ctx context.Context, hub SentryHub, transaction string, log *zap.Logger, agentID int64, msg string, err error, extra map[string]interface{}) {
-	log.Error(msg, logz.Error(err))
-
+func capture(ctx context.Context, hub SentryHub, transaction string, agentID int64, msg string, err error, extra map[string]interface{}) {
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()
@@ -223,7 +232,7 @@ type errReporterWithoutAgentInfos struct {
 	hub SentryHub
 }
 
-func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
+func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
 	// we can safely pass a nil AgentInfoResolver here, because it won't be used with NoAgentID.
-	handleProcessingError(ctx, func() (SentryHub, string) { return r.hub, "" }, log, modshared.NoAgentID, msg, err, nil)
+	handleProcessingError(ctx, func() (SentryHub, string) { return r.hub, "" }, log, msg, err, nil, fields...)
 }

@@ -10,6 +10,7 @@ import (
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -194,7 +195,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 		defer cancel() // ensure streaming call is canceled
 		rpcClient, err := c.fluxGitLabClient.ReconcileProjects(ctx, req, grpc.WaitForReady(true))
 		if err != nil {
-			c.agentAPI.HandleProcessingError(ctx, c.log, c.agentID, "Failed to reconcile projects", err)
+			c.agentAPI.HandleProcessingError(ctx, c.log, "Failed to reconcile projects", err, fieldz.AgentID(c.agentID))
 			return nil, retry.Backoff
 		}
 
@@ -210,7 +211,7 @@ func (c *client) reconcileProjects(ctx context.Context, projects []string) {
 					c.log.Debug("ReconcileProjects request has been canceled, backing off and awaiting cancellation")
 					return nil, retry.Backoff
 				}
-				c.agentAPI.HandleProcessingError(ctx, c.log, c.agentID, "Failed to receive project to reconcile", err)
+				c.agentAPI.HandleProcessingError(ctx, c.log, "Failed to receive project to reconcile", err, fieldz.AgentID(c.agentID))
 				return nil, retry.Backoff
 			}
 

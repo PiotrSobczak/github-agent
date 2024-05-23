@@ -2,6 +2,7 @@ package agentkapp
 
 import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.uber.org/zap"
@@ -15,8 +16,8 @@ type agentRPCAPI struct {
 	modshared.RPCAPIStub
 }
 
-func (a *agentRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(a.StreamCtx, log, agentID, msg, err)
+func (a *agentRPCAPI) HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	handleProcessingError(a.StreamCtx, log, msg, err, fields...)
 }
 
 func (a *agentRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {

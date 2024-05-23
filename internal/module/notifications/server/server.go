@@ -27,7 +27,7 @@ func (s *server) GitPushEvent(ctx context.Context, req *rpc.GitPushEventRequest)
 	err := s.publishEvent(ctx, req.Event)
 	if err != nil {
 		rpcAPI := modshared.RPCAPIFromContext(ctx)
-		rpcAPI.HandleProcessingError(rpcAPI.Log(), modshared.NoAgentID, "Failed to publish received git push event", err)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Failed to publish received git push event", err)
 		return nil, status.Errorf(codes.Unavailable, "failed to publish received git push event: %v", err)
 	}
 	return &rpc.GitPushEventResponse{}, nil

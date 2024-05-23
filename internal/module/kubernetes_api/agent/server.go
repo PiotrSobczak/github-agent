@@ -45,7 +45,7 @@ func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
 	grpc2http := grpctool.InboundGRPCToOutboundHTTP{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, msg, err)
+			rpcAPI.HandleProcessingError(log, msg, err)
 		},
 		HandleIOError: func(msg string, err error) error {
 			return rpcAPI.HandleIOError(log, msg, err)

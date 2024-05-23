@@ -9,7 +9,6 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"go.opentelemetry.io/otel/metric"
@@ -83,7 +82,7 @@ func (m *module) Run(ctx context.Context) error {
 func (m *module) sendEvents(ctx context.Context) {
 	if err := m.sendEventsInternal(ctx); err != nil {
 		if !errz.ContextDone(err) {
-			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentID, "Failed to send event data", err)
+			m.api.HandleProcessingError(ctx, m.log, "Failed to send event data", err)
 		}
 	}
 }

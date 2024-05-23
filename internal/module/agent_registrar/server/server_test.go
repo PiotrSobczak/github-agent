@@ -10,8 +10,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc/codes"
@@ -70,12 +72,12 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		Return(zaptest.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(&api.AgentInfo{ID: 1, ProjectID: 1}, nil)
+		Return(&api.AgentInfo{ID: testhelpers.AgentID, ProjectID: testhelpers.ProjectID}, nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)
 	mockRPCAPI.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), expectedErr)
+		HandleProcessingError(gomock.Any(), gomock.Any(), expectedErr, fieldz.AgentID(testhelpers.AgentID))
 
 	resp, err := s.Register(ctx, req)
 	assert.Nil(t, resp)

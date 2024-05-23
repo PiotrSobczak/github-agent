@@ -9,7 +9,6 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 )
 
@@ -30,7 +29,7 @@ func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
 	grpc2http := grpctool.InboundGRPCToOutboundHTTP{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, msg, err)
+			rpcAPI.HandleProcessingError(log, msg, err)
 		},
 		HandleIOError: func(msg string, err error) error {
 			return rpcAPI.HandleIOError(log, msg, err)

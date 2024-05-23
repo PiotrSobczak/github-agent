@@ -8,6 +8,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/trace"
@@ -210,7 +211,7 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollin
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		kasURLs, err := q.delegate.KASURLsByAgentID(ctx, agentID)
 		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, agentID, "KASURLsByAgentID() failed", err)
+			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentID() failed", err, fieldz.AgentID(agentID))
 			// fallthrough
 		}
 		if len(kasURLs) > 0 {

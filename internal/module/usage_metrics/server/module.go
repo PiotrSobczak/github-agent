@@ -7,7 +7,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"go.uber.org/zap"
@@ -45,7 +44,7 @@ func (m *module) Run(ctx context.Context) error {
 func (m *module) sendUsage(ctx context.Context) {
 	if err := m.sendUsageInternal(ctx); err != nil {
 		if !errz.ContextDone(err) {
-			m.api.HandleProcessingError(ctx, m.log, modshared.NoAgentID, "Failed to send usage data", err)
+			m.api.HandleProcessingError(ctx, m.log, "Failed to send usage data", err)
 		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -153,5 +154,5 @@ func (s *routingStream) setHeader(m metadata.MD) {
 }
 
 func (s *routingStream) reportError(err error) {
-	s.api.HandleProcessingError(context.Background(), s.log, s.agentID, "Routing error", err)
+	s.api.HandleProcessingError(context.Background(), s.log, "Routing error", err, fieldz.AgentID(s.agentID))
 }

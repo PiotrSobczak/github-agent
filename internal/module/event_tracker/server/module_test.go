@@ -13,7 +13,6 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_event_tracker"
@@ -137,7 +136,7 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 		tracker.EXPECT().
 			Subtract(ed),
 		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "Failed to send event data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_events")),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to send event data", matcher.ErrorEq("HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_events")),
 		tracker.EXPECT().
 			CloneEventData().
 			Return(ed),

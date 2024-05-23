@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"go.uber.org/zap"
 )
 
@@ -80,10 +81,7 @@ func (w *worker) Run(ctx context.Context) error {
 			}
 			execError := activeReconciler.Run(ctx)
 			if execError != nil {
-				w.api.HandleProcessingError(
-					ctx, w.log, agentID,
-					"Remote Dev - full reconciliation cycle ended with error", execError,
-				)
+				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - full reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
 			}
 
 			// Timer is reset after the work has been completed
@@ -96,10 +94,7 @@ func (w *worker) Run(ctx context.Context) error {
 			w.log.Info("starting partial update")
 			execError := activeReconciler.Run(ctx)
 			if execError != nil {
-				w.api.HandleProcessingError(
-					ctx, w.log, agentID,
-					"Remote Dev - partial reconciliation cycle ended with error", execError,
-				)
+				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - partial reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
 			}
 
 			// Timer is reset after the work has been completed

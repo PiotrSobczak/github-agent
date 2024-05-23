@@ -22,7 +22,7 @@ func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.Ge
 	for _, projectID := range req.ProjectIds {
 		err := s.agentQuerier.GetConnectionsByProjectID(ctx, projectID, infos.Collect)
 		if err != nil {
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "GetConnectionsByProjectID() failed", err)
+			rpcAPI.HandleProcessingError(log, "GetConnectionsByProjectID() failed", err)
 			return nil, status.Error(codes.Unavailable, "GetConnectionsByProjectID() failed")
 		}
 	}
@@ -38,7 +38,7 @@ func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetC
 	for _, agentID := range req.AgentIds {
 		err := s.agentQuerier.GetConnectionsByAgentID(ctx, agentID, infos.Collect)
 		if err != nil {
-			rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "GetConnectionsByAgentID() failed", err)
+			rpcAPI.HandleProcessingError(log, "GetConnectionsByAgentID() failed", err)
 			return nil, status.Error(codes.Unavailable, "GetConnectionsByAgentID() failed")
 		}
 	}
@@ -53,7 +53,7 @@ func (s *server) CountAgentsByAgentVersions(ctx context.Context, _ *rpc.CountAge
 
 	counts, err := s.agentQuerier.CountAgentsByAgentVersions(ctx)
 	if err != nil {
-		rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "CountAgentsByAgentVersions() failed", err)
+		rpcAPI.HandleProcessingError(log, "CountAgentsByAgentVersions() failed", err)
 		return nil, status.Error(codes.Unavailable, "CountAgentsByAgentVersions() failed")
 	}
 

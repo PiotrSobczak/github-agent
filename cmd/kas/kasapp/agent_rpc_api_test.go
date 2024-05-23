@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
@@ -94,7 +95,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 func TestRPCHandleProcessingError_UserError(t *testing.T) {
 	_, log, _, rpcAPI, _, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errz.NewUserError("boom")
-	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
@@ -112,7 +113,7 @@ func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 		})
 
 	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID)
-	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
@@ -126,12 +127,12 @@ func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
-			assert.Equal(t, map[string]interface{}{"foo": "bar", "any": 2}, event.Extra)
+			assert.Equal(t, map[string]interface{}{"foo": "bar", "any": 2, fieldz.AgentIDFieldName: testhelpers.AgentID}, event.Extra)
 			return nil
 		})
 
 	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]interface{}{"foo": "bar", "any": 2}, nil)
-	rpcAPI.HandleProcessingError(log, testhelpers.AgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
 }
 
 func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
@@ -147,7 +148,7 @@ func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
-	rpcAPI.HandleProcessingError(log, modshared.NoAgentID, "Bla", err)
+	rpcAPI.HandleProcessingError(log, "Bla", err)
 }
 
 func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {

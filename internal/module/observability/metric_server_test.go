@@ -10,7 +10,6 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"go.uber.org/mock/gomock"
@@ -70,7 +69,7 @@ func TestMetricServer(t *testing.T) {
 			return probeErr
 		})
 		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "LivenessProbe failed", expectedErr)
+			HandleProcessingError(gomock.Any(), gomock.Any(), "LivenessProbe failed", expectedErr)
 		rec = httpGet(t, "/liveness")
 		httpResponse = rec.Result()
 		require.Equal(t, http.StatusInternalServerError, httpResponse.StatusCode)
@@ -83,7 +82,7 @@ func TestMetricServer(t *testing.T) {
 
 		// fails when toggle has not been called
 		expectedErr := fmt.Errorf("test-readiness-toggle: %w", fmt.Errorf("not ready yet"))
-		mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "ReadinessProbe failed", expectedErr)
+		mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), "ReadinessProbe failed", expectedErr)
 		rec := httpGet(t, "/readiness")
 		httpResponse := rec.Result()
 		require.Equal(t, http.StatusInternalServerError, httpResponse.StatusCode)
@@ -105,7 +104,7 @@ func TestMetricServer(t *testing.T) {
 			return probeErr
 		})
 		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), modshared.NoAgentID, "ReadinessProbe failed", expectedErr)
+			HandleProcessingError(gomock.Any(), gomock.Any(), "ReadinessProbe failed", expectedErr)
 
 		rec = httpGet(t, "/readiness")
 		httpResponse = rec.Result()

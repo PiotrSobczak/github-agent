@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -183,7 +184,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			// We have the chance here to correlate the error with the data from the agent registration.
 			lastConnected, err := f.agentFinder.AgentLastConnected(errCtx, f.agentID) //nolint:contextcheck
 			if err != nil {
-				f.api.HandleProcessingError(errCtx, f.log, f.agentID, "Unable to correlate tunnel timeout error with agent registration data", err) //nolint:contextcheck
+				f.api.HandleProcessingError(errCtx, f.log, "Unable to correlate tunnel timeout error with agent registration data", err, fieldz.AgentID(f.agentID)) //nolint:contextcheck
 				// we can continue here as we still want to report the original error.
 			} else if lastConnected != (time.Time{}) {
 				// we determined that the agent is registered and should be connected, but yet we failed to find the gateway for it.
@@ -255,7 +256,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		}()
 		gatewayConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "Failed to dial gateway tunserver", err)
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentID(f.agentID))
 			return nil, retry.Backoff
 		}
 		defer func() {
@@ -272,7 +273,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			grpc.WaitForReady(true),
 		)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "Failed to open a new stream to gateway tunserver", err)
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to open a new stream to gateway tunserver", err, fieldz.AgentID(f.agentID))
 			return nil, retry.Backoff
 		}
 
@@ -304,7 +305,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		case tunnelReadySentinelError:
 			// fallthrough
 		default:
-			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "RecvMsg(GatewayResponse)", err)
+			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentID(f.agentID))
 			return nil, retry.Backoff
 		}
 
@@ -322,7 +323,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
-			f.api.HandleProcessingError(attemptCtx, log, f.agentID, "SendMsg(StartStreaming)", err)
+			f.api.HandleProcessingError(attemptCtx, log, "SendMsg(StartStreaming)", err, fieldz.AgentID(f.agentID))
 			return nil, retry.Backoff
 		}
 		f.done = true

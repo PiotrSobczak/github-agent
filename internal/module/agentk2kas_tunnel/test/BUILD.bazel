@@ -15,6 +15,7 @@ go_custom_test(
         "//internal/module/modagent",
         "//internal/module/modserver",
         "//internal/module/modshared",
+        "//internal/tool/fieldz",
         "//internal/tool/grpctool",
         "//internal/tool/grpctool/test",
         "//internal/tool/logz",

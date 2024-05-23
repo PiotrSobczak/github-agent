@@ -10,6 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/tool/fieldz",
         "//internal/tool/retry",
         "@org_uber_go_mock//gomock",
         "@org_uber_go_zap//:zap",

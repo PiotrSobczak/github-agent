@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
@@ -239,9 +240,10 @@ func TestRouter_FindTunnelTimeout_ConnectedRecently(t *testing.T) {
 	agentFinder.EXPECT().AgentLastConnected(gomock.Any(), gomock.Any()).Return(agentLastConnected, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
-			log.Info(msg, logz.Error(err))
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)).
+		Do(func(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+			zapFields := logz.ToZapFields(fields, logz.Error(err))
+			log.Info(msg, zapFields...)
 		}).
 		AnyTimes()
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
@@ -345,9 +347,10 @@ func TestRouter_FindTunnelTimeout_NotConnectedRecently(t *testing.T) {
 	agentFinder.EXPECT().AgentLastConnected(gomock.Any(), gomock.Any()).Return(time.Time{}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
-			log.Info(msg, logz.Error(err))
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)).
+		Do(func(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+			zapFields := logz.ToZapFields(fields, logz.Error(err))
+			log.Info(msg, zapFields...)
 		}).
 		AnyTimes()
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")

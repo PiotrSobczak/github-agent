@@ -8,12 +8,34 @@ import (
 	"net"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
+
+func ToZapField(field fieldz.Field) zap.Field {
+	return zap.Any(field.Key, field.Value)
+}
+
+// ToZapFields converts fieldz.Field to zap.Field
+// This function is useful to easily log all fieldz.Field.
+// The fieldz.AgentIDFieldName is ignored because
+// our loggers are already equipped with agent ids and we
+// do not want to duplicate the key in the log message.
+func ToZapFields(fields []fieldz.Field, extraZapFields ...zap.Field) []zap.Field {
+	zapFields := make([]zap.Field, 0, len(fields)+len(extraZapFields))
+	for _, field := range fields {
+		if field.Key == fieldz.AgentIDFieldName {
+			continue
+		}
+		zapFields = append(zapFields, ToZapField(field))
+	}
+	zapFields = append(zapFields, extraZapFields...)
+	return zapFields
+}
 
 func NetAddressFromAddr(addr net.Addr) zap.Field {
 	return NetAddress(addr.String())
@@ -36,7 +58,7 @@ func IsWebSocket(isWebSocket bool) zap.Field {
 }
 
 func AgentID(agentID int64) zap.Field {
-	return zap.Int64("agent_id", agentID)
+	return zap.Int64(fieldz.AgentIDFieldName, agentID)
 }
 
 func CommitID(commitID string) zap.Field {

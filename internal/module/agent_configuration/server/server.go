@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
@@ -79,7 +80,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			case gitaly.NotFound: // ref not found
 				return status.Errorf(codes.NotFound, "config: repository poll failed: %v", err), retry.Done
 			default:
-				rpcAPI.HandleProcessingError(log, agentInfo.ID, "config: repository poll failed", err)
+				rpcAPI.HandleProcessingError(log, "config: repository poll failed", err, fieldz.AgentID(agentInfo.ID))
 				return nil, retry.Backoff
 			}
 		}
@@ -94,7 +95,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 		log.Info("Config: new commit", logz.CommitID(info.CommitID))
 		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitID)
 		if err != nil {
-			rpcAPI.HandleProcessingError(log, agentInfo.ID, "Config: failed to fetch", err)
+			rpcAPI.HandleProcessingError(log, "Config: failed to fetch", err, fieldz.AgentID(agentInfo.ID))
 			var ue errz.UserError
 			if errors.As(err, &ue) {
 				// return the error to the client because it's a user error
@@ -113,7 +114,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 				// to Sentry.
 				log.Debug("Failed to notify GitLab of new agent configuration. Deleted agent?", logz.Error(err))
 			default:
-				rpcAPI.HandleProcessingError(log, agentInfo.ID, "Failed to notify GitLab of new agent configuration", err)
+				rpcAPI.HandleProcessingError(log, "Failed to notify GitLab of new agent configuration", err, fieldz.AgentID(agentInfo.ID))
 			}
 		})
 		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)

@@ -30,7 +30,6 @@ go_custom_test(
     deps = [
         "//internal/gitlab/api",
         "//internal/module/modserver",
-        "//internal/module/modshared",
         "//internal/module/usage_metrics",
         "//internal/tool/httpz",
         "//internal/tool/testing/matcher",
