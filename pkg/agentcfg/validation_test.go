@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 )
 
 func TestValidation_Valid(t *testing.T) {
@@ -34,6 +35,33 @@ func TestValidation_Valid(t *testing.T) {
 			},
 		},
 		{
+			Name: "empty CiAccessGroupCF.Annotations",
+			Valid: &CiAccessGroupCF{
+				Id:          "abc",
+				Annotations: &structpb.Struct{},
+			},
+		},
+		{
+			Name: "CiAccessGroupCF.Annotations exists",
+			Valid: &CiAccessGroupCF{
+				Id: "abc",
+				Annotations: &structpb.Struct{
+					Fields: map[string]*structpb.Value{
+						"key1": {
+							Kind: &structpb.Value_StringValue{
+								StringValue: "value1",
+							},
+						},
+						"key2": {
+							Kind: &structpb.Value_StringValue{
+								StringValue: "value2",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			Name: "empty environments CiAccessProjectCF.Environments",
 			Valid: &CiAccessProjectCF{
 				Id:           "abc",
@@ -45,6 +73,33 @@ func TestValidation_Valid(t *testing.T) {
 			Valid: &CiAccessProjectCF{
 				Id:           "abc",
 				Environments: []string{"a", "b"},
+			},
+		},
+		{
+			Name: "empty CiAccessProjectCF.Annotations",
+			Valid: &CiAccessProjectCF{
+				Id:          "abc",
+				Annotations: &structpb.Struct{},
+			},
+		},
+		{
+			Name: "CiAccessProjectCF.Annotations exists",
+			Valid: &CiAccessProjectCF{
+				Id: "abc",
+				Annotations: &structpb.Struct{
+					Fields: map[string]*structpb.Value{
+						"key1": {
+							Kind: &structpb.Value_StringValue{
+								StringValue: "value1",
+							},
+						},
+						"key2": {
+							Kind: &structpb.Value_StringValue{
+								StringValue: "value2",
+							},
+						},
+					},
+				},
 			},
 		},
 		{
