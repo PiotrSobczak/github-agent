@@ -71,6 +71,13 @@ var (
 		http.StatusServiceUnavailable:  metav1.StatusReasonServiceUnavailable,
 		http.StatusGatewayTimeout:      metav1.StatusReasonTimeout,
 	}
+
+	allowedResponseContentTypes = []string{
+		runtime.ContentTypeJSON,
+		runtime.ContentTypeYAML,
+		runtime.ContentTypeProtobuf,
+		"text/plain",
+	}
 )
 
 type proxyUserCacheKey struct {
@@ -423,7 +430,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *zap.Logger, agentID int64, w http.
 				// Do not proxy redirects for requests with Cookie + CSRF token authentication.
 				return errors.New("redirects are not allowed")
 			}
-			err := checkContentType(header, runtime.ContentTypeJSON, runtime.ContentTypeYAML, runtime.ContentTypeProtobuf)
+			err := checkContentType(header, allowedResponseContentTypes...)
 			if err != nil {
 				return err
 			}
@@ -529,7 +536,7 @@ nextContentType:
 				continue nextContentType
 			}
 		}
-		return fmt.Errorf("Content-Type not allowed: %s", mediatype)
+		return fmt.Errorf("%s not allowed: %s", httpz.ContentTypeHeader, mediatype)
 	}
 	return nil
 }
