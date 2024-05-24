@@ -161,6 +161,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | default_namespace | [string](#string) |  |  |
 | access_as | [CiAccessAsCF](#gitlab-agent-agentcfg-CiAccessAsCF) |  |  |
 | environments | [string](#string) | repeated |  |
+| annotations | [google.protobuf.Struct](#google-protobuf-Struct) |  |  |
 
 
 
@@ -179,6 +180,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | default_namespace | [string](#string) |  |  |
 | access_as | [CiAccessAsCF](#gitlab-agent-agentcfg-CiAccessAsCF) |  |  |
 | environments | [string](#string) | repeated |  |
+| annotations | [google.protobuf.Struct](#google-protobuf-Struct) |  |  |
 
 
 

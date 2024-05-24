@@ -101,6 +101,94 @@ func TestYAMLToConfigurationAndBack(t *testing.T) {
   logging: {}
 `, // empty slice is omitted
 		},
+		{
+			given: `ci_access: {}
+`, // the simplest agent config
+			expected: `ci_access: {}
+`,
+		},
+		{
+			given: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    id: my/proj
+`, // this is a simple agent config
+			expected: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    id: my/proj
+`,
+		},
+		{
+			given: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    annotations:
+      key1: value1
+      key2: value2
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    annotations:
+      key1: value1
+      key2: value2
+    id: my/proj
+`, // agent config with the 'annotations' field
+			expected: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    annotations:
+      key1: value1
+      key2: value2
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    annotations:
+      key1: value1
+      key2: value2
+    id: my/proj
+`,
+		},
+		{
+			expected: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    annotations: {}
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    annotations: {}
+    id: my/proj
+`, // agent config with an empty 'annotations' field
+			given: `ci_access:
+  groups:
+  - access_as:
+      ci_job: {}
+    annotations: {}
+    id: mygroup
+  projects:
+  - access_as:
+      ci_job: {}
+    annotations: {}
+    id: my/proj
+`,
+		},
 	}
 
 	for i, tc := range testCases {
