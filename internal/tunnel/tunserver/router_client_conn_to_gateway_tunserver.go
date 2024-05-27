@@ -220,19 +220,19 @@ func constructRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, 
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	connectedTimeoutCounter, err := dm.Int64Counter(
-		routingTunnelTimeoutNotConnectedRecently,
-		otelmetric.WithDescription("The total number of times routing timed out for agents that are seemingly connected but no connection was found to use for the tunnel"),
-	)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	registeredTimeoutCounter, err := dm.Int64Counter(
+	routingTimeoutConnectedRecentlyCounter, err := dm.Int64Counter(
 		routingTunnelTimeoutConnectedRecently,
-		otelmetric.WithDescription("The total number of times routing timed out for agents that are registered but not connected"),
+		otelmetric.WithDescription("The total number of times routing timed out for agents that recently connected but no connection was found to use for the tunnel"),
 	)
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	return hist, connectedTimeoutCounter, registeredTimeoutCounter, nil
+	routingTimeoutNotConnectedRecentlyCounter, err := dm.Int64Counter(
+		routingTunnelTimeoutNotConnectedRecently,
+		otelmetric.WithDescription("The total number of times routing timed out for agents that haven't been connected recently"),
+	)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return hist, routingTimeoutConnectedRecentlyCounter, routingTimeoutNotConnectedRecentlyCounter, nil
 }
