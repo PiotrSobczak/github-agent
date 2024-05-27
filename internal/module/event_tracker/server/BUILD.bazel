@@ -33,7 +33,6 @@ go_custom_test(
         "//internal/gitlab/api",
         "//internal/module/event_tracker",
         "//internal/module/modserver",
-        "//internal/module/modshared",
         "//internal/tool/httpz",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_event_tracker",

@@ -7,6 +7,7 @@ import (
 	"github.com/getsentry/sentry-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/otel/trace"
@@ -28,8 +29,8 @@ type serverRPCAPI struct {
 	transaction   string
 }
 
-func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(a.StreamCtx, a.hub, log, agentID, msg, err, a.agentInfoResolver)
+func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	handleProcessingError(a.StreamCtx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
 func (a *serverRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {

@@ -12,6 +12,7 @@ go_library(
     deps = [
         "//internal/module/modagent",
         "//internal/module/modshared",
+        "//internal/tool/fieldz",
         "//pkg/agentcfg",
         "@org_uber_go_mock//gomock",
         "@org_uber_go_zap//:zap",

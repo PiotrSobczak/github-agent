@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
@@ -39,7 +40,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
@@ -63,7 +64,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
 	)
 
 	_, err := tf.Find(ctx)
@@ -90,7 +91,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
@@ -119,7 +120,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 			return nil, ctx.Err()
 		})
 	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()).
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)).
 		Times(2)
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
@@ -146,7 +147,7 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 				return nil, ctx.Err()
 			}),
 		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
@@ -170,7 +171,7 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 			return nil, errors.New("boom")
 		})
 	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(), gomock.Any())
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID))
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
 	assert.Len(t, tf.connections, 1)

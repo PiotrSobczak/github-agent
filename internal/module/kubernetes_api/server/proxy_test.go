@@ -21,6 +21,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
@@ -275,8 +276,9 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 			})
 			if tc.captureErr {
 				api.EXPECT().
-					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
-						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)))
+					HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(),
+						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)),
+						fieldz.AgentID(testhelpers.AgentID))
 			}
 			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
 			resp, err := client.Do(req)
@@ -359,8 +361,9 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			})
 			if tc.captureErr {
 				api.EXPECT().
-					HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
-						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHTTPStatus, tc.expectedErrReason)))
+					HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(),
+						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHTTPStatus, tc.expectedErrReason)),
+						fieldz.AgentID(testhelpers.AgentID))
 			}
 			setExpectedSessionCookieParamsInHeader(req)
 			resp, err := client.Do(req)
@@ -882,8 +885,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 			mockUserAccessEventTracker.EXPECT().EmitEvent(testhelpers.UserID, testhelpers.ConfigProjectID)
 			requestCount.EXPECT().Inc()
 			api.EXPECT().
-				HandleProcessingError(gomock.Any(), gomock.Any(), testhelpers.AgentID, gomock.Any(),
-					matcher.ErrorEq(tc.expectedErr))
+				HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), matcher.ErrorEq(tc.expectedErr), fieldz.AgentID(testhelpers.AgentID))
 			mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
 			mrCall := k8sClient.EXPECT().
 				MakeRequest(gomock.Any()).

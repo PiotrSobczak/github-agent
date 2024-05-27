@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -69,7 +70,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 		for project := range pipe {
 			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.ID, project.FullPath)
 			if err != nil {
-				rpcAPI.HandleProcessingError(log, agentInfo.ID, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err)
+				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentID(agentInfo.ID))
 				continue
 			}
 			if !hasAccess {
@@ -132,7 +133,7 @@ func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAP
 	case errors.Is(err, context.DeadlineExceeded):
 		err = status.Error(codes.DeadlineExceeded, err.Error())
 	default:
-		rpcAPI.HandleProcessingError(log, agentID, "VerifyProjectAccess()", err)
+		rpcAPI.HandleProcessingError(log, "VerifyProjectAccess()", err, fieldz.AgentID(agentID))
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return false, err

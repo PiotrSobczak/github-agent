@@ -147,7 +147,7 @@ func (r *Registry) refreshRegistrations(ctx context.Context) {
 
 			err := r.stripes.Stripes[s].Refresh(refreshCtx)
 			if err != nil {
-				r.api.HandleProcessingError(refreshCtx, r.log, modshared.NoAgentID, "Failed to refresh data", err)
+				r.api.HandleProcessingError(refreshCtx, r.log, "Failed to refresh data", err)
 				refreshSpan.SetStatus(otelcodes.Error, "Failed to refresh data")
 				refreshSpan.RecordError(err)
 				// fallthrough
@@ -170,7 +170,7 @@ func (r *Registry) runGC(ctx context.Context) int {
 
 			deletedKeys, err := r.stripes.Stripes[s].GC(gcCtx)
 			if err != nil {
-				r.api.HandleProcessingError(gcCtx, r.log, modshared.NoAgentID, "Failed to GC data of registry stripe", err)
+				r.api.HandleProcessingError(gcCtx, r.log, "Failed to GC data of registry stripe", err)
 				gcSpan.SetStatus(otelcodes.Error, "Failed to GC data")
 				gcSpan.RecordError(err)
 				// fallthrough

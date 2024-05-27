@@ -9,6 +9,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
@@ -335,7 +336,7 @@ func (r *registryStripe) registerTunnelIO() (func(ctx context.Context, agentID i
 		err := r.tunnelTracker.RegisterTunnel(context.WithoutCancel(ctx), r.ttl, agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to register tunnel", err)
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), "Failed to register tunnel", err, fieldz.AgentID(agentID))
 		}
 	}, waitForIO
 }
@@ -369,7 +370,7 @@ func (r *registryStripe) unregisterTunnelIO(ctx context.Context, agentID int64) 
 		err := r.tunnelTracker.UnregisterTunnel(context.WithoutCancel(ctx), agentID)
 		close(waitForIO) // ASAP
 		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), agentID, "Failed to unregister tunnel", err)
+			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), "Failed to unregister tunnel", err, fieldz.AgentID(agentID))
 		}
 	}, waitForIO
 }
@@ -481,7 +482,7 @@ func (r *registryStripe) Stop(ctx context.Context) (int /*stoppedTun*/, int /*ab
 	}
 
 	if stoppedTun > 0 || abortedFtr > 0 {
-		r.api.HandleProcessingError(ctx, r.log, modshared.NoAgentID, "Stopped tunnels and aborted find requests", fmt.Errorf("num_tunnels=%d, num_find_requests=%d", stoppedTun, abortedFtr))
+		r.api.HandleProcessingError(ctx, r.log, "Stopped tunnels and aborted find requests", fmt.Errorf("num_tunnels=%d, num_find_requests=%d", stoppedTun, abortedFtr))
 	}
 	return stoppedTun, abortedFtr
 }

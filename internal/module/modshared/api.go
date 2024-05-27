@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"go.uber.org/zap"
 )
@@ -33,7 +34,7 @@ type Factory interface {
 type API interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error)
+	HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field)
 }
 
 // RPCAPI provides the API for the module's gRPC handlers to use.
@@ -42,7 +43,7 @@ type RPCAPI interface {
 	Log() *zap.Logger
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error)
+	HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field)
 	// HandleIOError can be used to handle I/O error produced by gRPC Send(), Recv() methods or any other I/O error.
 	// It returns an error, compatible with gRPC status package.
 	HandleIOError(log *zap.Logger, msg string, err error) error
@@ -69,6 +70,6 @@ type errReporter struct {
 	API API
 }
 
-func (r *errReporter) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error) {
-	r.API.HandleProcessingError(ctx, log, NoAgentID, msg, err)
+func (r *errReporter) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	r.API.HandleProcessingError(ctx, log, msg, err, fields...)
 }

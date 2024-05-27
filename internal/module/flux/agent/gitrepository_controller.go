@@ -14,6 +14,7 @@ import (
 	"github.com/fluxcd/pkg/apis/meta"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.uber.org/zap"
 	"k8s.io/apimachinery/pkg/api/equality"
@@ -225,7 +226,7 @@ func (c *gitRepositoryController) processNextItem(ctx context.Context) bool {
 
 	err := c.processItem(ctx, obj)
 	if err != nil {
-		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(obj)), c.agentID, "Failed to reconcile GitRepository", err)
+		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(obj)), "Failed to reconcile GitRepository", err, fieldz.AgentID(c.agentID))
 	}
 	return true
 }
@@ -364,12 +365,12 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 	if object, ok = obj.(metav1.Object); !ok {
 		tombstone, ok := obj.(cache.DeletedFinalStateUnknown)
 		if !ok {
-			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to decode object, invalid type"))
+			c.api.HandleProcessingError(ctx, c.log, "Failed to handle Receiver object", errors.New("unable to decode object, invalid type"), fieldz.AgentID(c.agentID))
 			return
 		}
 		object, ok = tombstone.Obj.(metav1.Object)
 		if !ok {
-			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to decode tombstone object, invalid type"))
+			c.api.HandleProcessingError(ctx, c.log, "Failed to handle Receiver object", errors.New("unable to decode tombstone object, invalid type"), fieldz.AgentID(c.agentID))
 			return
 		}
 		c.log.Debug("Recovered deleted object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
@@ -383,7 +384,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 	// If this object is not owned by a GitRepository, we should not do anything more with it.
 	gv, err := schema.ParseGroupVersion(ownerRef.APIVersion)
 	if err != nil {
-		c.api.HandleProcessingError(ctx, c.log, c.agentID, fmt.Sprintf("Failed to parse Receiver owner group version %q", ownerRef.APIVersion), err)
+		c.api.HandleProcessingError(ctx, c.log, fmt.Sprintf("Failed to parse Receiver owner group version %q", ownerRef.APIVersion), err, fieldz.AgentID(c.agentID))
 		return
 	}
 
@@ -396,7 +397,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj int
 		if kubeerrors.IsNotFound(err) {
 			c.log.Debug("Ignoring orphaned Receiver object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
 		} else {
-			c.api.HandleProcessingError(ctx, c.log, c.agentID, "Failed to handle Receiver object", errors.New("unable to get owner reference of Receiver"))
+			c.api.HandleProcessingError(ctx, c.log, "Failed to handle Receiver object", errors.New("unable to get owner reference of Receiver"), fieldz.AgentID(c.agentID))
 		}
 		return
 	}

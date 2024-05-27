@@ -14,6 +14,7 @@ import (
 	reflect "reflect"
 
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	retry "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	gomock "go.uber.org/mock/gomock"
 	zap "go.uber.org/zap"
@@ -158,15 +159,20 @@ func (c *MockAgentRPCAPIHandleIOErrorCall) DoAndReturn(f func(*zap.Logger, strin
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAgentRPCAPI) HandleProcessingError(arg0 *zap.Logger, arg1 int64, arg2 string, arg3 error) {
+func (m *MockAgentRPCAPI) HandleProcessingError(arg0 *zap.Logger, arg1 string, arg2 error, arg3 ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "HandleProcessingError", arg0, arg1, arg2, arg3)
+	varargs := []any{arg0, arg1, arg2}
+	for _, a := range arg3 {
+		varargs = append(varargs, a)
+	}
+	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockAgentRPCAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (mr *MockAgentRPCAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2 any, arg3 ...any) *MockAgentRPCAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAgentRPCAPI)(nil).HandleProcessingError), arg0, arg1, arg2, arg3)
+	varargs := append([]any{arg0, arg1, arg2}, arg3...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAgentRPCAPI)(nil).HandleProcessingError), varargs...)
 	return &MockAgentRPCAPIHandleProcessingErrorCall{Call: call}
 }
 
@@ -182,13 +188,13 @@ func (c *MockAgentRPCAPIHandleProcessingErrorCall) Return() *MockAgentRPCAPIHand
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIHandleProcessingErrorCall) Do(f func(*zap.Logger, int64, string, error)) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (c *MockAgentRPCAPIHandleProcessingErrorCall) Do(f func(*zap.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(*zap.Logger, int64, string, error)) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (c *MockAgentRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(*zap.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

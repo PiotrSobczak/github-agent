@@ -11,6 +11,7 @@ import (
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
@@ -41,8 +42,8 @@ func (a *agentAPI) TryGetAgentID() (int64, bool) {
 	return a.agentID.tryGet()
 }
 
-func (a *agentAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) {
-	handleProcessingError(ctx, log, agentID, msg, err)
+func (a *agentAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	handleProcessingError(ctx, log, msg, err, fields...)
 }
 
 func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
@@ -199,20 +200,21 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 	return nil
 }
 
-func handleProcessingError(ctx context.Context, log *zap.Logger, agentID int64, msg string, err error) { //nolint:unparam
+func handleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) { //nolint:unparam
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return
 	}
 	var ue errz.UserError
 	isUserError := errors.As(err, &ue)
+	zapFields := logz.ToZapFields(fields, logz.Error(err))
 	if isUserError {
 		// TODO Don't log it, send it somewhere the user can see it https://gitlab.com/gitlab-org/gitlab/-/issues/277323
 		// Log at Info for now.
-		log.Info(msg, logz.Error(err))
+		log.Info(msg, zapFields...)
 	} else {
 		// don't add logz.TraceIdFromContext(ctx) here as it's been added to the logger already
-		log.Error(msg, logz.Error(err))
+		log.Error(msg, zapFields...)
 	}
 }
 

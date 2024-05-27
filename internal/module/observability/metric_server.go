@@ -201,5 +201,5 @@ func (s *MetricServer) pprofHandler(mux *http.ServeMux) {
 }
 
 func (s *MetricServer) logAndCapture(ctx context.Context, msg string, err error) {
-	s.API.HandleProcessingError(ctx, s.Log, modshared.NoAgentID, msg, err)
+	s.API.HandleProcessingError(ctx, s.Log, msg, err)
 }

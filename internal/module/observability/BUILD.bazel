@@ -23,7 +23,6 @@ go_custom_test(
     srcs = ["metric_server_test.go"],
     deps = [
         ":observability",
-        "//internal/module/modshared",
         "//internal/tool/testing/mock_modserver",
         "@com_github_prometheus_client_golang//prometheus",
         "@com_github_stretchr_testify//require",

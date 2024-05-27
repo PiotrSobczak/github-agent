@@ -49,7 +49,7 @@ func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *zap.Logger) (*ap
 	case gitlab.IsNotFound(err):
 		err = status.Error(codes.NotFound, "agent not found")
 	default:
-		a.HandleProcessingError(log, modshared.NoAgentID, "AgentInfo()", err)
+		a.HandleProcessingError(log, "AgentInfo()", err)
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return nil, err

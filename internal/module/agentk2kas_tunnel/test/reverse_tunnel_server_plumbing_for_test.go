@@ -14,6 +14,7 @@ import (
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -191,8 +192,9 @@ type serverRPCAPIForTest struct {
 	modshared.RPCAPIStub
 }
 
-func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, agentID int64, msg string, err error) {
-	log.Error(msg, logz.Error(err))
+func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	zapFields := logz.ToZapFields(fields, logz.Error(err))
+	log.Error(msg, zapFields...)
 }
 
 func (a *serverRPCAPIForTest) HandleIOError(log *zap.Logger, msg string, err error) error {

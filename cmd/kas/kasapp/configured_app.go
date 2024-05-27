@@ -966,7 +966,7 @@ func (a *tokenLimiterAPI) Log() *zap.Logger {
 }
 
 func (a *tokenLimiterAPI) HandleProcessingError(msg string, err error) {
-	a.rpcAPI.HandleProcessingError(a.rpcAPI.Log(), modshared.NoAgentID, msg, err)
+	a.rpcAPI.HandleProcessingError(a.rpcAPI.Log(), msg, err)
 }
 
 func (a *tokenLimiterAPI) RequestKey() []byte {
