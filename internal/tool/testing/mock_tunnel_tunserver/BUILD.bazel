@@ -11,6 +11,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/prototool",
+        "//internal/tunnel/tunserver",
         "@org_golang_google_genproto_googleapis_rpc//status",
         "@org_uber_go_mock//gomock",
     ],

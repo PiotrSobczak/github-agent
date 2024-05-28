@@ -5,6 +5,7 @@ go_library(
     name = "router",
     srcs = [
         "aggregating_querier.go",
+        "doc.go",
         "plugin.go",
         "registry.go",
         "registry_stripe.go",
@@ -42,11 +43,14 @@ go_custom_test(
     name = "router_test",
     srcs = [
         "aggregating_querier_test.go",
+        "mock_for_test.go",
+        "plugin_test.go",
         "registry_test.go",
         "tracker_test.go",
     ],
     embed = [":router"],
     deps = [
+        "//internal/tool/fieldz",
         "//internal/tool/grpctool",
         "//internal/tool/prototool",
         "//internal/tool/redistool",
@@ -66,6 +70,7 @@ go_custom_test(
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@io_k8s_utils//clock/testing",
+        "@io_opentelemetry_go_otel_metric//noop",
         "@io_opentelemetry_go_otel_trace//:trace",
         "@io_opentelemetry_go_otel_trace//noop",
         "@org_golang_google_grpc//:grpc",
@@ -73,6 +78,7 @@ go_custom_test(
         "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//status",
         "@org_uber_go_mock//gomock",
+        "@org_uber_go_zap//:zap",
         "@org_uber_go_zap//zaptest",
     ],
 )

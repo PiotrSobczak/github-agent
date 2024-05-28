@@ -229,19 +229,18 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingJitter,
 	))
 	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
-	agentFinder := constructAgentFinder(agentTracker)
 	routerPlugin, err := agentk2kas_router.NewPlugin(
+		srvAPI,
 		privateAPISrv.kasPool,
 		gatewayQuerier,
-		agentFinder,
-		srvAPI,
-		ot.tracer,
+		constructAgentFinder(agentTracker),
 		agentSrv.tunnelRegistry,
+		ot.tracer,
+		ot.meter,
 		privateAPISrv.ownURL,
 		pollConfig,
 		routingTryNewKASInterval,
 		routingTunnelFindTimeout,
-		ot.meter,
 	)
 	if err != nil {
 		return err

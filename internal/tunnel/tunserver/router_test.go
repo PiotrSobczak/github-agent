@@ -276,7 +276,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := zaptest.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
-	agentFinder := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
@@ -316,7 +315,6 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 				log,
 				kasPool,
 				querier,
-				agentFinder,
 				api,
 				method,
 				"grpc://"+privateAPIServerListener.Addr().String(),
