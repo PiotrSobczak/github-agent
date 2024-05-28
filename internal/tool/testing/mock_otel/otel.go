@@ -86,6 +86,50 @@ func (c *MockMeterFloat64CounterCall) DoAndReturn(f func(string, ...metric.Float
 	return c
 }
 
+// Float64Gauge mocks base method.
+func (m *MockMeter) Float64Gauge(arg0 string, arg1 ...metric.Float64GaugeOption) (metric.Float64Gauge, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{arg0}
+	for _, a := range arg1 {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "Float64Gauge", varargs...)
+	ret0, _ := ret[0].(metric.Float64Gauge)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Float64Gauge indicates an expected call of Float64Gauge.
+func (mr *MockMeterMockRecorder) Float64Gauge(arg0 any, arg1 ...any) *MockMeterFloat64GaugeCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{arg0}, arg1...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Gauge", reflect.TypeOf((*MockMeter)(nil).Float64Gauge), varargs...)
+	return &MockMeterFloat64GaugeCall{Call: call}
+}
+
+// MockMeterFloat64GaugeCall wrap *gomock.Call
+type MockMeterFloat64GaugeCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeterFloat64GaugeCall) Return(arg0 metric.Float64Gauge, arg1 error) *MockMeterFloat64GaugeCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeterFloat64GaugeCall) Do(f func(string, ...metric.Float64GaugeOption) (metric.Float64Gauge, error)) *MockMeterFloat64GaugeCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeterFloat64GaugeCall) DoAndReturn(f func(string, ...metric.Float64GaugeOption) (metric.Float64Gauge, error)) *MockMeterFloat64GaugeCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Float64Histogram mocks base method.
 func (m *MockMeter) Float64Histogram(arg0 string, arg1 ...metric.Float64HistogramOption) (metric.Float64Histogram, error) {
 	m.ctrl.T.Helper()
@@ -346,6 +390,50 @@ func (c *MockMeterInt64CounterCall) Do(f func(string, ...metric.Int64CounterOpti
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockMeterInt64CounterCall) DoAndReturn(f func(string, ...metric.Int64CounterOption) (metric.Int64Counter, error)) *MockMeterInt64CounterCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// Int64Gauge mocks base method.
+func (m *MockMeter) Int64Gauge(arg0 string, arg1 ...metric.Int64GaugeOption) (metric.Int64Gauge, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{arg0}
+	for _, a := range arg1 {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "Int64Gauge", varargs...)
+	ret0, _ := ret[0].(metric.Int64Gauge)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Int64Gauge indicates an expected call of Int64Gauge.
+func (mr *MockMeterMockRecorder) Int64Gauge(arg0 any, arg1 ...any) *MockMeterInt64GaugeCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{arg0}, arg1...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Gauge", reflect.TypeOf((*MockMeter)(nil).Int64Gauge), varargs...)
+	return &MockMeterInt64GaugeCall{Call: call}
+}
+
+// MockMeterInt64GaugeCall wrap *gomock.Call
+type MockMeterInt64GaugeCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockMeterInt64GaugeCall) Return(arg0 metric.Int64Gauge, arg1 error) *MockMeterInt64GaugeCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockMeterInt64GaugeCall) Do(f func(string, ...metric.Int64GaugeOption) (metric.Int64Gauge, error)) *MockMeterInt64GaugeCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockMeterInt64GaugeCall) DoAndReturn(f func(string, ...metric.Int64GaugeOption) (metric.Int64Gauge, error)) *MockMeterInt64GaugeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

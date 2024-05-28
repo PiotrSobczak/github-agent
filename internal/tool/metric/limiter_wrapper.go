@@ -25,22 +25,15 @@ type LimiterWrapper struct {
 }
 
 func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m otelmetric.Meter, tr trace.Tracer) (*LimiterWrapper, error) {
-	nameAttr := limiterNameAttr.String(limiterName)
-	limitAttrs := otelmetric.WithAttributeSet(attribute.NewSet(
-		nameAttr,
-		limiterLimitUnitAttr.String(limitUnit),
-	)) // allocate once
-	_, err := m.Float64ObservableGauge(
-		rateLimiterLimitName,
-		otelmetric.WithDescription("Limit for the rate limiter"),
-		otelmetric.WithFloat64Callback(func(ctx context.Context, observer otelmetric.Float64Observer) error {
-			observer.Observe(limit, limitAttrs)
-			return nil
-		}),
-	)
+	limitGauge, err := m.Float64Gauge(rateLimiterLimitName, otelmetric.WithDescription("Limit for the rate limiter"))
 	if err != nil {
 		return nil, err
 	}
+	nameAttr := limiterNameAttr.String(limiterName)
+	limitGauge.Record(context.Background(), limit, otelmetric.WithAttributeSet(attribute.NewSet(
+		nameAttr,
+		limiterLimitUnitAttr.String(limitUnit),
+	)))
 	hist, err := m.Float64Histogram(
 		rateLimiterBlockDurationName,
 		otelmetric.WithUnit("s"),
