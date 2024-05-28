@@ -165,7 +165,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeCall(stop, &retErr)
 
 	// GitLab REST client
-	gitLabClient, err := a.constructGitLabClient(ot)
+	gitLabClient, err := a.constructGitLabClient(ot) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -246,7 +246,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Gitaly client
-	gitalyClientPool, err := a.constructGitalyPool(ot)
+	gitalyClientPool, err := a.constructGitalyPool(ot) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -558,7 +558,7 @@ func (a *ConfiguredApp) constructGitalyPool(ot *obsTools) (*client.Pool, error) 
 			perServerGitalyRPCLimiter = rate.NewLimiter(
 				rate.Limit(g.PerServerApiRateLimit.RefillRatePerSecond),
 				int(g.PerServerApiRateLimit.BucketSize))
-			perServerGitalyRPCLimiter, err := metric.NewWaitLimiterInstrumentation(
+			perServerGitalyRPCLimiter, err := metric.NewWaitLimiterInstrumentation( //nolint: contextcheck
 				"gitaly_client_"+address,
 				g.GlobalApiRateLimit.RefillRatePerSecond,
 				"{refill/s}",
@@ -809,7 +809,7 @@ func (a *ConfiguredApp) constructObservabilityTools(ctx context.Context) (ot *ob
 	if err != nil {
 		return nil, nil, err
 	}
-	err = gitlabBuildInfoGauge(dm)
+	err = gitlabBuildInfoGauge(dm) //nolint: contextcheck
 	if err != nil {
 		return nil, nil, err
 	}
@@ -937,16 +937,12 @@ func constructAgentFinder(agentQuerier agent_tracker.Querier) *agentFinder {
 }
 
 func gitlabBuildInfoGauge(m otelmetric.Meter) error {
-	// Only allocate the option once
-	attributes := otelmetric.WithAttributeSet(attribute.NewSet(kasVersionAttr.String(cmd.Version)))
-	_, err := m.Int64ObservableGauge(gitlabBuildInfoGaugeMetricName,
-		otelmetric.WithDescription("Current build info for this GitLab Service"),
-		otelmetric.WithInt64Callback(func(ctx context.Context, observer otelmetric.Int64Observer) error {
-			observer.Observe(1, attributes)
-			return nil
-		}),
-	)
-	return err
+	g, err := m.Int64Gauge(gitlabBuildInfoGaugeMetricName, otelmetric.WithDescription("Current build info for this GitLab Service"))
+	if err != nil {
+		return err
+	}
+	g.Record(context.Background(), 1, otelmetric.WithAttributeSet(attribute.NewSet(kasVersionAttr.String(cmd.Version))))
+	return nil
 }
 
 func kasServerName() string {
