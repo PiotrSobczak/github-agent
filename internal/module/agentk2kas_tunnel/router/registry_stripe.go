@@ -285,14 +285,18 @@ func (r *registryStripe) registerTunnelLocked(ctx context.Context, toReg *tunser
 		}
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
-		r.log.Debug("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+		// NOTE: this is temporary set from Debug to Info in the scope of
+		// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
+		r.log.Info("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
 	}
 
-	r.log.Debug("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+	// NOTE: this is temporary set from Debug to Info in the scope of
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
+	r.log.Info("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 	// 2. Register the tunnel
 	shouldRegister := false
@@ -346,7 +350,9 @@ func (r *registryStripe) unregisterTunnelLocked(ctx context.Context, toUnreg *tu
 	info := r.tunsByAgentID[agentID]
 	delete(info.tuns, toUnreg)
 
-	r.log.Debug("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
+	// NOTE: this is temporary set from Debug to Info in the scope of
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
+	r.log.Info("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
 	if len(info.tuns) == 0 {
 		// Last tunnel for this agentID had been used. However, don't unregister it immediately. Agentk will
 		// almost certainly establish more connections to compensate for the lack of available ones. If we

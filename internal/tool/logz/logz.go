@@ -61,6 +61,10 @@ func AgentID(agentID int64) zap.Field {
 	return zap.Int64(fieldz.AgentIDFieldName, agentID)
 }
 
+func AgentVersion(agentVersion string) zap.Field {
+	return zap.String("agent_version", agentVersion)
+}
+
 func CommitID(commitID string) zap.Field {
 	return zap.String("commit_id", commitID)
 }

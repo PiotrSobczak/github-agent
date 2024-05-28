@@ -70,23 +70,23 @@ type RedisTracker struct {
 
 func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
 	ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
-	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
+	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true, log)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
+	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true, log)
 	if err != nil {
 		return nil, err
 	}
-	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
+	connectedAgents, err := redistool.NewRedisExpiringHash(connectedAgentsHashName, client, connectedAgentsHashKey(agentKeyPrefix), int64ToStr, ttl, m, false, log)
 	if err != nil {
 		return nil, err
 	}
-	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsHashName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false)
+	agentVersions, err := redistool.NewRedisExpiringHash(agentVersionsHashName, client, agentVersionsHashKey(agentKeyPrefix), strToStr, ttl, m, false, log)
 	if err != nil {
 		return nil, err
 	}
-	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionHashName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false)
+	connectionsByAgentVersion, err := redistool.NewRedisExpiringHash(connectionsByAgentVersionHashName, client, connectionsByAgentVersionHashKey(agentKeyPrefix), int64ToStr, ttl, m, false, log)
 	if err != nil {
 		return nil, err
 	}
@@ -121,6 +121,10 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 	}
 }
 
+func Expires(t time.Time) zap.Field {
+	return zap.Time("expires", t.UTC())
+}
+
 func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
 	infoBytes, err := proto.Marshal(info)
 	if err != nil {
@@ -128,6 +132,11 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 		return fmt.Errorf("failed to marshal object: %w", err)
 	}
 	exp := time.Now().Add(t.ttl)
+
+	// NOTE: this is temporary, see
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
+	t.log.Info("Registering agent", logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp))
+
 	var wg errgroup.Group
 	wg.Go(func() error {
 		return t.connectionsByProjectID.SetEX(ctx, info.ProjectId, info.ConnectionId, infoBytes, exp)

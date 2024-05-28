@@ -52,7 +52,7 @@ func newAgentServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile
 		return nil, err
 	}
 	// Tunnel registry
-	tracker, err := agentk2kas_router.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, ot.meter)
+	tracker, err := agentk2kas_router.NewRedisTracker(redisClient, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, ot.meter, log)
 	if err != nil {
 		return nil, err
 	}
