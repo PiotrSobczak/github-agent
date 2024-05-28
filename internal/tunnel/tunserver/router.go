@@ -25,9 +25,9 @@ type FindHandle interface {
 }
 
 type RouterPlugin interface {
-	// GatewayFinder finds a gateway tunserver to route the request through.
+	// FindReadyGateway finds a ready gateway tunserver to route the request through.
 	// It returns an error, compatible with gRPC status package.
-	GatewayFinder(ctx context.Context, log *zap.Logger, method string) (GatewayFinder, *zap.Logger, int64 /* agentID */, error)
+	FindReadyGateway(ctx context.Context, log *zap.Logger, method string) (ReadyGateway, *zap.Logger, int64 /* agentID */, error)
 	// FindTunnel starts searching for a tunnel to a matching tunclient.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
