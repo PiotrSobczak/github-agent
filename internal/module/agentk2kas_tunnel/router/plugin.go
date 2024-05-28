@@ -170,14 +170,14 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method s
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			findCtxErr := findCtx.Err()
 
-			errCtx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+			errCtx, cancel := context.WithTimeout(context.WithoutCancel(findCtx), 1*time.Second) // preserve context values for tracing
 			defer cancel()
 			// NOTE: we know at this point that we failed to find a tunnel within the timeout.
 			// However, we don't know if the agent is simply not connected or if we fail to find the gateway.
 			// We have the chance here to correlate the error with the data from the agent registration.
-			lastConnected, lastConnErr := p.agentFinder.AgentLastConnected(errCtx, agentID) //nolint:contextcheck
+			lastConnected, lastConnErr := p.agentFinder.AgentLastConnected(errCtx, agentID)
 			if lastConnErr != nil {
-				p.api.HandleProcessingError(errCtx, log, "Unable to correlate tunnel timeout error with agent registration data", lastConnErr, fieldz.AgentID(agentID)) //nolint:contextcheck
+				p.api.HandleProcessingError(findCtx, log, "Unable to correlate tunnel timeout error with agent registration data", lastConnErr, fieldz.AgentID(agentID))
 				// we can continue here as we still want to report the original error.
 			} else if lastConnected != (time.Time{}) {
 				// we determined that the agent is registered and should be connected, but yet we failed to find the gateway for it.
@@ -186,18 +186,20 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method s
 				span.RecordError(findCtxErr)
 
 				lastConnAgoErr := fmt.Errorf("agent last connected %d second(s) ago", p.clock.Since(lastConnected)/time.Second)
-				p.api.HandleProcessingError(context.Background(), log, "Finding tunnel timed out", lastConnAgoErr, fieldz.AgentID(agentID)) //nolint:contextcheck
+				p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out", lastConnAgoErr, fieldz.AgentID(agentID))
 				return tunserver.ReadyGateway{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. %v", lastConnAgoErr)
 			}
 			p.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
 			span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
 			span.RecordError(findCtxErr)
 
-			p.api.HandleProcessingError(context.Background(), log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentID(agentID)) //nolint:contextcheck
+			p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentID(agentID))
 			return tunserver.ReadyGateway{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
+
+			p.api.HandleProcessingError(findCtx, log, "Finding tunnel failed", err, fieldz.AgentID(agentID))
 			return tunserver.ReadyGateway{}, nil, 0, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
