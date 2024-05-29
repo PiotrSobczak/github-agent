@@ -1,7 +1,11 @@
 package fieldz
 
+import "time"
+
 const (
-	AgentIDFieldName = "agent_id"
+	AgentIDFieldName         = "agent_id"
+	LastConnectedAtFieldName = "recently_connected_at"
+	SecondsAgoFieldName      = "seconds_ago"
 )
 
 // Field represents a single key value pair for logging and error tracking purposes.
@@ -20,4 +24,12 @@ func ToMap(fields []Field) map[string]interface{} {
 
 func AgentID(agentID int64) Field {
 	return Field{Key: AgentIDFieldName, Value: agentID}
+}
+
+func LastConnectedAt(timestamp time.Time) Field {
+	return Field{Key: LastConnectedAtFieldName, Value: timestamp.UTC()}
+}
+
+func SecondsAgo(duration time.Duration) Field {
+	return Field{Key: SecondsAgoFieldName, Value: duration}
 }

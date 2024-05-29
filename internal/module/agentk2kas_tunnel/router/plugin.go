@@ -3,7 +3,6 @@ package router
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strconv"
 	"time"
 
@@ -185,9 +184,10 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method s
 				span.SetStatus(otelcodes.Error, "Timed out, agent connected recently")
 				span.RecordError(findCtxErr)
 
-				lastConnAgoErr := fmt.Errorf("agent last connected %d second(s) ago", p.clock.Since(lastConnected)/time.Second)
-				p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out", lastConnAgoErr, fieldz.AgentID(agentID))
-				return tunserver.ReadyGateway{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. %v", lastConnAgoErr)
+				lastConnAgo := p.clock.Since(lastConnected) / time.Second
+				p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out", errors.New("agent was recently connected"),
+					fieldz.AgentID(agentID), fieldz.LastConnectedAt(lastConnected), fieldz.SecondsAgo(lastConnAgo))
+				return tunserver.ReadyGateway{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. Agent last connected %d second(s) ago", lastConnAgo)
 			}
 			p.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
 			span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")

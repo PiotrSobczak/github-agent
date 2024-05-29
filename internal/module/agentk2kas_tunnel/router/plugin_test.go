@@ -44,7 +44,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 			Return(agentLastConnected, nil),
 		api.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Finding tunnel timed out",
-				matcher.ErrorEq("agent last connected 1 second(s) ago"), fieldz.AgentID(testhelpers.AgentID)),
+				matcher.ErrorEq("agent was recently connected"), fieldz.AgentID(testhelpers.AgentID)),
 	)
 	clk := clock_testing.NewFakePassiveClock(time.Unix(2, 0))
 	tr := noop.NewTracerProvider().Tracer("test")
@@ -58,7 +58,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	md := SetRoutingMetadata(nil, testhelpers.AgentID)
 	ctx := metadata.NewOutgoingContext(context.Background(), md)
 	_, _, _, err = p.FindReadyGateway(ctx, log, "/a/b")
-	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = finding tunnel timed out. agent last connected 1 second(s) ago")
+	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = finding tunnel timed out. Agent last connected 1 second(s) ago")
 }
 
 func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
