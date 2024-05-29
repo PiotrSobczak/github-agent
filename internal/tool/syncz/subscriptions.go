@@ -69,6 +69,14 @@ func (s *Subscriptions[E]) On(ctx context.Context, cb EventCallback[E]) {
 	s.Subscribe(ctx)(cb)
 }
 
+// Len returns the number of subscriptions.
+func (s *Subscriptions[E]) Len() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return len(s.subs)
+}
+
 // Dispatch dispatches the given event to all added subscriptions.
 func (s *Subscriptions[E]) Dispatch(ctx context.Context, e E) {
 	done := ctx.Done()

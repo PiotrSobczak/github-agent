@@ -31,6 +31,7 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 	}
 
 	// WHEN
+	assert.Zero(t, s.Len())
 	// starting multiple subscribers
 	wg.Start(func() {
 		s.On(ctx, subscriber1)
@@ -41,9 +42,7 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 
 	// give the OnGitPushEvent goroutines time to be scheduled and registered
 	assert.Eventually(t, func() bool {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		return len(s.subs) == 2
+		return s.Len() == 2
 	}, time.Minute, time.Millisecond)
 
 	// dispatch a single event
