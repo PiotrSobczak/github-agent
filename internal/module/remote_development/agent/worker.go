@@ -6,17 +6,20 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.uber.org/zap"
 )
 
 // worker is responsible for coordinating and executing full and
 // partial reconciliations by managing the lifecycle of a reconciler
 type worker struct {
-	log                           *zap.Logger
-	api                           modagent.API
-	fullReconciliationInterval    time.Duration
-	partialReconciliationInterval time.Duration
-	reconcilerFactory             func(ctx context.Context) (remoteDevReconciler, error)
+	log                                  *zap.Logger
+	api                                  modagent.API
+	partialReconciliationTimer           *time.Timer
+	fullReconciliationTimer              *time.Timer
+	currentFullReconciliationInterval    time.Duration
+	currentPartialReconciliationInterval time.Duration
+	reconcilerFactory                    func(ctx context.Context) (remoteDevReconciler, error)
 }
 
 func (w *worker) Run(ctx context.Context) error {
@@ -25,13 +28,15 @@ func (w *worker) Run(ctx context.Context) error {
 		return err
 	}
 
-	// full reconciliation should be started immediately
+	// full reconciliation should be started immediately, as we set currentFullReconciliationInterval to 0
 	// upon module start/restart
-	fullReconciliationTimer := time.NewTimer(0)
-	defer fullReconciliationTimer.Stop()
+	w.fullReconciliationTimer = time.NewTimer(0)
+	defer w.fullReconciliationTimer.Stop()
 
-	partialReconciliationTimer := time.NewTimer(w.partialReconciliationInterval)
-	defer partialReconciliationTimer.Stop()
+	// provide a default value for the partial reconciliation timer
+	// however this value will be overridden by the first full reconciliation
+	w.partialReconciliationTimer = time.NewTimer(w.currentPartialReconciliationInterval)
+	defer w.partialReconciliationTimer.Stop()
 
 	var (
 		activeReconciler remoteDevReconciler
@@ -54,7 +59,7 @@ func (w *worker) Run(ctx context.Context) error {
 		case <-done:
 			return nil
 
-		case <-fullReconciliationTimer.C:
+		case <-w.fullReconciliationTimer.C:
 			// full reconciliation is implemented by creating a new reconciler
 			// while discarding the state accrued in the previous reconciler
 			w.log.Info("starting full reconciliation")
@@ -79,29 +84,67 @@ func (w *worker) Run(ctx context.Context) error {
 			if err != nil {
 				return err
 			}
-			execError := activeReconciler.Run(ctx)
+			workerSettings, execError := activeReconciler.Run(ctx)
 			if execError != nil {
 				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - full reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
+			} else {
+				w.setFullReconciliationInterval(workerSettings.FullReconciliationInterval)
+
+				if w.setPartialReconciliationInterval(workerSettings.PartialReconciliationInterval) {
+					w.resetTimer(w.partialReconciliationTimer, w.currentPartialReconciliationInterval)
+				}
 			}
 
 			// Timer is reset after the work has been completed
 			// If the timer were reset before reconciliation is executed, there may be a scenario
 			// where the next timer tick occurs immediately after the reconciler finishes its
 			// execution (because Run() takes too long for some reason)
-			fullReconciliationTimer.Reset(w.fullReconciliationInterval)
+			w.fullReconciliationTimer.Reset(w.currentFullReconciliationInterval)
 
-		case <-partialReconciliationTimer.C:
+			w.log.Debug("finishing full reconciliation", logz.FullReconciliationInterval(w.currentFullReconciliationInterval), logz.PartialReconciliationInterval(w.currentPartialReconciliationInterval))
+		case <-w.partialReconciliationTimer.C:
 			w.log.Info("starting partial update")
-			execError := activeReconciler.Run(ctx)
+			workerSettings, execError := activeReconciler.Run(ctx)
 			if execError != nil {
 				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - partial reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
+			} else {
+				if w.setFullReconciliationInterval(workerSettings.FullReconciliationInterval) {
+					w.resetTimer(w.fullReconciliationTimer, w.currentFullReconciliationInterval)
+				}
+
+				w.setPartialReconciliationInterval(workerSettings.PartialReconciliationInterval)
 			}
 
 			// Timer is reset after the work has been completed
 			// If the timer were reset before reconciler is executed, there may be a scenario
 			// where the next timer tick occurs immediately after the reconciler finishes its
 			// execution (because Run() takes too long for some reason)
-			partialReconciliationTimer.Reset(w.partialReconciliationInterval)
+			w.partialReconciliationTimer.Reset(w.currentPartialReconciliationInterval)
+
+			w.log.Debug("finishing partial reconciliation", logz.FullReconciliationInterval(w.currentFullReconciliationInterval), logz.PartialReconciliationInterval(w.currentPartialReconciliationInterval))
 		}
 	}
+}
+
+func (w *worker) setFullReconciliationInterval(newFullReconciliationInterval time.Duration) bool {
+	if w.currentFullReconciliationInterval != newFullReconciliationInterval {
+		w.currentFullReconciliationInterval = newFullReconciliationInterval
+		return true
+	}
+	return false
+}
+
+func (w *worker) setPartialReconciliationInterval(newPartialReconciliationInterval time.Duration) bool {
+	if w.currentPartialReconciliationInterval != newPartialReconciliationInterval {
+		w.currentPartialReconciliationInterval = newPartialReconciliationInterval
+		return true
+	}
+	return false
+}
+
+func (w *worker) resetTimer(timer *time.Timer, interval time.Duration) {
+	if !timer.Stop() {
+		<-timer.C
+	}
+	timer.Reset(interval)
 }

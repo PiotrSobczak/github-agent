@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -31,13 +32,16 @@ func TestFullReconciliationExecution(t *testing.T) {
 		fullReconciliationCallCounter := uint32(0)
 
 		ctx, cancel := context.WithCancel(context.Background())
-		mock := &mockReconciler{}
+		mock := &mockReconciler{
+			partialInterval: 30 * time.Millisecond,
+			fullInterval:    70 * time.Millisecond,
+		}
 
 		w := &worker{
-			log:                           logger,
-			api:                           mockAPI,
-			partialReconciliationInterval: 30 * time.Millisecond,
-			fullReconciliationInterval:    70 * time.Millisecond,
+			log:                                  logger,
+			api:                                  mockAPI,
+			currentPartialReconciliationInterval: 30 * time.Millisecond,
+			currentFullReconciliationInterval:    70 * time.Millisecond,
 			reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
 				fullReconciliationCallCounter++
 
@@ -60,9 +64,71 @@ func TestFullReconciliationExecution(t *testing.T) {
 	})
 }
 
+func TestWorker_UpdatedWorkerSettings(t *testing.T) {
+	tests := []struct {
+		description                                    string
+		startingFullReconciliationInterval             time.Duration
+		expectedFinishingFullReconciliationInterval    time.Duration
+		startingPartialReconciliationInterval          time.Duration
+		expectedFinishingPartialReconciliationInterval time.Duration
+		mockReconciler                                 *mockReconciler
+	}{
+		{
+			description:                                    "full & partial reconciliation intervals updated from api",
+			startingFullReconciliationInterval:             10 * time.Millisecond,
+			startingPartialReconciliationInterval:          5 * time.Millisecond,
+			expectedFinishingFullReconciliationInterval:    9 * time.Millisecond,
+			expectedFinishingPartialReconciliationInterval: 9 * time.Millisecond,
+			mockReconciler: &mockReconciler{
+				fullInterval:    9 * time.Millisecond,
+				partialInterval: 9 * time.Millisecond,
+			},
+		},
+		{
+			description:                                    "when error occurred, we do not update intervals and keep existing values",
+			startingFullReconciliationInterval:             10 * time.Millisecond,
+			startingPartialReconciliationInterval:          5 * time.Millisecond,
+			expectedFinishingFullReconciliationInterval:    10 * time.Millisecond,
+			expectedFinishingPartialReconciliationInterval: 5 * time.Millisecond,
+			mockReconciler: &mockReconciler{
+				fullInterval:    99 * time.Millisecond,
+				partialInterval: 99 * time.Millisecond,
+				runError:        errors.New("an error"),
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		logger := zaptest.NewLogger(t)
+		mockAPI := newMockAPI(t)
+
+		t.Run(tt.description, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+
+			w := &worker{
+				log:                                  logger,
+				api:                                  mockAPI,
+				currentFullReconciliationInterval:    tt.startingFullReconciliationInterval,
+				currentPartialReconciliationInterval: tt.startingPartialReconciliationInterval,
+				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
+					cancel()
+					return tt.mockReconciler, nil
+				},
+			}
+
+			err := w.Run(ctx)
+
+			require.NoError(t, err)
+			require.EqualValues(t, tt.expectedFinishingFullReconciliationInterval, w.currentFullReconciliationInterval)
+			require.EqualValues(t, tt.expectedFinishingPartialReconciliationInterval, w.currentPartialReconciliationInterval)
+		})
+	}
+}
+
 func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
 	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
 	mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
+	mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	return mockAPI
 }

@@ -252,3 +252,11 @@ func K8sObjectName(name string) zap.Field {
 func TunnelsByAgent(numTunnels int) zap.Field {
 	return zap.Int("tunnels_by_agent", numTunnels)
 }
+
+func FullReconciliationInterval(interval time.Duration) zap.Field {
+	return zap.Duration("full_reconciliation_interval", interval)
+}
+
+func PartialReconciliationInterval(interval time.Duration) zap.Field {
+	return zap.Duration("partial_reconciliation_interval", interval)
+}

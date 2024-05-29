@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development"
@@ -14,13 +13,8 @@ import (
 	"go.uber.org/zap"
 )
 
-const (
-	defaultFullReconciliationInterval    = 1 * time.Hour
-	defaultPartialReconciliationInterval = 10 * time.Second
-)
-
 type remoteDevReconciler interface {
-	Run(context.Context) error
+	Run(context.Context) (WorkerSettings, error)
 	Stop()
 }
 
@@ -44,11 +38,11 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 				defer m.log.Debug("Remote Development - reconciler run ended")
 
 				w := &worker{
-					log:                           m.log,
-					api:                           m.api,
-					fullReconciliationInterval:    defaultFullReconciliationInterval,
-					partialReconciliationInterval: defaultPartialReconciliationInterval,
-					reconcilerFactory:             m.reconcilerFactory,
+					log:                                  m.log,
+					api:                                  m.api,
+					reconcilerFactory:                    m.reconcilerFactory,
+					currentFullReconciliationInterval:    defaultFullReconciliationInterval,
+					currentPartialReconciliationInterval: defaultPartialReconciliationInterval,
 				}
 
 				err := w.Run(ctx)

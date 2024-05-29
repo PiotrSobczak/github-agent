@@ -17,16 +17,20 @@ var (
 )
 
 type mockReconciler struct {
-	timesCalled uint32
+	timesCalled     uint32
+	fullInterval    time.Duration
+	partialInterval time.Duration
+	runError        error
 }
 
 func (r *mockReconciler) Stop() {
 	// do nothing
 }
 
-func (r *mockReconciler) Run(_ context.Context) error {
+func (r *mockReconciler) Run(_ context.Context) (WorkerSettings, error) {
 	r.timesCalled += 1
-	return nil
+
+	return WorkerSettings{r.fullInterval, r.partialInterval}, r.runError
 }
 
 func TestConfigChange(t *testing.T) {
@@ -87,7 +91,10 @@ func TestConfigChange(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.description, func(t *testing.T) {
 			configChannel := make(chan *agentcfg.AgentConfiguration)
-			mock := &mockReconciler{}
+			mock := &mockReconciler{
+				fullInterval:    1 * time.Hour,
+				partialInterval: 10 * time.Second,
+			}
 
 			mod := module{
 				log: zaptest.NewLogger(t),

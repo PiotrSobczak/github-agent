@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -50,7 +51,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	err := r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -66,7 +67,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminating)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -79,7 +80,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial),
 		r.generateRailsResponse(),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -93,7 +94,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
@@ -101,7 +102,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	// In the next cycle, no more information for the terminated workspace will be shared with rails as there is
 	// no information about this workspace either in agent's internal state nor in the cluster
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -128,7 +129,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	// in the first cycle, rails shares intent terminate the running workspace
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	err := r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -140,7 +141,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.Error(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminated, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -152,7 +153,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
@@ -171,7 +172,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 
 	// step1: expect nothing in rails req, get creation req in rails resp => expect changes to be applied
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace)))
-	err := r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
@@ -188,7 +189,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoForNonTerminatedWorkspace(currentWorkspaceState)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
@@ -203,14 +204,14 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoForNonTerminatedWorkspace(currentWorkspaceState)),
 		r.generateRailsResponse(workspaceChangesFromRails),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
 
 	// step4: nothing changes in resource, expect rails req to not contain workspace metadata, expect metadata to be present in tracker (but not in terminated tracker)
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
@@ -238,7 +239,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	)
 	r.ensureK8sClientReturnsApplierError(applierError)
 
-	err := r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.runner.errDetailsTracker.waitForErrors()
 
 	r.NoError(err)
@@ -261,7 +262,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 		),
 	)
 
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.runner.errDetailsTracker.waitForErrors()
 
 	r.NoError(err)
@@ -289,7 +290,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 
-	err := r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(terminatedWorkspace.Name, terminatedWorkspace.Namespace, TerminationProgressTerminated, false)
 
@@ -300,7 +301,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(terminatedWorkspace, TerminationProgressTerminated)),
 		r.generateRailsResponse(r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)),
 	)
-	err = r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKey)
 }
@@ -371,6 +372,63 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 	}
 }
 
+func (r *ReconcilerTestSuite) TestSettingsReturned() {
+	tests := []struct {
+		testCase               string
+		expectedWorkerSettings WorkerSettings
+		railsAPIReturnBody     string
+	}{
+		{
+			testCase: "when Settings is set different from default",
+			expectedWorkerSettings: WorkerSettings{
+				FullReconciliationInterval:    5800 * time.Second,
+				PartialReconciliationInterval: 20 * time.Second,
+			},
+			railsAPIReturnBody: `{"workspace_rails_infos":[],"settings":{"full_reconciliation_interval_seconds":5800,"partial_reconciliation_interval_seconds":20}}`,
+		},
+		{
+			testCase: "when Settings not present",
+			expectedWorkerSettings: WorkerSettings{
+				FullReconciliationInterval:    3600 * time.Second,
+				PartialReconciliationInterval: 10 * time.Second,
+			},
+			railsAPIReturnBody: `{"workspace_rails_infos":[]}`,
+		},
+		{
+			testCase: "when Settings presents, but no nested fields",
+			expectedWorkerSettings: WorkerSettings{
+				FullReconciliationInterval:    3600 * time.Second,
+				PartialReconciliationInterval: 10 * time.Second,
+			},
+			railsAPIReturnBody: `{"workspace_rails_infos":[],"settings":{}}`,
+		},
+		{
+			testCase: "when Settings presents, and partial nested fields present",
+			expectedWorkerSettings: WorkerSettings{
+				FullReconciliationInterval:    5800 * time.Second,
+				PartialReconciliationInterval: 10 * time.Second,
+			},
+			railsAPIReturnBody: `{"workspace_rails_infos":[],"settings":{"full_reconciliation_interval_seconds":5800}}`,
+		},
+	}
+
+	for _, tc := range tests {
+		ctx := context.Background()
+
+		r.mockAPI.EXPECT().
+			MakeGitLabRequest(gomock.Any(), "/reconcile", gomock.Any()).Times(1).
+			Return(&modagent.GitLabResponse{
+				StatusCode: http.StatusCreated,
+				Body:       io.NopCloser(strings.NewReader(tc.railsAPIReturnBody)),
+			}, nil)
+
+		workerSettings, err := r.runner.Run(ctx)
+
+		r.NoError(err)
+		r.Equal(tc.expectedWorkerSettings, workerSettings)
+	}
+}
+
 func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespace string, expectedProgress TerminationProgress, isReconciled bool) {
 	trackerKey := terminationTrackerKey{
 		name:      name,
@@ -424,7 +482,8 @@ func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Cont
 }
 
 func (r *ReconcilerTestSuite) generateRailsResponse(infos ...*WorkspaceRailsInfo) ResponsePayload {
-	return ResponsePayload{WorkspaceRailsInfos: infos}
+	settings := newDefaultSettings()
+	return ResponsePayload{WorkspaceRailsInfos: infos, Settings: settings}
 }
 
 func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockAPI *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
