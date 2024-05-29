@@ -14,27 +14,22 @@ type sub[E any] struct {
 
 type Subscriptions[E any] struct {
 	mu   sync.Mutex
-	subs []sub[E]
+	subs map[*sub[E]]struct{}
 }
 
-func (s *Subscriptions[E]) add(sb sub[E]) {
+func (s *Subscriptions[E]) add(sb *sub[E]) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.subs = append(s.subs, sb)
-}
-
-func (s *Subscriptions[E]) remove(sb sub[E]) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for i, c := range s.subs {
-		if c == sb {
-			l := len(s.subs)
-			newChs := append(s.subs[:i], s.subs[i+1:]...)
-			s.subs[l-1] = sub[E]{} // help GC
-			s.subs = newChs
-			break
-		}
+	if s.subs == nil {
+		s.subs = make(map[*sub[E]]struct{})
 	}
+	s.subs[sb] = struct{}{}
+}
+
+func (s *Subscriptions[E]) remove(sb *sub[E]) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.subs, sb)
 }
 
 type Listen[E any] func(cb EventCallback[E])
@@ -46,7 +41,7 @@ type Listen[E any] func(cb EventCallback[E])
 func (s *Subscriptions[E]) Subscribe(ctx context.Context) Listen[E] {
 	ch := make(chan E)
 	done := ctx.Done()
-	sb := sub[E]{
+	sb := &sub[E]{
 		done: done,
 		ch:   ch,
 	}
@@ -84,7 +79,7 @@ func (s *Subscriptions[E]) Dispatch(ctx context.Context, e E) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	for _, sb := range s.subs {
+	for sb := range s.subs {
 		select {
 		case <-done:
 			return
