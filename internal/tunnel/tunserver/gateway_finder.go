@@ -54,8 +54,8 @@ type ReadyGateway struct {
 	Codec        encoding.Codec
 }
 
-// PollGatewayURLsCallback is called periodically with found kas URLs for a particular agent id.
-type PollGatewayURLsCallback func(kasURLs []string)
+// PollGatewayURLsCallback is called periodically with found gateway tunserver URLs for a particular agent id.
+type PollGatewayURLsCallback func(gatewayURLs []string)
 
 type PollingGatewayURLQuerier interface {
 	PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback)

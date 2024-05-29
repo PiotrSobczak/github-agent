@@ -31,6 +31,7 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 	}
 
 	// WHEN
+	assert.Zero(t, s.Len())
 	// starting multiple subscribers
 	wg.Start(func() {
 		s.On(ctx, subscriber1)
@@ -41,9 +42,7 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 
 	// give the OnGitPushEvent goroutines time to be scheduled and registered
 	assert.Eventually(t, func() bool {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		return len(s.subs) == 2
+		return s.Len() == 2
 	}, time.Minute, time.Millisecond)
 
 	// dispatch a single event
@@ -57,28 +56,25 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 func TestSubscriptions_AddRemove(t *testing.T) {
 	var s Subscriptions[int]
 
-	sb1 := sub[int]{ch: make(chan<- int)}
-	sb2 := sub[int]{ch: make(chan<- int)}
-	sb3 := sub[int]{ch: make(chan<- int)}
+	sb1 := &sub[int]{ch: make(chan<- int)}
+	sb2 := &sub[int]{ch: make(chan<- int)}
+	sb3 := &sub[int]{ch: make(chan<- int)}
 
 	s.add(sb1)
 	s.add(sb2)
 	s.add(sb3)
 
-	assert.Equal(t, sb1, s.subs[0])
-	assert.Equal(t, sb2, s.subs[1])
-	assert.Equal(t, sb3, s.subs[2])
+	assert.Contains(t, s.subs, sb1)
+	assert.Contains(t, s.subs, sb2)
+	assert.Contains(t, s.subs, sb3)
 
 	s.remove(sb2)
 
-	assert.Equal(t, sb1, s.subs[0])
-	assert.Equal(t, sb3, s.subs[1])
-	assert.Equal(t, sub[int]{}, s.subs[:3:3][2])
+	assert.Contains(t, s.subs, sb1)
+	assert.Contains(t, s.subs, sb3)
 
 	s.remove(sb1)
 	s.remove(sb3)
-	assert.Equal(t, sub[int]{}, s.subs[:3:3][0])
-	assert.Equal(t, sub[int]{}, s.subs[:3:3][1])
 	assert.Empty(t, s.subs)
 }
 
