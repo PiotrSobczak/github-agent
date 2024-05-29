@@ -14,6 +14,11 @@ type Field struct {
 	Value interface{}
 }
 
+
+func NewField(key string, value any) Field {
+	return Field{Key: key, Value: value}
+}
+
 func ToMap(fields []Field) map[string]interface{} {
 	m := make(map[string]interface{}, len(fields))
 	for _, field := range fields {

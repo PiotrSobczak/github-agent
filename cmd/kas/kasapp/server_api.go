@@ -153,6 +153,10 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		// An error caused by context signaling done
 		return
 	}
+	// NOTE: in case the msg is empty we'll use a generic msg and rely on the err being descriptive enough for the user.
+	if msg == "" {
+		msg = "An error occurred"
+	}
 	var ue errz.UserError
 	zapFields := logz.ToZapFields(fields, logz.Error(err))
 	isUserError := errors.As(err, &ue)
