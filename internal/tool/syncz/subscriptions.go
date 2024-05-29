@@ -37,7 +37,13 @@ func (s *Subscriptions[E]) remove(sb sub[E]) {
 	}
 }
 
-func (s *Subscriptions[E]) On(ctx context.Context, cb EventCallback[E]) {
+type Listen[E any] func(cb EventCallback[E])
+
+// Subscribe subscribes to events but, unlike On, does not start listening for the immediately.
+// It returns a function that must be called to receive events. Make sure the function is always called as it
+// performs cleanup once the passed context is done.
+// The returned function must only be called once.
+func (s *Subscriptions[E]) Subscribe(ctx context.Context) Listen[E] {
 	ch := make(chan E)
 	done := ctx.Done()
 	sb := sub[E]{
@@ -45,16 +51,22 @@ func (s *Subscriptions[E]) On(ctx context.Context, cb EventCallback[E]) {
 		ch:   ch,
 	}
 	s.add(sb)
-	defer s.remove(sb)
+	return func(cb EventCallback[E]) {
+		defer s.remove(sb)
 
-	for {
-		select {
-		case <-done:
-			return
-		case e := <-ch:
-			cb(ctx, e)
+		for {
+			select {
+			case <-done:
+				return
+			case e := <-ch:
+				cb(ctx, e)
+			}
 		}
 	}
+}
+
+func (s *Subscriptions[E]) On(ctx context.Context, cb EventCallback[E]) {
+	s.Subscribe(ctx)(cb)
 }
 
 // Dispatch dispatches the given event to all added subscriptions.
