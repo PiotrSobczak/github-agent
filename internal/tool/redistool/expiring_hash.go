@@ -7,6 +7,7 @@ import (
 
 	"github.com/redis/rueidis"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.uber.org/zap"
 )
 
 // KeyToRedisKey is used to convert typed key (key1 or key2) into a string.
@@ -51,8 +52,8 @@ type RedisExpiringHash[K1 comparable, K2 comparable] struct {
 }
 
 func NewRedisExpiringHash[K1 comparable, K2 comparable](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1],
-	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration, m otelmetric.Meter, transactionalGC bool) (*RedisExpiringHash[K1, K2], error) {
-	api, err := NewRedisExpiringHashAPI[K1, K2](name, client, key1ToRedisKey, key2ToRedisKey, m)
+	key2ToRedisKey KeyToRedisKey[K2], ttl time.Duration, m otelmetric.Meter, transactionalGC bool, log *zap.Logger) (*RedisExpiringHash[K1, K2], error) {
+	api, err := NewRedisExpiringHashAPI[K1, K2](name, client, key1ToRedisKey, key2ToRedisKey, m, log)
 	if err != nil {
 		return nil, err
 	}
