@@ -4,6 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "agent",
     srcs = [
+        "defaulting.go",
         "error_details_tracker.go",
         "factory.go",
         "informer.go",

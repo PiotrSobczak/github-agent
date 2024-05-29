@@ -111,9 +111,20 @@ type WorkspaceRailsInfo struct {
 
 type ResponsePayload struct {
 	WorkspaceRailsInfos []*WorkspaceRailsInfo `json:"workspace_rails_infos"`
+	Settings            *Settings             `json:"settings"`
 }
 
-func (r *reconciler) Run(ctx context.Context) error {
+type Settings struct {
+	FullReconciliationIntervalSeconds    int `json:"full_reconciliation_interval_seconds"`
+	PartialReconciliationIntervalSeconds int `json:"partial_reconciliation_interval_seconds"`
+}
+
+type WorkerSettings struct {
+	FullReconciliationInterval    time.Duration
+	PartialReconciliationInterval time.Duration
+}
+
+func (r *reconciler) Run(ctx context.Context) (WorkerSettings, error) {
 	r.log.Debug("Running reconciliation loop")
 	defer r.log.Debug("Reconciliation loop ended")
 
@@ -130,13 +141,13 @@ func (r *reconciler) Run(ctx context.Context) error {
 
 	// Submit the workspace update request to the Rails API. Sends the latest AgentInfos in the request,
 	// and receives the latest RailsInfos in the response.
-	workspaceRailsInfos, err := r.performWorkspaceUpdateRequestToRailsAPI(ctx, updateType, workspaceAgentInfos)
+	response, err := r.performWorkspaceUpdateRequestToRailsAPI(ctx, updateType, workspaceAgentInfos)
 	if err != nil {
-		return err
+		return WorkerSettings{}, err
 	}
 
 	// Workspace update request was completed successfully, now process any RailsInfos received in the response
-	for _, workspaceRailsInfo := range workspaceRailsInfos {
+	for _, workspaceRailsInfo := range response.WorkspaceRailsInfos {
 		// TODO: discuss whether/how to deal with errors returned by rails when processing individual workspaces
 		//  for ex. there may be a case where no workspace is found for a given combination of workspace name &
 		//  workspace
@@ -150,7 +161,10 @@ func (r *reconciler) Run(ctx context.Context) error {
 	}
 
 	r.hasFullReconciliationRunBefore = true
-	return nil
+	return WorkerSettings{
+		FullReconciliationInterval:    time.Duration(response.Settings.FullReconciliationIntervalSeconds * int(time.Second)),
+		PartialReconciliationInterval: time.Duration(response.Settings.PartialReconciliationIntervalSeconds * int(time.Second)),
+	}, nil
 }
 
 func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsInfo *WorkspaceRailsInfo, errorDetailsSnapshot map[errorTrackerKey]operationState) <-chan *ErrorDetails {
@@ -360,7 +374,7 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	ctx context.Context,
 	updateType WorkspaceUpdateType,
 	workspaceAgentInfos []WorkspaceAgentInfo,
-) (workspaceRailsInfos []*WorkspaceRailsInfo, retError error) {
+) (responsePayload *ResponsePayload, retError error) {
 	// Do the POST request to the Rails API
 	r.log.Debug("Making GitLab request")
 
@@ -401,9 +415,8 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 		return nil, fmt.Errorf("error reading response body: %w", err)
 	}
 
-	var responsePayload ResponsePayload
-	err = json.Unmarshal(body, &responsePayload)
-	if err != nil {
+	responsePayload = newResponsePayloadWithDefaultSettings()
+	if err = json.Unmarshal(body, &responsePayload); err != nil {
 		return nil, fmt.Errorf("error parsing response body: %w", err)
 	}
 
@@ -413,7 +426,7 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 		logz.WorkspaceDataCount(len(responsePayload.WorkspaceRailsInfos)),
 	)
 
-	return responsePayload.WorkspaceRailsInfos, nil
+	return responsePayload, nil
 }
 
 func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name string, namespace string, actualState string) error {
