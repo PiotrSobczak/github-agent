@@ -102,7 +102,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 				assert.Eventually(t, func() bool { // wait for aq.PollGatewayURLs() to register second callback
 					aq.mu.Lock()
 					defer aq.mu.Unlock()
-					return len(aq.listeners[agentID].consumers) == 2
+					return aq.listeners[agentID].subs.Len() == 2
 				}, time.Second, 10*time.Millisecond)
 				return []string{"url2"}, nil
 			}),
