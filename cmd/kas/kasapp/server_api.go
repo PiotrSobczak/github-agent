@@ -179,7 +179,9 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 			if agentInfoResolver == nil {
 				panic("There is no AgentInfoResolver registered in the server api to add extra data to errors. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 			}
-			agentInfo, airErr := agentInfoResolver.Get(ctx, agentID)
+			resolverCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 1*time.Second) // preserve context values for tracing
+			defer cancel()
+			agentInfo, airErr := agentInfoResolver.Get(resolverCtx, agentID)
 			if airErr != nil {
 				log.Error("Failed to retrieve extra agent information to send to sentry", logz.Error(airErr))
 				// we still continue here to not lose the error that we wanted to sent. It'll just not contain the extra agent information.
