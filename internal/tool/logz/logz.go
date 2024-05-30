@@ -69,17 +69,6 @@ func CommitID(commitID string) zap.Field {
 	return zap.String("commit_id", commitID)
 }
 
-func GitRef(gitRef string) zap.Field {
-	return zap.String("git_ref", gitRef)
-}
-
-func NumberOfFilesVisited(n uint32) zap.Field {
-	return zap.Uint32("files_visited", n)
-}
-func NumberOfFilesSent(n uint32) zap.Field {
-	return zap.Uint32("files_sent", n)
-}
-
 // ProjectID is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
 func ProjectID(projectID string) zap.Field {
 	return zap.String("project_id", projectID)
@@ -205,10 +194,6 @@ func PodName(podName string) zap.Field {
 
 func PodStatus(podStatus string) zap.Field {
 	return zap.String("pod_status", podStatus)
-}
-
-func PodLog(podLog string) zap.Field {
-	return zap.String("pod_logs", podLog)
 }
 
 func NamespacedName(n string) zap.Field {
