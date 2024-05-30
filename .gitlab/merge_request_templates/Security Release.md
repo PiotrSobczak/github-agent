@@ -17,7 +17,7 @@ Also have a look at GitLab Agent specific documentation at:
 
 ## Developer checklist
 
-- [ ] **On "Related issues" section, write down the [GitLab Security] issue it belongs to (i.e. `Related to <issue_id>`).**
+- [ ] **On "Related issues" section, write down the [GitLab Agent Security] issue it belongs to (i.e. `Related to <issue_id>`).**
 - [ ] Merge request targets `master`, or `X-Y-stable` for backports.
 - [ ] Milestone is set for the version this merge request applies to. A closed milestone can be assigned via [quick actions].
 - [ ] Title of this merge request is the same as for all backports.
@@ -35,7 +35,7 @@ Also have a look at GitLab Agent specific documentation at:
 
 /label ~security
 
-[GitLab Security]: https://gitlab.com/gitlab-org/security/gitlab
+[GitLab Agent Security]: https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/
 [approval guidelines]: https://docs.gitlab.com/ee/development/code_review.html#approval-guidelines
 [Code Review process]: https://docs.gitlab.com/ee/development/code_review.html
 [quick actions]: https://docs.gitlab.com/ee/user/project/quick_actions.html#quick-actions-for-issues-merge-requests-and-epics
