@@ -156,7 +156,12 @@ func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
 }
 
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
-	a.Log.Sugar().Infof("Running KAS %s", kasServerName())
+	a.Log.Info("Running KAS", kasServerNameField())
+	defer a.Log.Info("KAS shutdown done, exiting")
+
+	context.AfterFunc(ctx, func() {
+		a.Log.Info("Received shutdown signal")
+	})
 
 	ot, stop, err := a.constructObservabilityTools(ctx)
 	if err != nil {
@@ -374,6 +379,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, afterServersModules)
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Starting KAS shutdown")
+				return nil
+			})
 		},
 	)
 }
@@ -945,6 +954,10 @@ func gitlabBuildInfoGauge(m otelmetric.Meter) error {
 
 func kasServerName() string {
 	return fmt.Sprintf("%s/%s/%s", kasName, cmd.Version, cmd.Commit)
+}
+
+func kasServerNameField() zap.Field {
+	return zap.String("kas", kasServerName())
 }
 
 var (
