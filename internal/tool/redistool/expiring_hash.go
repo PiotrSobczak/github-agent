@@ -3,6 +3,7 @@ package redistool
 import (
 	"context"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/redis/rueidis"
@@ -16,7 +17,6 @@ type KeyToRedisKey[K any] func(key K) string
 
 // ExpiringHash represents a two-level hash: key K1 -> hashKey K2 -> value []byte.
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
-// It is not safe for concurrent use.
 type ExpiringHash[K1 any, K2 any] interface {
 	// GetName returns the name of this hash
 	GetName() string
@@ -47,6 +47,7 @@ type RedisExpiringHash[K1 comparable, K2 comparable] struct {
 	key2ToRedisKey  KeyToRedisKey[K2]
 	ttl             time.Duration
 	api             *RedisExpiringHashAPI[K1, K2]
+	mu              sync.Mutex
 	dataEX          map[K1]struct{}
 	transactionalGC bool
 }
@@ -75,7 +76,11 @@ func (h *RedisExpiringHash[K1, K2]) GetName() string {
 }
 
 func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error {
-	h.dataEX[key] = struct{}{}
+	func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		h.dataEX[key] = struct{}{}
+	}()
 
 	b := h.api.SetBuilder()
 	b.Set(key, h.ttl, BuilderKV[K2]{
@@ -98,12 +103,15 @@ func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCal
 }
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
-	// Copy keys for safe concurrent access.
 	keys := make([]K1, 0, len(h.dataEX))
-	for key := range h.dataEX {
-		keys = append(keys, key)
-	}
-	clear(h.dataEX)
+	func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		for key := range h.dataEX {
+			keys = append(keys, key)
+		}
+		clear(h.dataEX)
+	}()
 	return h.GCFor(keys)
 }
 
