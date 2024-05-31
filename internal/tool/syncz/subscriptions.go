@@ -74,12 +74,15 @@ func (s *Subscriptions[E]) Len() int {
 
 // Dispatch dispatches the given event to all added subscriptions.
 func (s *Subscriptions[E]) Dispatch(ctx context.Context, e E) {
-	done := ctx.Done()
-
 	s.mu.Lock()
-	defer s.mu.Unlock()
-
+	subs := make([]*sub[E], 0, len(s.subs))
 	for sb := range s.subs {
+		subs = append(subs, sb)
+	}
+	s.mu.Unlock()
+
+	done := ctx.Done()
+	for _, sb := range subs {
 		select {
 		case <-done:
 			return
