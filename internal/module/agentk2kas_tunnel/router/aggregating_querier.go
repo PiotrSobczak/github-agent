@@ -118,10 +118,6 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int6
 		pc = newPollingContext()
 		q.listeners[agentID] = pc
 	}
-	return q.registerConsumerLocked(ctx, agentID, pc)
-}
-
-func (q *AggregatingQuerier) registerConsumerLocked(ctx context.Context, agentID int64, pc *pollingContext) syncz.Listen[[]string] {
 	// Subscribe for notifications. Must be done before starting a goroutine, so we don't miss any notifications.
 	listen := pc.subs.Subscribe(ctx)
 
@@ -144,21 +140,16 @@ func (q *AggregatingQuerier) maybeStopPolling(agentID int64) {
 	defer q.mu.Unlock()
 
 	pc := q.listeners[agentID]
-	if q.unregisterConsumerLocked(pc) {
-		// No point in keeping this pollingContext around if it doesn't have any cached URLs.
-		delete(q.listeners, agentID)
-	}
-}
-
-func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext) bool {
 	if pc.subs.Len() == 0 {
 		pc.cancel()     // stop polling
 		pc.cancel = nil // release the kraken! err... GC
 		pc.state = stopped
 		pc.stoppedAt = time.Now()
-		return len(pc.kasURLs) == 0
+		if len(pc.kasURLs) == 0 {
+			// No point in keeping this pollingContext around if it doesn't have any cached URLs.
+			delete(q.listeners, agentID)
+		}
 	}
-	return false
 }
 
 func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollingContext) {
