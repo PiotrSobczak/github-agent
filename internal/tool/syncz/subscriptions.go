@@ -34,12 +34,14 @@ func (s *Subscriptions[E]) remove(sb *sub[E]) {
 
 type Listen[E any] func(cb EventCallback[E])
 
-// Subscribe subscribes to events but, unlike On, does not start listening for the immediately.
-// It returns a function that must be called to receive events. Make sure the function is always called as it
+// Subscribe subscribes to events but, unlike On, does not start listening immediately.
+// It returns a function that must be called to listen to events. Make sure the function is always called as it
 // performs cleanup once the passed context is done.
 // The returned function must only be called once.
 func (s *Subscriptions[E]) Subscribe(ctx context.Context) Listen[E] {
-	ch := make(chan E)
+	// A small buffer to give consumers a change to get the event concurrently.
+	// We don't want to serialize consumers.
+	ch := make(chan E, 1)
 	done := ctx.Done()
 	sb := &sub[E]{
 		done: done,
