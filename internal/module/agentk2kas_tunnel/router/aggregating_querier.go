@@ -24,7 +24,6 @@ const (
 )
 
 type pollingContext struct {
-	mu        sync.Mutex                    // protects fields below
 	subs      syncz.Subscriptions[[]string] // sub/unsub are protected for consistency, but Dispatch() is not - syncz.Subscriptions has its own mutex.
 	cancel    context.CancelFunc
 	kasURLs   []string
@@ -38,15 +37,7 @@ func newPollingContext() *pollingContext {
 	}
 }
 
-func (c *pollingContext) setKASURLs(kasURLs []string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.kasURLs = kasURLs
-}
-
 func (c *pollingContext) isExpired(before time.Time) bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	return c.state == stopped && c.stoppedAt.Before(before)
 }
 
@@ -116,8 +107,6 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []string {
 	if pc == nil { // no existing context
 		return nil
 	}
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
 	return pc.kasURLs
 }
 
@@ -133,9 +122,6 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int6
 }
 
 func (q *AggregatingQuerier) registerConsumerLocked(ctx context.Context, agentID int64, pc *pollingContext) syncz.Listen[[]string] {
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
-
 	// Subscribe for notifications. Must be done before starting a goroutine, so we don't miss any notifications.
 	listen := pc.subs.Subscribe(ctx)
 
@@ -165,9 +151,6 @@ func (q *AggregatingQuerier) maybeStopPolling(agentID int64) {
 }
 
 func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext) bool {
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
-
 	if pc.subs.Len() == 0 {
 		pc.cancel()     // stop polling
 		pc.cancel = nil // release the kraken! err... GC
@@ -198,7 +181,9 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollin
 			// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
 			// cache. So, no-op here.
 		} else {
-			pc.setKASURLs(kasURLs)
+			q.mu.Lock()
+			pc.kasURLs = kasURLs
+			q.mu.Unlock()
 		}
 		return nil, retry.Continue
 	})
