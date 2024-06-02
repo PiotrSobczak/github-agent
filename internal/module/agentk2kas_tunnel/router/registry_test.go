@@ -115,8 +115,14 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 				close(reg)
 				return nil
 			}),
-		// UnregisterTunnel, RegisterTunnel, UnregisterTunnel, RegisterTunnel don't happen here
-		// because they are optimized away into no calls.
+		tunnelTracker.EXPECT(). // FindTunnel()
+					UnregisterTunnel(gomock.Any(), gomock.Any()),
+		tunnelTracker.EXPECT(). // Done()
+					RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
+		tunnelTracker.EXPECT(). // FindTunnel()
+					UnregisterTunnel(gomock.Any(), gomock.Any()),
+		tunnelTracker.EXPECT(). // Done()
+					RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
 		tunnelTracker.EXPECT(). // stopInternal()
 					UnregisterTunnel(gomock.Any(), gomock.Any()),
 		mockAPI.EXPECT().
@@ -166,14 +172,20 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 				Descriptor_: descriptor(),
 			},
 		}, nil)
-	tunnelTracker.EXPECT().
-		RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, ttl time.Duration, agentID int64) error {
-			close(reg)
-			return nil
-		})
-	tunnelTracker.EXPECT().
-		UnregisterTunnel(gomock.Any(), gomock.Any())
+	gomock.InOrder(
+		tunnelTracker.EXPECT().
+			RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()).
+			Do(func(ctx context.Context, ttl time.Duration, agentID int64) error {
+				close(reg)
+				return nil
+			}),
+		tunnelTracker.EXPECT().
+			UnregisterTunnel(gomock.Any(), gomock.Any()),
+		tunnelTracker.EXPECT().
+			RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
+		tunnelTracker.EXPECT().
+			UnregisterTunnel(gomock.Any(), gomock.Any()),
+	)
 	mockAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 	agentInfo := testhelpers.AgentInfoObj()
