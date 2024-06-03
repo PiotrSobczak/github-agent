@@ -2,7 +2,6 @@ package router
 
 import (
 	"context"
-	"fmt"
 	"sync"
 	"time"
 
@@ -16,38 +15,19 @@ import (
 	"go.uber.org/zap"
 )
 
-type pollingState byte
-
-const (
-	stopped pollingState = iota
-	running
-)
-
 type pollingContext struct {
-	mu        sync.Mutex                    // protects fields below
 	subs      syncz.Subscriptions[[]string] // sub/unsub are protected for consistency, but Dispatch() is not - syncz.Subscriptions has its own mutex.
 	cancel    context.CancelFunc
 	kasURLs   []string
 	stoppedAt time.Time
-	state     pollingState
-}
-
-func newPollingContext() *pollingContext {
-	return &pollingContext{
-		state: stopped,
-	}
-}
-
-func (c *pollingContext) setKASURLs(kasURLs []string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.kasURLs = kasURLs
+	// consumers tracks number of subscribers.
+	// Cannot rely on subs.Len() because unsubscribes in PollGatewayURLs() happen without holding the main mutex
+	// i.e. multiple can happen concurrently.
+	consumers int32
 }
 
 func (c *pollingContext) isExpired(before time.Time) bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.state == stopped && c.stoppedAt.Before(before)
+	return c.consumers == 0 && c.stoppedAt.Before(before)
 }
 
 // AggregatingQuerier groups polling requests.
@@ -116,8 +96,6 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []string {
 	if pc == nil { // no existing context
 		return nil
 	}
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
 	return pc.kasURLs
 }
 
@@ -126,30 +104,19 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int6
 	defer q.mu.Unlock()
 	pc := q.listeners[agentID]
 	if pc == nil { // no existing context
-		pc = newPollingContext()
+		pc = &pollingContext{}
 		q.listeners[agentID] = pc
 	}
-	return q.registerConsumerLocked(ctx, agentID, pc)
-}
-
-func (q *AggregatingQuerier) registerConsumerLocked(ctx context.Context, agentID int64, pc *pollingContext) syncz.Listen[[]string] {
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
 
 	// Subscribe for notifications. Must be done before starting a goroutine, so we don't miss any notifications.
 	listen := pc.subs.Subscribe(ctx)
 
-	switch pc.state {
-	case stopped:
-		pc.state = running
+	if pc.consumers == 0 { // first consumer, start polling
 		pollCtx, cancel := context.WithCancel(context.Background())
 		pc.cancel = cancel
 		go q.poll(pollCtx, agentID, pc) //nolint: contextcheck
-	case running:
-		// Already polling, nothing to do.
-	default:
-		panic(fmt.Sprintf("invalid State value: %d", pc.state))
 	}
+	pc.consumers++
 	return listen
 }
 
@@ -158,24 +125,20 @@ func (q *AggregatingQuerier) maybeStopPolling(agentID int64) {
 	defer q.mu.Unlock()
 
 	pc := q.listeners[agentID]
-	if q.unregisterConsumerLocked(pc) {
+	pc.consumers--
+	if pc.consumers > 0 {
+		// There are still consumers, no need to stop polling
+		return
+	}
+
+	// No more consumers, stop polling
+	pc.cancel()     // stop polling
+	pc.cancel = nil // release the kraken! err... GC
+	pc.stoppedAt = time.Now()
+	if len(pc.kasURLs) == 0 {
 		// No point in keeping this pollingContext around if it doesn't have any cached URLs.
 		delete(q.listeners, agentID)
 	}
-}
-
-func (q *AggregatingQuerier) unregisterConsumerLocked(pc *pollingContext) bool {
-	pc.mu.Lock()
-	defer pc.mu.Unlock()
-
-	if pc.subs.Len() == 0 {
-		pc.cancel()     // stop polling
-		pc.cancel = nil // release the kraken! err... GC
-		pc.state = stopped
-		pc.stoppedAt = time.Now()
-		return len(pc.kasURLs) == 0
-	}
-	return false
 }
 
 func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollingContext) {
@@ -198,7 +161,9 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollin
 			// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
 			// cache. So, no-op here.
 		} else {
-			pc.setKASURLs(kasURLs)
+			q.mu.Lock()
+			pc.kasURLs = kasURLs
+			q.mu.Unlock()
 		}
 		return nil, retry.Continue
 	})
