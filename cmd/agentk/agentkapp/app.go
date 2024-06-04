@@ -19,7 +19,7 @@ import (
 	"github.com/spf13/cobra"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
+	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
@@ -222,9 +222,9 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	return &moduleRunner{
 		log: a.Log,
-		configurationWatcher: &rpc.ConfigurationWatcher{
+		configurationWatcher: &agent_configuration_rpc.ConfigurationWatcher{
 			Log:    a.Log,
-			Client: rpc.NewAgentConfigurationClient(kasConn),
+			Client: agent_configuration_rpc.NewAgentConfigurationClient(kasConn),
 			PollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 				getConfigurationInitBackoff,
 				getConfigurationMaxBackoff,
@@ -232,7 +232,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				getConfigurationBackoffFactor,
 				getConfigurationJitter,
 			)),
-			ConfigPreProcessor: func(data rpc.ConfigurationData) error {
+			ConfigPreProcessor: func(data agent_configuration_rpc.ConfigurationData) error {
 				err := a.AgentID.set(data.Config.AgentId)
 				if err != nil {
 					return err
