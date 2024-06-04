@@ -2,6 +2,7 @@ package grpctool_test
 
 import (
 	"context"
+	"crypto/ed25519"
 	"os"
 	"testing"
 	"time"
@@ -47,6 +48,29 @@ func TestJWTServerAuth(t *testing.T) {
 		now := time.Now()
 		claims := validClams(now)
 		signedClaims, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(secret)
+		require.NoError(t, err)
+
+		ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("authorization", "bearer "+signedClaims))
+		result, err := jwtAuther.UnaryServerInterceptor(ctx, expectedReq, unaryInfo, unaryHandler(ctx, t))
+		require.NoError(t, err)
+		assert.Equal(t, expectedResult, result)
+
+		ctrl := gomock.NewController(t)
+		stream := mock_rpc.NewMockServerStream(ctrl)
+		stream.EXPECT().Context().Return(ctx)
+		err = jwtAuther.StreamServerInterceptor(expectedSrv, stream, streamInfo, streamHandler(stream, t))
+		require.NoError(t, err)
+	})
+	t.Run("happy path EdDSA", func(t *testing.T) {
+		pubKey, privKey, err := ed25519.GenerateKey(nil)
+		require.NoError(t, err)
+		jwtAuther := grpctool.NewEdDSAJWTAuther(pubKey, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
+			return zaptest.NewLogger(t)
+		})
+
+		now := time.Now()
+		claims := validClams(now)
+		signedClaims, err := jwt.NewWithClaims(jwt.SigningMethodEdDSA, claims).SignedString(privKey)
 		require.NoError(t, err)
 
 		ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs("authorization", "bearer "+signedClaims))

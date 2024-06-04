@@ -2,6 +2,7 @@ package grpctool
 
 import (
 	"context"
+	"crypto/ed25519"
 
 	"github.com/golang-jwt/jwt/v5"
 	grpc_auth "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
@@ -28,6 +29,18 @@ func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext 
 		loggerFromContext: loggerFromContext,
 		keyFunc: func(token *jwt.Token) (any, error) {
 			return secret, nil
+		},
+	}
+}
+
+func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, loggerFromContext func(context.Context) *zap.Logger) *JWTAuther {
+	return &JWTAuther{
+		issuer:            issuer,
+		audience:          audience,
+		validMethods:      []string{"EdDSA"},
+		loggerFromContext: loggerFromContext,
+		keyFunc: func(token *jwt.Token) (any, error) {
+			return publicKey, nil
 		},
 	}
 }
