@@ -28,10 +28,10 @@ const (
 
 func TestJWTCredentialsProducesValidToken(t *testing.T) {
 	c := &JWTCredentials{
-		Secret:        []byte(secret),
+		SigningMethod: jwt.SigningMethodHS256,
+		SigningKey:    []byte(secret),
 		Audience:      audience,
 		Issuer:        issuer,
-		SigningMethod: jwt.SigningMethodHS256,
 		Insecure:      true,
 	}
 	auther := NewJWTAuther([]byte(secret), issuer, audience, func(ctx context.Context) *zap.Logger { //nolint: misspell

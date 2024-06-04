@@ -229,10 +229,10 @@ func newKASPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecre
 			PermitWithoutStream: true,
 		}),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
-			Secret:        jwtSecret,
+			SigningMethod: jwt.SigningMethodHS256,
+			SigningKey:    jwtSecret,
 			Audience:      api.JWTKAS,
 			Issuer:        api.JWTKAS,
-			SigningMethod: jwt.SigningMethodHS256,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),
 		grpc.WithChainStreamInterceptor(
