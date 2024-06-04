@@ -4,10 +4,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
-	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
-	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
 	"net"
 	"net/http"
 	"net/url"
@@ -24,8 +20,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
+	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
+	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
+	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
 	kubernetes_api_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -332,7 +332,7 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	if err != nil {
 		return nil, err
 	}
-	userAgent := fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
+	userAgent := a.agentkName()
 	opts := []grpc.DialOption{
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(ot.tp),
@@ -466,6 +466,11 @@ func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, re
 		}, func() error {
 			return nil
 		}, nil
+}
+
+// agentkName return a string to use as User-Agent or Server HTTP header.
+func (a *App) agentkName() string {
+	return fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
 }
 
 func NewCommand() *cobra.Command {
