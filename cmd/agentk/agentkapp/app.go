@@ -141,7 +141,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct API gRPC server
-	apiSrv, err := newInMemAPIServer(a.Log, ot)
+	apiSrv, err := newInMemAPIServer(ot, a.newRPCAPIFactory())
 	if err != nil {
 		return err
 	}
@@ -217,6 +217,18 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			stage.Go(runner.RunConfigurationRefresh)
 		},
 	)
+}
+
+func (a *App) newRPCAPIFactory() modshared.RPCAPIFactory {
+	return func(ctx context.Context, method string) modshared.RPCAPI {
+		service, method := grpctool.SplitGRPCMethod(method)
+		return &agentRPCAPI{
+			RPCAPIStub: modshared.RPCAPIStub{
+				Logger:    a.Log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
+				StreamCtx: ctx,
+			},
+		}
+	}
 }
 
 func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {

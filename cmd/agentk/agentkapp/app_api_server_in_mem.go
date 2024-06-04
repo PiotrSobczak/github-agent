@@ -1,7 +1,6 @@
 package agentkapp
 
 import (
-	"context"
 	"errors"
 	"net"
 
@@ -9,9 +8,7 @@ import (
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -23,7 +20,7 @@ type inMemAPIServer struct {
 	inMemListener net.Listener
 }
 
-func newInMemAPIServer(log *zap.Logger, ot *obsTools) (*inMemAPIServer, error) {
+func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory) (*inMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
@@ -36,15 +33,6 @@ func newInMemAPIServer(log *zap.Logger, ot *obsTools) (*inMemAPIServer, error) {
 	)
 	if err != nil {
 		return nil, err
-	}
-	factory := func(ctx context.Context, method string) modshared.RPCAPI {
-		service, method := grpctool.SplitGRPCMethod(method)
-		return &agentRPCAPI{
-			RPCAPIStub: modshared.RPCAPIStub{
-				Logger:    log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
-				StreamCtx: ctx,
-			},
-		}
 	}
 	return &inMemAPIServer{
 		server: grpc.NewServer(
