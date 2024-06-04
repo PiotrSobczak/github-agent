@@ -61,13 +61,15 @@ type Config struct {
 	RegisterAgentAPI func(*grpc.ServiceDesc)
 	// AgentConnPool returns a gRPC connection that can be used to send requests to an agentk instance.
 	// Make sure module factory returns modshared.ModuleStartAfterServers if module uses this connection.
-	AgentConnPool   func(agentID int64) grpc.ClientConnInterface
-	Gitaly          gitaly.PoolInterface
-	TraceProvider   trace.TracerProvider
-	TracePropagator propagation.TextMapPropagator
-	MeterProvider   otelmetric.MeterProvider
-	Meter           otelmetric.Meter
-	RedisClient     rueidis.Client
+	AgentConnPool    func(agentID int64) grpc.ClientConnInterface
+	Gitaly           gitaly.PoolInterface
+	TraceProvider    trace.TracerProvider
+	TracePropagator  propagation.TextMapPropagator
+	MeterProvider    otelmetric.MeterProvider
+	Meter            otelmetric.Meter
+	StreamClientProm grpc.StreamClientInterceptor
+	UnaryClientProm  grpc.UnaryClientInterceptor
+	RedisClient      rueidis.Client
 	// KASName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
 	KASName string
 	// Version is the KAS version.

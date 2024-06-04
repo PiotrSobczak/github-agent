@@ -41,7 +41,7 @@ func newAPIServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 		return nil, err
 	}
 
-	jwtAuther := grpctool.NewJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *zap.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 

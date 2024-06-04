@@ -277,36 +277,20 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 	// Module factories
 	factories := []modserver.Factory{
-		&observability_server.Factory{
-			Gatherer:   ot.reg,
-			Registerer: ot.reg,
-		},
-		&google_profiler_server.Factory{},
 		&agent_configuration_server.Factory{},
+		&agent_registrar_server.Factory{AgentRegisterer: agentTracker},
+		&agent_tracker_server.Factory{AgentQuerier: agentTracker},
+		&agentk2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
 		&configuration_project_server.Factory{},
-		&notifications_server.Factory{
-			PublishEvent:      srvAPI.publishEvent,
-			SubscribeToEvents: srvAPI.subscribeToEvents,
-		},
+		&event_tracker_server.Factory{EventTracker: eventTracker},
 		&flux_server.Factory{},
-		&usage_metrics_server.Factory{
-			UsageTracker: usageTracker,
-		},
-		&event_tracker_server.Factory{
-			EventTracker: eventTracker,
-		},
 		&gitlab_access_server.Factory{},
-		&agent_registrar_server.Factory{
-			AgentRegisterer: agentTracker,
-		},
-		&agent_tracker_server.Factory{
-			AgentQuerier: agentTracker,
-		},
-		&agentk2kas_tunnel_server.Factory{
-			TunnelHandler: agentSrv.tunnelRegistry,
-		},
+		&google_profiler_server.Factory{},
 		&kubernetes_api_server.Factory{},
+		&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
+		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
 		&server_info_server.Factory{},
+		&usage_metrics_server.Factory{UsageTracker: usageTracker},
 	}
 
 	// Construct modules
@@ -335,6 +319,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			TracePropagator:  ot.p,
 			MeterProvider:    ot.mp,
 			Meter:            ot.meter,
+			StreamClientProm: ot.streamClientProm,
+			UnaryClientProm:  ot.unaryClientProm,
 			RedisClient:      redisClient,
 			KASName:          kasName,
 			Version:          cmd.Version,

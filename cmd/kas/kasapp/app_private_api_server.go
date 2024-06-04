@@ -162,7 +162,7 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost)
 	}
 
-	jwtAuther := grpctool.NewJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
@@ -229,10 +229,10 @@ func newKASPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecre
 			PermitWithoutStream: true,
 		}),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
-			Secret:        jwtSecret,
+			SigningMethod: jwt.SigningMethodHS256,
+			SigningKey:    jwtSecret,
 			Audience:      api.JWTKAS,
 			Issuer:        api.JWTKAS,
-			SigningMethod: jwt.SigningMethodHS256,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),
 		grpc.WithChainStreamInterceptor(

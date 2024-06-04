@@ -96,9 +96,11 @@ func newRoutingOpts(opts []grpc.CallOption) (routingOpts, error) {
 			r.header = append(r.header, o.HeaderAddr)
 		case grpc.TrailerCallOption:
 			r.trailer = append(r.trailer, o.TrailerAddr)
+		case grpc.FailFastCallOption:
+			// Do nothing.
 		default:
 			// We could support PeerCallOption and OnFinishCallOption, but we don't need them, so we don't.
-			// PeerCallOption, FailFastCallOption, OnFinishCallOption, MaxRecvMsgSizeCallOption, MaxSendMsgSizeCallOption
+			// PeerCallOption, OnFinishCallOption, MaxRecvMsgSizeCallOption, MaxSendMsgSizeCallOption
 			// PerRPCCredsCallOption, CompressorCallOption, ContentSubtypeCallOption, ForceCodecCallOption,
 			// CustomCodecCallOption, MaxRetryRPCBufferSizeCallOption
 			return routingOpts{}, status.Errorf(codes.Internal, "unsupported call option: %T", opt)

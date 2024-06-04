@@ -127,7 +127,7 @@ in a string form. Examples:
 - Equality-based: `environment=production,tier=frontend`
 - Set-based: `environment in (production),tier in (frontend)`
 
-Note that there is no need to do URL escaping here, kas will do it once it puts the string into a URL to make a request.
+Note that there is no need to do URL escaping here, `agentk` will do it once it puts the string into a URL to make a request.
 
 We assume that all `Pod`s use the same configuration and hence use the listen port from configuration.
 It's a new port for internal `agentk`->`agentk` communication, similar to `kas`' private API port.
@@ -176,7 +176,7 @@ Content-Type: application/json
 
 Notes:
 
-- Response JSON contains the top-level `agents` field so that we can extend the object with more fields later if needed. kas ignores unknown fields here.
+- Response JSON contains the top-level `agents` field so that we can extend the object with more fields later if needed. `kas` ignores unknown fields here.
 - `id` is the agent ID.
 - Scheme of the URL can be `grpc` or `grpcs` (TLS). Port and path parts are optional. Port `80` is used for `grpc` connections and `443` for `grpcs`. No path (i.e. `/`) is used unless specified.
 - `token` is the base64-encoded EdDSA private key to generate a JWT signature for each request.
@@ -186,9 +186,15 @@ Notes:
 - `tls_host` is the host name to use for TLS certificate validation. If specified, it's used instead of the domain that is part of the `url`.
 
 When `kas` generates a JWT token to call `agentk`:
-- Audience is set to `agentk`.
+- Audience is set to `gitlab-agent`.
 - Issuer to `gitlab-kas`.
-- Token is valid for 30 seconds.
+- Token is valid for 5 seconds.
+- Not before is now-5 seconds.
+
+When `agentk` generates a JWT token to call the same or another `agentk` `Pod`:
+- Audience is set to `gitlab-agent`.
+- Issuer to `gitlab-agent`.
+- Token is valid for 5 seconds.
 - Not before is now-5 seconds.
 
 ### `/gitlab.agent.reverse_tunnel.rpc.ReverseTunnel/NewAgent` API in `kas`

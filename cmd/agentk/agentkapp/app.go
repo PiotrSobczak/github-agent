@@ -19,7 +19,7 @@ import (
 	"github.com/spf13/cobra"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
+	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
@@ -141,7 +141,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(kasConn, &retErr)
 
 	// Construct API gRPC server
-	apiSrv, err := newInMemAPIServer(a.Log, ot)
+	apiSrv, err := newInMemAPIServer(ot, a.newRPCAPIFactory())
 	if err != nil {
 		return err
 	}
@@ -219,12 +219,24 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	)
 }
 
+func (a *App) newRPCAPIFactory() modshared.RPCAPIFactory {
+	return func(ctx context.Context, method string) modshared.RPCAPI {
+		service, method := grpctool.SplitGRPCMethod(method)
+		return &agentRPCAPI{
+			RPCAPIStub: modshared.RPCAPIStub{
+				Logger:    a.Log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
+				StreamCtx: ctx,
+			},
+		}
+	}
+}
+
 func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	return &moduleRunner{
 		log: a.Log,
-		configurationWatcher: &rpc.ConfigurationWatcher{
+		configurationWatcher: &agent_configuration_rpc.ConfigurationWatcher{
 			Log:    a.Log,
-			Client: rpc.NewAgentConfigurationClient(kasConn),
+			Client: agent_configuration_rpc.NewAgentConfigurationClient(kasConn),
 			PollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 				getConfigurationInitBackoff,
 				getConfigurationMaxBackoff,
@@ -232,7 +244,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				getConfigurationBackoffFactor,
 				getConfigurationJitter,
 			)),
-			ConfigPreProcessor: func(data rpc.ConfigurationData) error {
+			ConfigPreProcessor: func(data agent_configuration_rpc.ConfigurationData) error {
 				err := a.AgentID.set(data.Config.AgentId)
 				if err != nil {
 					return err
@@ -251,6 +263,16 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
+		&agent_registrar_agent.Factory{
+			PodID: podID,
+		},
+		&agentk2kas_tunnel_agent.Factory{
+			APIServerConn: apiServerConn,
+		},
+		&flux_agent.Factory{},
+		&google_profiler_agent.Factory{},
+		&kubernetes_api_agent.Factory{},
+		&manifestops.Factory{},
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
 			GRPCLogLevel:        a.GRPCLogLevel,
@@ -262,18 +284,8 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 			CertFile:            a.ObservabilityCertFile,
 			KeyFile:             a.ObservabilityKeyFile,
 		},
-		&google_profiler_agent.Factory{},
-		&manifestops.Factory{},
-		&starboard_vulnerability.Factory{},
-		&agentk2kas_tunnel_agent.Factory{
-			APIServerConn: apiServerConn,
-		},
-		&kubernetes_api_agent.Factory{},
 		&remote_development_agent.Factory{},
-		&flux_agent.Factory{},
-		&agent_registrar_agent.Factory{
-			PodID: podID,
-		},
+		&starboard_vulnerability.Factory{},
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
 	for _, f := range factories {
@@ -332,7 +344,7 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	if err != nil {
 		return nil, err
 	}
-	userAgent := fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
+	userAgent := a.agentkName()
 	opts := []grpc.DialOption{
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(ot.tp),
@@ -466,6 +478,11 @@ func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, re
 		}, func() error {
 			return nil
 		}, nil
+}
+
+// agentkName return a string to use as User-Agent or Server HTTP header.
+func (a *App) agentkName() string {
+	return fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
 }
 
 func NewCommand() *cobra.Command {
