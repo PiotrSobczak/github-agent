@@ -4,6 +4,10 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
+	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
+	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
 	"net"
 	"net/http"
 	"net/url"
@@ -20,12 +24,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
-	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
-	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
-	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
 	kubernetes_api_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -251,6 +251,16 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
+		&agent_registrar_agent.Factory{
+			PodID: podID,
+		},
+		&agentk2kas_tunnel_agent.Factory{
+			APIServerConn: apiServerConn,
+		},
+		&flux_agent.Factory{},
+		&google_profiler_agent.Factory{},
+		&kubernetes_api_agent.Factory{},
+		&manifestops.Factory{},
 		&observability_agent.Factory{
 			LogLevel:            a.LogLevel,
 			GRPCLogLevel:        a.GRPCLogLevel,
@@ -262,18 +272,8 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 			CertFile:            a.ObservabilityCertFile,
 			KeyFile:             a.ObservabilityKeyFile,
 		},
-		&google_profiler_agent.Factory{},
-		&manifestops.Factory{},
-		&starboard_vulnerability.Factory{},
-		&agentk2kas_tunnel_agent.Factory{
-			APIServerConn: apiServerConn,
-		},
-		&kubernetes_api_agent.Factory{},
 		&remote_development_agent.Factory{},
-		&flux_agent.Factory{},
-		&agent_registrar_agent.Factory{
-			PodID: podID,
-		},
+		&starboard_vulnerability.Factory{},
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
 	for _, f := range factories {
