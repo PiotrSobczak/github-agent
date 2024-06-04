@@ -41,6 +41,44 @@ func (m *MockExpiringHash[K1, K2]) EXPECT() *MockExpiringHashMockRecorder[K1, K2
 	return m.recorder
 }
 
+// DelEX mocks base method.
+func (m *MockExpiringHash[K1, K2]) DelEX(ctx context.Context, key K1, hashkKey K2) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DelEX", ctx, key, hashkKey)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DelEX indicates an expected call of DelEX.
+func (mr *MockExpiringHashMockRecorder[K1, K2]) DelEX(ctx, key, hashkKey any) *MockExpiringHashDelEXCall[K1, K2] {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DelEX", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).DelEX), ctx, key, hashkKey)
+	return &MockExpiringHashDelEXCall[K1, K2]{Call: call}
+}
+
+// MockExpiringHashDelEXCall wrap *gomock.Call
+type MockExpiringHashDelEXCall[K1 any, K2 any] struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockExpiringHashDelEXCall[K1, K2]) Return(arg0 error) *MockExpiringHashDelEXCall[K1, K2] {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockExpiringHashDelEXCall[K1, K2]) Do(f func(context.Context, K1, K2) error) *MockExpiringHashDelEXCall[K1, K2] {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockExpiringHashDelEXCall[K1, K2]) DoAndReturn(f func(context.Context, K1, K2) error) *MockExpiringHashDelEXCall[K1, K2] {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GC mocks base method.
 func (m *MockExpiringHash[K1, K2]) GC() func(context.Context) (int, error) {
 	m.ctrl.T.Helper()

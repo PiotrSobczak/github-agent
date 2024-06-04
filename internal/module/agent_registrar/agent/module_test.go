@@ -21,12 +21,15 @@ func TestModule_Run(t *testing.T) {
 
 	ctrl := gomock.NewController(t)
 	client := mock_agent_registrar.NewMockAgentRegistrarClient(ctrl)
-	client.EXPECT().
-		Register(gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, request *rpc.RegisterRequest, opts ...grpc.CallOption) (*rpc.RegisterResponse, error) {
-			cancel()
-			return &rpc.RegisterResponse{}, nil
-		})
+	gomock.InOrder(
+		client.EXPECT().
+			Register(gomock.Any(), gomock.Any(), gomock.Any()).
+			DoAndReturn(func(ctx context.Context, request *rpc.RegisterRequest, opts ...grpc.CallOption) (*rpc.RegisterResponse, error) {
+				cancel()
+				return &rpc.RegisterResponse{}, nil
+			}),
+		client.EXPECT().Unregister(gomock.Any(), gomock.Any()),
+	)
 
 	m := &module{
 		Log:         zaptest.NewLogger(t),

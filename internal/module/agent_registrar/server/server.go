@@ -44,3 +44,30 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 
 	return &rpc.RegisterResponse{}, nil
 }
+
+func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*rpc.UnregisterResponse, error) {
+	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
+	log := rpcAPI.Log()
+
+	// Get agent info
+	agentInfo, err := rpcAPI.AgentInfo(ctx, log)
+	if err != nil {
+		return nil, err
+	}
+
+	disconnectAgentInfo := &agent_tracker.DisconnectAgentInfo{
+		AgentMeta:    req.AgentMeta,
+		ConnectionId: req.PodId,
+		AgentId:      agentInfo.ID,
+		ProjectId:    agentInfo.ProjectID,
+	}
+
+	// Register agent
+	err = s.agentRegisterer.Unregister(ctx, disconnectAgentInfo)
+	if err != nil {
+		rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentID(agentInfo.ID))
+		return nil, status.Error(codes.Unavailable, "failed to unregister agent")
+	}
+
+	return &rpc.UnregisterResponse{}, nil
+}
