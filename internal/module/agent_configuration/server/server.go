@@ -72,11 +72,6 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.Agen
 			return err, retry.Done
 		}
 
-		// NOTE: this is temporary, see
-		// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-		log.Info("Started GetConfiguration", logz.AgentID(agentInfo.ID))
-		defer log.Info("Ended GetConfiguration", logz.AgentID(agentInfo.ID))
-
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
