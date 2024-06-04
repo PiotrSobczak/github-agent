@@ -13,18 +13,22 @@ import (
 )
 
 type JWTAuther struct {
-	jwtIssuer         string // may be empty to disable validation
-	jwtAudience       string // may be empty to disable validation
-	secret            []byte
+	issuer            string // may be empty to disable validation
+	audience          string // may be empty to disable validation
+	validMethods      []string
 	loggerFromContext func(context.Context) *zap.Logger
+	keyFunc           jwt.Keyfunc
 }
 
-func NewJWTAuther(secret []byte, jwtIssuer, jwtAudience string, loggerFromContext func(context.Context) *zap.Logger) *JWTAuther {
+func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext func(context.Context) *zap.Logger) *JWTAuther {
 	return &JWTAuther{
-		jwtIssuer:         jwtIssuer,
-		jwtAudience:       jwtAudience,
-		secret:            secret,
+		issuer:            issuer,
+		audience:          audience,
+		validMethods:      []string{"HS256", "HS384", "HS512"},
 		loggerFromContext: loggerFromContext,
+		keyFunc: func(token *jwt.Token) (any, error) {
+			return secret, nil
+		},
 	}
 }
 
@@ -49,9 +53,13 @@ func (a *JWTAuther) doAuth(ctx context.Context) error {
 	if err != nil {
 		return err // returns gRPC status error
 	}
-	_, err = jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
-		return a.secret, nil
-	}, jwt.WithAudience(a.jwtAudience), jwt.WithIssuer(a.jwtIssuer), jwt.WithValidMethods([]string{"HS256", "HS384", "HS512"}))
+	_, err = jwt.Parse(
+		token,
+		a.keyFunc,
+		jwt.WithAudience(a.audience),
+		jwt.WithIssuer(a.issuer),
+		jwt.WithValidMethods(a.validMethods),
+	)
 	if err != nil {
 		a.loggerFromContext(ctx).Debug("JWT validation failed", logz.Error(err))
 		return status.Error(codes.Unauthenticated, "JWT validation failed")

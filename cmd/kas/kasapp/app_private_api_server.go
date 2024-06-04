@@ -162,7 +162,7 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost)
 	}
 
-	jwtAuther := grpctool.NewJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 

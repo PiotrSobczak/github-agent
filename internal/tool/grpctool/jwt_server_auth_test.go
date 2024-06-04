@@ -41,7 +41,7 @@ func TestJWTServerAuth(t *testing.T) {
 	streamInfo := &grpc.StreamServerInfo{
 		FullMethod: "bla",
 	}
-	t.Run("happy path", func(t *testing.T) {
+	t.Run("happy path HMAC", func(t *testing.T) {
 		jwtAuther := setupAuther(t)
 
 		now := time.Now()
@@ -140,7 +140,7 @@ func TestJWTServerAuth(t *testing.T) {
 }
 
 func setupAuther(t *testing.T) *grpctool.JWTAuther {
-	return grpctool.NewJWTAuther(secret, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
+	return grpctool.NewHMACJWTAuther(secret, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
 		return zaptest.NewLogger(t)
 	})
 }
