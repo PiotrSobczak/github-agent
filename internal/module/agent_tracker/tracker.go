@@ -139,7 +139,9 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Registering agent", logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp))
+	t.log.Info("Registering agent",
+		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp),
+		logz.PodName(info.AgentMeta.PodName), logz.PodNamespace(info.AgentMeta.PodNamespace))
 
 	var wg errgroup.Group
 	wg.Go(func() error {
@@ -171,7 +173,9 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo) error {
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Unregistering agent", logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version))
+	t.log.Info("Unregistering agent",
+		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version),
+		logz.PodName(info.AgentMeta.PodName), logz.PodNamespace(info.AgentMeta.PodNamespace))
 
 	var wg errgroup.Group
 	wg.Go(func() error {
