@@ -319,6 +319,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			TracePropagator:  ot.p,
 			MeterProvider:    ot.mp,
 			Meter:            ot.meter,
+			StreamClientProm: ot.streamClientProm,
+			UnaryClientProm:  ot.unaryClientProm,
 			RedisClient:      redisClient,
 			KASName:          kasName,
 			Version:          cmd.Version,
