@@ -192,6 +192,10 @@ func PodName(podName string) zap.Field {
 	return zap.String("pod_name", podName)
 }
 
+func PodNamespace(podNamespace string) zap.Field {
+	return zap.String("pod_namespace", podNamespace)
+}
+
 func PodStatus(podStatus string) zap.Field {
 	return zap.String("pod_status", podStatus)
 }

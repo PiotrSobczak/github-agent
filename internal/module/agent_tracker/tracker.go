@@ -35,6 +35,10 @@ type ExpiringRegisterer interface {
 	// RegisterExpiring registers connection with the tracker.
 	// Registration will expire if not refreshed using this method.
 	RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error
+	// Unregister unregisters connection with the tracker.
+	// This may be called to intentionally unregister the agent,
+	// even though it may eventually expire.
+	Unregister(ctx context.Context, info *DisconnectAgentInfo) error
 }
 
 type Querier interface {
@@ -135,7 +139,9 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Registering agent", logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp))
+	t.log.Info("Registering agent",
+		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp),
+		logz.PodName(info.AgentMeta.PodName), logz.PodNamespace(info.AgentMeta.PodNamespace))
 
 	var wg errgroup.Group
 	wg.Go(func() error {
@@ -160,6 +166,32 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 	})
 	wg.Go(func() error {
 		return t.agentVersions.SetEX(ctx, agentVersionKey, info.AgentMeta.Version, nil, exp)
+	})
+	return wg.Wait()
+}
+
+func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo) error {
+	// NOTE: this is temporary, see
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
+	t.log.Info("Unregistering agent",
+		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version),
+		logz.PodName(info.AgentMeta.PodName), logz.PodNamespace(info.AgentMeta.PodNamespace))
+
+	var wg errgroup.Group
+	wg.Go(func() error {
+		return t.connectionsByProjectID.DelEX(ctx, info.ProjectId, info.ConnectionId)
+	})
+	wg.Go(func() error {
+		return t.connectionsByAgentID.DelEX(ctx, info.AgentId, info.ConnectionId)
+	})
+	wg.Go(func() error {
+		return t.connectedAgents.DelEX(ctx, connectedAgentsKey, info.AgentId)
+	})
+	wg.Go(func() error {
+		return t.connectionsByAgentVersion.DelEX(ctx, info.AgentMeta.Version, info.ConnectionId)
+	})
+	wg.Go(func() error {
+		return t.agentVersions.DelEX(ctx, agentVersionKey, info.AgentMeta.Version)
 	})
 	return wg.Wait()
 }

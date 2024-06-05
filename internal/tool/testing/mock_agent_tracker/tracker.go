@@ -269,3 +269,41 @@ func (c *MockTrackerRunCall) DoAndReturn(f func(context.Context) error) *MockTra
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// Unregister mocks base method.
+func (m *MockTracker) Unregister(arg0 context.Context, arg1 *agent_tracker.DisconnectAgentInfo) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Unregister", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Unregister indicates an expected call of Unregister.
+func (mr *MockTrackerMockRecorder) Unregister(arg0, arg1 any) *MockTrackerUnregisterCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockTracker)(nil).Unregister), arg0, arg1)
+	return &MockTrackerUnregisterCall{Call: call}
+}
+
+// MockTrackerUnregisterCall wrap *gomock.Call
+type MockTrackerUnregisterCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerUnregisterCall) Return(arg0 error) *MockTrackerUnregisterCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerUnregisterCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentInfo) error) *MockTrackerUnregisterCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerUnregisterCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentInfo) error) *MockTrackerUnregisterCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}

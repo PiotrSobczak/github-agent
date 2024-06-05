@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_redis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap/zaptest"
@@ -326,6 +327,37 @@ func TestGetConnectedAgentsCount_LenError(t *testing.T) {
 	size, err := r.GetConnectedAgentsCount(context.Background())
 	require.Error(t, err)
 	assert.Zero(t, size)
+}
+
+func TestRedisTracker_Unregister(t *testing.T) {
+	// GIVEN
+	r, connectedAgents, connectionsByAgentID, connectionsByProjectID, agentVersions, connectionsByAgentVersion, _, _ := setupTracker(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
+	testAgentVersion := "any"
+	testConnectionID := int64(123456789)
+	info := &DisconnectAgentInfo{
+		AgentMeta: &entity.AgentMeta{
+			Version: testAgentVersion,
+		},
+		ConnectionId: testConnectionID,
+		AgentId:      testhelpers.AgentID,
+		ProjectId:    testhelpers.ProjectID,
+	}
+
+	// EXPECTS
+	connectedAgents.EXPECT().DelEX(gomock.Any(), connectedAgentsKey, testhelpers.AgentID)
+	connectionsByAgentID.EXPECT().DelEX(gomock.Any(), testhelpers.AgentID, testConnectionID)
+	connectionsByProjectID.EXPECT().DelEX(gomock.Any(), testhelpers.ProjectID, testConnectionID)
+	agentVersions.EXPECT().DelEX(gomock.Any(), agentVersionKey, testAgentVersion)
+	connectionsByAgentVersion.EXPECT().DelEX(gomock.Any(), testAgentVersion, testConnectionID)
+
+	// WHEN
+	err := r.Unregister(ctx, info)
+
+	// THEN
+	require.NoError(t, err)
 }
 
 func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int64, int64],

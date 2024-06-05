@@ -47,6 +47,7 @@ go_custom_test(
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_redis",
         "//internal/tool/testing/mock_tool",
+        "//internal/tool/testing/testhelpers",
         "//pkg/entity",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",

@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
@@ -27,6 +28,19 @@ type module struct {
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 	// Create a deep copy of agentMeta to prevent unexpected mutations
 	agentMeta := proto.Clone(m.AgentMeta).(*entity.AgentMeta)
+
+	// Defer unregistration of this agent on shut down.
+	defer func() {
+		unregisterCtx, unregisterCancel := context.WithTimeout(context.WithoutCancel(ctx), 1*time.Second)
+		defer unregisterCancel()
+		_, err := m.Client.Unregister(unregisterCtx, &rpc.UnregisterRequest{
+			AgentMeta: agentMeta,
+			PodId:     m.PodID,
+		})
+		if err != nil {
+			m.Log.Error("Unable to unregister", logz.Error(err))
+		}
+	}()
 
 	_ = retry.PollWithBackoff(ctx, m.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		// Retrieve and set the Kubernetes version
