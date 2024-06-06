@@ -169,7 +169,7 @@ bazel_skylib_workspace()
 go_rules_dependencies()
 
 go_register_toolchains(
-    version = "1.22.3",
+    version = "1.22.4",
 )
 
 gazelle_dependencies()
