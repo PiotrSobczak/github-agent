@@ -153,8 +153,8 @@ go_repository(
     name = "org_golang_google_grpc_cmd_protoc_gen_go_grpc",
     build_file_proto_mode = "disable_global",
     importpath = "google.golang.org/grpc/cmd/protoc-gen-go-grpc",
-    sum = "h1:rNBFJjBCOgVr9pWD7rs/knKL4FRTKgpZmsRfV214zcA=",  # keep
-    version = "v1.3.0",  # keep
+    sum = "h1:9SxA29VM43MF5Z9dQu694wmY5t8E/Gxr7s+RSxiIDmc=",  # keep
+    version = "v1.4.0",  # keep
 )
 
 load("//build:repositories.bzl", "go_repositories")
