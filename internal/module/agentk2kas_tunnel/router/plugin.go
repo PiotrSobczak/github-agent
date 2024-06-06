@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"strings"
 	"time"
 
+	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -29,10 +31,13 @@ var (
 )
 
 const (
+	// routingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
+	// the gateway kas instances and not passed along to agentk.
+	routingHopPrefix = "kas-hop-"
 	// routingAgentIDMetadataKey is used to pass destination agent id in request metadata
 	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
 	// that is forwarding the request to an agentk.
-	routingAgentIDMetadataKey = tunserver.RoutingHopPrefix + "routing-agent-id"
+	routingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
 
 	routingDurationMetricName                = "tunnel_routing_duration"
 	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently_total"
@@ -224,6 +229,26 @@ func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (
 	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	found, handle := p.tunnelRegistry.FindTunnel(ctx, agentID, service, method)
 	return found, log, handle, nil
+}
+
+func (p *Plugin) PrepareStreamForForwarding(stream grpc.ServerStream) (grpc.ServerStream, error) {
+	md, _ := metadata.FromIncomingContext(stream.Context())
+	removeHopMeta(md)
+	// Overwrite incoming MD with sanitized MD
+	wrappedStream := grpc_middleware.WrapServerStream(stream)
+	wrappedStream.WrappedContext = metadata.NewIncomingContext(
+		wrappedStream.WrappedContext,
+		md,
+	)
+	return wrappedStream, nil
+}
+
+func removeHopMeta(md metadata.MD) {
+	for k := range md {
+		if strings.HasPrefix(k, routingHopPrefix) {
+			delete(md, k)
+		}
+	}
 }
 
 func SetRoutingMetadata(md metadata.MD, agentID int64) metadata.MD {

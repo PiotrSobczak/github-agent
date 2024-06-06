@@ -8,12 +8,6 @@ import (
 	"google.golang.org/grpc"
 )
 
-const (
-	// RoutingHopPrefix is a metadata key prefix that is used for metadata keys that should be consumed by
-	// the gateway kas instances and not passed along to agentk.
-	RoutingHopPrefix = "kas-hop-"
-)
-
 type FindHandle interface {
 	// Get finds a tunnel to an agentk.
 	// It waits for a matching tunnel to proxy a connection through. When a matching tunnel is found, it is returned.
@@ -32,6 +26,10 @@ type RouterPlugin interface {
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
 	FindTunnel(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)
+	// PrepareStreamForForwarding is used to perform any actions, like wrapping, on the stream just before
+	// forwarding it to tunclient.
+	// Returned error is compatible with gRPC-status error.
+	PrepareStreamForForwarding(stream grpc.ServerStream) (grpc.ServerStream, error)
 }
 
 // Router routes traffic from kas to another kas to agentk.

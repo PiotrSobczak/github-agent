@@ -2,7 +2,6 @@ package tunserver
 
 import (
 	"io"
-	"strings"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -23,15 +22,6 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	}
 	defer findHandle.Done(ctx)
 
-	md, _ := metadata.FromIncomingContext(ctx)
-	// Overwrite incoming MD with sanitized MD
-	wrappedStream := grpc_middleware.WrapServerStream(stream)
-	wrappedStream.WrappedContext = metadata.NewIncomingContext(
-		wrappedStream.WrappedContext,
-		removeHopMeta(md),
-	)
-	ctx = wrappedStream.WrappedContext
-	stream = wrappedStream
 	if !tunnelFound {
 		err = stream.SendMsg(&rpc.GatewayResponse{
 			Msg: &rpc.GatewayResponse_NoTunnel_{
@@ -64,17 +54,40 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		}
 		return err
 	}
+	stream = removeReservedHeaders(stream)
+	stream, err = r.Plugin.PrepareStreamForForwarding(stream)
+	if err != nil {
+		return err
+	}
 	return tun.ForwardStream(log, rpcAPI, stream, newWrappingCallback(log, rpcAPI, stream))
 }
 
-func removeHopMeta(md metadata.MD) metadata.MD {
-	md = md.Copy()
-	for k := range md {
-		if strings.HasPrefix(k, RoutingHopPrefix) {
-			delete(md, k)
-		}
+var (
+	// MUST be lowercase.
+	reservedHeaders = []string{
+		// Contains the authentication token from the routing tunserver.
+		"authorization",
+
+		// gRPC-specific headers.
+		":authority",
+		"content-type",
+		"grpc-accept-encoding",
 	}
-	return md
+)
+
+func removeReservedHeaders(stream grpc.ServerStream) grpc.ServerStream {
+	md, _ := metadata.FromIncomingContext(stream.Context())
+	for _, header := range reservedHeaders {
+		delete(md, header)
+	}
+
+	// Overwrite incoming MD with sanitized MD
+	wrappedStream := grpc_middleware.WrapServerStream(stream)
+	wrappedStream.WrappedContext = metadata.NewIncomingContext(
+		wrappedStream.WrappedContext,
+		md,
+	)
+	return wrappedStream
 }
 
 type wrappingCallback struct {

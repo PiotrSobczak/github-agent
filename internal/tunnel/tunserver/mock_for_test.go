@@ -592,3 +592,42 @@ func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, m
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// PrepareStreamForForwarding mocks base method.
+func (m *MockRouterPlugin) PrepareStreamForForwarding(arg0 grpc.ServerStream) (grpc.ServerStream, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PrepareStreamForForwarding", arg0)
+	ret0, _ := ret[0].(grpc.ServerStream)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// PrepareStreamForForwarding indicates an expected call of PrepareStreamForForwarding.
+func (mr *MockRouterPluginMockRecorder) PrepareStreamForForwarding(arg0 any) *MockRouterPluginPrepareStreamForForwardingCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareStreamForForwarding", reflect.TypeOf((*MockRouterPlugin)(nil).PrepareStreamForForwarding), arg0)
+	return &MockRouterPluginPrepareStreamForForwardingCall{Call: call}
+}
+
+// MockRouterPluginPrepareStreamForForwardingCall wrap *gomock.Call
+type MockRouterPluginPrepareStreamForForwardingCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRouterPluginPrepareStreamForForwardingCall) Return(arg0 grpc.ServerStream, arg1 error) *MockRouterPluginPrepareStreamForForwardingCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRouterPluginPrepareStreamForForwardingCall) Do(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRouterPluginPrepareStreamForForwardingCall) DoAndReturn(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
