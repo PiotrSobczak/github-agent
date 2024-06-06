@@ -3,12 +3,14 @@ package tunserver
 import (
 	"io"
 
+	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/zap"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 )
 
 func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
@@ -52,11 +54,40 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		}
 		return err
 	}
+	stream = removeReservedHeaders(stream)
 	stream, err = r.Plugin.PrepareStreamForForwarding(stream)
 	if err != nil {
 		return err
 	}
 	return tun.ForwardStream(log, rpcAPI, stream, newWrappingCallback(log, rpcAPI, stream))
+}
+
+var (
+	// MUST be lowercase.
+	reservedHeaders = []string{
+		// Contains the authentication token from the routing tunserver.
+		"authorization",
+
+		// gRPC-specific headers.
+		":authority",
+		"content-type",
+		"grpc-accept-encoding",
+	}
+)
+
+func removeReservedHeaders(stream grpc.ServerStream) grpc.ServerStream {
+	md, _ := metadata.FromIncomingContext(stream.Context())
+	for _, header := range reservedHeaders {
+		delete(md, header)
+	}
+
+	// Overwrite incoming MD with sanitized MD
+	wrappedStream := grpc_middleware.WrapServerStream(stream)
+	wrappedStream.WrappedContext = metadata.NewIncomingContext(
+		wrappedStream.WrappedContext,
+		md,
+	)
+	return wrappedStream
 }
 
 type wrappingCallback struct {
