@@ -38,7 +38,6 @@ var (
 func TestRouter_UnaryHappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	unaryResponse := &test.Response{Message: &test.Response_Scalar{Scalar: 123}}
-	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	payloadReq := &test.Request{S1: "123"}
 	var (
@@ -48,9 +47,9 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		Do(forwardStream(t, routingMeta, payloadMD, payloadReq, unaryResponse, responseMD, trailersMD))
+		Do(forwardStream(t, payloadMD, payloadReq, unaryResponse, responseMD, trailersMD))
 	runRouterTest(t, tun, func(client test.TestingClient) {
-		ctx := metadata.NewOutgoingContext(context.Background(), metadata.Join(routingMeta, payloadMD))
+		ctx := metadata.NewOutgoingContext(context.Background(), payloadMD)
 		// grpc.Header() and grpc.Trailer are ok here because it's a unary RPC.
 		response, err := client.RequestResponse(ctx, payloadReq, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.NoError(t, err)
@@ -62,7 +61,6 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 
 func TestRouter_UnaryImmediateError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	routingMeta := routingMetadata()
 	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
@@ -71,8 +69,7 @@ func TestRouter_UnaryImmediateError(t *testing.T) {
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		Return(statusWithDetails.Err())
 	runRouterTest(t, tun, func(client test.TestingClient) {
-		ctx := metadata.NewOutgoingContext(context.Background(), routingMeta)
-		_, err = client.RequestResponse(ctx, &test.Request{S1: "123"})
+		_, err = client.RequestResponse(context.Background(), &test.Request{S1: "123"})
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
 		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
@@ -81,7 +78,6 @@ func TestRouter_UnaryImmediateError(t *testing.T) {
 
 func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
@@ -94,7 +90,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-			verifyMeta(t, incomingStream, routingMeta, payloadMD)
+			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
 			return statusWithDetails.Err()
@@ -102,7 +98,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		ctx = metadata.NewOutgoingContext(ctx, metadata.Join(routingMeta, payloadMD))
+		ctx = metadata.NewOutgoingContext(ctx, payloadMD)
 		// grpc.Header() and grpc.Trailer are ok here because it's a unary RPC.
 		_, err := client.RequestResponse(ctx, &test.Request{S1: "123"}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.Error(t, err)
@@ -116,17 +112,16 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 func TestRouter_StreamHappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	streamResponse := &test.Response{Message: &test.Response_Scalar{Scalar: 123}}
-	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	payloadReq := &test.Request{S1: "123"}
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		Do(forwardStream(t, routingMeta, payloadMD, payloadReq, streamResponse, responseMD, trailersMD))
+		Do(forwardStream(t, payloadMD, payloadReq, streamResponse, responseMD, trailersMD))
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		ctx = metadata.NewOutgoingContext(ctx, metadata.Join(routingMeta, payloadMD))
+		ctx = metadata.NewOutgoingContext(ctx, payloadMD)
 		stream, err := client.StreamingRequestResponse(ctx)
 		require.NoError(t, err)
 		err = stream.Send(payloadReq)
@@ -144,7 +139,6 @@ func TestRouter_StreamHappyPath(t *testing.T) {
 
 func TestRouter_StreamImmediateError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	routingMeta := routingMetadata()
 	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
@@ -155,7 +149,6 @@ func TestRouter_StreamImmediateError(t *testing.T) {
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		ctx = metadata.NewOutgoingContext(ctx, routingMeta)
 		stream, err := client.StreamingRequestResponse(ctx)
 		require.NoError(t, err)
 		_, err = stream.Recv()
@@ -167,7 +160,6 @@ func TestRouter_StreamImmediateError(t *testing.T) {
 
 func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
@@ -176,7 +168,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-			verifyMeta(t, incomingStream, routingMeta, payloadMD)
+			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
 			return statusWithDetails.Err()
@@ -184,7 +176,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		ctx = metadata.NewOutgoingContext(ctx, metadata.Join(routingMeta, payloadMD))
+		ctx = metadata.NewOutgoingContext(ctx, payloadMD)
 		stream, err := client.StreamingRequestResponse(ctx)
 		require.NoError(t, err)
 		_, err = stream.Recv()
@@ -197,7 +189,6 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 
 func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	routingMeta := routingMetadata()
 	payloadMD, responseMD, trailersMD := meta()
 	statusWithDetails, err := status.New(codes.InvalidArgument, "some expected error").
 		WithDetails(&test.Request{S1: "some details of the error"})
@@ -206,7 +197,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-			verifyMeta(t, incomingStream, routingMeta, payloadMD)
+			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
 			assert.NoError(t, cb.Error(statusWithDetails.Proto()))
@@ -215,7 +206,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	runRouterTest(t, tun, func(client test.TestingClient) {
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		ctx = metadata.NewOutgoingContext(ctx, metadata.Join(routingMeta, payloadMD))
+		ctx = metadata.NewOutgoingContext(ctx, payloadMD)
 		stream, err := client.StreamingRequestResponse(ctx)
 		require.NoError(t, err)
 		_, err = stream.Recv()
@@ -238,9 +229,9 @@ func verifyHeaderAndTrailer(t *testing.T, stream grpc.ClientStream, responseMD, 
 	mdContains(t, trailersMD, stream.Trailer())
 }
 
-func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
+func forwardStream(t *testing.T, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
 	return func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
-		verifyMeta(t, incomingStream, routingMetadata, payloadMD)
+		verifyMeta(t, incomingStream, payloadMD)
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)
 		assert.NoError(t, err)
@@ -254,11 +245,8 @@ func forwardStream(t *testing.T, routingMetadata, payloadMD metadata.MD, payload
 	}
 }
 
-func verifyMeta(t *testing.T, incomingStream grpc.ServerStream, routingMetadata, payloadMD metadata.MD) {
+func verifyMeta(t *testing.T, incomingStream grpc.ServerStream, payloadMD metadata.MD) {
 	md, _ := metadata.FromIncomingContext(incomingStream.Context())
-	for k := range routingMetadata { // no routing metadata is passed to the agent
-		assert.NotContains(t, md, k)
-	}
 	mdContains(t, payloadMD, md)
 }
 
@@ -333,6 +321,11 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		fh.EXPECT().
 			Get(gomock.Any()).
 			Return(tunnel, nil),
+		rp.EXPECT().
+			PrepareStreamForForwarding(gomock.Any()).
+			DoAndReturn(func(stream grpc.ServerStream) (grpc.ServerStream, error) {
+				return stream, nil
+			}),
 		tunnel.EXPECT().Done(gomock.Any()),
 		fh.EXPECT().Done(gomock.Any()),
 	)
@@ -355,8 +348,4 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	}
 	client := test.NewTestingClient(routingConn)
 	runTest(client)
-}
-
-func routingMetadata() metadata.MD {
-	return metadata.Pairs(RoutingHopPrefix+"test", "some data")
 }

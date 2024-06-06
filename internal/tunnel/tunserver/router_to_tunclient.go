@@ -2,16 +2,13 @@ package tunserver
 
 import (
 	"io"
-	"strings"
 
-	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/zap"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/metadata"
 )
 
 func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
@@ -23,15 +20,6 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 	}
 	defer findHandle.Done(ctx)
 
-	md, _ := metadata.FromIncomingContext(ctx)
-	// Overwrite incoming MD with sanitized MD
-	wrappedStream := grpc_middleware.WrapServerStream(stream)
-	wrappedStream.WrappedContext = metadata.NewIncomingContext(
-		wrappedStream.WrappedContext,
-		removeHopMeta(md),
-	)
-	ctx = wrappedStream.WrappedContext
-	stream = wrappedStream
 	if !tunnelFound {
 		err = stream.SendMsg(&rpc.GatewayResponse{
 			Msg: &rpc.GatewayResponse_NoTunnel_{
@@ -64,17 +52,11 @@ func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) err
 		}
 		return err
 	}
-	return tun.ForwardStream(log, rpcAPI, stream, newWrappingCallback(log, rpcAPI, stream))
-}
-
-func removeHopMeta(md metadata.MD) metadata.MD {
-	md = md.Copy()
-	for k := range md {
-		if strings.HasPrefix(k, RoutingHopPrefix) {
-			delete(md, k)
-		}
+	stream, err = r.Plugin.PrepareStreamForForwarding(stream)
+	if err != nil {
+		return err
 	}
-	return md
+	return tun.ForwardStream(log, rpcAPI, stream, newWrappingCallback(log, rpcAPI, stream))
 }
 
 type wrappingCallback struct {
