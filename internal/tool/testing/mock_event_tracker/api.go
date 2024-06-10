@@ -251,15 +251,15 @@ func (m *MockEventsInterface) EXPECT() *MockEventsInterfaceMockRecorder {
 }
 
 // EmitEvent mocks base method.
-func (m *MockEventsInterface) EmitEvent(arg0, arg1 int64) {
+func (m *MockEventsInterface) EmitEvent(arg0 any) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "EmitEvent", arg0, arg1)
+	m.ctrl.Call(m, "EmitEvent", arg0)
 }
 
 // EmitEvent indicates an expected call of EmitEvent.
-func (mr *MockEventsInterfaceMockRecorder) EmitEvent(arg0, arg1 any) *MockEventsInterfaceEmitEventCall {
+func (mr *MockEventsInterfaceMockRecorder) EmitEvent(arg0 any) *MockEventsInterfaceEmitEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EmitEvent", reflect.TypeOf((*MockEventsInterface)(nil).EmitEvent), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EmitEvent", reflect.TypeOf((*MockEventsInterface)(nil).EmitEvent), arg0)
 	return &MockEventsInterfaceEmitEventCall{Call: call}
 }
 
@@ -275,13 +275,13 @@ func (c *MockEventsInterfaceEmitEventCall) Return() *MockEventsInterfaceEmitEven
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventsInterfaceEmitEventCall) Do(f func(int64, int64)) *MockEventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) Do(f func(any)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventsInterfaceEmitEventCall) DoAndReturn(f func(int64, int64)) *MockEventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) DoAndReturn(f func(any)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

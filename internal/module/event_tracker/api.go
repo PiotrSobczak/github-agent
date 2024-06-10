@@ -11,10 +11,7 @@ const (
 	maxEventSize = 1000
 )
 
-type Event struct {
-	UserID    int64
-	ProjectID int64
-}
+type Event = any
 
 type Events struct {
 	mu                sync.Mutex
@@ -24,7 +21,7 @@ type Events struct {
 }
 
 type EventsInterface interface {
-	EmitEvent(userID, projectID int64)
+	EmitEvent(event Event)
 }
 
 type EventTracker struct {
@@ -56,12 +53,7 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	return e
 }
 
-func (e *Events) EmitEvent(userID, projectID int64) {
-	event := Event{
-		UserID:    userID,
-		ProjectID: projectID,
-	}
-
+func (e *Events) EmitEvent(event Event) {
 	e.mu.Lock()
 	e.events = append(e.events, event)
 	e.mu.Unlock()
