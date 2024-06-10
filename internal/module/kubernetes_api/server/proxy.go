@@ -88,6 +88,11 @@ type proxyUserCacheKey struct {
 	csrfToken  string
 }
 
+type K8sAPIProxyRequestsEvent struct {
+	UserID    int64 `json:"user_id"`
+	ProjectID int64 `json:"project_id"`
+}
+
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.API
@@ -276,7 +281,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `ci_access` requests using the CI tunnel
 		p.ciAccessRequestCounter.Inc()
 		p.ciAccessAgentsCounter.Add(agentID)
-		p.ciAccessEventTracker.EmitEvent(userID, aa.ConfigProject.Id)
+		p.ciAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionID, c.csrfToken)
 		if eResp != nil {
@@ -297,7 +302,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.userAccessRequestCounter.Inc()
 		p.userAccessAgentsCounter.Add(agentID)
-		p.userAccessEventTracker.EmitEvent(userID, auth.Agent.ConfigProject.Id)
+		p.userAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "personal_access_token", c.token, "")
 		if eResp != nil {
@@ -318,7 +323,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for PAT requests using the CI tunnel
 		p.patAccessRequestCounter.Inc()
 		p.patAccessAgentsCounter.Add(agentID)
-		p.patAccessEventTracker.EmitEvent(userID, auth.Agent.ConfigProject.Id)
+		p.patAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	default: // This should never happen
 		msg := "Invalid authorization type"
 		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))

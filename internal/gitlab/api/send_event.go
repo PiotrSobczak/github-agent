@@ -15,10 +15,7 @@ type EventData struct {
 	Events map[string][]Event `json:"events"`
 }
 
-type Event struct {
-	UserID    int64 `json:"user_id"`
-	ProjectID int64 `json:"project_id"`
-}
+type Event = any
 
 func SendEvent(ctx context.Context, client gitlab.ClientInterface, data EventData, opts ...gitlab.DoOption) error {
 	return client.Do(ctx,

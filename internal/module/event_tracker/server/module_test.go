@@ -31,6 +31,11 @@ var (
 	_ modserver.Factory = &Factory{}
 )
 
+type TestEvent struct {
+	UserID    int64
+	ProjectID int64
+}
+
 func TestSendEvents(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -38,17 +43,17 @@ func TestSendEvents(t *testing.T) {
 
 	events := make(map[string][]event_tracker.Event)
 	events["eventName"] = []event_tracker.Event{
-		{
+		TestEvent{
 			UserID:    1,
 			ProjectID: 2,
 		},
-		{
+		TestEvent{
 			UserID:    4,
 			ProjectID: 5,
 		},
 	}
 	events["eventName2"] = []event_tracker.Event{
-		{
+		TestEvent{
 			UserID:    3,
 			ProjectID: 6,
 		},
@@ -93,17 +98,17 @@ func TestSendEventsFailureAndRetry(t *testing.T) {
 
 	events := make(map[string][]event_tracker.Event)
 	events["eventName"] = []event_tracker.Event{
-		{
+		TestEvent{
 			UserID:    1,
 			ProjectID: 2,
 		},
-		{
+		TestEvent{
 			UserID:    4,
 			ProjectID: 5,
 		},
 	}
 	events["eventName2"] = []event_tracker.Event{
-		{
+		TestEvent{
 			UserID:    3,
 			ProjectID: 6,
 		},
@@ -216,19 +221,19 @@ func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload inter
 
 func setUpPayload() (payload map[string]interface{}) {
 	payload = map[string]interface{}{}
-	payloadEvents := make(map[string][]*gapi.Event)
-	payloadEvents["eventName"] = []*gapi.Event{
-		{
+	payloadEvents := make(map[string][]gapi.Event)
+	payloadEvents["eventName"] = []gapi.Event{
+		TestEvent{
 			UserID:    1,
 			ProjectID: 2,
 		},
-		{
+		TestEvent{
 			UserID:    4,
 			ProjectID: 5,
 		},
 	}
-	payloadEvents["eventName2"] = []*gapi.Event{
-		{
+	payloadEvents["eventName2"] = []gapi.Event{
+		TestEvent{
 			UserID:    3,
 			ProjectID: 6,
 		},
