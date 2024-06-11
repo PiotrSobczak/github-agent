@@ -30,7 +30,7 @@ const (
 // Config holds configuration for a Module.
 type Config struct {
 	// Log can be used for logging from the module.
-	// It should not be used for logging from gRPC API methods. Use grpctool.LoggerFromContext(ctx) instead.
+	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
 	Log       *zap.Logger
 	AgentMeta *entity.AgentMeta
 	API       API
@@ -40,7 +40,7 @@ type Config struct {
 	KASConn grpc.ClientConnInterface
 	// APIServer is a gRPC server that can be used to expose API endpoints to gitlab-kas and/or GitLab.
 	// It can be used to add endpoints in Factory.New.
-	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	APIServer grpctool.GRPCServer
 	// AgentName is a string "gitlab-agent". Can be used as a user agent, server name, service name, etc.
 	AgentName string

@@ -37,7 +37,7 @@ type RouterPlugin interface {
 type Router struct {
 	Plugin RouterPlugin
 	// PrivateAPIServer is the gRPC server that other kas instances can talk to.
-	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	PrivateAPIServer grpc.ServiceRegistrar
 }
 
