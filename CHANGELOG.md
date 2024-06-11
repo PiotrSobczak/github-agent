@@ -1,3 +1,13 @@
+## 17.0.2 (2024-06-11)
+
+### Fixed (1 change)
+
+- [17.0 backport: Allow text/plain Content-Type in proxy](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/0269509036a455e8aa083c77885acfde2a3d4a29)
+
+### Security (1 change)
+
+- [Ensure required AgentMeta is present](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/28db01e9a414e797daec0cd4c4821376654e5003) ([merge request](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/merge_requests/10))
+
 ## 17.0.1 (2024-05-21)
 
 ### Fixed (1 change)
