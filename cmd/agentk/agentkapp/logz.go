@@ -1,6 +1,8 @@
 package agentkapp
 
 import (
+	"os"
+
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/zap"
@@ -8,8 +10,12 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-func (a *App) logger(levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) (*zap.Logger, zap.AtomicLevel, error) {
-	level, err := logz.LevelFromString(levelEnum.String())
+func (a *App) logger(envVar string, levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) (*zap.Logger, zap.AtomicLevel, error) {
+	l := os.Getenv(envVar)
+	if l == "" {
+		l = levelEnum.String()
+	}
+	level, err := logz.LevelFromString(l)
 	if err != nil {
 		return nil, zap.NewAtomicLevel(), err
 	}
