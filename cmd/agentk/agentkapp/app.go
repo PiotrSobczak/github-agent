@@ -82,6 +82,8 @@ const (
 	envVarPodName            = "POD_NAME"
 	envVarServiceAccountName = "SERVICE_ACCOUNT_NAME"
 	envVarAgentkToken        = "AGENTK_TOKEN"
+	envVarGRPCLogLevel       = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
+	envVarLogLevel           = "LOG_LEVEL"
 
 	getConfigurationInitBackoff   = 10 * time.Second
 	getConfigurationMaxBackoff    = 5 * time.Minute
@@ -537,14 +539,14 @@ func NewCommand() *cobra.Command {
 			a.AgentMeta.PodName = podName
 			lockedSyncer := zapcore.Lock(logz.NoSync(os.Stderr))
 			var err error
-			a.Log, a.LogLevel, err = a.logger(defaultLogLevel, lockedSyncer)
+			a.Log, a.LogLevel, err = a.logger(envVarLogLevel, defaultLogLevel, lockedSyncer)
 			if err != nil {
 				return err
 			}
 			defer errz.SafeCall(a.Log.Sync, &retErr)
 
 			var grpcLog *zap.Logger
-			grpcLog, a.GRPCLogLevel, err = a.logger(defaultGRPCLogLevel, lockedSyncer)
+			grpcLog, a.GRPCLogLevel, err = a.logger(envVarGRPCLogLevel, defaultGRPCLogLevel, lockedSyncer)
 			if err != nil {
 				return err
 			}
