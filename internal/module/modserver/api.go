@@ -36,7 +36,7 @@ type ApplyDefaults func(*kascfg.ConfigurationFile)
 // Config holds configuration for a Module.
 type Config struct {
 	// Log can be used for logging from the module.
-	// It should not be used for logging from gRPC API methods. Use grpctool.LoggerFromContext(ctx) instead.
+	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
 	Log          *zap.Logger
 	API          API
 	Config       *kascfg.ConfigurationFile
@@ -45,14 +45,14 @@ type Config struct {
 	EventTracker event_tracker.EventTrackerRegisterer
 	// AgentServer is the gRPC server agentk is talking to.
 	// This can be used to add endpoints in Factory.New.
-	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	// Request handlers that block for a while must use context from
 	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
 	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
 	AgentServer grpctool.GRPCServer
 	// APIServer is the gRPC server GitLab is talking to.
 	// This can be used to add endpoints in Factory.New.
-	// Request handlers can obtain the per-request logger using grpctool.LoggerFromContext(requestContext).
+	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	// Request handlers that block for a while must use context from
 	// grpctool.MaxConnectionAgeContextFromStreamContext() or poll using rpcAPI.PollWithBackoff()
 	// to respect RPC context abort, kas shutdown, max connection age reached conditions.
