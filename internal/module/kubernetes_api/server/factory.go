@@ -147,7 +147,7 @@ func (f *Factory) Name() string {
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
 	// Start after servers because proxy uses agent connection (config.AgentConnPool), which works by accessing
-	// in-memory private API server. So proxy needs to start after and stop before that server.
+	// the API server. So proxy needs to start after and stop before that server.
 	return modshared.ModuleStartAfterServers
 }
 

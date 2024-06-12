@@ -3,7 +3,7 @@ package kasapp
 import (
 	"context"
 
-	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
+	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -44,6 +44,6 @@ func (w *routingMetadataWrapper) NewStream(ctx context.Context, desc *grpc.Strea
 
 func (w *routingMetadataWrapper) setRoutingMetadata(ctx context.Context) context.Context {
 	md, _ := metadata.FromOutgoingContext(ctx)
-	md = agentk2kas_router.SetRoutingMetadata(md, w.agentID)
+	md = agentk2kas_tunnel_router.SetRoutingMetadata(md, w.agentID)
 	return metadata.NewOutgoingContext(ctx, md)
 }

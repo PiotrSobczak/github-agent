@@ -32,7 +32,7 @@ import (
 	agent_registrar_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker"
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/server"
-	agentk2kas_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
+	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server"
 	configuration_project_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
@@ -233,8 +233,8 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := agentk2kas_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
-	routerPlugin, err := agentk2kas_router.NewPlugin(
+	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	routerPlugin, err := agentk2kas_tunnel_router.NewPlugin(
 		srvAPI,
 		privateAPISrv.kasPool,
 		gatewayQuerier,
@@ -352,9 +352,21 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			stage.Go(agentTracker.Run)
 			stage.Go(gatewayQuerier.Run)
 		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped ModuleStartBeforeServers modules, stopping agent tracker and gateway querier")
+				return nil
+			})
+		},
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, beforeServersModules)
+		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped servers, stopping ModuleStartBeforeServers modules")
+				return nil
+			})
 		},
 		// Start other gRPC servers.
 		func(stage stager.Stage) { //nolint:contextcheck
@@ -362,11 +374,19 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			apiSrv.Start(stage)
 			privateAPISrv.Start(stage)
 		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped ModuleStartAfterServers, stopping servers")
+				return nil
+			})
+		},
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, afterServersModules)
+		},
+		func(stage stager.Stage) {
 			stage.GoWhenDone(func() error {
-				a.Log.Info("Starting KAS shutdown")
+				a.Log.Info("Starting KAS shutdown. Stopping ModuleStartAfterServers modules")
 				return nil
 			})
 		},
