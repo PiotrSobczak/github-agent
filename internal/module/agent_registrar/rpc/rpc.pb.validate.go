@@ -57,6 +57,17 @@ func (m *RegisterRequest) validate(all bool) error {
 
 	var errors []error
 
+	if m.GetAgentMeta() == nil {
+		err := RegisterRequestValidationError{
+			field:  "AgentMeta",
+			reason: "value is required",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if all {
 		switch v := interface{}(m.GetAgentMeta()).(type) {
 		case interface{ ValidateAll() error }:
