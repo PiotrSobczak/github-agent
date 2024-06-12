@@ -352,9 +352,21 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			stage.Go(agentTracker.Run)
 			stage.Go(gatewayQuerier.Run)
 		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped ModuleStartBeforeServers modules, stopping agent tracker and gateway querier")
+				return nil
+			})
+		},
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, beforeServersModules)
+		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped servers, stopping ModuleStartBeforeServers modules")
+				return nil
+			})
 		},
 		// Start other gRPC servers.
 		func(stage stager.Stage) { //nolint:contextcheck
@@ -362,11 +374,19 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			apiSrv.Start(stage)
 			privateAPISrv.Start(stage)
 		},
+		func(stage stager.Stage) {
+			stage.GoWhenDone(func() error {
+				a.Log.Info("Stopped ModuleStartAfterServers, stopping servers")
+				return nil
+			})
+		},
 		// Start modules.
 		func(stage stager.Stage) {
 			startModules(stage, afterServersModules)
+		},
+		func(stage stager.Stage) {
 			stage.GoWhenDone(func() error {
-				a.Log.Info("Starting KAS shutdown")
+				a.Log.Info("Starting KAS shutdown. Stopping ModuleStartAfterServers modules")
 				return nil
 			})
 		},
