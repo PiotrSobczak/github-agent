@@ -20,7 +20,7 @@ message ConfigurationRequest {
 }
 
 message ConfigurationResponse {
-  agentcfg.AgentConfiguration configuration = 1;
+  agentcfg.AgentConfiguration configuration = 1 [(validate.rules).message.required = true];
   // Commit id of the configuration repository.
   // Can be used to resume connection from where it dropped.
   string commit_id = 2 [(validate.rules).string.min_bytes = 1];

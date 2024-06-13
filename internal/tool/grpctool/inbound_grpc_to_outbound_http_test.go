@@ -77,7 +77,7 @@ func TestGRPC2HTTP_HappyPath(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "OK!",
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"x1": {
 								Value: []string{"a1", "a2"},
 							},
@@ -150,7 +150,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "OK!",
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"x1": {
 								Value: []string{"a1", "a2"},
 							},
@@ -249,7 +249,7 @@ func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusSwitchingProtocols,
 						Status:     "OK!",
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"x1": {
 								Value: []string{"a1", "a2"},
 							},
@@ -333,7 +333,7 @@ func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusSwitchingProtocols,
 						Status:     "OK!",
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"x1": {
 								Value: []string{"a1", "a2"},
 							},
@@ -681,13 +681,13 @@ func sendHeader() *grpctool.HttpRequest_Header {
 	return &grpctool.HttpRequest_Header{
 		Request: &prototool.HttpRequest{
 			Method: "BOOM",
-			Header: map[string]*prototool.Values{
+			Header: map[string]*prototool.HeaderValues{
 				"cxv": {
 					Value: []string{"xx"},
 				},
 			},
 			UrlPath: "/asd/asd/asd",
-			Query: map[string]*prototool.Values{
+			Query: map[string]*prototool.QueryValues{
 				"adasd": {
 					Value: []string{"a"},
 				},
@@ -702,10 +702,10 @@ func sendHeader() *grpctool.HttpRequest_Header {
 
 func sendUpgradeHeader() *grpctool.HttpRequest_Header {
 	sh := sendHeader()
-	sh.Request.Header[httpz.UpgradeHeader] = &prototool.Values{
+	sh.Request.Header[httpz.UpgradeHeader] = &prototool.HeaderValues{
 		Value: []string{"a"},
 	}
-	sh.Request.Header[httpz.ConnectionHeader] = &prototool.Values{
+	sh.Request.Header[httpz.ConnectionHeader] = &prototool.HeaderValues{
 		Value: []string{"upgrade"},
 	}
 	return sh

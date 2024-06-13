@@ -3,8 +3,6 @@
 
 require 'google/protobuf'
 
-require 'google/protobuf/timestamp_pb'
-
 Google::Protobuf::DescriptorPool.generated_pool.build do
   add_file("internal/module/server_info/server_info.proto", :syntax => :proto3) do
     add_message "gitlab.agent.server_info.ServerInfo" do

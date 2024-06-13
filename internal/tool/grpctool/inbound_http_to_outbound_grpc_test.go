@@ -44,7 +44,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.Values{
+							Header: map[string]*prototool.HeaderValues{
 								"Resp-Header": {
 									Value: []string{"x1", "x2"},
 								},
@@ -114,7 +114,7 @@ func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusSwitchingProtocols,
 							Status:     http.StatusText(http.StatusSwitchingProtocols),
-							Header: map[string]*prototool.Values{
+							Header: map[string]*prototool.HeaderValues{
 								"Resp-Header": {
 									Value: []string{"x1", "x2"},
 								},
@@ -227,7 +227,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodGet,
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"A": {
 								Value: []string{"a1", "a2"},
 							},
@@ -239,7 +239,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 							},
 						},
 						UrlPath: requestPath,
-						Query: map[string]*prototool.Values{
+						Query: map[string]*prototool.QueryValues{
 							"x": {
 								Value: []string{"1"},
 							},
@@ -272,7 +272,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.Values{
+							Header: map[string]*prototool.HeaderValues{
 								"Resp-Header": {
 									Value: []string{"x1", "x2"},
 								},
@@ -345,7 +345,7 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.Values{
+							Header: map[string]*prototool.HeaderValues{
 								"Resp-Header": {
 									Value: []string{"x1", "x2"},
 								},
@@ -394,7 +394,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.Values{
+							Header: map[string]*prototool.HeaderValues{
 								"Resp-Header": {
 									Value: []string{"x1", "x2"},
 								},
@@ -488,16 +488,16 @@ func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, headerExtra proto.Message, isUpgrade bool) []any {
 	extra, err := anypb.New(headerExtra)
 	require.NoError(t, err)
-	header := map[string]*prototool.Values{
+	header := map[string]*prototool.HeaderValues{
 		"A": {
 			Value: []string{"a1", "a2"},
 		},
 	}
 	if isUpgrade {
-		header[httpz.UpgradeHeader] = &prototool.Values{
+		header[httpz.UpgradeHeader] = &prototool.HeaderValues{
 			Value: []string{"http/x"},
 		}
-		header[httpz.ConnectionHeader] = &prototool.Values{
+		header[httpz.ConnectionHeader] = &prototool.HeaderValues{
 			Value: []string{"upgrade"},
 		}
 	}
@@ -510,7 +510,7 @@ func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi
 						Method:  http.MethodGet,
 						Header:  header,
 						UrlPath: requestPath,
-						Query: map[string]*prototool.Values{
+						Query: map[string]*prototool.QueryValues{
 							"x": {
 								Value: []string{"1"},
 							},

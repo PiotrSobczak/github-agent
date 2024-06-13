@@ -91,7 +91,7 @@ func TestMakeRequest(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "200 OK",
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"Content-Length": {
 								Value: []string{"13"},
 							},

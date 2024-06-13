@@ -161,6 +161,17 @@ func (m *ConfigurationResponse) validate(all bool) error {
 
 	var errors []error
 
+	if m.GetConfiguration() == nil {
+		err := ConfigurationResponseValidationError{
+			field:  "Configuration",
+			reason: "value is required",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if all {
 		switch v := interface{}(m.GetConfiguration()).(type) {
 		case interface{ ValidateAll() error }:

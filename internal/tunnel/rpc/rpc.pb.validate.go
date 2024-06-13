@@ -1637,7 +1637,16 @@ func (m *RequestInfo) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for MethodName
+	if len(m.GetMethodName()) < 1 {
+		err := RequestInfoValidationError{
+			field:  "MethodName",
+			reason: "value length must be at least 1 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
 	{
 		sorted_keys := make([]string, len(m.GetMeta()))

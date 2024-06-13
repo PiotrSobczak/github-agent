@@ -9,19 +9,24 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 //import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
 import "validate/validate.proto";
 
-message Values {
-  repeated string value = 1;
+message HeaderValues {
+  repeated string value = 1 [(validate.rules).repeated.items.string.min_bytes = 1];
+}
+
+// Query parameters.
+message QueryValues {
+  repeated string value = 1; // Items may be empty strings.
 }
 
 message HttpRequest {
   // HTTP method.
   string method = 1 [(validate.rules).string.min_bytes = 1];
   // HTTP header.
-  map<string, Values> header = 2;
+  map<string, HeaderValues> header = 2;
   // URL path. Should start with a slash.
   string url_path = 3 [(validate.rules).string.min_bytes = 1];
   // query is the URL query part without the leading question mark.
-  map<string, Values> query = 4;
+  map<string, QueryValues> query = 4;
 }
 
 message HttpResponse {
@@ -30,5 +35,5 @@ message HttpResponse {
   // HTTP status message.
   string status = 2;
   // HTTP header.
-  map<string, Values> header = 3;
+  map<string, HeaderValues> header = 3;
 }

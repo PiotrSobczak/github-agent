@@ -35,40 +35,57 @@ var (
 	_ = sort.Sort
 )
 
-// Validate checks the field values on Values with the rules defined in the
-// proto definition for this message. If any rules are violated, the first
+// Validate checks the field values on HeaderValues with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
 // error encountered is returned, or nil if there are no violations.
-func (m *Values) Validate() error {
+func (m *HeaderValues) Validate() error {
 	return m.validate(false)
 }
 
-// ValidateAll checks the field values on Values with the rules defined in the
-// proto definition for this message. If any rules are violated, the result is
-// a list of violation errors wrapped in ValuesMultiError, or nil if none found.
-func (m *Values) ValidateAll() error {
+// ValidateAll checks the field values on HeaderValues with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in HeaderValuesMultiError, or
+// nil if none found.
+func (m *HeaderValues) ValidateAll() error {
 	return m.validate(true)
 }
 
-func (m *Values) validate(all bool) error {
+func (m *HeaderValues) validate(all bool) error {
 	if m == nil {
 		return nil
 	}
 
 	var errors []error
 
+	for idx, item := range m.GetValue() {
+		_, _ = idx, item
+
+		if len(item) < 1 {
+			err := HeaderValuesValidationError{
+				field:  fmt.Sprintf("Value[%v]", idx),
+				reason: "value length must be at least 1 bytes",
+			}
+			if !all {
+				return err
+			}
+			errors = append(errors, err)
+		}
+
+	}
+
 	if len(errors) > 0 {
-		return ValuesMultiError(errors)
+		return HeaderValuesMultiError(errors)
 	}
 
 	return nil
 }
 
-// ValuesMultiError is an error wrapping multiple validation errors returned by
-// Values.ValidateAll() if the designated constraints aren't met.
-type ValuesMultiError []error
+// HeaderValuesMultiError is an error wrapping multiple validation errors
+// returned by HeaderValues.ValidateAll() if the designated constraints aren't met.
+type HeaderValuesMultiError []error
 
 // Error returns a concatenation of all the error messages it wraps.
-func (m ValuesMultiError) Error() string {
+func (m HeaderValuesMultiError) Error() string {
 	var msgs []string
 	for _, err := range m {
 		msgs = append(msgs, err.Error())
@@ -77,11 +94,11 @@ func (m ValuesMultiError) Error() string {
 }
 
 // AllErrors returns a list of validation violation errors.
-func (m ValuesMultiError) AllErrors() []error { return m }
+func (m HeaderValuesMultiError) AllErrors() []error { return m }
 
-// ValuesValidationError is the validation error returned by Values.Validate if
-// the designated constraints aren't met.
-type ValuesValidationError struct {
+// HeaderValuesValidationError is the validation error returned by
+// HeaderValues.Validate if the designated constraints aren't met.
+type HeaderValuesValidationError struct {
 	field  string
 	reason string
 	cause  error
@@ -89,22 +106,22 @@ type ValuesValidationError struct {
 }
 
 // Field function returns field value.
-func (e ValuesValidationError) Field() string { return e.field }
+func (e HeaderValuesValidationError) Field() string { return e.field }
 
 // Reason function returns reason value.
-func (e ValuesValidationError) Reason() string { return e.reason }
+func (e HeaderValuesValidationError) Reason() string { return e.reason }
 
 // Cause function returns cause value.
-func (e ValuesValidationError) Cause() error { return e.cause }
+func (e HeaderValuesValidationError) Cause() error { return e.cause }
 
 // Key function returns key value.
-func (e ValuesValidationError) Key() bool { return e.key }
+func (e HeaderValuesValidationError) Key() bool { return e.key }
 
 // ErrorName returns error name.
-func (e ValuesValidationError) ErrorName() string { return "ValuesValidationError" }
+func (e HeaderValuesValidationError) ErrorName() string { return "HeaderValuesValidationError" }
 
 // Error satisfies the builtin error interface
-func (e ValuesValidationError) Error() string {
+func (e HeaderValuesValidationError) Error() string {
 	cause := ""
 	if e.cause != nil {
 		cause = fmt.Sprintf(" | caused by: %v", e.cause)
@@ -116,14 +133,14 @@ func (e ValuesValidationError) Error() string {
 	}
 
 	return fmt.Sprintf(
-		"invalid %sValues.%s: %s%s",
+		"invalid %sHeaderValues.%s: %s%s",
 		key,
 		e.field,
 		e.reason,
 		cause)
 }
 
-var _ error = ValuesValidationError{}
+var _ error = HeaderValuesValidationError{}
 
 var _ interface {
 	Field() string
@@ -131,7 +148,106 @@ var _ interface {
 	Key() bool
 	Cause() error
 	ErrorName() string
-} = ValuesValidationError{}
+} = HeaderValuesValidationError{}
+
+// Validate checks the field values on QueryValues with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *QueryValues) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on QueryValues with the rules defined in
+// the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in QueryValuesMultiError, or
+// nil if none found.
+func (m *QueryValues) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *QueryValues) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(errors) > 0 {
+		return QueryValuesMultiError(errors)
+	}
+
+	return nil
+}
+
+// QueryValuesMultiError is an error wrapping multiple validation errors
+// returned by QueryValues.ValidateAll() if the designated constraints aren't met.
+type QueryValuesMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m QueryValuesMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m QueryValuesMultiError) AllErrors() []error { return m }
+
+// QueryValuesValidationError is the validation error returned by
+// QueryValues.Validate if the designated constraints aren't met.
+type QueryValuesValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e QueryValuesValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e QueryValuesValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e QueryValuesValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e QueryValuesValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e QueryValuesValidationError) ErrorName() string { return "QueryValuesValidationError" }
+
+// Error satisfies the builtin error interface
+func (e QueryValuesValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sQueryValues.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = QueryValuesValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = QueryValuesValidationError{}
 
 // Validate checks the field values on HttpRequest with the rules defined in
 // the proto definition for this message. If any rules are violated, the first

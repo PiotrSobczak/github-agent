@@ -8,13 +8,15 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 
 import "google/protobuf/timestamp.proto";
 import "pkg/entity/entity.proto";
+//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
+import "validate/validate.proto";
 
 // ConnectedAgentInfo contains information about a connected agentk.
 message ConnectedAgentInfo {
   // Information about the agent sent by the agent.
-  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta"];
+  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (validate.rules).message.required = true];
   // When the connection was established.
-  google.protobuf.Timestamp connected_at = 2 [json_name = "connected_at"];
+  google.protobuf.Timestamp connected_at = 2 [json_name = "connected_at", (validate.rules).timestamp.gt = {}];
   // Uniquely identifies a particular agentk->kas connection.
   // Randomly generated when an agent connects.
   int64 connection_id = 3 [json_name = "connection_id"];

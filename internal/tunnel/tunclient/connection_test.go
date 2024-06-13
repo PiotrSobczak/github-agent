@@ -245,7 +245,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.Values{
+						Meta: map[string]*prototool.HeaderValues{
 							"abc": {Value: []string{"a", "b"}},
 						},
 					},
@@ -312,7 +312,7 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.Values{
+						Meta: map[string]*prototool.HeaderValues{
 							"abc": {Value: []string{"a", "b"}},
 						},
 					},

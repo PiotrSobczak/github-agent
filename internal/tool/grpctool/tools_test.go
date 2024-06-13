@@ -188,7 +188,7 @@ func TestStatusErrorFromContext(t *testing.T) {
 
 func TestValuesMapToMeta(t *testing.T) {
 	tests := []struct {
-		input          map[string]*prototool.Values
+		input          map[string]*prototool.HeaderValues
 		expectedOutput metadata.MD
 	}{
 		{
@@ -196,11 +196,11 @@ func TestValuesMapToMeta(t *testing.T) {
 			expectedOutput: nil,
 		},
 		{
-			input:          map[string]*prototool.Values{},
+			input:          map[string]*prototool.HeaderValues{},
 			expectedOutput: nil,
 		},
 		{
-			input: map[string]*prototool.Values{
+			input: map[string]*prototool.HeaderValues{
 				"key1": {
 					Value: []string{"s1", "s2"},
 				},
@@ -235,7 +235,7 @@ func BenchmarkMetaToValuesMap(b *testing.B) {
 		"key5": []string{"s3", "s4"},
 		"key6": []string{"s3", "s4"},
 	}
-	var sink map[string]*prototool.Values
+	var sink map[string]*prototool.HeaderValues
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -245,7 +245,7 @@ func BenchmarkMetaToValuesMap(b *testing.B) {
 }
 
 func BenchmarkValuesMapToMeta(b *testing.B) {
-	input := map[string]*prototool.Values{
+	input := map[string]*prototool.HeaderValues{
 		"key1": {
 			Value: []string{"s1", "s2"},
 		},

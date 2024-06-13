@@ -435,7 +435,7 @@ func decoupleReader(r *bufio.Reader, conn net.Conn) (io.Reader, error) {
 }
 
 // header may be nil.
-func headerFromHTTPRequestHeader(header http.Header) map[string]*prototool.Values {
+func headerFromHTTPRequestHeader(header http.Header) map[string]*prototool.HeaderValues {
 	header = header.Clone()
 	delete(header, httpz.HostHeader) // Use the destination host name
 	cleanHeader(header)

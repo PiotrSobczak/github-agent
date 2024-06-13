@@ -53,7 +53,7 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodPost,
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"Req-Header": {
 								Value: []string{"x1", "x2"},
 							},
@@ -62,7 +62,7 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 							},
 						},
 						UrlPath: urlPath,
-						Query: map[string]*prototool.Values{
+						Query: map[string]*prototool.QueryValues{
 							queryParamName: {
 								Value: []string{queryParamValue},
 							},
@@ -92,7 +92,7 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"Resp-Header": {
 								Value: []string{"a1", "a2"},
 							},

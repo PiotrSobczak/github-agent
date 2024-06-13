@@ -735,7 +735,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 
 	req := &prototool.HttpRequest{
 		Method: http.MethodPost,
-		Header: map[string]*prototool.Values{
+		Header: map[string]*prototool.HeaderValues{
 			"Accept-Encoding": { // added by the Go client
 				Value: []string{"gzip"},
 			},
@@ -753,7 +753,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 			},
 		},
 		UrlPath: requestPath,
-		Query: map[string]*prototool.Values{
+		Query: map[string]*prototool.QueryValues{
 			queryParamName: {
 				Value: []string{queryParamValue},
 			},
@@ -781,7 +781,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 			response: &prototool.HttpResponse{
 				StatusCode: int32(status),
 				Status:     http.StatusText(status),
-				Header: map[string]*prototool.Values{
+				Header: map[string]*prototool.HeaderValues{
 					"Date": {
 						Value: []string{"NOW!"},
 					},
@@ -821,7 +821,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 			response: &prototool.HttpResponse{
 				StatusCode: http.StatusOK,
 				Status:     http.StatusText(http.StatusOK),
-				Header: map[string]*prototool.Values{
+				Header: map[string]*prototool.HeaderValues{
 					"Date": {
 						Value: []string{"NOW!"},
 					},
@@ -1118,7 +1118,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodPost,
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"Req-Header": {
 								Value: []string{"x1", "x2"},
 							},
@@ -1139,7 +1139,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 							},
 						},
 						UrlPath: requestPath,
-						Query: map[string]*prototool.Values{
+						Query: map[string]*prototool.QueryValues{
 							queryParamName: {
 								Value: []string{queryParamValue},
 							},
@@ -1170,7 +1170,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Header: map[string]*prototool.Values{
+						Header: map[string]*prototool.HeaderValues{
 							"Resp-Header": {
 								Value: []string{"a1", "a2"},
 							},
