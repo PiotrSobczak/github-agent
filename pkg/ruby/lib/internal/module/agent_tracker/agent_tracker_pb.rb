@@ -5,6 +5,7 @@ require 'google/protobuf'
 
 require 'google/protobuf/timestamp_pb'
 require 'pkg/entity/entity_pb'
+require 'validate/validate_pb'
 
 Google::Protobuf::DescriptorPool.generated_pool.build do
   add_file("internal/module/agent_tracker/agent_tracker.proto", :syntax => :proto3) do

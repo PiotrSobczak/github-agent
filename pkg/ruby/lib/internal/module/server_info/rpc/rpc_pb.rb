@@ -4,6 +4,7 @@
 require 'google/protobuf'
 
 require 'internal/module/server_info/server_info_pb'
+require 'validate/validate_pb'
 
 Google::Protobuf::DescriptorPool.generated_pool.build do
   add_file("internal/module/server_info/rpc/rpc.proto", :syntax => :proto3) do

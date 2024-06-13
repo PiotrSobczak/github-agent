@@ -44,9 +44,9 @@ const (
 )
 
 type DataCallback interface {
-	Header(map[string]*prototool.Values) error
+	Header(map[string]*prototool.HeaderValues) error
 	Message([]byte) error
-	Trailer(map[string]*prototool.Values) error
+	Trailer(map[string]*prototool.HeaderValues) error
 	Error(*statuspb.Status) error
 }
 

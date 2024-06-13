@@ -104,7 +104,7 @@ func newWrappingCallback(log *zap.Logger, rpcAPI modshared.RPCAPI, stream grpc.S
 	}
 }
 
-func (c *wrappingCallback) Header(md map[string]*prototool.Values) error {
+func (c *wrappingCallback) Header(md map[string]*prototool.HeaderValues) error {
 	return c.sendMsg("SendMsg(GatewayResponse_Header) failed", &rpc.GatewayResponse{
 		Msg: &rpc.GatewayResponse_Header_{
 			Header: &rpc.GatewayResponse_Header{
@@ -124,7 +124,7 @@ func (c *wrappingCallback) Message(data []byte) error {
 	})
 }
 
-func (c *wrappingCallback) Trailer(md map[string]*prototool.Values) error {
+func (c *wrappingCallback) Trailer(md map[string]*prototool.HeaderValues) error {
 	return c.sendMsg("SendMsg(GatewayResponse_Trailer) failed", &rpc.GatewayResponse{
 		Msg: &rpc.GatewayResponse_Trailer_{
 			Trailer: &rpc.GatewayResponse_Trailer{

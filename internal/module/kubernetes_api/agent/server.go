@@ -68,6 +68,10 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 		if err != nil {
 			return grpctool.DoResponse{}, err
 		}
+		err = headerExtra.ValidateAll()
+		if err != nil {
+			return grpctool.DoResponse{}, fmt.Errorf("invalid HeaderExtra: %w", err)
+		}
 	}
 	restConfig, err := restImpersonationConfig(headerExtra.ImpConfig, s.restConfig, req)
 	if err != nil {

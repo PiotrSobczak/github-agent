@@ -6,8 +6,6 @@ package gitlab.agent.server_info;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info";
 
-import "google/protobuf/timestamp.proto";
-
 // ServerInfo contains information about a single server (KAS instance).
 message ServerInfo {
   // Version contains the version the server was built with.

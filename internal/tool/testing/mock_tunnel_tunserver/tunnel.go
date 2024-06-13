@@ -81,7 +81,7 @@ func (c *MockDataCallbackErrorCall) DoAndReturn(f func(*status.Status) error) *M
 }
 
 // Header mocks base method.
-func (m *MockDataCallback) Header(arg0 map[string]*prototool.Values) error {
+func (m *MockDataCallback) Header(arg0 map[string]*prototool.HeaderValues) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Header", arg0)
 	ret0, _ := ret[0].(error)
@@ -107,13 +107,13 @@ func (c *MockDataCallbackHeaderCall) Return(arg0 error) *MockDataCallbackHeaderC
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockDataCallbackHeaderCall) Do(f func(map[string]*prototool.Values) error) *MockDataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) Do(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockDataCallbackHeaderCall) DoAndReturn(f func(map[string]*prototool.Values) error) *MockDataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) DoAndReturn(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -157,7 +157,7 @@ func (c *MockDataCallbackMessageCall) DoAndReturn(f func([]byte) error) *MockDat
 }
 
 // Trailer mocks base method.
-func (m *MockDataCallback) Trailer(arg0 map[string]*prototool.Values) error {
+func (m *MockDataCallback) Trailer(arg0 map[string]*prototool.HeaderValues) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Trailer", arg0)
 	ret0, _ := ret[0].(error)
@@ -183,13 +183,13 @@ func (c *MockDataCallbackTrailerCall) Return(arg0 error) *MockDataCallbackTraile
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockDataCallbackTrailerCall) Do(f func(map[string]*prototool.Values) error) *MockDataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) Do(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.Values) error) *MockDataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

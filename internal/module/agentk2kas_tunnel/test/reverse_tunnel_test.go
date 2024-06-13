@@ -358,7 +358,7 @@ type streamingCallback struct {
 	incomingStream grpc.ServerStream
 }
 
-func (c streamingCallback) Header(md map[string]*prototool.Values) error {
+func (c streamingCallback) Header(md map[string]*prototool.HeaderValues) error {
 	return c.incomingStream.SetHeader(grpctool.ValuesMapToMeta(md))
 }
 
@@ -366,7 +366,7 @@ func (c streamingCallback) Message(data []byte) error {
 	return c.incomingStream.SendMsg(&grpctool.RawFrame{Data: data})
 }
 
-func (c streamingCallback) Trailer(md map[string]*prototool.Values) error {
+func (c streamingCallback) Trailer(md map[string]*prototool.HeaderValues) error {
 	c.incomingStream.SetTrailer(grpctool.ValuesMapToMeta(md))
 	return nil
 }

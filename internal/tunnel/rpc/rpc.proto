@@ -28,7 +28,7 @@ message GatewayResponse {
 
   // Headers is a gRPC metadata.
   message Header {
-    map<string, prototool.Values> meta = 1;
+    map<string, prototool.HeaderValues> meta = 1;
   }
 
   // Message is a gRPC message data.
@@ -38,7 +38,7 @@ message GatewayResponse {
 
   // Trailer is a gRPC trailer metadata.
   message Trailer {
-    map<string, prototool.Values> meta = 1;
+    map<string, prototool.HeaderValues> meta = 1;
   }
 
   // Error represents a gRPC error that should be returned.
@@ -91,7 +91,7 @@ message Descriptor {
 
 // Header is a gRPC metadata.
 message Header {
-  map<string, prototool.Values> meta = 1;
+  map<string, prototool.HeaderValues> meta = 1;
 }
 
 // Message is a gRPC message data.
@@ -101,7 +101,7 @@ message Message {
 
 // Trailer is a gRPC trailer metadata.
 message Trailer {
-  map<string, prototool.Values> meta = 1;
+  map<string, prototool.HeaderValues> meta = 1;
 }
 
 // Error represents a gRPC error that should be returned.
@@ -145,8 +145,8 @@ message ConnectRequest {
 }
 
 message RequestInfo {
-  string method_name = 1;
-  map<string, prototool.Values> meta = 2;
+  string method_name = 1 [(validate.rules).string.min_bytes = 1];
+  map<string, prototool.HeaderValues> meta = 2;
 }
 
 message CloseSend {

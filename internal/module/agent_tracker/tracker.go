@@ -130,10 +130,15 @@ func Expires(t time.Time) zap.Field {
 }
 
 func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
+	err := info.ValidateAll()
+	if err != nil {
+		// This should never happen
+		return fmt.Errorf("invalid ConnectedAgentInfo: %w", err)
+	}
 	infoBytes, err := proto.Marshal(info)
 	if err != nil {
 		// This should never happen
-		return fmt.Errorf("failed to marshal object: %w", err)
+		return fmt.Errorf("proto.Marshal: %w", err)
 	}
 	exp := time.Now().Add(t.ttl)
 
@@ -285,6 +290,11 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 		err = proto.Unmarshal(value, &info)
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentInfo)", hash.GetName()), err)
+			return false, nil
+		}
+		err = info.ValidateAll()
+		if err != nil {
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentInfo", hash.GetName()), err)
 			return false, nil
 		}
 		return cb(&info)

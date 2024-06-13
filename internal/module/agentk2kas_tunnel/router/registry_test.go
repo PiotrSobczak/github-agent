@@ -603,7 +603,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 				Msg: &rpc.ConnectResponse_RequestInfo{
 					RequestInfo: &rpc.RequestInfo{
 						MethodName: fullMethodName,
-						Meta: map[string]*prototool.Values{
+						Meta: map[string]*prototool.HeaderValues{
 							"cba": {Value: []string{"3", "4"}},
 						},
 					},
@@ -636,14 +636,14 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			Do(testhelpers.RecvMsg(&rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{
 					Header: &rpc.Header{
-						Meta: map[string]*prototool.Values{
+						Meta: map[string]*prototool.HeaderValues{
 							"resp": {Value: []string{"1", "2"}},
 						},
 					},
 				},
 			})),
 		cb.EXPECT().
-			Header(map[string]*prototool.Values{
+			Header(map[string]*prototool.HeaderValues{
 				"resp": {Value: []string{"1", "2"}},
 			}),
 		connectServer.EXPECT().
@@ -662,14 +662,14 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			Do(testhelpers.RecvMsg(&rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.Values{
+						Meta: map[string]*prototool.HeaderValues{
 							"trailer": {Value: []string{"8", "9"}},
 						},
 					},
 				},
 			})),
 		cb.EXPECT().
-			Trailer(map[string]*prototool.Values{
+			Trailer(map[string]*prototool.HeaderValues{
 				"trailer": {Value: []string{"8", "9"}},
 			}),
 		connectServer.EXPECT().

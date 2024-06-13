@@ -109,8 +109,8 @@ func IsStatusError(err error) bool {
 	return ok
 }
 
-func MetaToValuesMap(meta metadata.MD) map[string]*prototool.Values {
-	return tool.TransformMap[string, []string, *prototool.Values, metadata.MD, map[string]*prototool.Values](
+func MetaToValuesMap(meta metadata.MD) map[string]*prototool.HeaderValues {
+	return tool.TransformMap[string, []string, *prototool.HeaderValues, metadata.MD, map[string]*prototool.HeaderValues](
 		meta,
 		func(vals []string) int {
 			return len(vals)
@@ -118,21 +118,21 @@ func MetaToValuesMap(meta metadata.MD) map[string]*prototool.Values {
 		func(vals []string, sink []string) []string {
 			return append(sink, vals...)
 		},
-		func(value []string) *prototool.Values {
-			return &prototool.Values{
+		func(value []string) *prototool.HeaderValues {
+			return &prototool.HeaderValues{
 				Value: value,
 			}
 		},
 	)
 }
 
-func ValuesMapToMeta(vals map[string]*prototool.Values) metadata.MD {
-	return tool.TransformMap[string, *prototool.Values, []string, map[string]*prototool.Values, metadata.MD](
+func ValuesMapToMeta(vals map[string]*prototool.HeaderValues) metadata.MD {
+	return tool.TransformMap[string, *prototool.HeaderValues, []string, map[string]*prototool.HeaderValues, metadata.MD](
 		vals,
-		func(v *prototool.Values) int {
+		func(v *prototool.HeaderValues) int {
 			return len(v.Value)
 		},
-		func(value *prototool.Values, sink []string) []string {
+		func(value *prototool.HeaderValues, sink []string) []string {
 			return append(sink, value.Value...)
 		},
 		func(v []string) []string {
