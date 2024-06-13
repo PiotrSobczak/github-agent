@@ -249,3 +249,7 @@ func Expires(t time.Time) slog.Attr {
 func TTL(d time.Duration) slog.Attr {
 	return slog.Duration("ttl", d)
 }
+
+func WatchID(id string) slog.Attr {
+	return slog.String("watch_id", id)
+}

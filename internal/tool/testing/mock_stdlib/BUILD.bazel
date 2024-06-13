@@ -5,6 +5,7 @@ go_library(
     testonly = True,
     srcs = [
         "doc.go",
+        "io.go",
         "net.go",
         "net_http.go",
         "net_http_custom.go",

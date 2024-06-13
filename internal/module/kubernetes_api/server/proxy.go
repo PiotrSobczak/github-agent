@@ -19,6 +19,7 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server/watch_aggregator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
@@ -48,6 +49,8 @@ const (
 	tokenSeparator                  = ":"
 	tokenTypeCI                     = "ci"
 	tokenTypePat                    = "pat"
+
+	watchAPIPath = "/watch"
 )
 
 var (
@@ -119,6 +122,7 @@ type kubernetesAPIProxy struct {
 	traceProvider            trace.TracerProvider
 	tracePropagator          propagation.TextMapPropagator
 	meterProvider            otelmetric.MeterProvider
+	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
 	serverName               string
 	serverVia                string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
@@ -129,7 +133,11 @@ type kubernetesAPIProxy struct {
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
 	var handler http.Handler
-	handler = http.HandlerFunc(p.proxy)
+	handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auxCtx, auxCancel := context.WithCancel(ctx)
+		defer auxCancel()
+		p.proxy(auxCtx, w, r)
+	})
 	handler = otelhttp.NewHandler(handler, "k8s-proxy",
 		otelhttp.WithTracerProvider(p.traceProvider),
 		otelhttp.WithPropagators(p.tracePropagator),
@@ -147,7 +155,7 @@ func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) err
 // proxy Kubernetes API calls via agentk to the cluster Kube API.
 //
 // This method also takes care of CORS preflight requests as documented [here](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request).
-func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
+func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter, r *http.Request) {
 	// for preflight and normal requests we want to allow some configured allowed origins and
 	// support exposing the response to the client when credentials (e.g. cookies) are included in the request
 	header := w.Header()
@@ -178,8 +186,9 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
 		return
 	}
+
 	ctx := r.Context()
-	log := p.log.With(logz.TraceIDFromContext(ctx))
+	log := p.log.With(logz.TraceIDFromContext(ctx)) //nolint:contextcheck
 
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
@@ -192,7 +201,7 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// authenticate proxy request
-	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
+	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r) //nolint:contextcheck
 	if eResp != nil {
 		// If GitLab doesn't authorize the proxy user to make the call,
 		// we send an extra header to indicate that, so that the client
@@ -223,7 +232,13 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 	r.URL.RawQuery = query.Encode()
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
-	eResp, abort := p.proxyRequest(log, agentID, impConfig, creds, w, r)
+	if r.URL.Path == watchAPIPath {
+		p.proxyAggregatedWatch(auxCtx, log, agentID, impConfig, creds, w, r)
+		return
+	}
+
+	var abort bool
+	eResp, abort = p.proxyRequest(log, agentID, impConfig, creds, w, r)
 	if abort {
 		// we need to use panic here for proper status code handling.
 		panic(http.ErrAbortHandler)
@@ -261,6 +276,29 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 
 	abort := p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
 	return nil, abort
+}
+
+func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) {
+	wa := watch_aggregator.NewWatchAggregator(
+		log,
+		p.api,
+		func() (watch_aggregator.WebSocketInterface, error) {
+			return watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
+		},
+		func(w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
+			return p.proxyRequest(log, agentID, impConfig, creds, w, r)
+		},
+	)
+	if wa == nil {
+		// we prematurely closed the websocket connection on a user error
+		return
+	}
+
+	p.aggregatedWatchCounter.Add(context.Background(), 1)        //nolint:contextcheck
+	defer p.aggregatedWatchCounter.Add(context.Background(), -1) //nolint:contextcheck
+
+	// handle aggregated watch requests
+	wa.Handle(auxCtx)
 }
 
 func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */ /* userID */, *rpc.ImpersonationConfig, any, *grpctool.ErrResp) {

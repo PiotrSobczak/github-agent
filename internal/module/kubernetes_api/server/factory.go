@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 )
@@ -36,6 +37,8 @@ const (
 	k8sAPIProxyRequestsUniqueUsersViaCIAccessEventName   = "k8s_api_proxy_requests_unique_users_via_ci_access"
 	k8sAPIProxyRequestsUniqueUsersViaUserAccessEventName = "k8s_api_proxy_requests_unique_users_via_user_access"
 	k8sAPIProxyRequestsUniqueUsersViaPatAccessEventName  = "k8s_api_proxy_requests_unique_users_via_pat_access"
+
+	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
 )
 
 type Factory struct {
@@ -72,6 +75,14 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	allowedAgentCacheTTL := k8sAPI.AllowedAgentCacheTtl.AsDuration()
 	allowedAgentCacheErrorTTL := k8sAPI.AllowedAgentCacheErrorTtl.AsDuration()
 	tracer := config.TraceProvider.Tracer(kubernetes_api.ModuleName)
+
+	aggregatedWatchCounter, err := config.Meter.Int64UpDownCounter(
+		k8sAPIProxyAggregatedWatchCountMetricName,
+		otelmetric.WithDescription("Number of currently running aggregated watch proxy requests"))
+	if err != nil {
+		return nil, err
+	}
+
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -129,6 +140,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			traceProvider:            config.TraceProvider,
 			tracePropagator:          config.TracePropagator,
 			meterProvider:            config.MeterProvider,
+			aggregatedWatchCounter:   aggregatedWatchCounter,
 			serverName:               serverName,
 			serverVia:                "gRPC/1.0 " + serverName,
 			urlPathPrefix:            k8sAPI.UrlPathPrefix,
