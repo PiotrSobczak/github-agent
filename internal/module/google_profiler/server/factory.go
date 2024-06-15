@@ -10,6 +10,9 @@ type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
+	if !config.Config.Observability.GoogleProfiler.Enabled {
+		return nil, nil
+	}
 	return &module{
 		cfg:     config.Config.Observability.GoogleProfiler,
 		service: config.KASName,

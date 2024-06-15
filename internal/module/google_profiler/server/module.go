@@ -16,9 +16,6 @@ type module struct {
 }
 
 func (m *module) Run(ctx context.Context) error {
-	if !m.cfg.Enabled {
-		return nil
-	}
 	config := profiler.Config{
 		Service:        m.service,
 		ServiceVersion: m.version,
