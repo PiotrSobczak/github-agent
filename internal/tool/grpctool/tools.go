@@ -159,7 +159,7 @@ func SplitGRPCMethod(fullMethodName string) (string /* service */, string /* met
 func StatusErrorFromContext(ctx context.Context, msg string) error {
 	err := ctx.Err()
 	var code codes.Code
-	switch err { //nolint: errorlint
+	switch err {
 	case context.Canceled:
 		code = codes.Canceled
 	case context.DeadlineExceeded:

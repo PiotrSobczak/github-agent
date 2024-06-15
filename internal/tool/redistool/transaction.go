@@ -59,10 +59,11 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 		}
 		// EXEC error
 		execErr := resp[len(resp)-1].Error()
-		switch execErr { //nolint: errorlint
+		switch execErr {
 		case nil: // Success!
 			return nil
-		case rueidis.Nil: // EXEC detected a conflict, retry.
+		case rueidis.Nil: //nolint:errorlint
+			// EXEC detected a conflict, retry.
 			conflict.Add(context.Background(), 1, otelmetric.WithAttributeSet(attributes)) //nolint: contextcheck
 		default: // EXEC failed in a bad way, abort
 			return execErr

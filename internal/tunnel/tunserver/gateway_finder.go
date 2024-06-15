@@ -269,11 +269,11 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			}),
 			grpctool.WithNotExpectingToGet(codes.Internal, headerFieldNumber, messageFieldNumber, trailerFieldNumber, errorFieldNumber),
 		)
-		switch err { //nolint:errorlint
+		switch err {
 		case nil:
 			// Gateway tunserver closed the connection cleanly, perhaps it's been open for too long
 			return nil, retry.ContinueImmediately
-		case tunnelReadySentinelError:
+		case tunnelReadySentinelError: //nolint:errorlint
 			// fallthrough
 		default:
 			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentID(f.agentID))

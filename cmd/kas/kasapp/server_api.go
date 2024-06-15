@@ -119,8 +119,8 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 				a.HandleProcessingError(ctx, a.log, "Unable to handle received event", fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}
 		})
-		switch err { //nolint:errorlint
-		case nil, context.Canceled, context.DeadlineExceeded:
+		switch err {
+		case nil, context.Canceled, context.DeadlineExceeded: //nolint:errorlint
 			return nil, retry.ContinueImmediately
 		default:
 			a.HandleProcessingError(ctx, a.log, "Error handling Redis SUBSCRIBE", err)
