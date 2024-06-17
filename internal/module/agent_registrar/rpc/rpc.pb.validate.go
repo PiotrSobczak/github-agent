@@ -299,6 +299,17 @@ func (m *UnregisterRequest) validate(all bool) error {
 
 	var errors []error
 
+	if m.GetAgentMeta() == nil {
+		err := UnregisterRequestValidationError{
+			field:  "AgentMeta",
+			reason: "value is required",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if all {
 		switch v := interface{}(m.GetAgentMeta()).(type) {
 		case interface{ ValidateAll() error }:
