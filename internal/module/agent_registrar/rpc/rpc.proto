@@ -21,7 +21,7 @@ message RegisterResponse {
 }
 
 message UnregisterRequest {
-  entity.AgentMeta agent_meta = 1;
+  entity.AgentMeta agent_meta = 1 [(validate.rules).message.required = true];
   // Uniquely identifies a particular agentk pods.
   // Randomly generated when an agentk pod starts working.
   int64 pod_id = 2;
