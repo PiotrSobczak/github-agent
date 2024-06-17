@@ -121,8 +121,8 @@ func (s *routingStream) RecvMsg(m any) error {
 			s.recvError = status.ErrorProto(msg.Error.Status)
 			s.haveRecvErr = true
 			err = s.destination.RecvMsg(tmp) // consume io.EOF
-			switch err {                     //nolint:errorlint
-			case io.EOF:
+			switch err {
+			case io.EOF: //nolint:errorlint
 				// as expected
 			case nil:
 				// This is a protocol violation, report that.
