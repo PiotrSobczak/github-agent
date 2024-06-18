@@ -1,0 +1,50 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "router",
+    srcs = [
+        "gateway_querier.go",
+        "plugin.go",
+        "registry.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/router",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/modshared",
+        "//internal/tool/grpctool",
+        "//internal/tool/retry",
+        "//internal/tool/syncz",
+        "//internal/tunnel/rpc",
+        "//internal/tunnel/tunserver",
+        "@com_github_grpc_ecosystem_go_grpc_middleware_v2//:go-grpc-middleware",
+        "@io_k8s_api//core/v1:core",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/runtime",
+        "@io_k8s_apimachinery//pkg/util/wait",
+        "@io_k8s_apimachinery//pkg/watch",
+        "@io_k8s_client_go//kubernetes",
+        "@io_k8s_client_go//tools/cache",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//credentials",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+        "@org_uber_go_zap//:zap",
+    ],
+)
+
+go_custom_test(
+    name = "router_test",
+    srcs = ["gateway_querier_test.go"],
+    embed = [":router"],
+    deps = [
+        "//internal/tool/testing/testhelpers",
+        "//internal/tunnel/tunserver",
+        "@com_github_stretchr_testify//assert",
+        "@io_k8s_api//core/v1:core",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/util/wait",
+        "@io_k8s_client_go//kubernetes/fake",
+    ],
+)

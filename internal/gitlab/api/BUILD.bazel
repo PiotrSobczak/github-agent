@@ -21,6 +21,7 @@ go_library(
         "get_agent_info.go",
         "get_allowed_agents.go",
         "get_project_info.go",
+        "get_receptive_agents.go",
         "helper.go",
         "module_request.go",
         "post_agent_configuration.go",

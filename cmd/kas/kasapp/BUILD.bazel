@@ -38,6 +38,7 @@ go_library(
         "//internal/module/flux/server",
         "//internal/module/gitlab_access/server",
         "//internal/module/google_profiler/server",
+        "//internal/module/kas2agentk_tunnel/server",
         "//internal/module/kubernetes_api/server",
         "//internal/module/modserver",
         "//internal/module/modshared",
@@ -118,6 +119,7 @@ go_library(
 go_custom_test(
     name = "kasapp_test",
     srcs = [
+        "agent_conn_pool_test.go",
         "agent_rpc_api_test.go",
         "app_private_api_server_test.go",
         "app_test.go",
@@ -140,6 +142,7 @@ go_custom_test(
         "//internal/tool/testing/mock_cache",
         "//internal/tool/testing/mock_gitlab",
         "//internal/tool/testing/mock_modserver",
+        "//internal/tool/testing/mock_rpc",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/rpc",
         "//pkg/entity",
@@ -149,6 +152,7 @@ go_custom_test(
         "@com_github_stretchr_testify//require",
         "@io_opentelemetry_go_otel_trace//:trace",
         "@io_opentelemetry_go_otel_trace//noop",
+        "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//status",
         "@org_golang_google_protobuf//proto",

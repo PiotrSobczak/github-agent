@@ -3220,3 +3220,281 @@ var _ interface {
 	Cause() error
 	ErrorName() string
 } = AgentConfigurationRequestValidationError{}
+
+// Validate checks the field values on ReceptiveAgent with the rules defined in
+// the proto definition for this message. If any rules are violated, the first
+// error encountered is returned, or nil if there are no violations.
+func (m *ReceptiveAgent) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ReceptiveAgent with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// result is a list of violation errors wrapped in ReceptiveAgentMultiError,
+// or nil if none found.
+func (m *ReceptiveAgent) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ReceptiveAgent) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if m.GetId() <= 0 {
+		err := ReceptiveAgentValidationError{
+			field:  "Id",
+			reason: "value must be greater than 0",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	if uri, err := url.Parse(m.GetUrl()); err != nil {
+		err = ReceptiveAgentValidationError{
+			field:  "Url",
+			reason: "value must be a valid URI",
+			cause:  err,
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	} else if !uri.IsAbs() {
+		err := ReceptiveAgentValidationError{
+			field:  "Url",
+			reason: "value must be absolute",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
+	// no validation rules for Token
+
+	// no validation rules for CaCert
+
+	// no validation rules for ClientCert
+
+	// no validation rules for ClientKey
+
+	// no validation rules for TlsHost
+
+	if len(errors) > 0 {
+		return ReceptiveAgentMultiError(errors)
+	}
+
+	return nil
+}
+
+// ReceptiveAgentMultiError is an error wrapping multiple validation errors
+// returned by ReceptiveAgent.ValidateAll() if the designated constraints
+// aren't met.
+type ReceptiveAgentMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ReceptiveAgentMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ReceptiveAgentMultiError) AllErrors() []error { return m }
+
+// ReceptiveAgentValidationError is the validation error returned by
+// ReceptiveAgent.Validate if the designated constraints aren't met.
+type ReceptiveAgentValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ReceptiveAgentValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ReceptiveAgentValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ReceptiveAgentValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ReceptiveAgentValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ReceptiveAgentValidationError) ErrorName() string { return "ReceptiveAgentValidationError" }
+
+// Error satisfies the builtin error interface
+func (e ReceptiveAgentValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sReceptiveAgent.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ReceptiveAgentValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ReceptiveAgentValidationError{}
+
+// Validate checks the field values on GetReceptiveAgentsResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *GetReceptiveAgentsResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on GetReceptiveAgentsResponse with the
+// rules defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// GetReceptiveAgentsResponseMultiError, or nil if none found.
+func (m *GetReceptiveAgentsResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *GetReceptiveAgentsResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	for idx, item := range m.GetAgents() {
+		_, _ = idx, item
+
+		if all {
+			switch v := interface{}(item).(type) {
+			case interface{ ValidateAll() error }:
+				if err := v.ValidateAll(); err != nil {
+					errors = append(errors, GetReceptiveAgentsResponseValidationError{
+						field:  fmt.Sprintf("Agents[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			case interface{ Validate() error }:
+				if err := v.Validate(); err != nil {
+					errors = append(errors, GetReceptiveAgentsResponseValidationError{
+						field:  fmt.Sprintf("Agents[%v]", idx),
+						reason: "embedded message failed validation",
+						cause:  err,
+					})
+				}
+			}
+		} else if v, ok := interface{}(item).(interface{ Validate() error }); ok {
+			if err := v.Validate(); err != nil {
+				return GetReceptiveAgentsResponseValidationError{
+					field:  fmt.Sprintf("Agents[%v]", idx),
+					reason: "embedded message failed validation",
+					cause:  err,
+				}
+			}
+		}
+
+	}
+
+	if len(errors) > 0 {
+		return GetReceptiveAgentsResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// GetReceptiveAgentsResponseMultiError is an error wrapping multiple
+// validation errors returned by GetReceptiveAgentsResponse.ValidateAll() if
+// the designated constraints aren't met.
+type GetReceptiveAgentsResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m GetReceptiveAgentsResponseMultiError) Error() string {
+	var msgs []string
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m GetReceptiveAgentsResponseMultiError) AllErrors() []error { return m }
+
+// GetReceptiveAgentsResponseValidationError is the validation error returned
+// by GetReceptiveAgentsResponse.Validate if the designated constraints aren't met.
+type GetReceptiveAgentsResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e GetReceptiveAgentsResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e GetReceptiveAgentsResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e GetReceptiveAgentsResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e GetReceptiveAgentsResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e GetReceptiveAgentsResponseValidationError) ErrorName() string {
+	return "GetReceptiveAgentsResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e GetReceptiveAgentsResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sGetReceptiveAgentsResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = GetReceptiveAgentsResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = GetReceptiveAgentsResponseValidationError{}
