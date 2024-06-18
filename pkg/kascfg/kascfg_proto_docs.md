@@ -25,6 +25,7 @@
     - [PrivateApiCF](#gitlab-agent-kascfg-PrivateApiCF)
     - [PrometheusCF](#gitlab-agent-kascfg-PrometheusCF)
     - [ReadinessProbeCF](#gitlab-agent-kascfg-ReadinessProbeCF)
+    - [ReceptiveAgentCF](#gitlab-agent-kascfg-ReceptiveAgentCF)
     - [RedisCF](#gitlab-agent-kascfg-RedisCF)
     - [RedisSentinelCF](#gitlab-agent-kascfg-RedisSentinelCF)
     - [RedisServerCF](#gitlab-agent-kascfg-RedisServerCF)
@@ -65,6 +66,7 @@
 | redis_conn_info_gc | [google.protobuf.Duration](#google-protobuf-Duration) |  | Garbage collection period for information about connected agents, stored in Redis. If gitlab-kas crashes, another gitlab-kas instance will clean up stale data. This is how often this cleanup runs. |
 | kubernetes_api | [KubernetesApiCF](#gitlab-agent-kascfg-KubernetesApiCF) |  | Configuration for exposing Kubernetes API. |
 | remote_development | [RemoteDevelopmentCF](#gitlab-agent-kascfg-RemoteDevelopmentCF) |  | Configuration for RemoteDevelopment. |
+| receptive_agent | [ReceptiveAgentCF](#gitlab-agent-kascfg-ReceptiveAgentCF) |  | Configuration for the kas-&gt;agentk tunnel feature. |
 
 
 
@@ -428,6 +430,22 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | url_path | [string](#string) |  | Expected URL path for requests. |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-ReceptiveAgentCF"></a>
+
+### ReceptiveAgentCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| enabled | [bool](#bool) | optional | If the receptive agent functionality is enabled. |
+| poll_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How often to fetch the list of receptive agents from GitLab. |
 
 
 

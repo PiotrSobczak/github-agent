@@ -198,6 +198,15 @@ message AgentCF {
   KubernetesApiCF kubernetes_api = 10 [json_name = "kubernetes_api"];
   // Configuration for RemoteDevelopment.
   RemoteDevelopmentCF remote_development = 11 [json_name = "remote_development"];
+  // Configuration for the kas->agentk tunnel feature.
+  ReceptiveAgentCF receptive_agent = 12 [json_name = "receptive_agent"];
+}
+
+message ReceptiveAgentCF {
+  // If the receptive agent functionality is enabled.
+  optional bool enabled = 1 [json_name = "enabled"];
+  // How often to fetch the list of receptive agents from GitLab.
+  google.protobuf.Duration poll_period = 2 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
 }
 
 message AgentConfigurationCF {

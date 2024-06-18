@@ -1,0 +1,14 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "agent",
+    srcs = ["factory.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/agent",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/agent_configuration",
+        "//internal/module/agent_configuration/rpc",
+        "//internal/module/modagent",
+        "//internal/module/modshared",
+    ],
+)

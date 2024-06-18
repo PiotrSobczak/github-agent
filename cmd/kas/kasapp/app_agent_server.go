@@ -3,6 +3,7 @@ package kasapp
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"net"
 	"time"
 
@@ -24,7 +25,9 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 	"nhooyr.io/websocket"
 )
@@ -37,7 +40,11 @@ type agentServer struct {
 	log            *zap.Logger
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
-	server         *grpc.Server
+	server         grpctool.GRPCServer
+	listenServer   *grpc.Server
+	inMemServer    *grpc.Server
+	inMemListener  net.Listener
+	inMemConn      *grpc.ClientConn
 	tunnelRegistry *agentk2kas_tunnel_router.Registry
 	auxCancel      context.CancelFunc
 	ready          func()
@@ -87,10 +94,19 @@ func newAgentServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile
 	if err != nil {
 		return nil, err
 	}
+
+	// In-memory gRPC client->listener pipe
+	listener := grpctool.NewDialListener()
+
+	inMemConn, err := newInMemConn(ot, listener.DialContext)
+	if err != nil {
+		return nil, err
+	}
+
 	auxCtx, auxCancel := context.WithCancel(context.Background())
 	traceContextProp := propagation.TraceContext{} // only want trace id, not baggage from external clients/agents
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
-	serverOpts := []grpc.ServerOption{
+	sharedOpts := []grpc.ServerOption{
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
 			otelgrpc.WithTracerProvider(ot.tp),
 			otelgrpc.WithMeterProvider(ot.mp),
@@ -121,32 +137,53 @@ func newAgentServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile
 		keepaliveOpt,
 	}
 
+	inMemSrv := grpc.NewServer(sharedOpts...)
+
 	if !listenCfg.Websocket && tlsConfig != nil {
 		// If we are listening for WebSocket connections, gRPC server doesn't need TLS as it's handled by the
 		// HTTP/WebSocket server. Otherwise, we handle it here (if configured).
-		serverOpts = append(serverOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
+		sharedOpts = append(sharedOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
 	}
 
+	listenSrv := grpc.NewServer(sharedOpts...)
 	return &agentServer{
 		log:            log,
 		listenCfg:      listenCfg,
 		tlsConfig:      tlsConfig,
-		server:         grpc.NewServer(serverOpts...),
+		server:         grpctool.AggregateServer{listenSrv, inMemSrv},
+		listenServer:   listenSrv,
+		inMemServer:    inMemSrv,
+		inMemListener:  listener,
+		inMemConn:      inMemConn,
 		tunnelRegistry: tunnelRegistry,
 		auxCancel:      auxCancel,
 		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
 	}, nil
 }
 
+func (s *agentServer) Close() error {
+	return errors.Join(
+		s.inMemConn.Close(),     // first close the client
+		s.inMemListener.Close(), // then close the listener (if not closed already)
+	)
+}
+
 func (s *agentServer) Start(stage stager.Stage) {
+	stopInMem := make(chan struct{})
 	registryCtx, registryCancel := context.WithCancel(context.Background())
 	stage.Go(func(ctx context.Context) error {
 		return s.tunnelRegistry.Run(registryCtx) // use a separate ctx to stop when the server starts stopping
 	})
-	grpctool.StartServer(stage, s.server, func() (retLis net.Listener, retErr error) {
+	grpctool.StartServer(stage, s.inMemServer, func() (net.Listener, error) {
+		return s.inMemListener, nil
+	}, func() {
+		<-stopInMem
+	})
+	grpctool.StartServer(stage, s.listenServer, func() (retLis net.Listener, retErr error) {
 		defer func() {
-			if retErr != nil { // something went wrong here, stop the registry
-				registryCancel()
+			if retErr != nil { // something went wrong here
+				registryCancel() // stop the registry
+				close(stopInMem) // signal the in-memory server to stop
 			}
 		}()
 		var lis net.Listener
@@ -195,6 +232,44 @@ func (s *agentServer) Start(stage stager.Stage) {
 		time.AfterFunc(time.Second, func() {
 			s.auxCancel()    // ... signal running RPC handlers to stop.
 			registryCancel() // ... signal registry to stop.
+			close(stopInMem) // ... signal the in-memory server to stop.
 		})
 	})
+}
+
+func newInMemConn(ot *obsTools, dialer func(context.Context, string) (net.Conn, error)) (*grpc.ClientConn, error) {
+	// Construct in-memory connection to the agent API gRPC server
+	return grpc.NewClient("passthrough:agent-server",
+		grpc.WithSharedWriteBuffer(true),
+		// Default gRPC parameters are good, no need to change them at the moment.
+		// Specify them explicitly for discoverability.
+		// See https://github.com/grpc/grpc/blob/master/doc/connection-backoff.md.
+		grpc.WithConnectParams(grpc.ConnectParams{
+			Backoff:           backoff.DefaultConfig,
+			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
+		}),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
+			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithMeterProvider(ot.mp),
+			otelgrpc.WithPropagators(ot.p),
+			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
+		)),
+		grpc.WithStatsHandler(ot.csh),
+		grpc.WithUserAgent(kasServerName()),
+		grpc.WithKeepaliveParams(keepalive.ClientParameters{
+			Time:                55 * time.Second,
+			PermitWithoutStream: true,
+		}),
+		grpc.WithChainStreamInterceptor(
+			ot.streamClientProm,
+			grpctool.StreamClientValidatingInterceptor,
+		),
+		grpc.WithChainUnaryInterceptor(
+			ot.unaryClientProm,
+			grpctool.UnaryClientValidatingInterceptor,
+		),
+		grpc.WithContextDialer(dialer),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),
+	)
 }

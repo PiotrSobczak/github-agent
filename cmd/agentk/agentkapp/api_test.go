@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
@@ -27,7 +28,8 @@ import (
 )
 
 var (
-	_ modagent.API = (*agentAPI)(nil)
+	_ modagent.API  = (*agentAPI)(nil)
+	_ modshared.API = (*agentSharedAPI)(nil)
 )
 
 const (

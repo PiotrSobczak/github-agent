@@ -15,7 +15,8 @@ const (
 	_ ModuleStartStopPhase = iota
 	// ModuleStartBeforeServers is the default choice.
 	ModuleStartBeforeServers
-	// ModuleStartAfterServers should be used only when module uses internal API server client.
+	// ModuleStartAfterServers should be used when module uses own API server connection.
+	// This includes the use of kas connection because in kas->agentk routing mode kas is contacted via own API sever.
 	ModuleStartAfterServers
 )
 

@@ -1,0 +1,70 @@
+package server
+
+import (
+	"time"
+
+	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
+	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
+	"go.uber.org/zap"
+	"google.golang.org/grpc"
+)
+
+var (
+	_ syncz.WorkerFactory[int64, *gapi.ReceptiveAgent] = (*connWorkerFactory)(nil)
+)
+
+type connWorkerFactory struct {
+	log *zap.Logger
+	api modserver.API
+	// minIdleConnections is the minimum number of connections that are not streaming a request.
+	minIdleConnections int32
+	// maxConnections is the maximum number of connections (idle and active).
+	maxConnections int32
+	scaleUpStep    int32
+	// maxIdleTime is the maximum duration of time a connection can stay in an idle state.
+	maxIdleTime          time.Duration
+	userAgent            string
+	jwtAudience          string
+	jwtIssuer            string
+	connectionPollConfig retry.PollConfigFactory
+	// apiDescriptor returns the APIDescriptor for the gRPC server agents can talk to via the reverse tunnel.
+	apiDescriptor    func() *info.APIDescriptor
+	agentConnPool    AgentConnPool
+	agentServerConn  grpc.ClientConnInterface
+	tp               trace.TracerProvider
+	mp               otelmetric.MeterProvider
+	p                propagation.TextMapPropagator
+	streamClientProm grpc.StreamClientInterceptor
+	unaryClientProm  grpc.UnaryClientInterceptor
+}
+
+func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent]) syncz.Worker {
+	return &connWorker{
+		log:                  w.log.With(logz.AgentID(src.ID)),
+		api:                  w.api,
+		minIdleConnections:   w.minIdleConnections,
+		maxConnections:       w.maxConnections,
+		scaleUpStep:          w.scaleUpStep,
+		maxIdleTime:          w.maxIdleTime,
+		userAgent:            w.userAgent,
+		jwtAudience:          w.jwtAudience,
+		jwtIssuer:            w.jwtIssuer,
+		connectionPollConfig: w.connectionPollConfig,
+		apiDescriptor:        w.apiDescriptor(),
+		agent:                src.Configuration,
+		agentConnPool:        w.agentConnPool,
+		agentServerConn:      w.agentServerConn,
+		tp:                   w.tp,
+		mp:                   w.mp,
+		p:                    w.p,
+		streamClientProm:     w.streamClientProm,
+		unaryClientProm:      w.unaryClientProm,
+	}
+}
