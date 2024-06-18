@@ -253,3 +253,7 @@ func FullReconciliationInterval(interval time.Duration) zap.Field {
 func PartialReconciliationInterval(interval time.Duration) zap.Field {
 	return zap.Duration("partial_reconciliation_interval", interval)
 }
+
+func LabelSelector(selector string) zap.Field {
+	return zap.String("label_selector", selector)
+}

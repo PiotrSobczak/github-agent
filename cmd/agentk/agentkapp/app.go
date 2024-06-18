@@ -19,13 +19,17 @@ import (
 	"github.com/spf13/cobra"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	agent_configuration_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/agent"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/agent"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
+	gitlab_access_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/agent"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
 	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
+	kas2agentk_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/agent"
+	kas2agentk_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/router"
 	kubernetes_api_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -41,6 +45,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/wstunnel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -73,6 +78,11 @@ const (
 	defaultLogLevel     agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
 	defaultGRPCLogLevel                       = agentcfg.LogLevelEnum_error
 
+	defaultReceptiveListenNetwork = "tcp"
+
+	defaultPrivateAPIListenNetwork = "tcp"
+	defaultPrivateAPIListenAddress = ":8081"
+
 	defaultObservabilityListenNetwork = "tcp"
 	defaultObservabilityListenAddress = ":8080"
 	defaultMaxMessageSize             = 10 * 1024 * 1024
@@ -80,6 +90,7 @@ const (
 
 	envVarPodNamespace       = "POD_NAMESPACE"
 	envVarPodName            = "POD_NAME"
+	envVarPodLabelSelector   = "POD_SELECTOR_LABELS"
 	envVarServiceAccountName = "SERVICE_ACCOUNT_NAME"
 	envVarAgentkToken        = "AGENTK_TOKEN"
 	envVarGRPCLogLevel       = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
@@ -90,6 +101,15 @@ const (
 	getConfigurationResetDuration = 10 * time.Minute
 	getConfigurationBackoffFactor = 2.0
 	getConfigurationJitter        = 1.0
+
+	routingAttemptInterval      = 50 * time.Millisecond
+	routingInitBackoff          = 100 * time.Millisecond
+	routingMaxBackoff           = 1 * time.Second
+	routingResetDuration        = 10 * time.Second
+	routingBackoffFactor        = 2.0
+	routingJitter               = 1.0
+	routingTunnelFindTimeout    = 20 * time.Second
+	routingTryNewAgentkInterval = 10 * time.Millisecond
 )
 
 type obsTools struct {
@@ -104,26 +124,44 @@ type obsTools struct {
 }
 
 type App struct {
-	Log               *zap.Logger
-	LogLevel          zap.AtomicLevel
-	GRPCLogLevel      zap.AtomicLevel
-	AgentMeta         *entity.AgentMeta
-	AgentID           *ValueHolder[int64]
-	GitLabExternalURL *ValueHolder[url.URL]
+	Log                *zap.Logger
+	LogLevel           zap.AtomicLevel
+	GRPCLogLevel       zap.AtomicLevel
+	AgentMeta          *entity.AgentMeta
+	AgentID            *ValueHolder[int64]
+	GitLabExternalURL  *ValueHolder[url.URL]
+	ServiceAccountName string
+
 	// KASAddress specifies the address of kas.
-	KASAddress                 string
-	KASCACertFile              string
-	KASHeaders                 []string
-	KASSkipTLSVerify           bool
-	KASTLSServerName           string
-	ServiceAccountName         string
+	// This field is used as a flag. If set, agentk is in the agentk->kas communication mode.
+	// If not set, kas->agentk mode is activated.
+	KASAddress       string
+	KASCACertFile    string
+	KASHeaders       []string
+	KASSkipTLSVerify bool
+	KASTLSServerName string
+
+	ReceptiveListenNetwork string
+	ReceptiveListenAddress string
+	ReceptiveCertFile      string
+	ReceptiveKeyFile       string
+	ReceptiveJWTFile       string
+
+	PrivateAPIListenNetwork string
+	PrivateAPIListenAddress string
+	PrivateAPICertFile      string
+	PrivateAPIKeyFile       string
+	PrivateAPICACertFile    string
+	PrivateAPIJWTFile       string
+
 	ObservabilityListenNetwork string
 	ObservabilityListenAddress string
 	ObservabilityCertFile      string
 	ObservabilityKeyFile       string
-	TokenFile                  string
-	AgentToken                 api.AgentToken
-	K8sClientGetter            genericclioptions.RESTClientGetter
+
+	TokenFile       string
+	AgentToken      api.AgentToken
+	K8sClientGetter genericclioptions.RESTClientGetter
 }
 
 func (a *App) Run(ctx context.Context) (retErr error) {
@@ -134,20 +172,6 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		return err
 	}
 	defer errz.SafeCall(stop, &retErr)
-
-	// Construct gRPC connection to gitlab-kas
-	kasConn, err := a.constructKASConnection(ot)
-	if err != nil {
-		return err
-	}
-	defer errz.SafeClose(kasConn, &retErr)
-
-	// Construct API gRPC server
-	apiSrv, err := newInMemAPIServer(ot, a.newRPCAPIFactory())
-	if err != nil {
-		return err
-	}
-	defer errz.SafeClose(apiSrv, &retErr)
 
 	// Construct Kubernetes tools.
 	k8sFactory := util.NewFactory(a.K8sClientGetter)
@@ -178,8 +202,119 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		eventRecorder:      eventRecorder,
 	})
 
+	rpcAPIFactory := a.newRPCAPIFactory()
+
+	// ========= things that depend on the mode of operation of the reverse tunnel: kas->agentk / agentk->kas :: START
+	var kasConn grpc.ClientConnInterface
+	var apiServer grpctool.GRPCServer
+	var apiServerStart func(stager.Stage)
+	var privateAPIServerStart func(stager.Stage)
+	var registerKASAPI func(*grpc.ServiceDesc)
+	var tunnelFactory modagent.Factory
+	var runQuerier func(ctx context.Context) error
+
+	if a.KASAddress == "" {
+		var err error //nolint:govet
+		sharedAPI := &agentSharedAPI{}
+
+		apiSrv, err := newListenAPIServer( //nolint:contextcheck
+			a.Log, ot, rpcAPIFactory,
+			a.ReceptiveListenNetwork, a.ReceptiveListenAddress,
+			a.ReceptiveCertFile, a.ReceptiveKeyFile,
+			a.ReceptiveJWTFile, api.JWTKAS, api.JWTAgentk,
+		)
+		if err != nil {
+			return err
+		}
+
+		privateSrv, err := newPrivateAPIServer( //nolint:contextcheck
+			a.Log,
+			ot,
+			modshared.APIToErrReporter(sharedAPI),
+			rpcAPIFactory,
+			a.agentkName(),
+			a.PrivateAPIListenNetwork, a.PrivateAPIListenAddress,
+			a.PrivateAPICertFile, a.PrivateAPIKeyFile, a.PrivateAPICACertFile,
+			a.PrivateAPIJWTFile,
+		)
+		if err != nil {
+			return err
+		}
+		defer errz.SafeClose(privateSrv, &retErr)
+
+		podLabelSelector := os.Getenv(envVarPodLabelSelector)
+		a.Log.Info("Using Pod label selector to find agentk Pods within the namespace",
+			logz.PodNamespace(a.AgentMeta.PodNamespace), logz.LabelSelector(podLabelSelector))
+		gq := kas2agentk_tunnel_router.NewGatewayURLQuerier(
+			kubeClient,
+			a.AgentMeta.PodNamespace,
+			podLabelSelector,
+			privateSrv.ownURLScheme,
+			privateSrv.ownURLPort,
+		)
+		registry := kas2agentk_tunnel_router.NewRegistry(a.Log)
+		plugin := &kas2agentk_tunnel_router.Plugin{
+			Registry:         registry,
+			AgentkPool:       privateSrv.agentkPool,
+			GatewayQuerier:   gq,
+			API:              sharedAPI,
+			OwnPrivateAPIURL: privateSrv.ownURL,
+			Creds:            grpctool.NewTokenCredentials(a.AgentToken, true),
+			PollConfig: retry.NewPollConfigFactory(routingAttemptInterval, retry.NewExponentialBackoffFactory(
+				routingInitBackoff,
+				routingMaxBackoff,
+				routingResetDuration,
+				routingBackoffFactor,
+				routingJitter,
+			)),
+			TryNewGatewayInterval: routingTryNewAgentkInterval,
+			TunnelFindTimeout:     routingTunnelFindTimeout,
+		}
+		kasConn = &tunserver.RoutingClientConn{
+			Log:    a.Log,
+			API:    sharedAPI,
+			Plugin: plugin,
+		}
+		apiServer = apiSrv.server
+		apiServerStart = apiSrv.Start
+		privateAPIServerStart = privateSrv.Start
+		registerKASAPI = (&tunserver.Router{
+			Plugin:           plugin,
+			PrivateAPIServer: privateSrv.server,
+		}).RegisterTunclientAPI
+		tunnelFactory = &kas2agentk_tunnel_agent.Factory{
+			Registry: registry,
+		}
+		runQuerier = gq.Run
+	} else {
+		var err error //nolint:govet
+		// Construct gRPC connection to gitlab-kas
+		realKASConn, err := a.constructKASConnection(ot)
+		if err != nil {
+			return err
+		}
+		defer errz.SafeClose(realKASConn, &retErr)
+
+		// Construct in-mem API gRPC server
+		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory)
+		if err != nil {
+			return err
+		}
+		defer errz.SafeClose(apiSrv, &retErr)
+
+		kasConn = realKASConn
+		apiServer = apiSrv.server
+		registerKASAPI = func(desc *grpc.ServiceDesc) {}
+		apiServerStart = apiSrv.Start
+		privateAPIServerStart = func(stage stager.Stage) {}
+		tunnelFactory = &agentk2kas_tunnel_agent.Factory{
+			APIServerConn: apiSrv.inMemConn,
+		}
+	}
+	// ========= things that depend on the mode of operation of the reverse tunnel: kas->agentk / agentk->kas :: END
+
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(apiSrv.server, kasConn, apiSrv.inMemConn, k8sFactory, lr, ot.reg, podID)
+	beforeServersModules, afterServersModules, err := a.constructModules(apiServer, registerKASAPI, kasConn, tunnelFactory, k8sFactory, lr, ot.reg, podID)
 	if err != nil {
 		return err
 	}
@@ -205,10 +340,15 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		func(stage stager.Stage) {
 			// Start modules.
 			stage.Go(beforeServersModulesRun)
+			if runQuerier != nil {
+				// Start querier. Tunnel routing depends on it so it should stop after servers.
+				stage.Go(runQuerier)
+			}
 		},
 		func(stage stager.Stage) {
-			// Start API gRPC server. It is used by some modules, so it is shut down after them.
-			apiSrv.Start(stage)
+			// Start servers.
+			privateAPIServerStart(stage)
+			apiServerStart(stage)
 		},
 		func(stage stager.Stage) {
 			// Start modules that use the API server.
@@ -261,17 +401,15 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	}
 }
 
-func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServerConn grpc.ClientConnInterface,
-	k8sFactory util.Factory, lr *leaderRunner, reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
+func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI func(*grpc.ServiceDesc),
+	kasConn grpc.ClientConnInterface, tunnelFactory modagent.Factory, k8sFactory util.Factory, lr *leaderRunner,
+	reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
-		&agent_registrar_agent.Factory{
-			PodID: podID,
-		},
-		&agentk2kas_tunnel_agent.Factory{
-			APIServerConn: apiServerConn,
-		},
+		&agent_configuration_agent.Factory{},
+		&agent_registrar_agent.Factory{PodID: podID},
 		&flux_agent.Factory{},
+		&gitlab_access_agent.Factory{},
 		&google_profiler_agent.Factory{},
 		&kubernetes_api_agent.Factory{},
 		&manifestops.Factory{},
@@ -288,6 +426,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 		},
 		&remote_development_agent.Factory{},
 		&starboard_vulnerability.Factory{},
+		tunnelFactory,
 	}
 	var beforeServersModules, afterServersModules []modagent.Module
 	for _, f := range factories {
@@ -305,6 +444,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, kasConn, apiServer
 			K8sUtilFactory:     k8sFactory,
 			KASConn:            kasConn,
 			APIServer:          apiServer,
+			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,
 		})
@@ -573,6 +713,21 @@ func NewCommand() *cobra.Command {
 	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
 	f.StringVar(&a.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
+	f.StringVar(&a.ReceptiveListenNetwork, "receptive-listen-network", defaultReceptiveListenNetwork, "Receptive agent network to listen on")
+	f.StringVar(&a.ReceptiveListenAddress, "receptive-listen-address", "", "Receptive agent address to listen on")
+	f.StringVar(&a.ReceptiveCertFile, "receptive-cert-file", "", "File with X.509 certificate in PEM format for receptive agent endpoint TLS")
+	f.StringVar(&a.ReceptiveKeyFile, "receptive-key-file", "", "File with X.509 key in PEM format for receptive agent endpoint TLS")
+	f.StringVar(&a.ReceptiveJWTFile, "receptive-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint")
+	c.MarkFlagsRequiredTogether("receptive-cert-file", "receptive-key-file")
+
+	f.StringVar(&a.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
+	f.StringVar(&a.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")
+	f.StringVar(&a.PrivateAPICertFile, "private-api-cert-file", "", "File with X.509 certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&a.PrivateAPIKeyFile, "private-api-key-file", "", "File with X.509 key in PEM format for private API endpoint TLS")
+	f.StringVar(&a.PrivateAPICACertFile, "private-api-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&a.PrivateAPIJWTFile, "private-api-jwt-file", "", "Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access")
+	c.MarkFlagsRequiredTogether("private-api-cert-file", "private-api-key-file")
+
 	f.StringVar(&a.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
 	f.StringVar(&a.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")
 	f.StringVar(&a.ObservabilityCertFile, "observability-cert-file", "", "File with X.509 certificate in PEM format for observability endpoint TLS")
@@ -580,7 +735,9 @@ func NewCommand() *cobra.Command {
 	c.MarkFlagsRequiredTogether("observability-cert-file", "observability-key-file")
 
 	kubeConfigFlags.AddFlags(f)
-	cobra.CheckErr(c.MarkFlagRequired("kas-address"))
+	c.MarkFlagsOneRequired("kas-address", "receptive-listen-address")
+	c.MarkFlagsMutuallyExclusive("kas-address", "receptive-listen-address")
+
 	return c
 }
 

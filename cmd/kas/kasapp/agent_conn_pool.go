@@ -2,6 +2,8 @@ package kasapp
 
 import (
 	"context"
+	"fmt"
+	"sync"
 
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"google.golang.org/grpc"
@@ -10,15 +12,41 @@ import (
 
 type agentConnPool struct {
 	routingConn grpc.ClientConnInterface
+
+	mu      sync.Mutex
+	id2conn map[int64]grpc.ClientConnInterface
 }
 
 func newAgentConnPool(routingConn grpc.ClientConnInterface) *agentConnPool {
 	return &agentConnPool{
 		routingConn: routingConn,
+		id2conn:     make(map[int64]grpc.ClientConnInterface),
 	}
 }
 
+func (p *agentConnPool) Add(agentID int64, conn grpc.ClientConnInterface) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if _, ok := p.id2conn[agentID]; ok {
+		return fmt.Errorf("connection for agent id %d is already registered", agentID)
+	}
+	p.id2conn[agentID] = conn
+	return nil
+}
+
+func (p *agentConnPool) Remove(agentID int64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	delete(p.id2conn, agentID)
+}
+
 func (p *agentConnPool) Get(agentID int64) grpc.ClientConnInterface {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	conn, ok := p.id2conn[agentID]
+	if ok {
+		return conn
+	}
 	return &routingMetadataWrapper{
 		delegate: p.routingConn,
 		agentID:  agentID,

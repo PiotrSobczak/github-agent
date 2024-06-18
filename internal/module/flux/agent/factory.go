@@ -92,6 +92,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return nil, err
 	}
 
+	config.RegisterKASAPI(&rpc.GitLabFlux_ServiceDesc)
 	return &module{
 		log:             config.Log,
 		k8sExtAPIClient: extAPIClient,
@@ -147,7 +148,8 @@ func (f *Factory) Name() string {
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	return modshared.ModuleStartBeforeServers
+	// Uses kas connection.
+	return modshared.ModuleStartAfterServers
 }
 
 func isFluxInstalled(ctx context.Context, log *zap.Logger, client apiextensionsv1client.ApiextensionsV1Interface) bool {

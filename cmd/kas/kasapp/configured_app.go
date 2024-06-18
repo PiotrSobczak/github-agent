@@ -40,6 +40,7 @@ import (
 	flux_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/server"
 	gitlab_access_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/server"
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/server"
+	kas2agentk_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/server"
 	kubernetes_api_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -218,6 +219,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
+	defer errz.SafeClose(agentSrv, &retErr)
 
 	// Server for handling external requests e.g. from GitLab
 	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter) //nolint: contextcheck
@@ -286,6 +288,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&flux_server.Factory{},
 		&gitlab_access_server.Factory{},
 		&google_profiler_server.Factory{},
+		&kas2agentk_tunnel_server.Factory{
+			AgentConnPool:         agentPool,
+			AgentServerConn:       agentSrv.inMemConn,
+			StopAPIServerHandlers: agentSrv.auxCancel,
+		},
 		&kubernetes_api_server.Factory{},
 		&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
 		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},

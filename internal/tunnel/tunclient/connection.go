@@ -116,7 +116,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 				if err == io.EOF { //nolint:errorlint
 					return nil // the other goroutine will receive the error in RecvMsg()
 				}
-				return fmt.Errorf("SendMsg(): %w", err)
+				return fmt.Errorf("SendMsg(RawFrame): %w", err)
 			}
 			return nil
 		}),

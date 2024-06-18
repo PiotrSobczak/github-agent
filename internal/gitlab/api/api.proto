@@ -127,3 +127,24 @@ message AgentConfigurationRequest {
   int64 agent_id = 1 [json_name = "agent_id", (validate.rules).int64.gt = 0];
   agentcfg.ConfigurationFile agent_config = 2 [json_name = "agent_config", (validate.rules).message.required = true];
 }
+
+message ReceptiveAgent {
+  // Agent ID.
+  int64 id = 1 [json_name = "id", (validate.rules).int64.gt = 0];
+  // URL of the receptive agent.
+  string url = 2 [json_name = "url", (validate.rules).string.uri = true];
+  // base64-encoded EdDSA private key to generate a JWT signature for each request. Optional.
+  string token = 3 [json_name = "token"];
+  // Certificate authority certificate to validate the receptive agent's TLS certificate. Optional.
+  string ca_cert = 4 [json_name = "ca_cert"];
+  // Client certificate for mTLS. Optional.
+  string client_cert = 5 [json_name = "client_cert"];
+  // Client key for mTLS. Optional.
+  string client_key = 6 [json_name = "client_key"];
+  // Host name to use for TLS certificate validation instead of the one in the URL. Optional.
+  string tls_host = 7 [json_name = "tls_host"];
+}
+
+message GetReceptiveAgentsResponse {
+  repeated ReceptiveAgent agents = 1 [json_name = "agents"];
+}

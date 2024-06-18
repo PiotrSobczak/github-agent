@@ -37,6 +37,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return nil, fmt.Errorf("could not create kubernetes clientset: %w", err)
 	}
 
+	config.RegisterKASAPI(&rpc.AgentRegistrar_ServiceDesc)
 	m := &module{
 		Log:       config.Log,
 		AgentMeta: config.AgentMeta,
@@ -55,5 +56,6 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	return modshared.ModuleStartBeforeServers
+	// Uses kas connection.
+	return modshared.ModuleStartAfterServers
 }

@@ -74,5 +74,6 @@ func (f *Factory) Name() string {
 }
 
 func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
+	// Uses kas connection.
 	return modshared.ModuleStartAfterServers
 }

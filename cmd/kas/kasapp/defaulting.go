@@ -6,6 +6,7 @@ import (
 	agent_configuration_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/server"
 	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker/server"
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/server"
+	kas2agentk_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/server"
 	kubernetes_api_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	observability_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability/server"
@@ -56,6 +57,7 @@ var (
 		agent_configuration_server.ApplyDefaults,
 		event_tracker_server.ApplyDefaults,
 		google_profiler_server.ApplyDefaults,
+		kas2agentk_tunnel_server.ApplyDefaults,
 		kubernetes_api_server.ApplyDefaults,
 		observability_server.ApplyDefaults,
 		usage_metrics_server.ApplyDefaults,

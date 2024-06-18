@@ -22,6 +22,13 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
+type agentSharedAPI struct {
+}
+
+func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+	handleProcessingError(ctx, log, msg, err, fields...)
+}
+
 // agentAPI is an implementation of modagent.API.
 type agentAPI struct {
 	moduleName        string
