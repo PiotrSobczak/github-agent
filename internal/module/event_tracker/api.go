@@ -11,13 +11,16 @@ const (
 	maxEventSize = 1000
 )
 
-type Event = any
+type Event interface {
+	DeduplicateKey() string
+}
 
 type Events struct {
 	mu                sync.Mutex
 	events            []Event
 	accumulatedEvents *atomic.Int64
 	eventSizeLimit    chan struct{}
+	deduplicateMap    map[string]struct{}
 }
 
 type EventsInterface interface {
@@ -48,6 +51,7 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 	e := &Events{
 		accumulatedEvents: &et.accumulatedEvents,
 		eventSizeLimit:    et.eventSizeLimit,
+		deduplicateMap:    make(map[string]struct{}),
 	}
 	et.eventLists[name] = e
 	return e
@@ -55,8 +59,16 @@ func (et *EventTracker) RegisterEvent(name string) EventsInterface {
 
 func (e *Events) EmitEvent(event Event) {
 	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	// Deduplicate the event based on the deduplicate key.
+	deduplicateKey := event.DeduplicateKey()
+	if _, exists := e.deduplicateMap[deduplicateKey]; exists {
+		return
+	}
+	e.deduplicateMap[deduplicateKey] = struct{}{}
+
 	e.events = append(e.events, event)
-	e.mu.Unlock()
 	e.accumulatedEvents.Add(int64(1))
 
 	// If the number of accumulated events is greater than the maxEventSize,
@@ -88,6 +100,7 @@ func (et *EventTracker) CloneEventData() *EventData {
 	events := make(map[string][]Event)
 	for k, v := range et.eventLists {
 		v.mu.Lock()
+		clear(v.deduplicateMap)
 		if len(v.events) == 0 {
 			v.mu.Unlock()
 			continue

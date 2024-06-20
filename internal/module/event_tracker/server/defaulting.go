@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	defaultObservabilityEventReportingPeriod = 10 * time.Second
+	defaultObservabilityEventReportingPeriod = 5 * time.Minute
 )
 
 func ApplyDefaults(config *kascfg.ConfigurationFile) {

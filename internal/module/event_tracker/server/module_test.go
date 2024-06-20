@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"testing"
@@ -34,6 +35,10 @@ var (
 type TestEvent struct {
 	UserID    int64
 	ProjectID int64
+}
+
+func (e TestEvent) DeduplicateKey() string {
+	return fmt.Sprintf("%d-%d", e.UserID, e.ProjectID)
 }
 
 func TestSendEvents(t *testing.T) {

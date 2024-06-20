@@ -93,6 +93,10 @@ type K8sAPIProxyRequestsEvent struct {
 	ProjectID int64 `json:"project_id"`
 }
 
+func (e K8sAPIProxyRequestsEvent) DeduplicateKey() string {
+	return fmt.Sprintf("%d-%d", e.UserID, e.ProjectID)
+}
+
 type kubernetesAPIProxy struct {
 	log                      *zap.Logger
 	api                      modserver.API
