@@ -31,7 +31,6 @@ const (
 
 	jwtRequestHeader  = "Gitlab-Kas-Api-Request"
 	jwtGitLabAudience = "gitlab"
-	jwtIssuer         = "gitlab-kas"
 
 	AgentID         int64 = 123
 	ProjectID       int64 = 321
@@ -107,7 +106,7 @@ func AssertCommonRequestParams(t *testing.T, r *http.Request, traceID trace.Trac
 func AssertJWTSignature(t *testing.T, r *http.Request) {
 	_, err := jwt.Parse(r.Header.Get(jwtRequestHeader), func(token *jwt.Token) (interface{}, error) {
 		return []byte(AuthSecretKey), nil
-	}, jwt.WithAudience(jwtGitLabAudience), jwt.WithIssuer(jwtIssuer), jwt.WithValidMethods([]string{"HS256"}))
+	}, jwt.WithAudience(jwtGitLabAudience), jwt.WithIssuer(api.JWTKAS), jwt.WithValidMethods([]string{"HS256"}))
 	assert.NoError(t, err)
 }
 

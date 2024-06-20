@@ -9,6 +9,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hashicorp/go-retryablehttp"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
@@ -18,7 +19,6 @@ const (
 	jwtRequestHeader  = "Gitlab-Kas-Api-Request"
 	jwtValidFor       = 30 * time.Second
 	jwtNotBefore      = 5 * time.Second
-	jwtIssuer         = "gitlab-kas"
 	jwtGitLabAudience = "gitlab"
 )
 
@@ -131,7 +131,7 @@ func jwtRequestLogHook(authSecret []byte, hook retryablehttp.RequestLogHook) ret
 		if len(r.Header[jwtRequestHeader]) > 0 {
 			now := time.Now()
 			claims := jwt.RegisteredClaims{
-				Issuer:    jwtIssuer,
+				Issuer:    api.JWTKAS,
 				Audience:  jwt.ClaimStrings{jwtGitLabAudience},
 				ExpiresAt: jwt.NewNumericDate(now.Add(jwtValidFor)),
 				NotBefore: jwt.NewNumericDate(now.Add(-jwtNotBefore)),
