@@ -128,8 +128,8 @@ func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grp
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			SigningMethod: jwt.SigningMethodHS256,
 			SigningKey:    jwtSecret,
-			Audience:      "gitlab-kas",
-			Issuer:        "gitlab-kas",
+			Audience:      api.JWTKAS,
+			Issuer:        api.JWTKAS,
 			Insecure:      true,
 		}),
 	}
