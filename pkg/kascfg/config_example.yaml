@@ -66,7 +66,7 @@ observability:
     url_path: /liveness
   readiness_probe:
     url_path: /readiness
-  event_reporting_period: "10s"
+  event_reporting_period: "300s"
 gitaly:
   global_api_rate_limit:
     refill_rate_per_second: 30.0

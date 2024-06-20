@@ -1,6 +1,7 @@
 package event_tracker //nolint:stylecheck
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,6 +11,10 @@ import (
 type TestEvent struct {
 	UserID    int64
 	ProjectID int64
+}
+
+func (e TestEvent) DeduplicateKey() string {
+	return fmt.Sprintf("%d-%d", e.UserID, e.ProjectID)
 }
 
 func TestEventTracker(t *testing.T) {
@@ -23,7 +28,9 @@ func TestEventTracker(t *testing.T) {
 
 	e.EmitEvent(TestEvent{UserID: 1, ProjectID: 2})
 	e.EmitEvent(TestEvent{UserID: 4, ProjectID: 5})
+	// Duplicate event should be ignored
 	e.EmitEvent(TestEvent{UserID: 1, ProjectID: 2})
+	e.EmitEvent(TestEvent{UserID: 1, ProjectID: 3})
 	assert.EqualValues(t, 3, et.AccumulatedEvents())
 
 	ed = et.CloneEventData()
@@ -39,7 +46,7 @@ func TestEventTracker(t *testing.T) {
 			},
 			TestEvent{
 				UserID:    1,
-				ProjectID: 2,
+				ProjectID: 3,
 			},
 		},
 	}

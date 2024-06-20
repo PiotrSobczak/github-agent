@@ -251,7 +251,7 @@ func (m *MockEventsInterface) EXPECT() *MockEventsInterfaceMockRecorder {
 }
 
 // EmitEvent mocks base method.
-func (m *MockEventsInterface) EmitEvent(arg0 any) {
+func (m *MockEventsInterface) EmitEvent(arg0 event_tracker.Event) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "EmitEvent", arg0)
 }
@@ -275,13 +275,13 @@ func (c *MockEventsInterfaceEmitEventCall) Return() *MockEventsInterfaceEmitEven
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventsInterfaceEmitEventCall) Do(f func(any)) *MockEventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) Do(f func(event_tracker.Event)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventsInterfaceEmitEventCall) DoAndReturn(f func(any)) *MockEventsInterfaceEmitEventCall {
+func (c *MockEventsInterfaceEmitEventCall) DoAndReturn(f func(event_tracker.Event)) *MockEventsInterfaceEmitEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
