@@ -4,7 +4,7 @@ package backoff
 
 import (
 	"math"
-	"math/rand"
+	"math/rand/v2"
 	"time"
 )
 
@@ -28,13 +28,11 @@ type Exponential struct {
 	// Jitter defines the maximum of randomized duration added to the delay of each step. This
 	// randomization prevents all actors retry at the same time.
 	Jitter time.Duration
-	// Random source for randomizing delay of each step
-	rand *rand.Rand
 }
 
 // NewDefaultExponential returns an exponential backoff strategy using a set of configurations good
 // enough for network connection retry.
-func NewDefaultExponential(r *rand.Rand) *Exponential {
+func NewDefaultExponential() *Exponential {
 	//
 	// | Retries | Delay before jitter |
 	// | ------- | ------------------- |
@@ -57,7 +55,6 @@ func NewDefaultExponential(r *rand.Rand) *Exponential {
 		MaxDelay:   60 * time.Second,
 		Multiplier: 1.5,
 		Jitter:     200 * time.Millisecond,
-		rand:       r,
 	}
 }
 
@@ -70,6 +67,6 @@ func (e *Exponential) Backoff(retries uint) time.Duration {
 	backoff := math.Min(
 		float64(e.MaxDelay),
 		float64(e.BaseDelay)*math.Pow(e.Multiplier, float64(retries)),
-	) + float64(e.Jitter)*e.rand.Float64()
+	) + float64(e.Jitter)*rand.Float64() //nolint: gosec
 	return time.Duration(backoff).Round(time.Millisecond)
 }

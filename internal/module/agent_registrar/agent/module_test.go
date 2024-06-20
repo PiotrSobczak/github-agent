@@ -2,10 +2,10 @@ package agent
 
 import (
 	"context"
+	"math/rand/v2"
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agent_registrar"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
@@ -34,7 +34,7 @@ func TestModule_Run(t *testing.T) {
 	m := &module{
 		Log:         zaptest.NewLogger(t),
 		AgentMeta:   &entity.AgentMeta{KubernetesVersion: &entity.KubernetesVersion{}},
-		PodID:       mathz.Int63(),
+		PodID:       rand.Int64(),
 		PollConfig:  testhelpers.NewPollConfig(0),
 		Client:      client,
 		KubeVersion: fake.NewSimpleClientset().Discovery(),

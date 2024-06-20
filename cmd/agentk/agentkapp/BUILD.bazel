@@ -45,7 +45,6 @@ go_library(
         "//internal/tool/httpz",
         "//internal/tool/ioz",
         "//internal/tool/logz",
-        "//internal/tool/mathz",
         "//internal/tool/memz",
         "//internal/tool/metric",
         "//internal/tool/nettool",
