@@ -4118,6 +4118,8 @@ func (m *RedisSentinelCF) validate(all bool) error {
 
 	// no validation rules for SentinelPasswordFile
 
+	// no validation rules for Username
+
 	if len(errors) > 0 {
 		return RedisSentinelCFMultiError(errors)
 	}

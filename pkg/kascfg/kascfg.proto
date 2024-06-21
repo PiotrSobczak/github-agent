@@ -348,6 +348,8 @@ message RedisSentinelCF {
   repeated string addresses = 2 [json_name = "addresses", (validate.rules).repeated.min_items = 1, (validate.rules).repeated.items.string.min_bytes = 1];
   // Sentinel password from "requirepass <password>" (if enabled) in Sentinel configuration
   string sentinel_password_file = 3 [json_name = "sentinel_password_file"];
+  // Sentinel username. If not set, Redis username is used.
+  string username = 4 [json_name = "username"];
 }
 
 message ListenApiCF {

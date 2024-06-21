@@ -2,6 +2,7 @@ package kasapp
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"encoding/base64"
@@ -668,7 +669,7 @@ func (a *ConfiguredApp) constructRedisClient(ot *obsTools) (rueidis.Client, erro
 			Dialer:    opts.Dialer,
 			TLSConfig: opts.TLSConfig,
 			MasterSet: v.Sentinel.MasterName,
-			Username:  cfg.Username,
+			Username:  cmp.Or(v.Sentinel.Username, cfg.Username),
 			Password:  sentinelPassword,
 		}
 	default:
