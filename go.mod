@@ -5,7 +5,6 @@ go 1.22.4
 require (
 	cloud.google.com/go/profiler v0.4.0
 	github.com/ash2k/stager v0.4.0
-	github.com/bmatcuk/doublestar/v2 v2.0.4
 	github.com/envoyproxy/protoc-gen-validate v1.0.4
 	github.com/fluxcd/notification-controller/api v1.3.0
 	github.com/fluxcd/pkg/apis/meta v1.5.0
