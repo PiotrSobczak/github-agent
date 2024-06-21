@@ -660,6 +660,9 @@
                 },
                 "sentinel_password_file": {
                     "type": "string"
+                },
+                "username": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

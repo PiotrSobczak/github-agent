@@ -492,6 +492,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | master_name | [string](#string) |  | The name of the sentinel master. |
 | addresses | [string](#string) | repeated | The host:port addresses of the sentinels. |
 | sentinel_password_file | [string](#string) |  | Sentinel password from &#34;requirepass &lt;password&gt;&#34; (if enabled) in Sentinel configuration |
+| username | [string](#string) |  | Sentinel username. If not set, Redis username is used. |
 
 
 
