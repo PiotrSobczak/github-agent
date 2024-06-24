@@ -107,13 +107,6 @@ def go_repositories():
         version = "v4.0.0",
     )
     go_repository(
-        name = "com_github_bmatcuk_doublestar_v2",
-        build_file_proto_mode = "disable_global",
-        importpath = "github.com/bmatcuk/doublestar/v2",
-        sum = "h1:6I6oUiT/sU27eE2OFcWqBhL1SwjyvQuOssxT4a1yidI=",
-        version = "v2.0.4",
-    )
-    go_repository(
         name = "com_github_bufbuild_protovalidate_go",
         build_file_proto_mode = "disable_global",
         importpath = "github.com/bufbuild/protovalidate-go",

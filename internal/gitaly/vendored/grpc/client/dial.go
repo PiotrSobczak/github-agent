@@ -16,6 +16,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 type connectionType int
@@ -77,7 +78,7 @@ func WithHandshaker(handshaker Handshaker) DialOption {
 // `grpc.NewClient()`.
 func WithGrpcOptions(opts []grpc.DialOption) DialOption {
 	return func(cfg *dialConfig) {
-		cfg.grpcOpts = opts
+		cfg.grpcOpts = append(cfg.grpcOpts, opts...)
 	}
 }
 
@@ -153,7 +154,7 @@ func Dial(ctx context.Context, rawAddress string, opts ...DialOption) (*grpc.Cli
 		} else {
 			certPool, err := x509.SystemCertPool() //nolint: govet
 			if err != nil {
-				return nil, fmt.Errorf("failed to get system certificat pool for 'tls' connection: %w", err)
+				return nil, fmt.Errorf("failed to get system certificate pool for 'tls' connection: %w", err)
 			}
 
 			transportCredentials = credentials.NewTLS(&tls.Config{
@@ -222,6 +223,27 @@ func defaultServiceConfig() string {
 		LoadBalancingConfig: []*gitalypb.LoadBalancingConfig{{
 			Policy: &gitalypb.LoadBalancingConfig_RoundRobin{},
 		}},
+		MethodConfig: []*gitalypb.MethodConfig{
+			{
+				Name: []*gitalypb.MethodConfig_Name{
+					{Service: "gitaly.SmartHTTPService", Method: "InfoRefsUploadPack"},
+					{Service: "gitaly.SmartHTTPService", Method: "PostUploadPack"},
+					{Service: "gitaly.SmartHTTPService", Method: "PostUploadPackWithSidechannel"},
+					{Service: "gitaly.SSHService", Method: "SSHUploadArchive"},
+					{Service: "gitaly.SSHService", Method: "SSHUploadPack"},
+					{Service: "gitaly.SSHService", Method: "SSHUploadPackWithSidechannel"},
+				},
+				// This should be kept in sync with the RetryPolicy used by rails in the GitLab project
+				// in lib/gitlab/gitaly_client.rb.
+				RetryPolicy: &gitalypb.MethodConfig_RetryPolicy{
+					MaxAttempts:          4,
+					InitialBackoff:       durationpb.New(time.Millisecond * 400),
+					MaxBackoff:           durationpb.New(time.Millisecond * 1400),
+					BackoffMultiplier:    2,
+					RetryableStatusCodes: []string{"UNAVAILABLE"},
+				},
+			},
+		},
 	}
 	configJSON, err := protojson.Marshal(serviceConfig)
 	if err != nil {

@@ -11,7 +11,6 @@ go_library(
     srcs = [
         "error.go",
         "feature_flags.go",
-        "fetch_visitors.go",
         "gitaly.pb.go",
         "path_fetcher.go",
         "path_visitor.go",
@@ -23,7 +22,6 @@ go_library(
     deps = [
         "//internal/gitaly/vendored/gitalypb",
         "//pkg/entity",
-        "@com_github_bmatcuk_doublestar_v2//:doublestar",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//encoding",
@@ -40,7 +38,6 @@ go_custom_test(
     name = "gitaly_test",
     srcs = [
         "error_test.go",
-        "fetch_visitors_test.go",
         "path_fetcher_test.go",
         "path_visitor_test.go",
         "poller_test.go",

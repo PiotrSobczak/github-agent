@@ -5,14 +5,12 @@ go_library(
     srcs = [
         "dial.go",
         "pool.go",
-        "pool_options.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/client",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/backoff",
         "//internal/gitaly/vendored/dnsresolver",
-        "//internal/gitaly/vendored/gitalyauth",
         "//internal/gitaly/vendored/grpc/client",
         "@org_golang_google_grpc//:grpc",
     ],
