@@ -112,10 +112,11 @@ func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCal
 }
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
-	keys := make([]K1, 0, len(h.dataEX))
+	var keys []K1
 	func() {
 		h.mu.Lock()
 		defer h.mu.Unlock()
+		keys = make([]K1, 0, len(h.dataEX))
 		for key := range h.dataEX {
 			keys = append(keys, key)
 		}
