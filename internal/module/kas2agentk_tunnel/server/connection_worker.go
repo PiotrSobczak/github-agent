@@ -125,11 +125,6 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		return nil, fmt.Errorf("unsupported scheme in agent URL: %q", u.Scheme)
 	}
 
-	jwtSecret, err := base64.StdEncoding.DecodeString(w.agent.Token)
-	if err != nil {
-		return nil, fmt.Errorf("decode agent JWT token: %w", err)
-	}
-
 	opts := []grpc.DialOption{
 		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
@@ -168,13 +163,19 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		// See https://github.com/grpc/grpc/blob/master/doc/service_config.md.
 		// See https://github.com/grpc/grpc/blob/master/doc/load-balancing.md.
 		grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`),
-		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
+	}
+	if len(w.agent.Token) > 0 {
+		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(w.agent.Token)
+		if decodeErr != nil {
+			return nil, fmt.Errorf("decode agent JWT token: %w", decodeErr)
+		}
+		opts = append(opts, grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			SigningMethod: jwt.SigningMethodEdDSA,
 			SigningKey:    ed25519.PrivateKey(jwtSecret),
 			Audience:      w.jwtAudience,
 			Issuer:        w.jwtIssuer,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
-		}),
+		}))
 	}
 	// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
 	addressToDial := "dns:" + grpctool.HostWithPort(u)
