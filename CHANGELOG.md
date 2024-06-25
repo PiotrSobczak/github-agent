@@ -1,3 +1,9 @@
+## 17.1.1 (2024-06-25)
+
+### Fixed (1 change)
+
+- [Fix unsynchronized access](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/7ba214f2738d5ba70dca7f6a6e2c0b5427615edb)
+
 ## 17.1.0 (2024-06-19)
 
 ### Added (2 changes)
