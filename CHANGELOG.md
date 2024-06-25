@@ -88,6 +88,10 @@
 
 - [Introduce support for VERSION file](gitlab-org/cluster-integration/gitlab-agent@19674f3d5a629086abafa2ec93922c2818ef8139) ([merge request](gitlab-org/cluster-integration/gitlab-agent!1434))
 
+## 16.11.5 (2024-06-25)
+
+No changes.
+
 ## 16.11.4 (2024-06-11)
 
 ### Security (1 change)
