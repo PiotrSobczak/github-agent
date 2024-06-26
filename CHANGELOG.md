@@ -1,3 +1,9 @@
+## 17.1.1 (2024-06-25)
+
+### Fixed (1 change)
+
+- [Fix unsynchronized access](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/7ba214f2738d5ba70dca7f6a6e2c0b5427615edb)
+
 ## 17.1.0 (2024-06-19)
 
 ### Added (2 changes)
@@ -30,6 +36,12 @@
 
 - [Do not tunnel reserved headers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7452592c123eafcc99faa144e17094e934cd1cc7) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1553))
 - [Route requests in a ClientConn, remove internal server](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7ace2a2295d97d83dfff99eabb35eb78af359e39) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1499))
+
+## 17.0.3 (2024-06-25)
+
+### Fixed (1 change)
+
+- [Fix concurrent access to local agent expiring hash data for GC](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/2f01679417f9a33c1de4aca9903651561b175ae8)
 
 ## 17.0.2 (2024-06-11)
 
@@ -75,6 +87,10 @@
 ### Other (1 change)
 
 - [Introduce support for VERSION file](gitlab-org/cluster-integration/gitlab-agent@19674f3d5a629086abafa2ec93922c2818ef8139) ([merge request](gitlab-org/cluster-integration/gitlab-agent!1434))
+
+## 16.11.5 (2024-06-25)
+
+No changes.
 
 ## 16.11.4 (2024-06-11)
 
