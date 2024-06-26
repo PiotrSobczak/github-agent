@@ -2,9 +2,12 @@ package server
 
 import (
 	"context"
+	"strconv"
+	"strings"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"google.golang.org/grpc/codes"
@@ -12,9 +15,21 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+type RegisterAgentEvent struct {
+	ProjectID    int64  `json:"project_id"`
+	AgentVersion string `json:"agent_version"`
+	Architecture string `json:"architecture"`
+	ConnectionID int64  `json:"-"`
+}
+
+func (e RegisterAgentEvent) DeduplicateKey() string {
+	return strconv.FormatInt(e.ConnectionID, 10)
+}
+
 type server struct {
 	rpc.UnimplementedAgentRegistrarServer
-	agentRegisterer agent_tracker.ExpiringRegisterer
+	agentRegisterer           agent_tracker.ExpiringRegisterer
+	registerAgentEventTracker event_tracker.EventsInterface
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
@@ -42,6 +57,13 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		return nil, status.Error(codes.Unavailable, "failed to register agent")
 	}
 
+	event := RegisterAgentEvent{
+		ProjectID:    agentInfo.ProjectID,
+		AgentVersion: req.AgentMeta.Version,
+		Architecture: extractArch(req.AgentMeta.KubernetesVersion.Platform),
+		ConnectionID: req.PodId,
+	}
+	s.registerAgentEventTracker.EmitEvent(event)
 	return &rpc.RegisterResponse{}, nil
 }
 
@@ -70,4 +92,12 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 	}
 
 	return &rpc.UnregisterResponse{}, nil
+}
+
+func extractArch(platform string) string {
+	_, arch, found := strings.Cut(platform, "/")
+	if !found {
+		return ""
+	}
+	return arch
 }
