@@ -82,6 +82,9 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 	if err != nil {
 		if err == io.EOF { //nolint:errorlint
 			_, err = tunnel.Recv() // get the actual error
+			if err == io.EOF {     //nolint:errorlint
+				return nil // Server closed the connection, perhaps it's shutting down.
+			}
 		}
 		return fmt.Errorf("Send(descriptor): %w", err) // wrap
 	}
