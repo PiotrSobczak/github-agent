@@ -28,9 +28,14 @@ func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
 
 func AgentMeta() *entity.AgentMeta {
 	return &entity.AgentMeta{
-		Version:      "v1.2.3",
+		Version:      "v17.1.0",
 		CommitId:     "32452345",
 		PodNamespace: "ns1",
 		PodName:      "n1",
+		KubernetesVersion: &entity.KubernetesVersion{
+			Major:    "1",
+			Minor:    "30",
+			Platform: "linux/amd64",
+		},
 	}
 }

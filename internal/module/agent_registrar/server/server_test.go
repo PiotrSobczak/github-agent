@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agent_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
@@ -25,7 +26,7 @@ var (
 )
 
 func TestRegister(t *testing.T) {
-	mockRPCAPI, mockAgentTracker, s, req, ctx := setupServer(t)
+	mockRPCAPI, mockAgentTracker, mockEventTracker, s, req, ctx := setupServer(t)
 
 	mockRPCAPI.EXPECT().
 		Log().
@@ -41,6 +42,13 @@ func TestRegister(t *testing.T) {
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})
+	expectedEvent := RegisterAgentEvent{
+		ProjectID:    456,
+		AgentVersion: "v17.1.0",
+		Architecture: "amd64",
+		ConnectionID: 123456789,
+	}
+	mockEventTracker.EXPECT().EmitEvent(expectedEvent)
 
 	resp, err := s.Register(ctx, req)
 	assert.NotNil(t, resp)
@@ -48,7 +56,7 @@ func TestRegister(t *testing.T) {
 }
 
 func TestRegister_AgentInfo_Error(t *testing.T) {
-	mockRPCAPI, _, s, req, ctx := setupServer(t)
+	mockRPCAPI, _, _, s, req, ctx := setupServer(t)
 
 	mockRPCAPI.EXPECT().
 		Log().
@@ -63,7 +71,7 @@ func TestRegister_AgentInfo_Error(t *testing.T) {
 }
 
 func TestRegister_registerAgent_Error(t *testing.T) {
-	mockRPCAPI, mockAgentTracker, s, req, ctx := setupServer(t)
+	mockRPCAPI, mockAgentTracker, _, s, req, ctx := setupServer(t)
 
 	expectedErr := errors.New("expected error")
 
@@ -85,14 +93,16 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 }
 
 func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
-	*mock_agent_tracker.MockTracker, *server, *rpc.RegisterRequest, context.Context) {
+	*mock_agent_tracker.MockTracker, *mock_event_tracker.MockEventsInterface, *server, *rpc.RegisterRequest, context.Context) {
 	ctrl := gomock.NewController(t)
 
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	mockAgentTracker := mock_agent_tracker.NewMockTracker(ctrl)
+	mockEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
 
 	s := &server{
-		agentRegisterer: mockAgentTracker,
+		agentRegisterer:           mockAgentTracker,
+		registerAgentEventTracker: mockEventTracker,
 	}
 
 	req := &rpc.RegisterRequest{
@@ -102,5 +112,5 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 
 	ctx := modserver.InjectAgentRPCAPI(context.Background(), mockRPCAPI)
 
-	return mockRPCAPI, mockAgentTracker, s, req, ctx
+	return mockRPCAPI, mockAgentTracker, mockEventTracker, s, req, ctx
 }

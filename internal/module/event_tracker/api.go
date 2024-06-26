@@ -12,6 +12,7 @@ const (
 )
 
 type Event interface {
+	// DeduplicateKey returns a unique key for the event to deduplicate it
 	DeduplicateKey() string
 }
 
