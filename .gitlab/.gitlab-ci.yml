@@ -6,6 +6,8 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Container-Scanning.gitlab-ci.yml
   - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@1.4.0
+    inputs:
+      job_allow_failure: true
 
 default:
   tags:
@@ -44,9 +46,6 @@ sanity-check-version-file:
           echo "Version in file ('$version_from_file') doesn't match version in Git tag ('$version_from_tag')"
           exit 1
       fi
-
-danger-review:
-  allow_failure: true
 
 .bazel_build:
   image:
