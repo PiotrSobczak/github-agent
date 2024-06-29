@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "doc.go",
         "mutex.go",
-        "striped.go",
         "subscriptions.go",
         "worker.go",
         "worker_manager.go",
@@ -24,7 +23,6 @@ go_custom_test(
     srcs = [
         "mock1_for_test.go",
         "mock2_for_test.go",
-        "striped_test.go",
         "subscriptions_test.go",
         "worker_manager_test.go",
         "worker_test.go",

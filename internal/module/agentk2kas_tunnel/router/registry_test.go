@@ -80,10 +80,8 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 	tl, fl := r.stopInternal(context.Background())
 	assert.EqualValues(t, 1, tl)
 	assert.Zero(t, fl)
-	for s := range r.stripes.Stripes {
-		assert.Empty(t, r.stripes.Stripes[s].tunsByAgentID)
-		assert.Empty(t, r.stripes.Stripes[s].findRequestsByAgentID)
-	}
+	assert.Empty(t, r.tunsByAgentID)
+	assert.Empty(t, r.findRequestsByAgentID)
 	tl, fl = r.stopInternal(context.Background())
 	assert.Zero(t, tl)
 	assert.Zero(t, fl)
@@ -299,11 +297,10 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		assert.NoError(t, r.HandleTunnel(ctx2, agentInfo, connectServer2))
 	})
 	// wait for both to register
-	agentStripe := r.stripes.GetPointer(agentInfo.ID)
 	assert.Eventually(t, func() bool {
-		agentStripe.mu.Lock()
-		defer agentStripe.mu.Unlock()
-		return len(agentStripe.tunsByAgentID[agentInfo.ID].tuns) == 2
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return len(r.tunsByAgentID[agentInfo.ID].tuns) == 2
 	}, time.Second, 10*time.Millisecond)
 	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
@@ -319,8 +316,8 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		t.FailNow()
 	}
 	assert.Eventually(t, func() bool {
-		agentStripe.mu.Lock()
-		defer agentStripe.mu.Unlock()
+		r.mu.Lock()
+		defer r.mu.Unlock()
 		return tun.(*tunserver.TunnelImpl).State == tunserver.StateContextDone
 	}, time.Second, 10*time.Millisecond)
 	tun.Done(context.Background())
@@ -521,20 +518,17 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 }
 
 func TestGC(t *testing.T) {
-	const stripes = 1 << stripeBits
-
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	tunnelTracker.EXPECT().
 		GC(gomock.Any(), gomock.Any()).
-		Return(3, nil).
-		Times(stripes)
+		Return(3, nil)
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 
 	deleted := r.runGC(context.Background())
-	assert.EqualValues(t, 3*stripes, deleted)
+	assert.EqualValues(t, 3, deleted)
 }
 
 func TestRefreshRegistrations(t *testing.T) {
@@ -544,8 +538,7 @@ func TestRefreshRegistrations(t *testing.T) {
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	tunnelTracker.EXPECT().
-		Refresh(gomock.Any(), gomock.Any(), gomock.Any()).
-		Times(len(r.stripes.Stripes))
+		Refresh(gomock.Any(), gomock.Any(), gomock.Any())
 
 	r.refreshRegistrations(context.Background())
 }
