@@ -14,7 +14,7 @@ import (
 type findHandle struct {
 	tracer    trace.Tracer
 	retTun    <-chan *tunserver.TunnelImpl
-	done      func(context.Context)
+	done      func()
 	gotTunnel bool
 }
 
@@ -39,12 +39,12 @@ func (h *findHandle) Get(ctx context.Context) (tunserver.Tunnel, error) {
 }
 
 func (h *findHandle) Done(ctx context.Context) {
-	ctx, span := h.tracer.Start(ctx, "findHandle.Done", trace.WithSpanKind(trace.SpanKindInternal))
+	_, span := h.tracer.Start(ctx, "findHandle.Done", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	if h.gotTunnel {
 		// No cleanup needed if Get returned a tunnel.
 		return
 	}
-	h.done(ctx)
+	h.done()
 }

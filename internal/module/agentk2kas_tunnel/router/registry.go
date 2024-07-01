@@ -15,17 +15,14 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
-	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 const (
-	stopTimeout = 5 * time.Second
-
 	traceTunnelFoundAttr    attribute.Key = "found"
-	traceDeletedKeysAttr    attribute.Key = "deletedKeys"
 	traceStoppedTunnelsAttr attribute.Key = "stoppedTunnels"
 	traceAbortedFTRAttr     attribute.Key = "abortedFTR"
 )
@@ -54,8 +51,8 @@ type Registry struct {
 	tracer        trace.Tracer
 	refreshPeriod time.Duration
 	gcPeriod      time.Duration
-	ttl           time.Duration
-	tunnelTracker Tracker
+	tunnelTracker Querier
+	asyncTracker  *asyncTracker
 
 	mu                    sync.Mutex
 	tunsByAgentID         map[int64]agentID2tunInfo
@@ -70,15 +67,15 @@ func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, refre
 		tracer:                tracer,
 		refreshPeriod:         refreshPeriod,
 		gcPeriod:              gcPeriod,
-		ttl:                   ttl,
 		tunnelTracker:         tunnelTracker,
+		asyncTracker:          newAsyncTracker(log, api, tunnelTracker, ttl),
 		tunsByAgentID:         make(map[int64]agentID2tunInfo),
 		findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
 	}
 }
 
 func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
-	ctx, span := r.tracer.Start(ctx, "registryStripe.FindTunnel", trace.WithSpanKind(trace.SpanKindInternal))
+	_, span := r.tracer.Start(ctx, "registryStripe.FindTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	// Buffer 1 to not block on send when a tunnel is found before find request is registered.
@@ -103,7 +100,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 			tun.State = tunserver.StateFound
 			retTun <- tun // must not block because the reception is below
 			found = true
-			r.unregisterTunnelLocked(ctx, tun)
+			r.unregisterTunnelLocked(tun)
 			return
 		}
 		// 2. No suitable tunnel found, add to the queue
@@ -118,14 +115,14 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 	return found, &findHandle{
 		tracer: r.tracer,
 		retTun: retTun,
-		done: func(ctx context.Context) {
+		done: func() {
 			r.mu.Lock()
 			defer r.mu.Unlock()
 			close(retTun)
 			tun := <-retTun // will get nil if there was nothing in the channel or if registry is shutting down.
 			if tun != nil {
 				// Got the tunnel, but it's too late so return it to the registry.
-				r.onTunnelDoneLocked(ctx, tun)
+				r.onTunnelDoneLocked(tun)
 			} else {
 				r.deleteFindRequestLocked(ftr)
 			}
@@ -135,7 +132,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 
 func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server rpc.ReverseTunnel_ConnectServer) error {
 	ctx := server.Context()
-	ctx, span := r.tracer.Start(ctx, "registryStripe.HandleTunnel", trace.WithSpanKind(trace.SpanKindServer))
+	_, span := r.tracer.Start(ctx, "registryStripe.HandleTunnel", trace.WithSpanKind(trace.SpanKindServer))
 	defer span.End() // we don't add the returned error to the span as it's added by the gRPC OTEL stats handler already.
 
 	recv, err := server.Recv()
@@ -158,7 +155,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		OnDone:       r.onTunnelDone,
 	}
 	// Register
-	r.registerTunnel(ctx, tun) //nolint: contextcheck
+	r.registerTunnel(tun)
 	// Wait for return error or for cancellation
 	select {
 	case <-ageCtx.Done():
@@ -167,7 +164,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		switch tun.State {
 		case tunserver.StateReady:
 			tun.State = tunserver.StateContextDone
-			r.unregisterTunnelLocked(ctx, tun) //nolint: contextcheck
+			r.unregisterTunnelLocked(tun)
 			r.mu.Unlock()
 			return nil
 		case tunserver.StateFound:
@@ -198,14 +195,14 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 	}
 }
 
-func (r *Registry) registerTunnel(ctx context.Context, toReg *tunserver.TunnelImpl) {
+func (r *Registry) registerTunnel(toReg *tunserver.TunnelImpl) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	r.registerTunnelLocked(ctx, toReg)
+	r.registerTunnelLocked(toReg)
 }
 
-func (r *Registry) registerTunnelLocked(ctx context.Context, toReg *tunserver.TunnelImpl) {
+func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 	agentID := toReg.AgentID
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
 	findRequestsForAgentID := r.findRequestsByAgentID[agentID]
@@ -237,16 +234,12 @@ func (r *Registry) registerTunnelLocked(ctx context.Context, toReg *tunserver.Tu
 		}
 		r.tunsByAgentID[agentID] = info // not a pointer, put it in
 		// First tunnel for this agentID. Register it.
-		// Don't pass the original context to always register.
-		err := r.tunnelTracker.RegisterTunnel(context.WithoutCancel(ctx), r.ttl, agentID)
-		if err != nil {
-			r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), "Failed to register tunnel", err, fieldz.AgentID(agentID))
-		}
+		r.asyncTracker.registerTunnel(agentID)
 	}
 	info.tuns[toReg] = struct{}{}
 }
 
-func (r *Registry) unregisterTunnelLocked(ctx context.Context, toUnreg *tunserver.TunnelImpl) {
+func (r *Registry) unregisterTunnelLocked(toUnreg *tunserver.TunnelImpl) {
 	agentID := toUnreg.AgentID
 	info := r.tunsByAgentID[agentID]
 	delete(info.tuns, toUnreg)
@@ -260,15 +253,11 @@ func (r *Registry) unregisterTunnelLocked(ctx context.Context, toUnreg *tunserve
 	}
 	// Last tunnel for this agentID had been used. Unregister it.
 	delete(r.tunsByAgentID, agentID)
-	r.unregisterTunnelIO(ctx, agentID)
+	r.unregisterTunnelIO(agentID)
 }
 
-func (r *Registry) unregisterTunnelIO(ctx context.Context, agentID int64) {
-	// Don't pass the original context to always unregister
-	err := r.tunnelTracker.UnregisterTunnel(context.WithoutCancel(ctx), agentID)
-	if err != nil {
-		r.api.HandleProcessingError(ctx, r.log.With(logz.AgentID(agentID)), "Failed to unregister tunnel", err, fieldz.AgentID(agentID))
-	}
+func (r *Registry) unregisterTunnelIO(agentID int64) {
+	r.asyncTracker.unregisterTunnel(agentID)
 }
 
 func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {
@@ -292,21 +281,21 @@ func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {
 }
 
 func (r *Registry) onTunnelDone(ctx context.Context, tun *tunserver.TunnelImpl) {
-	ctx, span := r.tracer.Start(ctx, "registryStripe.onTunnelDone", trace.WithSpanKind(trace.SpanKindInternal))
+	_, span := r.tracer.Start(ctx, "registryStripe.onTunnelDone", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.onTunnelDoneLocked(ctx, tun)
+	r.onTunnelDoneLocked(tun)
 }
 
-func (r *Registry) onTunnelDoneLocked(ctx context.Context, tun *tunserver.TunnelImpl) {
+func (r *Registry) onTunnelDoneLocked(tun *tunserver.TunnelImpl) {
 	switch tun.State {
 	case tunserver.StateReady:
 		panic(errors.New("unreachable: ready -> done should never happen"))
 	case tunserver.StateFound:
 		// Tunnel was found but was not used, Done() was called. Just put it back.
-		r.registerTunnelLocked(ctx, tun)
+		r.registerTunnelLocked(tun)
 	case tunserver.StateForwarding:
 		tun.State = tunserver.StateDone
 	case tunserver.StateDone:
@@ -335,6 +324,10 @@ func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]strin
 }
 
 func (r *Registry) Run(ctx context.Context) error {
+	var wg wait.Group
+	wg.Start(r.asyncTracker.run)
+	defer wg.Wait()
+	defer r.asyncTracker.done()
 	defer r.stopInternal(ctx)
 	refreshTicker := time.NewTicker(r.refreshPeriod)
 	defer refreshTicker.Stop()
@@ -346,9 +339,9 @@ func (r *Registry) Run(ctx context.Context) error {
 		case <-done:
 			return nil
 		case <-refreshTicker.C:
-			r.refreshRegistrations(ctx)
+			r.refreshRegistrations()
 		case <-gcTicker.C:
-			r.runGC(ctx)
+			r.runGC()
 		}
 	}
 }
@@ -357,8 +350,6 @@ func (r *Registry) Run(ctx context.Context) error {
 // It should not be necessary to abort tunnels when registry is used correctly i.e. this method is called after
 // all tunnels have terminated gracefully.
 func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*abortedFtr*/) {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stopTimeout)
-	defer cancel()
 	ctx, span := r.tracer.Start(ctx, "Registry.stopInternal", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
@@ -384,7 +375,7 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 			tun.TunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
 		}
 		stoppedTun += len(info.tuns)
-		r.unregisterTunnelIO(ctx, agentID)
+		r.unregisterTunnelIO(agentID)
 	}
 	clear(r.tunsByAgentID)
 
@@ -397,49 +388,20 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 	return stoppedTun, abortedFtr
 }
 
-func (r *Registry) refreshRegistrations(ctx context.Context) {
-	ctx, span := r.tracer.Start(ctx, "Registry.refreshRegistrations", trace.WithSpanKind(trace.SpanKindInternal))
-	defer span.End()
+func (r *Registry) refreshRegistrations() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
-	err := func() error {
-		r.mu.Lock()
-		defer r.mu.Unlock()
-
-		toRefresh := r.agentIDsLocked()
-		return r.tunnelTracker.Refresh(ctx, r.ttl, toRefresh)
-	}()
-	if err != nil {
-		r.api.HandleProcessingError(ctx, r.log, "Failed to refresh data", err)
-		span.SetStatus(otelcodes.Error, "Failed to refresh data")
-		span.RecordError(err)
-	} else {
-		span.SetStatus(otelcodes.Ok, "")
-	}
+	toRefresh := r.agentIDsLocked()
+	r.asyncTracker.refresh(toRefresh)
 }
 
-func (r *Registry) runGC(ctx context.Context) int {
-	ctx, span := r.tracer.Start(ctx, "Registry.runGC", trace.WithSpanKind(trace.SpanKindInternal))
-	defer span.End()
+func (r *Registry) runGC() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 
-	deletedKeys, err := func() (int, error) {
-		r.mu.Lock()
-		defer r.mu.Unlock()
-
-		tunsToGC := r.agentIDsLocked()
-		return r.tunnelTracker.GC(ctx, tunsToGC)
-	}()
-	if err != nil {
-		r.api.HandleProcessingError(ctx, r.log, "Failed to GC data of registry stripe", err)
-		span.SetStatus(otelcodes.Error, "Failed to GC data")
-		span.RecordError(err)
-	} else {
-		span.SetStatus(otelcodes.Ok, "")
-	}
-	span.SetAttributes(traceDeletedKeysAttr.Int(deletedKeys))
-	if deletedKeys > 0 {
-		r.log.Info("Deleted expired agent tunnel records", logz.RemovedHashKeys(deletedKeys))
-	}
-	return deletedKeys
+	tunsToGC := r.agentIDsLocked()
+	r.asyncTracker.gc(tunsToGC)
 }
 
 func (r *Registry) agentIDsLocked() []int64 {

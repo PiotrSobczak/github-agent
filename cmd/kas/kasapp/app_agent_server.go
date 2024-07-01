@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net"
+	"sync"
 	"time"
 
 	"github.com/ash2k/stager"
@@ -169,80 +170,80 @@ func (s *agentServer) Close() error {
 }
 
 func (s *agentServer) Start(stage stager.Stage) {
-	stopInMem := make(chan struct{})
+	var wg sync.WaitGroup
+	graceDuration := s.listenCfg.ListenGracePeriod.AsDuration()
 	registryCtx, registryCancel := context.WithCancel(context.Background())
 	stage.Go(func(ctx context.Context) error {
 		return s.tunnelRegistry.Run(registryCtx) // use a separate ctx to stop when the server starts stopping
 	})
-	grpctool.StartServer(stage, s.inMemServer,
-		func() (net.Listener, error) {
-			return s.inMemListener, nil
-		},
-		func() {
-			<-stopInMem
-		},
-		func() {},
-	)
-	grpctool.StartServer(stage, s.listenServer,
-		func() (retLis net.Listener, retErr error) {
-			defer func() {
-				if retErr != nil { // something went wrong here
-					registryCancel() // stop the registry
-					close(stopInMem) // signal the in-memory server to stop
-				}
-			}()
-			var lis net.Listener
-			var err error
-			if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
-				if s.tlsConfig != nil {
-					s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
-					lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
-				} else {
-					lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
-				}
-				if err != nil {
-					return nil, err
-				}
-				wsWrapper := wstunnel.ListenerWrapper{
-					AcceptOptions: websocket.AcceptOptions{
-						CompressionMode: websocket.CompressionDisabled,
-					},
-					// TODO set timeouts
-					ReadLimit:  defaultMaxMessageSize,
-					ServerName: kasServerName(),
-				}
-				lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
+	stage.GoWhenDone(func() error {
+		// We first want gRPC servers to send GOAWAY and only then return from the RPC handlers.
+		// So we delay signaling the handlers and registry.
+		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
+		time.Sleep(graceDuration + time.Second)
+		s.auxCancel() // Signal running RPC handlers to stop.
+		wg.Wait()     // Wait for both servers to stop.
+		// Now that both agent servers have stopped, there can be no new tunnels. We can stop the registry.
+		registryCancel()
+		return nil
+	})
+	runServer := func(server *grpc.Server, listener func() (net.Listener, error)) {
+		wg.Add(1)
+		grpctool.StartServer(stage, server, listener,
+			func() {
+				time.Sleep(graceDuration) // This delays closing the listener.
+			},
+			wg.Done, // the server has stopped and drained all connections.
+		)
+	}
+
+	runServer(s.inMemServer, func() (net.Listener, error) {
+		return s.inMemListener, nil
+	})
+	runServer(s.listenServer, func() (retLis net.Listener, retErr error) {
+		defer func() {
+			if retErr != nil { // something went wrong here
+				registryCancel() // stop the registry
+			}
+		}()
+		var lis net.Listener
+		var err error
+		if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
+			if s.tlsConfig != nil {
+				s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
+				lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
 			} else {
 				lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
-				if err != nil {
-					return nil, err
-				}
 			}
-			addr := lis.Addr()
-			s.log.Info("Agentk API endpoint is up",
-				logz.NetNetworkFromAddr(addr),
-				logz.NetAddressFromAddr(addr),
-				logz.IsWebSocket(s.listenCfg.Websocket),
-			)
+			if err != nil {
+				return nil, err
+			}
+			wsWrapper := wstunnel.ListenerWrapper{
+				AcceptOptions: websocket.AcceptOptions{
+					CompressionMode: websocket.CompressionDisabled,
+				},
+				// TODO set timeouts
+				ReadLimit:  defaultMaxMessageSize,
+				ServerName: kasServerName(),
+			}
+			lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
+		} else {
+			lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+			if err != nil {
+				return nil, err
+			}
+		}
+		addr := lis.Addr()
+		s.log.Info("Agentk API endpoint is up",
+			logz.NetNetworkFromAddr(addr),
+			logz.NetAddressFromAddr(addr),
+			logz.IsWebSocket(s.listenCfg.Websocket),
+		)
 
-			s.ready()
+		s.ready()
 
-			return lis, nil
-		},
-		func() {
-			time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration()) // This delays closing the listener.
-			// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
-			// So we delay signaling the handlers and registry.
-			// See https://github.com/grpc/grpc-go/issues/6830 for more background.
-			// Start a goroutine in a second and...
-			time.AfterFunc(time.Second, func() {
-				s.auxCancel()    // ... signal running RPC handlers to stop.
-				registryCancel() // ... signal registry to stop.
-				close(stopInMem) // ... signal the in-memory server to stop.
-			})
-		},
-		func() {},
-	)
+		return lis, nil
+	})
 }
 
 func newInMemConn(ot *obsTools, dialer func(context.Context, string) (net.Conn, error)) (*grpc.ClientConn, error) {
