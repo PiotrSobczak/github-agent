@@ -243,6 +243,7 @@ func newKASPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecre
 			ot.unaryClientProm,
 			grpctool.UnaryClientValidatingInterceptor,
 		),
+		grpc.WithNoProxy(),
 	}
 
 	// Construct in-memory connection to private API gRPC server
