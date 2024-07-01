@@ -108,38 +108,46 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 
 func (s *privateAPIServer) Start(stage stager.Stage) {
 	stopInMem := make(chan struct{})
-	grpctool.StartServer(stage, s.inMemServer, func() (net.Listener, error) {
-		return s.inMemListener, nil
-	}, func() {
-		<-stopInMem
-		err := s.kasPool.Close()
-		if err != nil {
-			s.log.Error("Failed to close KAS connection pool", logz.Error(err))
-		}
-	})
-	grpctool.StartServer(stage, s.listenServer, func() (net.Listener, error) {
-		lis, err := nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
-		if err != nil {
-			return nil, err
-		}
-		addr := lis.Addr()
-		s.log.Info("Private API endpoint is up",
-			logz.NetNetworkFromAddr(addr),
-			logz.NetAddressFromAddr(addr),
-		)
-		s.ready()
-		return lis, nil
-	}, func() {
-		time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())
-		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
-		// So we delay signaling the handlers.
-		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
-		// Start a goroutine in a second and...
-		time.AfterFunc(time.Second, func() {
-			close(stopInMem) // ... signal the in-memory server to stop.
-			s.auxCancel()    // ... signal running RPC handlers to stop.
-		})
-	})
+	grpctool.StartServer(stage, s.inMemServer,
+		func() (net.Listener, error) {
+			return s.inMemListener, nil
+		},
+		func() {
+			<-stopInMem
+			err := s.kasPool.Close()
+			if err != nil {
+				s.log.Error("Failed to close KAS connection pool", logz.Error(err))
+			}
+		},
+		func() {},
+	)
+	grpctool.StartServer(stage, s.listenServer,
+		func() (net.Listener, error) {
+			lis, err := nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+			if err != nil {
+				return nil, err
+			}
+			addr := lis.Addr()
+			s.log.Info("Private API endpoint is up",
+				logz.NetNetworkFromAddr(addr),
+				logz.NetAddressFromAddr(addr),
+			)
+			s.ready()
+			return lis, nil
+		},
+		func() {
+			time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())
+			// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
+			// So we delay signaling the handlers.
+			// See https://github.com/grpc/grpc-go/issues/6830 for more background.
+			// Start a goroutine in a second and...
+			time.AfterFunc(time.Second, func() {
+				close(stopInMem) // ... signal the in-memory server to stop.
+				s.auxCancel()    // ... signal running RPC handlers to stop.
+			})
+		},
+		func() {},
+	)
 }
 
 func (s *privateAPIServer) Close() error {

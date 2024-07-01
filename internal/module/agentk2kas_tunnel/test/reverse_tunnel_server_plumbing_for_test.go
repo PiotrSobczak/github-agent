@@ -157,9 +157,13 @@ func serverConstructKASConnection(agentToken api.AgentToken, dialContext func(ct
 }
 
 func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, internalListener net.Listener) {
-	grpctool.StartServer(stage, internalServer, func() (net.Listener, error) {
-		return internalListener, nil
-	}, func() {})
+	grpctool.StartServer(stage, internalServer,
+		func() (net.Listener, error) {
+			return internalListener, nil
+		},
+		func() {},
+		func() {},
+	)
 }
 
 func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
@@ -182,9 +186,13 @@ func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAP
 }
 
 func serverStartAgentServer(stage stager.Stage, agentServer *grpc.Server, agentServerListener net.Listener) {
-	grpctool.StartServer(stage, agentServer, func() (net.Listener, error) {
-		return agentServerListener, nil
-	}, func() {})
+	grpctool.StartServer(stage, agentServer,
+		func() (net.Listener, error) {
+			return agentServerListener, nil
+		},
+		func() {},
+		func() {},
+	)
 }
 
 type serverRPCAPIForTest struct {
