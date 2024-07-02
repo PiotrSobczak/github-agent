@@ -163,9 +163,9 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		r.mu.Lock()
 		switch tun.State {
 		case tunserver.StateReady:
+			defer r.mu.Unlock()
 			tun.State = tunserver.StateContextDone
 			r.unregisterTunnelLocked(tun)
-			r.mu.Unlock()
 			return nil
 		case tunserver.StateFound:
 			// Tunnel was found but hasn't been used yet, Done() hasn't been called.
