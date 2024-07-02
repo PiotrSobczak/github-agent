@@ -15,6 +15,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const (
+	AgentkTokenHeader = "Gitlab-Agentk-Api-Request" //nolint: gosec
+)
+
 type ResponseHandler interface {
 	// Handle is invoked with HTTP client's response and error values.
 	Handle(*http.Response, error) error
@@ -108,16 +112,11 @@ func WithJWT(withJWT bool) DoOption {
 }
 
 func WithAgentToken(agentToken api.AgentToken) DoOption {
-	return WithBearerToken(string(agentToken))
-}
-
-// WithBearerToken sets the bearer token to authenticate this API request.
-// See https://docs.gitlab.com/ee/api/rest/#personalprojectgroup-access-tokens.
-// Some endpoints also support GitLab Agent for Kubernetes tokens for authentication.
-func WithBearerToken(token string) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
-		config.header[httpz.AuthorizationHeader] = []string{"Bearer " + token}
+		// TODO remove Authorization header in 17.3.
+		config.header[httpz.AuthorizationHeader] = []string{"Bearer " + string(agentToken)}
+		config.header[AgentkTokenHeader] = []string{string(agentToken)}
 		return nil
 	}
 }
