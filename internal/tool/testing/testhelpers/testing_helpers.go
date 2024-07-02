@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
@@ -83,6 +84,7 @@ func AssertGetJSONRequest(t *testing.T, r *http.Request) {
 
 func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) {
 	assert.EqualValues(t, "Bearer "+agentToken, r.Header.Get(httpz.AuthorizationHeader))
+	assert.EqualValues(t, agentToken, r.Header.Get(gitlab.AgentkTokenHeader))
 }
 
 func AssertGetJSONRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
