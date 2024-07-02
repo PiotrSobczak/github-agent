@@ -200,12 +200,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 	runServer(s.inMemServer, func() (net.Listener, error) {
 		return s.inMemListener, nil
 	})
-	runServer(s.listenServer, func() (retLis net.Listener, retErr error) {
-		defer func() {
-			if retErr != nil { // something went wrong here
-				registryCancel() // stop the registry
-			}
-		}()
+	runServer(s.listenServer, func() (net.Listener, error) {
 		var lis net.Listener
 		var err error
 		if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
