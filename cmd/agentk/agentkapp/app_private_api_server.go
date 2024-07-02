@@ -236,6 +236,7 @@ func newAgentkPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter,
 			ot.unaryClientProm,
 			grpctool.UnaryClientValidatingInterceptor,
 		),
+		grpc.WithNoProxy(),
 	}
 
 	// Construct in-memory connection to private API gRPC server
