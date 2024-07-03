@@ -3,44 +3,75 @@ package logz
 import (
 	"fmt"
 	"io"
+	"log/slog"
+	"path/filepath"
+	"sync"
 
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 )
 
-func LevelFromString(levelStr string) (zapcore.Level, error) {
-	level, err := zapcore.ParseLevel(levelStr)
-	if err != nil {
-		return level, fmt.Errorf("log level: %w", err)
-	}
-	switch level { //nolint: exhaustive
-	case zap.DebugLevel, zap.InfoLevel, zap.WarnLevel, zap.ErrorLevel:
+type LogValuerFunc func() slog.Value
+
+func (f LogValuerFunc) LogValue() slog.Value {
+	return f()
+}
+
+func LazyValue(key string, val func() slog.Value) slog.Attr {
+	return slog.Any(key, LogValuerFunc(val))
+}
+
+func Strings(key string, val []string) slog.Attr {
+	return LazyValue(key, func() slog.Value {
+		// don't expand val into a vararg. Use as a single argument to ensure spaces are added between elements.
+		return slog.StringValue(fmt.Sprint(val))
+	})
+}
+
+func TrimSourceFilePath(attr slog.Attr) slog.Attr {
+	switch attr.Key {
+	case slog.SourceKey:
+		s, ok := attr.Value.Any().(*slog.Source)
+		if ok {
+			s.File = filepath.Base(s.File)
+		}
+		return attr
 	default:
-		return level, fmt.Errorf("unsupported log level: %s", level)
-	}
-	return level, nil
-}
-
-func NewProductionEncoderConfig() zapcore.EncoderConfig {
-	cfg := zap.NewProductionEncoderConfig()
-	cfg.EncodeTime = zapcore.ISO8601TimeEncoder
-	cfg.TimeKey = "time"
-	return cfg
-}
-
-// NoSync can be used to wrap a io.Writer that implements zapcore.WriteSyncer but does not actually
-// support the Sync() operation. An example is os.Stderr that returns
-// "sync /dev/stderr: inappropriate ioctl for device" on sync attempt.
-func NoSync(w io.Writer) zapcore.WriteSyncer {
-	return noSync{
-		Writer: w,
+		return attr
 	}
 }
 
-type noSync struct {
+// LockedWriter serializes Write calls.
+type LockedWriter struct {
 	io.Writer
+	mu sync.Mutex
 }
 
-func (noSync) Sync() error {
-	return nil
+func (w *LockedWriter) Write(data []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.Writer.Write(data)
+}
+
+func ToSlogAttr(field fieldz.Field) slog.Attr {
+	return slog.Any(field.Key, field.Value)
+}
+
+// ToSlogAttrs converts fieldz.Field to slog.Attr
+// This function is useful to easily log all fieldz.Field.
+// The fieldz.AgentIDFieldName is ignored because
+// our loggers are already equipped with agent ids and we
+// do not want to duplicate the key in the log message.
+// Returns []any and not []slog.Attr so that the result can be used as a vararg to the logger call.
+func ToSlogAttrs(fields []fieldz.Field, extraAttrs ...slog.Attr) []any {
+	slogAttrs := make([]any, 0, len(fields)+len(extraAttrs))
+	for _, field := range fields {
+		if field.Key == fieldz.AgentIDFieldName {
+			continue
+		}
+		slogAttrs = append(slogAttrs, ToSlogAttr(field))
+	}
+	for _, attr := range extraAttrs {
+		slogAttrs = append(slogAttrs, attr)
+	}
+	return slogAttrs
 }

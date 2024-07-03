@@ -4,14 +4,15 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -42,7 +43,7 @@ type DoResponse struct {
 type HTTPDo func(ctx context.Context, header *HttpRequest_Header, body io.Reader) (DoResponse, error)
 
 type InboundGRPCToOutboundHTTP struct {
-	Log                   *zap.Logger
+	Log                   *slog.Logger
 	HandleProcessingError HandleProcessingErrorFunc
 	HandleIOError         HandleIOErrorFunc
 	HTTPDo                HTTPDo
@@ -201,15 +202,14 @@ func (x *InboundGRPCToOutboundHTTP) pipeInboundToOutbound(inbound InboundGRPCToO
 }
 
 func (x *InboundGRPCToOutboundHTTP) logRequest(header *HttpRequest_Header) {
-	if !x.Log.Core().Enabled(zap.DebugLevel) {
+	if !x.Log.Enabled(context.Background(), slog.LevelDebug) {
 		return
 	}
 	req := header.Request
-	sugar := x.Log.Sugar()
 	if len(req.Query) > 0 {
-		sugar.Debugf("Handling %s %s?%s", req.Method, req.UrlPath, req.URLQuery().Encode())
+		x.Log.Debug(fmt.Sprintf("Handling %s %s?%s", req.Method, req.UrlPath, req.URLQuery().Encode()))
 	} else {
-		sugar.Debugf("Handling %s %s", req.Method, req.UrlPath)
+		x.Log.Debug(fmt.Sprintf("Handling %s %s", req.Method, req.UrlPath))
 	}
 }
 

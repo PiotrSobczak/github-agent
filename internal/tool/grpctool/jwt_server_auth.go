@@ -3,11 +3,11 @@ package grpctool
 import (
 	"context"
 	"crypto/ed25519"
+	"log/slog"
 
 	"github.com/golang-jwt/jwt/v5"
 	grpc_auth "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -17,11 +17,11 @@ type JWTAuther struct {
 	issuer            string // may be empty to disable validation
 	audience          string // may be empty to disable validation
 	validMethods      []string
-	loggerFromContext func(context.Context) *zap.Logger
+	loggerFromContext func(context.Context) *slog.Logger
 	keyFunc           jwt.Keyfunc
 }
 
-func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext func(context.Context) *zap.Logger) *JWTAuther {
+func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {
 	return &JWTAuther{
 		issuer:            issuer,
 		audience:          audience,
@@ -33,7 +33,7 @@ func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext 
 	}
 }
 
-func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, loggerFromContext func(context.Context) *zap.Logger) *JWTAuther {
+func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {
 	return &JWTAuther{
 		issuer:            issuer,
 		audience:          audience,

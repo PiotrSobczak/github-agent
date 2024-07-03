@@ -3,11 +3,11 @@ package tunserver
 import (
 	"context"
 	"io"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
@@ -20,7 +20,7 @@ var (
 )
 
 type routingStream struct {
-	log               *zap.Logger
+	log               *slog.Logger
 	api               modshared.API
 	ro                routingOpts
 	agentID           int64

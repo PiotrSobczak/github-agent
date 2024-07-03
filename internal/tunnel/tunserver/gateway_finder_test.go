@@ -15,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 )
 
 const (
@@ -187,7 +186,7 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 
 	tf := NewGatewayFinder(
 		ctx,
-		zaptest.NewLogger(t),
+		testhelpers.NewLogger(t),
 		kasPool,
 		querier,
 		api,

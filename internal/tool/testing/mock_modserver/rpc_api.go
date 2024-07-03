@@ -11,13 +11,13 @@ package mock_modserver
 
 import (
 	context "context"
+	slog "log/slog"
 	reflect "reflect"
 
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	retry "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	gomock "go.uber.org/mock/gomock"
-	zap "go.uber.org/zap"
 )
 
 // MockAgentRPCAPI is a mock of AgentRPCAPI interface.
@@ -44,7 +44,7 @@ func (m *MockAgentRPCAPI) EXPECT() *MockAgentRPCAPIMockRecorder {
 }
 
 // AgentInfo mocks base method.
-func (m *MockAgentRPCAPI) AgentInfo(arg0 context.Context, arg1 *zap.Logger) (*api.AgentInfo, error) {
+func (m *MockAgentRPCAPI) AgentInfo(arg0 context.Context, arg1 *slog.Logger) (*api.AgentInfo, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "AgentInfo", arg0, arg1)
 	ret0, _ := ret[0].(*api.AgentInfo)
@@ -71,13 +71,13 @@ func (c *MockAgentRPCAPIAgentInfoCall) Return(arg0 *api.AgentInfo, arg1 error) *
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIAgentInfoCall) Do(f func(context.Context, *zap.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
+func (c *MockAgentRPCAPIAgentInfoCall) Do(f func(context.Context, *slog.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIAgentInfoCall) DoAndReturn(f func(context.Context, *zap.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
+func (c *MockAgentRPCAPIAgentInfoCall) DoAndReturn(f func(context.Context, *slog.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -121,7 +121,7 @@ func (c *MockAgentRPCAPIAgentTokenCall) DoAndReturn(f func() api.AgentToken) *Mo
 }
 
 // HandleIOError mocks base method.
-func (m *MockAgentRPCAPI) HandleIOError(arg0 *zap.Logger, arg1 string, arg2 error) error {
+func (m *MockAgentRPCAPI) HandleIOError(arg0 *slog.Logger, arg1 string, arg2 error) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HandleIOError", arg0, arg1, arg2)
 	ret0, _ := ret[0].(error)
@@ -147,19 +147,19 @@ func (c *MockAgentRPCAPIHandleIOErrorCall) Return(arg0 error) *MockAgentRPCAPIHa
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIHandleIOErrorCall) Do(f func(*zap.Logger, string, error) error) *MockAgentRPCAPIHandleIOErrorCall {
+func (c *MockAgentRPCAPIHandleIOErrorCall) Do(f func(*slog.Logger, string, error) error) *MockAgentRPCAPIHandleIOErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIHandleIOErrorCall) DoAndReturn(f func(*zap.Logger, string, error) error) *MockAgentRPCAPIHandleIOErrorCall {
+func (c *MockAgentRPCAPIHandleIOErrorCall) DoAndReturn(f func(*slog.Logger, string, error) error) *MockAgentRPCAPIHandleIOErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAgentRPCAPI) HandleProcessingError(arg0 *zap.Logger, arg1 string, arg2 error, arg3 ...fieldz.Field) {
+func (m *MockAgentRPCAPI) HandleProcessingError(arg0 *slog.Logger, arg1 string, arg2 error, arg3 ...fieldz.Field) {
 	m.ctrl.T.Helper()
 	varargs := []any{arg0, arg1, arg2}
 	for _, a := range arg3 {
@@ -188,22 +188,22 @@ func (c *MockAgentRPCAPIHandleProcessingErrorCall) Return() *MockAgentRPCAPIHand
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIHandleProcessingErrorCall) Do(f func(*zap.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (c *MockAgentRPCAPIHandleProcessingErrorCall) Do(f func(*slog.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(*zap.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (c *MockAgentRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(*slog.Logger, string, error, ...fieldz.Field)) *MockAgentRPCAPIHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Log mocks base method.
-func (m *MockAgentRPCAPI) Log() *zap.Logger {
+func (m *MockAgentRPCAPI) Log() *slog.Logger {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Log")
-	ret0, _ := ret[0].(*zap.Logger)
+	ret0, _ := ret[0].(*slog.Logger)
 	return ret0
 }
 
@@ -220,19 +220,19 @@ type MockAgentRPCAPILogCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAgentRPCAPILogCall) Return(arg0 *zap.Logger) *MockAgentRPCAPILogCall {
+func (c *MockAgentRPCAPILogCall) Return(arg0 *slog.Logger) *MockAgentRPCAPILogCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPILogCall) Do(f func() *zap.Logger) *MockAgentRPCAPILogCall {
+func (c *MockAgentRPCAPILogCall) Do(f func() *slog.Logger) *MockAgentRPCAPILogCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPILogCall) DoAndReturn(f func() *zap.Logger) *MockAgentRPCAPILogCall {
+func (c *MockAgentRPCAPILogCall) DoAndReturn(f func() *slog.Logger) *MockAgentRPCAPILogCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

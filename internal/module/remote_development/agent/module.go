@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development"
@@ -10,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 )
 
 type remoteDevReconciler interface {
@@ -19,7 +19,7 @@ type remoteDevReconciler interface {
 }
 
 type module struct {
-	log               *zap.Logger
+	log               *slog.Logger
 	api               modagent.API
 	reconcilerFactory func(ctx context.Context) (remoteDevReconciler, error)
 }

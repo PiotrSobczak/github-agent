@@ -1,11 +1,12 @@
 package metric
 
 import (
+	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 )
 
 func Register(registerer prometheus.Registerer, toRegister ...prometheus.Collector) error {
@@ -17,8 +18,8 @@ func Register(registerer prometheus.Registerer, toRegister ...prometheus.Collect
 	return nil
 }
 
-type OtelErrorHandler zap.Logger
+type OtelErrorHandler slog.Logger
 
 func (h *OtelErrorHandler) Handle(err error) {
-	(*zap.Logger)(h).Warn("OpenTelemetry error", logz.Error(err))
+	(*slog.Logger)(h).LogAttrs(context.Background(), slog.LevelWarn, "OpenTelemetry error", logz.Error(err))
 }

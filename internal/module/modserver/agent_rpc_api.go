@@ -2,11 +2,11 @@ package modserver
 
 import (
 	"context"
+	"log/slog"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -26,7 +26,7 @@ type AgentRPCAPI interface {
 	// Returns a gRPC-compatible error.
 	// Returns an error with the Unavailable code if there was a retriable error.
 	// If there was an error, it takes care of tracking it via HandleProcessingError().
-	AgentInfo(ctx context.Context, log *zap.Logger) (*api.AgentInfo, error)
+	AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error)
 }
 
 type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRPCAPI, error)

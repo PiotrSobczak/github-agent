@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
-	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -48,14 +48,14 @@ func (h *findHandle) Done(ctx context.Context) {
 }
 
 type Registry struct {
-	log *zap.Logger
+	log *slog.Logger
 
 	mu           sync.Mutex
 	findRequests map[*findTunnelRequest]struct{}
 	tuns         map[*tunserver.TunnelImpl]struct{}
 }
 
-func NewRegistry(log *zap.Logger) *Registry {
+func NewRegistry(log *slog.Logger) *Registry {
 	return &Registry{
 		log:          log,
 		findRequests: make(map[*findTunnelRequest]struct{}),

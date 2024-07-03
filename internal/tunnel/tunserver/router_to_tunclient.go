@@ -2,12 +2,12 @@ package tunserver
 
 import (
 	"io"
+	"log/slog"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
-	"go.uber.org/zap"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -91,12 +91,12 @@ func removeReservedHeaders(stream grpc.ServerStream) grpc.ServerStream {
 }
 
 type wrappingCallback struct {
-	log    *zap.Logger
+	log    *slog.Logger
 	rpcAPI modshared.RPCAPI
 	stream grpc.ServerStream
 }
 
-func newWrappingCallback(log *zap.Logger, rpcAPI modshared.RPCAPI, stream grpc.ServerStream) *wrappingCallback {
+func newWrappingCallback(log *slog.Logger, rpcAPI modshared.RPCAPI, stream grpc.ServerStream) *wrappingCallback {
 	return &wrappingCallback{
 		log:    log,
 		rpcAPI: rpcAPI,

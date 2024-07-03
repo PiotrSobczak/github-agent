@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"maps"
 	"reflect"
 	"regexp"
@@ -24,7 +25,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
 )
@@ -55,7 +55,7 @@ type SentryHub interface {
 }
 
 type serverAPI struct {
-	log               *zap.Logger
+	log               *slog.Logger
 	Hub               SentryHub
 	redisClient       rueidis.Client
 	gitPushEvent      syncz.Subscriptions[*event.GitPushEvent]
@@ -63,7 +63,7 @@ type serverAPI struct {
 	agentInfoResolver modserver.AgentInfoResolver
 }
 
-func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
+func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
 	return &serverAPI{
 		log:         log,
 		Hub:         hub,
@@ -79,7 +79,7 @@ func newServerAPI(log *zap.Logger, hub SentryHub, redisClient rueidis.Client, ag
 	}
 }
 
-func (a *serverAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *serverAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(ctx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
@@ -148,7 +148,7 @@ func redisProtoUnmarshal(payload string) (proto.Message, error) {
 	return a.UnmarshalNew()
 }
 
-func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *zap.Logger, msg string, err error, agentInfoResolver modserver.AgentInfoResolver, fields ...fieldz.Field) {
+func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), log *slog.Logger, msg string, err error, agentInfoResolver modserver.AgentInfoResolver, fields ...fieldz.Field) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return
@@ -158,12 +158,12 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		msg = "An error occurred"
 	}
 	var ue errz.UserError
-	zapFields := logz.ToZapFields(fields, logz.Error(err))
+	slogAttrs := logz.ToSlogAttrs(fields, logz.Error(err))
 	isUserError := errors.As(err, &ue)
 	if isUserError {
 		// TODO Don't log it, send it somewhere the user can see it https://gitlab.com/gitlab-org/gitlab/-/issues/277323
 		// Log at Info for now.
-		log.Info(msg, zapFields...)
+		log.Info(msg, slogAttrs...)
 	} else {
 		// FIXME: this should be moved to capture once we do not resolve agent information implicitly for all HandleProcessError calls.
 		agentID := func() int64 {
@@ -189,7 +189,7 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 			maps.Copy(extraData, agentInfo)
 		}
 
-		log.Error(msg, zapFields...)
+		log.Error(msg, slogAttrs...)
 
 		h, transaction := hub()
 		capture(ctx, h, transaction, agentID, msg, err, extraData)
@@ -238,7 +238,7 @@ type errReporterWithoutAgentInfos struct {
 	hub SentryHub
 }
 
-func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	// we can safely pass a nil AgentInfoResolver here, because it won't be used with NoAgentID.
 	handleProcessingError(ctx, func() (SentryHub, string) { return r.hub, "" }, log, msg, err, nil, fields...)
 }

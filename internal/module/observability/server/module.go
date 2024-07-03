@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -9,11 +10,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
-	"go.uber.org/zap"
 )
 
 type module struct {
-	log           *zap.Logger
+	log           *slog.Logger
 	api           modshared.API
 	cfg           *kascfg.ObservabilityCF
 	listener      func() (net.Listener, error)

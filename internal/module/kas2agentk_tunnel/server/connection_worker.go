@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"time"
 
@@ -26,7 +27,6 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -45,7 +45,7 @@ type AgentConnPool interface {
 }
 
 type connWorker struct {
-	log                  *zap.Logger
+	log                  *slog.Logger
 	api                  modserver.API
 	minIdleConnections   int32
 	maxConnections       int32

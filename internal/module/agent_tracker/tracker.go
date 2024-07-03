@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"sync"
 	"time"
@@ -13,7 +14,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 )
@@ -55,7 +55,7 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	log      *zap.Logger
+	log      *slog.Logger
 	errRep   errz.ErrReporter
 	ttl      time.Duration
 	gcPeriod time.Duration
@@ -72,7 +72,7 @@ type RedisTracker struct {
 	connectionsByAgentVersion redistool.ExpiringHash[string, int64] // agentVersion -> connectionId -> hash
 }
 
-func NewRedisTracker(log *zap.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
+func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
 	ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
 	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true, log)
 	if err != nil {
@@ -125,10 +125,6 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 	}
 }
 
-func Expires(t time.Time) zap.Field {
-	return zap.Time("expires", t.UTC())
-}
-
 func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
 	err := info.ValidateAll()
 	if err != nil {
@@ -145,7 +141,7 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
 	t.log.Info("Registering agent",
-		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), Expires(exp),
+		logz.AgentID(info.AgentId), logz.AgentVersion(info.AgentMeta.Version), logz.Expires(exp),
 		logz.PodName(info.AgentMeta.PodName), logz.PodNamespace(info.AgentMeta.PodNamespace))
 
 	var wg errgroup.Group

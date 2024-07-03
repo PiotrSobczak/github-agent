@@ -44,7 +44,6 @@ go_library(
         "@io_k8s_client_go//dynamic",
         "@io_k8s_client_go//dynamic/dynamicinformer",
         "@io_k8s_client_go//tools/cache",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -71,6 +70,5 @@ go_custom_test(
         "@com_github_stretchr_testify//suite",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//zaptest",
     ],
 )

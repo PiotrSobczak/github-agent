@@ -3,6 +3,7 @@ package agent
 import (
 	"crypto/tls"
 	"fmt"
+	"log/slog"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -11,12 +12,11 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 )
 
 type Factory struct {
-	LogLevel            zap.AtomicLevel
-	GRPCLogLevel        zap.AtomicLevel
+	LogLevel            *slog.LevelVar
+	GRPCLogLevel        *slog.LevelVar
 	DefaultGRPCLogLevel agentcfg.LogLevelEnum
 	Gatherer            prometheus.Gatherer
 	Registerer          prometheus.Registerer

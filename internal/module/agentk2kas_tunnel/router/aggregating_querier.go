@@ -2,6 +2,7 @@ package router
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -12,7 +13,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 )
 
 type pollingContext struct {
@@ -32,7 +32,7 @@ func (c *pollingContext) isExpired(before time.Time) bool {
 
 // AggregatingQuerier groups polling requests.
 type AggregatingQuerier struct {
-	log        *zap.Logger
+	log        *slog.Logger
 	delegate   Querier
 	api        modshared.API
 	tracer     trace.Tracer
@@ -43,7 +43,7 @@ type AggregatingQuerier struct {
 	listeners map[int64]*pollingContext
 }
 
-func NewAggregatingQuerier(log *zap.Logger, delegate Querier, api modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
+func NewAggregatingQuerier(log *slog.Logger, delegate Querier, api modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
 	return &AggregatingQuerier{
 		log:        log,
 		delegate:   delegate,

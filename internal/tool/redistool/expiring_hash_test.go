@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.opentelemetry.io/otel/attribute"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -161,7 +161,7 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 			}),
 	)
 
-	hash, err := NewRedisExpiringHash("test", client, s2s, s2s, ttl, meter, true, zaptest.NewLogger(t))
+	hash, err := NewRedisExpiringHash("test", client, s2s, s2s, ttl, meter, true, testhelpers.NewLogger(t))
 	require.NoError(t, err)
 	err = hash.SetEX(context.Background(), "1", "key", nil, time.Now().Add(1*time.Hour))
 	require.NoError(t, err)
@@ -388,7 +388,7 @@ func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64],
 	strToStr := func(key string) string {
 		return key
 	}
-	hash, err := NewRedisExpiringHash("test", client, strToStr, int64ToStr, ttl, meter, true, zaptest.NewLogger(t))
+	hash, err := NewRedisExpiringHash("test", client, strToStr, int64ToStr, ttl, meter, true, testhelpers.NewLogger(t))
 	require.NoError(t, err)
 	return client, hash, key, []byte{1, 2, 3}, gcCounterMock
 }

@@ -4,256 +4,248 @@ package logz
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
+	"log/slog"
 	"net"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-func ToZapField(field fieldz.Field) zap.Field {
-	return zap.Any(field.Key, field.Value)
-}
-
-// ToZapFields converts fieldz.Field to zap.Field
-// This function is useful to easily log all fieldz.Field.
-// The fieldz.AgentIDFieldName is ignored because
-// our loggers are already equipped with agent ids and we
-// do not want to duplicate the key in the log message.
-func ToZapFields(fields []fieldz.Field, extraZapFields ...zap.Field) []zap.Field {
-	zapFields := make([]zap.Field, 0, len(fields)+len(extraZapFields))
-	for _, field := range fields {
-		if field.Key == fieldz.AgentIDFieldName {
-			continue
-		}
-		zapFields = append(zapFields, ToZapField(field))
-	}
-	zapFields = append(zapFields, extraZapFields...)
-	return zapFields
-}
-
-func NetAddressFromAddr(addr net.Addr) zap.Field {
+func NetAddressFromAddr(addr net.Addr) slog.Attr {
 	return NetAddress(addr.String())
 }
 
-func NetNetworkFromAddr(addr net.Addr) zap.Field {
+func NetNetworkFromAddr(addr net.Addr) slog.Attr {
 	return NetNetwork(addr.Network())
 }
 
-func NetAddress(listenAddress string) zap.Field {
-	return zap.String("net_address", listenAddress)
+func NetAddress(listenAddress string) slog.Attr {
+	return slog.String("net_address", listenAddress)
 }
 
-func NetNetwork(listenNetwork string) zap.Field {
-	return zap.String("net_network", listenNetwork)
+func NetNetwork(listenNetwork string) slog.Attr {
+	return slog.String("net_network", listenNetwork)
 }
 
-func IsWebSocket(isWebSocket bool) zap.Field {
-	return zap.Bool("is_websocket", isWebSocket)
+func IsWebSocket(isWebSocket bool) slog.Attr {
+	return slog.Bool("is_websocket", isWebSocket)
 }
 
-func AgentID(agentID int64) zap.Field {
-	return zap.Int64(fieldz.AgentIDFieldName, agentID)
+func AgentID(agentID int64) slog.Attr {
+	return slog.Int64(fieldz.AgentIDFieldName, agentID)
 }
 
-func AgentVersion(agentVersion string) zap.Field {
-	return zap.String("agent_version", agentVersion)
+func AgentVersion(agentVersion string) slog.Attr {
+	return slog.String("agent_version", agentVersion)
 }
 
-func CommitID(commitID string) zap.Field {
-	return zap.String("commit_id", commitID)
+func CommitID(commitID string) slog.Attr {
+	return slog.String("commit_id", commitID)
 }
 
 // ProjectID is the human-readable GitLab project path (e.g. gitlab-org/gitlab).
-func ProjectID(projectID string) zap.Field {
-	return zap.String("project_id", projectID)
+func ProjectID(projectID string) slog.Attr {
+	return slog.String("project_id", projectID)
 }
 
-func TraceIDFromContext(ctx context.Context) zap.Field {
+func TraceIDFromContext(ctx context.Context) slog.Attr {
 	return TraceID(trace.SpanContextFromContext(ctx).TraceID())
 }
 
-func TraceID(traceID trace.TraceID) zap.Field {
+func TraceID(traceID trace.TraceID) slog.Attr {
 	if !traceID.IsValid() {
-		return zap.Skip()
+		return slog.Attr{}
 	}
-	return zap.String("trace_id", traceID.String())
+	return slog.String("trace_id", traceID.String())
 }
 
 // Use for any keys in Redis.
-func RedisKey(key []byte) zap.Field {
-	return zap.Binary("redis_key", key)
+func RedisKey(key []byte) slog.Attr {
+	return LazyValue("redis_key", func() slog.Value {
+		return slog.StringValue(base64.StdEncoding.EncodeToString(key))
+	})
 }
 
 // Use for any integer counters.
-func U64Count(count uint64) zap.Field {
-	return zap.Uint64("count", count)
+func U64Count(count uint64) slog.Attr {
+	return slog.Uint64("count", count)
 }
 
 // Use for any integer counters.
-func TokenLimit(limit uint64) zap.Field {
-	return zap.Uint64("token_limit", limit)
+func TokenLimit(limit uint64) slog.Attr {
+	return slog.Uint64("token_limit", limit)
 }
 
-func RemovedHashKeys(n int) zap.Field {
-	return zap.Int("removed_hash_keys", n)
+func RemovedHashKeys(n int) slog.Attr {
+	return slog.Int("removed_hash_keys", n)
 }
 
 // GitLab-kas or agentk module name.
-func ModuleName(name string) zap.Field {
-	return zap.String("mod_name", name)
+func ModuleName(name string) slog.Attr {
+	return slog.String("mod_name", name)
 }
 
-func GatewayURL(gatewayURL string) zap.Field {
-	return zap.String("gateway_url", gatewayURL)
+func GatewayURL(gatewayURL string) slog.Attr {
+	return slog.String("gateway_url", gatewayURL)
 }
 
-func PoolConnectionURL(poolConnURL string) zap.Field {
-	return zap.String("pool_conn_url", poolConnURL)
+func PoolConnectionURL(poolConnURL string) slog.Attr {
+	return slog.String("pool_conn_url", poolConnURL)
 }
 
-func URLPathPrefix(urlPrefix string) zap.Field {
-	return zap.String("url_path_prefix", urlPrefix)
+func URLPathPrefix(urlPrefix string) slog.Attr {
+	return slog.String("url_path_prefix", urlPrefix)
 }
 
-func URL(url string) zap.Field {
-	return zap.String("url", url)
+func URL(url string) slog.Attr {
+	return slog.String("url", url)
 }
 
-func URLPath(url string) zap.Field {
-	return zap.String("url_path", url)
+func URLPath(url string) slog.Attr {
+	return slog.String("url_path", url)
 }
 
-func GRPCService(service string) zap.Field {
-	return zap.String("grpc_service", service)
+func GRPCService(service string) slog.Attr {
+	return slog.String("grpc_service", service)
 }
 
-func GRPCMethod(method string) zap.Field {
-	return zap.String("grpc_method", method)
+func GRPCMethod(method string) slog.Attr {
+	return slog.String("grpc_method", method)
 }
 
-func VulnerabilitiesCount(n int) zap.Field {
-	return zap.Int("vulnerabilities_count", n)
+func VulnerabilitiesCount(n int) slog.Attr {
+	return slog.Int("vulnerabilities_count", n)
 }
 
-func Error(err error) zap.Field {
-	return zap.Error(err) //nolint:forbidigo
+func Error(err error) slog.Attr {
+	return LazyValue("error", func() slog.Value {
+		return slog.StringValue(err.Error())
+	})
 }
 
-func WorkspaceName(name string) zap.Field {
-	return zap.String("workspace_name", name)
+func WorkspaceName(name string) slog.Attr {
+	return slog.String("workspace_name", name)
 }
 
-func WorkspaceNamespace(namespace string) zap.Field {
-	return zap.String("workspace_namespace", namespace)
+func WorkspaceNamespace(namespace string) slog.Attr {
+	return slog.String("workspace_namespace", namespace)
 }
 
-func StatusCode(code int32) zap.Field {
-	return zap.Int32("status_code", code)
+func StatusCode(code int32) slog.Attr {
+	return slog.Int64("status_code", int64(code))
 }
 
-func RequestID(requestID string) zap.Field {
-	return zap.String("request_id", requestID)
+func RequestID(requestID string) slog.Attr {
+	return slog.String("request_id", requestID)
 }
 
-func DurationInMilliseconds(duration time.Duration) zap.Field {
-	return zap.Int64("duration_in_ms", duration.Milliseconds())
+func DurationInMilliseconds(duration time.Duration) slog.Attr {
+	return slog.Int64("duration_in_ms", duration.Milliseconds())
 }
 
-func PayloadSizeInBytes(size int) zap.Field {
-	return zap.Int("payload_size_in_bytes", size)
+func PayloadSizeInBytes(size int) slog.Attr {
+	return slog.Int("payload_size_in_bytes", size)
 }
 
-func WorkspaceDataCount(count int) zap.Field {
-	return zap.Int("workspace_data_count", count)
+func WorkspaceDataCount(count int) slog.Attr {
+	return slog.Int("workspace_data_count", count)
 }
 
-func ProtoJSONValue(key string, value proto.Message) zap.Field {
-	return zap.Inline(zapcore.ObjectMarshalerFunc(func(encoder zapcore.ObjectEncoder) error {
+func ProtoJSONValue(key string, value proto.Message) slog.Attr {
+	return LazyValue(key, func() slog.Value {
 		data, err := protojson.Marshal(value)
 		if err != nil {
-			return err
+			return slog.StringValue(fmt.Sprintf("failed to marshal proto: %v", err))
 		}
-		encoder.AddByteString(key, data)
-		return nil
-	}))
+		return slog.StringValue(string(data))
+	})
 }
 
-func TargetNamespace(namespace string) zap.Field {
-	return zap.String("target_namespace", namespace)
+func TargetNamespace(namespace string) slog.Attr {
+	return slog.String("target_namespace", namespace)
 }
 
-func PodName(podName string) zap.Field {
-	return zap.String("pod_name", podName)
+func PodName(podName string) slog.Attr {
+	return slog.String("pod_name", podName)
 }
 
-func PodNamespace(podNamespace string) zap.Field {
-	return zap.String("pod_namespace", podNamespace)
+func PodNamespace(podNamespace string) slog.Attr {
+	return slog.String("pod_namespace", podNamespace)
 }
 
-func PodStatus(podStatus string) zap.Field {
-	return zap.String("pod_status", podStatus)
+func PodStatus(podStatus string) slog.Attr {
+	return slog.String("pod_status", podStatus)
 }
 
-func NamespacedName(n string) zap.Field {
-	return zap.String("namespaced_name", n)
+func NamespacedName(n string) slog.Attr {
+	return slog.String("namespaced_name", n)
 }
 
-func ProjectsToReconcile(p []string) zap.Field {
-	return zap.Strings("projects_to_reconcile", p)
+func ProjectsToReconcile(p []string) slog.Attr {
+	return Strings("projects_to_reconcile", p)
 }
 
-func GitRepositoryURL(url string) zap.Field {
-	return zap.String("gitrepository_url", url)
+func GitRepositoryURL(url string) slog.Attr {
+	return slog.String("gitrepository_url", url)
 }
 
-func ObjectKey(obj interface{}) zap.Field {
-	return zap.Inline(zapcore.ObjectMarshalerFunc(func(encoder zapcore.ObjectEncoder) error {
-		if k, ok := obj.(string); ok {
-			encoder.AddString("object_key", k)
-			return nil
-		}
-		return fmt.Errorf("unable to log object key as string, because got %[1]T: %[1]v", obj)
-	}))
+func ObjectKey(obj interface{}) slog.Attr {
+	k, ok := obj.(string)
+	if !ok {
+		k = fmt.Sprintf("unable to log object key as string, because got %[1]T: %[1]v", obj)
+	}
+	return slog.String("object_key", k)
 }
 
-func K8sGroup(groupName string) zap.Field {
-	return zap.String("k8s_group", groupName)
+func K8sGroup(groupName string) slog.Attr {
+	return slog.String("k8s_group", groupName)
 }
 
-func K8sResource(resourceName string) zap.Field {
-	return zap.String("k8s_resource", resourceName)
+func K8sResource(resourceName string) slog.Attr {
+	return slog.String("k8s_resource", resourceName)
 }
 
-func InventoryName(name string) zap.Field {
-	return zap.String("inventory_name", name)
+func InventoryName(name string) slog.Attr {
+	return slog.String("inventory_name", name)
 }
 
-func InventoryNamespace(namespace string) zap.Field {
-	return zap.String("inventory_namespace", namespace)
+func InventoryNamespace(namespace string) slog.Attr {
+	return slog.String("inventory_namespace", namespace)
 }
 
-func K8sObjectName(name string) zap.Field {
-	return zap.String("object_name", name)
+func K8sObjectName(name string) slog.Attr {
+	return slog.String("object_name", name)
 }
 
-func TunnelsByAgent(numTunnels int) zap.Field {
-	return zap.Int("tunnels_by_agent", numTunnels)
+func TunnelsByAgent(numTunnels int) slog.Attr {
+	return slog.Int("tunnels_by_agent", numTunnels)
 }
 
-func FullReconciliationInterval(interval time.Duration) zap.Field {
-	return zap.Duration("full_reconciliation_interval", interval)
+func FullReconciliationInterval(interval time.Duration) slog.Attr {
+	return slog.Duration("full_reconciliation_interval", interval)
 }
 
-func PartialReconciliationInterval(interval time.Duration) zap.Field {
-	return zap.Duration("partial_reconciliation_interval", interval)
+func PartialReconciliationInterval(interval time.Duration) slog.Attr {
+	return slog.Duration("partial_reconciliation_interval", interval)
 }
 
-func LabelSelector(selector string) zap.Field {
-	return zap.String("label_selector", selector)
+func LabelSelector(selector string) slog.Attr {
+	return slog.String("label_selector", selector)
+}
+
+func ExpiringHashName(n string) slog.Attr {
+	return slog.String("expiring_hash", n)
+}
+
+func Expires(t time.Time) slog.Attr {
+	return slog.Time("expires", t.UTC())
+}
+
+func TTL(d time.Duration) slog.Attr {
+	return slog.Duration("ttl", d)
 }

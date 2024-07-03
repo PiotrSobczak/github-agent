@@ -2,6 +2,7 @@ package kasapp
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 
 	"github.com/getsentry/sentry-go"
@@ -11,7 +12,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 )
 
 type serverRPCAPI struct {
@@ -29,11 +29,11 @@ type serverRPCAPI struct {
 	transaction   string
 }
 
-func (a *serverRPCAPI) HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *serverRPCAPI) HandleProcessingError(log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(a.StreamCtx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
-func (a *serverRPCAPI) HandleIOError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPI) HandleIOError(log *slog.Logger, msg string, err error) error {
 	// The problem is almost certainly with the client's connection.
 	// Still log it on Debug.
 	log.Debug(msg, logz.Error(err))
@@ -59,7 +59,7 @@ func (a *serverRPCAPI) hubOnce() {
 }
 
 type serverRPCAPIFactory struct {
-	log               *zap.Logger
+	log               *slog.Logger
 	sentryHub         *sentry.Hub
 	agentInfoResolver modserver.AgentInfoResolver
 }

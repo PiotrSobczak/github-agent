@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -14,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
@@ -68,7 +68,7 @@ type GatewayFinder interface {
 
 type gatewayFinder struct {
 	outgoingCtx           context.Context
-	log                   *zap.Logger
+	log                   *slog.Logger
 	gatewayPool           grpctool.PoolInterface
 	gatewayQuerier        PollingGatewayURLQuerier
 	api                   modshared.API
@@ -88,7 +88,7 @@ type gatewayFinder struct {
 	done        bool                   // successfully done searching
 }
 
-func NewGatewayFinder(outgoingCtx context.Context, log *zap.Logger, gatewayPool grpctool.PoolInterface,
+func NewGatewayFinder(outgoingCtx context.Context, log *slog.Logger, gatewayPool grpctool.PoolInterface,
 	gatewayQuerier PollingGatewayURLQuerier, api modshared.API, fullMethod string,
 	ownPrivateAPIURL string, agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
 	return &gatewayFinder{

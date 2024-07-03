@@ -3,6 +3,7 @@ package tunserver
 import (
 	"context"
 	"io"
+	"log/slog"
 	"net"
 	"testing"
 	"time"
@@ -18,8 +19,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -89,7 +88,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -167,7 +166,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -196,7 +195,7 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 	tun := NewMockTunnel(ctrl)
 	tun.EXPECT().
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
 			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
 			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
@@ -229,8 +228,8 @@ func verifyHeaderAndTrailer(t *testing.T, stream grpc.ClientStream, responseMD, 
 	mdContains(t, trailersMD, stream.Trailer())
 }
 
-func forwardStream(t *testing.T, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
-	return func(log *zap.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
+func forwardStream(t *testing.T, payloadMD metadata.MD, payloadReq *test.Request, response *test.Response, responseMD, trailersMD metadata.MD) func(*slog.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error {
+	return func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 		verifyMeta(t, incomingStream, payloadMD)
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)
@@ -262,7 +261,7 @@ func mdContains(t *testing.T, expectedMd metadata.MD, actualMd metadata.MD) {
 func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.TestingClient)) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
@@ -297,7 +296,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rp := NewMockRouterPlugin(ctrl)
 	rp.EXPECT().
 		FindReadyGateway(gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, log *zap.Logger, method string) (ReadyGateway, *zap.Logger, int64, error) {
+		DoAndReturn(func(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64, error) {
 			gf := NewGatewayFinder(
 				ctx,
 				log,

@@ -3,6 +3,7 @@ package kasapp
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strconv"
 	"testing"
 
@@ -19,8 +20,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
 )
@@ -88,8 +87,8 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
 	apiObj.HandleProcessingError(context.Background(), log, "Bla", err)
 }
 
-func setupAPI(t *testing.T) (context.Context, *zap.Logger, *MockSentryHub, *serverAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
-	log := zaptest.NewLogger(t)
+func setupAPI(t *testing.T) (context.Context, *slog.Logger, *MockSentryHub, *serverAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
+	log := testhelpers.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)

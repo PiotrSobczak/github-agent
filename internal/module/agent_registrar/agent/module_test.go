@@ -10,7 +10,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	"k8s.io/client-go/kubernetes/fake"
 )
@@ -32,7 +31,7 @@ func TestModule_Run(t *testing.T) {
 	)
 
 	m := &module{
-		Log:         zaptest.NewLogger(t),
+		Log:         testhelpers.NewLogger(t),
 		AgentMeta:   &entity.AgentMeta{KubernetesVersion: &entity.KubernetesVersion{}},
 		PodID:       rand.Int64(),
 		PollConfig:  testhelpers.NewPollConfig(0),

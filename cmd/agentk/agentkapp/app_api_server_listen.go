@@ -3,6 +3,7 @@ package agentkapp
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"time"
 
@@ -14,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
 )
@@ -29,7 +29,7 @@ const (
 // - in-memory. This is the case when agentk connects to kas.
 // - exposed on an address. This is the case when kas connects to agentk.
 type listenAPIServer struct {
-	log                          *zap.Logger
+	log                          *slog.Logger
 	listenNetwork, listenAddress string
 	certFile, keyFile            string
 
@@ -37,7 +37,7 @@ type listenAPIServer struct {
 	server    *grpc.Server
 }
 
-func newListenAPIServer(log *zap.Logger, ot *obsTools, factory modshared.RPCAPIFactory,
+func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPIFactory,
 	listenNetwork, listenAddress, certFile, keyFile,
 	jwtSecretFile, jwtIssuer, jwtAudience string) (*listenAPIServer, error) {
 
@@ -51,7 +51,7 @@ func newListenAPIServer(log *zap.Logger, ot *obsTools, factory modshared.RPCAPIF
 		return nil, fmt.Errorf("API auth secret file: %w", err)
 	}
 
-	jwtAuther := grpctool.NewEdDSAJWTAuther(jwtSecret, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewEdDSAJWTAuther(jwtSecret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 

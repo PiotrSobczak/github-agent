@@ -3,6 +3,7 @@ package router
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
@@ -10,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -34,7 +34,7 @@ type Plugin struct {
 	TunnelFindTimeout     time.Duration
 }
 
-func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method string) (tunserver.ReadyGateway, *zap.Logger, int64 /* agentID */, error) {
+func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway, *slog.Logger, int64 /* agentID */, error) {
 	gf := tunserver.NewGatewayFinder(
 		ctx,
 		log,
@@ -66,7 +66,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method s
 	return rg, log, modshared.NoAgentID, nil
 }
 
-func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *zap.Logger, tunserver.FindHandle, error) {
+func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *slog.Logger, tunserver.FindHandle, error) {
 	ctx := stream.Context()
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGRPCMethod(sts.Method())

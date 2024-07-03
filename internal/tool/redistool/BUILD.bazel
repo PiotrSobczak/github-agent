@@ -31,7 +31,6 @@ go_library(
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -61,7 +60,5 @@ go_custom_test(
         "@io_opentelemetry_go_otel_metric//noop",
         "@org_golang_google_protobuf//proto",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//:zap",
-        "@org_uber_go_zap//zaptest",
     ],
 )

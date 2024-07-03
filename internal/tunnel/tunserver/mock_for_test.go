@@ -11,12 +11,12 @@ package tunserver
 
 import (
 	context "context"
+	slog "log/slog"
 	reflect "reflect"
 
 	modshared "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	gomock "go.uber.org/mock/gomock"
-	zap "go.uber.org/zap"
 	status "google.golang.org/genproto/googleapis/rpc/status"
 	grpc "google.golang.org/grpc"
 )
@@ -256,7 +256,7 @@ func (c *MockTunnelDoneCall) DoAndReturn(f func(context.Context)) *MockTunnelDon
 }
 
 // ForwardStream mocks base method.
-func (m *MockTunnel) ForwardStream(arg0 *zap.Logger, arg1 modshared.RPCAPI, arg2 grpc.ServerStream, arg3 DataCallback) error {
+func (m *MockTunnel) ForwardStream(arg0 *slog.Logger, arg1 modshared.RPCAPI, arg2 grpc.ServerStream, arg3 DataCallback) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "ForwardStream", arg0, arg1, arg2, arg3)
 	ret0, _ := ret[0].(error)
@@ -282,13 +282,13 @@ func (c *MockTunnelForwardStreamCall) Return(arg0 error) *MockTunnelForwardStrea
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTunnelForwardStreamCall) Do(f func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
+func (c *MockTunnelForwardStreamCall) Do(f func(*slog.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTunnelForwardStreamCall) DoAndReturn(f func(*zap.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
+func (c *MockTunnelForwardStreamCall) DoAndReturn(f func(*slog.Logger, modshared.RPCAPI, grpc.ServerStream, DataCallback) error) *MockTunnelForwardStreamCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -512,11 +512,11 @@ func (m *MockRouterPlugin) EXPECT() *MockRouterPluginMockRecorder {
 }
 
 // FindReadyGateway mocks base method.
-func (m *MockRouterPlugin) FindReadyGateway(arg0 context.Context, arg1 *zap.Logger, arg2 string) (ReadyGateway, *zap.Logger, int64, error) {
+func (m *MockRouterPlugin) FindReadyGateway(arg0 context.Context, arg1 *slog.Logger, arg2 string) (ReadyGateway, *slog.Logger, int64, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindReadyGateway", arg0, arg1, arg2)
 	ret0, _ := ret[0].(ReadyGateway)
-	ret1, _ := ret[1].(*zap.Logger)
+	ret1, _ := ret[1].(*slog.Logger)
 	ret2, _ := ret[2].(int64)
 	ret3, _ := ret[3].(error)
 	return ret0, ret1, ret2, ret3
@@ -535,29 +535,29 @@ type MockRouterPluginFindReadyGatewayCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginFindReadyGatewayCall) Return(arg0 ReadyGateway, arg1 *zap.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall) Return(arg0 ReadyGateway, arg1 *slog.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginFindReadyGatewayCall) Do(f func(context.Context, *zap.Logger, string) (ReadyGateway, *zap.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall) Do(f func(context.Context, *slog.Logger, string) (ReadyGateway, *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginFindReadyGatewayCall) DoAndReturn(f func(context.Context, *zap.Logger, string) (ReadyGateway, *zap.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall) DoAndReturn(f func(context.Context, *slog.Logger, string) (ReadyGateway, *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // FindTunnel mocks base method.
-func (m *MockRouterPlugin) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error) {
+func (m *MockRouterPlugin) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindTunnel", arg0, arg1)
 	ret0, _ := ret[0].(bool)
-	ret1, _ := ret[1].(*zap.Logger)
+	ret1, _ := ret[1].(*slog.Logger)
 	ret2, _ := ret[2].(FindHandle)
 	ret3, _ := ret[3].(error)
 	return ret0, ret1, ret2, ret3
@@ -576,19 +576,19 @@ type MockRouterPluginFindTunnelCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginFindTunnelCall) Return(arg0 bool, arg1 *zap.Logger, arg2 FindHandle, arg3 error) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall) Return(arg0 bool, arg1 *slog.Logger, arg2 FindHandle, arg3 error) *MockRouterPluginFindTunnelCall {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginFindTunnelCall) Do(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall) Do(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

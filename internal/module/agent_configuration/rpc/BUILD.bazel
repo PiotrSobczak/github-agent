@@ -32,7 +32,6 @@ go_library(
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
         "@org_golang_google_protobuf//types/known/anypb",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -49,6 +48,5 @@ go_custom_test(
         "@com_github_stretchr_testify//assert",
         "@org_golang_google_protobuf//testing/protocmp",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//zaptest",
     ],
 )

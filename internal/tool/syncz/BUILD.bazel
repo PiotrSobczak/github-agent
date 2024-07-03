@@ -16,7 +16,6 @@ go_library(
     deps = [
         "@io_k8s_apimachinery//pkg/util/wait",
         "@org_golang_google_protobuf//proto",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -32,11 +31,10 @@ go_custom_test(
     ],
     embed = [":syncz"],
     deps = [
+        "//internal/tool/testing/testhelpers",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//:zap",
-        "@org_uber_go_zap//zaptest",
     ],
 )

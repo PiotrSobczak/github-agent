@@ -13,13 +13,13 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
-	"go.uber.org/zap/zaptest"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.ClientConnInterface, agentAPI *mock_modagent.MockAPI) (func(context.Context) error, *grpc.Server) {
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	apiServerListener := grpctool.NewDialListener()
 	apiServer := agentConstructAPIServer(ctx)
 	apiServerConn, err := agentConstructInternalServerConn(apiServerListener.DialContext)

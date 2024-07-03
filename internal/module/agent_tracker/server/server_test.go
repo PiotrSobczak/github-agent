@@ -12,8 +12,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 )
 
 var (
@@ -31,7 +31,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t))
+		Return(testhelpers.NewLogger(t))
 
 	mockTracker.EXPECT().
 		GetConnectionsByProjectID(ctx, projectID1, gomock.Any()).
@@ -74,7 +74,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t))
+		Return(testhelpers.NewLogger(t))
 
 	mockTracker.EXPECT().
 		GetConnectionsByAgentID(ctx, agentID1, gomock.Any()).
@@ -113,7 +113,7 @@ func TestServer_CountAgentsByAgentVersions(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t))
+		Return(testhelpers.NewLogger(t))
 
 	mockTracker.EXPECT().
 		CountAgentsByAgentVersions(ctx).

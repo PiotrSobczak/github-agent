@@ -3,6 +3,7 @@ package router
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strconv"
 	"strings"
 	"time"
@@ -18,7 +19,6 @@ import (
 	otelcodes "go.opentelemetry.io/otel/codes"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -60,7 +60,7 @@ type TunnelFinder interface {
 }
 
 // gatewayFinderFactory proves an indirection point for testing.
-type gatewayFinderFactory func(outgoingCtx context.Context, log *zap.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder
+type gatewayFinderFactory func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder
 
 type Plugin struct {
 	api                                       modshared.API
@@ -96,7 +96,7 @@ func NewPlugin(
 		meter,
 		tunnelFindTimeout,
 		clock.RealClock{},
-		func(outgoingCtx context.Context, log *zap.Logger, method string, agentID int64) tunserver.GatewayFinder {
+		func(outgoingCtx context.Context, log *slog.Logger, method string, agentID int64) tunserver.GatewayFinder {
 			return tunserver.NewGatewayFinder(
 				outgoingCtx,
 				log,
@@ -141,7 +141,7 @@ func newPlugin(
 	}, nil
 }
 
-func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method string) (tunserver.ReadyGateway, *zap.Logger, int64, error) {
+func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway, *slog.Logger, int64, error) {
 	startRouting := p.clock.Now()
 	findCtx, span := p.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
@@ -217,7 +217,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *zap.Logger, method s
 	return rg, log, agentID, nil
 }
 
-func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *zap.Logger, tunserver.FindHandle, error) {
+func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *slog.Logger, tunserver.FindHandle, error) {
 	ctx := stream.Context()
 	md, _ := metadata.FromIncomingContext(ctx)
 	agentID, err := agentIDFromMeta(md)

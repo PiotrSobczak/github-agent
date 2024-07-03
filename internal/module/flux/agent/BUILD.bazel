@@ -52,7 +52,6 @@ go_library(
         "@io_k8s_client_go//transport",
         "@io_k8s_client_go//util/workqueue",
         "@org_golang_google_grpc//:grpc",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -78,6 +77,7 @@ go_custom_test(
         "//internal/tool/testing/mock_k8s",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/mock_stdlib",
+        "//internal/tool/testing/testhelpers",
         "//pkg/agentcfg",
         "@com_github_fluxcd_notification_controller_api//v1:api",
         "@com_github_fluxcd_source_controller_api//v1:api",
@@ -95,6 +95,5 @@ go_custom_test(
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//metadata",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//zaptest",
     ],
 )

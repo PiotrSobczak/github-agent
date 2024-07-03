@@ -12,9 +12,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/testing/protocmp"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -71,7 +71,7 @@ func TestConfigurationIsApplied(t *testing.T) {
 			DefaultAndValidateConfiguration(cfg2),
 	)
 	a := moduleRunner{
-		log:                  zaptest.NewLogger(t),
+		log:                  testhelpers.NewLogger(t),
 		configurationWatcher: watcher,
 	}
 	run := a.RegisterModules([]modagent.Module{m})
@@ -127,7 +127,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 			DefaultAndValidateConfiguration(cfg2),
 	)
 	a := moduleRunner{
-		log:                  zaptest.NewLogger(t),
+		log:                  testhelpers.NewLogger(t),
 		configurationWatcher: watcher,
 	}
 	run := a.RegisterModules([]modagent.Module{m})

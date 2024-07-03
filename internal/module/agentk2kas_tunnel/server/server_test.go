@@ -16,7 +16,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -31,7 +30,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t)).
+		Return(testhelpers.NewLogger(t)).
 		AnyTimes()
 	s := &server{
 		tunnelHandler:          h,
@@ -62,7 +61,7 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t)).
+		Return(testhelpers.NewLogger(t)).
 		AnyTimes()
 	s := &server{
 		tunnelHandler:          h,
@@ -88,7 +87,7 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 2)
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t)).
+		Return(testhelpers.NewLogger(t)).
 		AnyTimes()
 	s := &server{
 		tunnelHandler:          h,

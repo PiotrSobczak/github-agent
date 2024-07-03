@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"time"
@@ -14,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/proto"
@@ -63,7 +63,7 @@ type ErrResp struct {
 }
 
 type InboundHTTPToOutboundGRPC struct {
-	Log                   *zap.Logger
+	Log                   *slog.Logger
 	HandleProcessingError HandleProcessingErrorFunc
 	WriteErrorResponse    WriteErrorResponse
 	MergeHeaders          MergeHeadersFunc

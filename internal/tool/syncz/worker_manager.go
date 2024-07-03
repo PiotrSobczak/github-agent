@@ -3,8 +3,8 @@ package syncz
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
@@ -19,14 +19,14 @@ type WorkerFactory[ID comparable, C any] interface {
 }
 
 type WorkerManager[ID comparable, C any] struct {
-	log           *zap.Logger
-	fld           func(ID) zap.Field
+	log           *slog.Logger
+	fld           func(ID) slog.Attr
 	workerFactory WorkerFactory[ID, C]
 	equal         func(c1, c2 C) bool
 	workers       map[ID]*workerHolder[ID, C] // source id -> worker holder instance
 }
 
-func NewWorkerManager[ID comparable, C any](log *zap.Logger, fld func(ID) zap.Field, workerFactory WorkerFactory[ID, C], equal func(c1, c2 C) bool) *WorkerManager[ID, C] {
+func NewWorkerManager[ID comparable, C any](log *slog.Logger, fld func(ID) slog.Attr, workerFactory WorkerFactory[ID, C], equal func(c1, c2 C) bool) *WorkerManager[ID, C] {
 	return &WorkerManager[ID, C]{
 		log:           log,
 		fld:           fld,
@@ -36,7 +36,7 @@ func NewWorkerManager[ID comparable, C any](log *zap.Logger, fld func(ID) zap.Fi
 	}
 }
 
-func NewProtoWorkerManager[ID comparable, C proto.Message](log *zap.Logger, fld func(ID) zap.Field, workerFactory WorkerFactory[ID, C]) *WorkerManager[ID, C] {
+func NewProtoWorkerManager[ID comparable, C proto.Message](log *slog.Logger, fld func(ID) slog.Attr, workerFactory WorkerFactory[ID, C]) *WorkerManager[ID, C] {
 	return NewWorkerManager(log, fld, workerFactory, func(c1, c2 C) bool {
 		return proto.Equal(c1, c2)
 	})

@@ -3,20 +3,18 @@ package kasapp
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"strings"
 
-	"github.com/go-logr/zapr"
+	"github.com/go-logr/logr"
 	"github.com/spf13/cobra"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/otel"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
-	"go.uber.org/zap/zapgrpc"
 	"google.golang.org/grpc/grpclog"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -42,10 +40,8 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
-	defer errz.SafeCall(log.Sync, &retErr)
-	defer errz.SafeCall(grpcLog.Sync, &retErr)
-	grpclog.SetLoggerV2(zapgrpc.NewLogger(grpcLog)) // pipe gRPC logs into zap
-	logrLogger := zapr.NewLogger(log)
+	grpclog.SetLoggerV2(grpcLog) // pipe gRPC logs into slog
+	logrLogger := logr.FromSlogHandler(log.Handler())
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 	klog.SetLogger(logrLogger)
 	otel.SetLogger(logrLogger)
@@ -99,28 +95,29 @@ func NewCommand() *cobra.Command {
 	return c
 }
 
-func loggerFromConfig(loggingCfg *kascfg.LoggingCF) (*zap.Logger, *zap.Logger, error) {
-	lockedSyncer := zapcore.Lock(logz.NoSync(os.Stderr))
-	level, err := logz.LevelFromString(loggingCfg.Level.String())
+func loggerFromConfig(loggingCfg *kascfg.LoggingCF) (*slog.Logger, *grpctool.Logger, error) {
+	var level, grpcLevel slog.Level
+	err := level.UnmarshalText([]byte(loggingCfg.Level.String()))
 	if err != nil {
 		return nil, nil, err
 	}
-	grpcLevel, err := logz.LevelFromString(loggingCfg.GrpcLevel.String())
+	err = grpcLevel.UnmarshalText([]byte(loggingCfg.GrpcLevel.String()))
 	if err != nil {
 		return nil, nil, err
 	}
-	return loggerWithLevel(level, lockedSyncer), loggerWithLevel(grpcLevel, lockedSyncer), nil
-}
+	lockedWriter := &logz.LockedWriter{
+		Writer: os.Stderr,
+	}
+	log := slog.New(slog.NewJSONHandler(lockedWriter, &slog.HandlerOptions{
+		Level: level,
+	}))
+	grpcLog := &grpctool.Logger{
+		Handler: slog.NewJSONHandler(lockedWriter, &slog.HandlerOptions{
+			Level: grpcLevel,
+		}),
+	}
 
-func loggerWithLevel(level zapcore.LevelEnabler, sync zapcore.WriteSyncer) *zap.Logger {
-	return zap.New(
-		zapcore.NewCore(
-			zapcore.NewJSONEncoder(logz.NewProductionEncoderConfig()),
-			sync,
-			level,
-		),
-		zap.ErrorOutput(sync),
-	)
+	return log, grpcLog, nil
 }
 
 func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.ConfigurationFile, error) {

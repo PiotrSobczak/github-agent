@@ -3,6 +3,7 @@ package kasapp
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"time"
 
@@ -16,20 +17,19 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
 )
 
 type apiServer struct {
-	log       *zap.Logger
+	log       *slog.Logger
 	listenCfg *kascfg.ListenApiCF
 	server    *grpc.Server
 	auxCancel context.CancelFunc
 	ready     func()
 }
 
-func newAPIServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
+func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter) (*apiServer, error) {
 	listenCfg := cfg.Api.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
@@ -41,7 +41,7 @@ func newAPIServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 		return nil, err
 	}
 
-	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *slog.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 

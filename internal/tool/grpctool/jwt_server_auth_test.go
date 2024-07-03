@@ -3,6 +3,7 @@ package grpctool_test
 import (
 	"context"
 	"crypto/ed25519"
+	"log/slog"
 	"os"
 	"testing"
 	"time"
@@ -12,9 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -64,8 +64,8 @@ func TestJWTServerAuth(t *testing.T) {
 	t.Run("happy path EdDSA", func(t *testing.T) {
 		pubKey, privKey, err := ed25519.GenerateKey(nil)
 		require.NoError(t, err)
-		jwtAuther := grpctool.NewEdDSAJWTAuther(pubKey, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
-			return zaptest.NewLogger(t)
+		jwtAuther := grpctool.NewEdDSAJWTAuther(pubKey, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
+			return testhelpers.NewLogger(t)
 		})
 
 		now := time.Now()
@@ -164,8 +164,8 @@ func TestJWTServerAuth(t *testing.T) {
 }
 
 func setupAuther(t *testing.T) *grpctool.JWTAuther {
-	return grpctool.NewHMACJWTAuther(secret, jwtIssuer, jwtAudience, func(ctx context.Context) *zap.Logger {
-		return zaptest.NewLogger(t)
+	return grpctool.NewHMACJWTAuther(secret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
+		return testhelpers.NewLogger(t)
 	})
 }
 

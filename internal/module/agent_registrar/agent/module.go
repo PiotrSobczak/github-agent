@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar"
@@ -11,13 +12,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"k8s.io/client-go/discovery"
 )
 
 type module struct {
-	Log         *zap.Logger
+	Log         *slog.Logger
 	AgentMeta   *entity.AgentMeta
 	PodID       int64
 	PollConfig  retry.PollConfigFactory

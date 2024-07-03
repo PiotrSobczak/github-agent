@@ -3,10 +3,10 @@ package tunserver
 import (
 	"context"
 	"io"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -18,7 +18,7 @@ var (
 )
 
 type RoutingClientConn struct {
-	Log    *zap.Logger
+	Log    *slog.Logger
 	API    modshared.API
 	Plugin RouterPlugin
 }

@@ -394,9 +394,10 @@ linters-settings:
       - log
     packages-with-error-message:
       # specify an error message to output when a blacklisted package is used
-      - github.com/sirupsen/logrus: "use zap"
-      - gitlab.com/gitlab-org/labkit/log: "use zap"
-      - log: "use zap"
+      - "github.com/sirupsen/logrus": "use slog"
+      - "gitlab.com/gitlab-org/labkit/log": "use slog"
+      - "log": "use slog"
+      - "go.uber.org/zap": "use slog"
 
   ifshort:
     # Maximum length of variable declaration measured in number of lines, after which linter won't suggest using short syntax.

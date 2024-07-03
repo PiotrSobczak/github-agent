@@ -23,7 +23,5 @@ go_library(
         "//pkg/entity",
         "//pkg/event",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//:zap",
-        "@org_uber_go_zap//zaptest",
     ],
 )

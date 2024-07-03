@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"log/slog"
 	"net"
 	"time"
 
@@ -23,7 +24,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel/propagation"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -37,7 +37,7 @@ const (
 )
 
 type agentServer struct {
-	log            *zap.Logger
+	log            *slog.Logger
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
 	server         grpctool.GRPCServer
@@ -50,7 +50,7 @@ type agentServer struct {
 	ready          func()
 }
 
-func newAgentServer(log *zap.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
+func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
 	redisClient rueidis.Client, factory modserver.AgentRPCAPIFactory,
 	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen

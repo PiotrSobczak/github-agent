@@ -3,6 +3,7 @@ package agentkapp
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/ash2k/stager"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
@@ -10,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 )
 
 type moduleHolder struct {
@@ -64,7 +64,7 @@ func (h moduleHolder) runPipe(ctx context.Context) error {
 }
 
 type moduleRunner struct {
-	log                  *zap.Logger
+	log                  *slog.Logger
 	configurationWatcher agent_configuration_rpc.ConfigurationWatcherInterface
 	holders              []moduleHolder
 }

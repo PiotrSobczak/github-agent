@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -18,7 +19,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	"go.uber.org/zap"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 )
 
@@ -44,7 +44,7 @@ const (
 // reconciler is equipped to and responsible for carrying
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
-	log          *zap.Logger
+	log          *slog.Logger
 	agentID      int64
 	api          modagent.API
 	pollConfig   retry.PollConfigFactory

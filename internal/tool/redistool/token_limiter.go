@@ -4,16 +4,16 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"log/slog"
 	"unsafe"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"k8s.io/utils/clock"
 )
 
 type RPCAPI interface {
-	Log() *zap.Logger
+	Log() *slog.Logger
 	HandleProcessingError(msg string, err error)
 	RequestKey() []byte
 }

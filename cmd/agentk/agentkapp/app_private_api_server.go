@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/url"
 	"os"
@@ -21,7 +22,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -38,7 +38,7 @@ const (
 )
 
 type privateAPIServer struct {
-	log           *zap.Logger
+	log           *slog.Logger
 	listenNetwork string
 	listenAddress string
 	ownURL        string
@@ -52,7 +52,7 @@ type privateAPIServer struct {
 	auxCancel     context.CancelFunc
 }
 
-func newPrivateAPIServer(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
+func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
 	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*privateAPIServer, error) {
 
 	jwtSecret, err := ioz.LoadBase64Secret(jwtAuthFile)
@@ -146,7 +146,7 @@ func (s *privateAPIServer) Close() error {
 	)
 }
 
-func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsTools,
+func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools,
 	jwtSecret []byte, factory modshared.RPCAPIFactory,
 	ownPrivateAPIHost, certFile, keyFile string) (*grpc.Server, *grpc.Server, error) {
 
@@ -155,11 +155,11 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 		return nil, nil, err
 	}
 	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
-		log.Sugar().Infof("%s environment variable is not set. Please set it if you want to "+
-			"override the server name used for agentk->agentk TLS communication", envVarOwnPrivateAPIHost)
+		log.Info(fmt.Sprintf("%s environment variable is not set. Please set it if you want to "+
+			"override the server name used for agentk->agentk TLS communication", envVarOwnPrivateAPIHost))
 	}
 
-	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTAgentk, api.JWTAgentk, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTAgentk, api.JWTAgentk, func(ctx context.Context) *slog.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
@@ -197,7 +197,7 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 	return server, inMemServer, nil
 }
 
-func newAgentkPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter,
+func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	dialer func(context.Context, string) (net.Conn, error), userAgent string) (grpctool.PoolInterface, error) {
 

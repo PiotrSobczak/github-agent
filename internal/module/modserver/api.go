@@ -2,6 +2,7 @@ package modserver
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -17,7 +18,6 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -37,7 +37,7 @@ type ApplyDefaults func(*kascfg.ConfigurationFile)
 type Config struct {
 	// Log can be used for logging from the module.
 	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
-	Log          *zap.Logger
+	Log          *slog.Logger
 	API          API
 	Config       *kascfg.ConfigurationFile
 	GitLabClient gitlab.ClientInterface
