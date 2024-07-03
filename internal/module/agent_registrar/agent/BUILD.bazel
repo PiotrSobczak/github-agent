@@ -21,7 +21,6 @@ go_library(
         "//pkg/entity",
         "@io_k8s_client_go//discovery",
         "@org_golang_google_protobuf//proto",
-        "@org_uber_go_zap//:zap",
     ],
 )
 
@@ -37,6 +36,5 @@ go_custom_test(
         "@io_k8s_client_go//kubernetes/fake",
         "@org_golang_google_grpc//:grpc",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//zaptest",
     ],
 )

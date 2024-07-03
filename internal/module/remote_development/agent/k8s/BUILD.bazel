@@ -26,8 +26,6 @@ go_library(
         "@io_k8s_sigs_cli_utils//pkg/inventory",
         "@io_k8s_sigs_cli_utils//pkg/kstatus/watcher",
         "@io_k8s_sigs_cli_utils//pkg/object/validation",
-        "@org_uber_go_zap//:zap",
-        "@org_uber_go_zap//zapcore",
     ],
 )
 
@@ -37,6 +35,7 @@ go_custom_test(
     embed = [":k8s"],
     deps = [
         "//internal/tool/testing/mock_k8s",
+        "//internal/tool/testing/testhelpers",
         "@com_github_stretchr_testify//assert",
         "@io_k8s_api//core/v1:core",
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
@@ -45,6 +44,5 @@ go_custom_test(
         "@io_k8s_sigs_cli_utils//pkg/common",
         "@io_k8s_sigs_cli_utils//pkg/inventory",
         "@org_uber_go_mock//gomock",
-        "@org_uber_go_zap//zaptest",
     ],
 )

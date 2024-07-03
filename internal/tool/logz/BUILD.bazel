@@ -1,4 +1,5 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "logz",
@@ -14,7 +15,12 @@ go_library(
         "@io_opentelemetry_go_otel_trace//:trace",
         "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//proto",
-        "@org_uber_go_zap//:zap",
-        "@org_uber_go_zap//zapcore",
     ],
+)
+
+go_custom_test(
+    name = "logz_test",
+    srcs = ["helpers_test.go"],
+    embed = [":logz"],
+    deps = ["@com_github_stretchr_testify//assert"],
 )

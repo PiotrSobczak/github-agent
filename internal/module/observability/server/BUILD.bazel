@@ -18,6 +18,5 @@ go_library(
         "//internal/tool/tlstool",
         "//pkg/kascfg",
         "@com_github_prometheus_client_golang//prometheus",
-        "@org_uber_go_zap//:zap",
     ],
 )

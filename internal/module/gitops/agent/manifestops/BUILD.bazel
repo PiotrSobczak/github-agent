@@ -12,6 +12,5 @@ go_library(
         "//internal/module/modagent",
         "//internal/module/modshared",
         "//pkg/agentcfg",
-        "@org_uber_go_zap//:zap",
     ],
 )

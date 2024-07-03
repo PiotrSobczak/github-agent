@@ -59,6 +59,5 @@ go_library(
         "//internal/tool/retry",
         "@com_github_grpc_ecosystem_go_grpc_middleware_v2//:go-grpc-middleware",
         "@org_golang_google_grpc//:grpc",
-        "@org_uber_go_zap//:zap",
     ],
 )
