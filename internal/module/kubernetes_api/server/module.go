@@ -2,15 +2,15 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"net"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 )
 
 type module struct {
-	log      *zap.Logger
+	log      *slog.Logger
 	proxy    kubernetesAPIProxy
 	listener func() (net.Listener, error)
 }

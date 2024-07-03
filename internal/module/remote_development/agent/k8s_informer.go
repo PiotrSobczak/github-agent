@@ -3,9 +3,9 @@ package agent
 import (
 	"context"
 	"errors"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/tools/cache"
@@ -15,11 +15,11 @@ import (
 
 type k8sInformer struct {
 	informer       cache.SharedIndexInformer
-	log            *zap.Logger
+	log            *slog.Logger
 	backgroundTask stoppableTask
 }
 
-func newK8sInformer(log *zap.Logger, informer cache.SharedIndexInformer) (*k8sInformer, error) {
+func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer) (*k8sInformer, error) {
 	_, err := informer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc: func(obj interface{}) {
 			// Handler logic
@@ -54,8 +54,8 @@ func newK8sInformer(log *zap.Logger, informer cache.SharedIndexInformer) (*k8sIn
 	}, nil
 }
 
-func extractEventFields(event *unstructured.Unstructured) []zap.Field {
-	return []zap.Field{
+func extractEventFields(event *unstructured.Unstructured) []any {
+	return []any{
 		logz.WorkspaceNamespace(event.GetNamespace()),
 		logz.WorkspaceName(event.GetName()),
 	}

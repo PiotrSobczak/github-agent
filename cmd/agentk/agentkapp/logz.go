@@ -1,59 +1,89 @@
 package agentkapp
 
 import (
+	"context"
+	"io"
+	"log/slog"
 	"os"
+	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
-	"go.uber.org/zap/buffer"
-	"go.uber.org/zap/zapcore"
 )
 
-func (a *App) logger(envVar string, levelEnum agentcfg.LogLevelEnum, sync zapcore.WriteSyncer) (*zap.Logger, zap.AtomicLevel, error) {
+func (a *App) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
 	l := os.Getenv(envVar)
 	if l == "" {
 		l = levelEnum.String()
 	}
-	level, err := logz.LevelFromString(l)
+	levelVar := &slog.LevelVar{}
+	err := levelVar.UnmarshalText([]byte(l))
 	if err != nil {
-		return nil, zap.NewAtomicLevel(), err
+		return nil, nil, err
 	}
-	atomicLevel := zap.NewAtomicLevelAt(level)
-	return zap.New(
-		zapcore.NewCore(
-			&agentIDEncoder{
-				Encoder: zapcore.NewJSONEncoder(logz.NewProductionEncoderConfig()),
-				agentID: a.AgentID,
-			},
-			sync,
-			atomicLevel,
-		),
-		zap.ErrorOutput(sync),
-	), atomicLevel, nil
+
+	handler := &agentIDHandler{
+		delegate: slog.NewJSONHandler(writer, &slog.HandlerOptions{
+			Level: levelVar,
+		}),
+		agentID: a.AgentID,
+	}
+	return handler, levelVar, nil
 }
 
-// agentIDEncoder wraps a zapcore.Encoder to add agent id field if agent id is available.
-type agentIDEncoder struct {
-	zapcore.Encoder
-	agentID *ValueHolder[int64]
+// agentIDHandler wraps a slog.Handler to add agent id field if agent id is available.
+type agentIDHandler struct {
+	mu       sync.Mutex
+	delegate slog.Handler
+	agentID  *ValueHolder[int64] // if nil, agent id has been added to the delegate.
 }
 
-func (e *agentIDEncoder) EncodeEntry(entry zapcore.Entry, fields []zapcore.Field) (*buffer.Buffer, error) {
-	id, ok := e.agentID.tryGet()
+func (h *agentIDHandler) Enabled(ctx context.Context, level slog.Level) bool {
+	h.mu.Lock()
+	d := h.delegate
+	h.mu.Unlock()
+	return d.Enabled(ctx, level)
+}
+
+func (h *agentIDHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	d, agentID := h.tryToGetAgentID()
+	d = d.WithAttrs(attrs)
+	if agentID == nil { // d already has agent id attr
+		return d
+	}
+	return &agentIDHandler{
+		delegate: d,
+		agentID:  h.agentID,
+	}
+}
+
+func (h *agentIDHandler) WithGroup(name string) slog.Handler {
+	d, agentID := h.tryToGetAgentID()
+	d = d.WithGroup(name)
+	if agentID == nil { // d already has agent id attr
+		return d
+	}
+	return &agentIDHandler{
+		delegate: d,
+		agentID:  h.agentID,
+	}
+}
+
+func (h *agentIDHandler) Handle(ctx context.Context, r slog.Record) error {
+	d, _ := h.tryToGetAgentID()
+	return d.Handle(ctx, r)
+}
+
+func (h *agentIDHandler) tryToGetAgentID() (slog.Handler, *ValueHolder[int64]) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.agentID == nil {
+		return h.delegate, nil
+	}
+	agentID, ok := h.agentID.tryGet()
 	if ok {
-		l := len(fields)
-		f := make([]zapcore.Field, l+1)
-		copy(f, fields)
-		f[l] = logz.AgentID(id)
-		fields = f
+		h.delegate = h.delegate.WithAttrs([]slog.Attr{logz.AgentID(agentID)})
+		h.agentID = nil
 	}
-	return e.Encoder.EncodeEntry(entry, fields)
-}
-
-func (e *agentIDEncoder) Clone() zapcore.Encoder {
-	return &agentIDEncoder{
-		Encoder: e.Encoder.Clone(),
-		agentID: e.agentID,
-	}
+	return h.delegate, h.agentID
 }

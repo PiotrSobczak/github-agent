@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"log/slog"
 	"math/rand/v2"
 	"net"
 	"net/http"
@@ -13,7 +14,7 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
-	"github.com/go-logr/zapr"
+	"github.com/go-logr/logr"
 	grpc_prometheus "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
@@ -54,9 +55,6 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
-	"go.uber.org/zap/zapgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -124,9 +122,9 @@ type obsTools struct {
 }
 
 type App struct {
-	Log                *zap.Logger
-	LogLevel           zap.AtomicLevel
-	GRPCLogLevel       zap.AtomicLevel
+	Log                *slog.Logger
+	LogLevel           *slog.LevelVar
+	GRPCLogLevel       *slog.LevelVar
 	AgentMeta          *entity.AgentMeta
 	AgentID            *ValueHolder[int64]
 	GitLabExternalURL  *ValueHolder[url.URL]
@@ -677,23 +675,22 @@ func NewCommand() *cobra.Command {
 
 			a.AgentMeta.PodNamespace = podNs
 			a.AgentMeta.PodName = podName
-			lockedSyncer := zapcore.Lock(logz.NoSync(os.Stderr))
-			var err error
-			a.Log, a.LogLevel, err = a.logger(envVarLogLevel, defaultLogLevel, lockedSyncer)
+			stderr := &logz.LockedWriter{Writer: os.Stderr}
+			handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
 			if err != nil {
 				return err
 			}
-			defer errz.SafeCall(a.Log.Sync, &retErr)
+			a.Log = slog.New(handler)
+			a.LogLevel = logLevel
 
-			var grpcLog *zap.Logger
-			grpcLog, a.GRPCLogLevel, err = a.logger(envVarGRPCLogLevel, defaultGRPCLogLevel, lockedSyncer)
+			grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
 			if err != nil {
 				return err
 			}
-			defer errz.SafeCall(grpcLog.Sync, &retErr)
+			a.GRPCLogLevel = grpcLogLevel
 
-			grpclog.SetLoggerV2(zapgrpc.NewLogger(grpcLog)) // pipe gRPC logs into zap
-			logrLogger := zapr.NewLogger(a.Log)
+			grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
+			logrLogger := logr.FromSlogHandler(handler)
 			// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 			klog.SetLogger(logrLogger)
 			otel.SetLogger(logrLogger)

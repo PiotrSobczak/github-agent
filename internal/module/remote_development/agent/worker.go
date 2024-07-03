@@ -2,18 +2,18 @@ package agent
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 )
 
 // worker is responsible for coordinating and executing full and
 // partial reconciliations by managing the lifecycle of a reconciler
 type worker struct {
-	log                                  *zap.Logger
+	log                                  *slog.Logger
 	api                                  modagent.API
 	partialReconciliationTimer           *time.Timer
 	fullReconciliationTimer              *time.Timer

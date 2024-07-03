@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
@@ -18,7 +19,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -122,7 +122,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server rpc
 // verifyProjectAccess verifies if the given agent has access to the given project.
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
-func (s *server) verifyProjectAccess(ctx context.Context, log *zap.Logger, rpcAPI modserver.AgentRPCAPI, agentID int64,
+func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentID int64,
 	projectID string) (bool, error) {
 	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {

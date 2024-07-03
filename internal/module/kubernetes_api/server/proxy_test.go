@@ -38,7 +38,6 @@ import (
 	tracesdk "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
@@ -1351,7 +1350,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	tracer := tp.Tracer(kubernetes_api.ModuleName)
 
 	p := kubernetesAPIProxy{
-		log: zaptest.NewLogger(t),
+		log: testhelpers.NewLogger(t),
 		api: mockAPI,
 		agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
 			return k8sClient

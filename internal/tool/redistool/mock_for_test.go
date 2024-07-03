@@ -10,10 +10,10 @@
 package redistool
 
 import (
+	slog "log/slog"
 	reflect "reflect"
 
 	gomock "go.uber.org/mock/gomock"
-	zap "go.uber.org/zap"
 )
 
 // MockRPCAPI is a mock of RPCAPI interface.
@@ -76,10 +76,10 @@ func (c *MockRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(string, error))
 }
 
 // Log mocks base method.
-func (m *MockRPCAPI) Log() *zap.Logger {
+func (m *MockRPCAPI) Log() *slog.Logger {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Log")
-	ret0, _ := ret[0].(*zap.Logger)
+	ret0, _ := ret[0].(*slog.Logger)
 	return ret0
 }
 
@@ -96,19 +96,19 @@ type MockRPCAPILogCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRPCAPILogCall) Return(arg0 *zap.Logger) *MockRPCAPILogCall {
+func (c *MockRPCAPILogCall) Return(arg0 *slog.Logger) *MockRPCAPILogCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRPCAPILogCall) Do(f func() *zap.Logger) *MockRPCAPILogCall {
+func (c *MockRPCAPILogCall) Do(f func() *slog.Logger) *MockRPCAPILogCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRPCAPILogCall) DoAndReturn(f func() *zap.Logger) *MockRPCAPILogCall {
+func (c *MockRPCAPILogCall) DoAndReturn(f func() *slog.Logger) *MockRPCAPILogCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

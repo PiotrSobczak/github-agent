@@ -14,8 +14,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -135,7 +135,7 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 			mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 			ch := make(chan []string, 1)
 			c := client{
-				log:                            zaptest.NewLogger(t),
+				log:                            testhelpers.NewLogger(t),
 				agentAPI:                       mockAgentAPI,
 				receiverIndexer:                mockReceiverIndexer,
 				fluxGitLabClient:               mockGitLabFluxClient,
@@ -219,7 +219,7 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 	mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 	ch := make(chan []string)
 	c := client{
-		log:                            zaptest.NewLogger(t),
+		log:                            testhelpers.NewLogger(t),
 		agentAPI:                       mockAgentAPI,
 		fluxGitLabClient:               mockGitLabFluxClient,
 		receiverIndexer:                mockReceiverIndexer,
@@ -411,7 +411,7 @@ func setupClientForProjectReconciliation(t *testing.T, projects []string, projec
 	mockReconcileTrigger := NewMockreconcileTrigger(ctrl)
 	ch := make(chan []string)
 	c := &client{
-		log:                        zaptest.NewLogger(t),
+		log:                        testhelpers.NewLogger(t),
 		fluxGitLabClient:           mockGitLabFluxClient,
 		receiverIndexer:            mockReceiverIndexer,
 		reconcileTrigger:           mockReconcileTrigger,

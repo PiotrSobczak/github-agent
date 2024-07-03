@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log/slog"
 	"reflect"
 	"time"
 
@@ -15,7 +16,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -31,7 +31,7 @@ const (
 
 // client represents the client part of the Flux agent module.
 type client struct {
-	log                            *zap.Logger
+	log                            *slog.Logger
 	agentAPI                       modagent.API
 	agentID                        int64
 	fluxGitLabClient               rpc.GitLabFluxClient
@@ -56,7 +56,7 @@ type projectReconciler interface {
 
 // newClient adds an index on the given indexer and returns a new client.
 // The added index maps GitLab project paths to receiver objects, see createProjectIndex
-func newClient(log *zap.Logger, agentAPI modagent.API, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
+func newClient(log *slog.Logger, agentAPI modagent.API, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
 	err := addProjectIndex(receiverIndexer)
 	if err != nil {
 		return nil, err

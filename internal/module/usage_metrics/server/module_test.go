@@ -21,7 +21,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
@@ -150,7 +149,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	ApplyDefaults(config)
 	config.Observability.UsageReportingPeriod = durationpb.New(100 * time.Millisecond)
 	m, err := f.New(&modserver.Config{
-		Log:          zaptest.NewLogger(t),
+		Log:          testhelpers.NewLogger(t),
 		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingAPIPath, handler),

@@ -3,6 +3,7 @@ package kasapp
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"testing"
@@ -23,8 +24,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -151,8 +150,8 @@ func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, "Bla", err)
 }
 
-func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *zap.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
-	log := zaptest.NewLogger(t)
+func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *slog.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
+	log := testhelpers.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)

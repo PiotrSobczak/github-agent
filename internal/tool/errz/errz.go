@@ -4,17 +4,17 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
-	"go.uber.org/zap"
 )
 
 // ErrReporter provides a way to report errors.
 type ErrReporter interface {
 	// HandleProcessingError can be used to handle errors occurring while processing a request.
 	// If err is a (or wraps a) errz.UserError, it might be handled specially.
-	HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field)
+	HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field)
 }
 
 func ContextDone(err error) bool {

@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -77,7 +78,6 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.25.0"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
-	"go.uber.org/zap"
 	"golang.org/x/time/rate"
 	"google.golang.org/grpc"
 	_ "google.golang.org/grpc/encoding/gzip" // Install the gzip compressor
@@ -124,7 +124,7 @@ type obsTools struct {
 }
 
 type ConfiguredApp struct {
-	Log           *zap.Logger
+	Log           *slog.Logger
 	Configuration *kascfg.ConfigurationFile
 }
 
@@ -970,8 +970,8 @@ func kasServerName() string {
 	return fmt.Sprintf("%s/%s/%s", kasName, cmd.Version, cmd.Commit)
 }
 
-func kasServerNameField() zap.Field {
-	return zap.String("kas", kasServerName())
+func kasServerNameField() slog.Attr {
+	return slog.String("kas", kasServerName())
 }
 
 var (
@@ -982,7 +982,7 @@ type tokenLimiterAPI struct {
 	rpcAPI modserver.AgentRPCAPI
 }
 
-func (a *tokenLimiterAPI) Log() *zap.Logger {
+func (a *tokenLimiterAPI) Log() *slog.Logger {
 	return a.rpcAPI.Log()
 }
 
@@ -1003,7 +1003,7 @@ var (
 // In this case the errz.ErrReporter is used as a proxy for the modshared.RPCAPI,
 // which logs and captures errors in Sentry.
 type serverErrorReporter struct {
-	log         *zap.Logger
+	log         *slog.Logger
 	errReporter errz.ErrReporter
 }
 

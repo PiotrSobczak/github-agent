@@ -11,11 +11,11 @@ package mock_tool
 
 import (
 	context "context"
+	slog "log/slog"
 	reflect "reflect"
 
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	gomock "go.uber.org/mock/gomock"
-	zap "go.uber.org/zap"
 )
 
 // MockErrReporter is a mock of ErrReporter interface.
@@ -42,7 +42,7 @@ func (m *MockErrReporter) EXPECT() *MockErrReporterMockRecorder {
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockErrReporter) HandleProcessingError(arg0 context.Context, arg1 *zap.Logger, arg2 string, arg3 error, arg4 ...fieldz.Field) {
+func (m *MockErrReporter) HandleProcessingError(arg0 context.Context, arg1 *slog.Logger, arg2 string, arg3 error, arg4 ...fieldz.Field) {
 	m.ctrl.T.Helper()
 	varargs := []any{arg0, arg1, arg2, arg3}
 	for _, a := range arg4 {
@@ -71,13 +71,13 @@ func (c *MockErrReporterHandleProcessingErrorCall) Return() *MockErrReporterHand
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockErrReporterHandleProcessingErrorCall) Do(f func(context.Context, *zap.Logger, string, error, ...fieldz.Field)) *MockErrReporterHandleProcessingErrorCall {
+func (c *MockErrReporterHandleProcessingErrorCall) Do(f func(context.Context, *slog.Logger, string, error, ...fieldz.Field)) *MockErrReporterHandleProcessingErrorCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockErrReporterHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *zap.Logger, string, error, ...fieldz.Field)) *MockErrReporterHandleProcessingErrorCall {
+func (c *MockErrReporterHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *slog.Logger, string, error, ...fieldz.Field)) *MockErrReporterHandleProcessingErrorCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

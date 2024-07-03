@@ -2,7 +2,9 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 
 	"github.com/ash2k/stager"
@@ -12,13 +14,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 )
 
 type module struct {
-	log                 *zap.Logger
-	logLevel            zap.AtomicLevel
-	grpcLogLevel        zap.AtomicLevel
+	log                 *slog.Logger
+	logLevel            *slog.LevelVar
+	grpcLogLevel        *slog.LevelVar
 	defaultGRPCLogLevel agentcfg.LogLevelEnum
 	api                 modshared.API
 	gatherer            prometheus.Gatherer
@@ -107,15 +108,10 @@ func (m *module) defaultAndValidateLogging(logging *agentcfg.LoggingCF) error {
 	if logging.GrpcLevel == nil {
 		logging.GrpcLevel = &m.defaultGRPCLogLevel
 	}
-	_, err := logz.LevelFromString(logging.Level.String())
-	if err != nil {
-		return err
-	}
-	_, err = logz.LevelFromString(logging.GrpcLevel.String())
-	if err != nil {
-		return err
-	}
-	return nil
+	return errors.Join(
+		validateLogLevel(logging.Level),
+		validateLogLevel(*logging.GrpcLevel),
+	)
 }
 
 func (m *module) setConfigurationLogging(logging *agentcfg.LoggingCF) error {
@@ -127,11 +123,11 @@ func (m *module) setConfigurationLogging(logging *agentcfg.LoggingCF) error {
 	return setLogLevel(m.grpcLogLevel, *logging.GrpcLevel) // not nil after defaulting
 }
 
-func setLogLevel(logLevel zap.AtomicLevel, val agentcfg.LogLevelEnum) error {
-	level, err := logz.LevelFromString(val.String())
-	if err != nil {
-		return err
-	}
-	logLevel.SetLevel(level)
-	return nil
+func setLogLevel(logLevel *slog.LevelVar, val agentcfg.LogLevelEnum) error {
+	return logLevel.UnmarshalText([]byte(val.String()))
+}
+
+func validateLogLevel(val agentcfg.LogLevelEnum) error {
+	var l slog.Level
+	return l.UnmarshalText([]byte(val.String()))
 }

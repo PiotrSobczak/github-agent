@@ -2,13 +2,13 @@ package manifestops
 
 import (
 	"context"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 )
 
 type module struct {
-	log *zap.Logger
+	log *slog.Logger
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {

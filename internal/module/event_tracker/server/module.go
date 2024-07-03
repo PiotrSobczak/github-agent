@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"sync/atomic"
 	"time"
 
@@ -12,7 +13,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"go.opentelemetry.io/otel/metric"
-	"go.uber.org/zap"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 )
 
 type module struct {
-	log                  *zap.Logger
+	log                  *slog.Logger
 	api                  modserver.API
 	eventTracker         event_tracker.EventTrackerCollector
 	gitLabClient         gitlab.ClientInterface

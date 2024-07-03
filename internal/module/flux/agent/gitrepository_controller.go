@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -16,7 +17,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"k8s.io/apimachinery/pkg/api/equality"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -52,7 +52,7 @@ var (
 )
 
 type gitRepositoryController struct {
-	log                                 *zap.Logger
+	log                                 *slog.Logger
 	api                                 modagent.API
 	agentID                             int64
 	gitLabExternalURL                   url.URL
@@ -67,7 +67,7 @@ type gitRepositoryController struct {
 
 func newGitRepositoryController(
 	ctx context.Context,
-	log *zap.Logger,
+	log *slog.Logger,
 	api modagent.API,
 	agentID int64,
 	gitLabExternalURL url.URL,

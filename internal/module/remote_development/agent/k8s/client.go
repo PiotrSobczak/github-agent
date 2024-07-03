@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"strings"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
 	corev1 "k8s.io/api/core/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -32,7 +31,7 @@ var (
 )
 
 type K8sClient struct {
-	log       *zap.Logger
+	log       *slog.Logger
 	clientset kubernetes.Interface
 	applier   *apply.Applier
 	factory   util.Factory
@@ -48,7 +47,7 @@ type applierInfo struct {
 	objects []*unstructured.Unstructured
 }
 
-func New(log *zap.Logger, factory util.Factory) (*K8sClient, error) {
+func New(log *slog.Logger, factory util.Factory) (*K8sClient, error) {
 	clientset, err := factory.KubernetesClientSet()
 	if err != nil {
 		return nil, err
@@ -235,9 +234,8 @@ func (k *K8sClient) groupObjectsByInventory(objs []*unstructured.Unstructured) (
 	return info, nil
 }
 
-func applyEvent(event event.Event) zap.Field {
-	return zap.Inline(zapcore.ObjectMarshalerFunc(func(encoder zapcore.ObjectEncoder) error {
-		encoder.AddString(logz.ApplyEvent, event.String())
-		return nil
-	}))
+func applyEvent(event event.Event) slog.Attr {
+	return logz.LazyValue(logz.ApplyEvent, func() slog.Value {
+		return slog.StringValue(event.String())
+	})
 }

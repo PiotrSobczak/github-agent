@@ -16,7 +16,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -372,7 +371,7 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
 	connectionsByAgentVersion := mock_redis.NewMockExpiringHash[string, int64](ctrl)
 	tr := &RedisTracker{
-		log:                       zaptest.NewLogger(t),
+		log:                       testhelpers.NewLogger(t),
 		errRep:                    rep,
 		gcPeriod:                  time.Minute,
 		connectionsByAgentID:      byAgentID,

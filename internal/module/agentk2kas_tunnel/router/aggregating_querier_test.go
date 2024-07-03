@@ -11,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -25,7 +24,7 @@ func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	q.EXPECT().
 		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID)
 	api := mock_modshared.NewMockAPI(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	go aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
@@ -43,7 +42,7 @@ func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 		Return([]string{"url1", "url2"}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	call := 0
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
@@ -70,7 +69,7 @@ func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 			Return([]string{"url2"}, nil),
 	)
 	api := mock_modshared.NewMockAPI(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
+	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithCancel(context.Background())
 	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {
 		assert.Equal(t, []string{"url1"}, kasURLs)
@@ -89,7 +88,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Second), time.Minute)
+	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Second), time.Minute)
 	start1 := make(chan struct{})
 	gomock.InOrder(
 		q.EXPECT().
@@ -148,7 +147,7 @@ func TestPollGatewayURLs_GCRemovesExpiredCache(t *testing.T) {
 		Return([]string{"url1"}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	gcPeriod := time.Second
-	aq := NewAggregatingQuerier(zaptest.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), gcPeriod)
+	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), gcPeriod)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	aq.PollGatewayURLs(ctx, testhelpers.AgentID, func(kasURLs []string) {

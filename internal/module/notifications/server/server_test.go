@@ -12,9 +12,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
 )
@@ -58,7 +58,7 @@ func TestServer_GitPushEvent_FailedPublish(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 	ctx := modshared.InjectRPCAPI(context.Background(), rpcAPI)
-	rpcAPI.EXPECT().Log().Return(zap.NewNop())
+	rpcAPI.EXPECT().Log().Return(testhelpers.NewLogger(t))
 	givenErr := errors.New("some error")
 	rpcAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), givenErr)

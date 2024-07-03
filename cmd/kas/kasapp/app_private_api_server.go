@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"net"
 	"os"
@@ -23,7 +24,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -40,7 +40,7 @@ const (
 )
 
 type privateAPIServer struct {
-	log           *zap.Logger
+	log           *slog.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
 	ownURL        string
 	server        grpctool.GRPCServer
@@ -52,7 +52,7 @@ type privateAPIServer struct {
 	ready         func()
 }
 
-func newPrivateAPIServer(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
+func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
 	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
@@ -149,7 +149,7 @@ func (s *privateAPIServer) Close() error {
 	)
 }
 
-func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
+func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	jwtSecret []byte, factory modshared.RPCAPIFactory, ownPrivateAPIHost string,
 	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
@@ -158,11 +158,11 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 		return nil, nil, err
 	}
 	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
-		log.Sugar().Infof("%s environment variable is not set. Please set it if you want to "+
-			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost)
+		log.Info(fmt.Sprintf("%s environment variable is not set. Please set it if you want to "+
+			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost))
 	}
 
-	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *zap.Logger {
+	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *slog.Logger {
 		return modshared.RPCAPIFromContext(ctx).Log()
 	})
 
@@ -203,7 +203,7 @@ func newPrivateAPIServerImpl(log *zap.Logger, auxCtx context.Context, ot *obsToo
 	return server, inMemServer, nil
 }
 
-func newKASPool(log *zap.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
+func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
 	ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
 

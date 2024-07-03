@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
@@ -33,7 +33,7 @@ var (
 func TestKASPool_DialConnDifferentPort(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
+	p := NewPool(testhelpers.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
 	defer clz(t, p)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -47,7 +47,7 @@ func TestKASPool_DialConnDifferentPort(t *testing.T) {
 func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
+	p := NewPool(testhelpers.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
 	defer clz(t, p)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
+	p := NewPool(testhelpers.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
 	defer clz(t, p)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -75,7 +75,7 @@ func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 func TestKASPool_CloseClosesAllConnections(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
+	p := NewPool(testhelpers.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	c.Done()
@@ -86,7 +86,7 @@ func TestKASPool_CloseClosesAllConnections(t *testing.T) {
 func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(zaptest.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
+	p := NewPool(testhelpers.NewLogger(t), rep, credentials.NewTLS(tlstool.DefaultClientTLSConfig()))
 	defer clz(t, p)
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -100,7 +100,7 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 	start := time.Now()
 	tClock := clocktesting.NewFakePassiveClock(start)
 	p := &Pool{
-		log:      zaptest.NewLogger(t),
+		log:      testhelpers.NewLogger(t),
 		dialOpts: []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())},
 		conns:    map[string]*connHolder{},
 		clk:      tClock,

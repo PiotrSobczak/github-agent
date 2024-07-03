@@ -1,6 +1,7 @@
 package server
 
 import (
+	"log/slog"
 	"time"
 
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
@@ -12,7 +13,6 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -21,7 +21,7 @@ var (
 )
 
 type connWorkerFactory struct {
-	log *zap.Logger
+	log *slog.Logger
 	api modserver.API
 	// minIdleConnections is the minimum number of connections that are not streaming a request.
 	minIdleConnections int32

@@ -2,16 +2,16 @@ package modshared
 
 import (
 	"context"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	"go.uber.org/zap"
 )
 
 type RPCAPIStub struct {
 	StreamCtx context.Context
-	Logger    *zap.Logger
+	Logger    *slog.Logger
 }
 
 func (a *RPCAPIStub) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
@@ -26,6 +26,6 @@ func (a *RPCAPIStub) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBacko
 	return err
 }
 
-func (a *RPCAPIStub) Log() *zap.Logger {
+func (a *RPCAPIStub) Log() *slog.Logger {
 	return a.Logger
 }

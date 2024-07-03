@@ -5,13 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/url"
 	"sync"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
@@ -34,7 +34,7 @@ type PoolInterface interface {
 
 type Pool struct {
 	mu       sync.Mutex
-	log      *zap.Logger
+	log      *slog.Logger
 	errRep   errz.ErrReporter
 	tlsCreds credentials.TransportCredentials
 	dialOpts []grpc.DialOption
@@ -42,7 +42,7 @@ type Pool struct {
 	clk      clock.PassiveClock
 }
 
-func NewPool(log *zap.Logger, errRep errz.ErrReporter, tlsCreds credentials.TransportCredentials, dialOpts ...grpc.DialOption) *Pool {
+func NewPool(log *slog.Logger, errRep errz.ErrReporter, tlsCreds credentials.TransportCredentials, dialOpts ...grpc.DialOption) *Pool {
 	return &Pool{
 		log:      log,
 		errRep:   errRep,
@@ -106,7 +106,7 @@ func (p *Pool) Close() error {
 		delete(p.conns, targetURL)
 		log := p.log.With(logz.PoolConnectionURL(targetURL))
 		if conn.numUsers > 0 {
-			log.Sugar().Warnf("Closing pool connection that is being used by %d callers", conn.numUsers)
+			log.Warn(fmt.Sprintf("Closing pool connection that is being used by %d callers", conn.numUsers))
 		}
 		err := conn.Close()
 		if err != nil {

@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	v1 "k8s.io/api/core/v1"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -72,7 +72,7 @@ func TestGitRepositoryController_ProcessNextItemWithInvalidObject(t *testing.T) 
 	mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
 	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
 	c := &gitRepositoryController{
-		log:       zaptest.NewLogger(t),
+		log:       testhelpers.NewLogger(t),
 		api:       mockAgentAPI,
 		workqueue: mockWorkqueue,
 	}
@@ -128,7 +128,7 @@ func TestGitRepositoryController_DropNotExistingObjectToReconcileWithSuccess(t *
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 	}
 
@@ -149,7 +149,7 @@ func TestGitRepositoryController_DropGitRepositoryNotInConfiguredGitLabWithSucce
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		gitLabExternalURL:   url.URL{Scheme: "https", Host: "another-host.example.com"},
 	}
@@ -175,7 +175,7 @@ func TestGitRepositoryController_SuccessfullyCreateReceiverAndSecretForGitReposi
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
 		corev1APIClient:     mockCoreV1APIClient,
@@ -209,7 +209,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:               zaptest.NewLogger(t),
+		log:               testhelpers.NewLogger(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
@@ -235,7 +235,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:               zaptest.NewLogger(t),
+		log:               testhelpers.NewLogger(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
 		agentID:           1,
@@ -263,7 +263,7 @@ func TestGitRepositoryController_RetryOnSecretReconciliationFailureForGitReposit
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
 		corev1APIClient:     mockCoreV1APIClient,
@@ -295,7 +295,7 @@ func TestGitRepositoryController_RetryOnReceiverReconciliationFailureForGitRepos
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
 		corev1APIClient:     mockCoreV1APIClient,
@@ -333,7 +333,7 @@ func TestGitRepositoryController_IgnoreConflictOnReceiverReconciliationFailureFo
 	mockCoreV1APIClient := mock_k8s.NewMockCoreV1Interface(ctrl)
 	mockSecretsAPIClient := mock_k8s.NewMockSecretInterface(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		receiverAPIClient:   mockReceiverAPIClient,
 		corev1APIClient:     mockCoreV1APIClient,
@@ -369,7 +369,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 	mockProjectReconciler := NewMockprojectReconciler(ctrl)
 	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		projectReconciler:   mockProjectReconciler,
 		workqueue:           mockWorkqueue,
@@ -395,7 +395,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 	mockProjectReconciler := NewMockprojectReconciler(ctrl)
 	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
 	c := &gitRepositoryController{
-		log:                 zaptest.NewLogger(t),
+		log:                 testhelpers.NewLogger(t),
 		gitRepositoryLister: mockGitRepositoryLister,
 		projectReconciler:   mockProjectReconciler,
 		workqueue:           mockWorkqueue,

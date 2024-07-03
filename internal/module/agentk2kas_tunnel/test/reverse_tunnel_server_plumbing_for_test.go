@@ -2,6 +2,7 @@ package test
 
 import (
 	"context"
+	"log/slog"
 	"net"
 	"testing"
 	"time"
@@ -24,15 +25,13 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_agentk2kas_router.MockTracker) {
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	serverRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
@@ -108,7 +107,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	}, kasConn, internalServerConn, serverRPCAPI, tunnelTracker
 }
 
-func serverConstructInternalServer(ctx context.Context, log *zap.Logger) *grpc.Server {
+func serverConstructInternalServer(ctx context.Context, log *slog.Logger) *grpc.Server {
 	_, sh := grpctool.MaxConnectionAge2GRPCKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		return &serverRPCAPIForTest{
@@ -192,12 +191,12 @@ type serverRPCAPIForTest struct {
 	modshared.RPCAPIStub
 }
 
-func (a *serverRPCAPIForTest) HandleProcessingError(log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
-	zapFields := logz.ToZapFields(fields, logz.Error(err))
-	log.Error(msg, zapFields...)
+func (a *serverRPCAPIForTest) HandleProcessingError(log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
+	slogAttrs := logz.ToSlogAttrs(fields, logz.Error(err))
+	log.Error(msg, slogAttrs...)
 }
 
-func (a *serverRPCAPIForTest) HandleIOError(log *zap.Logger, msg string, err error) error {
+func (a *serverRPCAPIForTest) HandleIOError(log *slog.Logger, msg string, err error) error {
 	log.Debug(msg, logz.Error(err))
 	return grpctool.HandleIOError(msg, err)
 }

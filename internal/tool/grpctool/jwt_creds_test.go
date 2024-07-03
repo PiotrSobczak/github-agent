@@ -2,14 +2,14 @@ package grpctool
 
 import (
 	"context"
+	"log/slog"
 	"testing"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
@@ -34,8 +34,8 @@ func TestJWTCredentialsProducesValidToken(t *testing.T) {
 		Issuer:        issuer,
 		Insecure:      true,
 	}
-	auther := NewHMACJWTAuther([]byte(secret), issuer, audience, func(ctx context.Context) *zap.Logger { //nolint: misspell
-		return zaptest.NewLogger(t)
+	auther := NewHMACJWTAuther([]byte(secret), issuer, audience, func(ctx context.Context) *slog.Logger { //nolint: misspell
+		return testhelpers.NewLogger(t)
 	})
 	listener := NewDialListener()
 

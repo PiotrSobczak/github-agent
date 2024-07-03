@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/url"
 	"sync"
 
@@ -16,7 +17,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
-	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/anypb"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -25,7 +25,7 @@ import (
 type agentSharedAPI struct {
 }
 
-func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(ctx, log, msg, err, fields...)
 }
 
@@ -49,7 +49,7 @@ func (a *agentAPI) TryGetAgentID() (int64, bool) {
 	return a.agentID.tryGet()
 }
 
-func (a *agentAPI) HandleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *agentAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(ctx, log, msg, err, fields...)
 }
 
@@ -207,7 +207,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 	return nil
 }
 
-func handleProcessingError(ctx context.Context, log *zap.Logger, msg string, err error, fields ...fieldz.Field) { //nolint:unparam
+func handleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) { //nolint:unparam
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return
@@ -218,14 +218,14 @@ func handleProcessingError(ctx context.Context, log *zap.Logger, msg string, err
 	}
 	var ue errz.UserError
 	isUserError := errors.As(err, &ue)
-	zapFields := logz.ToZapFields(fields, logz.Error(err))
+	slogAttrs := logz.ToSlogAttrs(fields, logz.Error(err))
 	if isUserError {
 		// TODO Don't log it, send it somewhere the user can see it https://gitlab.com/gitlab-org/gitlab/-/issues/277323
 		// Log at Info for now.
-		log.Info(msg, zapFields...)
+		log.Info(msg, slogAttrs...)
 	} else {
 		// don't add logz.TraceIdFromContext(ctx) here as it's been added to the logger already
-		log.Error(msg, zapFields...)
+		log.Error(msg, slogAttrs...)
 	}
 }
 

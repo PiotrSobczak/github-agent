@@ -2,11 +2,11 @@ package redistool
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"go.uber.org/zap"
 )
 
 type ErrMarshaler interface {
@@ -17,7 +17,7 @@ type ErrMarshaler interface {
 }
 
 type ErrCacher[K any] struct {
-	Log           *zap.Logger
+	Log           *slog.Logger
 	ErrRep        errz.ErrReporter
 	Client        rueidis.Client
 	ErrMarshaler  ErrMarshaler

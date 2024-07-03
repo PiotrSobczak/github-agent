@@ -3,12 +3,12 @@ package rpc
 import (
 	"context"
 	"io"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -25,7 +25,7 @@ type ConfigurationWatcherInterface interface {
 }
 
 type ConfigurationWatcher struct {
-	Log                *zap.Logger
+	Log                *slog.Logger
 	Client             AgentConfigurationClient
 	PollConfig         retry.PollConfigFactory
 	ConfigPreProcessor func(ConfigurationData) error

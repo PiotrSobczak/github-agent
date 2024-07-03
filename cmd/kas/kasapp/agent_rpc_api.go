@@ -3,6 +3,7 @@ package kasapp
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"sync"
 
 	grpc_auth "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
@@ -13,7 +14,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -30,7 +30,7 @@ func (a *serverAgentRPCAPI) AgentToken() api.AgentToken {
 	return a.Token
 }
 
-func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *zap.Logger) (*api.AgentInfo, error) {
+func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
 	agentInfo, err := a.getAgentInfoCached(ctx)
 	switch {
 	case err == nil:

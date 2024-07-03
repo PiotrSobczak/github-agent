@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
@@ -9,11 +10,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"go.uber.org/zap"
 )
 
 type module struct {
-	log                  *zap.Logger
+	log                  *slog.Logger
 	api                  modserver.API
 	usageTracker         usage_metrics.UsageTrackerCollector
 	gitLabClient         gitlab.ClientInterface

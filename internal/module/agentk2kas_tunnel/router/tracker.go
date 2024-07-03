@@ -3,13 +3,13 @@ package router
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.uber.org/zap"
 	"k8s.io/utils/clock"
 )
 
@@ -50,10 +50,10 @@ type RedisTracker struct {
 
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	log *zap.Logger
+	log *slog.Logger
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL string, m otelmetric.Meter, log *zap.Logger) (*RedisTracker, error) {
+func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL string, m otelmetric.Meter, log *slog.Logger) (*RedisTracker, error) {
 	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m, log)
 	if err != nil {
 		return nil, err
@@ -66,14 +66,10 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 	}, nil
 }
 
-func TTL(d time.Duration) zap.Field {
-	return zap.Duration("ttl", d)
-}
-
 func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error {
 	// NOTE: this is temporary, see
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Registering tunnel in registry", logz.AgentID(agentID), TTL(ttl))
+	t.log.Info("Registering tunnel in registry", logz.AgentID(agentID), logz.TTL(ttl))
 	b := t.tunnelsByAgentID.SetBuilder()
 	b.Set(agentID, ttl, t.kv(t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
@@ -110,7 +106,7 @@ func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs 
 	for _, agentID := range agentIDs {
 		// NOTE: this is temporary, see
 		// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-		t.log.Info("Refreshing tunnel in registry", logz.AgentID(agentID), TTL(ttl))
+		t.log.Info("Refreshing tunnel in registry", logz.AgentID(agentID), logz.TTL(ttl))
 		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)

@@ -13,7 +13,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/protobuf/testing/protocmp"
 )
 
@@ -64,7 +63,7 @@ func TestConfigurationWatcher(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                zaptest.NewLogger(t),
+		Log:                testhelpers.NewLogger(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },
@@ -117,7 +116,7 @@ func TestConfigurationWatcher_ResumeConnection(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                zaptest.NewLogger(t),
+		Log:                testhelpers.NewLogger(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },
@@ -167,7 +166,7 @@ func TestConfigurationWatcher_ImmediateReconnectOnEOF(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                zaptest.NewLogger(t),
+		Log:                testhelpers.NewLogger(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },

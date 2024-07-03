@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/pprof"
@@ -15,7 +16,6 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"go.uber.org/zap"
 )
 
 const (
@@ -101,7 +101,7 @@ func execProbeMap(ctx context.Context, probes map[string]Probe) error {
 }
 
 type MetricServer struct {
-	Log *zap.Logger
+	Log *slog.Logger
 	API modshared.API
 	// Name is the name of the application.
 	Name                  string

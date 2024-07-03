@@ -2,9 +2,9 @@ package tunserver
 
 import (
 	"context"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 )
 
@@ -21,11 +21,11 @@ type FindHandle interface {
 type RouterPlugin interface {
 	// FindReadyGateway finds a ready gateway tunserver to route the request through.
 	// It returns an error, compatible with gRPC status package.
-	FindReadyGateway(ctx context.Context, log *zap.Logger, method string) (ReadyGateway, *zap.Logger, int64 /* agentID */, error)
+	FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64 /* agentID */, error)
 	// FindTunnel starts searching for a tunnel to a matching tunclient.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
-	FindTunnel(grpc.ServerStream, modshared.RPCAPI) (bool, *zap.Logger, FindHandle, error)
+	FindTunnel(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)
 	// PrepareStreamForForwarding is used to perform any actions, like wrapping, on the stream just before
 	// forwarding it to tunclient.
 	// Returned error is compatible with gRPC-status error.

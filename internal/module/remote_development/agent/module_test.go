@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"go.uber.org/zap/zaptest"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -97,7 +97,7 @@ func TestConfigChange(t *testing.T) {
 			}
 
 			mod := module{
-				log: zaptest.NewLogger(t),
+				log: testhelpers.NewLogger(t),
 				api: newMockAPI(t),
 				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
 					return mock, nil

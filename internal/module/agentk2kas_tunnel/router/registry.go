@@ -2,6 +2,7 @@ package router
 
 import (
 	"context"
+	"log/slog"
 	"sync/atomic"
 	"time"
 
@@ -14,7 +15,6 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
-	"go.uber.org/zap"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -37,7 +37,7 @@ type Handler interface {
 }
 
 type Registry struct {
-	log           *zap.Logger
+	log           *slog.Logger
 	api           modshared.API
 	tracer        trace.Tracer
 	refreshPeriod time.Duration
@@ -45,7 +45,7 @@ type Registry struct {
 	stripes       syncz.StripedValue[registryStripe]
 }
 
-func NewRegistry(log *zap.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, gcPeriod, ttl time.Duration,
+func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, gcPeriod, ttl time.Duration,
 	tunnelTracker Tracker) *Registry {
 	return &Registry{
 		log:           log,

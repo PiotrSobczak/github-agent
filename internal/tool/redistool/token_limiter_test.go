@@ -15,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap/zaptest"
 	clock_testing "k8s.io/utils/clock/testing"
 )
 
@@ -111,7 +110,7 @@ func setup(t *testing.T) (context.Context, *MockRPCAPI, *rmock.Client, *TokenLim
 	rpcAPI := NewMockRPCAPI(ctrl)
 	rpcAPI.EXPECT().
 		Log().
-		Return(zaptest.NewLogger(t)).
+		Return(testhelpers.NewLogger(t)).
 		AnyTimes()
 
 	limiter := NewTokenLimiter(client, "key_prefix", 1,

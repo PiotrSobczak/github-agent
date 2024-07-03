@@ -3,6 +3,7 @@ package router
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"testing"
 	"time"
 
@@ -17,8 +18,6 @@ import (
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zaptest"
 	"google.golang.org/grpc/metadata"
 	clock_testing "k8s.io/utils/clock/testing"
 )
@@ -28,7 +27,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	af := NewMockAgentFinder(ctrl)
 	agentLastConnected := time.Unix(1, 0)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 
@@ -50,7 +49,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *zap.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
 			return gf
 		})
 	require.NoError(t, err)
@@ -65,7 +64,7 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	af := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 
@@ -87,7 +86,7 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *zap.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
 			return gf
 		})
 	require.NoError(t, err)
@@ -102,7 +101,7 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	af := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := zaptest.NewLogger(t)
+	log := testhelpers.NewLogger(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 
@@ -127,7 +126,7 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *zap.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder {
 			return gf
 		})
 	require.NoError(t, err)
