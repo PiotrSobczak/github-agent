@@ -159,7 +159,7 @@ func TestMakeGitLabRequest_SendError(t *testing.T) {
 		Return(errors.New("expected error"))
 	clientStream.EXPECT().
 		RecvMsg(gomock.Any()).
-		DoAndReturn(func(m interface{}) error {
+		DoAndReturn(func(m any) error {
 			<-clientCtx.Done() // Blocks until context is canceled because of the send error.
 			// Also return an error - this one must be ignored, the one from Send() should be used.
 			return clientCtx.Err()

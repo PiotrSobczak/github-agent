@@ -24,8 +24,8 @@ func TestTransformToUnstructured(t *testing.T) {
 	}
 }
 
-func equalObjs(t *testing.T) []interface{} {
-	return []interface{}{
+func equalObjs(t *testing.T) []any {
+	return []any{
 		testMap(),
 		*testMap(),
 

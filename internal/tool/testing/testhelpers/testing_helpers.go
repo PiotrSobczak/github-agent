@@ -40,7 +40,7 @@ const (
 )
 
 // RespondWithJSON marshals response into JSON and writes it into w.
-func RespondWithJSON(t *testing.T, w http.ResponseWriter, response interface{}) {
+func RespondWithJSON(t *testing.T, w http.ResponseWriter, response any) {
 	var data []byte
 	var err error
 	if m, ok := response.(proto.Message); ok {
@@ -106,7 +106,7 @@ func AssertCommonRequestParams(t *testing.T, r *http.Request, traceID trace.Trac
 }
 
 func AssertJWTSignature(t *testing.T, r *http.Request) {
-	_, err := jwt.Parse(r.Header.Get(jwtRequestHeader), func(token *jwt.Token) (interface{}, error) {
+	_, err := jwt.Parse(r.Header.Get(jwtRequestHeader), func(token *jwt.Token) (any, error) {
 		return []byte(AuthSecretKey), nil
 	}, jwt.WithAudience(jwtGitLabAudience), jwt.WithIssuer(api.JWTKAS), jwt.WithValidMethods([]string{"HS256"}))
 	assert.NoError(t, err)
@@ -154,7 +154,7 @@ func AgentInfoObj() *api.AgentInfo {
 	}
 }
 
-func RecvMsg(value interface{}) func(any) error {
+func RecvMsg(value any) func(any) error {
 	return func(msg any) error {
 		SetValue(msg, value)
 		return nil
@@ -164,7 +164,7 @@ func RecvMsg(value interface{}) func(any) error {
 // SetValue sets target to value.
 // target must be a pointer. i.e. *blaProtoMsgType
 // value must be of the same type as target.
-func SetValue(target, value interface{}) {
+func SetValue(target, value any) {
 	if targetMsg, ok := target.(proto.Message); ok {
 		proto.Merge(targetMsg, value.(proto.Message)) // proto messages cannot be just copied
 	} else {

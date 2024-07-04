@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (r *Router) routeToTunclient(srv interface{}, stream grpc.ServerStream) error {
+func (r *Router) routeToTunclient(srv any, stream grpc.ServerStream) error {
 	ctx := stream.Context()
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	tunnelFound, log, findHandle, err := r.Plugin.FindTunnel(stream, rpcAPI)

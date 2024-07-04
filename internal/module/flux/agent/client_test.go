@@ -317,9 +317,9 @@ func TestClient_ReconcileProjectsWithoutAnyInIndex(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	mockReceiverIndexer.EXPECT().ByIndex(projectReceiverIndex, "foo").DoAndReturn(func(string, string) ([]interface{}, error) {
+	mockReceiverIndexer.EXPECT().ByIndex(projectReceiverIndex, "foo").DoAndReturn(func(string, string) ([]any, error) {
 		cancel()
-		return []interface{}{}, nil
+		return []any{}, nil
 	})
 	mockReconcileTrigger.EXPECT().reconcile(gomock.Any(), gomock.Any()).Times(0)
 
@@ -352,7 +352,7 @@ func TestClient_ReconcileProjectsReceiverWithoutProjectAnnotationIsIgnored(t *te
 	}}
 	mockReceiverIndexer.EXPECT().
 		ByIndex(projectReceiverIndex, "foo").
-		DoAndReturn(func(string, string) ([]interface{}, error) {
+		DoAndReturn(func(string, string) ([]any, error) {
 			cancel()
 			return receiversToUnstructuredInterfaceSlice(t, receiverObjs), nil
 		})
@@ -387,7 +387,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	}}
 	mockReceiverIndexer.EXPECT().
 		ByIndex(projectReceiverIndex, "foo").
-		DoAndReturn(func(string, string) ([]interface{}, error) {
+		DoAndReturn(func(string, string) ([]any, error) {
 			cancel()
 			return receiversToUnstructuredInterfaceSlice(t, receiverObjs), nil
 		})
@@ -430,8 +430,8 @@ func setupClientForProjectReconciliation(t *testing.T, projects []string, projec
 	return c, mockGitLabFluxClient, mockRPCClient, mockReceiverIndexer, mockReconcileTrigger
 }
 
-func receiversToUnstructuredInterfaceSlice(t *testing.T, receivers []*notificationv1.Receiver) []interface{} {
-	var objs = make([]interface{}, len(receivers))
+func receiversToUnstructuredInterfaceSlice(t *testing.T, receivers []*notificationv1.Receiver) []any {
+	var objs = make([]any, len(receivers))
 	for i, o := range receivers {
 		u, err := runtime.DefaultUnstructuredConverter.ToUnstructured(o)
 		assert.NoError(t, err)

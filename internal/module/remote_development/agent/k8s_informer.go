@@ -21,12 +21,12 @@ type k8sInformer struct {
 
 func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer) (*k8sInformer, error) {
 	_, err := informer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		AddFunc: func(obj interface{}) {
+		AddFunc: func(obj any) {
 			// Handler logic
 			u := obj.(*unstructured.Unstructured)
 			log.Debug("Received add event", extractEventFields(u)...)
 		},
-		UpdateFunc: func(oldObj, newObj interface{}) {
+		UpdateFunc: func(oldObj, newObj any) {
 			// Handler logic
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
@@ -35,7 +35,7 @@ func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer) (*k8sI
 			}
 			log.Debug("Received update event", extractEventFields(newU)...)
 		},
-		DeleteFunc: func(obj interface{}) {
+		DeleteFunc: func(obj any) {
 			// Handler logic
 			switch u := obj.(type) {
 			case *unstructured.Unstructured:

@@ -84,7 +84,7 @@ func TestGRPCErrors_InterceptorVsStatsHandlerError(t *testing.T) {
 	conn := setupWithOpts(t, ats,
 		[]grpc.ServerOption{
 			grpc.StatsHandler(sh),
-			grpc.UnaryInterceptor(func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
+			grpc.UnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 				resp, err := handler(ctx, req)
 				assert.EqualError(t, err, "rpc error: code = Unavailable desc = unavailable :(") // Interceptor sees error from the handler
 				return resp, err

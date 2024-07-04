@@ -208,7 +208,7 @@ func TestNoTrailerAfterHeaderError(t *testing.T) {
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				<-done
 				return io.EOF
 			}),
@@ -274,7 +274,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				<-done
 				return io.EOF
 			}),
@@ -349,7 +349,7 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				<-done
 				return io.EOF
 			}),
@@ -377,7 +377,7 @@ func TestRecvMsgUnblocksIfNotStartedStreaming(t *testing.T) {
 			Send(gomock.Any()),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				cancel()
 				<-connectCtx.Done()
 				return connectCtx.Err()
@@ -423,7 +423,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				cancel()
 				select {
 				case <-connectCtx.Done():
@@ -493,7 +493,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 			})),
 		clientStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(m interface{}) error {
+			DoAndReturn(func(m any) error {
 				<-newStreamCtx.Done() // block until context is canceled
 				return newStreamCtx.Err()
 			}),

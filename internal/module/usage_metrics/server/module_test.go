@@ -159,7 +159,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	return m.(*module), tracker, mockAPI
 }
 
-func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload interface{}) {
+func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload any) {
 	testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 	assert.Empty(t, r.Header[httpz.AcceptHeader])
 	testhelpers.AssertRequestContentTypeJSON(t, r)
@@ -169,7 +169,7 @@ func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload inter
 	if !assert.NoError(t, err) {
 		return
 	}
-	var expected interface{}
+	var expected any
 	err = json.Unmarshal(expectedBin, &expected)
 	if !assert.NoError(t, err) {
 		return
@@ -178,7 +178,7 @@ func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload inter
 	if !assert.NoError(t, err) {
 		return
 	}
-	var actual interface{}
+	var actual any
 	err = json.Unmarshal(actualBin, &actual)
 	if !assert.NoError(t, err) {
 		return
@@ -186,8 +186,8 @@ func assertNoContentRequest(t *testing.T, r *http.Request, expectedPayload inter
 	assert.Equal(t, expected, actual)
 }
 
-func setUpPayload(counter int64, uniqueCounter []int64) (map[string]int64, map[string][]int64, map[string]interface{}) {
-	payload := map[string]interface{}{}
+func setUpPayload(counter int64, uniqueCounter []int64) (map[string]int64, map[string][]int64, map[string]any) {
+	payload := map[string]any{}
 	var counters = map[string]int64{
 		"x": counter,
 	}

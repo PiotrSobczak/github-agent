@@ -915,7 +915,7 @@ type redisAgentInfoResolver struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]interface{}, error) {
+func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]any, error) {
 	var infos []*connectedAgentInfoMarshaler
 	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
 		infos = append(infos, (*connectedAgentInfoMarshaler)(i))
@@ -925,7 +925,7 @@ func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[str
 		return nil, err
 	}
 
-	return map[string]interface{}{
+	return map[string]any{
 		"agents": infos,
 	}, nil
 }

@@ -97,11 +97,11 @@ func newGitRepositoryController(
 
 	// register for GitRepository informer events
 	_, err := gitRepositorySharedInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		AddFunc: func(obj interface{}) {
+		AddFunc: func(obj any) {
 			c.log.Debug("Handling add of GitRepository")
 			c.enqueue(obj)
 		},
-		UpdateFunc: func(oldObj, newObj interface{}) {
+		UpdateFunc: func(oldObj, newObj any) {
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
@@ -137,11 +137,11 @@ func newGitRepositoryController(
 
 	// register for Receiver informer events
 	_, err = receiverSharedInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		AddFunc: func(obj interface{}) {
+		AddFunc: func(obj any) {
 			c.log.Debug("Handling add of Receiver")
 			c.handleReceiverObj(ctx, obj)
 		},
-		UpdateFunc: func(oldObj, newObj interface{}) {
+		UpdateFunc: func(oldObj, newObj any) {
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
 			if oldU.GetResourceVersion() == newU.GetResourceVersion() {
@@ -169,7 +169,7 @@ func newGitRepositoryController(
 			c.log.Debug("Handling update of Receiver")
 			c.handleReceiverObj(ctx, newObj)
 		},
-		DeleteFunc: func(obj interface{}) {
+		DeleteFunc: func(obj any) {
 			c.log.Debug("Handling delete of Receiver")
 			c.handleReceiverObj(ctx, obj)
 		},
@@ -232,7 +232,7 @@ func (c *gitRepositoryController) processNextItem(ctx context.Context) bool {
 }
 
 // processItem processes a single given item.
-func (c *gitRepositoryController) processItem(ctx context.Context, obj interface{}) error {
+func (c *gitRepositoryController) processItem(ctx context.Context, obj any) error {
 	defer c.workqueue.Done(obj)
 	var key string
 	var ok bool
@@ -342,7 +342,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 // The given object in the obj argument must be a GitRepository resource
 // even if enqueue was called because of an event in another resource.
 // Most likely that other resource is owned by said GitRepository.
-func (c *gitRepositoryController) enqueue(obj interface{}) {
+func (c *gitRepositoryController) enqueue(obj any) {
 	key, err := cache.MetaNamespaceKeyFunc(obj)
 	if err != nil {
 		c.log.Error("Unable to enqueue object, because key cannot be retrieved from object", logz.Error(err))
@@ -356,7 +356,7 @@ func (c *gitRepositoryController) enqueue(obj interface{}) {
 // for reconciliation by this controller.
 // No matter the outcome of handleReceiverObj the projects to reconcile will always
 // be updated to the current indexed Receiver objects.
-func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj interface{}) {
+func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj any) {
 	var object metav1.Object
 	var ok bool
 

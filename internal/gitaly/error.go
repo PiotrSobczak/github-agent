@@ -115,7 +115,7 @@ func NewInvalidArgument(err error, rpcName, path string) error {
 
 func (e *Error) Error() string {
 	format := "%s"
-	args := []interface{}{e.Code}
+	args := []any{e.Code}
 	if e.RPCName != "" {
 		format += ": %s"
 		args = append(args, e.RPCName)
