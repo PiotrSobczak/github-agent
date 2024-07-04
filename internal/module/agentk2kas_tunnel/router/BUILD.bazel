@@ -5,10 +5,11 @@ go_library(
     name = "router",
     srcs = [
         "aggregating_querier.go",
+        "async_tracker.go",
         "doc.go",
+        "find_handle.go",
         "plugin.go",
         "registry.go",
-        "registry_stripe.go",
         "tracker.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router",

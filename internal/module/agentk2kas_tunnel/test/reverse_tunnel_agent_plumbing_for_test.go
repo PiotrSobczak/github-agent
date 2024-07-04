@@ -68,9 +68,13 @@ func agentConstructAPIServer(ctx context.Context) *grpc.Server {
 }
 
 func agentStartAPIServer(stage stager.Stage, apiServer *grpc.Server, apiServerListener net.Listener) {
-	grpctool.StartServer(stage, apiServer, func() (net.Listener, error) {
-		return apiServerListener, nil
-	}, func() {})
+	grpctool.StartServer(stage, apiServer,
+		func() (net.Listener, error) {
+			return apiServerListener, nil
+		},
+		func() {},
+		func() {},
+	)
 }
 
 func agentConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {

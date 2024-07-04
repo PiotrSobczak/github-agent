@@ -46,6 +46,8 @@ var (
 
 func TestStopUnregistersAllConnections(t *testing.T) {
 	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
@@ -63,12 +65,16 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 				},
 			}, nil),
 		tunnelTracker.EXPECT().
-			RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
+			RegisterTunnel(gomock.Any(), gomock.Any(), testhelpers.AgentID).
+			Do(func(ctx context.Context, duration time.Duration, agentID int64) error {
+				cancel()
+				return nil
+			}),
 		tunnelTracker.EXPECT().
-			UnregisterTunnel(gomock.Any(), gomock.Any()),
-		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()),
+			UnregisterTunnel(gomock.Any(), testhelpers.AgentID),
 	)
+	mockAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	var wg wait.Group
 	defer wg.Wait()
@@ -76,21 +82,14 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 		err := r.HandleTunnel(context.Background(), testhelpers.AgentInfoObj(), connectServer)
 		assert.NoError(t, err)
 	})
-	time.Sleep(100 * time.Millisecond)
-	tl, fl := r.stopInternal(context.Background())
-	assert.EqualValues(t, 1, tl)
-	assert.Zero(t, fl)
-	for s := range r.stripes.Stripes {
-		assert.Empty(t, r.stripes.Stripes[s].tunsByAgentID)
-		assert.Empty(t, r.stripes.Stripes[s].findRequestsByAgentID)
-	}
-	tl, fl = r.stopInternal(context.Background())
-	assert.Zero(t, tl)
-	assert.Zero(t, fl)
+	err := r.Run(ctx)
+	assert.NoError(t, err)
 }
 
 func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
@@ -124,15 +123,20 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 					RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
 		tunnelTracker.EXPECT(). // stopInternal()
 					UnregisterTunnel(gomock.Any(), gomock.Any()),
-		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()),
 	)
+	mockAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
+
 	agentInfo := testhelpers.AgentInfoObj()
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	var wg wait.Group
 	defer wg.Wait()
 	wg.Start(func() {
 		err := r.HandleTunnel(context.Background(), agentInfo, connectServer)
+		assert.NoError(t, err)
+	})
+	wg.Start(func() {
+		err := r.Run(ctx)
 		assert.NoError(t, err)
 	})
 	<-reg
@@ -148,13 +152,13 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 	require.NoError(t, err)
 	tun.Done(context.Background())
 	th.Done(context.Background())
-	tl, fl := r.stopInternal(context.Background())
-	assert.EqualValues(t, 1, tl)
-	assert.Zero(t, fl)
+	cancel()
 }
 
 func TestTunnelDoneDonePanics(t *testing.T) {
 	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
@@ -195,6 +199,10 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 		err := r.HandleTunnel(context.Background(), agentInfo, connectServer)
 		assert.NoError(t, err)
 	})
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	<-reg
 	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
@@ -205,15 +213,15 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 		tun.Done(context.Background())
 	})
 	th.Done(context.Background())
-	tl, fl := r.stopInternal(context.Background())
-	assert.EqualValues(t, 1, tl)
-	assert.Zero(t, fl)
+	cancel()
 }
 
 func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 	t.Parallel()
 	ctxConn, cancelConn := context.WithTimeout(context.Background(), 50*time.Millisecond) // will unblock HandleTunnel()
 	defer cancelConn()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
@@ -237,11 +245,15 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 			UnregisterTunnel(gomock.Any(), gomock.Any()),
 	)
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
+	var wg wait.Group
+	defer wg.Wait()
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	err := r.HandleTunnel(ctxConn, testhelpers.AgentInfoObj(), connectServer)
 	assert.NoError(t, err)
-	tl, fl := r.stopInternal(context.Background())
-	assert.Zero(t, tl)
-	assert.Zero(t, fl)
+	cancel()
 }
 
 // Two tunnels with the same agent id. Both register. Then one of them is retrieved via FindTunnel()
@@ -284,7 +296,14 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 			UnregisterTunnel(gomock.Any(), gomock.Any()),
 	)
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
-	defer r.stopInternal(context.Background())
+	var wgReg wait.Group
+	defer wgReg.Wait()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	wgReg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	var wg wait.Group
 	defer wg.Wait()
 	agentInfo := testhelpers.AgentInfoObj()
@@ -299,11 +318,10 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		assert.NoError(t, r.HandleTunnel(ctx2, agentInfo, connectServer2))
 	})
 	// wait for both to register
-	agentStripe := r.stripes.GetPointer(agentInfo.ID)
 	assert.Eventually(t, func() bool {
-		agentStripe.mu.Lock()
-		defer agentStripe.mu.Unlock()
-		return len(agentStripe.tunsByAgentID[agentInfo.ID].tuns) == 2
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		return len(r.tunsByAgentID[agentInfo.ID].tuns) == 2
 	}, time.Second, 10*time.Millisecond)
 	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 	assert.True(t, found)
@@ -319,8 +337,8 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		t.FailNow()
 	}
 	assert.Eventually(t, func() bool {
-		agentStripe.mu.Lock()
-		defer agentStripe.mu.Unlock()
+		r.mu.Lock()
+		defer r.mu.Unlock()
 		return tun.(*tunserver.TunnelImpl).State == tunserver.StateContextDone
 	}, time.Second, 10*time.Millisecond)
 	tun.Done(context.Background())
@@ -371,11 +389,12 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	defer func() {
-		tl, fl := r.stopInternal(context.Background())
-		assert.Zero(t, tl)
-		assert.Zero(t, fl)
-	}()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	wg.Start(func() {
 		assert.NoError(t, r.HandleTunnel(context.Background(), agentInfo, tunnel))
 	})
@@ -412,14 +431,19 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 			RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
 		tunnelTracker.EXPECT().
 			UnregisterTunnel(gomock.Any(), gomock.Any()),
-		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()),
 	)
+	mockAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	defer r.stopInternal(context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	wg.Start(func() {
 		assert.NoError(t, r.HandleTunnel(context.Background(), agentInfo, connectServer))
 	})
@@ -439,11 +463,12 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	defer func() {
-		tl, fl := r.stopInternal(context.Background())
-		assert.Zero(t, tl)
-		assert.Zero(t, fl)
-	}()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	wg.Start(func() {
 		_, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
 		defer th.Done(context.Background())
@@ -482,14 +507,19 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 			RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()),
 		tunnelTracker.EXPECT().
 			UnregisterTunnel(gomock.Any(), gomock.Any()),
-		mockAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()),
 	)
+	mockAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	agentInfo := testhelpers.AgentInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	defer r.stopInternal(context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	wg.Start(func() {
+		err := r.Run(ctx)
+		assert.NoError(t, err)
+	})
 	wg.Start(func() {
 		found, th := r.FindTunnel(context.Background(), agentInfo.ID, "missing_service", "missing_method")
 		defer th.Done(context.Background())
@@ -521,33 +551,43 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 }
 
 func TestGC(t *testing.T) {
-	const stripes = 1 << stripeBits
-
 	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	tunnelTracker.EXPECT().
 		GC(gomock.Any(), gomock.Any()).
-		Return(3, nil).
-		Times(stripes)
-	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
+		DoAndReturn(func(ctx context.Context, int64s []int64) (int, error) {
+			cancel()
+			return 3, nil
+		})
+	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, 50*time.Millisecond, time.Minute, tunnelTracker)
 
-	deleted := r.runGC(context.Background())
-	assert.EqualValues(t, 3*stripes, deleted)
+	err := r.Run(ctx)
+	require.NoError(t, err)
 }
 
 func TestRefreshRegistrations(t *testing.T) {
 	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	r := NewRegistry(testhelpers.NewLogger(t), mockAPI, nt(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	tunnelTracker.EXPECT().
 		Refresh(gomock.Any(), gomock.Any(), gomock.Any()).
-		Times(len(r.stripes.Stripes))
+		Do(func(ctx context.Context, duration time.Duration, int64s []int64) error {
+			cancel()
+			return nil
+		})
 
-	r.refreshRegistrations(context.Background())
+	r.refreshRegistrations()
+
+	err := r.Run(ctx)
+	require.NoError(t, err)
 }
 
 func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRPCAPI, *mock_tunnel_tunserver.MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {

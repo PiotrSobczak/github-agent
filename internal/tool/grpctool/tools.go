@@ -85,7 +85,7 @@ func RequestTimedOut(err error) bool {
 	return false
 }
 
-func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.Listener, error), onStop func()) {
+func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.Listener, error), beforeStop, afterStop func()) {
 	stage.Go(func(ctx context.Context) error {
 		// gRPC listener
 		lis, err := listener()
@@ -96,8 +96,9 @@ func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.L
 	})
 	stage.GoWhenDone(func() error {
 		// Can be called because Serve() failed, main ctx was canceled, or some stage failed.
-		onStop()
+		beforeStop()
 		server.GracefulStop()
+		afterStop()
 		return nil
 	})
 }

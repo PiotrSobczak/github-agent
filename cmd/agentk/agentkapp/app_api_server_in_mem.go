@@ -61,9 +61,13 @@ func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory) (*inMemAPI
 }
 
 func (s *inMemAPIServer) Start(stage stager.Stage) {
-	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
-		return s.inMemListener, nil
-	}, func() {})
+	grpctool.StartServer(stage, s.server,
+		func() (net.Listener, error) {
+			return s.inMemListener, nil
+		},
+		func() {},
+		func() {},
+	)
 }
 
 func (s *inMemAPIServer) Close() error {

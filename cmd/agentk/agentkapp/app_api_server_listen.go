@@ -97,25 +97,29 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 }
 
 func (s *listenAPIServer) Start(stage stager.Stage) {
-	grpctool.StartServer(stage, s.server, func() (net.Listener, error) {
-		lis, err := nettool.ListenWithOSTCPKeepAlive(s.listenNetwork, s.listenAddress)
-		if err != nil {
-			return nil, err
-		}
-		addr := lis.Addr()
-		s.log.Info("API endpoint is up",
-			logz.NetNetworkFromAddr(addr),
-			logz.NetAddressFromAddr(addr),
-		)
-		return lis, nil
-	}, func() {
-		time.Sleep(apiListenGracePeriod)
-		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
-		// So we delay signaling the handlers.
-		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
-		// Start a goroutine in a second and...
-		time.AfterFunc(time.Second, func() {
-			s.auxCancel() // ... signal running RPC handlers to stop.
-		})
-	})
+	grpctool.StartServer(stage, s.server,
+		func() (net.Listener, error) {
+			lis, err := nettool.ListenWithOSTCPKeepAlive(s.listenNetwork, s.listenAddress)
+			if err != nil {
+				return nil, err
+			}
+			addr := lis.Addr()
+			s.log.Info("API endpoint is up",
+				logz.NetNetworkFromAddr(addr),
+				logz.NetAddressFromAddr(addr),
+			)
+			return lis, nil
+		},
+		func() {
+			time.Sleep(apiListenGracePeriod)
+			// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
+			// So we delay signaling the handlers.
+			// See https://github.com/grpc/grpc-go/issues/6830 for more background.
+			// Start a goroutine in a second and...
+			time.AfterFunc(time.Second, func() {
+				s.auxCancel() // ... signal running RPC handlers to stop.
+			})
+		},
+		func() {},
+	)
 }
