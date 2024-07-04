@@ -178,7 +178,12 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
 		w.WriteHeader(http.StatusOK)
 	} else {
-		log, agentID, eResp := p.proxyInternal(w, r)
+		log, agentID, eResp, abort := p.proxyInternal(w, r)
+		if abort {
+			// we need to use panic here for proper status code handling.
+			panic(http.ErrAbortHandler)
+		}
+
 		if eResp != nil {
 			p.writeErrorResponse(log, agentID)(w, r, eResp)
 		}
@@ -194,7 +199,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*slog.Logger, int64 /* agentID */, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*slog.Logger, int64 /* agentID */, *grpctool.ErrResp, bool /* abort */) {
 	ctx := r.Context()
 	log := p.log.With(logz.TraceIDFromContext(ctx))
 
@@ -204,7 +209,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 		return log, modshared.NoAgentID, &grpctool.ErrResp{
 			StatusCode: http.StatusBadRequest,
 			Msg:        msg,
-		}
+		}, false
 	}
 
 	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
@@ -216,7 +221,7 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 		if eResp.StatusCode == http.StatusUnauthorized {
 			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
-		return log, agentID, eResp
+		return log, agentID, eResp, false
 	}
 
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
@@ -229,11 +234,11 @@ func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Reques
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
 			Err:        err,
-		}
+		}, false
 	}
 
-	p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
-	return log, agentID, nil
+	abort := p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
+	return log, agentID, nil, abort
 }
 
 func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */ /* userID */, *rpc.ImpersonationConfig, any, *grpctool.ErrResp) {
@@ -407,7 +412,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 }
 
 func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
-	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig, creds any) {
+	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig, creds any) bool /* abort */ {
 
 	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
 	// Put it back by -1 on length.
@@ -460,7 +465,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http
 			ImpConfig: impConfig,
 		}
 	}
-	http2grpc.Pipe(client, w, r, extra)
+	return http2grpc.Pipe(client, w, r, extra)
 }
 
 func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {

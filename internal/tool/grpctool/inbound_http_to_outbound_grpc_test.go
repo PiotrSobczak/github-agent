@@ -92,7 +92,8 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 	calls := send
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
-	x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.False(t, abort)
 }
 
 func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
@@ -210,7 +211,8 @@ func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 		mrClient.EXPECT().CloseSend(),
 		connCloseCall,
 	)
-	x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.False(t, abort)
 }
 
 func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
@@ -309,7 +311,8 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 	calls := send
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
-	x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.False(t, abort)
 }
 
 func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
@@ -327,7 +330,8 @@ func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.False(t, abort)
 }
 
 func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
@@ -374,9 +378,8 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	assert.PanicsWithError(t, http.ErrAbortHandler.Error(), func() {
-		x.Pipe(mrClient, w, r, headerExtra)
-	})
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.True(t, abort)
 }
 
 func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
@@ -436,9 +439,8 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	assert.PanicsWithError(t, http.ErrAbortHandler.Error(), func() {
-		x.Pipe(mrClient, w, r, headerExtra)
-	})
+	abort := x.Pipe(mrClient, w, r, headerExtra)
+	assert.True(t, abort)
 }
 
 func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *mock_stdlib.MockResponseWriterFlusher, *http.Request, grpctool.InboundHTTPToOutboundGRPC) {
