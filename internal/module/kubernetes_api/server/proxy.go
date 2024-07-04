@@ -178,7 +178,7 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
 		w.WriteHeader(http.StatusOK)
 	} else {
-		log, agentID, eResp, abort := p.proxyInternal(w, r)
+		log, agentID, eResp, abort := p.proxyRequest(w, r)
 		if abort {
 			// we need to use panic here for proper status code handling.
 			panic(http.ErrAbortHandler)
@@ -199,7 +199,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*slog.Logger, int64 /* agentID */, *grpctool.ErrResp, bool /* abort */) {
+func (p *kubernetesAPIProxy) proxyRequest(w http.ResponseWriter, r *http.Request) (*slog.Logger, int64 /* agentID */, *grpctool.ErrResp, bool /* abort */) {
 	ctx := r.Context()
 	log := p.log.With(logz.TraceIDFromContext(ctx))
 
