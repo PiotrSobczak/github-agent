@@ -271,7 +271,8 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		)
 		switch err {
 		case nil:
-			// Gateway tunserver closed the connection cleanly, perhaps it's been open for too long
+			// Gateway tunserver closed the connection cleanly.
+			// Perhaps it's been open for too long or the server is shutting down.
 			return nil, retry.ContinueImmediately
 		case tunnelReadySentinelError: //nolint:errorlint
 			// fallthrough

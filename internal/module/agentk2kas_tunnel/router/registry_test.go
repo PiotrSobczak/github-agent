@@ -454,7 +454,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err := th.Get(ctx2)
-	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = FindTunnel request aborted: context deadline exceeded")
+	assert.Equal(t, context.DeadlineExceeded, err)
 }
 
 func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
@@ -525,7 +525,7 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 		defer th.Done(context.Background())
 		assert.False(t, found)
 		_, findErr := th.Get(context.Background())
-		assert.EqualError(t, findErr, "rpc error: code = Unavailable desc = kas is shutting down")
+		assert.EqualError(t, findErr, "rpc error: code = Canceled desc = kas is shutting down")
 	})
 	time.Sleep(50 * time.Millisecond)
 	ctx2, cancel2 := context.WithTimeout(context.Background(), 50*time.Millisecond)
@@ -547,7 +547,7 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err := th.Get(ctxConn)
-	assert.EqualError(t, err, "rpc error: code = DeadlineExceeded desc = FindTunnel request aborted: context deadline exceeded")
+	assert.Equal(t, context.DeadlineExceeded, err)
 }
 
 func TestGC(t *testing.T) {

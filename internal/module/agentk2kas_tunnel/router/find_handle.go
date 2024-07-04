@@ -3,7 +3,6 @@ package router
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	otelcodes "go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
@@ -26,12 +25,12 @@ func (h *findHandle) Get(ctx context.Context) (tunserver.Tunnel, error) {
 	case <-ctx.Done():
 		span.SetStatus(otelcodes.Error, "FindTunnel request aborted")
 		span.RecordError(ctx.Err())
-		return nil, grpctool.StatusErrorFromContext(ctx, "FindTunnel request aborted")
+		return nil, ctx.Err()
 	case tun := <-h.retTun:
 		h.gotTunnel = true
 		if tun == nil {
 			span.SetStatus(otelcodes.Error, "kas is shutting down")
-			return nil, status.Error(codes.Unavailable, "kas is shutting down")
+			return nil, status.Error(codes.Canceled, "kas is shutting down")
 		}
 		span.SetStatus(otelcodes.Ok, "")
 		return tun, nil

@@ -8,7 +8,6 @@ import (
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"google.golang.org/grpc/codes"
@@ -29,11 +28,11 @@ type findHandle struct {
 func (h *findHandle) Get(ctx context.Context) (tunserver.Tunnel, error) {
 	select {
 	case <-ctx.Done():
-		return nil, grpctool.StatusErrorFromContext(ctx, "FindTunnel request aborted")
+		return nil, ctx.Err()
 	case tun := <-h.retTun:
 		h.gotTunnel = true
 		if tun == nil {
-			return nil, status.Error(codes.Unavailable, "kas is shutting down")
+			return nil, status.Error(codes.Canceled, "agentk is shutting down")
 		}
 		return tun, nil
 	}
