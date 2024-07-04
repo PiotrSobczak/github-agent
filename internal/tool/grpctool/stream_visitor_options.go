@@ -80,7 +80,7 @@ func WithCallback(transitionTo protoreflect.FieldNumber, cb MessageCallback) Str
 			c.msgCallbacks[transitionTo] = reflect.ValueOf(cb)
 			return nil
 		}
-		var goField interface{}
+		var goField any
 		switch field.Kind() { //nolint:exhaustive
 		case protoreflect.MessageKind:
 			goField = c.reflectMessage.Get(field).Message().Interface()

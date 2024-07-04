@@ -17,7 +17,7 @@ type ServerLimiter interface {
 
 // UnaryServerLimitingInterceptor returns a new unary server interceptor that performs limiting based on the given context
 func UnaryServerLimitingInterceptor(limiter ServerLimiter) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (resp interface{}, err error) {
+	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (resp any, err error) {
 		if !limiter.Allow(ctx) {
 			return nil, status.Error(codes.ResourceExhausted, "new connection rate limit exhausted for this agent, try again later")
 		}
@@ -27,7 +27,7 @@ func UnaryServerLimitingInterceptor(limiter ServerLimiter) grpc.UnaryServerInter
 
 // StreamServerLimitingInterceptor returns a new stream server interceptor that performs limiting based on the given context
 func StreamServerLimitingInterceptor(limiter ServerLimiter) grpc.StreamServerInterceptor {
-	return func(srv interface{}, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		if !limiter.Allow(ss.Context()) {
 			return status.Error(codes.ResourceExhausted, "new connection rate limit exhausted for this agent, try again later")
 		}

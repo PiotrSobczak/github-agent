@@ -199,7 +199,7 @@ func validClams(now time.Time) jwt.RegisteredClaims {
 }
 
 func unaryHandler(expectedCtx context.Context, t *testing.T) grpc.UnaryHandler {
-	return func(ctx context.Context, req interface{}) (interface{}, error) {
+	return func(ctx context.Context, req any) (any, error) {
 		assert.Equal(t, expectedReq, req)
 		assert.Equal(t, expectedCtx, ctx)
 
@@ -208,7 +208,7 @@ func unaryHandler(expectedCtx context.Context, t *testing.T) grpc.UnaryHandler {
 }
 
 func streamHandler(expectedStream grpc.ServerStream, t *testing.T) grpc.StreamHandler {
-	return func(srv interface{}, stream grpc.ServerStream) error {
+	return func(srv any, stream grpc.ServerStream) error {
 		assert.Equal(t, expectedSrv, srv)
 		assert.Equal(t, expectedStream, stream)
 
@@ -217,14 +217,14 @@ func streamHandler(expectedStream grpc.ServerStream, t *testing.T) grpc.StreamHa
 }
 
 func unaryMustNotBeCalled(t *testing.T) grpc.UnaryHandler {
-	return func(ctx context.Context, req interface{}) (interface{}, error) {
+	return func(ctx context.Context, req any) (any, error) {
 		require.FailNow(t, "handler must not be called")
 		return nil, nil
 	}
 }
 
 func streamMustNotBeCalled(t *testing.T) grpc.StreamHandler {
-	return func(srv interface{}, stream grpc.ServerStream) error {
+	return func(srv any, stream grpc.ServerStream) error {
 		require.FailNow(t, "handler must not be called")
 		return nil
 	}

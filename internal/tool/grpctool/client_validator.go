@@ -9,7 +9,7 @@ import (
 )
 
 // UnaryClientValidatingInterceptor is a unary client interceptor that performs response validation.
-func UnaryClientValidatingInterceptor(parentCtx context.Context, method string, req, reply interface{}, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+func UnaryClientValidatingInterceptor(parentCtx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 	err := invoker(parentCtx, method, req, reply, cc, opts...)
 	if err != nil {
 		return err
@@ -36,14 +36,14 @@ type recvWrapper struct {
 	grpc.ClientStream
 }
 
-func (w recvWrapper) RecvMsg(m interface{}) error {
+func (w recvWrapper) RecvMsg(m any) error {
 	if err := w.ClientStream.RecvMsg(m); err != nil {
 		return err
 	}
 	return maybeValidate(m)
 }
 
-func maybeValidate(msg interface{}) error {
+func maybeValidate(msg any) error {
 	if v, ok := msg.(validatable); ok {
 		if err := v.ValidateAll(); err != nil {
 			return status.Errorf(codes.InvalidArgument, "invalid server response: %v", err)

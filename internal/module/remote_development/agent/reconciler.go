@@ -79,11 +79,11 @@ type reconciler struct {
 // issue: https://gitlab.com/gitlab-org/gitlab/-/issues/396882
 
 type WorkspaceAgentInfo struct {
-	Name                    string                 `json:"name"`
-	Namespace               string                 `json:"namespace,omitempty"`
-	LatestK8sDeploymentInfo map[string]interface{} `json:"latest_k8s_deployment_info,omitempty"`
-	TerminationProgress     TerminationProgress    `json:"termination_progress,omitempty"`
-	ErrorDetails            *ErrorDetails          `json:"error_details,omitempty"`
+	Name                    string              `json:"name"`
+	Namespace               string              `json:"namespace,omitempty"`
+	LatestK8sDeploymentInfo map[string]any      `json:"latest_k8s_deployment_info,omitempty"`
+	TerminationProgress     TerminationProgress `json:"termination_progress,omitempty"`
+	ErrorDetails            *ErrorDetails       `json:"error_details,omitempty"`
 }
 
 type ErrorDetails struct {

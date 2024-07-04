@@ -49,7 +49,7 @@ type mockT struct {
 
 type mockTErrorDetails struct {
 	format string
-	args   []interface{}
+	args   []any
 }
 
 func (t *mockT) FailNow() {
@@ -57,7 +57,7 @@ func (t *mockT) FailNow() {
 	runtime.Goexit()
 }
 
-func (t *mockT) Errorf(format string, args ...interface{}) {
+func (t *mockT) Errorf(format string, args ...any) {
 	t.lastErrorDetails = &mockTErrorDetails{
 		format: format,
 		args:   args,

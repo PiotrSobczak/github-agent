@@ -82,7 +82,7 @@ func newClient(log *slog.Logger, agentAPI modagent.API, agentID int64, fluxGitLa
 // which are being indexed.
 func addProjectIndex(receiverIndexer cache.Indexer) error {
 	err := receiverIndexer.AddIndexers(map[string]cache.IndexFunc{
-		projectReceiverIndex: func(obj interface{}) ([]string, error) {
+		projectReceiverIndex: func(obj any) ([]string, error) {
 			u, ok := obj.(*unstructured.Unstructured)
 			if !ok {
 				return nil, fmt.Errorf("failed to cast object of type %T into *unstructured.Unstructured", obj)

@@ -137,7 +137,7 @@ func TestStreamVisitorMixedHappyPath(t *testing.T) {
 			dataCalled++
 			return nil
 		}),
-		grpctool.WithCallback(lastNumber, func(last interface{}) error {
+		grpctool.WithCallback(lastNumber, func(last any) error {
 			lastCalled++
 			return nil
 		}),
@@ -187,7 +187,7 @@ func TestStreamVisitorCustomStartState(t *testing.T) {
 			dataCalled++
 			return nil
 		}),
-		grpctool.WithCallback(lastNumber, func(last interface{}) error {
+		grpctool.WithCallback(lastNumber, func(last any) error {
 			lastCalled++
 			return nil
 		}),

@@ -126,11 +126,11 @@ func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
-			assert.Equal(t, map[string]interface{}{"foo": "bar", "any": 2, fieldz.AgentIDFieldName: testhelpers.AgentID}, event.Extra)
+			assert.Equal(t, map[string]any{"foo": "bar", "any": 2, fieldz.AgentIDFieldName: testhelpers.AgentID}, event.Extra)
 			return nil
 		})
 
-	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]interface{}{"foo": "bar", "any": 2}, nil)
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]any{"foo": "bar", "any": 2}, nil)
 	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
 }
 

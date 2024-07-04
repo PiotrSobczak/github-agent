@@ -26,7 +26,7 @@ const (
 
 type RetryConfig struct {
 	// Logger instance. Can be either retryablehttp.Logger or retryablehttp.LeveledLogger
-	Logger interface{}
+	Logger any
 
 	RetryWaitMin time.Duration // Minimum time to wait
 	RetryWaitMax time.Duration // Maximum time to wait

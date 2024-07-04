@@ -16,7 +16,7 @@ var (
 // TransformToUnstructured transforms runtime.Object instances into unstructured.Unstructured to facilitate comparisons.
 // This makes it possible to compare a typed object with its unstructured representation.
 func TransformToUnstructured() cmp.Option {
-	return cmp.FilterPath(filterAnd(isRuntimeObjectPath, atLeastOneIsNotUnstructuredPath), cmp.Transformer("kube_testing.TransformToUnstructured", func(obj interface{}) unstructured.Unstructured {
+	return cmp.FilterPath(filterAnd(isRuntimeObjectPath, atLeastOneIsNotUnstructuredPath), cmp.Transformer("kube_testing.TransformToUnstructured", func(obj any) unstructured.Unstructured {
 		unObj, err := unstructuredConverter.ToUnstructured(toRuntimeObject(obj))
 		if err != nil {
 			panic(err)
@@ -28,7 +28,7 @@ func TransformToUnstructured() cmp.Option {
 }
 
 func toRuntimeObjectReflect(rv reflect.Value) runtime.Object {
-	var obj interface{}
+	var obj any
 	// Make obj a pointer if it's not already. Does a shallow copy.
 	if rv.Kind() != reflect.Ptr && !isRuntimeObjectType(rv.Type()) {
 		pv := reflect.New(rv.Type())
@@ -40,7 +40,7 @@ func toRuntimeObjectReflect(rv reflect.Value) runtime.Object {
 	return obj.(runtime.Object)
 }
 
-func toRuntimeObject(obj interface{}) runtime.Object {
+func toRuntimeObject(obj any) runtime.Object {
 	return toRuntimeObjectReflect(reflect.ValueOf(obj))
 }
 

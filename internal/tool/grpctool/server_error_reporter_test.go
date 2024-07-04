@@ -47,7 +47,7 @@ func TestServerErrorReporter_UnaryInterceptor(t *testing.T) {
 				mockServerErrorReporter.EXPECT().Report(gomock.Any(), "some-method", tc.handlerError)
 			}
 
-			usHandler := func(ctx context.Context, req interface{}) (interface{}, error) {
+			usHandler := func(ctx context.Context, req any) (any, error) {
 				return struct{}{}, tc.handlerError
 			}
 
@@ -71,7 +71,7 @@ func TestServerErrorReporter_StreamInterceptor(t *testing.T) {
 				mockServerStream.EXPECT().Context().Times(1)
 			}
 
-			ssHandler := func(interface{}, grpc.ServerStream) error {
+			ssHandler := func(any, grpc.ServerStream) error {
 				return tc.handlerError
 			}
 

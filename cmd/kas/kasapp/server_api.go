@@ -196,7 +196,7 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 	}
 }
 
-func capture(ctx context.Context, hub SentryHub, transaction string, agentID int64, msg string, err error, extra map[string]interface{}) {
+func capture(ctx context.Context, hub SentryHub, transaction string, agentID int64, msg string, err error, extra map[string]any) {
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()

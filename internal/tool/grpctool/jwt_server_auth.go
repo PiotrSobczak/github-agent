@@ -46,7 +46,7 @@ func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, log
 }
 
 // UnaryServerInterceptor returns a new unary server interceptors that performs per-request JWT auth.
-func (a *JWTAuther) UnaryServerInterceptor(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
+func (a *JWTAuther) UnaryServerInterceptor(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 	if err := a.doAuth(ctx); err != nil {
 		return nil, err
 	}
@@ -54,7 +54,7 @@ func (a *JWTAuther) UnaryServerInterceptor(ctx context.Context, req interface{},
 }
 
 // StreamServerInterceptor returns a new stream server interceptors that performs per-request JWT auth.
-func (a *JWTAuther) StreamServerInterceptor(srv interface{}, stream grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+func (a *JWTAuther) StreamServerInterceptor(srv any, stream grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 	if err := a.doAuth(stream.Context()); err != nil {
 		return err
 	}

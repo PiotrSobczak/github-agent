@@ -9,7 +9,7 @@ import (
 
 // NotNil ensures that the memory that the field pointer is pointing to is not nil.
 // field must be a valid pointer. It's target is checked for nil-ness and populated if it's nil.
-func NotNil(field interface{}) {
+func NotNil(field any) {
 	v := reflect.ValueOf(field)
 	vValue := v.Elem() // follow the pointer
 	if !vValue.IsNil() {

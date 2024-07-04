@@ -311,7 +311,7 @@ type serverTestingServer struct {
 	registry *router.Registry
 }
 
-func (s *serverTestingServer) ForwardStream(srv interface{}, server grpc.ServerStream) error {
+func (s *serverTestingServer) ForwardStream(srv any, server grpc.ServerStream) error {
 	ctx := server.Context()
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)

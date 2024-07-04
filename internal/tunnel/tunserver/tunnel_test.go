@@ -45,7 +45,7 @@ func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t
 			Send(gomock.Any()),
 		incomingStream.EXPECT().
 			RecvMsg(gomock.Any()).
-			DoAndReturn(func(x interface{}) error {
+			DoAndReturn(func(x any) error {
 				<-tunnelRetErr // wait until the other goroutine finished
 				return errors.New("failed read")
 			}),
@@ -115,7 +115,7 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCanceledAfte
 	recvChan := make(chan struct{})
 	connectServer.EXPECT().
 		RecvMsg(gomock.Any()).
-		DoAndReturn(func(msg interface{}) error {
+		DoAndReturn(func(msg any) error {
 			<-recvChan
 			return status.Error(codes.DataLoss, "boom")
 		})

@@ -17,7 +17,7 @@ type parsedWorkspace struct {
 	Name              string
 	Namespace         string
 	ResourceVersion   string
-	K8sDeploymentInfo map[string]interface{}
+	K8sDeploymentInfo map[string]any
 }
 
 // workspaceInfoKey is used as an identifier for workspace data when preparing rails payload

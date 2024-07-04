@@ -3,7 +3,7 @@ package memz
 import "sync"
 
 var (
-	pool32k = sync.Pool{New: func() interface{} {
+	pool32k = sync.Pool{New: func() any {
 		return make([]byte, 32*1024)
 	}}
 )

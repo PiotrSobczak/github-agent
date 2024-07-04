@@ -92,7 +92,7 @@ type API interface {
 }
 
 type AgentInfoResolver interface {
-	Get(ctx context.Context, agentID int64) (map[string]interface{}, error)
+	Get(ctx context.Context, agentID int64) (map[string]any, error)
 }
 
 type Factory interface {

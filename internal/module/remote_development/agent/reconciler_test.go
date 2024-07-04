@@ -310,7 +310,7 @@ func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
 		Name:            "workspace1",
 		Namespace:       "namespace1",
 		ResourceVersion: "123",
-		K8sDeploymentInfo: map[string]interface{}{
+		K8sDeploymentInfo: map[string]any{
 			"a": 1,
 		},
 	}

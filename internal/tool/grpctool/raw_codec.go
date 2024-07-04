@@ -16,7 +16,7 @@ type RawFrame struct {
 type RawCodec struct {
 }
 
-func (c RawCodec) Marshal(v interface{}) ([]byte, error) {
+func (c RawCodec) Marshal(v any) ([]byte, error) {
 	out, ok := v.(*RawFrame)
 	if !ok {
 		return nil, fmt.Errorf("RawCodec.Marshal(): unexpected source message type: %T", v)
@@ -24,7 +24,7 @@ func (c RawCodec) Marshal(v interface{}) ([]byte, error) {
 	return out.Data, nil
 }
 
-func (c RawCodec) Unmarshal(data []byte, v interface{}) error {
+func (c RawCodec) Unmarshal(data []byte, v any) error {
 	dst, ok := v.(*RawFrame)
 	if !ok {
 		return fmt.Errorf("RawCodec.Unmarshal(): unexpected target message type: %T", v)
@@ -44,7 +44,7 @@ func (c RawCodec) Name() string {
 type RawCodecWithProtoFallback struct {
 }
 
-func (c RawCodecWithProtoFallback) Marshal(v interface{}) ([]byte, error) {
+func (c RawCodecWithProtoFallback) Marshal(v any) ([]byte, error) {
 	out, ok := v.(*RawFrame)
 	if !ok {
 		// Only works for v2 messages.
@@ -53,7 +53,7 @@ func (c RawCodecWithProtoFallback) Marshal(v interface{}) ([]byte, error) {
 	return out.Data, nil
 }
 
-func (c RawCodecWithProtoFallback) Unmarshal(data []byte, v interface{}) error {
+func (c RawCodecWithProtoFallback) Unmarshal(data []byte, v any) error {
 	dst, ok := v.(*RawFrame)
 	if !ok {
 		// Only works for v2 messages.

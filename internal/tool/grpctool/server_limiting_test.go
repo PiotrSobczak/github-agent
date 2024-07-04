@@ -21,10 +21,10 @@ func (l *testServerLimiter) Allow(ctx context.Context) bool {
 
 func TestServerInterceptors(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	usHandler := func(ctx context.Context, req interface{}) (interface{}, error) {
+	usHandler := func(ctx context.Context, req any) (any, error) {
 		return struct{}{}, nil
 	}
-	ssHandler := func(interface{}, grpc.ServerStream) error {
+	ssHandler := func(any, grpc.ServerStream) error {
 		return nil
 	}
 	t.Run("It lets the connection through when allowed", func(t *testing.T) {

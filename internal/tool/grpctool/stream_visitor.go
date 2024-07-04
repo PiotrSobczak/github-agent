@@ -21,12 +21,12 @@ const (
 
 // Stream is a grpc.ServerStream or grpc.ClientStream.
 type Stream interface {
-	RecvMsg(m interface{}) error
+	RecvMsg(m any) error
 }
 
 // MessageCallback is a function with signature func(message someConcreteProtoMessage) error
 // someConcreteProtoMessage must be the type passed to NewStreamVisitor().
-type MessageCallback interface{}
+type MessageCallback any
 
 // InvalidTransitionCallback is a callback that is called when an invalid transition is attempted.
 // 'message' is nil when 'to' is eofState.

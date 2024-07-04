@@ -24,7 +24,7 @@ var (
 // - are v2 protobuf messages (i.e. implement "google.golang.org/protobuf/proto".Message).
 // - have fields of the above types.
 // See https://blog.golang.org/protobuf-apiv2 for v1 vs v2 details.
-func ProtoEq(t *testing.T, msg interface{}, opts ...cmp.Option) gomock.Matcher {
+func ProtoEq(t *testing.T, msg any, opts ...cmp.Option) gomock.Matcher {
 	o := []cmp.Option{protocmp.Transform()}
 	o = append(o, opts...)
 	return Cmp(t, msg, o...)
@@ -42,13 +42,13 @@ func ErrorIs(expectedError error) gomock.Matcher {
 	}
 }
 
-//func K8sObjectEq(t *testing.T, obj interface{}, opts ...cmp.Option) gomock.Matcher {
+//func K8sObjectEq(t *testing.T, obj any, opts ...cmp.Option) gomock.Matcher {
 //	o := []cmp.Option{kube_testing.TransformToUnstructured(), cmpopts.EquateEmpty()}
 //	o = append(o, opts...)
 //	return Cmp(t, obj, o...)
 //}
 
-func Cmp(t *testing.T, expected interface{}, opts ...cmp.Option) gomock.Matcher {
+func Cmp(t *testing.T, expected any, opts ...cmp.Option) gomock.Matcher {
 	return &cmpMatcher{
 		t:        t,
 		expected: expected,
@@ -58,11 +58,11 @@ func Cmp(t *testing.T, expected interface{}, opts ...cmp.Option) gomock.Matcher 
 
 type cmpMatcher struct {
 	t        *testing.T
-	expected interface{}
+	expected any
 	options  []cmp.Option
 }
 
-func (e cmpMatcher) Matches(x interface{}) bool {
+func (e cmpMatcher) Matches(x any) bool {
 	equal := cmp.Equal(e.expected, x, e.options...)
 	if !equal && e.t != nil {
 		e.t.Log(cmp.Diff(e.expected, x, e.options...))
@@ -78,7 +78,7 @@ type errorEqMatcher struct {
 	expectedError string
 }
 
-func (e *errorEqMatcher) Matches(x interface{}) bool {
+func (e *errorEqMatcher) Matches(x any) bool {
 	if err, ok := x.(error); ok {
 		return err.Error() == e.expectedError
 	}
@@ -93,7 +93,7 @@ type errorIsMatcher struct {
 	expectedError error
 }
 
-func (e *errorIsMatcher) Matches(x interface{}) bool {
+func (e *errorIsMatcher) Matches(x any) bool {
 	if err, ok := x.(error); ok {
 		return errors.Is(err, e.expectedError)
 	}
@@ -114,7 +114,7 @@ func GRPCOutgoingCtx(kv map[string]string) gomock.Matcher {
 	return grpcOutgoingCtx{kv: kv}
 }
 
-func (c grpcOutgoingCtx) Matches(x interface{}) bool {
+func (c grpcOutgoingCtx) Matches(x any) bool {
 	ctx, ok := x.(context.Context)
 	if !ok {
 		return false
