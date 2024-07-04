@@ -6,6 +6,7 @@ import (
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
@@ -32,8 +33,13 @@ func (r *Router) routeToTunclient(srv any, stream grpc.ServerStream) error {
 			return rpcAPI.HandleIOError(log, "SendMsg(GatewayResponse_NoTunnel) failed", err)
 		}
 	}
-	tun, err := findHandle.Get(ctx)
+	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
+	tun, err := findHandle.Get(ageCtx)
 	if err != nil {
+		if grpctool.RequestCanceledOrTimedOut(err) {
+			// Gateway finder handles clean early return.
+			return nil
+		}
 		return err
 	}
 	defer tun.Done(ctx)
