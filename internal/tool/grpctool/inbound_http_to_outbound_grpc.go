@@ -70,21 +70,24 @@ type InboundHTTPToOutboundGRPC struct {
 	CheckHeader           CheckHeader
 }
 
-func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) {
+func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) bool /* abort */ {
 	// headerExtra can be nil.
 	headerWritten, eResp := x.pipe(outboundClient, w, r, headerExtra)
 	if eResp != nil {
 		if headerWritten {
 			// HTTP status has been written already as part of the normal response flow.
 			// But then something went wrong and an error happened. To let the client know that something isn't right
-			// we have only one thing we can do - abruptly close the connection. To do that we panic with a special
-			// error value that the "http" package provides. See its description.
+			// we have only one thing we can do - abruptly close the connection.
+			// We return a bool flag to indicate this.
+			// The user of this method may panic with a special error value that the "http" package provides.
+			// http.ErrAbortHandler -> See its description.
 			// If we try to write the status again here, http package would log a warning, which is not nice.
-			panic(http.ErrAbortHandler)
-		} else {
-			x.WriteErrorResponse(w, r, eResp)
+			return true
 		}
+
+		x.WriteErrorResponse(w, r, eResp)
 	}
+	return false
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request,

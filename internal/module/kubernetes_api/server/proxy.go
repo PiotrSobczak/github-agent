@@ -176,12 +176,61 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		// see https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods
 		header[httpz.AccessControlAllowMethodsHeader] = []string{"GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH"}
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
-		w.WriteHeader(http.StatusOK)
-	} else {
-		log, agentID, eResp := p.proxyInternal(w, r)
-		if eResp != nil {
-			p.writeErrorResponse(log, agentID)(w, r, eResp)
+		return
+	}
+	ctx := r.Context()
+	log := p.log.With(logz.TraceIDFromContext(ctx))
+
+	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
+		msg := "Bad request: URL does not start with expected prefix"
+		log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
+		p.writeErrorResponse(log, modshared.NoAgentID)(w, r, &grpctool.ErrResp{
+			StatusCode: http.StatusBadRequest,
+			Msg:        msg,
+		})
+		return
+	}
+
+	// authenticate proxy request
+	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
+	if eResp != nil {
+		// If GitLab doesn't authorize the proxy user to make the call,
+		// we send an extra header to indicate that, so that the client
+		// can differentiate from an *unauthorized* response from GitLab
+		// and from an *authorized* response from the proxied K8s cluster.
+		if eResp.StatusCode == http.StatusUnauthorized {
+			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
+		p.writeErrorResponse(log, agentID)(w, r, eResp)
+		return
+	}
+
+	// prepare request for proxying
+
+	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
+	// Put it back by -1 on length.
+	r.URL.Path = r.URL.Path[len(p.urlPathPrefix)-1:]
+
+	// remove GitLab authorization headers (job token, session cookie etc)
+	delete(r.Header, httpz.AuthorizationHeader)
+	delete(r.Header, httpz.CookieHeader)
+	delete(r.Header, httpz.GitlabAgentIDHeader)
+	delete(r.Header, httpz.CSRFTokenHeader)
+	// remove GitLab authorization query parameters
+	query := r.URL.Query()
+	delete(query, httpz.GitlabAgentIDQueryParam)
+	delete(query, httpz.CSRFTokenQueryParam)
+	r.URL.RawQuery = query.Encode()
+	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
+
+	eResp, abort := p.proxyRequest(log, agentID, impConfig, creds, w, r)
+	if abort {
+		// we need to use panic here for proper status code handling.
+		panic(http.ErrAbortHandler)
+	}
+
+	if eResp != nil {
+		p.writeErrorResponse(log, agentID)(w, r, eResp)
 	}
 }
 
@@ -194,46 +243,24 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesAPIProxy) proxyInternal(w http.ResponseWriter, r *http.Request) (*slog.Logger, int64 /* agentID */, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig,
+	creds any, w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
 	ctx := r.Context()
-	log := p.log.With(logz.TraceIDFromContext(ctx))
-
-	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
-		msg := "Bad request: URL does not start with expected prefix"
-		log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
-		return log, modshared.NoAgentID, &grpctool.ErrResp{
-			StatusCode: http.StatusBadRequest,
-			Msg:        msg,
-		}
-	}
-
-	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
-	if eResp != nil {
-		// If GitLab doesn't authorize the proxy user to make the call,
-		// we send an extra header to indicate that, so that the client
-		// can differentiate from an *unauthorized* response from GitLab
-		// and from an *authorized* response from the proxied K8s cluster.
-		if eResp.StatusCode == http.StatusUnauthorized {
-			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
-		}
-		return log, agentID, eResp
-	}
-
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
 	mkClient, err := p.agentConnPool(agentID).MakeRequest(ctx)
 	if err != nil {
 		msg := "Proxy failed to make outbound request"
 		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
-		return log, agentID, &grpctool.ErrResp{
+		return &grpctool.ErrResp{
 			StatusCode: http.StatusInternalServerError,
 			Msg:        msg,
 			Err:        err,
-		}
+		}, false
 	}
 
-	p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
-	return log, agentID, nil
+	abort := p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
+	return nil, abort
 }
 
 func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */ /* userID */, *rpc.ImpersonationConfig, any, *grpctool.ErrResp) {
@@ -407,25 +434,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 }
 
 func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
-	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig, creds any) {
-
-	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
-	// Put it back by -1 on length.
-	r.URL.Path = r.URL.Path[len(p.urlPathPrefix)-1:]
-
-	// remove GitLab authorization headers (job token, session cookie etc)
-	delete(r.Header, httpz.AuthorizationHeader)
-	delete(r.Header, httpz.CookieHeader)
-	delete(r.Header, httpz.GitlabAgentIDHeader)
-	delete(r.Header, httpz.CSRFTokenHeader)
-	// remove GitLab authorization query parameters
-	query := r.URL.Query()
-	delete(query, httpz.GitlabAgentIDQueryParam)
-	delete(query, httpz.CSRFTokenQueryParam)
-	r.URL.RawQuery = query.Encode()
-
-	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
-
+	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig, creds any) bool /* abort */ {
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {
@@ -460,7 +469,7 @@ func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http
 			ImpConfig: impConfig,
 		}
 	}
-	http2grpc.Pipe(client, w, r, extra)
+	return http2grpc.Pipe(client, w, r, extra)
 }
 
 func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {
