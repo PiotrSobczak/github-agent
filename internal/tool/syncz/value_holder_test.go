@@ -1,4 +1,4 @@
-package agentkapp
+package syncz
 
 import (
 	"context"
@@ -11,18 +11,18 @@ import (
 
 func TestValueHolder_GetReturnsAfterSet(t *testing.T) {
 	h := NewValueHolder[int64]()
-	require.NoError(t, h.set(1))
-	id, err := h.get(context.Background())
+	require.NoError(t, h.Set(1))
+	id, err := h.Get(context.Background())
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, id)
 }
 
 func TestValueHolder_TryGetReturnsAfterSet(t *testing.T) {
 	h := NewValueHolder[int64]()
-	_, ok := h.tryGet()
+	_, ok := h.TryGet()
 	require.False(t, ok)
-	require.NoError(t, h.set(1))
-	id, ok := h.tryGet()
+	require.NoError(t, h.Set(1))
+	id, ok := h.TryGet()
 	require.True(t, ok)
 	assert.EqualValues(t, 1, id)
 }
@@ -30,9 +30,9 @@ func TestValueHolder_TryGetReturnsAfterSet(t *testing.T) {
 func TestValueHolder_GetReturnsAfterConcurrentSet(t *testing.T) {
 	h := NewValueHolder[int64]()
 	go func() {
-		assert.NoError(t, h.set(1))
+		assert.NoError(t, h.Set(1))
 	}()
-	id, err := h.get(context.Background())
+	id, err := h.Get(context.Background())
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, id)
 }
@@ -41,18 +41,18 @@ func TestValueHolder_GetTimesOut(t *testing.T) {
 	h := NewValueHolder[int64]()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Millisecond)
 	defer cancel()
-	_, err := h.get(ctx)
+	_, err := h.Get(ctx)
 	assert.Equal(t, context.DeadlineExceeded, err)
 }
 
 func TestValueHolder_SetReturnsNoErrorOnSameID(t *testing.T) {
 	h := NewValueHolder[int64]()
-	require.NoError(t, h.set(1))
-	assert.NoError(t, h.set(1))
+	require.NoError(t, h.Set(1))
+	assert.NoError(t, h.Set(1))
 }
 
 func TestValueHolder_SetReturnsErrorOnDifferentID(t *testing.T) {
 	h := NewValueHolder[int64]()
-	require.NoError(t, h.set(1))
-	assert.EqualError(t, h.set(2), "value is already set to a different value: old 1, new 2")
+	require.NoError(t, h.Set(1))
+	assert.EqualError(t, h.Set(2), "value is already set to a different value: old 1, new 2")
 }

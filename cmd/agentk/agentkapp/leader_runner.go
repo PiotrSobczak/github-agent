@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 	coordinationv1 "k8s.io/client-go/kubernetes/typed/coordination/v1"
@@ -47,7 +48,7 @@ type leaderRunner struct {
 type leaderModule struct {
 	start        ModuleStartFunc
 	stop         ModuleStopFunc
-	registeredID *ValueHolder[int32]
+	registeredID *syncz.ValueHolder[int32]
 }
 
 func newLeaderRunner(leaderElector LeaderElector) *leaderRunner {
@@ -73,11 +74,11 @@ func (r *leaderRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFun
 	m := &leaderModule{
 		start:        startFn,
 		stop:         stopFn,
-		registeredID: NewValueHolder[int32](),
+		registeredID: syncz.NewValueHolder[int32](),
 	}
 	r.addModule <- m
 
-	id, err := m.registeredID.get(ctx)
+	id, err := m.registeredID.Get(ctx)
 	return func() { r.removeModule <- id }, err
 }
 
@@ -159,7 +160,7 @@ func (r *leaderRunner) Run(ctx context.Context) { //nolint:contextcheck
 			moduleRegistrationID := r.nextModuleRegistrationID
 			r.nextModuleRegistrationID++
 			r.modules[moduleRegistrationID] = module
-			err := module.registeredID.set(moduleRegistrationID)
+			err := module.registeredID.Set(moduleRegistrationID)
 			if err != nil {
 				panic(fmt.Errorf("unable to set the registered module id: %w", err))
 			}
