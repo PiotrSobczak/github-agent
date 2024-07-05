@@ -176,62 +176,61 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 		// see https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods
 		header[httpz.AccessControlAllowMethodsHeader] = []string{"GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH"}
 		header[httpz.AccessControlMaxAgeHeader] = []string{"86400"}
-		w.WriteHeader(http.StatusOK)
-	} else {
-		ctx := r.Context()
-		log := p.log.With(logz.TraceIDFromContext(ctx))
+		return
+	}
+	ctx := r.Context()
+	log := p.log.With(logz.TraceIDFromContext(ctx))
 
-		if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
-			msg := "Bad request: URL does not start with expected prefix"
-			log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
-			p.writeErrorResponse(log, modshared.NoAgentID)(w, r, &grpctool.ErrResp{
-				StatusCode: http.StatusBadRequest,
-				Msg:        msg,
-			})
-			return
+	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
+		msg := "Bad request: URL does not start with expected prefix"
+		log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
+		p.writeErrorResponse(log, modshared.NoAgentID)(w, r, &grpctool.ErrResp{
+			StatusCode: http.StatusBadRequest,
+			Msg:        msg,
+		})
+		return
+	}
+
+	// authenticate proxy request
+	log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
+	if eResp != nil {
+		// If GitLab doesn't authorize the proxy user to make the call,
+		// we send an extra header to indicate that, so that the client
+		// can differentiate from an *unauthorized* response from GitLab
+		// and from an *authorized* response from the proxied K8s cluster.
+		if eResp.StatusCode == http.StatusUnauthorized {
+			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
+		p.writeErrorResponse(log, agentID)(w, r, eResp)
+		return
+	}
 
-		// authenticate proxy request
-		log, agentID, impConfig, creds, eResp := p.authenticateAndImpersonateRequest(ctx, log, r)
-		if eResp != nil {
-			// If GitLab doesn't authorize the proxy user to make the call,
-			// we send an extra header to indicate that, so that the client
-			// can differentiate from an *unauthorized* response from GitLab
-			// and from an *authorized* response from the proxied K8s cluster.
-			if eResp.StatusCode == http.StatusUnauthorized {
-				w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
-			}
-			p.writeErrorResponse(log, agentID)(w, r, eResp)
-			return
-		}
+	// prepare request for proxying
 
-		// prepare request for proxying
+	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
+	// Put it back by -1 on length.
+	r.URL.Path = r.URL.Path[len(p.urlPathPrefix)-1:]
 
-		// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
-		// Put it back by -1 on length.
-		r.URL.Path = r.URL.Path[len(p.urlPathPrefix)-1:]
+	// remove GitLab authorization headers (job token, session cookie etc)
+	delete(r.Header, httpz.AuthorizationHeader)
+	delete(r.Header, httpz.CookieHeader)
+	delete(r.Header, httpz.GitlabAgentIDHeader)
+	delete(r.Header, httpz.CSRFTokenHeader)
+	// remove GitLab authorization query parameters
+	query := r.URL.Query()
+	delete(query, httpz.GitlabAgentIDQueryParam)
+	delete(query, httpz.CSRFTokenQueryParam)
+	r.URL.RawQuery = query.Encode()
+	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
-		// remove GitLab authorization headers (job token, session cookie etc)
-		delete(r.Header, httpz.AuthorizationHeader)
-		delete(r.Header, httpz.CookieHeader)
-		delete(r.Header, httpz.GitlabAgentIDHeader)
-		delete(r.Header, httpz.CSRFTokenHeader)
-		// remove GitLab authorization query parameters
-		query := r.URL.Query()
-		delete(query, httpz.GitlabAgentIDQueryParam)
-		delete(query, httpz.CSRFTokenQueryParam)
-		r.URL.RawQuery = query.Encode()
-		r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
+	eResp, abort := p.proxyRequest(agentID, impConfig, creds, w, r)
+	if abort {
+		// we need to use panic here for proper status code handling.
+		panic(http.ErrAbortHandler)
+	}
 
-		eResp, abort := p.proxyRequest(agentID, impConfig, creds, w, r)
-		if abort {
-			// we need to use panic here for proper status code handling.
-			panic(http.ErrAbortHandler)
-		}
-
-		if eResp != nil {
-			p.writeErrorResponse(log, agentID)(w, r, eResp)
-		}
+	if eResp != nil {
+		p.writeErrorResponse(log, agentID)(w, r, eResp)
 	}
 }
 
