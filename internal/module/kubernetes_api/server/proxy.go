@@ -223,7 +223,7 @@ func (p *kubernetesAPIProxy) proxy(w http.ResponseWriter, r *http.Request) {
 	r.URL.RawQuery = query.Encode()
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
-	eResp, abort := p.proxyRequest(agentID, impConfig, creds, w, r)
+	eResp, abort := p.proxyRequest(log, agentID, impConfig, creds, w, r)
 	if abort {
 		// we need to use panic here for proper status code handling.
 		panic(http.ErrAbortHandler)
@@ -243,10 +243,9 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesAPIProxy) proxyRequest(agentID int64, impConfig *rpc.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool /* abort */) {
+func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig,
+	creds any, w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
 	ctx := r.Context()
-	log := p.log.With(logz.TraceIDFromContext(ctx))
-
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
 	mkClient, err := p.agentConnPool(agentID).MakeRequest(ctx)
