@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 )
 
@@ -35,7 +36,7 @@ func (a *App) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer 
 type agentIDHandler struct {
 	mu       sync.Mutex
 	delegate slog.Handler
-	agentID  *ValueHolder[int64] // if nil, agent id has been added to the delegate.
+	agentID  *syncz.ValueHolder[int64] // if nil, agent id has been added to the delegate.
 }
 
 func (h *agentIDHandler) Enabled(ctx context.Context, level slog.Level) bool {
@@ -74,13 +75,13 @@ func (h *agentIDHandler) Handle(ctx context.Context, r slog.Record) error {
 	return d.Handle(ctx, r)
 }
 
-func (h *agentIDHandler) tryToGetAgentID() (slog.Handler, *ValueHolder[int64]) {
+func (h *agentIDHandler) tryToGetAgentID() (slog.Handler, *syncz.ValueHolder[int64]) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.agentID == nil {
 		return h.delegate, nil
 	}
-	agentID, ok := h.agentID.tryGet()
+	agentID, ok := h.agentID.TryGet()
 	if ok {
 		h.delegate = h.delegate.WithAttrs([]slog.Attr{logz.AgentID(agentID)})
 		h.agentID = nil

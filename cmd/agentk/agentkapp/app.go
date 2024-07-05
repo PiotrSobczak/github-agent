@@ -44,6 +44,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/wstunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
@@ -126,8 +127,8 @@ type App struct {
 	LogLevel           *slog.LevelVar
 	GRPCLogLevel       *slog.LevelVar
 	AgentMeta          *entity.AgentMeta
-	AgentID            *ValueHolder[int64]
-	GitLabExternalURL  *ValueHolder[url.URL]
+	AgentID            *syncz.ValueHolder[int64]
+	GitLabExternalURL  *syncz.ValueHolder[url.URL]
 	ServiceAccountName string
 
 	// KASAddress specifies the address of kas.
@@ -186,7 +187,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	lr := newLeaderRunner(&leaseLeaderElector{
 		namespace: a.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentID.get(ctx) //nolint: govet
+			id, err := a.AgentID.Get(ctx) //nolint: govet
 			if err != nil {
 				return "", err
 			}
@@ -385,7 +386,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				getConfigurationJitter,
 			)),
 			ConfigPreProcessor: func(data agent_configuration_rpc.ConfigurationData) error {
-				err := a.AgentID.set(data.Config.AgentId)
+				err := a.AgentID.Set(data.Config.AgentId)
 				if err != nil {
 					return err
 				}
@@ -393,7 +394,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				if err != nil {
 					return fmt.Errorf("unable to parse configured GitLab External URL %q: %w", data.Config.GitlabExternalUrl, err)
 				}
-				return a.GitLabExternalURL.set(*u)
+				return a.GitLabExternalURL.Set(*u)
 			},
 		},
 	}
@@ -633,8 +634,8 @@ func NewCommand() *cobra.Command {
 			CommitId:          cmd.Commit,
 			KubernetesVersion: &entity.KubernetesVersion{},
 		},
-		AgentID:            NewValueHolder[int64](),
-		GitLabExternalURL:  NewValueHolder[url.URL](),
+		AgentID:            syncz.NewValueHolder[int64](),
+		GitLabExternalURL:  syncz.NewValueHolder[url.URL](),
 		ServiceAccountName: os.Getenv(envVarServiceAccountName),
 		K8sClientGetter:    kubeConfigFlags,
 	}

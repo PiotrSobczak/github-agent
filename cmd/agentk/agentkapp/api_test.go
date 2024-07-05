@@ -18,6 +18,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab_access"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -259,8 +260,8 @@ func setupAPI(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClie
 	clientStream := mock_gitlab_access.NewMockGitlabAccess_MakeRequestClient(ctrl)
 	return &agentAPI{
 		moduleName:        moduleName,
-		agentID:           NewValueHolder[int64](),
-		gitLabExternalURL: NewValueHolder[url.URL](),
+		agentID:           syncz.NewValueHolder[int64](),
+		gitLabExternalURL: syncz.NewValueHolder[url.URL](),
 		client:            client,
 	}, client, clientStream
 }

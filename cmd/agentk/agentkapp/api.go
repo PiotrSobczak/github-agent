@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/anypb"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -32,21 +33,21 @@ func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Lo
 // agentAPI is an implementation of modagent.API.
 type agentAPI struct {
 	moduleName        string
-	agentID           *ValueHolder[int64]
-	gitLabExternalURL *ValueHolder[url.URL]
+	agentID           *syncz.ValueHolder[int64]
+	gitLabExternalURL *syncz.ValueHolder[url.URL]
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
 func (a *agentAPI) GetAgentID(ctx context.Context) (int64, error) {
-	return a.agentID.get(ctx)
+	return a.agentID.Get(ctx)
 }
 
 func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
-	return a.gitLabExternalURL.get(ctx)
+	return a.gitLabExternalURL.Get(ctx)
 }
 
 func (a *agentAPI) TryGetAgentID() (int64, bool) {
-	return a.agentID.tryGet()
+	return a.agentID.TryGet()
 }
 
 func (a *agentAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
