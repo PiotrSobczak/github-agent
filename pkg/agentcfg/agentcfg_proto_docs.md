@@ -429,6 +429,8 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | max_resources_per_workspace | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
 | workspaces_quota | [int32](#int32) | optional |  |
 | workspaces_per_user_quota | [int32](#int32) | optional |  |
+| default_max_hours_before_termination | [int32](#int32) | optional |  |
+| max_hours_before_termination_limit | [int32](#int32) | optional |  |
 
 
 

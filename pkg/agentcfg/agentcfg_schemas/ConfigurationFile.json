@@ -470,6 +470,12 @@
                 },
                 "workspaces_per_user_quota": {
                     "type": "integer"
+                },
+                "default_max_hours_before_termination": {
+                    "type": "integer"
+                },
+                "max_hours_before_termination_limit": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,
@@ -483,6 +489,16 @@
                 {
                     "required": [
                         "workspaces_per_user_quota"
+                    ]
+                },
+                {
+                    "required": [
+                        "default_max_hours_before_termination"
+                    ]
+                },
+                {
+                    "required": [
+                        "max_hours_before_termination_limit"
                     ]
                 }
             ]
