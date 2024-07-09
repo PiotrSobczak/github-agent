@@ -5078,6 +5078,14 @@ func (m *RemoteDevelopmentCF) validate(all bool) error {
 		// no validation rules for WorkspacesPerUserQuota
 	}
 
+	if m.DefaultMaxHoursBeforeTermination != nil {
+		// no validation rules for DefaultMaxHoursBeforeTermination
+	}
+
+	if m.MaxHoursBeforeTerminationLimit != nil {
+		// no validation rules for MaxHoursBeforeTerminationLimit
+	}
+
 	if len(errors) > 0 {
 		return RemoteDevelopmentCFMultiError(errors)
 	}

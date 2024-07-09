@@ -296,6 +296,8 @@ message RemoteDevelopmentCF {
   ResourceRequirements max_resources_per_workspace = 8 [json_name = "max_resources_per_workspace"];
   optional int32 workspaces_quota = 9 [json_name = "workspaces_quota"];
   optional int32 workspaces_per_user_quota = 10 [json_name = "workspaces_per_user_quota"];
+  optional int32 default_max_hours_before_termination = 11 [json_name = "default_max_hours_before_termination"];
+  optional int32 max_hours_before_termination_limit = 12 [json_name = "max_hours_before_termination_limit"];
 }
 
 message FluxCF {
