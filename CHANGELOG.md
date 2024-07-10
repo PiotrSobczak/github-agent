@@ -1,3 +1,7 @@
+## 17.1.2 (2024-07-09)
+
+No changes.
+
 ## 17.1.1 (2024-06-25)
 
 ### Fixed (1 change)
@@ -36,6 +40,10 @@
 
 - [Do not tunnel reserved headers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7452592c123eafcc99faa144e17094e934cd1cc7) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1553))
 - [Route requests in a ClientConn, remove internal server](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7ace2a2295d97d83dfff99eabb35eb78af359e39) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1499))
+
+## 17.0.4 (2024-07-09)
+
+No changes.
 
 ## 17.0.3 (2024-06-25)
 
@@ -87,6 +95,10 @@
 ### Other (1 change)
 
 - [Introduce support for VERSION file](gitlab-org/cluster-integration/gitlab-agent@19674f3d5a629086abafa2ec93922c2818ef8139) ([merge request](gitlab-org/cluster-integration/gitlab-agent!1434))
+
+## 16.11.6 (2024-07-09)
+
+No changes.
 
 ## 16.11.5 (2024-06-25)
 
