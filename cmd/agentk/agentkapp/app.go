@@ -533,6 +533,8 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 			KeepAlive: 30 * time.Second,
 		}
 		kasHeaders.Set(httpz.UserAgentHeader, userAgent)
+		kasHeaders.Set(httpz.AuthorizationHeader, "Bearer "+string(a.AgentToken))
+
 		opts = append(opts, grpc.WithContextDialer(wstunnel.DialerForGRPC(defaultMaxMessageSize, &websocket.DialOptions{
 			HTTPClient: &http.Client{
 				Transport: &http.Transport{
