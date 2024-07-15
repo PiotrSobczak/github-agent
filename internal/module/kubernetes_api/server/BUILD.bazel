@@ -1,5 +1,15 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "watch_aggregator.proto",
+    deps = [
+        "//internal/tool/grpctool:proto",
+        "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
+        "@com_google_protobuf//:struct_proto",
+    ],
+)
 
 go_library(
     name = "server",
@@ -18,6 +28,7 @@ go_library(
         "//internal/module/event_tracker",
         "//internal/module/kubernetes_api",
         "//internal/module/kubernetes_api/rpc",
+        "//internal/module/kubernetes_api/server/watch_aggregator",
         "//internal/module/modserver",
         "//internal/module/modshared",
         "//internal/module/usage_metrics",

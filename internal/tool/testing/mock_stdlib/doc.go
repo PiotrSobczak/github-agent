@@ -9,6 +9,8 @@ import "net/http"
 
 //go:generate mockgen.sh -destination "net_http.go" -package "mock_stdlib" "net/http" "RoundTripper"
 
+//go:generate mockgen.sh -destination "io.go" -package "mock_stdlib" "io" "Reader,WriteCloser"
+
 type ResponseWriterFlusher interface {
 	http.ResponseWriter
 	http.Flusher

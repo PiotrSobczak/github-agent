@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+// If you make any changes make sure you run: make regenerate-proto
+
+package gitlab.agent.kubernetes_api.watch_aggregator;
+
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server/watch_aggregator";
+
+import "validate/validate.proto";
+
+message WatchRequest {
+  string watch_id = 1 [json_name = "watchId", (validate.rules).string.min_bytes = 1];
+  string type = 2 [json_name = "type", (validate.rules).string.min_bytes = 1];
+  optional WatchParams watch_params = 3 [json_name = "watchParams"];
+}
+
+message WatchParams {
+  string group = 1 [json_name = "group"];
+  string version = 2 [json_name = "version", (validate.rules).string.min_bytes = 1];
+  string resource = 3 [json_name = "resource", (validate.rules).string.min_bytes = 1];
+  string namespace = 4 [json_name = "namespace"];
+  // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#resourceVersion
+  optional string resource_version = 5 [json_name = "resourceVersion"];
+  // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#allowWatchBookmarks
+  optional bool allow_watch_bookmarks = 6 [json_name = "allowWatchBookmarks"];
+  // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#sendInitialEvents
+  optional bool send_initial_events = 7 [json_name = "sendInitialEvents"];
+  // see https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
+  optional string field_selector = 8 [json_name = "fieldSelector"];
+  // see https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#list-and-watch-filtering
+  optional string label_selector = 9 [json_name = "labelSelector"];
+}
