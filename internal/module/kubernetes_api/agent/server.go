@@ -27,14 +27,16 @@ type server struct {
 	restConfig *rest.Config
 	baseURL    *url.URL
 	userAgent  string
+	version    string
 	via        string
 }
 
-func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string) *server {
+func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string, version string) *server {
 	return &server{
 		restConfig: restConfig,
 		baseURL:    baseURL,
 		userAgent:  userAgent,
+		version:    version,
 		via:        "gRPC/1.0 " + userAgent,
 	}
 }
@@ -124,6 +126,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 		return grpctool.DoResponse{}, err
 	}
 	resp.Header[httpz.ViaHeader] = append(resp.Header[httpz.ViaHeader], fmt.Sprintf("%d.%d %s", resp.ProtoMajor, resp.ProtoMinor, s.userAgent))
+	resp.Header[httpz.GitlabAgentVersionHeader] = []string{s.version}
 	if isUpgrade {
 		return grpctool.DoResponse{
 			Resp:        resp,
