@@ -2,25 +2,25 @@ SHELL = /usr/bin/env bash -eo pipefail
 
 # NOTE: see ./build/print_workspace_status.sh for details about SSoT of these values
 WORKSPACE_STATUS := $(shell ./build/print_workspace_status.sh)
-VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
-BUILD_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
+BUILD_VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
+BUILD_GIT_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
 
-AGENTK_IMAGE_TAG_VERSION = $(VERSION)
-AGENTK_IMAGE_TAG_DEBUG_VERSION = $(VERSION)-debug
+AGENTK_IMAGE_TAG_VERSION = $(BUILD_VERSION)
+AGENTK_IMAGE_TAG_DEBUG_VERSION = $(BUILD_VERSION)-debug
 AGENTK_IMAGE_TAG_LATEST_VERSION := latest
 AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION := latest-debug
 AGENTK_IMAGE_TAG_STABLE_VERSION := stable
 AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION := stable-debug
-AGENTK_IMAGE_TAG_COMMIT_VERSION = $(VERSION)
-AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION = $(VERSION)-debug
+AGENTK_IMAGE_TAG_COMMIT_VERSION = $(BUILD_VERSION)
+AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION = $(BUILD_VERSION)-debug
 
 AGENTK_FIPS_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_VERSION)
 AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
 AGENTK_FIPS_STABLE_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
 AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
 
-LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(VERSION)"
-LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Commit=$(BUILD_REF)"
+LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(BUILD_VERSION)"
+LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef=$(BUILD_GIT_REF)"
 
 GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 
@@ -35,8 +35,8 @@ OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
 # Convenience target to print versions
 .PHONY: version
 version:
-	@echo "VERSION: '$(VERSION)'"
-	@echo "BUILD_REF: '$(BUILD_REF)'"
+	@echo "BUILD_VERSION: '$(BUILD_VERSION)'"
+	@echo "BUILD_GIT_REF: '$(BUILD_GIT_REF)'"
 
 # Install using your package manager, as recommended by
 # https://golangci-lint.run/usage/install/#local-installation

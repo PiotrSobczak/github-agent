@@ -388,7 +388,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			RedisClient:      redisClient,
 			KASName:          kasName,
 			Version:          cmd.Version,
-			CommitID:         cmd.Commit,
+			GitRef:           cmd.GitRef,
 			ProbeRegistry:    ot.probeRegistry,
 		})
 		if err != nil {
@@ -1023,7 +1023,7 @@ func gitlabBuildInfoGauge(m otelmetric.Meter) error {
 }
 
 func kasServerName() string {
-	return fmt.Sprintf("%s/%s/%s", kasName, cmd.Version, cmd.Commit)
+	return fmt.Sprintf("%s/%s/%s", kasName, cmd.Version, cmd.GitRef)
 }
 
 func kasServerNameField() slog.Attr {

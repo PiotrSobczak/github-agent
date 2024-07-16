@@ -67,7 +67,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			return nettool.ListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address)
 		}
 	}
-	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID)
+	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef)
 	var allowedOriginURLs []string
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginURLs = append(allowedOriginURLs, u)

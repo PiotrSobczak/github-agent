@@ -11,7 +11,7 @@ import (
 )
 
 func Run(command *cobra.Command) {
-	command.Version = fmt.Sprintf("%s, commit: %s", Version, Commit)
+	command.Version = fmt.Sprintf("%s, git ref: %s", Version, GitRef)
 	err := run(command)
 	if err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "Program aborted: %v\n", err)

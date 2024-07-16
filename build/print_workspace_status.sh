@@ -15,22 +15,23 @@ set -o pipefail
 # Whereas official agentk releases are happening in the canonical gitlab-agent
 # repository where it is built from a git source tree.
 # Therefore, we use the following logic to determine the release `VERSION`:
-# - If git is available `git describe` is used
-#   - For revisions that are pointed to by a tag, the tag is used as is.
-#     If the revision has multiple tags, the most recent one (version sort) is used.
-#   - For revisions that are NOT pointed to by a tag, the closest tag in lineage is used
-#     with a suffix of `-<N>-g<SHA>` where `N` is the number of commits between HEAD and
-#     that last tag and `SHA` is the commit sha. The `g` stands for `git`.
-# - If git is NOT available the contents of the `VERSION` file in the root of the source tree
-#   is used.
-#   The `VERSION` file is maintained by release-tools (https://gitlab.com/gitlab-org/release-tools/).
-#   For any kinds of releases it is expected that release-tools takes care of updating it
-#   to the proper version before building the releases.
-#
-# The `BUILD_REF` is populated by the HEADs commit SHA if Git is available,
-# or the value of `VERSION` is used otherwise.
-GIT_TAG=$(git describe --tags --match v* 2>/dev/null || (test -f ./VERSION && echo "v$(cat ./VERSION)" || echo unknown))
-GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "$GIT_TAG")
+# - `version` is the version of the release. It refers to the `VERSION` file.
+# - `git_ref` is the Git reference of the release.
+#   - If the environment variable `GIT_REF` is set, it'll be used.
+#   - If the environment variable `GIT_REF` is not set, but `GIT_COMMIT` is set, it'll be used.
+#   - Otherwise, it will try to get the commit SHA from Git if the build is from within a Git repository.
+#   - If all the above fail, an empty Git reference is used as a fallback.
+#   If `git` is not available, it will fallback to the `version`.
+version=$(test -f ./VERSION && echo "v$(cat ./VERSION)" || echo unknown)
+if [[ -n "${GIT_REF:-}" ]]; then
+  git_ref=${GIT_REF}
+elif [[ -n "${GIT_COMMIT:-}" ]]; then
+  git_ref=${GIT_COMMIT}
+elif git rev-parse --is-inside-work-tree &> /dev/null; then
+  git_ref=$(git rev-parse HEAD)
+else
+  git_ref=""
+fi
 
 # Prefix with STABLE_ so that these values are saved to stable-status.txt
 # instead of volatile-status.txt.
@@ -39,6 +40,6 @@ GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "$GIT_TAG")
 # See https://docs.bazel.build/versions/master/user-manual.html#flag--workspace_status_command
 # DO NOT CHANGE ORDER OR ADD ANYTHING HERE without also adjusting column numbers in the "version" target in the makefile.
 cat <<EOF
-STABLE_BUILD_GIT_TAG ${GIT_TAG-}
-STABLE_BUILD_GIT_COMMIT ${GIT_COMMIT-}
+STABLE_BUILD_VERSION ${version}
+STABLE_BUILD_GIT_REF ${git_ref}
 EOF

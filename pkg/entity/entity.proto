@@ -12,14 +12,16 @@ import "validate/validate.proto";
 message AgentMeta {
   // Version of the binary.
   string version = 1 [json_name = "version", (validate.rules).string = {max_bytes: 50}];
-  // Short commit sha of the binary.
-  string commit_id = 2 [json_name = "commit_id", (validate.rules).string = {max_bytes: 255}];
+  // Short commit sha of the binary. (deprecated in favor of git_ref)
+  string commit_id = 2 [json_name = "commit_id", (validate.rules).string = {max_bytes: 255}, deprecated = true];
   // Namespace of the Pod running the binary.
   string pod_namespace = 3 [json_name = "pod_namespace", (validate.rules).string = {max_bytes: 63}];
   // Name of the Pod running the binary.
   string pod_name = 4 [json_name = "pod_name", (validate.rules).string = {max_bytes: 255}];
   // Version of the Kubernetes cluster.
   KubernetesVersion kubernetes_version = 5 [json_name = "kubernetes_version"];
+  // Git Reference of the binary. SHA, tag, or empty.
+  string git_ref = 6 [json_name = "git_ref", (validate.rules).string = {max_bytes: 255}];
 }
 
 // Version information of the Kubernetes cluster.

@@ -74,8 +74,8 @@ type Config struct {
 	KASName string
 	// Version is the KAS version.
 	Version string
-	// CommitID is the KAS build reference, either a commit SHA or version (from the VERSION) file.
-	CommitID string
+	// GitRef is the Git reference of the KAS build.
+	GitRef string
 	// ProbeRegistry is for registering liveness probes and readiness probes.
 	ProbeRegistry *observability.ProbeRegistry
 }
