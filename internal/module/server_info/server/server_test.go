@@ -25,8 +25,8 @@ func TestServer_GetServerInfos(t *testing.T) {
 	ctx := modshared.InjectRPCAPI(context.Background(), mockRPCAPI)
 	s := &server{
 		info: &server_info.ServerInfo{
-			Version:  "any-version",
-			BuildRef: "any-build-ref",
+			Version: "v17.3.0",
+			GitRef:  "0123456789abcdef0123456789abcdef00000000",
 		},
 	}
 
@@ -38,6 +38,6 @@ func TestServer_GetServerInfos(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	require.NotNil(t, resp.CurrentServerInfo)
-	assert.Equal(t, "any-version", resp.CurrentServerInfo.Version)
-	assert.Equal(t, "any-build-ref", resp.CurrentServerInfo.BuildRef)
+	assert.Equal(t, "v17.3.0", resp.CurrentServerInfo.Version)
+	assert.Equal(t, "0123456789abcdef0123456789abcdef00000000", resp.CurrentServerInfo.GitRef)
 }

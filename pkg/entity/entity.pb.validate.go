@@ -130,6 +130,17 @@ func (m *AgentMeta) validate(all bool) error {
 		}
 	}
 
+	if len(m.GetGitRef()) > 255 {
+		err := AgentMetaValidationError{
+			field:  "GitRef",
+			reason: "value length must be at most 255 bytes",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
+
 	if len(errors) > 0 {
 		return AgentMetaMultiError(errors)
 	}

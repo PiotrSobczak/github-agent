@@ -7,7 +7,7 @@ Google::Protobuf::DescriptorPool.generated_pool.build do
   add_file("internal/module/server_info/server_info.proto", :syntax => :proto3) do
     add_message "gitlab.agent.server_info.ServerInfo" do
       optional :version, :string, 1, json_name: "version"
-      optional :build_ref, :string, 2, json_name: "build_ref"
+      optional :git_ref, :string, 2, json_name: "git_ref"
     end
   end
 end

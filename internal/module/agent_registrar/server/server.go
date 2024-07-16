@@ -42,6 +42,11 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		return nil, err
 	}
 
+	// If GitRef is not set, use CommitId for backward compatibility
+	if req.AgentMeta.CommitId != "" && req.AgentMeta.GitRef == "" { //nolint:staticcheck
+		req.AgentMeta.GitRef = req.AgentMeta.CommitId //nolint:staticcheck
+	}
+
 	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{
 		AgentMeta:    req.AgentMeta,
 		ConnectedAt:  timestamppb.Now(),

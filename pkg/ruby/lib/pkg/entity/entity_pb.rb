@@ -13,6 +13,7 @@ Google::Protobuf::DescriptorPool.generated_pool.build do
       optional :pod_namespace, :string, 3, json_name: "pod_namespace"
       optional :pod_name, :string, 4, json_name: "pod_name"
       optional :kubernetes_version, :message, 5, "gitlab.agent.entity.KubernetesVersion", json_name: "kubernetes_version"
+      optional :git_ref, :string, 6, json_name: "git_ref"
     end
     add_message "gitlab.agent.entity.KubernetesVersion" do
       optional :major, :string, 1, json_name: "major"

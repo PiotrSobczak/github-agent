@@ -387,7 +387,7 @@ func connInfo() *ConnectedAgentInfo {
 	return &ConnectedAgentInfo{
 		AgentMeta: &entity.AgentMeta{
 			Version:      "v1.2.3",
-			CommitId:     "123123",
+			GitRef:       "0123456789abcdef0123456789abcdef00000000",
 			PodNamespace: "ns",
 			PodName:      "name",
 		},

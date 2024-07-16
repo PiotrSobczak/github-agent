@@ -625,7 +625,7 @@ func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, re
 
 // agentkName return a string to use as User-Agent or Server HTTP header.
 func (a *App) agentkName() string {
-	return fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.CommitId)
+	return fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.GitRef)
 }
 
 func NewCommand() *cobra.Command {
@@ -633,7 +633,8 @@ func NewCommand() *cobra.Command {
 	a := App{
 		AgentMeta: &entity.AgentMeta{
 			Version:           cmd.Version,
-			CommitId:          cmd.Commit,
+			CommitId:          cmd.GitRef, // For backwards compatibility.
+			GitRef:            cmd.GitRef,
 			KubernetesVersion: &entity.KubernetesVersion{},
 		},
 		AgentID:            syncz.NewValueHolder[int64](),

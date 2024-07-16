@@ -10,7 +10,7 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 message ServerInfo {
   // Version contains the version the server was built with.
   string version = 1 [json_name = "version"];
-  // BuildRef contains the build reference the server was built with.
-  // This may either be a Git commit SHA or if Git wasn't available during the build the same as the version field.
-  string build_ref = 2 [json_name = "build_ref"];
+  // GitRef contains the git reference the server was built with.
+  // This may either be a Git commit SHA or a Git tag or an empty string as a fallback.
+  string git_ref = 2 [json_name = "git_ref"];
 }

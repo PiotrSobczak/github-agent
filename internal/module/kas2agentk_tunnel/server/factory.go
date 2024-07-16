@@ -68,7 +68,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			maxConnections:     maxConnections,
 			scaleUpStep:        scaleUpStep,
 			maxIdleTime:        maxIdleTime,
-			userAgent:          fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.CommitID),
+			userAgent:          fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef),
 			jwtAudience:        api.JWTAgentk,
 			jwtIssuer:          api.JWTKAS,
 			connectionPollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(

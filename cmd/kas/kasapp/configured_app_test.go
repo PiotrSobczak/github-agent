@@ -35,7 +35,7 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
-					CommitId:     "commit-id",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
 					PodName:      "agentk-pod-name",
 					KubernetesVersion: &entity.KubernetesVersion{
@@ -61,7 +61,7 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	b, err := json.Marshal(data)
 	require.NoError(t, err)
 
-	assert.Equal(t, `{"agents":[{"agent_meta":{"version":"v1.0.0","commit_id":"commit-id","pod_namespace":"agentk-pod-namespace","pod_name":"agentk-pod-name","kubernetes_version":{"major":"1","minor":"2","git_version":"3","platform":"4"}},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"123","project_id":"321"}]}`, string(b))
+	assert.Equal(t, `{"agents":[{"agent_meta":{"version":"v1.0.0","pod_namespace":"agentk-pod-namespace","pod_name":"agentk-pod-name","kubernetes_version":{"major":"1","minor":"2","git_version":"3","platform":"4"},"git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"123","project_id":"321"}]}`, string(b))
 }
 
 func TestAgentFinder_AgentLastConnected_Error(t *testing.T) {
@@ -114,7 +114,7 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
-					CommitId:     "commit-id",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
 					PodName:      "agentk-pod-name",
 					KubernetesVersion: &entity.KubernetesVersion{
@@ -157,7 +157,7 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
-					CommitId:     "commit-id",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
 					PodName:      "agentk-pod-name-1",
 					KubernetesVersion: &entity.KubernetesVersion{
@@ -178,7 +178,7 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 			_, err = cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
-					CommitId:     "commit-id",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
 					PodName:      "agentk-pod-name-2",
 					KubernetesVersion: &entity.KubernetesVersion{
