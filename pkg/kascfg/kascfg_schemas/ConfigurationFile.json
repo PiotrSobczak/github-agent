@@ -148,14 +148,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "external_url"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.GitalyCF": {
             "properties": {
@@ -277,14 +270,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "network"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.ListenApiCF": {
             "properties": {
@@ -315,14 +301,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "network"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.ListenKubernetesApiCF": {
             "properties": {
@@ -350,14 +329,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "network"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.ListenPrivateApiCF": {
             "properties": {
@@ -391,14 +363,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "network"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.LivenessProbeCF": {
             "properties": {
@@ -431,14 +396,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "grpc_level"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.ObservabilityCF": {
             "properties": {
@@ -504,24 +462,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "network"
-                    ]
-                },
-                {
-                    "required": [
-                        "certificate_file"
-                    ]
-                },
-                {
-                    "required": [
-                        "key_file"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.PrivateApiCF": {
             "properties": {
@@ -563,14 +504,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "enabled"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.kascfg.RedisCF": {
             "properties": {
@@ -633,15 +567,35 @@
             },
             "additionalProperties": false,
             "type": "object",
-            "oneOf": [
+            "allOf": [
                 {
-                    "required": [
-                        "server"
-                    ]
-                },
-                {
-                    "required": [
-                        "sentinel"
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "server"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "sentinel"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "server"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "sentinel"
+                            ]
+                        }
                     ]
                 }
             ]
@@ -746,24 +700,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "otlp_token_secret_file"
-                    ]
-                },
-                {
-                    "required": [
-                        "otlp_ca_certificate_file"
-                    ]
-                },
-                {
-                    "required": [
-                        "otlp_legacy_endpoint"
-                    ]
-                }
-            ]
+            "type": "object"
         }
     }
 }
