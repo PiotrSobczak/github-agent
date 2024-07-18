@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -83,6 +84,11 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
+	serverVersion, err := semver.NewVersion(config.Version)
+	if err != nil {
+		return nil, err
+	}
+
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -142,10 +148,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			meterProvider:            config.MeterProvider,
 			aggregatedWatchCounter:   aggregatedWatchCounter,
 			serverName:               serverName,
+			serverVersion:            serverVersion,
 			serverVia:                "gRPC/1.0 " + serverName,
 			urlPathPrefix:            k8sAPI.UrlPathPrefix,
 			listenerGracePeriod:      listenCfg.ListenGracePeriod.AsDuration(),
 			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
+			gitlabReleasesList:       config.GitLabReleasesList,
 		},
 		listener: listener,
 	}

@@ -43,6 +43,7 @@ const (
 	VaryHeader                          = "Vary"                             // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Vary
 	OriginHeader                        = "Origin"                           // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin
 	RequestIDHeader                     = "X-Request-Id"
+	WarningHeader                       = "Warning" // https://datatracker.ietf.org/doc/html/rfc2068#section-14.45
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"

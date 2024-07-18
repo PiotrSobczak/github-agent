@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"mime"
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -29,6 +31,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -124,11 +127,13 @@ type kubernetesAPIProxy struct {
 	meterProvider            otelmetric.MeterProvider
 	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
 	serverName               string
+	serverVersion            semver.Version
 	serverVia                string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
 	urlPathPrefix       string
 	listenerGracePeriod time.Duration
 	shutdownGracePeriod time.Duration
+	gitlabReleasesList  []string
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -531,6 +536,66 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 		inbound[httpz.VaryHeader] = v
 	}
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
+
+	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
+}
+
+func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound http.Header) {
+	agentVersionString := outbound.Get(httpz.GitlabAgentVersionHeader)
+	if agentVersionString == "" {
+		return
+	}
+
+	agentVersion, err := semver.NewVersion(agentVersionString)
+	if err != nil {
+		p.log.Debug("Agent version from proxy response header is not valid", logz.Error(err))
+		return
+	}
+
+	warning := warningIfOutdatedAgent(p.serverVersion, agentVersion, p.gitlabReleasesList)
+	if warning == "" {
+		return
+	}
+
+	inbound[httpz.WarningHeader] = []string{fmt.Sprintf(`299 - "%s"`, warning)}
+}
+
+func warningIfOutdatedAgent(serverVersion, agentVersion semver.Version, gitlabReleasesList []string) string {
+	// expected case where server and agent are fully compatible
+	if serverVersion.Major == agentVersion.Major {
+		if math.Abs(float64(serverVersion.Minor)-float64(agentVersion.Minor)) <= 4 {
+			return ""
+		}
+
+		if serverVersion.Minor > agentVersion.Minor {
+			return "The agent for Kubernetes (agentk) is outdated by more than four minor releases and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk."
+		} else {
+			return "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS). You should downgrade agentk to match KAS."
+		}
+	}
+
+	// We are crossing major milestone boundaries
+	serverVersionIdx := slices.Index(gitlabReleasesList, serverVersion.MajorMinor)
+	if serverVersionIdx < 0 {
+		// this should never happen, but its not worth enough panicking here, treat as incompatible
+		return "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version."
+	}
+
+	agentVersionIdx := slices.Index(gitlabReleasesList, agentVersion.MajorMinor)
+	if agentVersionIdx < 0 {
+		// this should never happen, but its not worth enough panicking here, treat as incompatible
+		return "The agent for Kubernetes (agentk) version cannot be checked for compatibility. Agentk and the agent server for Kubernetes (KAS) might not be compatible. Make sure agentk and KAS have the same version."
+	}
+
+	if agentVersionIdx-serverVersionIdx > 4 {
+		return "The agent for Kubernetes (agentk) is outdated by more than four minor releases, including a major release, and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk."
+	}
+
+	if serverVersionIdx-agentVersionIdx > 4 {
+		return "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS), including a major release. You should downgrade agentk to match KAS."
+	}
+
+	return ""
 }
 
 func (p *kubernetesAPIProxy) writeErrorResponse(log *slog.Logger, agentID int64) grpctool.WriteErrorResponse {

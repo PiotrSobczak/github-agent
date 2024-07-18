@@ -78,6 +78,8 @@ type Config struct {
 	GitRef string
 	// ProbeRegistry is for registering liveness probes and readiness probes.
 	ProbeRegistry *observability.ProbeRegistry
+	// List of available GitLab Releases Information
+	GitLabReleasesList []string
 }
 
 // API provides the API for the module to use.
