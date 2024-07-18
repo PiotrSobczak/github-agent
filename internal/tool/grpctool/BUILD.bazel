@@ -8,7 +8,7 @@ go_proto_generate(
         "//internal/tool/grpctool/automata:proto",
         "//internal/tool/prototool:proto",
         "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
-        "@com_google_protobuf//:any_proto",
+        "@protobuf//:any_proto",
     ],
 )
 

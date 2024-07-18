@@ -44,13 +44,14 @@ version:
 lint:
 	golangci-lint run
 
+# exit 3 means no changes have been made
 .PHONY: buildozer
 buildozer:
-	bazel run //:buildozer
+	go run github.com/bazelbuild/buildtools/buildozer@latest -f ./build/buildozer_commands.txt || true
 
 .PHONY: buildifier
 buildifier:
-	bazel run //:buildifier
+	go run github.com/bazelbuild/buildtools/buildifier@latest -r .
 
 .PHONY: fmt-bazel
 fmt-bazel: gazelle buildozer buildifier
@@ -108,14 +109,7 @@ regenerate-mocks: internal-regenerate-mocks fmt update-bazel
 .PHONY: update-repos
 update-repos:
 	go mod tidy
-	bazel run \
-		//:gazelle -- \
-		update-repos \
-		-from_file=go.mod \
-		-prune=true \
-		-build_file_proto_mode=disable_global \
-		-to_macro=build/repositories.bzl%go_repositories
-	go mod tidy
+	bazel mod tidy
 
 .PHONY: update-bazel
 update-bazel: gazelle
