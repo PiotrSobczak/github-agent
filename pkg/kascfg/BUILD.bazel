@@ -8,7 +8,7 @@ go_proto_generate(
     with_md_docs = True,
     deps = [
         "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
-        "@com_google_protobuf//:duration_proto",
+        "@protobuf//:duration_proto",
     ],
 )
 

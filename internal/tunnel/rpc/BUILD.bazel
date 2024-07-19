@@ -9,7 +9,7 @@ go_grpc_generate(
         "//internal/tool/prototool:proto",
         "//internal/tunnel/info:proto",
         "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
-        "@go_googleapis//google/rpc:status_proto",
+        "@googleapis//google/rpc:status_proto",
     ],
 )
 

@@ -1,7 +1,7 @@
 load("@aspect_bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("@rules_proto//proto:defs.bzl", "proto_library")
-load("@rules_proto_grpc//go:defs.bzl", "go_proto_compile")
+load("@rules_proto_grpc_go//:defs.bzl", "go_proto_compile")
 load("//build:proto_def.bzl", "go_grpc_compile")
 
 proto_library(
@@ -10,7 +10,7 @@ proto_library(
     strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
     tags = ["manual"],
     deps = [
-        "@com_google_protobuf//:descriptor_proto",
+        "@protobuf//:descriptor_proto",
     ],
 )
 
@@ -20,7 +20,7 @@ proto_library(
     strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
     tags = ["manual"],
     deps = [
-        "@com_google_protobuf//:duration_proto",
+        "@protobuf//:duration_proto",
     ],
 )
 
@@ -31,7 +31,7 @@ proto_library(
     tags = ["manual"],
     deps = [
         ":lint_proto",
-        "@com_google_protobuf//:timestamp_proto",
+        "@protobuf//:timestamp_proto",
     ],
 )
 
@@ -44,7 +44,7 @@ proto_library(
         ":errors_proto",
         ":lint_proto",
         ":shared_proto",
-        "@com_google_protobuf//:timestamp_proto",
+        "@protobuf//:timestamp_proto",
     ],
 )
 
@@ -54,8 +54,8 @@ proto_library(
     strip_import_prefix = "/internal/gitaly/vendored/gitalypb",
     tags = ["manual"],
     deps = [
-        "@com_google_protobuf//:duration_proto",
-        "@com_google_protobuf//:wrappers_proto",
+        "@protobuf//:duration_proto",
+        "@protobuf//:wrappers_proto",
     ],
 )
 

@@ -57,20 +57,45 @@
             },
             "additionalProperties": false,
             "type": "object",
-            "oneOf": [
+            "allOf": [
                 {
-                    "required": [
-                        "agent"
-                    ]
-                },
-                {
-                    "required": [
-                        "impersonate"
-                    ]
-                },
-                {
-                    "required": [
-                        "ci_job"
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "agent"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "impersonate"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "ci_job"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "agent"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "impersonate"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "ci_job"
+                            ]
+                        }
                     ]
                 }
             ]
@@ -249,14 +274,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "enabled"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.agentcfg.GitLabWorkspacesProxy": {
             "properties": {
@@ -281,20 +299,45 @@
             },
             "additionalProperties": false,
             "type": "object",
-            "oneOf": [
+            "allOf": [
                 {
-                    "required": [
-                        "tag"
-                    ]
-                },
-                {
-                    "required": [
-                        "branch"
-                    ]
-                },
-                {
-                    "required": [
-                        "commit"
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "tag"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "branch"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "commit"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "tag"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "branch"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "commit"
+                            ]
+                        }
                     ]
                 }
             ]
@@ -352,14 +395,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "grpc_level"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.agentcfg.ManifestProjectCF": {
             "properties": {
@@ -405,15 +441,25 @@
             },
             "additionalProperties": false,
             "type": "object",
-            "oneOf": [
+            "allOf": [
                 {
-                    "required": [
-                        "id"
-                    ]
-                },
-                {
-                    "required": [
-                        "prune"
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "prune"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "prune"
+                            ]
+                        }
                     ]
                 }
             ]
@@ -479,29 +525,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "workspaces_quota"
-                    ]
-                },
-                {
-                    "required": [
-                        "workspaces_per_user_quota"
-                    ]
-                },
-                {
-                    "required": [
-                        "default_max_hours_before_termination"
-                    ]
-                },
-                {
-                    "required": [
-                        "max_hours_before_termination_limit"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.agentcfg.Resource": {
             "properties": {
@@ -546,15 +570,35 @@
             },
             "additionalProperties": false,
             "type": "object",
-            "oneOf": [
+            "allOf": [
                 {
-                    "required": [
-                        "agent"
-                    ]
-                },
-                {
-                    "required": [
-                        "user"
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "agent"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "user"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "agent"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "user"
+                            ]
+                        }
                     ]
                 }
             ]
@@ -638,14 +682,7 @@
                 }
             },
             "additionalProperties": false,
-            "type": "object",
-            "oneOf": [
-                {
-                    "required": [
-                        "enabled"
-                    ]
-                }
-            ]
+            "type": "object"
         },
         "gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress": {
             "properties": {

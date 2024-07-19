@@ -1,4 +1,4 @@
-load("@com_github_ash2k_bazel_tools//multirun:def.bzl", "multirun")
+load("@rules_multirun//:defs.bzl", "multirun")
 load("@rules_proto_grpc//:defs.bzl", "proto_plugin")
 
 exports_files([
@@ -43,5 +43,41 @@ proto_plugin(
     name = "protoc_gen_jsonschema_proto_plugin",
     output_directory = True,
     tool = "@com_github_chrusty_protoc_gen_jsonschema//cmd/protoc-gen-jsonschema",
-    visibility = ["//visibility:public"],
+)
+
+proto_plugin(
+    name = "validate_go_proto_plugin",
+    exclusions = [
+        "google/protobuf",
+        "validate",
+    ],
+    options = [
+        "paths=source_relative",
+    ],
+    outputs = [
+        "{protopath}.pb.validate.go",
+    ],
+    tool = "@com_github_envoyproxy_protoc_gen_validate//cmd/protoc-gen-validate-go",
+)
+
+proto_plugin(
+    name = "ruby_proto_plugin",
+    exclusions = [
+        "google/protobuf",
+    ],
+    outputs = [
+        "{protopath}_pb.rb",
+    ],
+    protoc_plugin_name = "ruby",
+)
+
+proto_plugin(
+    name = "ruby_grpc_plugin",
+    exclusions = [
+        "google/protobuf",
+    ],
+    outputs = [
+        "{protopath}_services_pb.rb",
+    ],
+    tool = "@grpc//src/compiler:grpc_ruby_plugin",
 )

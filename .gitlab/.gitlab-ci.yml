@@ -55,6 +55,8 @@ sanity-check-version-file:
   image:
     name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
     entrypoint: [""]
+    docker:
+      user: "ci"
   before_script:
     - echo "common --verbose_failures" >> .bazelrc
     - echo "common --curses=no" >> .bazelrc
@@ -65,7 +67,6 @@ sanity-check-version-file:
         export GOOGLE_APPLICATION_CREDENTIALS="$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS"
         echo "common --google_default_credentials" >> .bazelrc
         echo "common --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
-        echo "common --remote_download_outputs=toplevel" >> .bazelrc
       fi
     - echo "common --test_output=all" >> .bazelrc
     - echo "common --test_arg=-test.v" >> .bazelrc
@@ -99,7 +100,11 @@ test:
     - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
 
 test-fips:
-  image: "docker:${DOCKER_VERSION}"
+  image:
+    name: "$BUILD_IMAGE_NAME:$FIPS_BUILD_IMAGE_SHA"
+    entrypoint: [""]
+    docker:
+      user: "ci"
   services:
     - "docker:${DOCKER_VERSION}-dind"
     - redis
@@ -114,7 +119,7 @@ test-fips:
     - "${RUNNER_TAG}"
   script:
     - export REDIS_URL=redis://redis:6379
-    - docker run --rm --platform "linux/${ARCH}" --entrypoint /bin/sh -v "$(pwd):/src" -w /src "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}" -c 'make test-ci-fips'
+    - make test-ci-fips
 
 verify:
   stage: test

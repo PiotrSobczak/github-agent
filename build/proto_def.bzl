@@ -16,12 +16,12 @@ go_grpc_compile = rule(
         _plugins = attr.label_list(
             providers = [ProtoPluginInfo],
             default = [
-                Label("@rules_proto_grpc//go:grpc_go_plugin"),
+                Label("@rules_proto_grpc_go//:grpc_plugin"),
             ],
             doc = "List of protoc plugins to apply",
         ),
     ),
-    toolchains = [str(Label("@rules_proto_grpc//protobuf:toolchain_type"))],
+    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
 )
 
 go_validate_compile = rule(
@@ -31,12 +31,12 @@ go_validate_compile = rule(
         _plugins = attr.label_list(
             providers = [ProtoPluginInfo],
             default = [
-                Label("@rules_proto_grpc//go:validate_go_plugin"),
+                Label("//build:validate_go_proto_plugin"),
             ],
             doc = "List of protoc plugins to apply",
         ),
     ),
-    toolchains = [str(Label("@rules_proto_grpc//protobuf:toolchain_type"))],
+    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
 )
 
 ruby_grpc_compile = rule(
@@ -46,12 +46,12 @@ ruby_grpc_compile = rule(
         _plugins = attr.label_list(
             providers = [ProtoPluginInfo],
             default = [
-                Label("@rules_proto_grpc//ruby:grpc_ruby_plugin"),
+                Label("//build:ruby_grpc_plugin"),
             ],
             doc = "List of protoc plugins to apply",
         ),
     ),
-    toolchains = [str(Label("@rules_proto_grpc//protobuf:toolchain_type"))],
+    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
 )
 
 jsonschema_compile = rule(
@@ -61,10 +61,25 @@ jsonschema_compile = rule(
         _plugins = attr.label_list(
             providers = [ProtoPluginInfo],
             default = [
-                Label(":protoc_gen_jsonschema_proto_plugin"),
+                Label("//build:protoc_gen_jsonschema_proto_plugin"),
             ],
             doc = "List of protoc plugins to apply",
         ),
     ),
-    toolchains = [str(Label("@rules_proto_grpc//protobuf:toolchain_type"))],
+    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
+)
+
+ruby_proto_compile = rule(
+    implementation = proto_compile_impl,
+    attrs = dict(
+        proto_compile_attrs,
+        _plugins = attr.label_list(
+            providers = [ProtoPluginInfo],
+            default = [
+                Label("//build:ruby_proto_plugin"),
+            ],
+            doc = "List of protoc plugins to apply",
+        ),
+    ),
+    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
 )
