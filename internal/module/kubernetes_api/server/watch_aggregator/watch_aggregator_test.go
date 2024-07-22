@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
@@ -479,10 +481,13 @@ func fakeProxyRequest(http.ResponseWriter, *http.Request) (*grpctool.ErrResp, bo
 func createWatchRequest(t *testing.T, ctx context.Context) *http.Request {
 	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "/watch", http.NoBody)
 	require.NoError(t, err)
+	key := make([]byte, 16)
+	_, err = rand.Read(key)
+	require.NoError(t, err)
 	r.Header.Set(httpz.UpgradeHeader, "websocket")
 	r.Header.Set(httpz.ConnectionHeader, "upgrade")
 	r.Header.Set("Sec-WebSocket-Version", "13")
-	r.Header.Set("Sec-WebSocket-Key", "any")
+	r.Header.Set("Sec-WebSocket-Key", base64.StdEncoding.EncodeToString(key))
 	r.Header.Add("Sec-Websocket-Protocol", acceptedSubprotocolName)
 	return r
 }
