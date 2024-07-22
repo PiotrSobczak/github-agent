@@ -178,6 +178,8 @@ push_image_tag_fips:
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
+    docker:
+      user: "ci"
   services:
     - "docker:${DOCKER_VERSION}-dind"
   parallel:
@@ -213,6 +215,8 @@ push_image_tag_fips_manifest:
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
+    docker:
+      user: "ci"
   services:
     - "docker:${DOCKER_VERSION}-dind"
   variables:
