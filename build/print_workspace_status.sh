@@ -39,6 +39,7 @@ fi
 # changes to volatile-status.txt.
 # See https://docs.bazel.build/versions/master/user-manual.html#flag--workspace_status_command
 # DO NOT CHANGE ORDER OR ADD ANYTHING HERE without also adjusting column numbers in the "version" target in the makefile.
+# The names of the values must match the names in cmd/cmd.bzl#L9.
 cat <<EOF
 STABLE_BUILD_VERSION ${version}
 STABLE_BUILD_GIT_REF ${git_ref}
