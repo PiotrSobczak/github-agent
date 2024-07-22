@@ -4,7 +4,7 @@ ARG BUILDER_IMAGE
 ARG UBI_IMAGE=registry.access.redhat.com/ubi8/ubi-micro:8.8
 ARG UID=1000
 
-FROM ${BUILDER_IMAGE} as builder
+FROM ${BUILDER_IMAGE} AS builder
 
 WORKDIR /src
 
