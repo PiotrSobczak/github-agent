@@ -8,7 +8,7 @@ FROM ${BUILDER_IMAGE} AS builder
 
 WORKDIR /src
 
-COPY . /src
+COPY --chown=ci:ci . /src
 
 RUN TARGET_DIRECTORY=. FIPS_MODE=1 make agentk
 
