@@ -255,3 +255,8 @@ delete-generated-files:
 .PHONY: build-gem
 build-gem:
 	cd pkg/ruby && gem build kas-grpc.gemspec
+
+# Update releases info
+.PHONY: vendor-releases-info
+vendor-releases-info:
+	./build/vendor_releases_info.sh

@@ -1,0 +1,21 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "semver",
+    srcs = ["version.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver",
+    visibility = ["//:__subpackages__"],
+)
+
+go_custom_test(
+    name = "semver_test",
+    srcs = [
+        "version_test.go",
+    ],
+    embed = [":semver"],
+    deps = [
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+    ],
+)
