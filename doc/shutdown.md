@@ -26,7 +26,7 @@ As of this writing, we have two modules that expose HTTP servers: Kubernetes API
 
 ## Maximum connection age
 
-kas is not usually exposed to the agents directly on the network.
+kas is usually not exposed to the agents directly on the network.
 There likely are reverse proxies, load balancers, and other "network boxes" in front of kas that handle the incoming traffic.
 Agentk might also be making connections to kas via a forward proxy, etc.
 On GitLab.com we have something like
@@ -50,10 +50,14 @@ kas has a few gRPC handlers that poll GitLab/Gitaly and only return a response t
 to respond with.
 Such handlers react to the signal about maximum connection age and return cleanly.
 Client recognizes a clean return and retries immediately.
-When maximum connection age is reached, gRPC sends a `GOAWAY` frame (see the spec doc, linked above).
+When maximum connection age is reached, gRPC sends a `GOAWAY` frame - see the
+[spec doc](https://github.com/grpc/proposal/blob/master/A9-server-side-conn-mgt.md), linked above, and the
+[HTTP/2 spec section on `GOAWAY`](https://httpwg.org/specs/rfc7540.html#rfc.section.6.8).
 The client stops using the TCP connection for new requests.
 Because the context signals after maximum connection age has been reached, and `GOAWAY` has been sent,
 new requests are guaranteed to use a different TCP connection.
+When this happens while kas is shutting down, the load balancer will route all new TCP connections to kas replicas
+that are not shutting down.
 
 Max connection age is configurable per listener and, as of this writing, defaults to 2 hours.
 On GitLab.com, HAProxy is configured appropriately too.
