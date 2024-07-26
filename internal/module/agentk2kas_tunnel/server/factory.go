@@ -13,8 +13,8 @@ import (
 
 const (
 	getAgentInfoInitBackoff   = 20 * time.Millisecond
-	getAgentInfoMaxBackoff    = 100 * time.Millisecond
-	getAgentInfoResetDuration = 10 * time.Second
+	getAgentInfoMaxBackoff    = 5 * time.Minute
+	getAgentInfoResetDuration = 10 * time.Minute
 	getAgentInfoBackoffFactor = 2.0
 	getAgentInfoJitter        = 1.0
 )
