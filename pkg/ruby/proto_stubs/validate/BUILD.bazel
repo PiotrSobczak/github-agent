@@ -1,0 +1,8 @@
+load("@rules_proto//proto:defs.bzl", "proto_library")
+
+proto_library(
+    name = "validate_proto",
+    srcs = ["validate.proto"],
+    strip_import_prefix = "/pkg/ruby/proto_stubs",
+    visibility = ["//visibility:public"],
+)
