@@ -6,19 +6,19 @@ package gitlab.agent.event;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event";
 
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 
 message GitPushEvent {
-  Project project = 1 [(validate.rules).message.required = true];
+  Project project = 1 [(buf.validate.field).required = true];
 }
 
 message Project {
   // The numeric GitLab project id
-  int64 id = 1 [(validate.rules).int64.gt = 0];
+  int64 id = 1 [(buf.validate.field).int64.gt = 0];
   // The full path to the GitLab project
-  string full_path = 2 [(validate.rules).string.min_bytes = 1];
+  string full_path = 2 [(buf.validate.field).string.min_bytes = 1];
 }
 
 // Messages below were copied from

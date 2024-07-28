@@ -5,12 +5,10 @@ syntax = "proto3";
 package gitlab.agent.prototool;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool";
-
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 
 message HeaderValues {
-  repeated string value = 1 [(validate.rules).repeated.items.string.min_bytes = 1];
+  repeated string value = 1 [(buf.validate.field).repeated.items.string.min_bytes = 1];
 }
 
 // Query parameters.
@@ -20,11 +18,11 @@ message QueryValues {
 
 message HttpRequest {
   // HTTP method.
-  string method = 1 [(validate.rules).string.min_bytes = 1];
+  string method = 1 [(buf.validate.field).string.min_bytes = 1];
   // HTTP header.
   map<string, HeaderValues> header = 2;
   // URL path. Should start with a slash.
-  string url_path = 3 [(validate.rules).string.min_bytes = 1];
+  string url_path = 3 [(buf.validate.field).string.min_bytes = 1];
   // query is the URL query part without the leading question mark.
   map<string, QueryValues> query = 4;
 }

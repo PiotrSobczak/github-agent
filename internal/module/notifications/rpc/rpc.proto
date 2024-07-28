@@ -6,11 +6,11 @@ package gitlab.agent.notifications.rpc;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/rpc";
 
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "pkg/event/event.proto";
 
 message GitPushEventRequest {
-  event.GitPushEvent event = 1 [(validate.rules).message.required = true];
+  event.GitPushEvent event = 1 [(buf.validate.field).required = true];
 }
 
 message GitPushEventResponse {

@@ -5,9 +5,7 @@ syntax = "proto3";
 package gitlab.agent.agentcfg;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg";
-
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/struct.proto";
 
@@ -21,7 +19,7 @@ message PathCF {
   // See https://github.com/bmatcuk/doublestar#about and
   // https://pkg.go.dev/github.com/bmatcuk/doublestar/v2#Match for
   // globbing rules.
-  string glob = 1 [json_name = "glob", (validate.rules).string.min_bytes = 1];
+  string glob = 1 [json_name = "glob", (buf.validate.field).string.min_bytes = 1];
 }
 
 // Project with Kubernetes object manifests.
@@ -29,7 +27,7 @@ message PathCF {
 message ManifestProjectCF {
   // Project id.
   // e.g. gitlab-org/cluster-integration/gitlab-agent
-  optional string id = 1 [json_name = "id", (validate.rules).string.min_bytes = 1];
+  optional string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
   reserved 2, 3;
   // Namespace to use if not set explicitly in object manifest.
   string default_namespace = 4 [json_name = "default_namespace"];
@@ -43,7 +41,7 @@ message ManifestProjectCF {
   // Dry run strategy defines whether changes should actually be performed,
   // or if it is just talk and no action.
   // https://github.com/kubernetes-sigs/cli-utils/blob/d6968048dcd80b1c7b55d9e4f31fc25f71c9b490/pkg/common/common.go#L68-L89
-  string dry_run_strategy = 7 [json_name = "dry_run_strategy", (validate.rules).string = {in: ["", "none", "client", "server"]}];
+  string dry_run_strategy = 7 [json_name = "dry_run_strategy", (buf.validate.field).string = {in: ["", "none", "client", "server"]}];
   // TODO drop oneof and make prune field optional when https://github.com/envoyproxy/protoc-gen-validate/issues/431 is resolved.
   oneof prune_oneof {
     // Prune defines whether pruning of previously applied
@@ -57,7 +55,7 @@ message ManifestProjectCF {
   // Prune propagation policy defines the deletion propagation policy
   // that should be used for pruning.
   // https://github.com/kubernetes/apimachinery/blob/44113beed5d39f1b261a12ec398a356e02358307/pkg/apis/meta/v1/types.go#L456-L470
-  string prune_propagation_policy = 10 [json_name = "prune_propagation_policy", (validate.rules).string = {in: ["", "orphan", "background", "foreground"]}];
+  string prune_propagation_policy = 10 [json_name = "prune_propagation_policy", (buf.validate.field).string = {in: ["", "orphan", "background", "foreground"]}];
   // InventoryPolicy defines if an inventory object can take over
   // objects that belong to another inventory object or don't
   // belong to any inventory object.
@@ -66,7 +64,7 @@ message ManifestProjectCF {
   // the inventory-id value in the package and the owning-inventory
   // annotation in the live object.
   // https://github.com/kubernetes-sigs/cli-utils/blob/d6968048dcd80b1c7b55d9e4f31fc25f71c9b490/pkg/inventory/policy.go#L12-L66
-  string inventory_policy = 11 [json_name = "inventory_policy", (validate.rules).string = {in: ["", "must_match", "adopt_if_no_inventory", "adopt_all"]}];
+  string inventory_policy = 11 [json_name = "inventory_policy", (buf.validate.field).string = {in: ["", "must_match", "adopt_if_no_inventory", "adopt_all"]}];
   // Ref in the GitOps repository to fetch manifests from.
   GitRefCF ref = 12 [json_name = "ref"];
 }
@@ -75,14 +73,14 @@ message ManifestProjectCF {
 // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message GitRefCF {
   oneof ref {
-    option (validate.required) = true;
+    option (buf.validate.oneof).required = true;
 
     // A Git tag name, without `refs/tags/`
-    string tag = 1 [json_name = "tag", (validate.rules).string.min_bytes = 1];
+    string tag = 1 [json_name = "tag", (buf.validate.field).string.min_bytes = 1];
     // A Git branch name, without `refs/heads/`
-    string branch = 2 [json_name = "branch", (validate.rules).string.min_bytes = 1];
+    string branch = 2 [json_name = "branch", (buf.validate.field).string.min_bytes = 1];
     // A Git commit SHA
-    string commit = 3 [json_name = "commit", (validate.rules).string.min_bytes = 1];
+    string commit = 3 [json_name = "commit", (buf.validate.field).string.min_bytes = 1];
   }
 }
 
@@ -125,29 +123,28 @@ message CiAccessCF {
 }
 
 message CiAccessProjectCF {
-  string id = 1 [json_name = "id", (validate.rules).string.min_bytes = 1];
+  string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
   string default_namespace = 2 [json_name = "default_namespace"];
   CiAccessAsCF access_as = 3  [json_name = "access_as"];
-  repeated string environments = 4 [json_name = "environments", (validate.rules).repeated.items.string.min_bytes = 1];
+  repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
 }
 
 message CiAccessGroupCF {
-  string id = 1 [json_name = "id", (validate.rules).string.min_bytes = 1];
+  string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
   string default_namespace = 2 [json_name = "default_namespace"];
   CiAccessAsCF access_as = 3  [json_name = "access_as"];
-  repeated string environments = 4 [json_name = "environments", (validate.rules).repeated.items.string.min_bytes = 1];
+  repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
 }
 
 message CiAccessAsCF {
   oneof as {
-    option (validate.required) = true;
+    option (buf.validate.oneof).required = true;
 
-    CiAccessAsAgentCF agent = 1 [json_name = "agent", (validate.rules).message.required = true];
-    CiAccessAsImpersonateCF impersonate = 2 [json_name = "impersonate", (validate.rules).message.required = true];
-    CiAccessAsCiJobCF ci_job = 3 [json_name = "ci_job", (validate.rules).message.required = true];
-    //    CiAccessAsCiUserCF ci_user = 4 [json_name = "ci_user", (validate.rules).message.required = true];
+    CiAccessAsAgentCF agent = 1 [json_name = "agent"];
+    CiAccessAsImpersonateCF impersonate = 2 [json_name = "impersonate"];
+    CiAccessAsCiJobCF ci_job = 3 [json_name = "ci_job"];
   }
 }
 
@@ -157,20 +154,17 @@ message CiAccessAsAgentCF {
 message CiAccessAsCiJobCF {
 }
 
-//message CiAccessAsCiUserCF {
-//}
-
 message CiAccessAsImpersonateCF {
-  string username = 1 [json_name = "username", (validate.rules).string.min_bytes = 1];
-  repeated string groups = 2 [json_name = "groups", (validate.rules).repeated.items.string.min_bytes = 1];
+  string username = 1 [json_name = "username", (buf.validate.field).string.min_bytes = 1];
+  repeated string groups = 2 [json_name = "groups", (buf.validate.field).repeated.items.string.min_bytes = 1];
   string uid = 3 [json_name = "uid"];
   repeated ExtraKeyValCF extra = 4 [json_name = "extra"];
 }
 
 message ExtraKeyValCF {
-  string key = 1 [json_name = "key", (validate.rules).string.min_bytes = 1];
+  string key = 1 [json_name = "key", (buf.validate.field).string.min_bytes = 1];
   // Empty elements are allowed by Kubernetes.
-  repeated string val = 2 [json_name = "val", (validate.rules).repeated.min_items = 1, (validate.rules).repeated.items.string.min_bytes = 1];
+  repeated string val = 2 [json_name = "val", (buf.validate.field).repeated.min_items = 1, (buf.validate.field).repeated.items.string.min_bytes = 1];
 }
 
 // https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kubernetes_user_access.md
@@ -181,19 +175,19 @@ message UserAccessCF {
 }
 
 message UserAccessProjectCF {
-  string id = 1 [json_name = "id", (validate.rules).string.min_bytes = 1];
+  string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
 }
 
 message UserAccessGroupCF {
-  string id = 1 [json_name = "id", (validate.rules).string.min_bytes = 1];
+  string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
 }
 
 message UserAccessAsCF {
   oneof as {
-    option (validate.required) = true;
+    option (buf.validate.oneof).required = true;
 
-    UserAccessAsAgentCF agent = 1 [json_name = "agent", (validate.rules).message.required = true];
-    UserAccessAsUserCF user = 3 [json_name = "user", (validate.rules).message.required = true];
+    UserAccessAsAgentCF agent = 1 [json_name = "agent"];
+    UserAccessAsUserCF user = 3 [json_name = "user"];
   }
 }
 
@@ -205,7 +199,7 @@ message UserAccessAsUserCF {
 
 message ContainerScanningCF {
   VulnerabilityReport vulnerability_report = 1 [json_name = "vulnerability_report"];
-  string cadence = 2 [json_name = "cadence", (validate.rules).string.min_bytes = 1];
+  string cadence = 2 [json_name = "cadence", (buf.validate.field).string.min_bytes = 1];
   ResourceRequirements resource_requirements = 3 [json_name = "resource_requirements"];
 }
 
