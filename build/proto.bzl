@@ -3,7 +3,7 @@ load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_proto//proto:defs.bzl", "proto_library")
 load("@rules_proto_grpc_doc//:defs.bzl", "doc_markdown_compile")
 load("@rules_proto_grpc_go//:defs.bzl", "go_proto_compile")
-load("//build:proto_def.bzl", "go_grpc_compile", "go_validate_compile", "jsonschema_compile")
+load("//build:proto_def.bzl", "go_grpc_compile", "jsonschema_compile")
 
 def _common(src, deps):
     proto_library(
@@ -21,14 +21,6 @@ def _common(src, deps):
         protos = [":proto"],
     )
     extract_targets[name_only + ".pb.go"] = ":proto_compile"
-
-    if "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto" in deps:
-        go_validate_compile(
-            name = "proto_compile_validate",
-            tags = ["manual"],
-            protos = [":proto"],
-        )
-        extract_targets[name_only + ".pb.validate.go"] = ":proto_compile_validate"
 
     return extract_targets
 
