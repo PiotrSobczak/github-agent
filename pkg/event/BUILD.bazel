@@ -4,7 +4,7 @@ load("//build:proto.bzl", "go_proto_generate")
 go_proto_generate(
     src = "event.proto",
     deps = [
-        "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
+        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
         "@protobuf//:any_proto",
         "@protobuf//:timestamp_proto",
     ],
@@ -12,14 +12,11 @@ go_proto_generate(
 
 go_library(
     name = "event",
-    srcs = [
-        "event.pb.go",
-        "event.pb.validate.go",
-    ],
+    srcs = ["event.pb.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event",
     visibility = ["//visibility:public"],
     deps = [
-        "@com_github_envoyproxy_protoc_gen_validate//validate",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
         "@org_golang_google_protobuf//types/known/anypb",
