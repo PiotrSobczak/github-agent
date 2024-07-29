@@ -31,6 +31,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -125,6 +126,7 @@ type kubernetesAPIProxy struct {
 	traceProvider            trace.TracerProvider
 	tracePropagator          propagation.TextMapPropagator
 	meterProvider            otelmetric.MeterProvider
+	validator                prototool.Validator
 	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
 	serverName               string
 	serverVersion            semver.Version
@@ -287,6 +289,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 	wa := watch_aggregator.NewWatchAggregator(
 		log,
 		p.api,
+		p.validator,
 		func() (watch_aggregator.WebSocketInterface, error) {
 			return watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
 		},

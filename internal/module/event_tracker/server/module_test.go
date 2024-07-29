@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
@@ -184,6 +185,8 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	meter.EXPECT().
 		Int64ObservableUpDownCounter(accumulatedEventsCounterName, gomock.Any()).
 		Return(nil, nil)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	m, err := f.New(&modserver.Config{
 		Log:          testhelpers.NewLogger(t),
 		API:          mockAPI,
@@ -191,6 +194,7 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventAPIPath, handler),
 		EventTracker: tracker,
 		Meter:        meter,
+		Validator:    v,
 	})
 	require.NoError(t, err)
 	return m.(*module), tracker, mockAPI

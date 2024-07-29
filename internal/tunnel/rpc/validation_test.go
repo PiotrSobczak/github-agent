@@ -22,7 +22,7 @@ func TestValidation_Valid(t *testing.T) {
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "invalid Error.Status: value is required",
+			ErrString: "validation error:\n - status: value is required [required]",
 			Invalid:   &Error{},
 		},
 	}

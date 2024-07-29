@@ -20,6 +20,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
@@ -53,6 +54,7 @@ type privateAPIServer struct {
 }
 
 func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
+	v prototool.Validator,
 	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*privateAPIServer, error) {
 
 	jwtSecret, err := ioz.LoadBase64Secret(jwtAuthFile)
@@ -77,7 +79,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 
 	// Client pool
 	agentkPool, err := newAgentkPool(log, ot, errRep, jwtSecret, ownURL, ownHost,
-		caCertFile, listener.DialContext, userAgent)
+		caCertFile, v, userAgent, listener.DialContext)
 	if err != nil {
 		return nil, fmt.Errorf("agentk pool: %w", err)
 	}
@@ -207,7 +209,8 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 
 func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
-	dialer func(context.Context, string) (net.Conn, error), userAgent string) (grpctool.PoolInterface, error) {
+	v prototool.Validator, userAgent string,
+	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
 
 	sharedPoolOpts := []grpc.DialOption{
 		grpc.WithSharedWriteBuffer(true),
@@ -238,11 +241,11 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithNoProxy(),
 	}

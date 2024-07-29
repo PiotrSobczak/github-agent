@@ -6,6 +6,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -113,16 +114,18 @@ func TestAsClient(t *testing.T) {
 }
 
 func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grpc.ClientConn {
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	jwtSecret, err := ioz.LoadBase64Secret(kasSecretFile)
 	require.NoError(t, err)
 	u, err := url.Parse(kasAddress)
 	require.NoError(t, err)
 	opts := []grpc.DialOption{
 		grpc.WithChainStreamInterceptor(
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{

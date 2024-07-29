@@ -95,19 +95,19 @@ func TestValidation_Valid(t *testing.T) {
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "invalid AllowedAgent.ConfigProject: value is required",
+			ErrString: "validation error:\n - config_project: value is required [required]",
 			Invalid:   &AllowedAgent{},
 		},
 		{
-			ErrString: "invalid User.Username: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - username: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &User{},
 		},
 		{
-			ErrString: "invalid Environment.Slug: value length must be at least 1 bytes; invalid Environment.Tier: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - slug: value length must be at least 1 bytes [string.min_bytes]\n - tier: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &Environment{},
 		},
 		{
-			ErrString: "invalid AllowedAgentsForJob.Job: value is required; invalid AllowedAgentsForJob.Pipeline: value is required; invalid AllowedAgentsForJob.Project: value is required; invalid AllowedAgentsForJob.User: value is required",
+			ErrString: "validation error:\n - job: value is required [required]\n - pipeline: value is required [required]\n - project: value is required [required]\n - user: value is required [required]",
 			Invalid:   &AllowedAgentsForJob{},
 		},
 	}

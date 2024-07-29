@@ -146,6 +146,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			traceProvider:            config.TraceProvider,
 			tracePropagator:          config.TracePropagator,
 			meterProvider:            config.MeterProvider,
+			validator:                config.Validator,
 			aggregatedWatchCounter:   aggregatedWatchCounter,
 			serverName:               serverName,
 			serverVersion:            serverVersion,

@@ -53,7 +53,7 @@ RPC = [
 ruby_proto_compile(
     name = "validate_proto",
     protos = [
-        "//pkg/ruby/proto_stubs/validate:validate_proto",
+        "//pkg/ruby/proto_stubs/buf/validate:validate_proto",
     ],
     tags = ["manual"],
 )
@@ -74,7 +74,7 @@ write_source_files(
         "lib/%s/rpc/rpc_services_pb.rb" % name: ":%s_services_proto" % paths.basename(name)
         for name in RPC
     } | {
-        "lib/validate/validate_pb.rb": ":validate_proto",
+        "lib/buf/validate/validate_pb.rb": ":validate_proto",
     },
     tags = ["manual"],
     visibility = ["//visibility:public"],

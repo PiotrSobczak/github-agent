@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/wstunnel"
@@ -52,7 +53,7 @@ type agentServer struct {
 }
 
 func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
-	redisClient rueidis.Client, factory modserver.AgentRPCAPIFactory,
+	redisClient rueidis.Client, factory modserver.AgentRPCAPIFactory, v prototool.Validator,
 	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
 	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(listenCfg.CertificateFile, listenCfg.KeyFile)
@@ -99,7 +100,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	// In-memory gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
-	inMemConn, err := newInMemConn(ot, listener.DialContext)
+	inMemConn, err := newInMemConn(ot, v, listener.DialContext)
 	if err != nil {
 		return nil, err
 	}
@@ -241,7 +242,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 	})
 }
 
-func newInMemConn(ot *obsTools, dialer func(context.Context, string) (net.Conn, error)) (*grpc.ClientConn, error) {
+func newInMemConn(ot *obsTools, v prototool.Validator, dialer func(context.Context, string) (net.Conn, error)) (*grpc.ClientConn, error) {
 	// Construct in-memory connection to the agent API gRPC server
 	return grpc.NewClient("passthrough:agent-server",
 		grpc.WithSharedWriteBuffer(true),
@@ -266,11 +267,11 @@ func newInMemConn(ot *obsTools, dialer func(context.Context, string) (net.Conn, 
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithContextDialer(dialer),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),

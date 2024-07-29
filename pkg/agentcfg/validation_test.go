@@ -111,6 +111,14 @@ func TestValidation_Valid(t *testing.T) {
 			Valid: &CiAccessAsCiJobCF{},
 		},
 		{
+			Name:  "empty CiAccessAsCiJobCF",
+			Valid: &CiAccessAsCiJobCF{},
+		},
+		{
+			Name:  "empty CiAccessAsAgentCF",
+			Valid: &CiAccessAsAgentCF{},
+		},
+		{
 			Name: "minimal CiAccessAsImpersonateCF",
 			Valid: &CiAccessAsImpersonateCF{
 				Username: "abc",
@@ -135,60 +143,48 @@ func TestValidation_Invalid(t *testing.T) {
 	emptyID := ""
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "invalid CiAccessGroupCF.Id: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - id: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &CiAccessGroupCF{
 				Id: emptyID, // empty id is not ok
 			},
 		},
 		{
-			ErrString: "invalid CiAccessGroupCF.Environments[0]: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - environments[0]: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &CiAccessGroupCF{
 				Id:           "abc",
 				Environments: []string{""},
 			},
 		},
 		{
-			ErrString: "invalid CiAccessProjectCF.Environments[0]: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - environments[0]: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &CiAccessProjectCF{
 				Id:           "abc",
 				Environments: []string{""},
 			},
 		},
 		{
-			ErrString: "invalid CiAccessAsCF.As: value is required",
+			ErrString: "validation error:\n - as: exactly one field is required in oneof [required]",
 			Invalid:   &CiAccessAsCF{},
 		},
 		{
-			ErrString: "invalid CiAccessAsCF.Agent: value is required",
-			Invalid: &CiAccessAsCF{
-				As: &CiAccessAsCF_Agent{},
-			},
-		},
-		{
-			ErrString: "invalid CiAccessAsCF.Impersonate: value is required",
+			ErrString: "validation error:\n - impersonate.username: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &CiAccessAsCF{
 				As: &CiAccessAsCF_Impersonate{},
 			},
 		},
 		{
-			ErrString: "invalid CiAccessAsCF.CiJob: value is required",
-			Invalid: &CiAccessAsCF{
-				As: &CiAccessAsCF_CiJob{},
-			},
-		},
-		{
-			ErrString: "invalid CiAccessAsImpersonateCF.Username: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - username: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &CiAccessAsImpersonateCF{},
 		},
 		{
-			ErrString: "invalid CiAccessAsImpersonateCF.Groups[0]: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - groups[0]: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &CiAccessAsImpersonateCF{
 				Username: "a",
 				Groups:   []string{""},
 			},
 		},
 		{
-			ErrString: "invalid ExtraKeyValCF.Key: value length must be at least 1 bytes; invalid ExtraKeyValCF.Val: value must contain at least 1 item(s)",
+			ErrString: "validation error:\n - key: value length must be at least 1 bytes [string.min_bytes]\n - val: value must contain at least 1 item(s) [repeated.min_items]",
 			Invalid:   &ExtraKeyValCF{},
 		},
 	}

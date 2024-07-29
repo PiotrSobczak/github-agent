@@ -7,6 +7,7 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
@@ -43,6 +44,7 @@ type connWorkerFactory struct {
 	p                propagation.TextMapPropagator
 	streamClientProm grpc.StreamClientInterceptor
 	unaryClientProm  grpc.UnaryClientInterceptor
+	validator        prototool.Validator
 }
 
 func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent]) syncz.Worker {
@@ -66,5 +68,6 @@ func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent
 		p:                    w.p,
 		streamClientProm:     w.streamClientProm,
 		unaryClientProm:      w.unaryClientProm,
+		validator:            w.validator,
 	}
 }

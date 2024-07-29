@@ -11,6 +11,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -21,18 +22,17 @@ const (
 
 type ResponseHandler interface {
 	// Handle is invoked with HTTP client's response and error values.
-	Handle(*http.Response, error) error
+	Handle(prototool.Validator, *http.Response, error) error
 	// Accept returns the value to send in the Accept HTTP header.
 	// Empty string means no value should be sent.
 	Accept() string
 }
-type ValidatableMessage interface {
-	proto.Message
-	ValidateAll() error
-}
 
 // doConfig holds configuration for the Do call.
 type doConfig struct {
+	// This is the validator from the client. It can be used to validate proto messages passed via options.
+	validator prototool.Validator
+
 	method          string
 	path            string
 	query           url.Values
@@ -52,9 +52,10 @@ func (c *doConfig) ensureHeaderNotNil() {
 // DoOption to configure the Do call of the client.
 type DoOption func(*doConfig) error
 
-func applyDoOptions(opts []DoOption) (doConfig, error) {
+func applyDoOptions(v prototool.Validator, opts []DoOption) (doConfig, error) {
 	config := doConfig{
-		method: http.MethodGet,
+		validator: v,
+		method:    http.MethodGet,
 	}
 	for _, v := range opts {
 		err := v(&config)
@@ -145,9 +146,9 @@ func WithRequestBody(body io.Reader, contentType string) DoOption {
 
 // WithProtoJSONRequestBody specifies the object to marshal to JSON and use as request body.
 // Use this method with proto messages.
-func WithProtoJSONRequestBody(body ValidatableMessage) DoOption {
+func WithProtoJSONRequestBody(body proto.Message) DoOption {
 	return func(config *doConfig) error {
-		if err := body.ValidateAll(); err != nil {
+		if err := config.validator.Validate(body); err != nil {
 			return fmt.Errorf("WithProtoJSONRequestBody: %w", err)
 		}
 		bodyBytes, err := protojson.Marshal(body)

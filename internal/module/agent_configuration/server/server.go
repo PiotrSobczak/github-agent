@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
@@ -36,6 +37,7 @@ type server struct {
 	maxConfigurationFileSize   int64
 	getConfigurationPollConfig retry.PollConfigFactory
 	gitLabExternalURL          string
+	validator                  prototool.Validator
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.AgentConfiguration_GetConfigurationServer) error {
@@ -178,7 +180,7 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 	if err != nil {
 		return nil, errz.NewUserErrorWithCause(err, "failed to parse agent configuration")
 	}
-	err = configFile.ValidateAll()
+	err = s.validator.Validate(configFile)
 	if err != nil {
 		return nil, errz.NewUserErrorWithCause(err, "invalid agent configuration")
 	}

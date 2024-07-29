@@ -9,11 +9,11 @@ import (
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "invalid Service.Name: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - name: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &Service{},
 		},
 		{
-			ErrString: "invalid Method.Name: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - name: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &Method{},
 		},
 	}

@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -46,8 +47,9 @@ type watchInterface interface {
 }
 
 type WatchAggregator struct {
-	log *slog.Logger
-	api modshared.API
+	log       *slog.Logger
+	api       modshared.API
+	validator prototool.Validator
 
 	factory      watchFactory
 	proxyRequest ProxyRequest
@@ -86,12 +88,12 @@ type watchError struct {
 	Object  runtime.Object `json:"object,omitempty"`
 }
 
-func NewWatchAggregator(log *slog.Logger, api modshared.API, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
+func NewWatchAggregator(log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
 	factory := &basicWatchFactory{}
-	return newWatchAggregator(factory, log, api, accept, proxyRequest)
+	return newWatchAggregator(factory, log, api, v, accept, proxyRequest)
 }
 
-func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
+func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
 	c, err := accept()
 	if err != nil {
 		log.Debug("Unable to accept aggregated watch websocket request", logz.Error(err))
@@ -101,6 +103,7 @@ func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.AP
 	return &WatchAggregator{
 		log:          log,
 		api:          api,
+		validator:    v,
 		factory:      factory,
 		proxyRequest: proxyRequest,
 		ws:           c,
@@ -140,7 +143,7 @@ readLoop:
 			break
 		}
 
-		if err := wr.ValidateAll(); err != nil {
+		if err := a.validator.Validate(wr); err != nil {
 			a.sendError(wr.WatchId, watchRequestFailedErrorType, fmt.Errorf("validation of watch request failed: %w", err), nil)
 			break
 		}

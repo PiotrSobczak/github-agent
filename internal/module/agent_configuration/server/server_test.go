@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -402,12 +403,16 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	s := &server{
 		serverAPI:                  mockAPI,
 		gitaly:                     gitalyPool,
 		gitLabClient:               gitLabClient,
 		getConfigurationPollConfig: testhelpers.NewPollConfig(10 * time.Minute),
 		maxConfigurationFileSize:   maxConfigurationFileSize,
+		validator:                  v,
 	}
 	resp := mock_rpc.NewMockAgentConfiguration_GetConfigurationServer(ctrl)
 	resp.EXPECT().

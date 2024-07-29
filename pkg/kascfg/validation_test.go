@@ -39,7 +39,9 @@ func TestValidation_Valid(t *testing.T) {
 		{
 			Name: "AgentCF",
 			Valid: &AgentCF{
-				InfoCacheTtl: durationpb.New(0), // zero means "disabled"
+				InfoCacheTtl:         durationpb.New(0), // zero means "disabled"
+				RedisConnInfoRefresh: durationpb.New(1),
+				RedisConnInfoTtl:     durationpb.New(2),
 			},
 		},
 		{
@@ -110,49 +112,69 @@ func TestValidation_Valid(t *testing.T) {
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "invalid AgentCF.InfoCacheTtl: value must be greater than or equal to 0s",
+			ErrString: "validation error:\n - info_cache_ttl: value must be greater than or equal to 0s [duration.gte]",
 			Invalid: &AgentCF{
-				InfoCacheTtl: durationpb.New(-1),
+				InfoCacheTtl:         durationpb.New(-1),
+				RedisConnInfoRefresh: durationpb.New(1),
+				RedisConnInfoTtl:     durationpb.New(2),
 			},
 		},
 		{
-			ErrString: "invalid AgentCF.InfoCacheErrorTtl: value must be greater than 0s",
+			ErrString: "validation error:\n - info_cache_error_ttl: value must be greater than 0s [duration.gt]",
 			Invalid: &AgentCF{
-				InfoCacheErrorTtl: durationpb.New(0),
+				InfoCacheErrorTtl:    durationpb.New(0),
+				RedisConnInfoRefresh: durationpb.New(1),
+				RedisConnInfoTtl:     durationpb.New(2),
 			},
 		},
 		{
-			ErrString: "invalid AgentCF.InfoCacheErrorTtl: value must be greater than 0s",
+			ErrString: "validation error:\n - info_cache_error_ttl: value must be greater than 0s [duration.gt]",
 			Invalid: &AgentCF{
-				InfoCacheErrorTtl: durationpb.New(-1),
+				InfoCacheErrorTtl:    durationpb.New(-1),
+				RedisConnInfoRefresh: durationpb.New(1),
+				RedisConnInfoTtl:     durationpb.New(2),
 			},
 		},
 		{
-			ErrString: "invalid AgentConfigurationCF.PollPeriod: value must be greater than 0s",
+			ErrString: "validation error:\n - redis_conn_info_refresh should be < redis_conn_info_ttl [redis_conn_info]",
+			Invalid: &AgentCF{
+				RedisConnInfoRefresh: durationpb.New(1),
+				RedisConnInfoTtl:     durationpb.New(1),
+			},
+		},
+		{
+			ErrString: "validation error:\n - redis_conn_info_refresh should be < redis_conn_info_ttl [redis_conn_info]",
+			Invalid: &AgentCF{
+				RedisConnInfoRefresh: durationpb.New(2),
+				RedisConnInfoTtl:     durationpb.New(1),
+			},
+		},
+		{
+			ErrString: "validation error:\n - poll_period: value must be greater than 0s [duration.gt]",
 			Invalid: &AgentConfigurationCF{
 				PollPeriod: durationpb.New(0),
 			},
 		},
 		{
-			ErrString: "invalid AgentConfigurationCF.PollPeriod: value must be greater than 0s",
+			ErrString: "validation error:\n - poll_period: value must be greater than 0s [duration.gt]",
 			Invalid: &AgentConfigurationCF{
 				PollPeriod: durationpb.New(-1),
 			},
 		},
 		{
-			ErrString: "invalid ObservabilityCF.UsageReportingPeriod: value must be greater than or equal to 0s",
+			ErrString: "validation error:\n - usage_reporting_period: value must be greater than or equal to 0s [duration.gte]",
 			Invalid: &ObservabilityCF{
 				UsageReportingPeriod: durationpb.New(-1),
 			},
 		},
 		{
-			ErrString: "invalid TokenBucketRateLimitCF.RefillRatePerSecond: value must be greater than or equal to 0",
+			ErrString: "validation error:\n - refill_rate_per_second: value must be greater than or equal to 0 [double.gte]",
 			Invalid: &TokenBucketRateLimitCF{
 				RefillRatePerSecond: -1,
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.DialTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - dial_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -163,7 +185,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.DialTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - dial_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -174,7 +196,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.ReadTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - read_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -185,7 +207,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.ReadTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - read_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -196,7 +218,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.WriteTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - write_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -207,7 +229,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.WriteTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - write_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -218,7 +240,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.IdleTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - idle_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -229,7 +251,7 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.IdleTimeout: value must be greater than 0s",
+			ErrString: "validation error:\n - idle_timeout: value must be greater than 0s [duration.gt]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{
 					Server: &RedisServerCF{
@@ -240,88 +262,88 @@ func TestValidation_Invalid(t *testing.T) {
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.RedisConfig: value is required",
+			ErrString: "validation error:\n - redis_config: exactly one field is required in oneof [required]",
 			Invalid:   &RedisCF{},
 		},
 		{
-			ErrString: "invalid RedisCF.Server: value is required",
+			ErrString: "validation error:\n - server.address: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Server{},
 			},
 		},
 		{
-			ErrString: "invalid RedisCF.Sentinel: value is required",
+			ErrString: "validation error:\n - sentinel.master_name: value length must be at least 1 bytes [string.min_bytes]\n - sentinel.addresses: value must contain at least 1 item(s) [repeated.min_items]",
 			Invalid: &RedisCF{
 				RedisConfig: &RedisCF_Sentinel{},
 			},
 		},
 		{
-			ErrString: "invalid RedisServerCF.Address: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - address: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &RedisServerCF{},
 		},
 		{
-			ErrString: "invalid RedisSentinelCF.MasterName: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - master_name: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &RedisSentinelCF{
 				Addresses: []string{"1:2"},
 			},
 		},
 		{
-			ErrString: "invalid RedisSentinelCF.Addresses: value must contain at least 1 item(s)",
+			ErrString: "validation error:\n - addresses: value must contain at least 1 item(s) [repeated.min_items]",
 			Invalid: &RedisSentinelCF{
 				MasterName: "bla",
 			},
 		},
 		{
-			ErrString: "invalid RedisSentinelCF.Addresses[0]: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - addresses[0]: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid: &RedisSentinelCF{
 				MasterName: "bla",
 				Addresses:  []string{""},
 			},
 		},
 		{
-			ErrString: "invalid ListenAgentCF.MaxConnectionAge: value must be greater than 0s",
+			ErrString: "validation error:\n - max_connection_age: value must be greater than 0s [duration.gt]",
 			Invalid: &ListenAgentCF{
 				MaxConnectionAge: durationpb.New(0),
 			},
 		},
 		{
-			ErrString: "invalid ListenAgentCF.MaxConnectionAge: value must be greater than 0s",
+			ErrString: "validation error:\n - max_connection_age: value must be greater than 0s [duration.gt]",
 			Invalid: &ListenAgentCF{
 				MaxConnectionAge: durationpb.New(-1),
 			},
 		},
 		{
-			ErrString: "invalid GitLabCF.Address: value length must be at least 1 bytes; invalid GitLabCF.Address: value must be absolute; invalid GitLabCF.AuthenticationSecretFile: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - address: value length must be at least 1 bytes [string.min_bytes]\n - address: value is empty, which is not a valid URI [string.uri_empty]\n - authentication_secret_file: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &GitLabCF{},
 		},
 		{
-			ErrString: "invalid ConfigurationFile.Gitlab: value is required; invalid ConfigurationFile.Redis: value is required; invalid ConfigurationFile.Api: value is required; invalid ConfigurationFile.PrivateApi: value is required",
+			ErrString: "validation error:\n - gitlab: value is required [required]\n - redis: value is required [required]\n - api: value is required [required]\n - private_api: value is required [required]",
 			Invalid:   &ConfigurationFile{},
 		},
 		{
-			ErrString: "invalid ListenApiCF.AuthenticationSecretFile: value length must be at least 1 bytes",
+			ErrString: "validation error:\n - authentication_secret_file: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &ListenApiCF{},
 		},
 		{
-			ErrString: "invalid ListenApiCF.MaxConnectionAge: value must be greater than 0s",
+			ErrString: "validation error:\n - max_connection_age: value must be greater than 0s [duration.gt]",
 			Invalid: &ListenApiCF{
 				AuthenticationSecretFile: "bla",
 				MaxConnectionAge:         durationpb.New(0),
 			},
 		},
 		{
-			ErrString: "invalid ListenApiCF.MaxConnectionAge: value must be greater than 0s",
+			ErrString: "validation error:\n - max_connection_age: value must be greater than 0s [duration.gt]",
 			Invalid: &ListenApiCF{
 				AuthenticationSecretFile: "bla",
 				MaxConnectionAge:         durationpb.New(-1),
 			},
 		},
 		{
-			ErrString: "invalid ApiCF.Listen: value is required",
+			ErrString: "validation error:\n - listen: value is required [required]",
 			Invalid:   &ApiCF{},
 		},
 		{
-			ErrString: "invalid PrivateApiCF.Listen: value is required",
+			ErrString: "validation error:\n - listen: value is required [required]",
 			Invalid:   &PrivateApiCF{},
 		},
 	}

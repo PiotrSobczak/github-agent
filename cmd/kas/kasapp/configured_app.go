@@ -132,6 +132,7 @@ type obsTools struct {
 
 type ConfiguredApp struct {
 	Log           *slog.Logger
+	Validator     prototool.Validator
 	Configuration *kascfg.ConfigurationFile
 }
 
@@ -262,10 +263,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
 	// RPC API factory
-	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient, ot.tracer, agentInfoResolver)
+	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient,
+		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
-	privateAPISrv, err := newPrivateAPIServer(a.Log, ot, errRep, a.Configuration, rpcAPIFactory, grpcServerErrorReporter) //nolint: contextcheck
+	privateAPISrv, err := newPrivateAPIServer(a.Log, ot, errRep, a.Configuration, rpcAPIFactory, //nolint: contextcheck
+		grpcServerErrorReporter, a.Validator)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
@@ -273,7 +276,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 
 	// Server for handling agentk requests
 	agentSrv, err := newAgentServer(a.Log, ot, a.Configuration, srvAPI, redisClient, agentRPCAPIFactory, //nolint: contextcheck
-		privateAPISrv.ownURL, grpcServerErrorReporter)
+		a.Validator, privateAPISrv.ownURL, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
@@ -398,6 +401,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			GitRef:             cmd.GitRef,
 			ProbeRegistry:      ot.probeRegistry,
 			GitLabReleasesList: cmd.GitLabReleasesList,
+			Validator:          a.Validator,
 		})
 		if err != nil {
 			return fmt.Errorf("%s: %w", moduleName, err)
@@ -500,6 +504,7 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 	t, err := agent_tracker.NewRedisTracker(
 		a.Log,
 		errRep,
+		a.Validator,
 		redisClient,
 		a.Configuration.Redis.KeyPrefix+":agent_tracker2",
 		agent_registrar.RegisterAttemptInterval*3, // TTL
@@ -595,6 +600,7 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 		gitlab.WithUserAgent(kasServerName()),
 		gitlab.WithTLSConfig(clientTLSConfig),
 		gitlab.WithRateLimiter(limiter),
+		gitlab.WithValidator(a.Validator),
 	), nil
 }
 

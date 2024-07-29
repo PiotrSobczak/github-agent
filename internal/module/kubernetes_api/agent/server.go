@@ -24,6 +24,7 @@ import (
 
 type server struct {
 	rpc.UnimplementedKubernetesApiServer
+	validator  prototool.Validator
 	restConfig *rest.Config
 	baseURL    *url.URL
 	userAgent  string
@@ -31,8 +32,9 @@ type server struct {
 	via        string
 }
 
-func newServer(restConfig *rest.Config, baseURL *url.URL, userAgent string, version string) *server {
+func newServer(v prototool.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent string, version string) *server {
 	return &server{
+		validator:  v,
 		restConfig: restConfig,
 		baseURL:    baseURL,
 		userAgent:  userAgent,
@@ -70,7 +72,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 		if err != nil {
 			return grpctool.DoResponse{}, err
 		}
-		err = headerExtra.ValidateAll()
+		err = s.validator.Validate(&headerExtra)
 		if err != nil {
 			return grpctool.DoResponse{}, fmt.Errorf("invalid HeaderExtra: %w", err)
 		}

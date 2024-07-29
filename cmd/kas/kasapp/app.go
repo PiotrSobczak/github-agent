@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/go-logr/logr"
 	"github.com/spf13/cobra"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -32,9 +33,13 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		return err
 	}
 	ApplyDefaultsToKASConfigurationFile(cfg)
-	err = cfg.ValidateExtra()
+	v, err := protovalidate.New()
 	if err != nil {
-		return fmt.Errorf("kascfg.ValidateExtra: %w", err)
+		return err
+	}
+	err = v.Validate(cfg)
+	if err != nil {
+		return fmt.Errorf("config validate: %w", err)
 	}
 	log, grpcLog, err := loggerFromConfig(cfg.Observability.Logging)
 	if err != nil {
@@ -48,11 +53,14 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	otel.SetErrorHandler((*metric.OtelErrorHandler)(log))
 	app := ConfiguredApp{
 		Log:           log,
+		Validator:     v,
 		Configuration: cfg,
 	}
 	return app.Run(ctx)
 }
 
+// LoadConfigurationFile loads the configuration file.
+// This function does not run any validation logic.
 func LoadConfigurationFile(ctx context.Context, configFile string) (*kascfg.ConfigurationFile, error) {
 	configYAML, err := os.ReadFile(configFile) //nolint: gosec
 	if err != nil {
@@ -69,10 +77,6 @@ func LoadConfigurationFile(ctx context.Context, configFile string) (*kascfg.Conf
 			return nil, fmt.Errorf("config command: %w", genErr)
 		}
 		proto.Merge(cfg, genCfg)
-	}
-	err = cfg.ValidateAll() // validate after running config command
-	if err != nil {
-		return nil, fmt.Errorf("kascfg.Validate: %w", err)
 	}
 	return cfg, nil
 }

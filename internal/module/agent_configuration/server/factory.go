@@ -36,6 +36,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			getConfigurationJitter,
 		)),
 		gitLabExternalURL: config.Config.Gitlab.GetExternalUrl(),
+		validator:         config.Validator,
 	})
 	return nil, nil
 }

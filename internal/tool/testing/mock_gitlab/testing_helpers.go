@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/hashicorp/go-retryablehttp"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
@@ -25,11 +26,15 @@ func SetupClient(t *testing.T, pattern string, handler func(http.ResponseWriter,
 
 	u, err := url.Parse(s.URL)
 	require.NoError(t, err)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	return gitlab.NewClient(u, []byte(testhelpers.AuthSecretKey),
 		gitlab.WithUserAgent(testhelpers.KASUserAgent),
 		gitlab.WithTextMapPropagator(propagator),
 		gitlab.WithRetryConfig(gitlab.RetryConfig{
 			CheckRetry: retryablehttp.DefaultRetryPolicy,
 		}), // disable retries
+		gitlab.WithValidator(v),
 	)
 }

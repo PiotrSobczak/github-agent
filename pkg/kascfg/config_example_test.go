@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -52,7 +53,9 @@ func TestExampleConfigHasCorrectDefaults(t *testing.T) {
 		},
 	}
 	kasapp.ApplyDefaultsToKASConfigurationFile(cfgDefaulted)
-	assert.NoError(t, cfgDefaulted.ValidateAll())
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+	assert.NoError(t, v.Validate(cfgDefaulted))
 
 	printCorrectYAML := false
 
