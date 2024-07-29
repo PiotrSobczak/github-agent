@@ -156,7 +156,7 @@ sast:
     SCAN_KUBERNETES_MANIFESTS: "true"
   stage: test
 
-build:gem:kas-grpc:
+gem:build:
   image: ruby:3
   stage: test
   script: make build-gem
@@ -164,10 +164,10 @@ build:gem:kas-grpc:
     paths:
       - pkg/ruby/kas-grpc-*.gem
 
-build:gem:smoke-test:
+gem:smoke-test:
   image: ruby:3
   stage: test
-  needs: ['build:gem:kas-grpc']
+  needs: ['gem:build']
   before_script: gem install pkg/ruby/kas-grpc-*.gem
   script: echo 'Gitlab::Agent' | irb -r 'kas-grpc'
 
