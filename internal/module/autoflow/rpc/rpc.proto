@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+// If you make any changes make sure you run: make regenerate-proto
+
+package gitlab.agent.autoflow.rpc;
+
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc";
+option ruby_package = "Gitlab::Agent::AutoFlow::Rpc";
+
+import "validate/validate.proto";
+import "pkg/event/event.proto";
+
+message CloudEventRequest {
+  event.CloudEvent event = 1 [(validate.rules).message.required = true];
+  event.Project flow_project = 2 [(validate.rules).message.required = true];
+}
+
+message CloudEventResponse {
+}
+
+// Service to send AutoFlow events to KAS.
+service AutoFlow {
+  // Emit a Cloud Event.
+  // See https://cloudevents.io/.
+  rpc CloudEvent(CloudEventRequest) returns (CloudEventResponse) {
+  }
+}

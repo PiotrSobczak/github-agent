@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+// If you make any changes make sure you run: make regenerate-proto
+
+package gitlab.agent.autoflow.engine;
+
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engine";
+
+import "pkg/event/event.proto";
+
+message EventWFParams {
+  event.CloudEvent event = 1;
+  event.Project flow_project = 2;
+  string entrypoint = 3;
+}
+
+message ModuleSource {
+  string source_name = 1;
+  string file = 2;
+  bytes data = 3;
+}
+
+message LoadAllEventHandlersParams {
+  event.CloudEvent event = 1;
+  event.Project flow_project = 2;
+  string entrypoint = 3;
+}
+
+// TODO Protobuf map<> translate into Go map. Iteration order is not deterministic in Go maps so they must not be used.
+// TODO Replace them with 'repeated KeyValue' or similar.
+
+message HandlerInfo {
+  string workflow_id = 1;
+}
+
+message LoadAllEventHandlersResult {
+  repeated HandlerInfo handlers = 1;
+  repeated ModuleSource modules = 2;
+}
+
+message RunEventHandlerWFParams {
+  event.CloudEvent event = 1;
+  event.Project flow_project = 2;
+  string entrypoint = 3;
+  repeated ModuleSource modules = 4;
+  uint32 handler = 5;
+  string workflow_id_prefix = 6;
+}
+
+message SignalPayload {
+  // JSON-encoded Starlark value.
+  string payload = 1;
+}
+
+message Values {
+  repeated string value = 1;
+}
+
+message HttpDoParams {
+  string method = 1;
+  string url = 2;
+  map<string, Values> header = 3;
+  bytes body = 4;
+}
+
+message HttpDoResult {
+  uint32 status_code = 1;
+  string status = 2;
+  map<string, Values> header = 3;
+  bytes body = 4;
+}

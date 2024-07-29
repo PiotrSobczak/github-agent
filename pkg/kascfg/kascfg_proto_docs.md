@@ -7,6 +7,7 @@
     - [AgentCF](#gitlab-agent-kascfg-AgentCF)
     - [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF)
     - [ApiCF](#gitlab-agent-kascfg-ApiCF)
+    - [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF)
     - [ConfigCF](#gitlab-agent-kascfg-ConfigCF)
     - [ConfigurationFile](#gitlab-agent-kascfg-ConfigurationFile)
     - [GitLabCF](#gitlab-agent-kascfg-GitLabCF)
@@ -32,6 +33,7 @@
     - [RedisTLSCF](#gitlab-agent-kascfg-RedisTLSCF)
     - [RemoteDevelopmentCF](#gitlab-agent-kascfg-RemoteDevelopmentCF)
     - [SentryCF](#gitlab-agent-kascfg-SentryCF)
+    - [TemporalCF](#gitlab-agent-kascfg-TemporalCF)
     - [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF)
     - [TracingCF](#gitlab-agent-kascfg-TracingCF)
   
@@ -104,6 +106,23 @@
 
 
 
+<a name="gitlab-agent-kascfg-AutoFlowCF"></a>
+
+### AutoFlowCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| temporal | [TemporalCF](#gitlab-agent-kascfg-TemporalCF) |  | Configuration related to Temporal. |
+| project_info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful project info lookups. /api/v4/internal/kubernetes/project_info Set to zero to disable. |
+| project_info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed project info lookups. /api/v4/internal/kubernetes/project_info |
+
+
+
+
+
+
 <a name="gitlab-agent-kascfg-ConfigCF"></a>
 
 ### ConfigCF
@@ -135,6 +154,9 @@ ConfigurationFile represents kas configuration file.
 | api | [ApiCF](#gitlab-agent-kascfg-ApiCF) |  | Public API. |
 | private_api | [PrivateApiCF](#gitlab-agent-kascfg-PrivateApiCF) |  | Private API for kas-&gt;kas communication. |
 | config | [ConfigCF](#gitlab-agent-kascfg-ConfigCF) |  |  |
+| autoflow | [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF) |  | Configuration related to GitLab AutoFlow
+
+not required YET |
 
 
 
@@ -557,6 +579,26 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | ----- | ---- | ----- | ----------- |
 | dsn | [string](#string) |  | Sentry DSN https://docs.sentry.io/platforms/go/#configure |
 | environment | [string](#string) |  | Sentry environment https://docs.sentry.io/product/sentry-basics/environments/ |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-TemporalCF"></a>
+
+### TemporalCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| host_port | [string](#string) |  |  |
+| namespace | [string](#string) | optional |  |
+| enable_tls | [bool](#bool) |  |  |
+| ca_certificate_file | [string](#string) | optional | Optional X.509 CA certificate for TLS in PEM format. Should be set for self-signed certificates. |
+| certificate_file | [string](#string) | optional | For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither. Optional custom X.509 certificate file for TLS in PEM format. |
+| key_file | [string](#string) | optional | Optional custom X.509 key file for TLS in PEM format. |
 
 
 
