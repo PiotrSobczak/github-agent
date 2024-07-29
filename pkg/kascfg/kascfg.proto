@@ -7,15 +7,14 @@ package gitlab.agent.kascfg;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg";
 
 import "google/protobuf/duration.proto";
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 
 // CF suffix stands for Configuration File, meaning a message
 // is part of ConfigurationFile.
 
 message ListenAgentCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
-  optional string network = 1 [json_name = "network", (validate.rules).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // Enable "gRPC through WebSocket" listening mode.
@@ -32,9 +31,9 @@ message ListenAgentCF {
   uint32 connections_per_token_per_minute = 6 [json_name = "connections_per_token_per_minute"];
   // Max age of a connection. Connection is closed gracefully once it's
   // too old and there is no streaming happening.
-  google.protobuf.Duration max_connection_age = 7 [json_name = "max_connection_age", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration max_connection_age = 7 [json_name = "max_connection_age", (buf.validate.field).duration = {gt: {}}];
   // How much time to wait before stopping accepting new connections on shutdown.
-  google.protobuf.Duration listen_grace_period = 8 [json_name = "listen_grace_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration listen_grace_period = 8 [json_name = "listen_grace_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message PrometheusCF {
@@ -44,15 +43,15 @@ message PrometheusCF {
 
 message ObservabilityListenCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
-  optional string network = 1 [json_name = "network", (validate.rules).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // X.509 certificate for TLS in PEM format.
   // TLS is enabled iff both certificate_file and key_file are provided.
-  optional string certificate_file = 3 [json_name = "certificate_file", (validate.rules).string.min_bytes = 1];
+  optional string certificate_file = 3 [json_name = "certificate_file", (buf.validate.field).string.min_bytes = 1];
   // X.509 key file for TLS in PEM format.
   // TLS is enabled iff both certificate_file and key_file are provided.
-  optional string key_file = 4 [json_name = "key_file", (validate.rules).string.min_bytes = 1];
+  optional string key_file = 4 [json_name = "key_file", (buf.validate.field).string.min_bytes = 1];
 }
 
 message TracingCF {
@@ -62,19 +61,19 @@ message TracingCF {
   // URL to send traces to.
   // Supported protocols are: http, https. Traces are protobuf encoded.
   // Example: https://localhost:4317/traces/foo/bar
-  string otlp_endpoint = 2 [json_name = "otlp_endpoint", (validate.rules).string.min_bytes = 1];
+  string otlp_endpoint = 2 [json_name = "otlp_endpoint", (buf.validate.field).string.min_bytes = 1];
 
   // API token to set for authentication.
-  optional string otlp_token_secret_file = 3 [json_name = "otlp_token_secret_file", (validate.rules).string.min_bytes = 1];
+  optional string otlp_token_secret_file = 3 [json_name = "otlp_token_secret_file", (buf.validate.field).string.min_bytes = 1];
 
   // Custom CA certificate to use in order to verify the connection to OTLP collector
-  optional string otlp_ca_certificate_file = 4 [json_name = "otlp_ca_certificate_file", (validate.rules).string.min_bytes = 1];
+  optional string otlp_ca_certificate_file = 4 [json_name = "otlp_ca_certificate_file", (buf.validate.field).string.min_bytes = 1];
 
   // Legacy URL to send traces to, additionally to the one specified in otlp_endpoint.
   // It is a temporary measure while we migrate KAS to the new stack.
   // Supported protocols are: http, https. Traces are protobuf encoded.
   // Example: https://localhost:4317/traces/foo/bar
-  optional string otlp_legacy_endpoint = 5 [json_name = "otlp_legacy_endpoint", (validate.rules).string.min_bytes = 1];
+  optional string otlp_legacy_endpoint = 5 [json_name = "otlp_legacy_endpoint", (buf.validate.field).string.min_bytes = 1];
 }
 
 enum log_level_enum {
@@ -91,12 +90,12 @@ message LoggingCF {
 
 message GitLabCF {
   // Address for calling GitLab APIs
-  string address = 1 [json_name = "address", (validate.rules).string.min_bytes = 1, (validate.rules).string.uri = true];
+  string address = 1 [json_name = "address", (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.uri = true];
   // External URL of GitLab in the format of `<scheme>://<domain>:<port>`. It is used to enable CORS (via Access-Control-Allow-Origin) for the Kubernetes API proxy.
   // This value can be omitted if KAS is hosted on the same domain than GitLab (frontend access)
-  optional string external_url = 5 [json_name = "external_url", (validate.rules).string.min_bytes = 1, (validate.rules).string.uri = true];
+  optional string external_url = 5 [json_name = "external_url", (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.uri = true];
   // Secret to generate JWT tokens to authenticate with GitLab.
-  string authentication_secret_file = 2 [json_name = "authentication_secret_file", (validate.rules).string.min_bytes = 1];
+  string authentication_secret_file = 2 [json_name = "authentication_secret_file", (buf.validate.field).string.min_bytes = 1];
   // Optional X.509 CA certificate for TLS in PEM format.
   // Should be set for self-signed certificates.
   string ca_certificate_file = 3 [json_name = "ca_certificate_file"];
@@ -107,14 +106,14 @@ message GitLabCF {
 // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 message GitopsCF {
   // How often to poll GitOps manifest repositories for changes.
-  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
   // TTL for successful project info lookups.
   // /api/v4/internal/kubernetes/project_info
   // Set to zero to disable.
-  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
   // TTL for failed project info lookups.
   // /api/v4/internal/kubernetes/project_info
-  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // Maximum size of a GitOps manifest file.
   uint32 max_manifest_file_size = 4 [json_name = "max_manifest_file_size"];
   // Maximum total size of all GitOps manifest files per GitOps project.
@@ -130,7 +129,7 @@ message GitopsCF {
 
 message RemoteDevelopmentCF {
   // How often to poll RemoteDevelopment server module for changes.
-  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message SentryCF {
@@ -143,7 +142,7 @@ message SentryCF {
 
 message ListenKubernetesApiCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
-  optional string network = 1 [json_name = "network", (validate.rules).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // X.509 certificate for TLS in PEM format.
@@ -153,9 +152,9 @@ message ListenKubernetesApiCF {
   // TLS is enabled iff both certificate_file and key_file are provided.
   string key_file = 4 [json_name = "key_file"];
   // How much time to wait before stopping accepting new connections on shutdown.
-  google.protobuf.Duration listen_grace_period = 5 [json_name = "listen_grace_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration listen_grace_period = 5 [json_name = "listen_grace_period", (buf.validate.field).duration = {gt: {}}];
   // How much time to wait before closing connections with in-flight requests.
-  google.protobuf.Duration shutdown_grace_period = 6 [json_name = "shutdown_grace_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration shutdown_grace_period = 6 [json_name = "shutdown_grace_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message KubernetesApiCF {
@@ -167,13 +166,19 @@ message KubernetesApiCF {
   // TTL for successful allowed agent lookups.
   // /api/v4/job/allowed_agents
   // Set to zero to disable.
-  google.protobuf.Duration allowed_agent_cache_ttl = 3 [json_name = "allowed_agent_cache_ttl", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration allowed_agent_cache_ttl = 3 [json_name = "allowed_agent_cache_ttl", (buf.validate.field).duration = {gte: {}}];
   // TTL for failed allowed agent lookups.
   // /api/v4/job/allowed_agents
-  google.protobuf.Duration allowed_agent_cache_error_ttl = 4 [json_name = "allowed_agent_cache_error_ttl", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration allowed_agent_cache_error_ttl = 4 [json_name = "allowed_agent_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
 }
 
 message AgentCF {
+  option (buf.validate.message).cel = {
+    id: "redis_conn_info",
+    message: "redis_conn_info_refresh should be < redis_conn_info_ttl",
+    expression: "this.redis_conn_info_refresh < this.redis_conn_info_ttl"
+  };
+
   // RPC listener configuration for agentk connections.
   ListenAgentCF listen = 1 [json_name = "listen"];
   // Configuration for agent's configuration repository.
@@ -183,10 +188,10 @@ message AgentCF {
   // TTL for successful agent info lookups.
   // /api/v4/internal/kubernetes/agent_info
   // Set to zero to disable.
-  google.protobuf.Duration info_cache_ttl = 4 [json_name = "info_cache_ttl", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration info_cache_ttl = 4 [json_name = "info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
   // TTL for failed agent info lookups.
   // /api/v4/internal/kubernetes/agent_info
-  google.protobuf.Duration info_cache_error_ttl = 5 [json_name = "info_cache_error_ttl", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration info_cache_error_ttl = 5 [json_name = "info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // TTL for information about connected agents, stored in Redis.
   google.protobuf.Duration redis_conn_info_ttl = 7 [json_name = "redis_conn_info_ttl"];
   // Refresh period for information about connected agents, stored in Redis.
@@ -206,12 +211,12 @@ message ReceptiveAgentCF {
   // If the receptive agent functionality is enabled.
   optional bool enabled = 1 [json_name = "enabled"];
   // How often to fetch the list of receptive agents from GitLab.
-  google.protobuf.Duration poll_period = 2 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration poll_period = 2 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message AgentConfigurationCF {
   // How often to poll agent's configuration repository for changes.
-  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
   // Maximum file size of the agent configuration file.
   uint32 max_configuration_file_size = 2 [json_name = "max_configuration_file_size"];
 }
@@ -237,7 +242,7 @@ message ObservabilityCF {
   // How often to send usage metrics to the main application.
   // /api/v4/internal/kubernetes/usage_ping
   // Set to zero to disable.
-  google.protobuf.Duration usage_reporting_period = 1 [json_name = "usage_reporting_period", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration usage_reporting_period = 1 [json_name = "usage_reporting_period", (buf.validate.field).duration = {gte: {}}];
   // Listener configuration for HTTP endpoint that exposes Prometheus,
   // pprof, liveness and readiness probes.
   ObservabilityListenCF listen = 2 [json_name = "listen"];
@@ -252,14 +257,14 @@ message ObservabilityCF {
   ReadinessProbeCF readiness_probe = 9 [json_name = "readiness_probe"];
   // How often to send events to the main application. (/api/v4/internal/kubernetes/agent_events)
   // Set to zero to disable.
-  google.protobuf.Duration event_reporting_period = 10 [json_name = "event_reporting_period", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration event_reporting_period = 10 [json_name = "event_reporting_period", (buf.validate.field).duration = {gte: {}}];
 }
 
 // See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 message TokenBucketRateLimitCF {
   // Number of events per second. A zero allows no events.
   // How fast the "token bucket" is refilled.
-  double refill_rate_per_second = 1 [json_name = "refill_rate_per_second", (validate.rules).double.gte = 0];
+  double refill_rate_per_second = 1 [json_name = "refill_rate_per_second", (buf.validate.field).double.gte = 0];
   // Maximum number of events that are allowed to happen in succession.
   // Size of the "token bucket".
   uint32 bucket_size = 2 [json_name = "bucket_size"];
@@ -274,26 +279,26 @@ message GitalyCF {
 
 message RedisCF {
   oneof redis_config {
-    option (validate.required) = true;
+    option (buf.validate.oneof).required = true;
 
     // Single-server Redis.
-    RedisServerCF server = 1 [json_name = "server", (validate.rules).message.required = true];
+    RedisServerCF server = 1 [json_name = "server"];
     // Redis with Sentinel setup. See http://redis.io/topics/sentinel.
-    RedisSentinelCF sentinel = 2 [json_name = "sentinel", (validate.rules).message.required = true];
+    RedisSentinelCF sentinel = 2 [json_name = "sentinel"];
   }
   // The max number of connections.
   // DEPRECATED, unused.
   uint32 pool_size = 4 [json_name = "pool_size"];
   // Dial timeout.
-  google.protobuf.Duration dial_timeout = 5 [json_name = "dial_timeout", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration dial_timeout = 5 [json_name = "dial_timeout", (buf.validate.field).duration = {gt: {}}];
   // Read timeout.
   // DEPRECATED, unused.
-  google.protobuf.Duration read_timeout = 6 [json_name = "read_timeout", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration read_timeout = 6 [json_name = "read_timeout", (buf.validate.field).duration = {gt: {}}];
   // Write timeout.
-  google.protobuf.Duration write_timeout = 7 [json_name = "write_timeout", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration write_timeout = 7 [json_name = "write_timeout", (buf.validate.field).duration = {gt: {}}];
   // How long to keep TCP connections alive before closing.
   // DEPRECATED, unused.
-  google.protobuf.Duration idle_timeout = 8 [json_name = "idle_timeout", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration idle_timeout = 8 [json_name = "idle_timeout", (buf.validate.field).duration = {gt: {}}];
   // Key prefix for everything gitlab-kas stores in Redis.
   string key_prefix = 9 [json_name = "key_prefix"];
   // Use the specified Username to authenticate the current connection
@@ -307,11 +312,11 @@ message RedisCF {
   string password_file = 11 [json_name = "password_file"];
   // The network type, either tcp or unix.
   // Default is tcp.
-  string network = 12 [json_name = "network", (validate.rules).string = {in: "", in: "tcp", in: "unix"}];
+  string network = 12 [json_name = "network", (buf.validate.field).string = {in: "", in: "tcp", in: "unix"}];
 
   RedisTLSCF tls = 13 [json_name = "tls"];
   // The logical zero-based numeric database index.
-  int32 database_index = 14 [json_name = "database_index", (validate.rules).int32.gte = 0];
+  int32 database_index = 14 [json_name = "database_index", (buf.validate.field).int32.gte = 0];
   // Optional password. Must match the password specified in the
   // requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower),
   // or the User Password when connecting to a Redis 6.0 instance, or greater,
@@ -338,14 +343,14 @@ message RedisTLSCF {
 
 message RedisServerCF {
   // The host:port address of the node.
-  string address = 1 [json_name = "address", (validate.rules).string.min_bytes = 1];
+  string address = 1 [json_name = "address", (buf.validate.field).string.min_bytes = 1];
 }
 
 message RedisSentinelCF {
   // The name of the sentinel master.
-  string master_name = 1 [json_name = "master_name", (validate.rules).string.min_bytes = 1];
+  string master_name = 1 [json_name = "master_name", (buf.validate.field).string.min_bytes = 1];
   // The host:port addresses of the sentinels.
-  repeated string addresses = 2 [json_name = "addresses", (validate.rules).repeated.min_items = 1, (validate.rules).repeated.items.string.min_bytes = 1];
+  repeated string addresses = 2 [json_name = "addresses", (buf.validate.field).repeated.min_items = 1, (buf.validate.field).repeated.items.string.min_bytes = 1];
   // Sentinel password from "requirepass <password>" (if enabled) in Sentinel configuration
   string sentinel_password_file = 3 [json_name = "sentinel_password_file"];
   // Sentinel username. If not set, Redis username is used.
@@ -354,11 +359,11 @@ message RedisSentinelCF {
 
 message ListenApiCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
-  optional string network = 1 [json_name = "network", (validate.rules).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // Secret to verify JWT tokens.
-  string authentication_secret_file = 3 [json_name = "authentication_secret_file", (validate.rules).string.min_bytes = 1];
+  string authentication_secret_file = 3 [json_name = "authentication_secret_file", (buf.validate.field).string.min_bytes = 1];
   // X.509 certificate for TLS in PEM format.
   // TLS is enabled iff both certificate_file and key_file are provided.
   string certificate_file = 4 [json_name = "certificate_file"];
@@ -367,18 +372,18 @@ message ListenApiCF {
   string key_file = 5 [json_name = "key_file"];
   // Max age of a connection. Connection is closed gracefully once it's
   // too old and there is no streaming happening.
-  google.protobuf.Duration max_connection_age = 6 [json_name = "max_connection_age", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration max_connection_age = 6 [json_name = "max_connection_age", (buf.validate.field).duration = {gt: {}}];
   // How much time to wait before stopping accepting new connections on shutdown.
-  google.protobuf.Duration listen_grace_period = 7 [json_name = "listen_grace_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration listen_grace_period = 7 [json_name = "listen_grace_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message ListenPrivateApiCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
-  optional string network = 1 [json_name = "network", (validate.rules).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // Secret to verify JWT tokens.
-  string authentication_secret_file = 3 [json_name = "authentication_secret_file", (validate.rules).string.min_bytes = 1];
+  string authentication_secret_file = 3 [json_name = "authentication_secret_file", (buf.validate.field).string.min_bytes = 1];
   // X.509 certificate for TLS in PEM format.
   // TLS is enabled iff both certificate_file and key_file are provided.
   string certificate_file = 4 [json_name = "certificate_file"];
@@ -387,22 +392,22 @@ message ListenPrivateApiCF {
   string key_file = 5 [json_name = "key_file"];
   // Max age of a connection. Connection is closed gracefully once it's
   // too old and there is no streaming happening.
-  google.protobuf.Duration max_connection_age = 6 [json_name = "max_connection_age", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration max_connection_age = 6 [json_name = "max_connection_age", (buf.validate.field).duration = {gt: {}}];
   // Optional X.509 CA certificate for TLS in PEM format.
   // Should be set for self-signed certificates.
   string ca_certificate_file = 7 [json_name = "ca_certificate_file"];
   // How much time to wait before stopping accepting new connections on shutdown.
-  google.protobuf.Duration listen_grace_period = 8 [json_name = "listen_grace_period", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration listen_grace_period = 8 [json_name = "listen_grace_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message ApiCF {
   // RPC listener configuration for API connections.
-  ListenApiCF listen = 1 [json_name = "listen", (validate.rules).message.required = true];
+  ListenApiCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
 }
 
 message PrivateApiCF {
   // RPC listener configuration for API connections.
-  ListenPrivateApiCF listen = 1 [json_name = "listen", (validate.rules).message.required = true];
+  ListenPrivateApiCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
 }
 
 message ConfigCF {
@@ -419,34 +424,34 @@ message ConfigCF {
 
 message AutoFlowCF {
   // Configuration related to Temporal.
-  TemporalCF temporal = 1 [json_name = "temporal", (validate.rules).message.required = true];
+  TemporalCF temporal = 1 [json_name = "temporal", (buf.validate.field).required = true];
   // TTL for successful project info lookups.
   // /api/v4/internal/kubernetes/project_info
   // Set to zero to disable.
-  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (validate.rules).duration = {gte: {}}];
+  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
   // TTL for failed project info lookups.
   // /api/v4/internal/kubernetes/project_info
-  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (validate.rules).duration = {gt: {}}];
+  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
 }
 
 message TemporalCF {
-  string host_port = 1 [json_name = "host_port", (validate.rules).string.min_bytes = 1];
-  optional string namespace = 2 [json_name = "namespace", (validate.rules).string.min_bytes = 1];
+  string host_port = 1 [json_name = "host_port", (buf.validate.field).string.min_bytes = 1];
+  optional string namespace = 2 [json_name = "namespace", (buf.validate.field).string.min_bytes = 1];
   bool enable_tls = 3 [json_name = "enable_tls"];
   // Optional X.509 CA certificate for TLS in PEM format.
   // Should be set for self-signed certificates.
-  optional string ca_certificate_file = 4 [json_name = "ca_certificate_file", (validate.rules).string.min_bytes = 1];
+  optional string ca_certificate_file = 4 [json_name = "ca_certificate_file", (buf.validate.field).string.min_bytes = 1];
   // For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither.
   // Optional custom X.509 certificate file for TLS in PEM format.
-  optional string certificate_file = 5 [json_name = "certificate_file", (validate.rules).string.min_bytes = 1];
+  optional string certificate_file = 5 [json_name = "certificate_file", (buf.validate.field).string.min_bytes = 1];
   // Optional custom X.509 key file for TLS in PEM format.
-  optional string key_file = 6 [json_name = "key_file", (validate.rules).string.min_bytes = 1];
+  optional string key_file = 6 [json_name = "key_file", (buf.validate.field).string.min_bytes = 1];
 }
 
 // ConfigurationFile represents kas configuration file.
 message ConfigurationFile {
   // Configuration related to interaction with GitLab.
-  GitLabCF gitlab = 1 [json_name = "gitlab", (validate.rules).message.required = true];
+  GitLabCF gitlab = 1 [json_name = "gitlab", (buf.validate.field).required = true];
   // Configuration related to the agent. Generally all configuration for
   // user-facing features should be here.
   AgentCF agent = 2 [json_name = "agent"];
@@ -456,11 +461,11 @@ message ConfigurationFile {
   // Configuration related to interaction with Gitaly.
   GitalyCF gitaly = 4 [json_name = "gitaly"];
   // Redis configurations available to kas.
-  RedisCF redis = 5 [json_name = "redis", (validate.rules).message.required = true];
+  RedisCF redis = 5 [json_name = "redis", (buf.validate.field).required = true];
   // Public API.
-  ApiCF api = 6 [json_name = "api", (validate.rules).message.required = true];
+  ApiCF api = 6 [json_name = "api", (buf.validate.field).required = true];
   // Private API for kas->kas communication.
-  PrivateApiCF private_api = 7 [json_name = "private_api", (validate.rules).message.required = true];
+  PrivateApiCF private_api = 7 [json_name = "private_api", (buf.validate.field).required = true];
   ConfigCF config = 8 [json_name = "config"];
   // Configuration related to GitLab AutoFlow
   AutoFlowCF autoflow = 9 [json_name = "autoflow"]; // not required YET

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -31,11 +32,14 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	f := agentk2kas_tunnel_agent.Factory{
 		APIServerConn: apiServerConn,
 	}
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	config := &modagent.Config{
 		Log:       log,
 		API:       agentAPI,
 		KASConn:   kasConn,
 		APIServer: apiServer,
+		Validator: v,
 	}
 	m, err := f.New(config)
 	require.NoError(t, err)

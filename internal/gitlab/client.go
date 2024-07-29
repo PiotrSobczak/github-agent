@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-retryablehttp"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
@@ -31,6 +32,7 @@ type Client struct {
 	HTTPClient        HTTPClient
 	HTTPClientNoRetry HTTPClient
 	UserAgent         string
+	Validator         prototool.Validator
 }
 
 func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Client {
@@ -88,11 +90,12 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			ErrorHandler:    errorHandler,
 		},
 		UserAgent: o.userAgent,
+		Validator: o.validator,
 	}
 }
 
 func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
-	o, err := applyDoOptions(opts)
+	o, err := applyDoOptions(c.Validator, opts)
 	if err != nil {
 		return err
 	}
@@ -123,7 +126,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 			err = ctxErr // assume request errored out because of context
 		}
 	}
-	return o.responseHandler.Handle(resp, err)
+	return o.responseHandler.Handle(c.Validator, resp, err)
 }
 
 func jwtRequestLogHook(authSecret []byte, hook retryablehttp.RequestLogHook) retryablehttp.RequestLogHook {

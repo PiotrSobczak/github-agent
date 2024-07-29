@@ -7,8 +7,7 @@ package gitlab.agent.grpctool.test;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata/test";
 
 import "internal/tool/grpctool/automata/automata.proto";
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 
 enum enum1 {
   v1 = 0;
@@ -16,7 +15,7 @@ enum enum1 {
 }
 
 message Request {
-  string s1 = 1 [(validate.rules).string.min_bytes = 1];
+  string s1 = 1 [(buf.validate.field).string.min_bytes = 1];
 }
 
 message Response {
@@ -30,7 +29,7 @@ message Response {
   oneof message {
 
     option (automata.first_allowed_field) = 1;
-    option (validate.required) = true;
+    option (buf.validate.oneof).required = true;
 
     int64 scalar = 1 [(automata.next_allowed_field) = 2];
     enum1 x1 = 2 [(automata.next_allowed_field) = 3];

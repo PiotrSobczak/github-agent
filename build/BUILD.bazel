@@ -48,21 +48,6 @@ proto_plugin(
 )
 
 proto_plugin(
-    name = "validate_go_proto_plugin",
-    exclusions = [
-        "google/protobuf",
-        "validate",
-    ],
-    options = [
-        "paths=source_relative",
-    ],
-    outputs = [
-        "{protopath}.pb.validate.go",
-    ],
-    tool = "@com_github_envoyproxy_protoc_gen_validate//cmd/protoc-gen-validate-go",
-)
-
-proto_plugin(
     name = "ruby_proto_plugin",
     exclusions = [
         "google/protobuf",

@@ -5,14 +5,12 @@ syntax = "proto3";
 package gitlab.agent.configuration_project.rpc;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/rpc";
-
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "pkg/entity/entity.proto";
 
 message ListAgentConfigFilesRequest {
-  entity.GitalyRepository repository = 1 [(validate.rules).message.required = true];
-  entity.GitalyInfo gitaly_info = 2 [(validate.rules).message.required = true];
+  entity.GitalyRepository repository = 1 [(buf.validate.field).required = true];
+  entity.GitalyInfo gitaly_info = 2 [(buf.validate.field).required = true];
   string default_branch = 3;
 }
 

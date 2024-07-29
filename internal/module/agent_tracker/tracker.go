@@ -12,6 +12,7 @@ import (
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"golang.org/x/sync/errgroup"
@@ -55,10 +56,11 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	log      *slog.Logger
-	errRep   errz.ErrReporter
-	ttl      time.Duration
-	gcPeriod time.Duration
+	log       *slog.Logger
+	errRep    errz.ErrReporter
+	validator prototool.Validator
+	ttl       time.Duration
+	gcPeriod  time.Duration
 
 	// mu protects fields below
 	mu                     sync.Mutex
@@ -72,8 +74,8 @@ type RedisTracker struct {
 	connectionsByAgentVersion redistool.ExpiringHash[string, int64] // agentVersion -> connectionId -> hash
 }
 
-func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, client rueidis.Client, agentKeyPrefix string,
-	ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
+func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v prototool.Validator, client rueidis.Client,
+	agentKeyPrefix string, ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
 	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true, log)
 	if err != nil {
 		return nil, err
@@ -98,6 +100,7 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, client rueidis.C
 	return &RedisTracker{
 		log:                       log,
 		errRep:                    errRep,
+		validator:                 v,
 		ttl:                       ttl,
 		gcPeriod:                  gcPeriod,
 		connectionsByAgentID:      connectionsByAgentID,
@@ -126,7 +129,7 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 }
 
 func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
-	err := info.ValidateAll()
+	err := t.validator.Validate(info)
 	if err != nil {
 		// This should never happen
 		return fmt.Errorf("invalid ConnectedAgentInfo: %w", err)
@@ -288,7 +291,7 @@ func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.E
 			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentInfo)", hash.GetName()), err)
 			return false, nil
 		}
-		err = info.ValidateAll()
+		err = t.validator.Validate(&info)
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentInfo", hash.GetName()), err)
 			return false, nil

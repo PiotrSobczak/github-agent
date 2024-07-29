@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/stretchr/testify/assert"
@@ -35,6 +36,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/propagation"
 	tracesdk "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
@@ -1358,6 +1360,9 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	tp := tracesdk.NewTracerProvider(tracesdk.WithSpanProcessor(tracetest.NewSpanRecorder()))
 	tracer := tp.Tracer(kubernetes_api.ModuleName)
 
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	p := kubernetesAPIProxy{
 		log: testhelpers.NewLogger(t),
 		api: mockAPI,
@@ -1383,6 +1388,8 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		responseSerializer:       serializer.NewCodecFactory(runtime.NewScheme()),
 		traceProvider:            tp,
 		tracePropagator:          propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}),
+		meterProvider:            metricnoop.NewMeterProvider(),
+		validator:                v,
 		serverName:               "sv1",
 		serverVia:                "gRPC/1.0 sv1",
 		urlPathPrefix:            urlPathPrefix,

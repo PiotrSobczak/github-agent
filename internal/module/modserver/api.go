@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
@@ -80,6 +81,7 @@ type Config struct {
 	ProbeRegistry *observability.ProbeRegistry
 	// List of available GitLab Releases Information
 	GitLabReleasesList []string
+	Validator          prototool.Validator
 }
 
 // API provides the API for the module to use.

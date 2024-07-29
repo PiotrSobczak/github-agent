@@ -24,21 +24,6 @@ go_grpc_compile = rule(
     toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
 )
 
-go_validate_compile = rule(
-    implementation = proto_compile_impl,
-    attrs = dict(
-        proto_compile_attrs,
-        _plugins = attr.label_list(
-            providers = [ProtoPluginInfo],
-            default = [
-                Label("//build:validate_go_proto_plugin"),
-            ],
-            doc = "List of protoc plugins to apply",
-        ),
-    ),
-    toolchains = [str(Label("@rules_proto_grpc//protoc:toolchain_type"))],
-)
-
 ruby_grpc_compile = rule(
     implementation = proto_compile_impl,
     attrs = dict(

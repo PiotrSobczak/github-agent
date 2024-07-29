@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
@@ -148,12 +149,15 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	config := &kascfg.ConfigurationFile{}
 	ApplyDefaults(config)
 	config.Observability.UsageReportingPeriod = durationpb.New(100 * time.Millisecond)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	m, err := f.New(&modserver.Config{
 		Log:          testhelpers.NewLogger(t),
 		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingAPIPath, handler),
 		UsageTracker: tracker,
+		Validator:    v,
 	})
 	require.NoError(t, err)
 	return m.(*module), tracker, mockAPI

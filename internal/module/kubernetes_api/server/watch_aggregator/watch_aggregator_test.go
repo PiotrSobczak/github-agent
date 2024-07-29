@@ -10,10 +10,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	slog "log/slog"
+	"log/slog"
 	"net/http"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -34,6 +35,8 @@ func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
 	mockResponseWriter := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
 	responseHeaders := http.Header{}
 	mockConn := mock_stdlib.NewMockConn(ctrl)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		mockResponseWriter.EXPECT().Header().Return(responseHeaders).AnyTimes(),
@@ -50,7 +53,7 @@ func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
 	r.Header.Set("Sec-Websocket-Protocol", "invalid-protocol")
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, func() (WebSocketInterface, error) {
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, func() (WebSocketInterface, error) {
 		return WebSocketAccept(mockResponseWriter, r, []string{})
 	}, fakeProxyRequest)
 
@@ -66,6 +69,8 @@ func TestWatchAggregator_AcceptWebSocket(t *testing.T) {
 	mockResponseWriter := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
 	responseHeaders := http.Header{}
 	mockConn := mock_stdlib.NewMockConn(ctrl)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		mockResponseWriter.EXPECT().Header().Return(responseHeaders).AnyTimes(),
@@ -79,7 +84,7 @@ func TestWatchAggregator_AcceptWebSocket(t *testing.T) {
 	r := createWatchRequest(t, ctx)
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, func() (WebSocketInterface, error) {
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, func() (WebSocketInterface, error) {
 		return WebSocketAccept(mockResponseWriter, r, []string{})
 	}, fakeProxyRequest)
 
@@ -94,6 +99,8 @@ func TestWatchAggregator_ShutdownWithNoWatches(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
@@ -104,7 +111,7 @@ func TestWatchAggregator_ShutdownWithNoWatches(t *testing.T) {
 	)
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -123,6 +130,8 @@ func TestWatchAggregator_StartSingleWatch(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		// Start the watch
@@ -156,7 +165,7 @@ func TestWatchAggregator_StartSingleWatch(t *testing.T) {
 	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -172,6 +181,8 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		// Start the watch
@@ -235,7 +246,7 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -251,6 +262,8 @@ func TestWatchAggregator_Unwatch(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	waitUnwatch := make(chan struct{})
 
@@ -321,7 +334,7 @@ func TestWatchAggregator_Unwatch(t *testing.T) {
 	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -337,6 +350,8 @@ func TestWatchAggregator_ErrorInvalidWatchType(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 		mockReader := mock_stdlib.NewMockReader(ctrl)
@@ -380,7 +395,7 @@ func TestWatchAggregator_ErrorInvalidWatchType(t *testing.T) {
 	)
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -396,6 +411,8 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 	mockWatchFactory := NewMockwatchFactory(ctrl)
 	mockWebSocket := NewMockWebSocketInterface(ctrl)
 	accept := func() (WebSocketInterface, error) { return mockWebSocket, nil }
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 
 	gomock.InOrder(
 		// Start the watch
@@ -465,7 +482,7 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testhelpers.NewLogger(t), mockAPI, v, accept, fakeProxyRequest)
 	require.NotNil(t, wa)
 
 	var wg wait.Group

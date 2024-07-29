@@ -40,6 +40,7 @@ go_custom_test(
         "//internal/tool/testing/mock_otel",
         "//internal/tool/testing/testhelpers",
         "//pkg/kascfg",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@org_golang_google_protobuf//types/known/durationpb",

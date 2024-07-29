@@ -7,8 +7,7 @@ package gitlab.agent.agent_configuration.rpc;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc";
 
 import "pkg/agentcfg/agentcfg.proto";
-//import "github.com/envoyproxy/protoc-gen-validate/blob/master/validate/validate.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 
 message ConfigurationRequest {
   // Last processed commit id. Optional.
@@ -20,10 +19,10 @@ message ConfigurationRequest {
 }
 
 message ConfigurationResponse {
-  agentcfg.AgentConfiguration configuration = 1 [(validate.rules).message.required = true];
+  agentcfg.AgentConfiguration configuration = 1 [(buf.validate.field).required = true];
   // Commit id of the configuration repository.
   // Can be used to resume connection from where it dropped.
-  string commit_id = 2 [(validate.rules).string.min_bytes = 1];
+  string commit_id = 2 [(buf.validate.field).string.min_bytes = 1];
 }
 
 service AgentConfiguration {

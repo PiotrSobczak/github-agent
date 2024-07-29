@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
@@ -64,6 +65,7 @@ type connWorker struct {
 	p                    propagation.TextMapPropagator
 	streamClientProm     grpc.StreamClientInterceptor
 	unaryClientProm      grpc.UnaryClientInterceptor
+	validator            prototool.Validator
 }
 
 func (w *connWorker) Run(ctx context.Context) {
@@ -154,11 +156,11 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		}),
 		grpc.WithChainStreamInterceptor(
 			w.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(w.validator),
 		),
 		grpc.WithChainUnaryInterceptor(
 			w.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(w.validator),
 		),
 		// See https://github.com/grpc/grpc/blob/master/doc/service_config.md.
 		// See https://github.com/grpc/grpc/blob/master/doc/load-balancing.md.

@@ -7,12 +7,12 @@ package gitlab.agent.autoflow.rpc;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc";
 option ruby_package = "Gitlab::Agent::AutoFlow::Rpc";
 
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "pkg/event/event.proto";
 
 message CloudEventRequest {
-  event.CloudEvent event = 1 [(validate.rules).message.required = true];
-  event.Project flow_project = 2 [(validate.rules).message.required = true];
+  event.CloudEvent event = 1 [(buf.validate.field).required = true];
+  event.Project flow_project = 2 [(buf.validate.field).required = true];
 }
 
 message CloudEventResponse {

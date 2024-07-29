@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
@@ -60,12 +60,15 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	tunnelRegistry := router.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, time.Minute, tunnelTracker)
 
 	internalServer := serverConstructInternalServer(ctx, log)
-	internalServerConn, err := serverConstructInternalServerConn(internalListener.DialContext)
+	internalServerConn, err := serverConstructInternalServerConn(t, internalListener.DialContext)
 	require.NoError(t, err)
 
 	serverFactory := agentk2kas_tunnel_server.Factory{
 		TunnelHandler: tunnelRegistry,
 	}
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	serverConfig := &modserver.Config{
 		Log: log,
 		Config: &kascfg.ConfigurationFile{
@@ -79,11 +82,12 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 		AgentConnPool: func(agentID int64) grpc.ClientConnInterface {
 			return internalServerConn
 		},
+		Validator: v,
 	}
 	serverModule, err := serverFactory.New(serverConfig)
 	require.NoError(t, err)
 
-	kasConn, err := serverConstructKASConnection(testhelpers.AgentkToken, agentServerListener.DialContext)
+	kasConn, err := serverConstructKASConnection(t, agentServerListener.DialContext)
 	require.NoError(t, err)
 
 	registerTestingServer(internalServer, &serverTestingServer{
@@ -129,29 +133,33 @@ func serverConstructInternalServer(ctx context.Context, log *slog.Logger) *grpc.
 	)
 }
 
-func serverConstructInternalServerConn(dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
+func serverConstructInternalServerConn(t *testing.T, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	return grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainStreamInterceptor(
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 	)
 }
 
-func serverConstructKASConnection(agentToken api.AgentToken, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
+func serverConstructKASConnection(t *testing.T, dialContext func(ctx context.Context, addr string) (net.Conn, error)) (*grpc.ClientConn, error) {
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	return grpc.NewClient("passthrough:conn-to-kas",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(agentToken, true)),
+		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(testhelpers.AgentkToken, true)),
 		grpc.WithChainStreamInterceptor(
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 	)
 }

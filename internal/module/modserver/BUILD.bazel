@@ -40,6 +40,7 @@ go_library(
         "//internal/module/observability",
         "//internal/module/usage_metrics",
         "//internal/tool/grpctool",
+        "//internal/tool/prototool",
         "//internal/tool/syncz",
         "//pkg/event",
         "//pkg/kascfg",

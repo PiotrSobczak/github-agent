@@ -7,7 +7,7 @@ go_proto_generate(
     with_jsonschema_for = ["ConfigurationFile"],
     with_md_docs = True,
     deps = [
-        "@com_github_envoyproxy_protoc_gen_validate//validate:validate_proto",
+        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
         "@protobuf//:duration_proto",
     ],
 )
@@ -16,16 +16,14 @@ go_library(
     name = "kascfg",
     srcs = [
         "kascfg.pb.go",
-        "kascfg.pb.validate.go",
         "kascfg_extra.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg",
     visibility = ["//visibility:public"],
     deps = [
-        "@com_github_envoyproxy_protoc_gen_validate//validate",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
-        "@org_golang_google_protobuf//types/known/anypb",
         "@org_golang_google_protobuf//types/known/durationpb",
     ],
 )
@@ -41,6 +39,7 @@ go_custom_test(
     deps = [
         "//cmd/kas/kasapp",
         "//internal/tool/testing/testhelpers",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",

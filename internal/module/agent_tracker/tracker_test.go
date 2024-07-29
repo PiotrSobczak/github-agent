@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -370,9 +371,13 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 	byProjectID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
 	connectionsByAgentVersion := mock_redis.NewMockExpiringHash[string, int64](ctrl)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	tr := &RedisTracker{
 		log:                       testhelpers.NewLogger(t),
 		errRep:                    rep,
+		validator:                 v,
 		gcPeriod:                  time.Minute,
 		connectionsByAgentID:      byAgentID,
 		connectionsByProjectID:    byProjectID,

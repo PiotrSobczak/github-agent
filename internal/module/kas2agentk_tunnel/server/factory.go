@@ -89,6 +89,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			p:                config.TracePropagator,
 			streamClientProm: config.StreamClientProm,
 			unaryClientProm:  config.UnaryClientProm,
+			validator:        config.Validator,
 		},
 	}, nil
 }

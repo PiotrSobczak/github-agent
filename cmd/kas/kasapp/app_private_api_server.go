@@ -21,6 +21,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -53,7 +54,8 @@ type privateAPIServer struct {
 }
 
 func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
-	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter) (*privateAPIServer, error) {
+	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
+	v prototool.Validator) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -80,8 +82,8 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKASPool(log, ot, errRep, jwtSecret, ownURL, ownHost,
-		listenCfg.CaCertificateFile, listener.DialContext)
+	kasPool, err := newKASPool(log, ot, errRep, jwtSecret, ownURL, ownHost, listenCfg.CaCertificateFile,
+		v, listener.DialContext)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
 	}
@@ -212,7 +214,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 }
 
 func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
-	ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
+	ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
 	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
 
 	sharedPoolOpts := []grpc.DialOption{
@@ -245,11 +247,11 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithNoProxy(),
 	}

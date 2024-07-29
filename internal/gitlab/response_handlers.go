@@ -7,18 +7,20 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 )
 
 type ResponseHandlerStruct struct {
 	AcceptHeader string
-	HandleFunc   func(*http.Response, error) error
+	HandleFunc   func(prototool.Validator, *http.Response, error) error
 }
 
 type ErrHandler func(resp *http.Response) error
 
-func (r ResponseHandlerStruct) Handle(resp *http.Response, err error) error {
-	return r.HandleFunc(resp, err)
+func (r ResponseHandlerStruct) Handle(v prototool.Validator, resp *http.Response, err error) error {
+	return r.HandleFunc(v, resp, err)
 }
 
 func (r ResponseHandlerStruct) Accept() string {
@@ -27,7 +29,7 @@ func (r ResponseHandlerStruct) Accept() string {
 
 func NakedResponseHandler(response **http.Response) ResponseHandler {
 	return ResponseHandlerStruct{
-		HandleFunc: func(r *http.Response, err error) error {
+		HandleFunc: func(v prototool.Validator, r *http.Response, err error) error {
 			if err != nil {
 				return err
 			}
@@ -37,28 +39,28 @@ func NakedResponseHandler(response **http.Response) ResponseHandler {
 	}
 }
 
-func ProtoJSONResponseHandler(response ValidatableMessage) ResponseHandler {
+func ProtoJSONResponseHandler(response proto.Message) ResponseHandler {
 	return ProtoJSONResponseHandlerWithErr(response, func(resp *http.Response) error {
 		return defaultErrorHandler(resp)
 	})
 }
 
-func ProtoJSONResponseHandlerWithStructuredErrReason(response ValidatableMessage) ResponseHandler {
+func ProtoJSONResponseHandlerWithStructuredErrReason(response proto.Message) ResponseHandler {
 	return ProtoJSONResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
 }
 
-func ProtoJSONResponseHandlerWithErr(response ValidatableMessage, errHandler ErrHandler) ResponseHandler {
+func ProtoJSONResponseHandlerWithErr(response proto.Message, errHandler ErrHandler) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
-		HandleFunc: handleOkResponse(func(body []byte) error { //nolint:bodyclose
+		HandleFunc: handleOkResponse(func(v prototool.Validator, body []byte) error { //nolint:bodyclose
 			err := protojson.UnmarshalOptions{
 				DiscardUnknown: true,
 			}.Unmarshal(body, response)
 			if err != nil {
 				return fmt.Errorf("protojson.Unmarshal: %w", err)
 			}
-			if err = response.ValidateAll(); err != nil {
-				return fmt.Errorf("ValidateAll: %w", err)
+			if err = v.Validate(response); err != nil {
+				return fmt.Errorf("response body: %w", err)
 			}
 			return nil
 		}, errHandler),
@@ -111,8 +113,8 @@ func defaultErrorHandlerWithReason(resp *http.Response) error {
 	return e
 }
 
-func handleOkResponse(h func(body []byte) error, errHandler ErrHandler) func(*http.Response, error) error {
-	return func(resp *http.Response, err error) (retErr error) {
+func handleOkResponse(h func(v prototool.Validator, body []byte) error, errHandler ErrHandler) func(prototool.Validator, *http.Response, error) error {
+	return func(v prototool.Validator, resp *http.Response, err error) (retErr error) {
 		if err != nil {
 			return err
 		}
@@ -127,7 +129,7 @@ func handleOkResponse(h func(body []byte) error, errHandler ErrHandler) func(*ht
 			if err != nil {
 				return fmt.Errorf("response body read: %w", err)
 			}
-			return h(body)
+			return h(v, body)
 		default: // Unexpected status
 			return errHandler(resp)
 		}
@@ -137,7 +139,7 @@ func handleOkResponse(h func(body []byte) error, errHandler ErrHandler) func(*ht
 // NoContentResponseHandler can be used when no response is expected or response must be discarded.
 func NoContentResponseHandler() ResponseHandler {
 	return ResponseHandlerStruct{
-		HandleFunc: func(resp *http.Response, err error) (retErr error) {
+		HandleFunc: func(v prototool.Validator, resp *http.Response, err error) (retErr error) {
 			if err != nil {
 				return err
 			}

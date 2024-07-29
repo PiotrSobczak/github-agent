@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
@@ -32,10 +33,13 @@ func TestValidator(t *testing.T) {
 		assert.NoError(t, server.Serve(lis))
 	}()
 
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	conn, err := grpc.NewClient("passthrough:pipe",
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainStreamInterceptor(StreamClientValidatingInterceptor),
-		grpc.WithChainUnaryInterceptor(UnaryClientValidatingInterceptor),
+		grpc.WithChainStreamInterceptor(StreamClientValidatingInterceptor(v)),
+		grpc.WithChainUnaryInterceptor(UnaryClientValidatingInterceptor(v)),
 		grpc.WithContextDialer(lis.DialContext),
 	)
 	require.NoError(t, err)
@@ -43,7 +47,7 @@ func TestValidator(t *testing.T) {
 	client := test.NewTestingClient(conn)
 	t.Run("invalid unary response", func(t *testing.T) {
 		_, err = client.RequestResponse(context.Background(), &test.Request{})
-		assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = invalid server response: invalid Response.Message: value is required")
+		assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = invalid server response: validation error:\n - message: exactly one field is required in oneof [required]")
 	})
 	t.Run("invalid streaming response", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
@@ -51,6 +55,6 @@ func TestValidator(t *testing.T) {
 		stream, err := client.StreamingRequestResponse(ctx)
 		require.NoError(t, err)
 		_, err = stream.Recv()
-		assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = invalid server response: invalid Response.Message: value is required")
+		assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = invalid server response: validation error:\n - message: exactly one field is required in oneof [required]")
 	})
 }

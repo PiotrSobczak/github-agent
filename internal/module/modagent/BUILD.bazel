@@ -26,6 +26,7 @@ go_library(
         "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/httpz",
+        "//internal/tool/prototool",
         "//pkg/agentcfg",
         "//pkg/entity",
         "@io_k8s_kubectl//pkg/cmd/util",

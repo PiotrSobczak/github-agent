@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-retryablehttp"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.opentelemetry.io/otel"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -71,6 +72,7 @@ type clientConfig struct {
 	meterProvider   otelmetric.MeterProvider
 	limiter         httpz.Limiter
 	userAgent       string
+	validator       prototool.Validator
 }
 
 // ClientOption to configure the client.
@@ -104,6 +106,7 @@ func applyClientOptions(opts []ClientOption) clientConfig {
 		traceProvider:   otel.GetTracerProvider(),
 		meterProvider:   otel.GetMeterProvider(),
 		userAgent:       "",
+		validator:       prototool.NopValidator{},
 	}
 	for _, v := range opts {
 		v(&config)
@@ -158,5 +161,12 @@ func WithTLSConfig(tlsConfig *tls.Config) ClientOption {
 func WithRateLimiter(limiter httpz.Limiter) ClientOption {
 	return func(config *clientConfig) {
 		config.limiter = limiter
+	}
+}
+
+// WithValidator sets the proto validator to use.
+func WithValidator(v prototool.Validator) ClientOption {
+	return func(config *clientConfig) {
+		config.validator = v
 	}
 }

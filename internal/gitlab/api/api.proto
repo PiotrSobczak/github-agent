@@ -7,7 +7,7 @@ package gitlab.agent.gitlab.api;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api";
 
 import "pkg/agentcfg/agentcfg.proto";
-import "validate/validate.proto";
+import "buf/validate/validate.proto";
 import "pkg/entity/entity.proto";
 
 // Configuration contains shared fields from agentcfg.CiAccessProjectCF and agentcfg.CiAccessGroupCF.
@@ -20,7 +20,7 @@ message Configuration {
 
 message AllowedAgent {
   int64 id = 1 [json_name = "id"];
-  ConfigProject config_project = 2 [json_name = "config_project", (validate.rules).message.required = true];
+  ConfigProject config_project = 2 [json_name = "config_project", (buf.validate.field).required = true];
   Configuration configuration = 3 [json_name = "configuration"];
 }
 
@@ -47,69 +47,69 @@ message Job {
 
 message User {
   int64 id = 1 [json_name = "id"];
-  string username = 2 [json_name = "username", (validate.rules).string.min_bytes = 1];
+  string username = 2 [json_name = "username", (buf.validate.field).string.min_bytes = 1];
 }
 
 message Environment {
-  string slug = 1 [json_name = "slug", (validate.rules).string.min_bytes = 1];
-  string tier = 2 [json_name = "tier", (validate.rules).string.min_bytes = 1];
+  string slug = 1 [json_name = "slug", (buf.validate.field).string.min_bytes = 1];
+  string tier = 2 [json_name = "tier", (buf.validate.field).string.min_bytes = 1];
 }
 
 message GetAgentInfoResponse {
-  int64 project_id = 1 [json_name = "project_id", (validate.rules).int64.gt = 0];
-  int64 agent_id = 2 [json_name = "agent_id", (validate.rules).int64.gt = 0];
-  string agent_name = 3 [json_name = "agent_name", (validate.rules).string.min_bytes = 1];
-  entity.GitalyInfo gitaly_info = 4 [json_name = "gitaly_info", (validate.rules).message.required = true];
-  entity.GitalyRepository gitaly_repository = 5 [json_name = "gitaly_repository", (validate.rules).message.required = true];
-  string default_branch = 6 [json_name = "default_branch", (validate.rules).string.min_bytes = 1];
+  int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
+  int64 agent_id = 2 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
+  string agent_name = 3 [json_name = "agent_name", (buf.validate.field).string.min_bytes = 1];
+  entity.GitalyInfo gitaly_info = 4 [json_name = "gitaly_info", (buf.validate.field).required = true];
+  entity.GitalyRepository gitaly_repository = 5 [json_name = "gitaly_repository", (buf.validate.field).required = true];
+  string default_branch = 6 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];
 }
 
 message GetProjectInfoResponse {
-  int64 project_id = 1 [json_name = "project_id", (validate.rules).int64.gt = 0];
-  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (validate.rules).message.required = true];
-  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (validate.rules).message.required = true];
-  string default_branch = 4 [json_name = "default_branch", (validate.rules).string.min_bytes = 1];
+  int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
+  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (buf.validate.field).required = true];
+  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (buf.validate.field).required = true];
+  string default_branch = 4 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];
 }
 
 message GetRepositoryInfoResponse {
-  int64 project_id = 1 [json_name = "project_id", (validate.rules).int64.gt = 0];
-  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (validate.rules).message.required = true];
-  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (validate.rules).message.required = true];
-  string default_branch = 4 [json_name = "default_branch", (validate.rules).string.min_bytes = 1];
+  int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
+  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (buf.validate.field).required = true];
+  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (buf.validate.field).required = true];
+  string default_branch = 4 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];
 }
 
 message AllowedAgentsForJob {
   repeated AllowedAgent allowed_agents = 1 [json_name = "allowed_agents"];
-  Job job = 2 [json_name = "job", (validate.rules).message.required = true];
-  Pipeline pipeline = 3 [json_name = "pipeline", (validate.rules).message.required = true];
-  Project project = 4 [json_name = "project", (validate.rules).message.required = true];
-  User user = 5 [json_name = "user", (validate.rules).message.required = true];
+  Job job = 2 [json_name = "job", (buf.validate.field).required = true];
+  Pipeline pipeline = 3 [json_name = "pipeline", (buf.validate.field).required = true];
+  Project project = 4 [json_name = "project", (buf.validate.field).required = true];
+  User user = 5 [json_name = "user", (buf.validate.field).required = true];
   Environment environment = 6 [json_name = "environment"]; // optional
 }
 
 message AuthorizeProxyUserRequest {
-  int64 agent_id = 1 [json_name = "agent_id", (validate.rules).int64.gt = 0];
-  string access_type = 2 [json_name = "access_type", (validate.rules).string = {in: ["session_cookie", "personal_access_token"]}];
-  string access_key = 3 [json_name = "access_key", (validate.rules).string.min_bytes = 1];
+  int64 agent_id = 1 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
+  string access_type = 2 [json_name = "access_type", (buf.validate.field).string = {in: ["session_cookie", "personal_access_token"]}];
+  string access_key = 3 [json_name = "access_key", (buf.validate.field).string.min_bytes = 1];
   string csrf_token = 4 [json_name = "csrf_token"];
 }
 
 message AuthorizeProxyUserResponse {
-  AuthorizedAgentForUser agent = 1 [json_name = "agent", (validate.rules).message.required = true];
-  User user = 2 [json_name = "user", (validate.rules).message.required = true];
-  AccessAsProxyAuthorization access_as = 3 [json_name = "access_as", (validate.rules).message.required = true];
+  AuthorizedAgentForUser agent = 1 [json_name = "agent", (buf.validate.field).required = true];
+  User user = 2 [json_name = "user", (buf.validate.field).required = true];
+  AccessAsProxyAuthorization access_as = 3 [json_name = "access_as", (buf.validate.field).required = true];
 }
 
 message AuthorizedAgentForUser {
   int64 id = 1 [json_name = "id"];
-  ConfigProject config_project = 2 [json_name = "config_project", (validate.rules).message.required = true];
+  ConfigProject config_project = 2 [json_name = "config_project", (buf.validate.field).required = true];
 }
 
 message AccessAsProxyAuthorization {
   oneof access_as {
-    option (validate.required) = true;
-    AccessAsAgentAuthorization agent = 1 [json_name = "agent", (validate.rules).message.required = true];
-    AccessAsUserAuthorization user = 2 [json_name = "user", (validate.rules).message.required = true];
+    option (buf.validate.oneof).required = true;
+    AccessAsAgentAuthorization agent = 1 [json_name = "agent"];
+    AccessAsUserAuthorization user = 2 [json_name = "user"];
   }
 }
 
@@ -131,15 +131,15 @@ message GroupAccessCF {
 }
 
 message AgentConfigurationRequest {
-  int64 agent_id = 1 [json_name = "agent_id", (validate.rules).int64.gt = 0];
-  agentcfg.ConfigurationFile agent_config = 2 [json_name = "agent_config", (validate.rules).message.required = true];
+  int64 agent_id = 1 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
+  agentcfg.ConfigurationFile agent_config = 2 [json_name = "agent_config", (buf.validate.field).required = true];
 }
 
 message ReceptiveAgent {
   // Agent ID.
-  int64 id = 1 [json_name = "id", (validate.rules).int64.gt = 0];
+  int64 id = 1 [json_name = "id", (buf.validate.field).int64.gt = 0];
   // URL of the receptive agent.
-  string url = 2 [json_name = "url", (validate.rules).string.uri = true];
+  string url = 2 [json_name = "url", (buf.validate.field).string.uri = true];
   // base64-encoded EdDSA private key to generate a JWT signature for each request. Optional.
   string token = 3 [json_name = "token"];
   // Certificate authority certificate to validate the receptive agent's TLS certificate. Optional.

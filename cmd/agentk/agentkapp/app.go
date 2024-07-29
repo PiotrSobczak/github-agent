@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/go-logr/logr"
 	grpc_prometheus "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
@@ -43,6 +44,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
@@ -179,6 +181,11 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		return err
 	}
 
+	v, err := protovalidate.New()
+	if err != nil {
+		return err
+	}
+
 	// Construct event recorder
 	eventBroadcaster := record.NewBroadcaster()
 	eventRecorder := eventBroadcaster.NewRecorder(scheme.Scheme, core_v1.EventSource{Component: agentName})
@@ -231,6 +238,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			ot,
 			modshared.APIToErrReporter(sharedAPI),
 			rpcAPIFactory,
+			v,
 			a.agentkName(),
 			a.PrivateAPIListenNetwork, a.PrivateAPIListenAddress,
 			a.PrivateAPICertFile, a.PrivateAPIKeyFile, a.PrivateAPICACertFile,
@@ -288,7 +296,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	} else {
 		var err error //nolint:govet
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := a.constructKASConnection(ot)
+		realKASConn, err := a.constructKASConnection(ot, v)
 		if err != nil {
 			return err
 		}
@@ -313,7 +321,8 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	// ========= things that depend on the mode of operation of the reverse tunnel: kas->agentk / agentk->kas :: END
 
 	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(apiServer, registerKASAPI, kasConn, tunnelFactory, k8sFactory, lr, ot.reg, podID)
+	beforeServersModules, afterServersModules, err := a.constructModules(apiServer, registerKASAPI, kasConn,
+		tunnelFactory, k8sFactory, lr, ot.reg, v, podID)
 	if err != nil {
 		return err
 	}
@@ -402,7 +411,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 
 func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI func(*grpc.ServiceDesc),
 	kasConn grpc.ClientConnInterface, tunnelFactory modagent.Factory, k8sFactory util.Factory, lr *leaderRunner,
-	reg *prometheus.Registry, podID int64) ([]modagent.Module, []modagent.Module, error) {
+	reg *prometheus.Registry, v prototool.Validator, podID int64) ([]modagent.Module, []modagent.Module, error) {
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	factories := []modagent.Factory{
 		&agent_configuration_agent.Factory{},
@@ -446,6 +455,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI fun
 			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,
+			Validator:          v,
 		})
 		if err != nil {
 			return nil, nil, err
@@ -470,7 +480,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI fun
 	return beforeServersModules, afterServersModules, nil
 }
 
-func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
+func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -514,11 +524,11 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor,
+			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor,
+			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 	}
 	var addressToDial string
