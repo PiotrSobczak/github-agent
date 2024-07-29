@@ -11,3 +11,10 @@ func (x *ConfigurationFile) ValidateExtra() error {
 	}
 	return nil
 }
+
+func (x *GitLabCF) ExternalURL() string {
+	if x.ExternalUrl != nil {
+		return *x.ExternalUrl
+	}
+	return x.Address
+}

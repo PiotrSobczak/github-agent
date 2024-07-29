@@ -39,6 +39,7 @@ import (
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/server"
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server"
+	autoflow_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/server"
 	configuration_project_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
 	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker/server"
@@ -355,6 +356,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
 		&server_info_server.Factory{},
 		&usage_metrics_server.Factory{UsageTracker: usageTracker},
+		&autoflow_server.Factory{
+			// TODO these are going to go away once we move to OTEL for metrics.
+			CSH:              ot.csh,
+			StreamClientProm: ot.streamClientProm,
+			UnaryClientProm:  ot.unaryClientProm,
+		},
 	}
 
 	// Construct modules

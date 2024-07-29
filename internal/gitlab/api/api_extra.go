@@ -23,3 +23,12 @@ func (p *GetProjectInfoResponse) ToAPIProjectInfo() *api.ProjectInfo {
 		DefaultBranch: p.DefaultBranch,
 	}
 }
+
+func (p *GetRepositoryInfoResponse) ToAPIProjectInfo() *api.ProjectInfo {
+	return &api.ProjectInfo{
+		ProjectID:     p.ProjectId,
+		GitalyInfo:    p.GitalyInfo,
+		Repository:    p.GitalyRepository.ToGitalyRepository(),
+		DefaultBranch: p.DefaultBranch,
+	}
+}
