@@ -30,7 +30,7 @@ variables:
 stages:
   - test
   - scan
-  - push_image
+  - deploy
   - create_release
 
 # Job that makes sure that when running a pipeline on a version tag (for a release)
@@ -172,7 +172,7 @@ gem:smoke-test:
   script: echo 'Gitlab::Agent' | irb -r 'kas-grpc'
 
 push_image_tag:
-  stage: push_image
+  stage: deploy
   extends: .bazel_build
   rules:
     - if: $CI_COMMIT_TAG
@@ -189,7 +189,7 @@ push_image_tag:
       fi
 
 push_image_tag_fips:
-  stage: push_image
+  stage: deploy
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
@@ -226,7 +226,7 @@ push_image_tag_fips:
       fi
 
 push_image_tag_fips_manifest:
-  stage: push_image
+  stage: deploy
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
@@ -256,7 +256,7 @@ push_image_tag_fips_manifest:
       fi
 
 push_image_manual:
-  stage: push_image
+  stage: deploy
   extends: .bazel_build
   rules:
     # Allow creating releases manually for any branch or tag.
