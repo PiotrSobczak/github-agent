@@ -1,6 +1,9 @@
+# coding: utf-8
+require_relative './lib/version.rb'
+
 Gem::Specification.new do |spec|
   spec.name          = 'kas-grpc'
-  spec.version       = '0.6.0'
+  spec.version       = Gitlab::Agent::VERSION
   spec.homepage      = 'https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent'
 
   spec.summary       = 'Auto-generated gRPC client for KAS'
