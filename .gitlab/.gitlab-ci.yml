@@ -267,6 +267,13 @@ push_image_manual:
     - *registry_creds
     - make release-commit
 
+gem:publish:
+  stage: deploy
+  rules:
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org/cluster-integration" && $CI_COMMIT_TAG'
+  image: ruby:${RUBY_VERSION}
+  script: make publish-gem
+
 create_release:
   stage: release
   rules:

@@ -294,15 +294,7 @@ The following sections outline how to build a test that generated Ruby code in t
 
 ### Publish new `gitlab-kas-grpc` gem
 
-To build and publish new `gitlab-kas-grpc` gem:
-
-1. Create a merge request and update the gem version specified in [gitlab-kas-grpc.gemspec](pkg/ruby/gitlab-kas-grpc.gemspec).
-1. The ruby gem can be built using `make build-gem`. The gem file will be located in `pkg/ruby`.
-1. Publish the gem by running `gem push gitlab-kas-grpc-X.Y.Z.gem`.
-1. Create a merge request in [GitLab project](https://gitlab.com/gitlab-org/gitlab) and update the gem version in Gemfile.
-
-You need to be an owner of `gitlab-kas-grpc` gem to publish it. Ask the team member to become the owner.
-You can check who is the owner at [rubygems.org](https://rubygems.org/gems/gitlab-kas-grpc).
+The `gitlab-kas-grpc` gem is automatically published with the canonical pipeline on Git tags.
 
 ### Use gitlab-kas-grpc gem in GDK
 
