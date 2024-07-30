@@ -5,6 +5,7 @@ go_library(
     testonly = True,
     srcs = [
         "doc.go",
+        "mock.go",
         "rpc.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc",

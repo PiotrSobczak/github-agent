@@ -6,6 +6,7 @@ go_library(
     srcs = [
         "doc.go",
         "gitaly.go",
+        "mock.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitaly",
     visibility = ["//:__subpackages__"],
