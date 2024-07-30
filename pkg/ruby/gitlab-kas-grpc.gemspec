@@ -2,7 +2,7 @@
 require_relative './lib/version.rb'
 
 Gem::Specification.new do |spec|
-  spec.name          = 'kas-grpc'
+  spec.name          = 'gitlab-kas-grpc'
   spec.version       = Gitlab::Agent::VERSION
   spec.homepage      = 'https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent'
 

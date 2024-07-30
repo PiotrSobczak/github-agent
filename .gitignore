@@ -4,7 +4,7 @@
 /build/gdk/
 
 # gem files created by `make build-gem`
-/pkg/ruby/kas-grpc-*.gem
+/pkg/ruby/gitlab-kas-grpc-*.gem
 
 # created by goland debugger
 go_build_agentk*

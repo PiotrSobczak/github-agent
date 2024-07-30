@@ -162,14 +162,14 @@ gem:build:
   script: make build-gem
   artifacts:
     paths:
-      - pkg/ruby/kas-grpc-*.gem
+      - pkg/ruby/gitlab-kas-grpc-*.gem
 
 gem:smoke-test:
   image: ruby:3
   stage: test
   needs: ['gem:build']
-  before_script: gem install pkg/ruby/kas-grpc-*.gem
-  script: echo 'Gitlab::Agent' | irb -r 'kas-grpc'
+  before_script: gem install pkg/ruby/gitlab-kas-grpc-*.gem
+  script: echo 'Gitlab::Agent' | irb -r 'gitlab-kas-grpc'
 
 push_image_tag:
   stage: deploy
