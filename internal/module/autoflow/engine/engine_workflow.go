@@ -19,7 +19,7 @@ type workflowState struct {
 	vars       starlark.StringDict
 }
 
-func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) error {
+func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, params *EventWFParams) error {
 	activityCtx := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		// TODO
 		StartToCloseTimeout: 10 * time.Second,
@@ -68,7 +68,7 @@ func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) err
 			WorkflowID:        id,
 			ParentClosePolicy: enumspb.PARENT_CLOSE_POLICY_ABANDON,
 		})
-		fut := workflow.ExecuteChildWorkflow(childCtx, w.RunEventHandlerWF, &RunEventHandlerWFParams{
+		fut := workflow.ExecuteChildWorkflow(childCtx, w.RunEventHandlerWorkflow, &RunEventHandlerWFParams{
 			Event:            params.Event,
 			FlowProject:      params.FlowProject,
 			Entrypoint:       params.Entrypoint,
@@ -87,7 +87,7 @@ func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) err
 	return nil
 }
 
-func (w *workflowState) RunEventHandlerWF(ctx workflow.Context, params *RunEventHandlerWFParams) error {
+func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, params *RunEventHandlerWFParams) error {
 	src := &preloadedSource{
 		modules: params.Modules,
 	}

@@ -107,8 +107,8 @@ func NewEngine(opts Options) (*Engine, error) {
 		},
 		tw: tw,
 	}
-	tw.RegisterWorkflow(e.ws.EventWF)
-	tw.RegisterWorkflow(e.ws.RunEventHandlerWF)
+	tw.RegisterWorkflow(e.ws.HandleEventWorkflow)
+	tw.RegisterWorkflow(e.ws.RunEventHandlerWorkflow)
 	tw.RegisterActivity(e.ws.activities)
 	return e, nil
 }
@@ -126,7 +126,7 @@ func (e *Engine) Event(ctx context.Context, req *rpc.CloudEventRequest) error {
 	wopts := tclient.StartWorkflowOptions{
 		TaskQueue: e.taskQueue,
 	}
-	_, err := e.tc.ExecuteWorkflow(ctx, wopts, e.ws.EventWF, &EventWFParams{
+	_, err := e.tc.ExecuteWorkflow(ctx, wopts, e.ws.HandleEventWorkflow, &EventWFParams{
 		Event:       req.Event,
 		FlowProject: req.FlowProject,
 		Entrypoint:  defaultEntrypoint,
