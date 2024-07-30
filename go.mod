@@ -5,7 +5,7 @@ go 1.22.0
 require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.34.2-20240508200655-46a4cf4ba109.2
 	cloud.google.com/go/profiler v0.4.1
-	github.com/alecthomas/jsonschema v0.0.0-20210918223802-a1d3f4b43d7b
+	github.com/alecthomas/jsonschema v0.0.0-20220216202328-9eeeec9d044b
 	github.com/ash2k/stager v0.4.0
 	github.com/bufbuild/protovalidate-go v0.6.3
 	github.com/chrusty/protoc-gen-jsonschema v0.0.0-20240212064413-73d5723042b8
