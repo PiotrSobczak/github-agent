@@ -67,9 +67,9 @@ func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, re
 	if !ok {
 		return nil, errors.New("internal error: local gitalySourceState not found")
 	}
-	src, ok := ss.sources[ref.SourceName]
+	src, ok := ss.sources[ref.sourceName]
 	if !ok {
-		return nil, fmt.Errorf("unknown source(name = %s)", ref.SourceName)
+		return nil, fmt.Errorf("unknown source(name = %s)", ref.sourceName)
 	}
 	projectPath := src.projectPath
 	fetchRef := src.fullGitRef
@@ -84,7 +84,7 @@ func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, re
 	if fetchRef == "" || fetchRef == gitaly.DefaultBranch {
 		fetchRef = resolveBranchRef(info.DefaultBranch)
 	}
-	return fetcher.FetchFile(ctx, info.Repository, []byte(fetchRef), []byte(ref.File), s.maxFileSize)
+	return fetcher.FetchFile(ctx, info.Repository, []byte(fetchRef), []byte(ref.file), s.maxFileSize)
 }
 
 func (s *gitalySource) getRepoInfo(ctx context.Context, projectID string) (*api.ProjectInfo, error) {

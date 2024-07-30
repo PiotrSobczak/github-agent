@@ -35,8 +35,8 @@ func (r *recordingSource) LoadFile(ctx context.Context, thread *starlark.Thread,
 		return nil, err
 	}
 	r.modules = append(r.modules, &ModuleSource{
-		SourceName: ref.SourceName,
-		File:       ref.File,
+		SourceName: ref.sourceName,
+		File:       ref.file,
 		Data:       data,
 	})
 	return data, nil

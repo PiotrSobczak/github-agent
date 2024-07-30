@@ -48,8 +48,8 @@ func TestParseModuleRef(t *testing.T) {
 		t.Run(tc.module, func(t *testing.T) {
 			ref, err := parseModuleRef(tc.rootPath, tc.module)
 			require.NoError(t, err)
-			assert.Equal(t, tc.expectedName, ref.SourceName)
-			assert.Equal(t, tc.expectedFile, ref.File)
+			assert.Equal(t, tc.expectedName, ref.sourceName)
+			assert.Equal(t, tc.expectedFile, ref.file)
 		})
 	}
 }

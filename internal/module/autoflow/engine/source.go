@@ -15,17 +15,17 @@ var (
 )
 
 type moduleRef struct {
-	// SourceName is the name of the source to use to fetch this module.
+	// sourceName is the name of the source to use to fetch this module.
 	// Empty string means the entrypoint project.
-	SourceName string
-	File       string
+	sourceName string
+	file       string
 }
 
 func (r moduleRef) String() string {
-	if r.SourceName == "" {
-		return r.File
+	if r.sourceName == "" {
+		return r.file
 	}
-	return "@" + r.SourceName + "/" + r.File
+	return "@" + r.sourceName + "/" + r.file
 }
 
 type source interface {
@@ -63,7 +63,7 @@ func parseModuleRef(rootPath, module string) (moduleRef, error) {
 		file = path.Clean(file)
 	}
 	return moduleRef{
-		SourceName: src,
-		File:       file,
+		sourceName: src,
+		file:       file,
 	}, nil
 }
