@@ -51,29 +51,29 @@ func (c *flowContext) httpDo(thread *starlark.Thread, fn *starlark.Builtin, args
 		// TODO
 		StartToCloseTimeout: 10 * time.Second,
 	})
-	f := workflow.ExecuteActivity(activityCtx, c.activities.HTTPDoActivity, &HttpDoParams{
+	f := workflow.ExecuteActivity(activityCtx, c.activities.HTTPDoActivity, &HttpDoActivityInput{
 		Method: method,
 		Url:    httpz.MergeURLPathAndQuery(u, "", values),
 		Header: headerMap,
 		Body:   []byte(body),
 	})
-	var res HttpDoResult
-	err = f.Get(c.ctx, &res)
+	var output HttpDoActivityOutput
+	err = f.Get(c.ctx, &output)
 	if err != nil {
 		return nil, err
 	}
 
-	resHeaders, err := valuesMap2dict(res.Header)
+	resHeaders, err := valuesMap2dict(output.Header)
 	if err != nil {
 		return nil, err
 	}
 	return &starlarkstruct.Module{
 		Name: "http_response",
 		Members: starlark.StringDict{
-			"status_code": starlark.MakeUint64(uint64(res.StatusCode)),
-			"status":      starlark.String(res.Status),
+			"status_code": starlark.MakeUint64(uint64(output.StatusCode)),
+			"status":      starlark.String(output.Status),
 			"header":      resHeaders,
-			"body":        starlark.Bytes(res.Body),
+			"body":        starlark.Bytes(output.Body),
 		},
 	}, err
 }

@@ -8,37 +8,16 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 
 import "pkg/event/event.proto";
 
-message EventWFParams {
+// Worklow Messages
+message HandleEventWorkflowInput {
   event.CloudEvent event = 1;
   event.Project flow_project = 2;
   string entrypoint = 3;
 }
 
-message ModuleSource {
-  string source_name = 1;
-  string file = 2;
-  bytes data = 3;
-}
+message HandleEventWorkflowOutput {}
 
-message LoadAllEventHandlersParams {
-  event.CloudEvent event = 1;
-  event.Project flow_project = 2;
-  string entrypoint = 3;
-}
-
-// TODO Protobuf map<> translate into Go map. Iteration order is not deterministic in Go maps so they must not be used.
-// TODO Replace them with 'repeated KeyValue' or similar.
-
-message HandlerInfo {
-  string workflow_id = 1;
-}
-
-message LoadAllEventHandlersResult {
-  repeated HandlerInfo handlers = 1;
-  repeated ModuleSource modules = 2;
-}
-
-message RunEventHandlerWFParams {
+message RunEventHandlerWorkflowInput {
   event.CloudEvent event = 1;
   event.Project flow_project = 2;
   string entrypoint = 3;
@@ -47,6 +26,48 @@ message RunEventHandlerWFParams {
   string workflow_id_prefix = 6;
 }
 
+message RunEventHandlerWorkflowOutput {}
+
+// Activity Messages
+message LoadAllEventHandlersActivityInput {
+  event.CloudEvent event = 1;
+  event.Project flow_project = 2;
+  string entrypoint = 3;
+}
+
+message LoadAllEventHandlersActivityOutput {
+  repeated HandlerInfo handlers = 1;
+  repeated ModuleSource modules = 2;
+}
+
+message HttpDoActivityInput {
+  string method = 1;
+  string url = 2;
+  map<string, Values> header = 3;
+  bytes body = 4;
+}
+
+message HttpDoActivityOutput {
+  uint32 status_code = 1;
+  string status = 2;
+  map<string, Values> header = 3;
+  bytes body = 4;
+}
+
+// TODO Protobuf map<> translate into Go map. Iteration order is not deterministic in Go maps so they must not be used.
+// TODO Replace them with 'repeated KeyValue' or similar.
+
+message ModuleSource {
+  string source_name = 1;
+  string file = 2;
+  bytes data = 3;
+}
+
+message HandlerInfo {
+  string workflow_id = 1;
+}
+
+
 message SignalPayload {
   // JSON-encoded Starlark value.
   string payload = 1;
@@ -54,18 +75,4 @@ message SignalPayload {
 
 message Values {
   repeated string value = 1;
-}
-
-message HttpDoParams {
-  string method = 1;
-  string url = 2;
-  map<string, Values> header = 3;
-  bytes body = 4;
-}
-
-message HttpDoResult {
-  uint32 status_code = 1;
-  string status = 2;
-  map<string, Values> header = 3;
-  bytes body = 4;
 }

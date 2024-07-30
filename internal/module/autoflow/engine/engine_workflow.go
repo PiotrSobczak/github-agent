@@ -19,34 +19,34 @@ type workflowState struct {
 	vars       starlark.StringDict
 }
 
-func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) error {
+func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleEventWorkflowInput) (*HandleEventWorkflowOutput, error) {
 	activityCtx := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		// TODO
 		StartToCloseTimeout: 10 * time.Second,
 	})
 
-	f := workflow.ExecuteActivity(activityCtx, w.activities.LoadAllEventHandlersActivity, &LoadAllEventHandlersParams{
-		Event:       params.Event,
-		FlowProject: params.FlowProject,
-		Entrypoint:  params.Entrypoint,
+	f := workflow.ExecuteActivity(activityCtx, w.activities.LoadAllEventHandlersActivity, &LoadAllEventHandlersActivityInput{
+		Event:       input.Event,
+		FlowProject: input.FlowProject,
+		Entrypoint:  input.Entrypoint,
 	})
-	var res LoadAllEventHandlersResult
-	err := f.Get(ctx, &res)
+	var output LoadAllEventHandlersActivityOutput
+	err := f.Get(ctx, &output)
 	if err != nil {
 		//logger.Error("Activity failed.", "Error", err)
 		// TODO
-		return err
+		return &HandleEventWorkflowOutput{}, err
 	}
 
-	nHandlers := len(res.Handlers)
+	nHandlers := len(output.Handlers)
 	log := workflow.GetLogger(ctx)
 	if nHandlers == 0 {
 		log.Debug("No handlers registered for event type",
-			"event_type", params.Event.Type)
-		return nil
+			"event_type", input.Event.Type)
+		return nil, nil
 	}
 	log.Debug(fmt.Sprintf("Starting %d child workflows for registered event handlers", nHandlers),
-		"event_type", params.Event.Type)
+		"event_type", input.Event.Type)
 
 	// We spawn a child workflow for each event handler, but we don't want to block this workflow until those handlers
 	// finish executing as that may take an arbitrary amount of time. So we:
@@ -57,8 +57,8 @@ func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) err
 	//    child workflows don't start.
 
 	futures := make([]workflow.Future, 0, nHandlers)
-	workflowIDPrefix := fmt.Sprintf("project_%d/", params.FlowProject.Id)
-	for handler, h := range res.Handlers {
+	workflowIDPrefix := fmt.Sprintf("project_%d/", input.FlowProject.Id)
+	for handler, h := range output.Handlers {
 		id := h.WorkflowId
 		if id != "" {
 			id = workflowIDPrefix + id
@@ -68,11 +68,11 @@ func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) err
 			WorkflowID:        id,
 			ParentClosePolicy: enumspb.PARENT_CLOSE_POLICY_ABANDON,
 		})
-		fut := workflow.ExecuteChildWorkflow(childCtx, w.RunEventHandlerWF, &RunEventHandlerWFParams{
-			Event:            params.Event,
-			FlowProject:      params.FlowProject,
-			Entrypoint:       params.Entrypoint,
-			Modules:          res.Modules,
+		fut := workflow.ExecuteChildWorkflow(childCtx, w.RunEventHandlerWorkflow, &RunEventHandlerWorkflowInput{
+			Event:            input.Event,
+			FlowProject:      input.FlowProject,
+			Entrypoint:       input.Entrypoint,
+			Modules:          output.Modules,
 			Handler:          uint32(handler),
 			WorkflowIdPrefix: workflowIDPrefix,
 		})
@@ -81,15 +81,15 @@ func (w *workflowState) EventWF(ctx workflow.Context, params *EventWFParams) err
 	for _, fut := range futures {
 		err = fut.Get(ctx, nil)
 		if err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	return &HandleEventWorkflowOutput{}, nil
 }
 
-func (w *workflowState) RunEventHandlerWF(ctx workflow.Context, params *RunEventHandlerWFParams) error {
+func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *RunEventHandlerWorkflowInput) (*RunEventHandlerWorkflowOutput, error) {
 	src := &preloadedSource{
-		modules: params.Modules,
+		modules: input.Modules,
 	}
 	pr := w.print(ctx)
 	nowFunc := func() time.Time {
@@ -97,23 +97,23 @@ func (w *workflowState) RunEventHandlerWF(ctx workflow.Context, params *RunEvent
 	}
 	st, err := w.universe.LoadFlow(context.Background(), loadFlowOptions{
 		src:         src,
-		projectPath: params.FlowProject.FullPath,
-		entrypoint:  params.Entrypoint,
+		projectPath: input.FlowProject.FullPath,
+		entrypoint:  input.Entrypoint,
 		printFunc:   pr,
 		nowFunc:     nowFunc,
 	})
 	if err != nil {
-		return fmt.Errorf("failed to load flow: %w", err)
+		return nil, fmt.Errorf("failed to load flow: %w", err)
 	}
 
-	handlers := st.eventHandlers[params.Event.Type]
+	handlers := st.eventHandlers[input.Event.Type]
 
-	if int(params.Handler) >= len(handlers) {
-		return fmt.Errorf("internal error: want to run handler %d, but loaded only %d", params.Handler, len(handlers))
+	if int(input.Handler) >= len(handlers) {
+		return nil, fmt.Errorf("internal error: want to run handler %d, but loaded only %d", input.Handler, len(handlers))
 	}
 
 	thread := &starlark.Thread{
-		Name:  fmt.Sprintf("Handler %d", params.Handler),
+		Name:  fmt.Sprintf("Handler %d", input.Handler),
 		Print: pr,
 		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 			// load() can only be a top-level statement so cannot occur while running a Starlark function.
@@ -123,28 +123,28 @@ func (w *workflowState) RunEventHandlerWF(ctx workflow.Context, params *RunEvent
 	startime.SetNow(thread, func() (time.Time, error) {
 		return nowFunc(), nil
 	})
-	h := handlers[params.Handler]
+	h := handlers[input.Handler]
 	wf := newFlowContext(flowContextOptions{
 		ctx:              ctx,
 		activities:       w.activities,
-		workflowIDPrefix: params.WorkflowIdPrefix,
+		workflowIDPrefix: input.WorkflowIdPrefix,
 		vars:             w.vars,
 	})
-	e, err := eventToDict(params.Event)
+	e, err := eventToDict(input.Event)
 	if err != nil {
-		return fmt.Errorf("eventToDict: %w", err)
+		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
 	args := starlark.Tuple{wf, e}
 
 	ret, err := starlark.Call(thread, h.handler, args, nil)
 	if err != nil {
-		return fmt.Errorf("handler failed: %w", err)
+		return nil, fmt.Errorf("handler failed: %w", err)
 	}
 	if ret != starlark.None {
-		return errors.New("handler must not return anything")
+		return nil, errors.New("handler must not return anything")
 	}
 
-	return nil
+	return &RunEventHandlerWorkflowOutput{}, nil
 }
 
 func (w *workflowState) print(ctx workflow.Context) func(*starlark.Thread, string) {
