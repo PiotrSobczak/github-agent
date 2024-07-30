@@ -26,6 +26,7 @@ variables:
   # https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags
   # https://gitlab.com/gitlab-org/gitlab/-/issues/444658
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+  RUBY_VERSION: '3.2'
 
 stages:
   - test
@@ -157,7 +158,7 @@ sast:
   stage: test
 
 gem:build:
-  image: ruby:3
+  image: ruby:${RUBY_VERSION}
   stage: test
   script: make build-gem
   artifacts:
@@ -165,7 +166,7 @@ gem:build:
       - pkg/ruby/gitlab-kas-grpc-*.gem
 
 gem:smoke-test:
-  image: ruby:3
+  image: ruby:${RUBY_VERSION}
   stage: test
   needs: ['gem:build']
   before_script: gem install pkg/ruby/gitlab-kas-grpc-*.gem
