@@ -26,14 +26,14 @@ type RepoInfoCacheKey struct {
 	ProjectID string
 }
 
-func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, params *LoadAllEventHandlersParams) (*LoadAllEventHandlersResult, error) {
+func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input *LoadAllEventHandlersActivityInput) (*LoadAllEventHandlersActivityOutput, error) {
 	recSrc := newRecordingSource(a.source)
 	printFunc := a.print(ctx)
 	nowFunc := time.Now
 	st, err := a.universe.LoadFlow(ctx, loadFlowOptions{
 		src:         recSrc,
-		projectPath: params.FlowProject.FullPath,
-		entrypoint:  params.Entrypoint,
+		projectPath: input.FlowProject.FullPath,
+		entrypoint:  input.Entrypoint,
 		printFunc:   printFunc,
 		nowFunc:     nowFunc,
 	})
@@ -41,7 +41,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, params
 		return nil, fmt.Errorf("failed to load flow: %w", err)
 	}
 
-	eh := st.eventHandlers[params.Event.Type]
+	eh := st.eventHandlers[input.Event.Type]
 	handlers := make([]*HandlerInfo, 0, len(eh))
 	var eventDict *starlark.Dict
 	for i, h := range eh {
@@ -62,7 +62,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, params
 				return nowFunc(), nil
 			})
 			if eventDict == nil {
-				eventDict, err = eventToDict(params.Event)
+				eventDict, err = eventToDict(input.Event)
 				if err != nil {
 					return nil, err
 				}
@@ -84,23 +84,23 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, params
 		})
 	}
 
-	return &LoadAllEventHandlersResult{
+	return &LoadAllEventHandlersActivityOutput{
 		Handlers: handlers,
 		Modules:  recSrc.modules,
 	}, nil
 }
 
-func (a *activityState) HTTPDoActivity(ctx context.Context, params *HttpDoParams) (retRes *HttpDoResult, retErr error) {
+func (a *activityState) HTTPDoActivity(ctx context.Context, input *HttpDoActivityInput) (output *HttpDoActivityOutput, retErr error) {
 	var body io.Reader
-	if len(params.Body) > 0 {
-		body = bytes.NewReader(params.Body)
+	if len(input.Body) > 0 {
+		body = bytes.NewReader(input.Body)
 	}
 	// TODO protect against server-side request forgery.
-	req, err := http.NewRequestWithContext(ctx, params.Method, params.Url, body)
+	req, err := http.NewRequestWithContext(ctx, input.Method, input.Url, body)
 	if err != nil {
 		return nil, err
 	}
-	req.Header = valuesMapToHTTPHeader(params.Header)
+	req.Header = valuesMapToHTTPHeader(input.Header)
 	resp, err := a.httpRT.RoundTrip(req) //nolint:bodyclose
 	if err != nil {
 		return nil, err
@@ -110,7 +110,7 @@ func (a *activityState) HTTPDoActivity(ctx context.Context, params *HttpDoParams
 	if err != nil {
 		return nil, err
 	}
-	return &HttpDoResult{
+	return &HttpDoActivityOutput{
 		StatusCode: uint32(resp.StatusCode),
 		Status:     resp.Status,
 		Header:     httpHeaderToValuesMap(resp.Header),

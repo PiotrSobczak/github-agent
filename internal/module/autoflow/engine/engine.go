@@ -126,7 +126,7 @@ func (e *Engine) Event(ctx context.Context, req *rpc.CloudEventRequest) error {
 	wopts := tclient.StartWorkflowOptions{
 		TaskQueue: e.taskQueue,
 	}
-	_, err := e.tc.ExecuteWorkflow(ctx, wopts, e.ws.HandleEventWorkflow, &EventWFParams{
+	_, err := e.tc.ExecuteWorkflow(ctx, wopts, e.ws.HandleEventWorkflow, &HandleEventWorkflowInput{
 		Event:       req.Event,
 		FlowProject: req.FlowProject,
 		Entrypoint:  defaultEntrypoint,
