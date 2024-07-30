@@ -23,4 +23,5 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
 
   spec.add_runtime_dependency 'grpc', '~> 1.0'
+  spec.required_ruby_version = '>=3.2'
 end
