@@ -7,9 +7,17 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent'
 
   spec.summary       = 'Auto-generated gRPC client for KAS'
+
   spec.authors       = ['Tiger Watson', 'Timo Furrer', 'Taka Nishida']
   spec.email         = ['twatson@gitlab.com', 'tfurrer@gitlab.com', 'tnishida@gitlab.com']
   spec.license       = 'MIT'
+
+  spec.metadata = {
+    "homepage_uri"      => "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent",
+    "bug_tracker_uri"   => "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues",
+    "source_code_uri"   => "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/tree/master",
+    "documentation_uri" => "https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/tree/master/doc",
+  }
 
   spec.files         = Dir['lib/**/*.rb']
   spec.require_paths = ['lib']
