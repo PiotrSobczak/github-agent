@@ -26,12 +26,13 @@ variables:
   # https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags
   # https://gitlab.com/gitlab-org/gitlab/-/issues/444658
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+  RUBY_VERSION: '3.2'
 
 stages:
   - test
   - scan
-  - push_image
-  - create_release
+  - deploy
+  - release
 
 # Job that makes sure that when running a pipeline on a version tag (for a release)
 # the version in that tag matches the contents of the `VERSION` file.
@@ -156,23 +157,23 @@ sast:
     SCAN_KUBERNETES_MANIFESTS: "true"
   stage: test
 
-build:gem:kas-grpc:
-  image: ruby:3
+gem:build:
+  image: ruby:${RUBY_VERSION}
   stage: test
   script: make build-gem
   artifacts:
     paths:
-      - pkg/ruby/kas-grpc-*.gem
+      - pkg/ruby/gitlab-kas-grpc-*.gem
 
-build:gem:smoke-test:
-  image: ruby:3
+gem:smoke-test:
+  image: ruby:${RUBY_VERSION}
   stage: test
-  needs: ['build:gem:kas-grpc']
-  before_script: gem install pkg/ruby/kas-grpc-*.gem
-  script: echo 'Gitlab::Agent' | irb -r 'kas-grpc'
+  needs: ['gem:build']
+  before_script: gem install pkg/ruby/gitlab-kas-grpc-*.gem
+  script: echo 'Gitlab::Agent' | irb -r 'gitlab-kas-grpc'
 
 push_image_tag:
-  stage: push_image
+  stage: deploy
   extends: .bazel_build
   rules:
     - if: $CI_COMMIT_TAG
@@ -189,7 +190,7 @@ push_image_tag:
       fi
 
 push_image_tag_fips:
-  stage: push_image
+  stage: deploy
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
@@ -226,7 +227,7 @@ push_image_tag_fips:
       fi
 
 push_image_tag_fips_manifest:
-  stage: push_image
+  stage: deploy
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
     entrypoint: [""]
@@ -256,7 +257,7 @@ push_image_tag_fips_manifest:
       fi
 
 push_image_manual:
-  stage: push_image
+  stage: deploy
   extends: .bazel_build
   rules:
     # Allow creating releases manually for any branch or tag.
@@ -266,8 +267,15 @@ push_image_manual:
     - *registry_creds
     - make release-commit
 
+gem:publish:
+  stage: deploy
+  rules:
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org/cluster-integration" && $CI_COMMIT_TAG'
+  image: ruby:${RUBY_VERSION}
+  script: make publish-gem
+
 create_release:
-  stage: create_release
+  stage: release
   rules:
     - if: $CI_COMMIT_TAG
   image: registry.gitlab.com/gitlab-org/release-cli:latest

@@ -292,24 +292,16 @@ startup --output_user_root=/Volumes/ramdisk
 In `pkg/ruby` we generate Ruby gRPC types intended to be used by GitLab to interact with KAS.
 The following sections outline how to build a test that generated Ruby code in the context of GDK.
 
-### Publish new `kas-grpc` gem
+### Publish new `gitlab-kas-grpc` gem
 
-To build and publish new `kas-grpc` gem:
+The `gitlab-kas-grpc` gem is automatically published with the canonical pipeline on Git tags.
 
-1. Create a merge request and update the gem version specified in [kas-grpc.gemspec](pkg/ruby/kas-grpc.gemspec).
-1. The ruby gem can be built using `make build-gem`. The gem file will be located in `pkg/ruby`.
-1. Publish the gem by running `gem push kas-grpc-X.Y.Z.gem`.
-1. Create a merge request in [GitLab project](https://gitlab.com/gitlab-org/gitlab) and update the gem version in Gemfile.
-
-You need to be an owner of `kas-grpc` gem to publish it. Ask the team member to become the owner.
-You can check who is the owner at [rubygems.org](https://rubygems.org/gems/kas-grpc).
-
-### Use kas-grpc gem in GDK
+### Use gitlab-kas-grpc gem in GDK
 
 To use this locally built gem in GDK do:
 
-1. Add the path to the directory where the gem is located to the `gem 'kas-grpc'` line in the `Gemfile` of the `gitlab` project.
-   It'll look something like this: `gem 'kas-grpc', path: '/path/to/gitlab-agent/pkg/ruby'`
+1. Add the path to the directory where the gem is located to the `gem 'gitlab-kas-grpc'` line in the `Gemfile` of the `gitlab` project.
+   It'll look something like this: `gem 'gitlab-kas-grpc', path: '/path/to/gitlab-agent/pkg/ruby'`
 1. Run `bundle install`
 1. Restart GDK with `gdk restart`
 

@@ -24,6 +24,8 @@ LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Gi
 
 GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 
+GEM_NAME = gitlab-kas-grpc
+
 ifeq ($(FIPS_MODE), 1)
 	GO_BUILD_FLAGS += -tags fips
 endif
@@ -253,7 +255,12 @@ delete-generated-files:
 # Build the KAS gRPC ruby gem
 .PHONY: build-gem
 build-gem:
-	cd pkg/ruby && gem build kas-grpc.gemspec
+	cd pkg/ruby && gem build $(GEM_NAME).gemspec
+
+# Publish the KAS gRPC ruby gem
+.PHONY: publish-gem
+publish-gem: build-gem
+	gem push $(GEM_NAME)-*.gem
 
 # Update releases info
 .PHONY: vendor-releases-info
