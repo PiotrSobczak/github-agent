@@ -5,7 +5,8 @@ go_library(
     testonly = True,
     srcs = [
         "doc.go",
-        "mock.go",
+        "registry.go",
+        "tracker.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router",
     visibility = ["//:__subpackages__"],

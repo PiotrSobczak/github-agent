@@ -6,11 +6,11 @@ go_library(
     srcs = [
         "doc.go",
         "gitlab_access.go",
+        "mock.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab_access",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/module/gitlab_access/rpc",
         "//internal/tool/grpctool",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//metadata",

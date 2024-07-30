@@ -5,10 +5,12 @@ go_library(
     testonly = True,
     srcs = [
         "agent_configuration.go",
+        "configuration_watcher.go",
         "doc.go",
         "gitlab_access.go",
         "grpc.go",
         "grpctool.go",
+        "mock.go",
         "testing_helpers.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc",
