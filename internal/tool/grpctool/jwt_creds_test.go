@@ -53,7 +53,7 @@ func TestJWTCredentialsProducesValidToken(t *testing.T) {
 				Message: &test.Response_Scalar{Scalar: 123},
 			}, nil
 		},
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			return server.Send(&test.Response{
 				Message: &test.Response_Scalar{Scalar: 123},
 			})

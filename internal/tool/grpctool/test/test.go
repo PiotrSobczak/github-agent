@@ -2,6 +2,8 @@ package test
 
 import (
 	"context"
+
+	"google.golang.org/grpc"
 )
 
 var (
@@ -11,13 +13,13 @@ var (
 type GRPCTestingServer struct {
 	UnimplementedTestingServer
 	UnaryFunc     func(context.Context, *Request) (*Response, error)
-	StreamingFunc func(Testing_StreamingRequestResponseServer) error
+	StreamingFunc func(grpc.BidiStreamingServer[Request, Response]) error
 }
 
 func (s *GRPCTestingServer) RequestResponse(ctx context.Context, request *Request) (*Response, error) {
 	return s.UnaryFunc(ctx, request)
 }
 
-func (s *GRPCTestingServer) StreamingRequestResponse(server Testing_StreamingRequestResponseServer) error {
+func (s *GRPCTestingServer) StreamingRequestResponse(server grpc.BidiStreamingServer[Request, Response]) error {
 	return s.StreamingFunc(server)
 }

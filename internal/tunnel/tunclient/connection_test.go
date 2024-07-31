@@ -63,7 +63,7 @@ func TestConnectUnblocksIfNotStartedStreaming(t *testing.T) {
 
 	client.EXPECT().
 		Connect(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error) {
+		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], error) {
 			cancel()
 			<-ctx.Done()
 			return nil, ctx.Err()
@@ -369,7 +369,7 @@ func TestRecvMsgUnblocksIfNotStartedStreaming(t *testing.T) {
 	gomock.InOrder(
 		client.EXPECT().
 			Connect(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error) {
+			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], error) {
 				connectCtx = ctx
 				return tunnel, nil
 			}),
@@ -407,7 +407,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 	gomock.InOrder(
 		client.EXPECT().
 			Connect(gomock.Any(), gomock.Any()).
-			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (rpc.ReverseTunnel_ConnectClient, error) {
+			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], error) {
 				connectCtx = ctx
 				return tunnel, nil
 			}),

@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -111,7 +112,7 @@ func (r *Registry) FindTunnel(ctx context.Context, service, method string) (bool
 // It registers the tunnel and blocks, waiting for a request to proxy through the tunnel.
 // The method returns the error value to return to gRPC framework.
 // ageCtx can be used to unblock the method if the tunnel is not being used already.
-func (r *Registry) HandleTunnel(ageCtx context.Context, server rpc.ReverseTunnel_ConnectServer) error {
+func (r *Registry) HandleTunnel(ageCtx context.Context, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	recv, err := server.Recv()
 	if err != nil {
 		return err

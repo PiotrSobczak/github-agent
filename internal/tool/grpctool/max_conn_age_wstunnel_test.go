@@ -45,7 +45,7 @@ func TestMaxConnectionAge(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
 	srv := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			//start := time.Now()
 			//ctx := server.Context()
 			//<-ctx.Done()
@@ -81,7 +81,7 @@ func TestMaxConnectionAgeAndMaxPollDuration(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
 	srv := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			<-MaxConnectionAgeContextFromStreamContext(server.Context()).Done()
 			return nil
 		},
@@ -113,7 +113,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
 	srv := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
 			case <-time.After(time.Duration(rand.Int64N(int64(maxAge)))):
@@ -147,7 +147,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 	t.Parallel()
 	const maxAge = 3 * time.Second
 	srv := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			select {
 			case <-MaxConnectionAgeContextFromStreamContext(server.Context()).Done():
 			case <-time.After(time.Duration(rand.Int64N(int64(maxAge)))):
@@ -190,7 +190,7 @@ func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 	const maxAge = time.Minute
 	var ageCtx context.Context
 	srv := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			ageCtx = MaxConnectionAgeContextFromStreamContext(server.Context())
 			return nil
 		},

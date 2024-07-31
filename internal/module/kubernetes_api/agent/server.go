@@ -18,6 +18,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
+	"google.golang.org/grpc"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/transport"
 )
@@ -43,7 +44,7 @@ func newServer(v prototool.Validator, restConfig *rest.Config, baseURL *url.URL,
 	}
 }
 
-func (s *server) MakeRequest(server rpc.KubernetesApi_MakeRequestServer) error {
+func (s *server) MakeRequest(server grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error {
 	rpcAPI := modshared.RPCAPIFromContext(server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGRPCToOutboundHTTP{

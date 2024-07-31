@@ -41,7 +41,7 @@ func TestStreamHappyPath(t *testing.T) {
 	trailer := metadata.MD{}
 	trailer.Set(trailerKey, "1", "2")
 	ats := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			recv, err := server.Recv()
 			if err != nil {
 				return status.Error(codes.Unavailable, "unavailable")
@@ -223,7 +223,7 @@ func TestStreamError(t *testing.T) {
 		WithDetails(&test.Request{S1: "some details of the error"})
 	require.NoError(t, err)
 	ats := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			return statusWithDetails.Err()
 		},
 	}

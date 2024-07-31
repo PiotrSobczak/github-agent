@@ -61,7 +61,7 @@ type Tunnel interface {
 }
 
 type TunnelImpl struct {
-	Tunnel       rpc.ReverseTunnel_ConnectServer
+	Tunnel       grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]
 	TunnelRetErr chan<- error
 	AgentID      int64
 	Descriptor   *info.APIDescriptor

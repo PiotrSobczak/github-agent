@@ -141,7 +141,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 	return err1
 }
 
-func pipeClientIntoTunnel(tunnel rpc.ReverseTunnel_ConnectClient, clientStream grpc.ClientStream) error {
+func pipeClientIntoTunnel(tunnel grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], clientStream grpc.ClientStream) error {
 	header, err := clientStream.Header()
 	if err != nil {
 		return sendErrorToTunnel(err, tunnel)
@@ -206,7 +206,7 @@ func pipeClientIntoTunnel(tunnel rpc.ReverseTunnel_ConnectClient, clientStream g
 	return nil
 }
 
-func sendErrorToTunnel(errToSend error, tunnel rpc.ReverseTunnel_ConnectClient) error {
+func sendErrorToTunnel(errToSend error, tunnel grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	err := tunnel.Send(&rpc.ConnectRequest{
 		Msg: &rpc.ConnectRequest_Error{
 			Error: &rpc.Error{

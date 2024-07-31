@@ -42,12 +42,7 @@ var (
 	earlyExitError = errors.New("")
 )
 
-type HTTPRequestClient interface {
-	Send(*HttpRequest) error
-	Recv() (*HttpResponse, error)
-	grpc.ClientStream
-}
-
+type HTTPRequestClient = grpc.BidiStreamingClient[HttpRequest, HttpResponse]
 type MergeHeadersFunc func(outboundResponse, inboundResponse http.Header)
 type WriteErrorResponse func(w http.ResponseWriter, r *http.Request, eResp *ErrResp)
 
