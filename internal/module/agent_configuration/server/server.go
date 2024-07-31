@@ -22,6 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -40,7 +41,7 @@ type server struct {
 	validator                  prototool.Validator
 }
 
-func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server rpc.AgentConfiguration_GetConfigurationServer) error {
+func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.ServerStreamingServer[rpc.ConfigurationResponse]) error {
 	ctx := server.Context()
 	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
@@ -137,7 +138,7 @@ func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcess
 	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch)
 }
 
-func (s *server) sendConfigResponse(server rpc.AgentConfiguration_GetConfigurationServer,
+func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.ConfigurationResponse],
 	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{

@@ -6,6 +6,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -16,7 +17,7 @@ type server struct {
 	getAgentInfoPollConfig retry.PollConfigFactory
 }
 
-func (s *server) Connect(server rpc.ReverseTunnel_ConnectServer) error {
+func (s *server) Connect(server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	ctx := server.Context()
 	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
 	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)

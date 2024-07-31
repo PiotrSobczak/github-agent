@@ -18,11 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type InboundGRPCToOutboundHTTPStream interface {
-	Send(*HttpResponse) error
-	grpc.ServerStream
-}
-
+type InboundGRPCToOutboundHTTPStream = grpc.ServerStreamingServer[HttpResponse]
 type HandleProcessingErrorFunc func(msg string, err error)
 type HandleIOErrorFunc func(msg string, err error) error
 

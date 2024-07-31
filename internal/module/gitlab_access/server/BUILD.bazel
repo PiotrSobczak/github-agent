@@ -17,6 +17,7 @@ go_library(
         "//internal/module/modserver",
         "//internal/module/modshared",
         "//internal/tool/grpctool",
+        "@org_golang_google_grpc//:grpc",
     ],
 )
 

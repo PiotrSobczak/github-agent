@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"google.golang.org/grpc"
 )
 
 type server struct {
@@ -23,7 +24,7 @@ func newServer(gitLabClient gitlab.ClientInterface) *server {
 	}
 }
 
-func (s *server) MakeRequest(server rpc.GitlabAccess_MakeRequestServer) error {
+func (s *server) MakeRequest(server grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error {
 	rpcAPI := modserver.AgentRPCAPIFromContext(server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGRPCToOutboundHTTP{

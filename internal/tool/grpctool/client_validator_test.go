@@ -23,7 +23,7 @@ func TestValidator(t *testing.T) {
 				// invalid response because Message is not set
 			}, nil
 		},
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			return server.Send(&test.Response{
 				// invalid response because Message is not set
 			})

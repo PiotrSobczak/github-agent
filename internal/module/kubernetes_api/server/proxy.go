@@ -38,6 +38,7 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -480,7 +481,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 }
 
 func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
-	client rpc.KubernetesApi_MakeRequestClient, impConfig *rpc.ImpersonationConfig, creds any) bool /* abort */ {
+	client grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse], impConfig *rpc.ImpersonationConfig, creds any) bool /* abort */ {
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		Log: log,
 		HandleProcessingError: func(msg string, err error) {

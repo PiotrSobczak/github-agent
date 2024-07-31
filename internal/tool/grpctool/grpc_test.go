@@ -116,7 +116,7 @@ func TestGRPCErrors_AbruptConnectionDrop(t *testing.T) {
 
 	s := grpc.NewServer()
 	test.RegisterTestingServer(s, &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			assert.NoError(t, conn.Close()) // drop client connection
 			_, recvErr := server.Recv()
 			assert.EqualError(t, recvErr, "rpc error: code = Canceled desc = context canceled")
@@ -156,7 +156,7 @@ func TestGRPCErrors_ErrorReadingRequest(t *testing.T) {
 	s := grpc.NewServer()
 	isBroken := make(chan struct{})
 	test.RegisterTestingServer(s, &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			bc.BreakRead(errors.New("read failed, boom"))
 			close(isBroken)
 			_, recvErr := server.Recv()
@@ -198,7 +198,7 @@ func TestGRPCErrors_ErrorWritingResponse(t *testing.T) {
 
 	s := grpc.NewServer()
 	test.RegisterTestingServer(s, &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			bc.BreakWrite(errors.New("write failed, boom"))
 			sendErr := server.Send(&test.Response{})
 			assert.NoError(t, sendErr) // send is async
@@ -228,7 +228,7 @@ func TestGRPCErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	ats := &test.GRPCTestingServer{
-		StreamingFunc: func(server test.Testing_StreamingRequestResponseServer) error {
+		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			return status.Error(codes.NotFound, "not found")
 		},
 	}
