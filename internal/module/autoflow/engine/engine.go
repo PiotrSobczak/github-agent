@@ -11,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"go.starlark.net/starlark"
-	"go.starlark.net/syntax"
 	tclient "go.temporal.io/sdk/client"
 	tworker "go.temporal.io/sdk/worker"
 )
@@ -47,14 +46,6 @@ type Options struct {
 }
 
 func NewEngine(opts Options) (*Engine, error) {
-	fileOpts := &syntax.FileOptions{
-		Set:             true,
-		While:           true,
-		TopLevelControl: true,
-		GlobalReassign:  false,
-		Recursion:       false,
-	}
-	u := newUniverse(fileOpts)
 	tw := tworker.New(opts.TC, opts.TaskQueue, tworker.Options{
 		//MaxConcurrentActivityExecutionSize:      0,
 		//WorkerActivitiesPerSecond:               0,
@@ -90,9 +81,7 @@ func NewEngine(opts Options) (*Engine, error) {
 		tc:        opts.TC,
 		taskQueue: opts.TaskQueue,
 		ws: &workflowState{
-			universe: u,
 			activities: &activityState{
-				universe: u,
 				source: &gitalySource{
 					gitalyPool:    opts.GitalyPool,
 					gitLabClient:  opts.GitLabClient,

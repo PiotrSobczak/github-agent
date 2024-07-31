@@ -14,7 +14,6 @@ import (
 
 // workflowState holds shared state that is used by all Temporal workflows.
 type workflowState struct {
-	universe   *universe
 	activities *activityState
 	vars       starlark.StringDict
 }
@@ -95,7 +94,8 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	nowFunc := func() time.Time {
 		return workflow.Now(ctx)
 	}
-	st, err := w.universe.LoadFlow(context.Background(), loadFlowOptions{
+	runtime := newRuntimeConfig()
+	st, err := runtime.LoadFlow(context.Background(), loadFlowOptions{
 		src:         src,
 		projectPath: input.FlowProject.FullPath,
 		entrypoint:  input.Entrypoint,

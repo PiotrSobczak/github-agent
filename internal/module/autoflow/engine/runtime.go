@@ -17,14 +17,22 @@ const (
 	mathBuiltin = "math"
 )
 
-// Universe holds static stateless definitions for all Flow programs.
-type universe struct {
+// runtimeConfig holds static stateless definitions for all Flow programs.
+type runtimeConfig struct {
 	fileOpts    *syntax.FileOptions
 	predeclared starlark.StringDict
 }
 
-func newUniverse(fileOpts *syntax.FileOptions) *universe {
-	return &universe{
+func newRuntimeConfig() *runtimeConfig {
+	fileOpts := &syntax.FileOptions{
+		Set:             true,
+		While:           true,
+		TopLevelControl: true,
+		GlobalReassign:  false,
+		Recursion:       false,
+	}
+
+	return &runtimeConfig{
 		fileOpts: fileOpts,
 		predeclared: starlark.StringDict{
 			timeBuiltin: startime.Module,
@@ -47,7 +55,7 @@ type loadFlowOptions struct {
 
 // LoadFlow is used from workflows and from activities so must be extra explicit about what inputs it takes
 // and what objects it uses.
-func (u *universe) LoadFlow(ctx context.Context, lfo loadFlowOptions) (*flowState, error) {
+func (r *runtimeConfig) LoadFlow(ctx context.Context, lfo loadFlowOptions) (*flowState, error) {
 	oes := &onEventState{
 		handlers: map[string][]eventHandler{},
 	}
@@ -55,12 +63,12 @@ func (u *universe) LoadFlow(ctx context.Context, lfo loadFlowOptions) (*flowStat
 		Source:      lfo.src,
 		Print:       lfo.printFunc,
 		Now:         lfo.nowFunc,
-		Predeclared: u.predeclared,
+		Predeclared: r.predeclared,
 		Locals: map[string]any{
 			localOnEventState: oes,
 			localSource:       lfo.src,
 		},
-		FileOptions: u.fileOpts,
+		FileOptions: r.fileOpts,
 	}
 	_, err := opts.Load(ctx, lfo.projectPath, lfo.entrypoint)
 	if err != nil {

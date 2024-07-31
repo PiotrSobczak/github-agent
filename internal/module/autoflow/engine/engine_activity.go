@@ -16,7 +16,6 @@ import (
 
 // activityState holds shared state that is used by all Temporal activities.
 type activityState struct {
-	universe *universe
 	source   source
 	httpRT   http.RoundTripper
 }
@@ -30,7 +29,8 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 	recSrc := newRecordingSource(a.source)
 	printFunc := a.print(ctx)
 	nowFunc := time.Now
-	st, err := a.universe.LoadFlow(ctx, loadFlowOptions{
+	runtime := newRuntimeConfig()
+	st, err := runtime.LoadFlow(ctx, loadFlowOptions{
 		src:         recSrc,
 		projectPath: input.FlowProject.FullPath,
 		entrypoint:  input.Entrypoint,
