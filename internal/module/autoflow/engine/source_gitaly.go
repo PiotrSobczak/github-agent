@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"go.starlark.net/starlark"
 )
@@ -18,7 +19,7 @@ const (
 )
 
 var (
-	_ source = (*gitalySource)(nil)
+	_ flow.Source = (*gitalySource)(nil)
 )
 
 type gitLabSource struct {
@@ -62,14 +63,14 @@ func (s *gitalySource) RecordSource(thread *starlark.Thread, name, projectPath, 
 	return nil
 }
 
-func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, ref moduleRef) ([]byte, error) {
+func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, ref flow.ModuleRef) ([]byte, error) {
 	ss, ok := thread.Local(localGitalySourceState).(*gitalySourceState)
 	if !ok {
 		return nil, errors.New("internal error: local gitalySourceState not found")
 	}
-	src, ok := ss.sources[ref.sourceName]
+	src, ok := ss.sources[ref.SourceName]
 	if !ok {
-		return nil, fmt.Errorf("unknown source(name = %s)", ref.sourceName)
+		return nil, fmt.Errorf("unknown source(name = %s)", ref.SourceName)
 	}
 	projectPath := src.projectPath
 	fetchRef := src.fullGitRef
@@ -84,7 +85,7 @@ func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, re
 	if fetchRef == "" || fetchRef == gitaly.DefaultBranch {
 		fetchRef = resolveBranchRef(info.DefaultBranch)
 	}
-	return fetcher.FetchFile(ctx, info.Repository, []byte(fetchRef), []byte(ref.file), s.maxFileSize)
+	return fetcher.FetchFile(ctx, info.Repository, []byte(fetchRef), []byte(ref.File), s.maxFileSize)
 }
 
 func (s *gitalySource) getRepoInfo(ctx context.Context, projectID string) (*api.ProjectInfo, error) {

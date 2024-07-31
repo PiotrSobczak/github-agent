@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"go.starlark.net/starlark"
 	"go.temporal.io/sdk/activity"
@@ -15,8 +16,8 @@ import (
 
 // activityState holds shared state that is used by all Temporal activities.
 type activityState struct {
-	source   source
-	httpRT   http.RoundTripper
+	source flow.Source
+	httpRT http.RoundTripper
 }
 
 type RepoInfoCacheKey struct {
@@ -28,12 +29,12 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 	recSrc := newRecordingSource(a.source)
 	printFunc := a.print(ctx)
 	nowFunc := time.Now
-	runtime, err := newRuntimeFromSource(ctx, runtimeOptions{
-		src:         recSrc,
-		projectPath: input.FlowProject.FullPath,
-		entrypoint:  input.Entrypoint,
-		printFunc:   printFunc,
-		nowFunc:     nowFunc,
+	runtime, err := flow.NewRuntimeFromSource(ctx, flow.RuntimeOptions{
+		Source:      recSrc,
+		ProjectPath: input.FlowProject.FullPath,
+		Entrypoint:  input.Entrypoint,
+		PrintFunc:   printFunc,
+		NowFunc:     nowFunc,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to load flow: %w", err)

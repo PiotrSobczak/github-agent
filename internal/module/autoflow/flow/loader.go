@@ -1,4 +1,4 @@
-package engine
+package flow
 
 import (
 	"context"
@@ -18,7 +18,7 @@ type loaderEntry struct {
 }
 
 type loaderOptions struct {
-	Source      source
+	Source      Source
 	Print       func(thread *starlark.Thread, msg string)
 	Now         func() time.Time
 	Predeclared starlark.StringDict
@@ -29,7 +29,7 @@ type loaderOptions struct {
 type loader struct {
 	loaderOptions
 	ctx      context.Context
-	cache    map[moduleRef]*loaderEntry
+	cache    map[ModuleRef]*loaderEntry
 	rootPath string
 }
 
@@ -38,7 +38,7 @@ func (lo loaderOptions) Load(ctx context.Context, projectPath, entrypoint string
 	l := loader{
 		loaderOptions: lo,
 		ctx:           ctx,
-		cache:         make(map[moduleRef]*loaderEntry),
+		cache:         make(map[ModuleRef]*loaderEntry),
 		rootPath:      dir,
 	}
 	thread := &starlark.Thread{

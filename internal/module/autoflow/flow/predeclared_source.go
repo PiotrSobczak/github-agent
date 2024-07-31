@@ -1,4 +1,4 @@
-package engine
+package flow
 
 import (
 	"errors"
@@ -38,7 +38,7 @@ func sourceBuiltinFunc(thread *starlark.Thread, fn *starlark.Builtin, args starl
 	if err != nil {
 		return nil, err
 	}
-	s, ok := thread.Local(localSource).(source)
+	s, ok := thread.Local(localSource).(Source)
 	if !ok {
 		return nil, errors.New("internal error: local source not found")
 	}

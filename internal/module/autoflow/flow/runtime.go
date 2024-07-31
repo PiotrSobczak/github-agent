@@ -1,4 +1,4 @@
-package engine
+package flow
 
 import (
 	"context"
@@ -47,8 +47,8 @@ func newRuntimeConfig() *runtimeConfig {
 	}
 }
 
-type runtime struct {
-	opts runtimeOptions
+type Runtime struct {
+	opts  RuntimeOptions
 	state *runtimeState
 }
 
@@ -56,41 +56,41 @@ type runtimeState struct {
 	eventHandlers map[string][]eventHandler
 }
 
-func newRuntimeFromSource(ctx context.Context, opts runtimeOptions) (*runtime, error) {
+func NewRuntimeFromSource(ctx context.Context, opts RuntimeOptions) (*Runtime, error) {
 	rc := newRuntimeConfig()
 	state, err := rc.loadFlow(ctx, opts)
 	if err != nil {
 		return nil, err
 	}
-	return &runtime{opts: opts, state: state}, nil
+	return &Runtime{opts: opts, state: state}, nil
 }
 
-type runtimeOptions struct {
-	src         source
-	projectPath string
-	entrypoint  string
-	printFunc   func(*starlark.Thread, string)
-	nowFunc     func() time.Time
+type RuntimeOptions struct {
+	Source      Source
+	ProjectPath string
+	Entrypoint  string
+	PrintFunc   func(*starlark.Thread, string)
+	NowFunc     func() time.Time
 }
 
 // loadFlow is used from workflows and from activities so must be extra explicit about what inputs it takes
 // and what objects it uses.
-func (r *runtimeConfig) loadFlow(ctx context.Context, lfo runtimeOptions) (*runtimeState, error) {
+func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runtimeState, error) {
 	oes := &onEventState{
 		handlers: map[string][]eventHandler{},
 	}
 	opts := loaderOptions{
-		Source:      lfo.src,
-		Print:       lfo.printFunc,
-		Now:         lfo.nowFunc,
+		Source:      lfo.Source,
+		Print:       lfo.PrintFunc,
+		Now:         lfo.NowFunc,
 		Predeclared: r.predeclared,
 		Locals: map[string]any{
 			localOnEventState: oes,
-			localSource:       lfo.src,
+			localSource:       lfo.Source,
 		},
 		FileOptions: r.fileOpts,
 	}
-	_, err := opts.Load(ctx, lfo.projectPath, lfo.entrypoint)
+	_, err := opts.Load(ctx, lfo.ProjectPath, lfo.Entrypoint)
 	if err != nil {
 		return nil, err
 	}
@@ -100,12 +100,8 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo runtimeOptions) (*runt
 	}, nil
 }
 
-func (r *runtime) ExtractEventHandlers(typ string) []eventHandler {
-	return r.state.eventHandlers[typ]
-}
-
-func (r *runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]string, error) {
-	eh := r.ExtractEventHandlers(typ)
+func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]string, error) {
+	eh := r.state.eventHandlers[typ]
 	handlers := make([]string, 0, len(eh))
 	for i, h := range eh {
 		id := ""
@@ -115,14 +111,14 @@ func (r *runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 		case *starlark.Function:
 			thread := &starlark.Thread{
 				Name:  fmt.Sprintf("Construct workflow ID for handler %d", i),
-				Print: r.opts.printFunc,
+				Print: r.opts.PrintFunc,
 				Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 					// load() can only be a top-level statement so cannot occur while running a Starlark function.
 					return nil, fmt.Errorf("unexpected load(%s) call", module)
 				},
 			}
 			startime.SetNow(thread, func() (time.Time, error) {
-				return r.opts.nowFunc(), nil
+				return r.opts.NowFunc(), nil
 			})
 			ret, err := starlark.Call(thread, idStar, starlark.Tuple{event}, nil)
 			if err != nil {
@@ -141,22 +137,22 @@ func (r *runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 	return handlers, nil
 }
 
-func (r *runtime) Execute(eventType string, eventHandlerID uint32, args starlark.Tuple) error {
-	handlers := r.ExtractEventHandlers(eventType)
+func (r *Runtime) Execute(eventType string, eventHandlerID uint32, args starlark.Tuple) error {
+	handlers := r.state.eventHandlers[eventType]
 	if int(eventHandlerID) >= len(handlers) {
 		return fmt.Errorf("internal error: want to run handler %d, but loaded only %d", eventHandlerID, len(handlers))
 	}
 
 	thread := &starlark.Thread{
 		Name:  fmt.Sprintf("Handler %d", eventHandlerID),
-		Print: r.opts.printFunc,
+		Print: r.opts.PrintFunc,
 		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 			// load() can only be a top-level statement so cannot occur while running a Starlark function.
 			return nil, fmt.Errorf("unexpected load(%s) call", module)
 		},
 	}
 	startime.SetNow(thread, func() (time.Time, error) {
-		return r.opts.nowFunc(), nil
+		return r.opts.NowFunc(), nil
 	})
 	h := handlers[eventHandlerID]
 

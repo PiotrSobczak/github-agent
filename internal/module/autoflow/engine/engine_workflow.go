@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"go.starlark.net/starlark"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/workflow"
@@ -92,12 +93,12 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	nowFunc := func() time.Time {
 		return workflow.Now(ctx)
 	}
-	runtime, err := newRuntimeFromSource(context.Background(), runtimeOptions{
-		src:         src,
-		projectPath: input.FlowProject.FullPath,
-		entrypoint:  input.Entrypoint,
-		printFunc:   pr,
-		nowFunc:     nowFunc,
+	runtime, err := flow.NewRuntimeFromSource(context.Background(), flow.RuntimeOptions{
+		Source:      src,
+		ProjectPath: input.FlowProject.FullPath,
+		Entrypoint:  input.Entrypoint,
+		PrintFunc:   pr,
+		NowFunc:     nowFunc,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to load flow: %w", err)
