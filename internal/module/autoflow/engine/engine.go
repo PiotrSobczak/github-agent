@@ -21,10 +21,6 @@ const (
 	maxFileSize       = 100 * 1024
 )
 
-type flowState struct {
-	eventHandlers map[string][]eventHandler
-}
-
 type Engine struct {
 	log       *slog.Logger
 	tc        tclient.Client

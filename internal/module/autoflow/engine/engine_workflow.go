@@ -94,8 +94,7 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	nowFunc := func() time.Time {
 		return workflow.Now(ctx)
 	}
-	runtime := newRuntimeConfig()
-	st, err := runtime.LoadFlow(context.Background(), loadFlowOptions{
+	runtime, err := newRuntimeFromSource(context.Background(), runtimeOptions{
 		src:         src,
 		projectPath: input.FlowProject.FullPath,
 		entrypoint:  input.Entrypoint,
@@ -106,8 +105,7 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		return nil, fmt.Errorf("failed to load flow: %w", err)
 	}
 
-	handlers := st.eventHandlers[input.Event.Type]
-
+	handlers := runtime.ExtractEventHandlers(input.Event.Type)
 	if int(input.Handler) >= len(handlers) {
 		return nil, fmt.Errorf("internal error: want to run handler %d, but loaded only %d", input.Handler, len(handlers))
 	}
