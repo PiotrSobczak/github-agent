@@ -16,6 +16,7 @@ import (
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	gomock "go.uber.org/mock/gomock"
+	grpc "google.golang.org/grpc"
 )
 
 // MockHandler is a mock of Handler interface.
@@ -42,7 +43,7 @@ func (m *MockHandler) EXPECT() *MockHandlerMockRecorder {
 }
 
 // HandleTunnel mocks base method.
-func (m *MockHandler) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server rpc.ReverseTunnel_ConnectServer) error {
+func (m *MockHandler) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HandleTunnel", ageCtx, agentInfo, server)
 	ret0, _ := ret[0].(error)
@@ -68,13 +69,13 @@ func (c *MockHandlerHandleTunnelCall) Return(arg0 error) *MockHandlerHandleTunne
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockHandlerHandleTunnelCall) Do(f func(context.Context, *api.AgentInfo, rpc.ReverseTunnel_ConnectServer) error) *MockHandlerHandleTunnelCall {
+func (c *MockHandlerHandleTunnelCall) Do(f func(context.Context, *api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockHandlerHandleTunnelCall) DoAndReturn(f func(context.Context, *api.AgentInfo, rpc.ReverseTunnel_ConnectServer) error) *MockHandlerHandleTunnelCall {
+func (c *MockHandlerHandleTunnelCall) DoAndReturn(f func(context.Context, *api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
