@@ -24,7 +24,7 @@ func (p *preloadedSource) RecordSource(thread *starlark.Thread, name, projectPat
 
 func (p *preloadedSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref moduleRef) ([]byte, error) {
 	for _, module := range p.modules {
-		if ref.SourceName == module.SourceName && ref.File == module.File {
+		if ref.sourceName == module.SourceName && ref.file == module.File {
 			return module.Data, nil
 		}
 	}
