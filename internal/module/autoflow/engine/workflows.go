@@ -89,43 +89,35 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	src := &preloadedSource{
 		modules: input.Modules,
 	}
-	pr := w.print(ctx)
-	nowFunc := func() time.Time {
-		return workflow.Now(ctx)
-	}
+	log := workflow.GetLogger(ctx)
 	runtime, err := flow.NewRuntimeFromSource(context.Background(), flow.RuntimeOptions{
 		Source:      src,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
-		PrintFunc:   pr,
-		NowFunc:     nowFunc,
+		PrintFunc: func(t *starlark.Thread, msg string) {
+			log.Info(msg)
+		},
+		NowFunc: func() time.Time {
+			return workflow.Now(ctx)
+		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to load flow: %w", err)
+		return nil, fmt.Errorf("failed to create flow runtime: %w", err)
 	}
 
-	wf := newFlowContext(flowContextOptions{
+	fc := &flowContext{
 		ctx:              ctx,
 		activities:       w.activities,
 		workflowIDPrefix: input.WorkflowIdPrefix,
-		vars:             w.vars,
-	})
+	}
 	e, err := eventToDict(input.Event)
 	if err != nil {
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
-	args := starlark.Tuple{wf, e}
-	err = runtime.Execute(input.Event.Type, input.Handler, args)
+	err = runtime.Execute(input.Event.Type, input.Handler, fc, w.vars, e)
 	if err != nil {
 		return nil, err
 	}
 
 	return &RunEventHandlerWorkflowOutput{}, nil
-}
-
-func (w *workflowState) print(ctx workflow.Context) func(*starlark.Thread, string) {
-	log := workflow.GetLogger(ctx)
-	return func(thread *starlark.Thread, msg string) {
-		log.Info(msg)
-	}
 }

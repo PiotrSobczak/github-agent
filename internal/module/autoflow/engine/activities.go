@@ -27,14 +27,15 @@ type RepoInfoCacheKey struct {
 
 func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input *LoadAllEventHandlersActivityInput) (*LoadAllEventHandlersActivityOutput, error) {
 	recSrc := newRecordingSource(a.source)
-	printFunc := a.print(ctx)
-	nowFunc := time.Now
+	log := activity.GetLogger(ctx)
 	runtime, err := flow.NewRuntimeFromSource(ctx, flow.RuntimeOptions{
 		Source:      recSrc,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
-		PrintFunc:   printFunc,
-		NowFunc:     nowFunc,
+		PrintFunc: func(t *starlark.Thread, msg string) {
+			log.Info(msg)
+		},
+		NowFunc: time.Now,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to load flow: %w", err)
@@ -87,11 +88,4 @@ func (a *activityState) HTTPDoActivity(ctx context.Context, input *HttpDoActivit
 		Header:     httpHeaderToValuesMap(resp.Header),
 		Body:       data,
 	}, nil
-}
-
-func (a *activityState) print(ctx context.Context) func(*starlark.Thread, string) {
-	log := activity.GetLogger(ctx)
-	return func(thread *starlark.Thread, msg string) {
-		log.Info(msg)
-	}
 }

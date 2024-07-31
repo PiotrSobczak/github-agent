@@ -137,7 +137,7 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 	return handlers, nil
 }
 
-func (r *Runtime) Execute(eventType string, eventHandlerID uint32, args starlark.Tuple) error {
+func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHandlerContext, vars starlark.StringDict, event *starlark.Dict) error {
 	handlers := r.state.eventHandlers[eventType]
 	if int(eventHandlerID) >= len(handlers) {
 		return fmt.Errorf("internal error: want to run handler %d, but loaded only %d", eventHandlerID, len(handlers))
@@ -156,6 +156,8 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, args starlark
 	})
 	h := handlers[eventHandlerID]
 
+	m := &eventHandlerContextModule{ctx: ctx, vars: vars}
+	args := starlark.Tuple{m.toStarlarkModule(), event}
 	ret, err := starlark.Call(thread, h.handler, args, nil)
 	if err != nil {
 		return fmt.Errorf("handler failed: %w", err)
