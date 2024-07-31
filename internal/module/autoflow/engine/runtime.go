@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -138,4 +139,33 @@ func (r *runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 		handlers = append(handlers, id)
 	}
 	return handlers, nil
+}
+
+func (r *runtime) Execute(eventType string, eventHandlerID uint32, args starlark.Tuple) error {
+	handlers := r.ExtractEventHandlers(eventType)
+	if int(eventHandlerID) >= len(handlers) {
+		return fmt.Errorf("internal error: want to run handler %d, but loaded only %d", eventHandlerID, len(handlers))
+	}
+
+	thread := &starlark.Thread{
+		Name:  fmt.Sprintf("Handler %d", eventHandlerID),
+		Print: r.opts.printFunc,
+		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
+			// load() can only be a top-level statement so cannot occur while running a Starlark function.
+			return nil, fmt.Errorf("unexpected load(%s) call", module)
+		},
+	}
+	startime.SetNow(thread, func() (time.Time, error) {
+		return r.opts.nowFunc(), nil
+	})
+	h := handlers[eventHandlerID]
+
+	ret, err := starlark.Call(thread, h.handler, args, nil)
+	if err != nil {
+		return fmt.Errorf("handler failed: %w", err)
+	}
+	if ret != starlark.None {
+		return errors.New("handler must not return anything")
+	}
+	return nil
 }

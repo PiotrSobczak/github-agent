@@ -2,11 +2,9 @@ package engine
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
-	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/workflow"
@@ -105,23 +103,6 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		return nil, fmt.Errorf("failed to load flow: %w", err)
 	}
 
-	handlers := runtime.ExtractEventHandlers(input.Event.Type)
-	if int(input.Handler) >= len(handlers) {
-		return nil, fmt.Errorf("internal error: want to run handler %d, but loaded only %d", input.Handler, len(handlers))
-	}
-
-	thread := &starlark.Thread{
-		Name:  fmt.Sprintf("Handler %d", input.Handler),
-		Print: pr,
-		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-			// load() can only be a top-level statement so cannot occur while running a Starlark function.
-			return nil, fmt.Errorf("unexpected load(%s) call", module)
-		},
-	}
-	startime.SetNow(thread, func() (time.Time, error) {
-		return nowFunc(), nil
-	})
-	h := handlers[input.Handler]
 	wf := newFlowContext(flowContextOptions{
 		ctx:              ctx,
 		activities:       w.activities,
@@ -133,13 +114,9 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
 	args := starlark.Tuple{wf, e}
-
-	ret, err := starlark.Call(thread, h.handler, args, nil)
+	err = runtime.Execute(input.Event.Type, input.Handler, args)
 	if err != nil {
-		return nil, fmt.Errorf("handler failed: %w", err)
-	}
-	if ret != starlark.None {
-		return nil, errors.New("handler must not return anything")
+		return nil, err
 	}
 
 	return &RunEventHandlerWorkflowOutput{}, nil
