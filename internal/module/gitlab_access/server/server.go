@@ -14,7 +14,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedGitlabAccessServer
+	rpc.UnsafeGitlabAccessServer
 	gitLabClient gitlab.ClientInterface
 }
 

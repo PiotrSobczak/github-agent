@@ -12,7 +12,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedReverseTunnelServer
+	rpc.UnsafeReverseTunnelServer
 	tunnelHandler          router.Handler
 	getAgentInfoPollConfig retry.PollConfigFactory
 }

@@ -8,7 +8,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedReverseTunnelServer
+	rpc.UnsafeReverseTunnelServer
 	registry *router.Registry
 }
 
