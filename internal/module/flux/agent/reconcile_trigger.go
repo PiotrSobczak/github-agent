@@ -9,8 +9,6 @@ import (
 	"regexp"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/client-go/rest"
 )
 
 const (
@@ -62,25 +60,4 @@ func (t *gitRepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPa
 		return fmt.Errorf("trigger to %q returned status %q", u.String(), resp.Status)
 	}
 	return nil
-}
-
-// This is a copy from k8s.io/client-go/rest/url_utils.go
-
-// defaultServerURLFor is shared between IsConfigTransportTLS and RESTClientFor. It
-// requires Host and Version to be set prior to being called.
-func defaultServerURLFor(config *rest.Config) (*url.URL, string, error) {
-	// TODO: move the default to secure when the apiserver supports TLS by default
-	// config.Insecure is taken to mean "I want HTTPS but don't bother checking the certs against a CA."
-	hasCA := len(config.CAFile) != 0 || len(config.CAData) != 0
-	hasCert := len(config.CertFile) != 0 || len(config.CertData) != 0
-	defaultTLS := hasCA || hasCert || config.Insecure
-	host := config.Host
-	if host == "" {
-		host = "localhost"
-	}
-
-	if config.GroupVersion != nil {
-		return rest.DefaultServerURL(host, config.APIPath, *config.GroupVersion, defaultTLS)
-	}
-	return rest.DefaultServerURL(host, config.APIPath, schema.GroupVersion{}, defaultTLS)
 }
