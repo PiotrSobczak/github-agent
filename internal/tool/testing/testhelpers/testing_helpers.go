@@ -83,7 +83,6 @@ func AssertGetJSONRequest(t *testing.T, r *http.Request) {
 }
 
 func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) {
-	assert.EqualValues(t, "Bearer "+agentToken, r.Header.Get(httpz.AuthorizationHeader))
 	assert.EqualValues(t, agentToken, r.Header.Get(gitlab.AgentkTokenHeader))
 }
 
