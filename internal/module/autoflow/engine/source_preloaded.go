@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"go.starlark.net/starlark"
 )
 
 var (
-	_ source = (*preloadedSource)(nil)
+	_ flow.Source = (*preloadedSource)(nil)
 )
 
 type preloadedSource struct {
@@ -22,9 +23,9 @@ func (p *preloadedSource) RecordSource(thread *starlark.Thread, name, projectPat
 	return nil
 }
 
-func (p *preloadedSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref moduleRef) ([]byte, error) {
+func (p *preloadedSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref flow.ModuleRef) ([]byte, error) {
 	for _, module := range p.modules {
-		if ref.sourceName == module.SourceName && ref.file == module.File {
+		if ref.SourceName == module.SourceName && ref.File == module.File {
 			return module.Data, nil
 		}
 	}

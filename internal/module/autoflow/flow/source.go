@@ -1,4 +1,4 @@
-package engine
+package flow
 
 import (
 	"context"
@@ -14,21 +14,21 @@ var (
 	moduleNameRegex = regexp.MustCompile(`^(?:@(\w+)/|)?(.+)$`)
 )
 
-type moduleRef struct {
-	// sourceName is the name of the source to use to fetch this module.
+type ModuleRef struct {
+	// SourceName is the name of the source to use to fetch this module.
 	// Empty string means the entrypoint project.
-	sourceName string
-	file       string
+	SourceName string
+	File       string
 }
 
-func (r moduleRef) String() string {
-	if r.sourceName == "" {
-		return r.file
+func (r ModuleRef) String() string {
+	if r.SourceName == "" {
+		return r.File
 	}
-	return "@" + r.sourceName + "/" + r.file
+	return "@" + r.SourceName + "/" + r.File
 }
 
-type source interface {
+type Source interface {
 	// SetupThreadLocal configures thread local variables for this source.
 	// projectPath is GitLab project path of the entrypoint project.
 	SetupThreadLocal(thread *starlark.Thread, projectPath string)
@@ -39,13 +39,13 @@ type source interface {
 	// - <commit id> for commits
 	// - empty string or HEAD to use the default branch.
 	RecordSource(thread *starlark.Thread, name, projectPath, fullGitRef string) error
-	LoadFile(ctx context.Context, thread *starlark.Thread, ref moduleRef) ([]byte, error)
+	LoadFile(ctx context.Context, thread *starlark.Thread, ref ModuleRef) ([]byte, error)
 }
 
-func parseModuleRef(rootPath, module string) (moduleRef, error) {
+func parseModuleRef(rootPath, module string) (ModuleRef, error) {
 	m := moduleNameRegex.FindStringSubmatch(module)
 	if m == nil {
-		return moduleRef{}, fmt.Errorf("invalid module: %s", module)
+		return ModuleRef{}, fmt.Errorf("invalid module: %s", module)
 	}
 	src := m[1]
 	file := m[2]
@@ -62,8 +62,8 @@ func parseModuleRef(rootPath, module string) (moduleRef, error) {
 	} else {
 		file = path.Clean(file)
 	}
-	return moduleRef{
-		sourceName: src,
-		file:       file,
+	return ModuleRef{
+		SourceName: src,
+		File:       file,
 	}, nil
 }

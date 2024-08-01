@@ -2,11 +2,10 @@ package engine
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
-	startime "go.starlark.net/lib/time"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"go.starlark.net/starlark"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/workflow"
@@ -14,7 +13,6 @@ import (
 
 // workflowState holds shared state that is used by all Temporal workflows.
 type workflowState struct {
-	universe   *universe
 	activities *activityState
 	vars       starlark.StringDict
 }
@@ -91,65 +89,35 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	src := &preloadedSource{
 		modules: input.Modules,
 	}
-	pr := w.print(ctx)
-	nowFunc := func() time.Time {
-		return workflow.Now(ctx)
-	}
-	st, err := w.universe.LoadFlow(context.Background(), loadFlowOptions{
-		src:         src,
-		projectPath: input.FlowProject.FullPath,
-		entrypoint:  input.Entrypoint,
-		printFunc:   pr,
-		nowFunc:     nowFunc,
+	log := workflow.GetLogger(ctx)
+	runtime, err := flow.NewRuntimeFromSource(context.Background(), flow.RuntimeOptions{
+		Source:      src,
+		ProjectPath: input.FlowProject.FullPath,
+		Entrypoint:  input.Entrypoint,
+		PrintFunc: func(t *starlark.Thread, msg string) {
+			log.Info(msg)
+		},
+		NowFunc: func() time.Time {
+			return workflow.Now(ctx)
+		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to load flow: %w", err)
+		return nil, fmt.Errorf("failed to create flow runtime: %w", err)
 	}
 
-	handlers := st.eventHandlers[input.Event.Type]
-
-	if int(input.Handler) >= len(handlers) {
-		return nil, fmt.Errorf("internal error: want to run handler %d, but loaded only %d", input.Handler, len(handlers))
-	}
-
-	thread := &starlark.Thread{
-		Name:  fmt.Sprintf("Handler %d", input.Handler),
-		Print: pr,
-		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-			// load() can only be a top-level statement so cannot occur while running a Starlark function.
-			return nil, fmt.Errorf("unexpected load(%s) call", module)
-		},
-	}
-	startime.SetNow(thread, func() (time.Time, error) {
-		return nowFunc(), nil
-	})
-	h := handlers[input.Handler]
-	wf := newFlowContext(flowContextOptions{
+	fc := &flowContext{
 		ctx:              ctx,
 		activities:       w.activities,
 		workflowIDPrefix: input.WorkflowIdPrefix,
-		vars:             w.vars,
-	})
+	}
 	e, err := eventToDict(input.Event)
 	if err != nil {
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
-	args := starlark.Tuple{wf, e}
-
-	ret, err := starlark.Call(thread, h.handler, args, nil)
+	err = runtime.Execute(input.Event.Type, input.Handler, fc, w.vars, e)
 	if err != nil {
-		return nil, fmt.Errorf("handler failed: %w", err)
-	}
-	if ret != starlark.None {
-		return nil, errors.New("handler must not return anything")
+		return nil, err
 	}
 
 	return &RunEventHandlerWorkflowOutput{}, nil
-}
-
-func (w *workflowState) print(ctx workflow.Context) func(*starlark.Thread, string) {
-	log := workflow.GetLogger(ctx)
-	return func(thread *starlark.Thread, msg string) {
-		log.Info(msg)
-	}
 }

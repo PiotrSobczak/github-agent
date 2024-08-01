@@ -1,10 +1,9 @@
-package engine
+package flow
 
 import (
 	"fmt"
 
 	"go.starlark.net/starlark"
-	"go.temporal.io/sdk/workflow"
 )
 
 const (
@@ -13,49 +12,58 @@ const (
 )
 
 var (
-	_ starlark.Callable = (*future)(nil)
+	_ starlark.Callable = (*FutureType)(nil)
 )
+
+type Future interface {
+	// TODO: support getting values out of it
+	Get() error
+
+	Unwrap() any
+}
 
 // TODO implement IsReady() bool?
 // TODO implement a way to get with a timeout? Or just use selector?
 
-type future struct {
-	ctx    workflow.Context
-	future workflow.Future
+type FutureType struct {
+	f Future
 }
 
-func (f *future) String() string {
+func (f *FutureType) Unwrap() any {
+	return f.f.Unwrap()
+}
+
+func (f *FutureType) String() string {
 	return fmt.Sprintf("<%s>", f.Name())
 }
 
-func (f *future) Type() string {
+func (f *FutureType) Type() string {
 	return futureType
 }
 
-func (f *future) Freeze() {
+func (f *FutureType) Freeze() {
 }
 
-func (f *future) Truth() starlark.Bool {
+func (f *FutureType) Truth() starlark.Bool {
 	return starlark.True
 }
 
-func (f *future) Hash() (uint32, error) {
+func (f *FutureType) Hash() (uint32, error) {
 	return 0, fmt.Errorf("unhashable: %s", f.Type())
 }
 
-func (f *future) Name() string {
+func (f *FutureType) Name() string {
 	return futureName
 }
 
-func (f *future) CallInternal(thread *starlark.Thread, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+func (f *FutureType) CallInternal(thread *starlark.Thread, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	if len(args) > 0 {
 		return nil, fmt.Errorf("%s: unexpected positional arguments", f.Name())
 	}
 	if len(kwargs) > 0 {
 		return nil, fmt.Errorf("%s: unexpected keyword arguments", f.Name())
 	}
-	//var res starlark.Value
-	err := f.future.Get(f.ctx, nil) // TODO support getting values out of it
+	err := f.f.Get()
 	if err != nil {
 		return nil, err
 	}

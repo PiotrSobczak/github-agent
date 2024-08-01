@@ -1,0 +1,36 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "flow",
+    srcs = [
+        "event_handler_context.go",
+        "loader.go",
+        "predeclared_on_event.go",
+        "predeclared_source.go",
+        "runtime.go",
+        "source.go",
+        "type_future.go",
+        "type_receive_channel.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "@net_starlark_go//lib/json",
+        "@net_starlark_go//lib/math",
+        "@net_starlark_go//lib/time",
+        "@net_starlark_go//starlark",
+        "@net_starlark_go//starlarkstruct",
+        "@net_starlark_go//syntax",
+    ],
+)
+
+go_custom_test(
+    name = "flow_test",
+    srcs = ["source_test.go"],
+    embed = [":flow"],
+    deps = [
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+    ],
+)
