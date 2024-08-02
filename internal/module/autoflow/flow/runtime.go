@@ -136,10 +136,7 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 				Print: func(thread *starlark.Thread, msg string) {
 					r.opts.Builtins.Print(msg)
 				},
-				Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-					// load() can only be a top-level statement so cannot occur while running a Starlark function.
-					return nil, fmt.Errorf("unexpected load(%s) call", module)
-				},
+				Load: unexpectedLoad,
 			}
 			startime.SetNow(thread, func() (time.Time, error) {
 				return r.opts.Builtins.Now(), nil
@@ -172,10 +169,7 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 		Print: func(thread *starlark.Thread, msg string) {
 			r.opts.Builtins.Print(msg)
 		},
-		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-			// load() can only be a top-level statement so cannot occur while running a Starlark function.
-			return nil, fmt.Errorf("unexpected load(%s) call", module)
-		},
+		Load: unexpectedLoad,
 	}
 	startime.SetNow(thread, func() (time.Time, error) {
 		return r.opts.Builtins.Now(), nil
@@ -192,4 +186,8 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 		return errors.New("handler must not return anything")
 	}
 	return nil
+}
+
+func unexpectedLoad(thread *starlark.Thread, module string) (starlark.StringDict, error) {
+	return nil, fmt.Errorf("unexpected load(%s) call", module)
 }
