@@ -128,6 +128,7 @@ message CiAccessProjectCF {
   CiAccessAsCF access_as = 3  [json_name = "access_as"];
   repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
+  bool protected_branches_only = 6 [json_name = "protected_branches_only"];
 }
 
 message CiAccessGroupCF {
@@ -136,6 +137,7 @@ message CiAccessGroupCF {
   CiAccessAsCF access_as = 3  [json_name = "access_as"];
   repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
+  bool protected_branches_only = 6 [json_name = "protected_branches_only"];
 }
 
 message CiAccessAsCF {
