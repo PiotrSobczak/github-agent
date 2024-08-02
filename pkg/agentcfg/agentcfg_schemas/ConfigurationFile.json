@@ -170,6 +170,9 @@
                 "annotations": {
                     "additionalProperties": true,
                     "type": "object"
+                },
+                "protected_branches_only": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
@@ -196,6 +199,9 @@
                 "annotations": {
                     "additionalProperties": true,
                     "type": "object"
+                },
+                "protected_branches_only": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,

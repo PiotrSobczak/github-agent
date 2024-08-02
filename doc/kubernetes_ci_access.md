@@ -34,6 +34,7 @@ ci_access:
       environments:
         - staging
         - review/*
+      protected_branches_only: false
       access_as:
         agent: {}
         impersonate:
@@ -54,6 +55,7 @@ ci_access:
     - id: group2/group2-1
       default_namespace: ...
       environments: ...
+      protected_branches_only: ...
       access_as: ...
 ```
 
@@ -67,8 +69,10 @@ per GitLab Agent that this CI job is allowed to access.
 
 The `ci_access.projects[].default_namespace` specifies the namespace for the context used in the CI/CD tunnel. Omitting `default_namespace` does not set a namespace in the context.
 
-`ci_access.projects[].environments[]` restricts agent usage to CI jobs that deploy to a matching
-[environment](https://docs.gitlab.com/ee/ci/environments/). See [Branch and Environment restrictions](#branch-and-environment-restrictions).
+`ci_access.projects[].environments[]` and `ci_access.groups[].environments` restrict agent usage to CI jobs that deploy to a matching
+[environment](https://docs.gitlab.com/ee/ci/environments/). See [Environment restrictions](#environment-restrictions).
+
+`ci_access.projects[].protected_branches_only` and `ci_access.grouops[].protected_branches_only` restrict agent usage to CI jobs that run on [protected branches](https://docs.gitlab.com/ee/user/project/protected_branches.html). See [Branch restrictions](#branch-restrictions).
 
 If the project, where the CI job is running, has certificate-based integration configured, then the generated
 configuration file contains contexts for both integrations. This allows users to use both integration
@@ -110,7 +114,7 @@ https://gitlab.com/gitlab-org/gitlab/-/issues/330591 and is initially out of sco
   - `<CI_JOB_TOKEN>` is the value of the
     [`CI_JOB_TOKEN`](https://docs.gitlab.com/ee/user/project/new_ci_build_permissions_model.html#job-token) variable.
 
-### Branch and Environment restrictions
+### Environment restrictions
 
 When `ci_access.projects[].environments[]` is present in an agent's configuration, only CI jobs that deploy
 to a matching [environment](https://docs.gitlab.com/ee/ci/environments/) are allowed to use the agent.
@@ -126,6 +130,36 @@ Environments can also be specified at the group level with `ci_access.groups[].e
 authorized multiple times (for example, at both the project and group level), only the most specific configuration
 is used and environment entries are not merged. See [`/api/v4/job/allowed_agents` API](#apiv4joballowed_agents-api)
 for details on configuration specificity.
+
+### Branch restrictions
+
+When `ci_access.projects[].protected_branches_only` or `ci_access.grouops[].protected_branches_only` are set to `true`,
+only CI Jobs running on `protected branches` are allowed to use the agent.
+
+The default value is `false`, allowing CI jobs on `protected` and `unprotected` branches to access the agent.
+Branch restrictions can be combined with [environment restrictions](#environment-restrictions).
+
+If a project is authorized multiple times (for example, at both the project and group level), only the most specific
+configuration is used and environment entries are not merged. See
+[`/api/v4/job/allowed_agents` API](#apiv4joballowed_agents-api) for details on configuration specificity.
+
+As an example, the following configuration would allow access on `unprotected` branches in `example/my-project`,
+even though the agent is configured to only allow access on `protected` branches for the `example` group:
+
+```yaml
+# .gitlab/agents/my-agent/config.yaml
+ci_access:
+  project:
+    - id: example/my-project # NOTE: project of the group below
+      protected_branches_only: false # This configuration supersedes the configuration on group level
+      environments:
+        - dev
+  groups:
+    - id: example
+      protected_branches_only: true
+      environments:
+        - dev
+```
 
 ### Identifiers
 
