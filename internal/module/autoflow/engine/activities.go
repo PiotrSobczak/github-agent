@@ -10,7 +10,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"go.starlark.net/starlark"
 	"go.temporal.io/sdk/activity"
 )
 
@@ -32,10 +31,14 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 		Source:      recSrc,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
-		PrintFunc: func(t *starlark.Thread, msg string) {
-			log.Info(msg)
+		Builtins: &flowBuiltins{
+			printFunc: func(msg string) {
+				log.Info(msg)
+			},
+			nowFunc: func() time.Time {
+				return time.Now()
+			},
 		},
-		NowFunc: time.Now,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to load flow: %w", err)

@@ -69,8 +69,7 @@ func NewRuntimeFromPreloadedSource(ctx context.Context, opts PreloadedRuntimeOpt
 	return NewRuntimeFromSource(ctx, RuntimeOptions{
 		ProjectPath: opts.ProjectPath,
 		Entrypoint:  opts.Entrypoint,
-		PrintFunc:   opts.PrintFunc,
-		NowFunc:     opts.NowFunc,
+		Builtins:    opts.Builtins,
 
 		Source: &preloadedSource{
 			modules: opts.Modules,
@@ -81,8 +80,7 @@ func NewRuntimeFromPreloadedSource(ctx context.Context, opts PreloadedRuntimeOpt
 type PreloadedRuntimeOptions struct {
 	ProjectPath string
 	Entrypoint  string
-	PrintFunc   func(*starlark.Thread, string)
-	NowFunc     func() time.Time
+	Builtins    Builtins
 
 	Modules []ModuleSource
 }
@@ -90,8 +88,7 @@ type PreloadedRuntimeOptions struct {
 type RuntimeOptions struct {
 	ProjectPath string
 	Entrypoint  string
-	PrintFunc   func(*starlark.Thread, string)
-	NowFunc     func() time.Time
+	Builtins    Builtins
 
 	Source Source
 }
@@ -103,9 +100,11 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runt
 		handlers: map[string][]eventHandler{},
 	}
 	opts := loaderOptions{
-		Source:      lfo.Source,
-		Print:       lfo.PrintFunc,
-		Now:         lfo.NowFunc,
+		Source: lfo.Source,
+		Print: func(thread *starlark.Thread, msg string) {
+			lfo.Builtins.Print(msg)
+		},
+		Now:         lfo.Builtins.Now,
 		Predeclared: r.predeclared,
 		Locals: map[string]any{
 			localOnEventState: oes,
@@ -133,15 +132,14 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 			id = string(idStar)
 		case *starlark.Function:
 			thread := &starlark.Thread{
-				Name:  fmt.Sprintf("Construct workflow ID for handler %d", i),
-				Print: r.opts.PrintFunc,
-				Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-					// load() can only be a top-level statement so cannot occur while running a Starlark function.
-					return nil, fmt.Errorf("unexpected load(%s) call", module)
+				Name: fmt.Sprintf("Construct workflow ID for handler %d", i),
+				Print: func(thread *starlark.Thread, msg string) {
+					r.opts.Builtins.Print(msg)
 				},
+				Load: unexpectedLoad,
 			}
 			startime.SetNow(thread, func() (time.Time, error) {
-				return r.opts.NowFunc(), nil
+				return r.opts.Builtins.Now(), nil
 			})
 			ret, err := starlark.Call(thread, idStar, starlark.Tuple{event}, nil)
 			if err != nil {
@@ -167,15 +165,14 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 	}
 
 	thread := &starlark.Thread{
-		Name:  fmt.Sprintf("Handler %d", eventHandlerID),
-		Print: r.opts.PrintFunc,
-		Load: func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-			// load() can only be a top-level statement so cannot occur while running a Starlark function.
-			return nil, fmt.Errorf("unexpected load(%s) call", module)
+		Name: fmt.Sprintf("Handler %d", eventHandlerID),
+		Print: func(thread *starlark.Thread, msg string) {
+			r.opts.Builtins.Print(msg)
 		},
+		Load: unexpectedLoad,
 	}
 	startime.SetNow(thread, func() (time.Time, error) {
-		return r.opts.NowFunc(), nil
+		return r.opts.Builtins.Now(), nil
 	})
 	h := handlers[eventHandlerID]
 
@@ -189,4 +186,8 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 		return errors.New("handler must not return anything")
 	}
 	return nil
+}
+
+func unexpectedLoad(thread *starlark.Thread, module string) (starlark.StringDict, error) {
+	return nil, fmt.Errorf("unexpected load(%s) call", module)
 }

@@ -15,6 +15,7 @@ go_library(
         "activities.go",
         "engine.go",
         "engine.pb.go",
+        "flow_builtins.go",
         "flow_context.go",
         "source_gitaly.go",
         "source_recording.go",

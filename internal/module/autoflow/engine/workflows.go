@@ -102,11 +102,13 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		Modules:     fms,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
-		PrintFunc: func(t *starlark.Thread, msg string) {
-			log.Info(msg)
-		},
-		NowFunc: func() time.Time {
-			return workflow.Now(ctx)
+		Builtins: &flowBuiltins{
+			printFunc: func(msg string) {
+				log.Info(msg)
+			},
+			nowFunc: func() time.Time {
+				return workflow.Now(ctx)
+			},
 		},
 	})
 	if err != nil {

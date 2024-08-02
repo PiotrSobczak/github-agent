@@ -4,6 +4,8 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "flow",
     srcs = [
+        "builtins.go",
+        "doc.go",
         "event_handler_context.go",
         "loader.go",
         "predeclared_on_event.go",
@@ -28,10 +30,18 @@ go_library(
 
 go_custom_test(
     name = "flow_test",
-    srcs = ["source_test.go"],
+    srcs = [
+        "builtins_mock_for_test.go",
+        "event_handler_context_mock_for_test.go",
+        "runtime_test.go",
+        "source_test.go",
+    ],
     embed = [":flow"],
     deps = [
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
+        "@net_starlark_go//lib/time",
+        "@net_starlark_go//starlark",
+        "@org_uber_go_mock//gomock",
     ],
 )
