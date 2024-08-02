@@ -37,10 +37,9 @@ func newRuntimeConfig() *runtimeConfig {
 	return &runtimeConfig{
 		fileOpts: fileOpts,
 		predeclared: starlark.StringDict{
-			timeBuiltin: startime.Module,
-			jsonBuiltin: starjson.Module,
-			mathBuiltin: starmath.Module,
-			//attrBuiltin:    attrInstance,
+			timeBuiltin:    startime.Module,
+			jsonBuiltin:    starjson.Module,
+			mathBuiltin:    starmath.Module,
 			onEventBuiltin: starlark.NewBuiltin(onEventBuiltin, onEventBuiltinFunc),
 			sourceBuiltin:  starlark.NewBuiltin(sourceBuiltin, sourceBuiltinFunc),
 		},
@@ -53,6 +52,7 @@ type Runtime struct {
 }
 
 type runtimeState struct {
+	modules       []ModuleSource
 	eventHandlers map[string][]eventHandler
 }
 
@@ -96,11 +96,12 @@ type RuntimeOptions struct {
 // loadFlow is used from workflows and from activities so must be extra explicit about what inputs it takes
 // and what objects it uses.
 func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runtimeState, error) {
+	recSrc := newRecordingSource(lfo.Source)
 	oes := &onEventState{
 		handlers: map[string][]eventHandler{},
 	}
 	opts := loaderOptions{
-		Source: lfo.Source,
+		Source: recSrc,
 		Print: func(thread *starlark.Thread, msg string) {
 			lfo.Builtins.Print(msg)
 		},
@@ -108,7 +109,7 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runt
 		Predeclared: r.predeclared,
 		Locals: map[string]any{
 			localOnEventState: oes,
-			localSource:       lfo.Source,
+			localSource:       recSrc,
 		},
 		FileOptions: r.fileOpts,
 	}
@@ -119,7 +120,12 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runt
 
 	return &runtimeState{
 		eventHandlers: oes.handlers,
+		modules:       recSrc.modules,
 	}, nil
+}
+
+func (r *Runtime) LoadedModules() []ModuleSource {
+	return r.state.modules
 }
 
 func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]string, error) {
@@ -131,25 +137,11 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 		case starlark.String:
 			id = string(idStar)
 		case *starlark.Function:
-			thread := &starlark.Thread{
-				Name: fmt.Sprintf("Construct workflow ID for handler %d", i),
-				Print: func(thread *starlark.Thread, msg string) {
-					r.opts.Builtins.Print(msg)
-				},
-				Load: unexpectedLoad,
-			}
-			startime.SetNow(thread, func() (time.Time, error) {
-				return r.opts.Builtins.Now(), nil
-			})
-			ret, err := starlark.Call(thread, idStar, starlark.Tuple{event}, nil)
+			var err error
+			id, err = r.evaluateEventHandlerName(i, idStar, starlark.Tuple{event})
 			if err != nil {
 				return nil, err
 			}
-			idStr, ok := ret.(starlark.String)
-			if !ok {
-				return nil, fmt.Errorf("workflow_id must return a string, got %T", ret)
-			}
-			id = string(idStr)
 		default:
 			return nil, fmt.Errorf("unexpected workflow_id type: %T", h.workflowID)
 		}
@@ -186,6 +178,31 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 		return errors.New("handler must not return anything")
 	}
 	return nil
+}
+
+func (r *Runtime) evaluateEventHandlerName(eventHandlerID int, f *starlark.Function, args starlark.Tuple) (string, error) {
+	thread := &starlark.Thread{
+		Name: fmt.Sprintf("Construct workflow ID for handler %d", eventHandlerID),
+		Print: func(thread *starlark.Thread, msg string) {
+			r.opts.Builtins.Print(msg)
+		},
+		Load: unexpectedLoad,
+	}
+	startime.SetNow(thread, func() (time.Time, error) {
+		return r.opts.Builtins.Now(), nil
+	})
+	ret, err := starlark.Call(thread, f, args, nil)
+	if err != nil {
+		return "", err
+	}
+
+	idStr, ok := ret.(starlark.String)
+	if !ok {
+		return "", fmt.Errorf("workflow_id must return a string, got %T", ret)
+	}
+	id := string(idStr)
+
+	return id, nil
 }
 
 func unexpectedLoad(thread *starlark.Thread, module string) (starlark.StringDict, error) {

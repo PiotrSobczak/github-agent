@@ -1,22 +1,21 @@
-package engine
+package flow
 
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"go.starlark.net/starlark"
 )
 
 var (
-	_ flow.Source = (*recordingSource)(nil)
+	_ Source = (*recordingSource)(nil)
 )
 
 type recordingSource struct {
-	delegate flow.Source
-	modules  []*ModuleSource
+	delegate Source
+	modules  []ModuleSource
 }
 
-func newRecordingSource(delegate flow.Source) *recordingSource {
+func newRecordingSource(delegate Source) *recordingSource {
 	return &recordingSource{
 		delegate: delegate,
 	}
@@ -30,12 +29,12 @@ func (r *recordingSource) RecordSource(thread *starlark.Thread, name, projectPat
 	return r.delegate.RecordSource(thread, name, projectPath, fullGitRef)
 }
 
-func (r *recordingSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref flow.ModuleRef) ([]byte, error) {
+func (r *recordingSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref ModuleRef) ([]byte, error) {
 	data, err := r.delegate.LoadFile(ctx, thread, ref)
 	if err != nil {
 		return nil, err
 	}
-	r.modules = append(r.modules, &ModuleSource{
+	r.modules = append(r.modules, ModuleSource{
 		SourceName: ref.SourceName,
 		File:       ref.File,
 		Data:       data,

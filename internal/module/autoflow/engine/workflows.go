@@ -87,19 +87,11 @@ func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleE
 
 func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *RunEventHandlerWorkflowInput) (*RunEventHandlerWorkflowOutput, error) {
 	log := workflow.GetLogger(ctx)
-	fms := make([]flow.ModuleSource, len(input.Modules))
-	for i, m := range input.Modules {
-		fms[i] = flow.ModuleSource{
-			SourceName: m.SourceName,
-			File:       m.File,
-			Data:       m.Data,
-		}
-	}
 	// We are loading the flow runtime from preloaded modules,
 	// thus it's safe that this call is deterministic.
 	//workflowcheck:ignore
 	runtime, err := flow.NewRuntimeFromPreloadedSource(context.Background(), flow.PreloadedRuntimeOptions{
-		Modules:     fms,
+		Modules:     toFlowModuleSources(input.Modules),
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
 		Builtins: &flowBuiltins{
