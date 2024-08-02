@@ -65,12 +65,35 @@ func NewRuntimeFromSource(ctx context.Context, opts RuntimeOptions) (*Runtime, e
 	return &Runtime{opts: opts, state: state}, nil
 }
 
-type RuntimeOptions struct {
-	Source      Source
+func NewRuntimeFromPreloadedSource(ctx context.Context, opts PreloadedRuntimeOptions) (*Runtime, error) {
+	return NewRuntimeFromSource(ctx, RuntimeOptions{
+		ProjectPath: opts.ProjectPath,
+		Entrypoint:  opts.Entrypoint,
+		PrintFunc:   opts.PrintFunc,
+		NowFunc:     opts.NowFunc,
+
+		Source: &preloadedSource{
+			modules: opts.Modules,
+		},
+	})
+}
+
+type PreloadedRuntimeOptions struct {
 	ProjectPath string
 	Entrypoint  string
 	PrintFunc   func(*starlark.Thread, string)
 	NowFunc     func() time.Time
+
+	Modules []ModuleSource
+}
+
+type RuntimeOptions struct {
+	ProjectPath string
+	Entrypoint  string
+	PrintFunc   func(*starlark.Thread, string)
+	NowFunc     func() time.Time
+
+	Source Source
 }
 
 // loadFlow is used from workflows and from activities so must be extra explicit about what inputs it takes

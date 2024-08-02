@@ -86,12 +86,20 @@ func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleE
 }
 
 func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *RunEventHandlerWorkflowInput) (*RunEventHandlerWorkflowOutput, error) {
-	src := &preloadedSource{
-		modules: input.Modules,
-	}
 	log := workflow.GetLogger(ctx)
-	runtime, err := flow.NewRuntimeFromSource(context.Background(), flow.RuntimeOptions{
-		Source:      src,
+	fms := make([]flow.ModuleSource, len(input.Modules))
+	for i, m := range input.Modules {
+		fms[i] = flow.ModuleSource{
+			SourceName: m.SourceName,
+			File:       m.File,
+			Data:       m.Data,
+		}
+	}
+	// We are loading the flow runtime from preloaded modules,
+	// thus it's safe that this call is deterministic.
+	//workflowcheck:ignore
+	runtime, err := flow.NewRuntimeFromPreloadedSource(context.Background(), flow.PreloadedRuntimeOptions{
+		Modules:     fms,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
 		PrintFunc: func(t *starlark.Thread, msg string) {
@@ -114,6 +122,9 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	if err != nil {
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
+	// This call to runtime.Execute is "safe" to treat as deterministic,
+	// because that is what Flow / Starlark guarantees us.
+	//workflowcheck:ignore
 	err = runtime.Execute(input.Event.Type, input.Handler, fc, w.vars, e)
 	if err != nil {
 		return nil, err

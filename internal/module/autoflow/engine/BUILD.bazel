@@ -17,7 +17,6 @@ go_library(
         "engine.pb.go",
         "flow_context.go",
         "source_gitaly.go",
-        "source_preloaded.go",
         "source_recording.go",
         "tools.go",
         "workflows.go",
