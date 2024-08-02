@@ -131,25 +131,11 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 		case starlark.String:
 			id = string(idStar)
 		case *starlark.Function:
-			thread := &starlark.Thread{
-				Name: fmt.Sprintf("Construct workflow ID for handler %d", i),
-				Print: func(thread *starlark.Thread, msg string) {
-					r.opts.Builtins.Print(msg)
-				},
-				Load: unexpectedLoad,
-			}
-			startime.SetNow(thread, func() (time.Time, error) {
-				return r.opts.Builtins.Now(), nil
-			})
-			ret, err := starlark.Call(thread, idStar, starlark.Tuple{event}, nil)
+			var err error
+			id, err = r.evaluateEventHandlerName(i, idStar, starlark.Tuple{event})
 			if err != nil {
 				return nil, err
 			}
-			idStr, ok := ret.(starlark.String)
-			if !ok {
-				return nil, fmt.Errorf("workflow_id must return a string, got %T", ret)
-			}
-			id = string(idStr)
 		default:
 			return nil, fmt.Errorf("unexpected workflow_id type: %T", h.workflowID)
 		}
@@ -186,6 +172,31 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 		return errors.New("handler must not return anything")
 	}
 	return nil
+}
+
+func (r *Runtime) evaluateEventHandlerName(eventHandlerID int, f *starlark.Function, args starlark.Tuple) (string, error) {
+	thread := &starlark.Thread{
+		Name: fmt.Sprintf("Construct workflow ID for handler %d", eventHandlerID),
+		Print: func(thread *starlark.Thread, msg string) {
+			r.opts.Builtins.Print(msg)
+		},
+		Load: unexpectedLoad,
+	}
+	startime.SetNow(thread, func() (time.Time, error) {
+		return r.opts.Builtins.Now(), nil
+	})
+	ret, err := starlark.Call(thread, f, args, nil)
+	if err != nil {
+		return "", err
+	}
+
+	idStr, ok := ret.(starlark.String)
+	if !ok {
+		return "", fmt.Errorf("workflow_id must return a string, got %T", ret)
+	}
+	id := string(idStr)
+
+	return id, nil
 }
 
 func unexpectedLoad(thread *starlark.Thread, module string) (starlark.StringDict, error) {
