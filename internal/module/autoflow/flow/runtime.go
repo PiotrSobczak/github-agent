@@ -132,7 +132,7 @@ func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]s
 			id = string(idStar)
 		case *starlark.Function:
 			thread := &starlark.Thread{
-				Name:  fmt.Sprintf("Construct workflow ID for handler %d", i),
+				Name: fmt.Sprintf("Construct workflow ID for handler %d", i),
 				Print: func(thread *starlark.Thread, msg string) {
 					r.opts.Builtins.Print(msg)
 				},
@@ -168,7 +168,7 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 	}
 
 	thread := &starlark.Thread{
-		Name:  fmt.Sprintf("Handler %d", eventHandlerID),
+		Name: fmt.Sprintf("Handler %d", eventHandlerID),
 		Print: func(thread *starlark.Thread, msg string) {
 			r.opts.Builtins.Print(msg)
 		},
