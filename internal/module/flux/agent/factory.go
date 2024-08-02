@@ -24,6 +24,7 @@ import (
 	"k8s.io/client-go/dynamic/dynamicinformer"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/transport"
 )
@@ -79,7 +80,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	receiverClient := dynamicClient.Resource(notificationv1.GroupVersion.WithResource("receivers"))
 
-	kubeAPIURL, _, err := defaultServerURLFor(restConfig)
+	kubeAPIURL, _, err := rest.DefaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err
 	}

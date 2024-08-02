@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/textproto"
+	"slices"
 	"sort"
 	"time"
 
@@ -187,8 +188,7 @@ func protoToDictInternal(r protoreflect.Message) (*starlark.Dict, error) {
 	}
 
 	// Sort fields by their number to ensure deterministic insertion and iteration order.
-	// TODO use slices.Sort(numbers) with Go 1.21 https://pkg.go.dev/slices#Sort
-	sort.Slice(numbers, func(i, j int) bool { return numbers[i] < numbers[j] })
+	slices.Sort(numbers)
 
 	d := starlark.NewDict(len(numbers))
 

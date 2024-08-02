@@ -115,8 +115,6 @@ func WithJWT(withJWT bool) DoOption {
 func WithAgentToken(agentToken api.AgentToken) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
-		// TODO remove Authorization header in 17.3.
-		config.header[httpz.AuthorizationHeader] = []string{"Bearer " + string(agentToken)}
 		config.header[AgentkTokenHeader] = []string{string(agentToken)}
 		return nil
 	}
