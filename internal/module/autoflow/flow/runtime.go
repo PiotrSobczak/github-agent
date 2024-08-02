@@ -40,7 +40,6 @@ func newRuntimeConfig() *runtimeConfig {
 			timeBuiltin: startime.Module,
 			jsonBuiltin: starjson.Module,
 			mathBuiltin: starmath.Module,
-			//attrBuiltin:    attrInstance,
 			onEventBuiltin: starlark.NewBuiltin(onEventBuiltin, onEventBuiltinFunc),
 			sourceBuiltin:  starlark.NewBuiltin(sourceBuiltin, sourceBuiltinFunc),
 		},
