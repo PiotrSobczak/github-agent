@@ -30,7 +30,7 @@ const (
 )
 
 type server struct {
-	rpc.UnimplementedGitLabFluxServer
+	rpc.UnsafeGitLabFluxServer
 	serverAPI               modserver.API
 	notifiedCounter         otelmetric.Int64Counter
 	notifiedUsageCounter    usage_metrics.Counter

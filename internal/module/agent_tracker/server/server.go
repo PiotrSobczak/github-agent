@@ -11,7 +11,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedAgentTrackerServer
+	rpc.UnsafeAgentTrackerServer
 	agentQuerier agent_tracker.Querier
 }
 

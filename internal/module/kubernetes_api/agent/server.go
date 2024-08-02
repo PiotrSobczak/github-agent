@@ -24,7 +24,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedKubernetesApiServer
+	rpc.UnsafeKubernetesApiServer
 	validator  prototool.Validator
 	restConfig *rest.Config
 	baseURL    *url.URL

@@ -19,7 +19,7 @@ func newServer(publishEvent PublishEvent) *server {
 }
 
 type server struct {
-	rpc.UnimplementedNotificationsServer
+	rpc.UnsafeNotificationsServer
 	publishEvent PublishEvent
 }
 

@@ -27,7 +27,7 @@ func (e RegisterAgentEvent) DeduplicateKey() string {
 }
 
 type server struct {
-	rpc.UnimplementedAgentRegistrarServer
+	rpc.UnsafeAgentRegistrarServer
 	agentRegisterer           agent_tracker.ExpiringRegisterer
 	registerAgentEventTracker event_tracker.EventsInterface
 }
@@ -43,8 +43,8 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	}
 
 	// If GitRef is not set, use CommitId for backward compatibility
-	if req.AgentMeta.CommitId != "" && req.AgentMeta.GitRef == "" { //nolint:staticcheck
-		req.AgentMeta.GitRef = req.AgentMeta.CommitId //nolint:staticcheck
+	if req.AgentMeta.CommitId != "" && req.AgentMeta.GitRef == "" { //nolint:staticcheck,nolintlint
+		req.AgentMeta.GitRef = req.AgentMeta.CommitId //nolint:staticcheck,nolintlint
 	}
 
 	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{

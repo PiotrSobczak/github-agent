@@ -30,7 +30,7 @@ var (
 )
 
 type server struct {
-	rpc.UnimplementedConfigurationProjectServer
+	rpc.UnsafeConfigurationProjectServer
 	gitaly gitaly.PoolInterface
 }
 

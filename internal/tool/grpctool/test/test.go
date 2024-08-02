@@ -11,7 +11,7 @@ var (
 )
 
 type GRPCTestingServer struct {
-	UnimplementedTestingServer
+	UnsafeTestingServer
 	UnaryFunc     func(context.Context, *Request) (*Response, error)
 	StreamingFunc func(grpc.BidiStreamingServer[Request, Response]) error
 }

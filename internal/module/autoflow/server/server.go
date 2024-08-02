@@ -12,7 +12,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedAutoFlowServer
+	rpc.UnsafeAutoFlowServer
 	log       *slog.Logger
 	serverAPI modserver.API
 	flowEng   *engine.Engine

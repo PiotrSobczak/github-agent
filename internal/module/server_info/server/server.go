@@ -8,7 +8,7 @@ import (
 )
 
 type server struct {
-	rpc.UnimplementedServerInfoServer
+	rpc.UnsafeServerInfoServer
 
 	info *server_info.ServerInfo
 }
