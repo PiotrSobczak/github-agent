@@ -4,6 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "flow",
     srcs = [
+        "builtins.go",
         "event_handler_context.go",
         "loader.go",
         "predeclared_on_event.go",
