@@ -37,9 +37,9 @@ func newRuntimeConfig() *runtimeConfig {
 	return &runtimeConfig{
 		fileOpts: fileOpts,
 		predeclared: starlark.StringDict{
-			timeBuiltin: startime.Module,
-			jsonBuiltin: starjson.Module,
-			mathBuiltin: starmath.Module,
+			timeBuiltin:    startime.Module,
+			jsonBuiltin:    starjson.Module,
+			mathBuiltin:    starmath.Module,
 			onEventBuiltin: starlark.NewBuiltin(onEventBuiltin, onEventBuiltinFunc),
 			sourceBuiltin:  starlark.NewBuiltin(sourceBuiltin, sourceBuiltinFunc),
 		},
@@ -52,6 +52,7 @@ type Runtime struct {
 }
 
 type runtimeState struct {
+	modules       []ModuleSource
 	eventHandlers map[string][]eventHandler
 }
 
@@ -95,11 +96,12 @@ type RuntimeOptions struct {
 // loadFlow is used from workflows and from activities so must be extra explicit about what inputs it takes
 // and what objects it uses.
 func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runtimeState, error) {
+	recSrc := newRecordingSource(lfo.Source)
 	oes := &onEventState{
 		handlers: map[string][]eventHandler{},
 	}
 	opts := loaderOptions{
-		Source: lfo.Source,
+		Source: recSrc,
 		Print: func(thread *starlark.Thread, msg string) {
 			lfo.Builtins.Print(msg)
 		},
@@ -107,7 +109,7 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runt
 		Predeclared: r.predeclared,
 		Locals: map[string]any{
 			localOnEventState: oes,
-			localSource:       lfo.Source,
+			localSource:       recSrc,
 		},
 		FileOptions: r.fileOpts,
 	}
@@ -118,7 +120,12 @@ func (r *runtimeConfig) loadFlow(ctx context.Context, lfo RuntimeOptions) (*runt
 
 	return &runtimeState{
 		eventHandlers: oes.handlers,
+		modules:       recSrc.modules,
 	}, nil
+}
+
+func (r *Runtime) LoadedModules() []ModuleSource {
+	return r.state.modules
 }
 
 func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]string, error) {

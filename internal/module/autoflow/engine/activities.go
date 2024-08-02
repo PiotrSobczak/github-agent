@@ -25,10 +25,9 @@ type RepoInfoCacheKey struct {
 }
 
 func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input *LoadAllEventHandlersActivityInput) (*LoadAllEventHandlersActivityOutput, error) {
-	recSrc := newRecordingSource(a.source)
 	log := activity.GetLogger(ctx)
 	runtime, err := flow.NewRuntimeFromSource(ctx, flow.RuntimeOptions{
-		Source:      recSrc,
+		Source:      a.source,
 		ProjectPath: input.FlowProject.FullPath,
 		Entrypoint:  input.Entrypoint,
 		Builtins: &flowBuiltins{
@@ -61,7 +60,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 
 	return &LoadAllEventHandlersActivityOutput{
 		Handlers: handlers,
-		Modules:  recSrc.modules,
+		Modules:  fromFlowModuleSources(runtime.LoadedModules()),
 	}, nil
 }
 
