@@ -127,6 +127,9 @@ func unmarshalJSON(data starlark.String) (starlark.Value, error) {
 	startime.SetNow(thread, func() (time.Time, error) {
 		return time.Time{}, errors.New("time.now() is not available")
 	})
+	// This call to starlark.Call is "safe" to treat as deterministic,
+	// because that is what Starlark guarantees us.
+	//workflowcheck:ignore
 	v, err := starlark.Call(thread, starjson.Module.Members["decode"], starlark.Tuple{data}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("unmarshalJSON: %w", err)

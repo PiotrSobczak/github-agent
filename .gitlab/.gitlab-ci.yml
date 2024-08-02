@@ -189,6 +189,15 @@ push_image_tag:
          make release-tag
       fi
 
+verify:temporal:determinism:
+  image:
+    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
+    entrypoint: [""]
+    docker:
+      user: "ci"
+  before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
+  script: $(go env GOPATH)/bin/workflowcheck ./...
+
 push_image_tag_fips:
   stage: deploy
   image:

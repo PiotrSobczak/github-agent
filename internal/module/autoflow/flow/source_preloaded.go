@@ -1,19 +1,24 @@
-package engine
+package flow
 
 import (
 	"context"
 	"fmt"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"go.starlark.net/starlark"
 )
 
 var (
-	_ flow.Source = (*preloadedSource)(nil)
+	_ Source = (*preloadedSource)(nil)
 )
 
+type ModuleSource struct {
+	SourceName string
+	File       string
+	Data       []byte
+}
+
 type preloadedSource struct {
-	modules []*ModuleSource
+	modules []ModuleSource
 }
 
 func (p *preloadedSource) SetupThreadLocal(thread *starlark.Thread, projectPath string) {
@@ -23,7 +28,7 @@ func (p *preloadedSource) RecordSource(thread *starlark.Thread, name, projectPat
 	return nil
 }
 
-func (p *preloadedSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref flow.ModuleRef) ([]byte, error) {
+func (p *preloadedSource) LoadFile(ctx context.Context, thread *starlark.Thread, ref ModuleRef) ([]byte, error) {
 	for _, module := range p.modules {
 		if ref.SourceName == module.SourceName && ref.File == module.File {
 			return module.Data, nil
