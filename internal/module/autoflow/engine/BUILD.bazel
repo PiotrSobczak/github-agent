@@ -55,12 +55,20 @@ go_library(
 
 go_custom_test(
     name = "engine_test",
-    srcs = ["tools_test.go"],
+    srcs = [
+        "tools_test.go",
+        "workflows_test.go",
+    ],
     embed = [":engine"],
     deps = [
+        "//internal/module/autoflow/flow",
         "//pkg/event",
         "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//mock",
         "@com_github_stretchr_testify//require",
+        "@com_github_stretchr_testify//suite",
+        "@io_temporal_go_sdk//temporal",
+        "@io_temporal_go_sdk//testsuite",
         "@net_starlark_go//lib/time",
         "@net_starlark_go//starlark",
         "@org_golang_google_protobuf//proto",
