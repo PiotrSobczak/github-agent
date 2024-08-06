@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	RepositoryInfoAPIPath             = "/api/v4/internal/kubernetes/repository_info"
+	RepositoryInfoAPIPath             = "/api/v4/internal/autoflow/repository_info"
 	RepositoryInfoProjectIDQueryParam = "id"
 )
 
