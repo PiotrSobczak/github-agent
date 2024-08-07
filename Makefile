@@ -170,7 +170,7 @@ release-stable:
 # Set BUILDER_IMAGE to the image to be used for building the agentk binary.
 .PHONY: release-tag-and-stable-fips
 release-tag-and-stable-fips:
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
 	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
 	docker push '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)'
 
@@ -200,7 +200,7 @@ release-tag:
 # Set BUILDER_IMAGE to the image to be used for building the agentk binary.
 .PHONY: release-tag-fips
 release-tag-fips:
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.ubi8-fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' .
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' .
 	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
 
 .PHONY: release-tag-fips-manifest
