@@ -1,3 +1,7 @@
+## 17.2.2 (2024-08-06)
+
+No changes.
+
 ## 17.2.1 (2024-07-24)
 
 No changes.
@@ -38,6 +42,10 @@ No changes.
 ### Other (1 change)
 
 - [Upgrade to Go 1.22](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/023d20cfa54092c48180385c84a7f7d8113f97e0) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1502))
+
+## 17.1.4 (2024-08-06)
+
+No changes.
 
 ## 17.1.3 (2024-07-24)
 
@@ -85,6 +93,10 @@ No changes.
 
 - [Do not tunnel reserved headers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7452592c123eafcc99faa144e17094e934cd1cc7) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1553))
 - [Route requests in a ClientConn, remove internal server](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7ace2a2295d97d83dfff99eabb35eb78af359e39) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1499))
+
+## 17.0.6 (2024-08-06)
+
+No changes.
 
 ## 17.0.5 (2024-07-24)
 
