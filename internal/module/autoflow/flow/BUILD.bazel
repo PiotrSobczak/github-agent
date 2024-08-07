@@ -15,6 +15,7 @@ go_library(
         "source_preloaded.go",
         "source_recording.go",
         "source_testing.go",
+        "tools.go",
         "type_future.go",
         "type_receive_channel.go",
     ],

@@ -3,6 +3,7 @@ package flow
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 
 	starjson "go.starlark.net/lib/json"
 	startime "go.starlark.net/lib/time"
@@ -20,12 +21,19 @@ const (
 
 // TODO: eventually abstract starlark types away ... maybe?!
 type EventHandlerContext interface {
-	HTTPDo(reqURL string, method string, query *starlark.Dict, header *starlark.Dict, body starlark.Bytes) (starlark.Value, error)
+	HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error)
 	Select(cases *starlark.Dict, defaultCase starlark.Value, timeout startime.Duration, timeoutValue starlark.Value) (starlark.Value, error)
 	Signal(workflowID string, signalName string, payloadJSON starlark.Value, runID string) (starlark.Value, error)
 	SignalChannel(signalName string) ReceiveChannel
 	Sleep(duration startime.Duration) (starlark.Value, error)
 	Timer(duration startime.Duration) Future
+}
+
+type HTTPResponse struct {
+	Status     string
+	StatusCode uint32
+	Header     http.Header
+	Body       []byte
 }
 
 type eventHandlerContextModule struct {
@@ -63,24 +71,52 @@ func (m *eventHandlerContextModule) httpDo(thread *starlark.Thread, fn *starlark
 		return nil, fmt.Errorf("%s: unexpected positional arguments", fn.Name())
 	}
 	var (
-		reqURL string
-		method = http.MethodGet
-		query  *starlark.Dict
-		header *starlark.Dict
-		body   starlark.Bytes
+		reqURL     string
+		method     = http.MethodGet
+		queryDict  *starlark.Dict
+		headerDict *starlark.Dict
+		body       starlark.Bytes
 	)
 	err := starlark.UnpackArgs(fn.Name(), nil, kwargs,
 		"url", &reqURL,
 		"method??", &method,
-		"query??", &query,
-		"header??", &header,
+		"query??", &queryDict,
+		"header??", &headerDict,
 		"body??", &body,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	return m.ctx.HTTPDo(reqURL, method, query, header, body)
+	query, err := dictToURLValues(queryDict)
+	if err != nil {
+		return nil, err
+	}
+
+	header, err := dictToHTTPHeader(headerDict)
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := m.ctx.HTTPDo(reqURL, method, query, header, []byte(body))
+	if err != nil {
+		return nil, err
+	}
+
+	responseHeaders, err := httpHeaderToDict(response.Header)
+	if err != nil {
+		return nil, err
+	}
+
+	return &starlarkstruct.Module{
+		Name: "http_response",
+		Members: starlark.StringDict{
+			"status_code": starlark.MakeUint64(uint64(response.StatusCode)),
+			"status":      starlark.String(response.Status),
+			"header":      responseHeaders,
+			"body":        starlark.Bytes(response.Body),
+		},
+	}, err
 }
 
 func (m *eventHandlerContextModule) selectFunc(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {

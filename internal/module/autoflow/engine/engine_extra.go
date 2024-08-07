@@ -33,3 +33,28 @@ func fromFlowModuleSource(fm flow.ModuleSource) *ModuleSource {
 		Data:       fm.Data,
 	}
 }
+
+func toValuesMap(m map[string][]string) map[string]*Values {
+	xs := make(map[string]*Values, len(m))
+	for k, v := range m {
+		xs[k] = &Values{Value: v}
+	}
+	return xs
+}
+
+func fromValuesMap(m map[string]*Values) map[string][]string {
+	xs := make(map[string][]string, len(m))
+	for k, v := range m {
+		xs[k] = v.Value
+	}
+	return xs
+}
+
+func toFlowHTTPResponse(o *HttpDoActivityOutput) flow.HTTPResponse {
+	return flow.HTTPResponse{
+		Status:     o.Status,
+		StatusCode: o.StatusCode,
+		Header:     fromValuesMap(o.Header),
+		Body:       o.Body,
+	}
+}

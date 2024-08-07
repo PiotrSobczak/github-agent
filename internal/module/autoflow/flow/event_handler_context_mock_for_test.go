@@ -10,6 +10,8 @@
 package flow
 
 import (
+	http "net/http"
+	url "net/url"
 	reflect "reflect"
 
 	time "go.starlark.net/lib/time"
@@ -41,10 +43,10 @@ func (m *MockEventHandlerContext) EXPECT() *MockEventHandlerContextMockRecorder 
 }
 
 // HTTPDo mocks base method.
-func (m *MockEventHandlerContext) HTTPDo(reqURL, method string, query, header *starlark.Dict, body starlark.Bytes) (starlark.Value, error) {
+func (m *MockEventHandlerContext) HTTPDo(reqURL, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HTTPDo", reqURL, method, query, header, body)
-	ret0, _ := ret[0].(starlark.Value)
+	ret0, _ := ret[0].(*HTTPResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -62,19 +64,19 @@ type MockEventHandlerContextHTTPDoCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockEventHandlerContextHTTPDoCall) Return(arg0 starlark.Value, arg1 error) *MockEventHandlerContextHTTPDoCall {
+func (c *MockEventHandlerContextHTTPDoCall) Return(arg0 *HTTPResponse, arg1 error) *MockEventHandlerContextHTTPDoCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventHandlerContextHTTPDoCall) Do(f func(string, string, *starlark.Dict, *starlark.Dict, starlark.Bytes) (starlark.Value, error)) *MockEventHandlerContextHTTPDoCall {
+func (c *MockEventHandlerContextHTTPDoCall) Do(f func(string, string, url.Values, http.Header, []byte) (*HTTPResponse, error)) *MockEventHandlerContextHTTPDoCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventHandlerContextHTTPDoCall) DoAndReturn(f func(string, string, *starlark.Dict, *starlark.Dict, starlark.Bytes) (starlark.Value, error)) *MockEventHandlerContextHTTPDoCall {
+func (c *MockEventHandlerContextHTTPDoCall) DoAndReturn(f func(string, string, url.Values, http.Header, []byte) (*HTTPResponse, error)) *MockEventHandlerContextHTTPDoCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
