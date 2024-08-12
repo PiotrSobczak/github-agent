@@ -15,6 +15,7 @@ import (
 
 	"github.com/ash2k/stager"
 	"github.com/bufbuild/protovalidate-go"
+	"github.com/coder/websocket"
 	"github.com/go-logr/logr"
 	grpc_prometheus "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
@@ -72,7 +73,6 @@ import (
 	"k8s.io/client-go/tools/record"
 	"k8s.io/klog/v2"
 	"k8s.io/kubectl/pkg/cmd/util"
-	"nhooyr.io/websocket"
 )
 
 const (
