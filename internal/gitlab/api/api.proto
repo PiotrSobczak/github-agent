@@ -141,7 +141,7 @@ message ReceptiveAgent {
   // URL of the receptive agent.
   string url = 2 [json_name = "url", (buf.validate.field).string.uri = true];
   // base64-encoded EdDSA private key to generate a JWT signature for each request. Optional.
-  string token = 3 [json_name = "token"];
+  string private_key = 3 [json_name = "private_key"];
   // Certificate authority certificate to validate the receptive agent's TLS certificate. Optional.
   string ca_cert = 4 [json_name = "ca_cert"];
   // Client certificate for mTLS. Optional.

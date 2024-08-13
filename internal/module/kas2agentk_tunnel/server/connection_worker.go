@@ -166,8 +166,8 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		// See https://github.com/grpc/grpc/blob/master/doc/load-balancing.md.
 		grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`),
 	}
-	if len(w.agent.Token) > 0 {
-		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(w.agent.Token)
+	if len(w.agent.PrivateKey) > 0 {
+		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(w.agent.PrivateKey)
 		if decodeErr != nil {
 			return nil, fmt.Errorf("decode agent JWT token: %w", decodeErr)
 		}
