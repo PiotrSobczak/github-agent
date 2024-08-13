@@ -19,11 +19,9 @@ const (
 
 func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	prototool.NotNil(&config.Agent)
+	prototool.NotNil(&config.Agent.KubernetesApi)
 	o := config.Agent.KubernetesApi
 
-	if o == nil {
-		return
-	}
 	prototool.NotNil(&o.Listen)
 	prototool.StringPtr(&o.Listen.Network, defaultKubernetesAPIListenNetwork)
 	prototool.String(&o.Listen.Address, defaultKubernetesAPIListenAddress)
