@@ -173,7 +173,7 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		}
 		opts = append(opts, grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			SigningMethod: jwt.SigningMethodEdDSA,
-			SigningKey:    ed25519.PrivateKey(jwtSecret),
+			SigningKey:    ed25519.NewKeyFromSeed(jwtSecret),
 			Audience:      w.jwtAudience,
 			Issuer:        w.jwtIssuer,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
