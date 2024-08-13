@@ -31,15 +31,14 @@ go_library(
 go_custom_test(
     name = "kascfg_test",
     srcs = [
-        "config_example_test.go",
+        "kascfg_defaults_test.go",
         "validation_test.go",
     ],
-    data = ["config_example.yaml"],
+    data = ["kascfg_defaults.yaml"],
     embed = [":kascfg"],
     deps = [
         "//cmd/kas/kasapp",
         "//internal/tool/testing/testhelpers",
-        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
