@@ -109,6 +109,7 @@ const (
 
 	gitlabBuildInfoGaugeMetricName               = "gitlab_build_info"
 	kasVersionAttr                 attribute.Key = "version"
+	kasGitRefAttr                  attribute.Key = "git_ref"
 
 	delayedShutdownGoroutineDumpInterval   = 15 * time.Minute
 	delayedShutdownGoroutineDumpEnvVarName = "KAS_DEBUG_DELAYED_SHUTDOWN"
@@ -1032,7 +1033,10 @@ func gitlabBuildInfoGauge(m otelmetric.Meter) error {
 	if err != nil {
 		return err
 	}
-	g.Record(context.Background(), 1, otelmetric.WithAttributeSet(attribute.NewSet(kasVersionAttr.String(cmd.Version))))
+	g.Record(context.Background(), 1, otelmetric.WithAttributeSet(attribute.NewSet(
+		kasVersionAttr.String(cmd.Version),
+		kasGitRefAttr.String(cmd.GitRef),
+	)))
 	return nil
 }
 
