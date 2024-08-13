@@ -164,7 +164,7 @@ Content-Type: application/json
     {
       "id": 42,
       "url": "grpcs://company.example.com:port/some/path",
-      "token": "...",
+      "private_key": "...",
       "ca_cert": "...",
       "client_key": "...",
       "client_cert": "...",
@@ -179,10 +179,10 @@ Notes:
 - Response JSON contains the top-level `agents` field so that we can extend the object with more fields later if needed. `kas` ignores unknown fields here.
 - `id` is the agent ID.
 - Scheme of the URL can be `grpc` or `grpcs` (TLS). Port and path parts are optional. Port `80` is used for `grpc` connections and `443` for `grpcs`. No path (i.e. `/`) is used unless specified.
-- `token` is the base64-encoded EdDSA private key to generate a JWT signature for each request.
+- `private_key` is the base64-encoded EdDSA private key to generate a JWT signature for each request.
 - `ca_cert` specifies certificate authority certificate to validate the `agentk`'s TLS certificate. Optional.
 - `client_key` and `client_cert` specify client key and certificate to use for mutual TLS.
-- Either `token` or `client_key` + `client_cert` must be present, but not both.
+- Either `private_key` or `client_key` + `client_cert` must be present, but not both.
 - `tls_host` is the host name to use for TLS certificate validation. If specified, it's used instead of the domain that is part of the `url`.
 
 When `kas` generates a JWT token to call `agentk`:
