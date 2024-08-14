@@ -166,8 +166,8 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		// See https://github.com/grpc/grpc/blob/master/doc/load-balancing.md.
 		grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`),
 	}
-	if len(w.agent.PrivateKey) > 0 {
-		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(w.agent.PrivateKey)
+	if j := w.agent.GetJwt(); j != nil {
+		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(j.PrivateKey)
 		if decodeErr != nil {
 			return nil, fmt.Errorf("decode agent JWT token: %w", decodeErr)
 		}
@@ -201,8 +201,8 @@ func (w *connWorker) tlsConfigForAgent() (*tls.Config, error) {
 		}
 		tlsConfig.RootCAs = certPool
 	}
-	if w.agent.ClientCert != "" {
-		cert, err := tls.X509KeyPair([]byte(w.agent.ClientCert), []byte(w.agent.ClientKey))
+	if m := w.agent.GetMtls(); m != nil {
+		cert, err := tls.X509KeyPair([]byte(m.ClientCert), []byte(m.ClientKey))
 		if err != nil {
 			return nil, fmt.Errorf("X509KeyPair: %w", err)
 		}
