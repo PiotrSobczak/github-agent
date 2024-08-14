@@ -654,7 +654,7 @@ func checkContentType(h http.Header, allowed ...string) error {
 nextContentType:
 	for _, ct := range h[httpz.ContentTypeHeader] {
 		mediatype, _, err := mime.ParseMediaType(ct)
-		if err != nil && err != mime.ErrInvalidMediaParameter { //nolint:errorlint
+		if err != nil && err != mime.ErrInvalidMediaParameter {
 			// Parsing error and not a MIME parameter parsing error, which we ignore.
 			return fmt.Errorf("check Content-Type: %w", err)
 		}
