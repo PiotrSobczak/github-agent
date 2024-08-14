@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/bufbuild/protovalidate-go"
+	"github.com/coder/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -24,7 +25,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
 	"k8s.io/apimachinery/pkg/util/wait"
-	"nhooyr.io/websocket"
 )
 
 func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {

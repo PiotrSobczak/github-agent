@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"nhooyr.io/websocket"
+	"github.com/coder/websocket"
 )
 
 const (

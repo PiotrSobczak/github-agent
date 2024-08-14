@@ -14,8 +14,8 @@ import (
 	io "io"
 	reflect "reflect"
 
+	websocket "github.com/coder/websocket"
 	gomock "go.uber.org/mock/gomock"
-	websocket "nhooyr.io/websocket"
 )
 
 // MockWebSocketInterface is a mock of WebSocketInterface interface.

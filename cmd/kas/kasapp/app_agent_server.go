@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/coder/websocket"
 	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/redis/rueidis"
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
@@ -31,7 +32,6 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
-	"nhooyr.io/websocket"
 )
 
 const (

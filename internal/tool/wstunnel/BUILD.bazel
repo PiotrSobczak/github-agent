@@ -12,7 +12,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/httpz",
-        "@io_nhooyr_websocket//:websocket",
+        "@com_github_coder_websocket//:websocket",
     ],
 )
 
@@ -21,8 +21,8 @@ go_custom_test(
     srcs = ["server_test.go"],
     embed = [":wstunnel"],
     deps = [
+        "@com_github_coder_websocket//:websocket",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
-        "@io_nhooyr_websocket//:websocket",
     ],
 )

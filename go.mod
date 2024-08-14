@@ -9,6 +9,7 @@ require (
 	github.com/ash2k/stager v0.4.0
 	github.com/bufbuild/protovalidate-go v0.6.3
 	github.com/chrusty/protoc-gen-jsonschema v0.0.0-20240212064413-73d5723042b8
+	github.com/coder/websocket v1.8.12
 	github.com/envoyproxy/protoc-gen-validate v1.1.0
 	github.com/fluxcd/notification-controller/api v1.3.0
 	github.com/fluxcd/pkg/apis/meta v1.5.0
@@ -60,7 +61,6 @@ require (
 	k8s.io/klog/v2 v2.130.1
 	k8s.io/kubectl v0.30.3
 	k8s.io/utils v0.0.0-20240711033017-18e509b52bc8
-	nhooyr.io/websocket v1.8.11
 	sigs.k8s.io/cli-utils v0.37.2
 	sigs.k8s.io/yaml v1.4.0
 )
