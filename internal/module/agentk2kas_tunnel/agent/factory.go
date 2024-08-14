@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunclient"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 )
 
 const (
@@ -63,6 +64,9 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 					PollConfig:    pollConfig,
 					OnActive:      onActive,
 					OnIdle:        onIdle,
+					PrepareMetadata: func(md metadata.MD) metadata.MD {
+						return md
+					},
 				}
 			},
 		),

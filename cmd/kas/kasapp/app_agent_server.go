@@ -53,7 +53,7 @@ type agentServer struct {
 }
 
 func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
-	redisClient rueidis.Client, factory modserver.AgentRPCAPIFactory, v prototool.Validator,
+	redisClient rueidis.Client, inMemFactory, factory modserver.AgentRPCAPIFactory, v prototool.Validator,
 	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
 	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(listenCfg.CertificateFile, listenCfg.KeyFile)
@@ -118,20 +118,6 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		grpc.StatsHandler(ot.ssh),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
-		grpc.ChainStreamInterceptor(
-			ot.streamProm, // 1. measure all invocations
-			modserver.StreamAgentRPCAPIInterceptor(factory), // 2. inject RPC API
-			grpc_validator.StreamServerInterceptor(),        // x. wrap with validator
-			grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
-			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
-		),
-		grpc.ChainUnaryInterceptor(
-			ot.unaryProm, // 1. measure all invocations
-			modserver.UnaryAgentRPCAPIInterceptor(factory), // 2. inject RPC API
-			grpc_validator.UnaryServerInterceptor(),        // x. wrap with validator
-			grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
-			grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
-		),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 			MinTime:             20 * time.Second,
 			PermitWithoutStream: true,
@@ -139,7 +125,26 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		keepaliveOpt,
 	}
 
-	inMemSrv := grpc.NewServer(sharedOpts...)
+	interceptors := func(rpcAPIFactory modserver.AgentRPCAPIFactory) []grpc.ServerOption {
+		return []grpc.ServerOption{
+			grpc.ChainStreamInterceptor(
+				ot.streamProm, // 1. measure all invocations
+				modserver.StreamAgentRPCAPIInterceptor(rpcAPIFactory), // 2. inject RPC API
+				grpc_validator.StreamServerInterceptor(),              // x. wrap with validator
+				grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
+				grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
+			),
+			grpc.ChainUnaryInterceptor(
+				ot.unaryProm, // 1. measure all invocations
+				modserver.UnaryAgentRPCAPIInterceptor(rpcAPIFactory), // 2. inject RPC API
+				grpc_validator.UnaryServerInterceptor(),              // x. wrap with validator
+				grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
+				grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
+			),
+		}
+	}
+
+	inMemSrv := grpc.NewServer(append(sharedOpts, interceptors(inMemFactory)...)...)
 
 	if !listenCfg.Websocket && tlsConfig != nil {
 		// If we are listening for WebSocket connections, gRPC server doesn't need TLS as it's handled by the
@@ -147,7 +152,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		sharedOpts = append(sharedOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
 	}
 
-	listenSrv := grpc.NewServer(sharedOpts...)
+	listenSrv := grpc.NewServer(append(sharedOpts, interceptors(factory)...)...)
 	return &agentServer{
 		log:            log,
 		listenCfg:      listenCfg,

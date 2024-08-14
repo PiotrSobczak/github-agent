@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
@@ -32,17 +31,17 @@ func TestRegister(t *testing.T) {
 		Return(testhelpers.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(&api.AgentInfo{ID: 123, ProjectID: 456}, nil)
+		Return(testhelpers.AgentInfoObj(), nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentInfo) error {
-			assert.EqualValues(t, 123, connectedAgentInfo.AgentId)
-			assert.EqualValues(t, 456, connectedAgentInfo.ProjectId)
+			assert.EqualValues(t, testhelpers.AgentID, connectedAgentInfo.AgentId)
+			assert.EqualValues(t, testhelpers.ProjectID, connectedAgentInfo.ProjectId)
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})
 	expectedEvent := RegisterAgentEvent{
-		ProjectID:    456,
+		ProjectID:    testhelpers.ProjectID,
 		AgentVersion: "v17.1.0",
 		Architecture: "amd64",
 		ConnectionID: 123456789,
@@ -79,7 +78,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		Return(testhelpers.NewLogger(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(&api.AgentInfo{ID: testhelpers.AgentID, ProjectID: testhelpers.ProjectID}, nil)
+		Return(testhelpers.AgentInfoObj(), nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)

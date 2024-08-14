@@ -40,10 +40,11 @@ type Connection struct {
 	Descriptor *info.APIDescriptor
 	Client     rpc.ReverseTunnelClient
 	// OwnServerConn is a connection to the gRPC server tunclient tunnels requests to.
-	OwnServerConn grpc.ClientConnInterface
-	PollConfig    retry.PollConfigFactory
-	OnActive      func(ConnectionInterface)
-	OnIdle        func(ConnectionInterface)
+	OwnServerConn   grpc.ClientConnInterface
+	PollConfig      retry.PollConfigFactory
+	OnActive        func(ConnectionInterface)
+	OnIdle          func(ConnectionInterface)
+	PrepareMetadata func(metadata.MD) metadata.MD
 }
 
 func (c *Connection) Run(attemptCtx, pollCtx context.Context) {
@@ -96,7 +97,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 	err1 := rpc.ConnectResponseVisitor().Visit(tunnel,
 		grpctool.WithCallback(requestInfoNumber, func(reqInfo *rpc.RequestInfo) error {
 			c.OnActive(c)
-			outgoingCtx := metadata.NewOutgoingContext(ctx, reqInfo.Metadata())
+			outgoingCtx := metadata.NewOutgoingContext(ctx, c.PrepareMetadata(reqInfo.Metadata()))
 			clientStream, err = c.OwnServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
 			if err != nil {
 				return fmt.Errorf("NewStream(): %w", err)

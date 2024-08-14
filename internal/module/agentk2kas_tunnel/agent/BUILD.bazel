@@ -19,6 +19,7 @@ go_library(
         "//internal/tunnel/tunclient",
         "//pkg/agentcfg",
         "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//metadata",
     ],
 )
 

@@ -1,8 +1,10 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "server",
     srcs = [
+        "agent_rpc_api_factory.go",
         "connection_worker.go",
         "connection_worker_factory.go",
         "defaulting.go",
@@ -36,9 +38,35 @@ go_library(
         "@io_opentelemetry_go_otel_trace//:trace",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//backoff",
+        "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//credentials",
         "@org_golang_google_grpc//credentials/insecure",
         "@org_golang_google_grpc//encoding/gzip",
         "@org_golang_google_grpc//keepalive",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_custom_test(
+    name = "server_test",
+    srcs = [
+        "agent_rpc_api_factory_test.go",
+        "connection_worker_test.go",
+    ],
+    embed = [":server"],
+    deps = [
+        "//internal/module/modserver",
+        "//internal/tool/testing/matcher",
+        "//internal/tool/testing/mock_modserver",
+        "//internal/tool/testing/testhelpers",
+        "@com_github_google_go_cmp//cmp",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//metadata",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//testing/protocmp",
+        "@org_uber_go_mock//gomock",
     ],
 )
