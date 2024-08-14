@@ -164,12 +164,16 @@ Content-Type: application/json
     {
       "id": 42,
       "url": "grpcs://company.example.com:port/some/path",
-      "private_key": "...",
       "ca_cert": "...",
-      "client_key": "...",
-      "client_cert": "...",
       "tls_host": "...",
-    },
+      "jwt": {
+        "private_key": "..."
+      },
+      "mtls": {
+        "client_cert": "...",
+        "client_key": "..."
+      }
+    }
   ]
 }
 ```
@@ -179,11 +183,11 @@ Notes:
 - Response JSON contains the top-level `agents` field so that we can extend the object with more fields later if needed. `kas` ignores unknown fields here.
 - `id` is the agent ID.
 - Scheme of the URL can be `grpc` or `grpcs` (TLS). Port and path parts are optional. Port `80` is used for `grpc` connections and `443` for `grpcs`. No path (i.e. `/`) is used unless specified.
-- `private_key` is the base64-encoded EdDSA private key to generate a JWT signature for each request.
 - `ca_cert` specifies certificate authority certificate to validate the `agentk`'s TLS certificate. Optional.
-- `client_key` and `client_cert` specify client key and certificate to use for mutual TLS.
-- Either `private_key` or `client_key` + `client_cert` must be present, but not both.
 - `tls_host` is the host name to use for TLS certificate validation. If specified, it's used instead of the domain that is part of the `url`.
+- `jwt.private_key` is the base64-encoded EdDSA private key to generate a JWT signature for each request.
+- `mtls.client_key` and `mtls.client_cert` specify client key and certificate to use for mutual TLS.
+- Either `jwt` or `mtls` must be present, but not both.
 
 When `kas` generates a JWT token to call `agentk`:
 - Audience is set to `gitlab-agent`.
@@ -196,14 +200,3 @@ When `agentk` generates a JWT token to call the same or another `agentk` `Pod`:
 - Issuer to `gitlab-agent`.
 - Token is valid for 5 seconds.
 - Not before is now-5 seconds.
-
-### `/gitlab.agent.reverse_tunnel.rpc.ReverseTunnel/NewAgent` API in `kas`
-
-TODO: API URL path to be clarified.
-
-When a new agent with a URL is registered, the monolith notifies `kas` of the fact.
-This allows `kas` to connect to the agent ASAP.
-Notification is sent via a Sidekiq job.
-This is an optimization to reduce latency.
-If the notification is missed, `kas` would pick up the agent later as part of the periodic call to the
-`/api/v4/internal/kubernetes/receptive_agents` API.
