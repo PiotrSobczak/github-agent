@@ -43,15 +43,33 @@ func NewProtoWorkerManager[ID comparable, C proto.Message](log *slog.Logger, fld
 }
 
 func (m *WorkerManager[ID, C]) startNewWorker(source WorkSource[ID, C]) {
-	m.log.Info("Starting worker", m.fld(source.ID))
+	id := source.ID
+	oldHolder := m.workers[id]
+	// Synchronously call from the original goroutine to avoid calling the factory concurrently.
 	worker := m.workerFactory.New(source)
 	ctx, cancel := context.WithCancel(context.Background())
 	holder := &workerHolder[ID, C]{
 		src:  source,
 		stop: cancel,
 	}
-	holder.wg.StartWithContext(ctx, worker.Run)
-	m.workers[source.ID] = holder
+	holder.wg.StartWithContext(ctx, func(ctx context.Context) {
+		if oldHolder != nil {
+			m.log.Info("Stopping worker", m.fld(id))
+			oldHolder.stop()
+			m.log.Info("Waiting for worker to stop", m.fld(id))
+			oldHolder.wg.Wait()
+			m.log.Info("Worker stopped", m.fld(id))
+			select {
+			case <-ctx.Done():
+				// Context is done, no need to start the new worker.
+				return
+			default:
+			}
+		}
+		m.log.Info("Starting worker", m.fld(id))
+		worker.Run(ctx)
+	})
+	m.workers[id] = holder
 }
 
 func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) error {
@@ -75,7 +93,6 @@ func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) e
 				continue
 			}
 			m.log.Info("Configuration changed, restarting worker", m.fld(id))
-			workersToStop = append(workersToStop, holder)
 			sourcesToStartWorkersFor = append(sourcesToStartWorkersFor, source)
 		}
 	}
@@ -95,13 +112,6 @@ func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) e
 		delete(m.workers, holder.src.ID)
 	}
 
-	// Wait for stopped workers to finish.
-	for _, holder := range workersToStop {
-		m.log.Info("Waiting for worker to stop", m.fld(holder.src.ID))
-		holder.wg.Wait()
-		m.log.Info("Stopped worker", m.fld(holder.src.ID))
-	}
-
 	// Start new workers for new sources or because of updated configuration.
 	for _, source := range sourcesToStartWorkersFor {
 		m.startNewWorker(source)
@@ -116,13 +126,13 @@ func (m *WorkerManager[ID, C]) StopAllWorkers() {
 		holder.stop()
 	}
 	// Wait for all workers to stop
-	for k, holder := range m.workers {
+	for _, holder := range m.workers {
 		m.log.Info("Waiting for worker to stop", m.fld(holder.src.ID))
 		holder.wg.Wait()
-		// we clear the workers map to allow for a proper restart of the workers.
-		delete(m.workers, k)
-		m.log.Info("Stopped worker", m.fld(holder.src.ID))
+		m.log.Info("Worker stopped", m.fld(holder.src.ID))
 	}
+	// Clear the workers map to allow for a proper restart of the workers.
+	clear(m.workers)
 }
 
 type workerHolder[ID comparable, C any] struct {
