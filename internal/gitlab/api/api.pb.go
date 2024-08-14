@@ -1344,13 +1344,15 @@ type ReceptiveAgent struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Id         int64  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Url        string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	PrivateKey string `protobuf:"bytes,3,opt,name=private_key,proto3" json:"private_key,omitempty"`
-	CaCert     string `protobuf:"bytes,4,opt,name=ca_cert,proto3" json:"ca_cert,omitempty"`
-	ClientCert string `protobuf:"bytes,5,opt,name=client_cert,proto3" json:"client_cert,omitempty"`
-	ClientKey  string `protobuf:"bytes,6,opt,name=client_key,proto3" json:"client_key,omitempty"`
-	TlsHost    string `protobuf:"bytes,7,opt,name=tls_host,proto3" json:"tls_host,omitempty"`
+	Id      int64  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Url     string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	CaCert  string `protobuf:"bytes,3,opt,name=ca_cert,proto3" json:"ca_cert,omitempty"`
+	TlsHost string `protobuf:"bytes,4,opt,name=tls_host,proto3" json:"tls_host,omitempty"`
+	// Types that are assignable to AuthConfig:
+	//
+	//	*ReceptiveAgent_Jwt
+	//	*ReceptiveAgent_Mtls
+	AuthConfig isReceptiveAgent_AuthConfig `protobuf_oneof:"auth_config"`
 }
 
 func (x *ReceptiveAgent) Reset() {
@@ -1399,13 +1401,6 @@ func (x *ReceptiveAgent) GetUrl() string {
 	return ""
 }
 
-func (x *ReceptiveAgent) GetPrivateKey() string {
-	if x != nil {
-		return x.PrivateKey
-	}
-	return ""
-}
-
 func (x *ReceptiveAgent) GetCaCert() string {
 	if x != nil {
 		return x.CaCert
@@ -1413,23 +1408,148 @@ func (x *ReceptiveAgent) GetCaCert() string {
 	return ""
 }
 
-func (x *ReceptiveAgent) GetClientCert() string {
+func (x *ReceptiveAgent) GetTlsHost() string {
+	if x != nil {
+		return x.TlsHost
+	}
+	return ""
+}
+
+func (m *ReceptiveAgent) GetAuthConfig() isReceptiveAgent_AuthConfig {
+	if m != nil {
+		return m.AuthConfig
+	}
+	return nil
+}
+
+func (x *ReceptiveAgent) GetJwt() *ReceptiveAgentJWTAuth {
+	if x, ok := x.GetAuthConfig().(*ReceptiveAgent_Jwt); ok {
+		return x.Jwt
+	}
+	return nil
+}
+
+func (x *ReceptiveAgent) GetMtls() *ReceptiveAgentMutualTLSAuth {
+	if x, ok := x.GetAuthConfig().(*ReceptiveAgent_Mtls); ok {
+		return x.Mtls
+	}
+	return nil
+}
+
+type isReceptiveAgent_AuthConfig interface {
+	isReceptiveAgent_AuthConfig()
+}
+
+type ReceptiveAgent_Jwt struct {
+	Jwt *ReceptiveAgentJWTAuth `protobuf:"bytes,5,opt,name=jwt,proto3,oneof"`
+}
+
+type ReceptiveAgent_Mtls struct {
+	Mtls *ReceptiveAgentMutualTLSAuth `protobuf:"bytes,6,opt,name=mtls,proto3,oneof"`
+}
+
+func (*ReceptiveAgent_Jwt) isReceptiveAgent_AuthConfig() {}
+
+func (*ReceptiveAgent_Mtls) isReceptiveAgent_AuthConfig() {}
+
+type ReceptiveAgentJWTAuth struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	PrivateKey string `protobuf:"bytes,1,opt,name=private_key,proto3" json:"private_key,omitempty"`
+}
+
+func (x *ReceptiveAgentJWTAuth) Reset() {
+	*x = ReceptiveAgentJWTAuth{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *ReceptiveAgentJWTAuth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceptiveAgentJWTAuth) ProtoMessage() {}
+
+func (x *ReceptiveAgentJWTAuth) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceptiveAgentJWTAuth.ProtoReflect.Descriptor instead.
+func (*ReceptiveAgentJWTAuth) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ReceptiveAgentJWTAuth) GetPrivateKey() string {
+	if x != nil {
+		return x.PrivateKey
+	}
+	return ""
+}
+
+type ReceptiveAgentMutualTLSAuth struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	ClientCert string `protobuf:"bytes,1,opt,name=client_cert,proto3" json:"client_cert,omitempty"`
+	ClientKey  string `protobuf:"bytes,2,opt,name=client_key,proto3" json:"client_key,omitempty"`
+}
+
+func (x *ReceptiveAgentMutualTLSAuth) Reset() {
+	*x = ReceptiveAgentMutualTLSAuth{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *ReceptiveAgentMutualTLSAuth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceptiveAgentMutualTLSAuth) ProtoMessage() {}
+
+func (x *ReceptiveAgentMutualTLSAuth) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceptiveAgentMutualTLSAuth.ProtoReflect.Descriptor instead.
+func (*ReceptiveAgentMutualTLSAuth) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ReceptiveAgentMutualTLSAuth) GetClientCert() string {
 	if x != nil {
 		return x.ClientCert
 	}
 	return ""
 }
 
-func (x *ReceptiveAgent) GetClientKey() string {
+func (x *ReceptiveAgentMutualTLSAuth) GetClientKey() string {
 	if x != nil {
 		return x.ClientKey
-	}
-	return ""
-}
-
-func (x *ReceptiveAgent) GetTlsHost() string {
-	if x != nil {
-		return x.TlsHost
 	}
 	return ""
 }
@@ -1445,7 +1565,7 @@ type GetReceptiveAgentsResponse struct {
 func (x *GetReceptiveAgentsResponse) Reset() {
 	*x = GetReceptiveAgentsResponse{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+		mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -1458,7 +1578,7 @@ func (x *GetReceptiveAgentsResponse) String() string {
 func (*GetReceptiveAgentsResponse) ProtoMessage() {}
 
 func (x *GetReceptiveAgentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1471,7 +1591,7 @@ func (x *GetReceptiveAgentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReceptiveAgentsResponse.ProtoReflect.Descriptor instead.
 func (*GetReceptiveAgentsResponse) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{23}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetReceptiveAgentsResponse) GetAgents() []*ReceptiveAgent {
@@ -1698,33 +1818,48 @@ var file_internal_gitlab_api_api_proto_rawDesc = []byte{
 	0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63, 0x66, 0x67, 0x2e, 0x43,
 	0x6f, 0x6e, 0x66, 0x69, 0x67, 0x75, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x46, 0x69, 0x6c, 0x65,
 	0x42, 0x06, 0xba, 0x48, 0x03, 0xc8, 0x01, 0x01, 0x52, 0x0c, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x5f,
-	0x63, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x22, 0xdf, 0x01, 0x0a, 0x0e, 0x52, 0x65, 0x63, 0x65, 0x70,
+	0x63, 0x6f, 0x6e, 0x66, 0x69, 0x67, 0x22, 0xa1, 0x02, 0x0a, 0x0e, 0x52, 0x65, 0x63, 0x65, 0x70,
 	0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x12, 0x17, 0x0a, 0x02, 0x69, 0x64, 0x18,
 	0x01, 0x20, 0x01, 0x28, 0x03, 0x42, 0x07, 0xba, 0x48, 0x04, 0x22, 0x02, 0x20, 0x00, 0x52, 0x02,
 	0x69, 0x64, 0x12, 0x1a, 0x0a, 0x03, 0x75, 0x72, 0x6c, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42,
-	0x08, 0xba, 0x48, 0x05, 0x72, 0x03, 0x88, 0x01, 0x01, 0x52, 0x03, 0x75, 0x72, 0x6c, 0x12, 0x20,
-	0x0a, 0x0b, 0x70, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65, 0x5f, 0x6b, 0x65, 0x79, 0x18, 0x03, 0x20,
-	0x01, 0x28, 0x09, 0x52, 0x0b, 0x70, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65, 0x5f, 0x6b, 0x65, 0x79,
-	0x12, 0x18, 0x0a, 0x07, 0x63, 0x61, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x18, 0x04, 0x20, 0x01, 0x28,
-	0x09, 0x52, 0x07, 0x63, 0x61, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x12, 0x20, 0x0a, 0x0b, 0x63, 0x6c,
-	0x69, 0x65, 0x6e, 0x74, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x18, 0x05, 0x20, 0x01, 0x28, 0x09, 0x52,
-	0x0b, 0x63, 0x6c, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x12, 0x1e, 0x0a, 0x0a,
-	0x63, 0x6c, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x6b, 0x65, 0x79, 0x18, 0x06, 0x20, 0x01, 0x28, 0x09,
-	0x52, 0x0a, 0x63, 0x6c, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x6b, 0x65, 0x79, 0x12, 0x1a, 0x0a, 0x08,
-	0x74, 0x6c, 0x73, 0x5f, 0x68, 0x6f, 0x73, 0x74, 0x18, 0x07, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08,
-	0x74, 0x6c, 0x73, 0x5f, 0x68, 0x6f, 0x73, 0x74, 0x22, 0x5d, 0x0a, 0x1a, 0x47, 0x65, 0x74, 0x52,
-	0x65, 0x63, 0x65, 0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x52, 0x65,
-	0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x3f, 0x0a, 0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73,
-	0x18, 0x01, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x27, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e,
+	0x08, 0xba, 0x48, 0x05, 0x72, 0x03, 0x88, 0x01, 0x01, 0x52, 0x03, 0x75, 0x72, 0x6c, 0x12, 0x18,
+	0x0a, 0x07, 0x63, 0x61, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x52,
+	0x07, 0x63, 0x61, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x12, 0x1a, 0x0a, 0x08, 0x74, 0x6c, 0x73, 0x5f,
+	0x68, 0x6f, 0x73, 0x74, 0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08, 0x74, 0x6c, 0x73, 0x5f,
+	0x68, 0x6f, 0x73, 0x74, 0x12, 0x42, 0x0a, 0x03, 0x6a, 0x77, 0x74, 0x18, 0x05, 0x20, 0x01, 0x28,
+	0x0b, 0x32, 0x2e, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74,
+	0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x70, 0x69, 0x2e, 0x52, 0x65, 0x63, 0x65,
+	0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x4a, 0x57, 0x54, 0x41, 0x75, 0x74,
+	0x68, 0x48, 0x00, 0x52, 0x03, 0x6a, 0x77, 0x74, 0x12, 0x4a, 0x0a, 0x04, 0x6d, 0x74, 0x6c, 0x73,
+	0x18, 0x06, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x34, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e,
 	0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x70, 0x69,
-	0x2e, 0x52, 0x65, 0x63, 0x65, 0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x52,
-	0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x50, 0x5a, 0x4e, 0x67, 0x69, 0x74, 0x6c, 0x61,
-	0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2d, 0x6f, 0x72, 0x67,
-	0x2f, 0x63, 0x6c, 0x75, 0x73, 0x74, 0x65, 0x72, 0x2d, 0x69, 0x6e, 0x74, 0x65, 0x67, 0x72, 0x61,
-	0x74, 0x69, 0x6f, 0x6e, 0x2f, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2d, 0x61, 0x67, 0x65, 0x6e,
-	0x74, 0x2f, 0x76, 0x31, 0x37, 0x2f, 0x69, 0x6e, 0x74, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x2f, 0x67,
-	0x69, 0x74, 0x6c, 0x61, 0x62, 0x2f, 0x61, 0x70, 0x69, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f,
-	0x33,
+	0x2e, 0x52, 0x65, 0x63, 0x65, 0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x4d,
+	0x75, 0x74, 0x75, 0x61, 0x6c, 0x54, 0x4c, 0x53, 0x41, 0x75, 0x74, 0x68, 0x48, 0x00, 0x52, 0x04,
+	0x6d, 0x74, 0x6c, 0x73, 0x42, 0x14, 0x0a, 0x0b, 0x61, 0x75, 0x74, 0x68, 0x5f, 0x63, 0x6f, 0x6e,
+	0x66, 0x69, 0x67, 0x12, 0x05, 0xba, 0x48, 0x02, 0x08, 0x01, 0x22, 0x42, 0x0a, 0x15, 0x52, 0x65,
+	0x63, 0x65, 0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x4a, 0x57, 0x54, 0x41,
+	0x75, 0x74, 0x68, 0x12, 0x29, 0x0a, 0x0b, 0x70, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65, 0x5f, 0x6b,
+	0x65, 0x79, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x07, 0xba, 0x48, 0x04, 0x72, 0x02, 0x20,
+	0x01, 0x52, 0x0b, 0x70, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65, 0x5f, 0x6b, 0x65, 0x79, 0x22, 0x71,
+	0x0a, 0x1b, 0x52, 0x65, 0x63, 0x65, 0x70, 0x74, 0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74,
+	0x4d, 0x75, 0x74, 0x75, 0x61, 0x6c, 0x54, 0x4c, 0x53, 0x41, 0x75, 0x74, 0x68, 0x12, 0x29, 0x0a,
+	0x0b, 0x63, 0x6c, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x18, 0x01, 0x20, 0x01,
+	0x28, 0x09, 0x42, 0x07, 0xba, 0x48, 0x04, 0x72, 0x02, 0x20, 0x01, 0x52, 0x0b, 0x63, 0x6c, 0x69,
+	0x65, 0x6e, 0x74, 0x5f, 0x63, 0x65, 0x72, 0x74, 0x12, 0x27, 0x0a, 0x0a, 0x63, 0x6c, 0x69, 0x65,
+	0x6e, 0x74, 0x5f, 0x6b, 0x65, 0x79, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x42, 0x07, 0xba, 0x48,
+	0x04, 0x72, 0x02, 0x20, 0x01, 0x52, 0x0a, 0x63, 0x6c, 0x69, 0x65, 0x6e, 0x74, 0x5f, 0x6b, 0x65,
+	0x79, 0x22, 0x5d, 0x0a, 0x1a, 0x47, 0x65, 0x74, 0x52, 0x65, 0x63, 0x65, 0x70, 0x74, 0x69, 0x76,
+	0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12,
+	0x3f, 0x0a, 0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0b, 0x32,
+	0x27, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x67,
+	0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x70, 0x69, 0x2e, 0x52, 0x65, 0x63, 0x65, 0x70, 0x74,
+	0x69, 0x76, 0x65, 0x41, 0x67, 0x65, 0x6e, 0x74, 0x52, 0x06, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x73,
+	0x42, 0x50, 0x5a, 0x4e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x67,
+	0x69, 0x74, 0x6c, 0x61, 0x62, 0x2d, 0x6f, 0x72, 0x67, 0x2f, 0x63, 0x6c, 0x75, 0x73, 0x74, 0x65,
+	0x72, 0x2d, 0x69, 0x6e, 0x74, 0x65, 0x67, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x2f, 0x67, 0x69,
+	0x74, 0x6c, 0x61, 0x62, 0x2d, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2f, 0x76, 0x31, 0x37, 0x2f, 0x69,
+	0x6e, 0x74, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x2f, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2f, 0x61,
+	0x70, 0x69, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -1739,48 +1874,50 @@ func file_internal_gitlab_api_api_proto_rawDescGZIP() []byte {
 	return file_internal_gitlab_api_api_proto_rawDescData
 }
 
-var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_internal_gitlab_api_api_proto_goTypes = []any{
-	(*Configuration)(nil),              // 0: gitlab.agent.gitlab.api.Configuration
-	(*AllowedAgent)(nil),               // 1: gitlab.agent.gitlab.api.AllowedAgent
-	(*ConfigProject)(nil),              // 2: gitlab.agent.gitlab.api.ConfigProject
-	(*Pipeline)(nil),                   // 3: gitlab.agent.gitlab.api.Pipeline
-	(*Project)(nil),                    // 4: gitlab.agent.gitlab.api.Project
-	(*Group)(nil),                      // 5: gitlab.agent.gitlab.api.Group
-	(*Job)(nil),                        // 6: gitlab.agent.gitlab.api.Job
-	(*User)(nil),                       // 7: gitlab.agent.gitlab.api.User
-	(*Environment)(nil),                // 8: gitlab.agent.gitlab.api.Environment
-	(*GetAgentInfoResponse)(nil),       // 9: gitlab.agent.gitlab.api.GetAgentInfoResponse
-	(*GetProjectInfoResponse)(nil),     // 10: gitlab.agent.gitlab.api.GetProjectInfoResponse
-	(*GetRepositoryInfoResponse)(nil),  // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
-	(*AllowedAgentsForJob)(nil),        // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
-	(*AuthorizeProxyUserRequest)(nil),  // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
-	(*AuthorizeProxyUserResponse)(nil), // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
-	(*AuthorizedAgentForUser)(nil),     // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	(*AccessAsProxyAuthorization)(nil), // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
-	(*AccessAsAgentAuthorization)(nil), // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	(*AccessAsUserAuthorization)(nil),  // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	(*ProjectAccessCF)(nil),            // 19: gitlab.agent.gitlab.api.ProjectAccessCF
-	(*GroupAccessCF)(nil),              // 20: gitlab.agent.gitlab.api.GroupAccessCF
-	(*AgentConfigurationRequest)(nil),  // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
-	(*ReceptiveAgent)(nil),             // 22: gitlab.agent.gitlab.api.ReceptiveAgent
-	(*GetReceptiveAgentsResponse)(nil), // 23: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
-	(*agentcfg.CiAccessAsCF)(nil),      // 24: gitlab.agent.agentcfg.CiAccessAsCF
-	(*entity.GitalyInfo)(nil),          // 25: gitlab.agent.entity.GitalyInfo
-	(*entity.GitalyRepository)(nil),    // 26: gitlab.agent.entity.GitalyRepository
-	(*agentcfg.ConfigurationFile)(nil), // 27: gitlab.agent.agentcfg.ConfigurationFile
+	(*Configuration)(nil),               // 0: gitlab.agent.gitlab.api.Configuration
+	(*AllowedAgent)(nil),                // 1: gitlab.agent.gitlab.api.AllowedAgent
+	(*ConfigProject)(nil),               // 2: gitlab.agent.gitlab.api.ConfigProject
+	(*Pipeline)(nil),                    // 3: gitlab.agent.gitlab.api.Pipeline
+	(*Project)(nil),                     // 4: gitlab.agent.gitlab.api.Project
+	(*Group)(nil),                       // 5: gitlab.agent.gitlab.api.Group
+	(*Job)(nil),                         // 6: gitlab.agent.gitlab.api.Job
+	(*User)(nil),                        // 7: gitlab.agent.gitlab.api.User
+	(*Environment)(nil),                 // 8: gitlab.agent.gitlab.api.Environment
+	(*GetAgentInfoResponse)(nil),        // 9: gitlab.agent.gitlab.api.GetAgentInfoResponse
+	(*GetProjectInfoResponse)(nil),      // 10: gitlab.agent.gitlab.api.GetProjectInfoResponse
+	(*GetRepositoryInfoResponse)(nil),   // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
+	(*AllowedAgentsForJob)(nil),         // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
+	(*AuthorizeProxyUserRequest)(nil),   // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
+	(*AuthorizeProxyUserResponse)(nil),  // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
+	(*AuthorizedAgentForUser)(nil),      // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	(*AccessAsProxyAuthorization)(nil),  // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	(*AccessAsAgentAuthorization)(nil),  // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	(*AccessAsUserAuthorization)(nil),   // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	(*ProjectAccessCF)(nil),             // 19: gitlab.agent.gitlab.api.ProjectAccessCF
+	(*GroupAccessCF)(nil),               // 20: gitlab.agent.gitlab.api.GroupAccessCF
+	(*AgentConfigurationRequest)(nil),   // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
+	(*ReceptiveAgent)(nil),              // 22: gitlab.agent.gitlab.api.ReceptiveAgent
+	(*ReceptiveAgentJWTAuth)(nil),       // 23: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	(*ReceptiveAgentMutualTLSAuth)(nil), // 24: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	(*GetReceptiveAgentsResponse)(nil),  // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
+	(*agentcfg.CiAccessAsCF)(nil),       // 26: gitlab.agent.agentcfg.CiAccessAsCF
+	(*entity.GitalyInfo)(nil),           // 27: gitlab.agent.entity.GitalyInfo
+	(*entity.GitalyRepository)(nil),     // 28: gitlab.agent.entity.GitalyRepository
+	(*agentcfg.ConfigurationFile)(nil),  // 29: gitlab.agent.agentcfg.ConfigurationFile
 }
 var file_internal_gitlab_api_api_proto_depIdxs = []int32{
-	24, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	26, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
 	2,  // 1: gitlab.agent.gitlab.api.AllowedAgent.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
 	0,  // 2: gitlab.agent.gitlab.api.AllowedAgent.configuration:type_name -> gitlab.agent.gitlab.api.Configuration
 	5,  // 3: gitlab.agent.gitlab.api.Project.groups:type_name -> gitlab.agent.gitlab.api.Group
-	25, // 4: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	26, // 5: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	25, // 6: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	26, // 7: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	25, // 8: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	26, // 9: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	27, // 4: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	28, // 5: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	27, // 6: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	28, // 7: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	27, // 8: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	28, // 9: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
 	1,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
 	6,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
 	3,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
@@ -1795,13 +1932,15 @@ var file_internal_gitlab_api_api_proto_depIdxs = []int32{
 	18, // 21: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
 	19, // 22: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
 	20, // 23: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
-	27, // 24: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
-	22, // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	29, // 24: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
+	23, // 25: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	24, // 26: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	22, // 27: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_internal_gitlab_api_api_proto_init() }
@@ -2087,6 +2226,30 @@ func file_internal_gitlab_api_api_proto_init() {
 			}
 		}
 		file_internal_gitlab_api_api_proto_msgTypes[23].Exporter = func(v any, i int) any {
+			switch v := v.(*ReceptiveAgentJWTAuth); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_internal_gitlab_api_api_proto_msgTypes[24].Exporter = func(v any, i int) any {
+			switch v := v.(*ReceptiveAgentMutualTLSAuth); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_internal_gitlab_api_api_proto_msgTypes[25].Exporter = func(v any, i int) any {
 			switch v := v.(*GetReceptiveAgentsResponse); i {
 			case 0:
 				return &v.state
@@ -2103,13 +2266,17 @@ func file_internal_gitlab_api_api_proto_init() {
 		(*AccessAsProxyAuthorization_Agent)(nil),
 		(*AccessAsProxyAuthorization_User)(nil),
 	}
+	file_internal_gitlab_api_api_proto_msgTypes[22].OneofWrappers = []any{
+		(*ReceptiveAgent_Jwt)(nil),
+		(*ReceptiveAgent_Mtls)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_internal_gitlab_api_api_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   24,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

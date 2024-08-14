@@ -140,16 +140,32 @@ message ReceptiveAgent {
   int64 id = 1 [json_name = "id", (buf.validate.field).int64.gt = 0];
   // URL of the receptive agent.
   string url = 2 [json_name = "url", (buf.validate.field).string.uri = true];
-  // base64-encoded EdDSA private key to generate a JWT signature for each request. Optional.
-  string private_key = 3 [json_name = "private_key"];
   // Certificate authority certificate to validate the receptive agent's TLS certificate. Optional.
-  string ca_cert = 4 [json_name = "ca_cert"];
-  // Client certificate for mTLS. Optional.
-  string client_cert = 5 [json_name = "client_cert"];
-  // Client key for mTLS. Optional.
-  string client_key = 6 [json_name = "client_key"];
+  string ca_cert = 3 [json_name = "ca_cert"];
   // Host name to use for TLS certificate validation instead of the one in the URL. Optional.
-  string tls_host = 7 [json_name = "tls_host"];
+  string tls_host = 4 [json_name = "tls_host"];
+
+  oneof auth_config {
+    option (buf.validate.oneof).required = true;
+
+    // Configuration for Private Key based authentication to the agent.
+    ReceptiveAgentJWTAuth jwt = 5 [json_name = "jwt"];
+
+    // Configuration for mutual TLS based authentication to the agent.
+    ReceptiveAgentMutualTLSAuth mtls = 6 [json_name = "mtls"];
+  }
+}
+
+message ReceptiveAgentJWTAuth {
+  // base64-encoded EdDSA private key to generate a JWT signature for each request.
+  string private_key = 1 [json_name = "private_key", (buf.validate.field).string.min_bytes = 1];
+}
+
+message ReceptiveAgentMutualTLSAuth {
+  // Client certificate for mTLS. Optional.
+  string client_cert = 1 [json_name = "client_cert", (buf.validate.field).string.min_bytes = 1];
+  // Client key for mTLS. Optional.
+  string client_key = 2 [json_name = "client_key", (buf.validate.field).string.min_bytes = 1];
 }
 
 message GetReceptiveAgentsResponse {
