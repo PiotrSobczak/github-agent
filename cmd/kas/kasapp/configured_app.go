@@ -276,8 +276,9 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(privateAPISrv, &retErr)
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, ot, a.Configuration, srvAPI, redisClient, agentRPCAPIFactory, //nolint: contextcheck
-		a.Validator, privateAPISrv.ownURL, grpcServerErrorReporter)
+	agentSrv, err := newAgentServer(a.Log, ot, a.Configuration, srvAPI, redisClient, //nolint: contextcheck
+		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, a.Validator,
+		privateAPISrv.ownURL, grpcServerErrorReporter)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}

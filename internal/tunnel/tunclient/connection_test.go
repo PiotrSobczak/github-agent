@@ -552,12 +552,14 @@ func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelCl
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
 	tunnel := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
 	c := &Connection{
-		Log:           testhelpers.NewLogger(t),
-		Descriptor:    descriptor(),
-		Client:        client,
-		OwnServerConn: conn,
-		OnIdle:        func(c ConnectionInterface) {},
-		OnActive:      func(c ConnectionInterface) {},
+		Log:             testhelpers.NewLogger(t),
+		Descriptor:      descriptor(),
+		Client:          client,
+		OwnServerConn:   conn,
+		PollConfig:      testhelpers.NewPollConfig(0),
+		OnActive:        func(c ConnectionInterface) {},
+		OnIdle:          func(c ConnectionInterface) {},
+		PrepareMetadata: func(md metadata.MD) metadata.MD { return md },
 	}
 	return client, conn, tunnel, c
 }

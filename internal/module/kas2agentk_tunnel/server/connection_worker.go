@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -34,6 +35,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/keepalive"
+	"google.golang.org/grpc/metadata"
 )
 
 var (
@@ -95,17 +97,31 @@ func (w *connWorker) Run(ctx context.Context) {
 		w.maxIdleTime,
 		func(onActive, onIdle func(tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
 			return &tunclient.Connection{
-				Log:           w.log,
-				Descriptor:    w.apiDescriptor,
-				Client:        client,
-				OwnServerConn: w.agentServerConn,
-				PollConfig:    w.connectionPollConfig,
-				OnActive:      onActive,
-				OnIdle:        onIdle,
+				Log:             w.log,
+				Descriptor:      w.apiDescriptor,
+				Client:          client,
+				OwnServerConn:   w.agentServerConn,
+				PollConfig:      w.connectionPollConfig,
+				OnActive:        onActive,
+				OnIdle:          onIdle,
+				PrepareMetadata: w.prepareMetadata,
 			}
 		},
 	)
 	cm.Run(ctx)
+}
+
+func (w *connWorker) prepareMetadata(md metadata.MD) metadata.MD {
+	return prepareMetadata(w.agent.Id, md)
+}
+
+func prepareMetadata(agentID int64, md metadata.MD) metadata.MD {
+	if md == nil {
+		md = metadata.MD{}
+	}
+	// MUST override, not append so that the value cannot be spoofed!
+	md[agentIDMDKey] = []string{strconv.FormatInt(agentID, 10)}
+	return md
 }
 
 func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
