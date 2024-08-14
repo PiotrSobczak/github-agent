@@ -1064,7 +1064,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 		},
 	}
 	for _, tc := range testcases {
-		t.Run(fmt.Sprintf(tc.name), func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			tc.auth.Agent = &gapi.AuthorizedAgentForUser{
 				Id:            testhelpers.AgentID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},

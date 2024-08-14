@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -68,6 +69,8 @@ func TestUpdatesWorkersAccordingToConfiguration(t *testing.T) {
 			for _, config := range tc.configs {
 				err := wm.ApplyConfiguration(config)
 				require.NoError(t, err)
+				// It's hard to test concurrent code. Just wait and let the right number of workers to start.
+				time.Sleep(100 * time.Millisecond)
 			}
 		})
 	}
