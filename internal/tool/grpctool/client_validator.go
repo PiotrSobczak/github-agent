@@ -32,19 +32,19 @@ func StreamClientValidatingInterceptor(v prototool.Validator) grpc.StreamClientI
 		if err != nil {
 			return nil, err
 		}
-		return recvWrapper{
+		return &clientRecvValidator{
 			ClientStream: stream,
 			validator:    v,
 		}, nil
 	}
 }
 
-type recvWrapper struct {
+type clientRecvValidator struct {
 	grpc.ClientStream
 	validator prototool.Validator
 }
 
-func (w recvWrapper) RecvMsg(m any) error {
+func (w *clientRecvValidator) RecvMsg(m any) error {
 	if err := w.ClientStream.RecvMsg(m); err != nil {
 		return err
 	}
