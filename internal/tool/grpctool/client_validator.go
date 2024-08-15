@@ -10,6 +10,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const (
+	clientValidationError = "invalid server response"
+)
+
 // UnaryClientValidatingInterceptor is a unary client interceptor that performs response validation.
 func UnaryClientValidatingInterceptor(v prototool.Validator) grpc.UnaryClientInterceptor {
 	return func(parentCtx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
@@ -17,7 +21,7 @@ func UnaryClientValidatingInterceptor(v prototool.Validator) grpc.UnaryClientInt
 		if err != nil {
 			return err
 		}
-		return maybeValidate(v, reply)
+		return maybeValidate(v, reply, clientValidationError)
 	}
 }
 
@@ -44,13 +48,13 @@ func (w recvWrapper) RecvMsg(m any) error {
 	if err := w.ClientStream.RecvMsg(m); err != nil {
 		return err
 	}
-	return maybeValidate(w.validator, m)
+	return maybeValidate(w.validator, m, clientValidationError)
 }
 
-func maybeValidate(v prototool.Validator, msg any) error {
+func maybeValidate(v prototool.Validator, msg any, errMsg string) error {
 	if m, ok := msg.(proto.Message); ok {
 		if err := v.Validate(m); err != nil {
-			return status.Errorf(codes.InvalidArgument, "invalid server response: %v", err)
+			return status.Errorf(codes.InvalidArgument, "%s: %v", errMsg, err)
 		}
 	}
 	return nil
