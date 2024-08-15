@@ -36,6 +36,7 @@ go_library(
         "requests_in_flight_stats_handler.go",
         "server_error_reporter.go",
         "server_limiting.go",
+        "server_validator.go",
         "stream_visitor.go",
         "stream_visitor_lazy.go",
         "stream_visitor_options.go",
