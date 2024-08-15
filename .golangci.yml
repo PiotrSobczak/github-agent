@@ -386,18 +386,22 @@ linters-settings:
     disable-all: false
 
   depguard:
-    list-type: blacklist
-    include-go-root: false
-    packages:
-      - github.com/sirupsen/logrus
-      - gitlab.com/gitlab-org/labkit/log
-      - log
-    packages-with-error-message:
-      # specify an error message to output when a blacklisted package is used
-      - "github.com/sirupsen/logrus": "use slog"
-      - "gitlab.com/gitlab-org/labkit/log": "use slog"
-      - "log": "use slog"
-      - "go.uber.org/zap": "use slog"
+    rules:
+      banned:
+        list-mode: lax
+        deny:
+          - pkg: "github.com/sirupsen/logrus"
+            desc: use slog
+          - pkg: "github.com/pkg/errors"
+            desc: use stdlib
+          - pkg: "gitlab.com/gitlab-org/labkit/log"
+            desc: use slog
+          - pkg: "log$"
+            desc: use slog
+          - pkg: "go.uber.org/zap"
+            desc: use slog
+          - pkg: "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
+            desc: use validators in grpctool
 
   ifshort:
     # Maximum length of variable declaration measured in number of lines, after which linter won't suggest using short syntax.
@@ -625,14 +629,14 @@ linters:
     - forbidigo # style preset
     - stylecheck # style preset
     - nolintlint # style preset
-#  enable-all: true
+    - depguard
+  #  enable-all: true
   disable:
     - godot
     - godox
     - perfsprint
     - wrapcheck
     - err113
-    - depguard
     - protogetter
   presets:
     - bugs
