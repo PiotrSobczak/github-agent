@@ -2,7 +2,10 @@ package grpctool
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -52,10 +55,21 @@ func (w *clientRecvValidator) RecvMsg(m any) error {
 }
 
 func maybeValidate(v prototool.Validator, msg any, errMsg string) error {
-	if m, ok := msg.(proto.Message); ok {
-		if err := v.Validate(m); err != nil {
-			return status.Errorf(codes.InvalidArgument, "%s: %v", errMsg, err)
+	m, ok := msg.(proto.Message)
+	if !ok {
+		return nil
+	}
+	err := v.Validate(m)
+	if err == nil {
+		return nil
+	}
+	errStatus := status.New(codes.InvalidArgument, fmt.Sprintf("%s: %v", errMsg, err))
+	var vErr *protovalidate.ValidationError
+	if errors.As(err, &vErr) {
+		errStatusWithDetails, withDetailsErr := errStatus.WithDetails(vErr.ToProto())
+		if withDetailsErr == nil {
+			errStatus = errStatusWithDetails
 		}
 	}
-	return nil
+	return errStatus.Err()
 }

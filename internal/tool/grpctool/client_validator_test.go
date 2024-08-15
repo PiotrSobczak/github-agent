@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 )
 
 func TestValidator(t *testing.T) {
@@ -56,6 +57,7 @@ func TestValidator(t *testing.T) {
 	t.Run("invalid unary response", func(t *testing.T) {
 		_, errr := client.RequestResponse(context.Background(), &test.Request{S1: "valid"})
 		assert.EqualError(t, errr, "rpc error: code = InvalidArgument desc = invalid server response: validation error:\n - message: exactly one field is required in oneof [required]")
+		assertHasDetails(t, errr)
 	})
 	t.Run("invalid streaming response", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
@@ -66,10 +68,12 @@ func TestValidator(t *testing.T) {
 		require.NoError(t, errr)
 		_, errr = stream.Recv()
 		assert.EqualError(t, errr, "rpc error: code = InvalidArgument desc = invalid server response: validation error:\n - message: exactly one field is required in oneof [required]")
+		assertHasDetails(t, errr)
 	})
 	t.Run("invalid unary request", func(t *testing.T) {
 		_, errr := client.RequestResponse(context.Background(), &test.Request{})
 		assert.EqualError(t, errr, "rpc error: code = InvalidArgument desc = invalid client request: validation error:\n - s1: value length must be at least 1 bytes [string.min_bytes]")
+		assertHasDetails(t, errr)
 	})
 	t.Run("invalid streaming request", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
@@ -80,5 +84,12 @@ func TestValidator(t *testing.T) {
 		require.NoError(t, errr)
 		_, errr = stream.Recv()
 		assert.EqualError(t, errr, "rpc error: code = InvalidArgument desc = invalid client request: validation error:\n - s1: value length must be at least 1 bytes [string.min_bytes]")
+		assertHasDetails(t, errr)
 	})
+}
+
+func assertHasDetails(t *testing.T, err error) {
+	s, ok := status.FromError(err)
+	require.True(t, ok)
+	assert.Len(t, s.Details(), 1)
 }
