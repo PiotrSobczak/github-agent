@@ -5,9 +5,9 @@ import (
 	"net"
 
 	"github.com/ash2k/stager"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -20,7 +20,7 @@ type inMemAPIServer struct {
 	inMemListener net.Listener
 }
 
-func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory) (*inMemAPIServer, error) {
+func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v prototool.Validator) (*inMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
@@ -46,13 +46,13 @@ func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory) (*inMemAPI
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
 				ot.streamProm, // 1. measure all invocations
-				modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
-				grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
+				modshared.StreamRPCAPIInterceptor(factory),    // 2. inject RPC API
+				grpctool.StreamServerValidatingInterceptor(v), // x. wrap with validator
 			),
 			grpc.ChainUnaryInterceptor(
 				ot.unaryProm, // 1. measure all invocations
-				modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
-				grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
+				modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
+				grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
 			),
 		),
 		inMemConn:     conn,

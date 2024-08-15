@@ -13,7 +13,6 @@ import (
 
 	"github.com/ash2k/stager"
 	"github.com/golang-jwt/jwt/v5"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
@@ -90,7 +89,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 
 	// Server
 	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
-	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, ot, cfg, jwtSecret, factory, ownHost, grpcServerErrorReporter)
+	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, ot, cfg, jwtSecret, factory, ownHost, grpcServerErrorReporter, v)
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
 	}
@@ -161,7 +160,7 @@ func (s *privateAPIServer) Close() error {
 
 func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	jwtSecret []byte, factory modshared.RPCAPIFactory, ownPrivateAPIHost string,
-	grpcServerErrorReporter grpctool.ServerErrorReporter) (*grpc.Server, *grpc.Server, error) {
+	grpcServerErrorReporter grpctool.ServerErrorReporter, v prototool.Validator) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	credsOpt, err := grpctool.MaybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
@@ -192,14 +191,14 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 			ot.streamProm, // 1. measure all invocations
 			modshared.StreamRPCAPIInterceptor(factory),                             // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,                                      // 3. auth and maybe log
-			grpc_validator.StreamServerInterceptor(),                               // x. wrap with validator
+			grpctool.StreamServerValidatingInterceptor(v),                          // x. wrap with validator
 			grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter), //nolint:contextcheck
 		),
 		grpc.ChainUnaryInterceptor(
 			ot.unaryProm, // 1. measure all invocations
-			modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
-			jwtAuther.UnaryServerInterceptor,          // 3. auth and maybe log
-			grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
+			modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
+			jwtAuther.UnaryServerInterceptor,             // 3. auth and maybe log
+			grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
 			grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
 		),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{

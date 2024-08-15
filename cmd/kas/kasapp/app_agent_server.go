@@ -11,7 +11,6 @@ import (
 
 	"github.com/ash2k/stager"
 	"github.com/coder/websocket"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/redis/rueidis"
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
@@ -130,14 +129,14 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 			grpc.ChainStreamInterceptor(
 				ot.streamProm, // 1. measure all invocations
 				modserver.StreamAgentRPCAPIInterceptor(rpcAPIFactory), // 2. inject RPC API
-				grpc_validator.StreamServerInterceptor(),              // x. wrap with validator
+				grpctool.StreamServerValidatingInterceptor(v),         // x. wrap with validator
 				grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
 				grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
 			),
 			grpc.ChainUnaryInterceptor(
 				ot.unaryProm, // 1. measure all invocations
 				modserver.UnaryAgentRPCAPIInterceptor(rpcAPIFactory), // 2. inject RPC API
-				grpc_validator.UnaryServerInterceptor(),              // x. wrap with validator
+				grpctool.UnaryServerValidatingInterceptor(v),         // x. wrap with validator
 				grpctool.UnaryServerLimitingInterceptor(agentConnectionLimiter),
 				grpctool.UnaryServerErrorReporterInterceptor(grpcServerErrorReporter),
 			),

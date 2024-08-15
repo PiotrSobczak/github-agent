@@ -285,7 +285,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(agentSrv, &retErr)
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter) //nolint: contextcheck
+	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter, a.Validator) //nolint: contextcheck
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}

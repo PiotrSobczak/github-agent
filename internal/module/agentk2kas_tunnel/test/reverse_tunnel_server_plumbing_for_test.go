@@ -9,7 +9,6 @@ import (
 
 	"github.com/ash2k/stager"
 	"github.com/bufbuild/protovalidate-go"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server"
@@ -18,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
@@ -51,8 +51,11 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 		}).
 		MinTimes(1)
 
+	v, err := protovalidate.New()
+	require.NoError(t, err)
+
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
-	agentServer := serverConstructAgentServer(ctx, serverRPCAPI)
+	agentServer := serverConstructAgentServer(ctx, v, serverRPCAPI)
 	agentServerListener := grpctool.NewDialListener()
 
 	internalListener := grpctool.NewDialListener()
@@ -66,8 +69,6 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	serverFactory := agentk2kas_tunnel_server.Factory{
 		TunnelHandler: tunnelRegistry,
 	}
-	v, err := protovalidate.New()
-	require.NoError(t, err)
 
 	serverConfig := &modserver.Config{
 		Log: log,
@@ -174,7 +175,7 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 	)
 }
 
-func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
+func serverConstructAgentServer(ctx context.Context, v prototool.Validator, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
 	kp, sh := grpctool.MaxConnectionAge2GRPCKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return rpcAPI, nil
@@ -183,11 +184,11 @@ func serverConstructAgentServer(ctx context.Context, rpcAPI modserver.AgentRPCAP
 		grpc.StatsHandler(sh),
 		kp,
 		grpc.ChainStreamInterceptor(
-			grpc_validator.StreamServerInterceptor(),
+			grpctool.StreamServerValidatingInterceptor(v),
 			modserver.StreamAgentRPCAPIInterceptor(factory),
 		),
 		grpc.ChainUnaryInterceptor(
-			grpc_validator.UnaryServerInterceptor(),
+			grpctool.UnaryServerValidatingInterceptor(v),
 			modserver.UnaryAgentRPCAPIInterceptor(factory),
 		),
 	)

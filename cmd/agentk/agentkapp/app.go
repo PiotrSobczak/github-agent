@@ -228,6 +228,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			a.ReceptiveListenNetwork, a.ReceptiveListenAddress,
 			a.ReceptiveCertFile, a.ReceptiveKeyFile,
 			a.ReceptiveJWTFile, api.JWTKAS, api.JWTAgentk,
+			v,
 		)
 		if err != nil {
 			return err
@@ -303,7 +304,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		defer errz.SafeClose(realKASConn, &retErr)
 
 		// Construct in-mem API gRPC server
-		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory)
+		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, v)
 		if err != nil {
 			return err
 		}

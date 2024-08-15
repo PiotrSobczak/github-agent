@@ -7,12 +7,12 @@ import (
 
 	"github.com/ash2k/stager"
 	"github.com/bufbuild/protovalidate-go"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"google.golang.org/grpc"
@@ -21,8 +21,10 @@ import (
 
 func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.ClientConnInterface, agentAPI *mock_modagent.MockAPI) (func(context.Context) error, *grpc.Server) {
 	log := testhelpers.NewLogger(t)
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	apiServerListener := grpctool.NewDialListener()
-	apiServer := agentConstructAPIServer(ctx)
+	apiServer := agentConstructAPIServer(ctx, v)
 	apiServerConn, err := agentConstructInternalServerConn(apiServerListener.DialContext)
 	require.NoError(t, err)
 	t.Cleanup(func() {
@@ -32,8 +34,6 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	f := agentk2kas_tunnel_agent.Factory{
 		APIServerConn: apiServerConn,
 	}
-	v, err := protovalidate.New()
-	require.NoError(t, err)
 	config := &modagent.Config{
 		Log:       log,
 		API:       agentAPI,
@@ -59,14 +59,14 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	}, apiServer
 }
 
-func agentConstructAPIServer(ctx context.Context) *grpc.Server {
+func agentConstructAPIServer(ctx context.Context, v prototool.Validator) *grpc.Server {
 	return grpc.NewServer(
 		grpc.StatsHandler(grpctool.NewServerMaxConnAgeStatsHandler(ctx, 0)),
 		grpc.ChainStreamInterceptor(
-			grpc_validator.StreamServerInterceptor(),
+			grpctool.StreamServerValidatingInterceptor(v),
 		),
 		grpc.ChainUnaryInterceptor(
-			grpc_validator.UnaryServerInterceptor(),
+			grpctool.UnaryServerValidatingInterceptor(v),
 		),
 	)
 }
