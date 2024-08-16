@@ -43,9 +43,6 @@ type Factory struct {
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	cfg := config.Config.Agent.ReceptiveAgent
-	if !*cfg.Enabled {
-		return nil, nil
-	}
 	return &module{
 		log:          config.Log,
 		api:          config.API,
