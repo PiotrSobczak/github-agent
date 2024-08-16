@@ -8,12 +8,12 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
-	grpc_validator "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
@@ -39,7 +39,7 @@ type listenAPIServer struct {
 
 func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPIFactory,
 	listenNetwork, listenAddress, certFile, keyFile,
-	jwtSecretFile, jwtIssuer, jwtAudience string) (*listenAPIServer, error) {
+	jwtSecretFile, jwtIssuer, jwtAudience string, v prototool.Validator) (*listenAPIServer, error) {
 
 	credsOpt, err := grpctool.MaybeTLSCreds(certFile, keyFile)
 	if err != nil {
@@ -69,15 +69,15 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
 			ot.streamProm, // 1. measure all invocations
-			modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
-			jwtAuther.StreamServerInterceptor,          // 3. auth and maybe log
-			grpc_validator.StreamServerInterceptor(),   // x. wrap with validator
+			modshared.StreamRPCAPIInterceptor(factory),    // 2. inject RPC API
+			jwtAuther.StreamServerInterceptor,             // 3. auth and maybe log
+			grpctool.StreamServerValidatingInterceptor(v), // x. wrap with validator
 		),
 		grpc.ChainUnaryInterceptor(
 			ot.unaryProm, // 1. measure all invocations
-			modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
-			jwtAuther.UnaryServerInterceptor,          // 3. auth and maybe log
-			grpc_validator.UnaryServerInterceptor(),   // x. wrap with validator
+			modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
+			jwtAuther.UnaryServerInterceptor,             // 3. auth and maybe log
+			grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
 		),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 			MinTime:             20 * time.Second,
