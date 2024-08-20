@@ -16,7 +16,6 @@ import (
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
@@ -398,15 +397,14 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	if err != nil {
 		return nil, fmt.Errorf("error making api request: %w", err)
 	}
+	defer errz.SafeClose(resp.Body, &retError)
 	r.log.Debug("Made request to the Rails API",
 		logz.StatusCode(resp.StatusCode),
 		logz.RequestID(resp.Header.Get(httpz.RequestIDHeader)),
 		logz.DurationInMilliseconds(time.Since(startTime)),
 	)
 
-	defer errz.SafeClose(resp.Body, &retError)
 	if resp.StatusCode != http.StatusCreated {
-		_ = ioz.DiscardData(resp.Body)
 		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
