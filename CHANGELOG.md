@@ -75,6 +75,10 @@ No changes.
 
 - [Upgrade to Go 1.22](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/023d20cfa54092c48180385c84a7f7d8113f97e0) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1502))
 
+## 17.1.5 (2024-08-20)
+
+No changes.
+
 ## 17.1.4 (2024-08-06)
 
 No changes.
