@@ -63,6 +63,17 @@ type GitLabResponse struct {
 // API provides the API for the module to use.
 type API interface {
 	modshared.API
+	// MakeGitLabRequest allows to make an HTTP call to a module's endpoint in GitLab.
+	// The correct usage pattern is below. The calling code MUST close the body to release resources!
+	// Draining the body is not necessary.
+	//
+	// resp, err := r.api.MakeGitLabRequest(ctx, "/<path>", <options>)
+	// if err != nil {
+	//   // handle error
+	// }
+	// defer errz.SafeClose(resp.Body, &retError) // make sure to check the returned error. E.g. use this helper.
+	//
+	// // Use resp - check HTTP response status, header, read body, etc.
 	MakeGitLabRequest(ctx context.Context, path string, opts ...GitLabRequestOption) (*GitLabResponse, error)
 	GetAgentID(ctx context.Context) (int64, error)
 	TryGetAgentID() (int64, bool)
