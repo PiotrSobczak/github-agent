@@ -98,7 +98,7 @@ func TestGRPC2HTTP_HappyPath(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
@@ -164,7 +164,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
 		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
 		data, err := io.ReadAll(body)
@@ -277,7 +277,7 @@ func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
@@ -347,7 +347,7 @@ func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
 		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
 		data, err := io.ReadAll(body)
@@ -408,7 +408,7 @@ func TestGRPC2HTTP_ServerRefusesToUpgrade(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		return grpctool.DoResponse{
 			Resp: &http.Response{
 				Status:     "OK!",
@@ -464,7 +464,7 @@ func TestGRPC2HTTP_UpgradeMessageForNonUpgradeRequest(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		return grpctool.DoResponse{
 			Resp: &http.Response{
 				Status:     "OK!",
@@ -518,7 +518,7 @@ func TestGRPC2HTTP_FailureWhenDataWasSentForRequestNotExpectingData(t *testing.T
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		return grpctool.DoResponse{
 			Resp: &http.Response{
 				Status:     "OK!",
@@ -574,7 +574,7 @@ func TestGRPC2HTTP_UpgradeMessageWhenServerRefusesToUpgrade(t *testing.T) {
 			},
 		},
 	)...)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		return grpctool.DoResponse{
 			Resp: &http.Response{
 				Status:     "OK!",
@@ -617,7 +617,7 @@ func TestGRPC2HTTP_ErrorReceivingHeader(t *testing.T) {
 }
 
 // This test ensures PipeInboundToOutbound goroutine is unblocked on error in PipeOutboundToInbound.
-func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
+func TestGRPC2HTTP_ErrorReceivingHTTPResponse(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	server := mock_rpc.NewMockInboundGRPCToOutboundHTTPStream(ctrl)
 	server.EXPECT().
@@ -654,7 +654,7 @@ func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
 				return nil
 			}),
 	)
-	grpc2http := makeGRPC2http(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		return grpctool.DoResponse{}, status.Error(codes.DataLoss, "DO failed")
 	})
 	err := grpc2http.Pipe(server)
@@ -662,7 +662,35 @@ func TestGRPC2HTTP_ErrorReceivingHttpResponse(t *testing.T) {
 	<-block // wait for the last recv to avoid a race
 }
 
-func makeGRPC2http(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGRPCToOutboundHTTP {
+// This test ensures PipeOutboundToInbound goroutine is unblocked on error in PipeInboundToOutbound.
+func TestGRPC2HTTP_ErrorReceivingGRPCRequest(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	server := mock_rpc.NewMockInboundGRPCToOutboundHTTPStream(ctrl)
+	server.EXPECT().
+		Context().
+		Return(context.Background()).
+		MinTimes(1)
+	gomock.InOrder(
+		server.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpRequest{
+				Message: &grpctool.HttpRequest_Header_{
+					Header: sendUpgradeHeader(),
+				},
+			})),
+		server.EXPECT().
+			RecvMsg(gomock.Any()).
+			Return(status.Error(codes.DataLoss, "RecvMsg failed")),
+	)
+	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
+		_, err := body.Read(make([]byte, 1))
+		return grpctool.DoResponse{}, err
+	})
+	err := grpc2http.Pipe(server)
+	assert.EqualError(t, err, "rpc error: code = DataLoss desc = RecvMsg failed")
+}
+
+func makeGRPC2HTTP(t *testing.T, f grpctool.HTTPDo) *grpctool.InboundGRPCToOutboundHTTP {
 	return &grpctool.InboundGRPCToOutboundHTTP{
 		Log: testhelpers.NewLogger(t),
 		HandleProcessingError: func(msg string, err error) {
