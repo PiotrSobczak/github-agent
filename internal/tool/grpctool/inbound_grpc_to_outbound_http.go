@@ -67,7 +67,16 @@ func (x *InboundGRPCToOutboundHTTP) Pipe(inbound InboundGRPCToOutboundHTTPStream
 		PipeInboundToOutbound: func() error {
 			// unblock the PipeOutboundToInbound goroutine if we exited before sending the header due to an error.
 			defer close(headerC)
-			return x.pipeInboundToOutbound(inbound, headerC, respC, pw)
+
+			// NOTE: during normal operation pipeInboundToOutbound() cleanly closes pw.
+			// However, if the inbound stream was broken or on any other error (e.g. message validation error),
+			// we must ensure pw is closed to unblock the reader of pr.
+			// Hence, we pass HTTPRequestStreamVisitor's error, nil or not, to CloseWithError(err).
+			// pw.CloseWithError() is a no-op if the stream had been closed already, so it's safe to call multiple times.
+
+			err := x.pipeInboundToOutbound(inbound, headerC, respC, pw)
+			_ = pw.CloseWithError(err) // We don't care about the returned error, it's always nil.
+			return err
 		},
 		// Pipe HTTP response -> gRPC response
 		PipeOutboundToInbound: func() error {
