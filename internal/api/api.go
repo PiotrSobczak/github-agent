@@ -14,6 +14,18 @@ const (
 
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
+
+	// WebSocketMaxMessageSize is an arbitrary historical limit we used from the early days.
+	WebSocketMaxMessageSize = 10 * 1024 * 1024
+	// GRPCMaxMessageSize is a limit that is under WebSocketMaxMessageSize.
+	// Historically we didn't set gRPC limits:
+	// - On the server the default value was 4MB.
+	// - On the client the default value was 2GB.
+	// We use 4MB explicitly to match the historical value.
+	GRPCMaxMessageSize = 4 * 1024 * 1024
+
+	// Compile time test to ensure GRPCMaxMessageSize is smaller than WebSocketMaxMessageSize.
+	_ uint = WebSocketMaxMessageSize - GRPCMaxMessageSize
 )
 
 // AgentToken is agentk's bearer access token.

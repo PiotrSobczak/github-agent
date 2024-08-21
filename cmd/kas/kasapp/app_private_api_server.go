@@ -206,8 +206,9 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 			PermitWithoutStream: true,
 		}),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
+		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
-	server := grpc.NewServer(append(credsOpt, sharedOpts...)...)
+	server := grpc.NewServer(append(sharedOpts, credsOpt...)...)
 	inMemServer := grpc.NewServer(sharedOpts...)
 	return server, inMemServer, nil
 }
@@ -253,14 +254,15 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithNoProxy(),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 	}
 
 	// Construct in-memory connection to private API gRPC server
 	inMemConn, err := grpc.NewClient("passthrough:private-server",
-		append([]grpc.DialOption{
+		append(sharedPoolOpts,
 			grpc.WithContextDialer(dialer),
 			grpc.WithTransportCredentials(insecure.NewCredentials()),
-		}, sharedPoolOpts...)...,
+		)...,
 	)
 	if err != nil {
 		return nil, err

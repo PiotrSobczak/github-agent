@@ -200,6 +200,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 			PermitWithoutStream: true,
 		}),
 		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
+		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 	server := grpc.NewServer(append(sharedOpts, credsOpt...)...)
 	inMemServer := grpc.NewServer(sharedOpts...)
@@ -247,6 +248,7 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithNoProxy(),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 	}
 
 	// Construct in-memory connection to private API gRPC server

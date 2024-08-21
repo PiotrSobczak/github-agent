@@ -86,7 +86,6 @@ const (
 
 	defaultObservabilityListenNetwork = "tcp"
 	defaultObservabilityListenAddress = ":8080"
-	defaultMaxMessageSize             = 10 * 1024 * 1024
 	agentName                         = "gitlab-agent"
 
 	envVarPodNamespace       = "POD_NAMESPACE"
@@ -512,7 +511,7 @@ func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc
 			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
 		}),
 		grpc.WithSharedWriteBuffer(true),
-		grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)),
+		grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name), grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 		grpc.WithUserAgent(userAgent),
 		// keepalive.ClientParameters must be specified at least as large as what is allowed by the
 		// server-side grpc.KeepaliveEnforcementPolicy
@@ -546,7 +545,7 @@ func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc
 		kasHeaders.Set(httpz.UserAgentHeader, userAgent)
 		kasHeaders.Set(httpz.AuthorizationHeader, "Bearer "+string(a.AgentToken))
 
-		opts = append(opts, grpc.WithContextDialer(wstunnel.DialerForGRPC(defaultMaxMessageSize, &websocket.DialOptions{
+		opts = append(opts, grpc.WithContextDialer(wstunnel.DialerForGRPC(api.WebSocketMaxMessageSize, &websocket.DialOptions{
 			HTTPClient: &http.Client{
 				Transport: &http.Transport{
 					Proxy:                 http.ProxyFromEnvironment,

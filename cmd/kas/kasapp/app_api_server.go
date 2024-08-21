@@ -77,6 +77,7 @@ func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 			PermitWithoutStream: true,
 		}),
 		keepaliveOpt,
+		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 
 	serverOpts = append(serverOpts, credsOpt...)
