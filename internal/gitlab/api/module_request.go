@@ -26,7 +26,7 @@ func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agent
 			gitlab.WithHeader(header),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithJWT(true),
-			gitlab.WithRequestBody(body, ""),
+			gitlab.WithRequestBodyReader(body, ""),
 			gitlab.WithResponseHandler(gitlab.NakedResponseHandler(&resp)),
 		)...,
 	)

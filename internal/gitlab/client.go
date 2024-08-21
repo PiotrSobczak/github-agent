@@ -99,7 +99,14 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	if err != nil {
 		return err
 	}
-	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, httpz.MergeURLPathAndQuery(c.Backend, o.path, o.query), o.body)
+	var rawBody any
+	switch {
+	case o.bodyReader != nil:
+		rawBody = o.bodyReader
+	case o.bodyBytes != nil:
+		rawBody = o.bodyBytes
+	}
+	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, httpz.MergeURLPathAndQuery(c.Backend, o.path, o.query), rawBody)
 	if err != nil {
 		return fmt.Errorf("NewRequest: %w", err)
 	}
