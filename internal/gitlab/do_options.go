@@ -1,7 +1,6 @@
 package gitlab
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,6 +28,7 @@ type ResponseHandler interface {
 }
 
 // doConfig holds configuration for the Do call.
+// At most one of bodyBytes or bodyReader can be set.
 type doConfig struct {
 	// This is the validator from the client. It can be used to validate proto messages passed via options.
 	validator prototool.Validator
@@ -37,7 +37,8 @@ type doConfig struct {
 	path            string
 	query           url.Values
 	header          http.Header
-	body            io.Reader
+	bodyBytes       []byte
+	bodyReader      io.Reader
 	responseHandler ResponseHandler
 	withJWT         bool
 	noRetry         bool
@@ -65,6 +66,11 @@ func applyDoOptions(v prototool.Validator, opts []DoOption) (doConfig, error) {
 	}
 	if config.responseHandler == nil {
 		return doConfig{}, errors.New("missing response handler")
+	}
+
+	// Note that we check bodyBytes != nil not len(bodyBytes) > 0 to allow sending an empty body.
+	if config.bodyBytes != nil && config.bodyReader != nil {
+		return doConfig{}, errors.New("cannot set both bodyBytes and bodyReader at the same time")
 	}
 
 	return config, nil
@@ -130,14 +136,20 @@ func WithJobToken(jobToken string) DoOption {
 	}
 }
 
-// WithRequestBody sets the request body and HTTP Content-Type header if contentType is not empty.
-func WithRequestBody(body io.Reader, contentType string) DoOption {
+// WithRequestBodyReader sets the request body and HTTP Content-Type header if contentType is not empty.
+func WithRequestBodyReader(body io.Reader, contentType string) DoOption {
 	return func(config *doConfig) error {
-		config.body = body
-		if contentType != "" {
-			config.ensureHeaderNotNil()
-			config.header[httpz.ContentTypeHeader] = []string{contentType}
-		}
+		config.bodyReader = body
+		maybeSetContentType(config, contentType)
+		return nil
+	}
+}
+
+// WithRequestBodyBytes sets the request body and HTTP Content-Type header if contentType is not empty.
+func WithRequestBodyBytes(body []byte, contentType string) DoOption {
+	return func(config *doConfig) error {
+		config.bodyBytes = body
+		maybeSetContentType(config, contentType)
 		return nil
 	}
 }
@@ -153,7 +165,7 @@ func WithProtoJSONRequestBody(body proto.Message) DoOption {
 		if err != nil {
 			return fmt.Errorf("WithProtoJSONRequestBody: %w", err)
 		}
-		return WithRequestBody(bytes.NewReader(bodyBytes), "application/json")(config)
+		return WithRequestBodyBytes(bodyBytes, "application/json")(config)
 	}
 }
 
@@ -165,7 +177,7 @@ func WithJSONRequestBody(body any) DoOption {
 		if err != nil {
 			return fmt.Errorf("WithJSONRequestBody: %w", err)
 		}
-		return WithRequestBody(bytes.NewReader(bodyBytes), "application/json")(config)
+		return WithRequestBodyBytes(bodyBytes, "application/json")(config)
 	}
 }
 
@@ -185,5 +197,12 @@ func WithoutRetries() DoOption {
 	return func(config *doConfig) error {
 		config.noRetry = true
 		return nil
+	}
+}
+
+func maybeSetContentType(config *doConfig, contentType string) {
+	if contentType != "" {
+		config.ensureHeaderNotNil()
+		config.header[httpz.ContentTypeHeader] = []string{contentType}
 	}
 }
