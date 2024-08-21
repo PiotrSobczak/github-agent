@@ -638,6 +638,7 @@ func (a *ConfiguredApp) constructGitalyPool(ot *obsTools) (*client.Pool, error) 
 				otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 			)),
 			grpc.WithSharedWriteBuffer(true),
+			grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 			// In https://gitlab.com/groups/gitlab-org/-/epics/8971, we added DNS discovery support to Praefect. This was
 			// done by making two changes:
 			// - Configure client-side round-robin load-balancing in client dial options. We added that as a default option

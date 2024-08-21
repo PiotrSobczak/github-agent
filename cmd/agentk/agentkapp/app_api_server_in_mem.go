@@ -5,6 +5,7 @@ import (
 	"net"
 
 	"github.com/ash2k/stager"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
@@ -29,7 +30,7 @@ func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v prototoo
 		grpc.WithSharedWriteBuffer(true),
 		grpc.WithContextDialer(listener.DialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),
+		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{}), grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 	)
 	if err != nil {
 		return nil, err
@@ -54,6 +55,7 @@ func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v prototoo
 				modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
 				grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
 			),
+			grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 		),
 		inMemConn:     conn,
 		inMemListener: listener,

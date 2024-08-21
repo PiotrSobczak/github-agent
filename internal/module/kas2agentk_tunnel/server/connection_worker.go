@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
@@ -159,7 +160,7 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
 		}),
 		grpc.WithSharedWriteBuffer(true),
-		grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)),
+		grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name), grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 		grpc.WithUserAgent(w.userAgent),
 		// keepalive.ClientParameters must be specified at least as large as what is allowed by the
 		// server-side grpc.KeepaliveEnforcementPolicy

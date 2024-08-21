@@ -86,6 +86,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 					f.UnaryClientProm,
 				),
 				grpc.WithSharedWriteBuffer(true),
+				grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 			},
 		},
 		//HeadersProvider:   nil,

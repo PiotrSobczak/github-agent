@@ -12,6 +12,7 @@ import (
 	"github.com/ash2k/stager"
 	"github.com/coder/websocket"
 	"github.com/redis/rueidis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -31,10 +32,6 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
-)
-
-const (
-	defaultMaxMessageSize = 10 * 1024 * 1024
 )
 
 type inMemServerHolder struct {
@@ -118,6 +115,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 			PermitWithoutStream: true,
 		}),
 		keepaliveOpt,
+		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 
 	interceptors := func(rpcAPIFactory modserver.AgentRPCAPIFactory) []grpc.ServerOption {
@@ -244,7 +242,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 					CompressionMode: websocket.CompressionDisabled,
 				},
 				// TODO set timeouts
-				ReadLimit:  defaultMaxMessageSize,
+				ReadLimit:  api.WebSocketMaxMessageSize,
 				ServerName: kasServerName(),
 			}
 			lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
@@ -300,6 +298,6 @@ func newInMemConn(ot *obsTools, v prototool.Validator, dialer func(context.Conte
 		),
 		grpc.WithContextDialer(dialer),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),
+		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{}), grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 	)
 }
