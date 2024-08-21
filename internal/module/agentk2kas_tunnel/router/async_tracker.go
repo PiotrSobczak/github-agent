@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
 type asyncTaskType byte
@@ -22,7 +23,9 @@ const (
 )
 
 const (
-	queueSize = 256
+	queueSize                             = 256
+	asyncTaskSubmissionDurationMetricName = "registry_async_submission_duration"
+	asyncTaskSubmissionCounterMetricName  = "registry_async_submission_total"
 )
 
 type asyncTask struct {
@@ -37,21 +40,41 @@ type asyncTask struct {
 // asyncTracker's methods. This ensures there are no races in the client code i.e. requests to perform I/O
 // are submitted to the asyncTracker without any reordering due to concurrency.
 type asyncTracker struct {
-	log           *slog.Logger
-	api           modshared.API
-	tunnelTracker Registerer
-	ttl           time.Duration
-	taskQueue     chan asyncTask
+	log                *slog.Logger
+	api                modshared.API
+	tunnelTracker      Registerer
+	ttl                time.Duration
+	taskQueue          chan asyncTask
+	submissionDuration otelmetric.Float64Histogram
+	submissionCounter  otelmetric.Int64Counter
 }
 
-func newAsyncTracker(log *slog.Logger, api modshared.API, tunnelTracker Registerer, ttl time.Duration) *asyncTracker {
-	return &asyncTracker{
-		log:           log,
-		api:           api,
-		tunnelTracker: tunnelTracker,
-		ttl:           ttl,
-		taskQueue:     make(chan asyncTask, queueSize),
+func newAsyncTracker(log *slog.Logger, api modshared.API, meter otelmetric.Meter, tunnelTracker Registerer, ttl time.Duration) (*asyncTracker, error) {
+	submissionDuration, err := meter.Float64Histogram(
+		asyncTaskSubmissionDurationMetricName,
+		otelmetric.WithUnit("s"),
+		otelmetric.WithDescription("The time it takes to submit a tunnel tracking task in seconds"),
+		otelmetric.WithExplicitBucketBoundaries(0.0001, 0.001, 0.004, 0.016, 0.064, 0.256, 1.024, 4.096, 16.384),
+	)
+	if err != nil {
+		return nil, err
 	}
+	submissionCounter, err := meter.Int64Counter(
+		asyncTaskSubmissionCounterMetricName,
+		otelmetric.WithDescription("The total number of submitted tunnel tracking tasks"),
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &asyncTracker{
+		log:                log,
+		api:                api,
+		tunnelTracker:      tunnelTracker,
+		ttl:                ttl,
+		taskQueue:          make(chan asyncTask, queueSize),
+		submissionDuration: submissionDuration,
+		submissionCounter:  submissionCounter,
+	}, nil
 }
 
 func (t *asyncTracker) done() {
@@ -98,32 +121,43 @@ func (t *asyncTracker) run() {
 
 // RegisterTunnel registers tunnel with the tracker.
 func (t *asyncTracker) registerTunnel(agentID int64) {
-	t.taskQueue <- asyncTask{
+	t.submitTask(asyncTask{
 		taskType: asyncTaskRegister,
 		agentIDs: []int64{agentID},
-	}
+	})
 }
 
 // UnregisterTunnel unregisters tunnel with the tracker.
 func (t *asyncTracker) unregisterTunnel(agentID int64) {
-	t.taskQueue <- asyncTask{
+	t.submitTask(asyncTask{
 		taskType: asyncTaskUnregister,
 		agentIDs: []int64{agentID},
-	}
+	})
 }
 
 // GC deletes expired tunnels from the underlying storage.
 func (t *asyncTracker) gc(agentIDs []int64) {
-	t.taskQueue <- asyncTask{
+	t.submitTask(asyncTask{
 		taskType: asyncTaskGC,
 		agentIDs: agentIDs,
-	}
+	})
 }
 
 // Refresh refreshes registered tunnels in the underlying storage.
 func (t *asyncTracker) refresh(agentIDs []int64) {
-	t.taskQueue <- asyncTask{
+	t.submitTask(asyncTask{
 		taskType: asyncTaskRefresh,
 		agentIDs: agentIDs,
-	}
+	})
+}
+
+func (t *asyncTracker) submitTask(task asyncTask) {
+	start := time.Now()
+	t.taskQueue <- task
+	elapsed := float64(time.Since(start)) / float64(time.Second)
+	t.submissionDuration.Record(context.Background(), elapsed)
+	// Increment the counter after:
+	// - submitting - to reduce latency.
+	// - calculating the elapsed time - to increase precision.
+	t.submissionCounter.Add(context.Background(), 1)
 }

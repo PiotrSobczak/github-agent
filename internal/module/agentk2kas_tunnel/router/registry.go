@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -60,8 +61,13 @@ type Registry struct {
 	findRequestsByAgentID map[int64]map[*findTunnelRequest]struct{}
 }
 
-func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, refreshPeriod, gcPeriod, ttl time.Duration,
-	tunnelTracker Tracker) *Registry {
+func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, meter otelmetric.Meter,
+	refreshPeriod, gcPeriod, ttl time.Duration, tunnelTracker Tracker) (*Registry, error) {
+
+	at, err := newAsyncTracker(log, api, meter, tunnelTracker, ttl)
+	if err != nil {
+		return nil, err
+	}
 	return &Registry{
 		log:                   log,
 		api:                   api,
@@ -69,10 +75,10 @@ func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, refre
 		refreshPeriod:         refreshPeriod,
 		gcPeriod:              gcPeriod,
 		tunnelTracker:         tunnelTracker,
-		asyncTracker:          newAsyncTracker(log, api, tunnelTracker, ttl),
+		asyncTracker:          at,
 		tunsByAgentID:         make(map[int64]agentID2tunInfo),
 		findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
-	}
+	}, nil
 }
 
 func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
@@ -88,7 +94,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 		retTun:  retTun,
 	}
 	found := false
-	func() {
+	func() { //nolint:contextcheck
 		r.mu.Lock()
 		defer r.mu.Unlock()
 
@@ -116,7 +122,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 	return found, &findHandle{
 		tracer: r.tracer,
 		retTun: retTun,
-		done: func() {
+		done: func() { //nolint:contextcheck
 			r.mu.Lock()
 			defer r.mu.Unlock()
 			close(retTun)
@@ -156,7 +162,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		OnDone:       r.onTunnelDone,
 	}
 	// Register
-	r.registerTunnel(tun)
+	r.registerTunnel(tun) //nolint:contextcheck
 	// Wait for return error or for cancellation
 	select {
 	case <-ageCtx.Done():
@@ -166,7 +172,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		case tunserver.StateReady:
 			defer r.mu.Unlock()
 			tun.State = tunserver.StateContextDone
-			r.unregisterTunnelLocked(tun)
+			r.unregisterTunnelLocked(tun) //nolint:contextcheck
 			return nil
 		case tunserver.StateFound:
 			// Tunnel was found but hasn't been used yet, Done() hasn't been called.
@@ -287,7 +293,7 @@ func (r *Registry) onTunnelDone(ctx context.Context, tun *tunserver.TunnelImpl) 
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.onTunnelDoneLocked(tun)
+	r.onTunnelDoneLocked(tun) //nolint:contextcheck
 }
 
 func (r *Registry) onTunnelDoneLocked(tun *tunserver.TunnelImpl) {
@@ -340,9 +346,9 @@ func (r *Registry) Run(ctx context.Context) error {
 		case <-done:
 			return nil
 		case <-refreshTicker.C:
-			r.refreshRegistrations()
+			r.refreshRegistrations() //nolint:contextcheck
 		case <-gcTicker.C:
-			r.runGC()
+			r.runGC() //nolint:contextcheck
 		}
 	}
 }
@@ -376,7 +382,7 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 			tun.TunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
 		}
 		stoppedTun += len(info.tuns)
-		r.unregisterTunnelIO(agentID)
+		r.unregisterTunnelIO(agentID) //nolint:contextcheck
 	}
 	clear(r.tunsByAgentID)
 
