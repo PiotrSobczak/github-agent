@@ -2,6 +2,10 @@ SHELL = /usr/bin/env bash -eo pipefail
 
 # NOTE: see ./build/print_workspace_status.sh for details about SSoT of these values
 WORKSPACE_STATUS := $(shell ./build/print_workspace_status.sh)
+ifeq ($(strip $(WORKSPACE_STATUS)),)
+$(error Error: WORKSPACE_STATUS is empty.)
+endif
+
 BUILD_VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
 BUILD_GIT_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
 

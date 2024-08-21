@@ -22,7 +22,7 @@ set -o pipefail
 #   - Otherwise, it will try to get the commit SHA from Git if the build is from within a Git repository.
 #   - If all the above fail, an empty Git reference is used as a fallback.
 #   If `git` is not available, it will fallback to the `version`.
-version=$(test -f ./VERSION && echo "v$(cat ./VERSION)" || echo unknown)
+version="v$(cat ./VERSION)"
 if [[ -n "${GIT_REF:-}" ]]; then
   git_ref=${GIT_REF}
 elif [[ -n "${GIT_COMMIT:-}" ]]; then
