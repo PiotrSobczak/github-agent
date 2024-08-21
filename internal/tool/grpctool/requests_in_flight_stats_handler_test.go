@@ -10,7 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
-	"go.opentelemetry.io/otel/metric/noop"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
@@ -76,7 +76,7 @@ func TestRequestsInFlightStatsHandler(t *testing.T) {
 }
 
 func Benchmark_RequestsInFlightStatsHandler_HandleRPC(b *testing.B) {
-	h, err := NewClientRequestsInFlightStatsHandler(noop.NewMeterProvider().Meter("test"))
+	h, err := NewClientRequestsInFlightStatsHandler(metricnoop.NewMeterProvider().Meter("test"))
 	b.ReportAllocs()
 	require.NoError(b, err)
 	begin := &stats.Begin{}

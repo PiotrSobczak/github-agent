@@ -23,6 +23,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
@@ -60,7 +61,9 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 
 	internalListener := grpctool.NewDialListener()
 	tr := noop.NewTracerProvider().Tracer("test")
-	tunnelRegistry := router.NewRegistry(log, mockAPI, tr, time.Minute, time.Minute, time.Minute, tunnelTracker)
+	m := metricnoop.NewMeterProvider().Meter("test")
+	tunnelRegistry, err := router.NewRegistry(log, mockAPI, tr, m, time.Minute, time.Minute, time.Minute, tunnelTracker)
+	require.NoError(t, err)
 
 	internalServer := serverConstructInternalServer(ctx, log)
 	internalServerConn, err := serverConstructInternalServerConn(t, internalListener.DialContext)

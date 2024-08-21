@@ -56,6 +56,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
@@ -617,7 +618,7 @@ func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, re
 	p := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
 
 	// TODO metrics via OTEL
-	mp := otel.GetMeterProvider()
+	mp := metricnoop.NewMeterProvider()
 
 	return &obsTools{
 			reg:              reg,

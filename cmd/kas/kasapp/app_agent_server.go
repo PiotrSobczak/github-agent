@@ -65,15 +65,19 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	if err != nil {
 		return nil, err
 	}
-	tunnelRegistry := agentk2kas_tunnel_router.NewRegistry(
+	tunnelRegistry, err := agentk2kas_tunnel_router.NewRegistry(
 		log,
 		srvAPI,
 		ot.tracer,
+		ot.meter,
 		cfg.Agent.RedisConnInfoRefresh.AsDuration(),
 		cfg.Agent.RedisConnInfoGc.AsDuration(),
 		cfg.Agent.RedisConnInfoTtl.AsDuration(),
 		tracker,
 	)
+	if err != nil {
+		return nil, err
+	}
 	var agentConnectionLimiter grpctool.ServerLimiter
 	agentConnectionLimiter = redistool.NewTokenLimiter(
 		redisClient,
