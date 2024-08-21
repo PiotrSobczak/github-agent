@@ -1,3 +1,7 @@
+## 17.3.1 (2024-08-20)
+
+No changes.
+
 ## 17.3.0 (2024-08-14)
 
 ### Added (1 change)
@@ -21,6 +25,14 @@
 - [PGV -> protovalidate for proto validation](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/87acf0ee3ac5845f098344aa73a646d10d603de4) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1640))
 - [Bump WebSocket library](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/d151d7e28d4b41788a7f2df5e9453a23243a9e60) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1603))
 - [Use bzlmod for dependency management](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/8339941b366bdc5d8a4c52fabfa677f007359075) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1611))
+
+## 17.2.4 (2024-08-21)
+
+No changes.
+
+## 17.2.3 (2024-08-20)
+
+No changes.
 
 ## 17.2.2 (2024-08-06)
 
@@ -66,6 +78,14 @@ No changes.
 ### Other (1 change)
 
 - [Upgrade to Go 1.22](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/023d20cfa54092c48180385c84a7f7d8113f97e0) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1502))
+
+## 17.1.6 (2024-08-21)
+
+No changes.
+
+## 17.1.5 (2024-08-20)
+
+No changes.
 
 ## 17.1.4 (2024-08-06)
 
