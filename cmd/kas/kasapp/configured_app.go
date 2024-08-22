@@ -9,13 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math/rand/v2"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"runtime/pprof"
-	"strconv"
 	"strings"
 	"time"
 
@@ -170,12 +168,11 @@ type stacktraceCollector struct {
 	log      *slog.Logger
 	hub      *sentry.Hub
 	interval time.Duration
-	id       string
 	start    time.Time
 }
 
 func StartStacktraceCollector(log *slog.Logger, hub *sentry.Hub, interval time.Duration) {
-	s := &stacktraceCollector{log: log, hub: hub, interval: interval, id: strconv.FormatInt(rand.Int64(), 10), start: time.Now().UTC()} //nolint:gosec
+	s := &stacktraceCollector{log: log, hub: hub, interval: interval, start: time.Now().UTC()}
 	s.Start()
 }
 
@@ -186,15 +183,14 @@ func (s *stacktraceCollector) Start() {
 func (s *stacktraceCollector) capture() {
 	defer s.Start() // restart for periodic capturing
 
-	delayedBy := time.Since(s.start)
+	delayedBySec := time.Since(s.start) / time.Second
 
-	s.log.Warn("Capturing goroutines because of delayed shutdown", slog.Time("start", s.start), slog.Int64("delayed_by_sec", int64(delayedBy.Seconds())))
+	s.log.Warn("Capturing goroutines because of delayed shutdown", slog.Time("start", s.start), slog.Int64("delayed_by_sec", int64(delayedBySec)))
 
 	var b bytes.Buffer
 	_ = pprof.Lookup("goroutine").WriteTo(&b, 1)
 
 	e := sentry.NewEvent()
-	e.User.ID = s.id
 	e.Level = sentry.LevelWarning
 	e.SetException(errors.New("delayed shutdown"), -1)
 	e.Attachments = []*sentry.Attachment{
@@ -206,7 +202,7 @@ func (s *stacktraceCollector) capture() {
 	}
 	e.Extra = map[string]any{
 		"start":          s.start,
-		"delayed_by_sec": delayedBy.Seconds(),
+		"delayed_by_sec": delayedBySec,
 	}
 	s.hub.CaptureEvent(e)
 }
@@ -226,6 +222,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return fmt.Errorf("error tracker: %w", err)
 	}
+	defer sentryHub.Flush(time.Second)
 
 	context.AfterFunc(ctx, func() {
 		a.Log.Info("Received shutdown signal")
@@ -549,7 +546,9 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 	if err != nil {
 		return nil, err
 	}
-	return sentry.NewHub(sentryClient, sentry.NewScope()), nil
+	scope := sentry.NewScope()
+	scope.SetTag("git_ref", cmd.GitRef)
+	return sentry.NewHub(sentryClient, scope), nil
 }
 
 func (a *ConfiguredApp) loadGitLabClientAuthSecret() ([]byte, error) {
