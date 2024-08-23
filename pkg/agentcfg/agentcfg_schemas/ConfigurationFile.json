@@ -219,6 +219,10 @@
                 "resource_requirements": {
                     "$ref": "#/definitions/gitlab.agent.agentcfg.ResourceRequirements",
                     "additionalProperties": false
+                },
+                "trivy_k8s_wrapper_image": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.TrivyK8sWrapperImage",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
@@ -560,6 +564,18 @@
                 "requests": {
                     "$ref": "#/definitions/gitlab.agent.agentcfg.Resource",
                     "additionalProperties": false
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.agentcfg.TrivyK8sWrapperImage": {
+            "properties": {
+                "repository": {
+                    "type": "string"
+                },
+                "tag": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

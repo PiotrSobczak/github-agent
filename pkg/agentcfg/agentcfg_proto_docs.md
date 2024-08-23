@@ -28,6 +28,7 @@
     - [RemoteDevelopmentCF](#gitlab-agent-agentcfg-RemoteDevelopmentCF)
     - [Resource](#gitlab-agent-agentcfg-Resource)
     - [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements)
+    - [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage)
     - [UserAccessAsAgentCF](#gitlab-agent-agentcfg-UserAccessAsAgentCF)
     - [UserAccessAsCF](#gitlab-agent-agentcfg-UserAccessAsCF)
     - [UserAccessAsUserCF](#gitlab-agent-agentcfg-UserAccessAsUserCF)
@@ -222,6 +223,7 @@ ConfigurationFile represents user-facing configuration file.
 | vulnerability_report | [VulnerabilityReport](#gitlab-agent-agentcfg-VulnerabilityReport) |  |  |
 | cadence | [string](#string) |  |  |
 | resource_requirements | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
+| trivy_k8s_wrapper_image | [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage) |  |  |
 
 
 
@@ -467,6 +469,22 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | ----- | ---- | ----- | ----------- |
 | limits | [Resource](#gitlab-agent-agentcfg-Resource) |  |  |
 | requests | [Resource](#gitlab-agent-agentcfg-Resource) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-TrivyK8sWrapperImage"></a>
+
+### TrivyK8sWrapperImage
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| repository | [string](#string) |  |  |
+| tag | [string](#string) |  |  |
 
 
 
