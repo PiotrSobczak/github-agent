@@ -21,6 +21,7 @@
     - [GitRefCF](#gitlab-agent-agentcfg-GitRefCF)
     - [GitopsCF](#gitlab-agent-agentcfg-GitopsCF)
     - [GoogleProfilerCF](#gitlab-agent-agentcfg-GoogleProfilerCF)
+    - [ImagePullSecret](#gitlab-agent-agentcfg-ImagePullSecret)
     - [LoggingCF](#gitlab-agent-agentcfg-LoggingCF)
     - [ManifestProjectCF](#gitlab-agent-agentcfg-ManifestProjectCF)
     - [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF)
@@ -343,6 +344,22 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 
+<a name="gitlab-agent-agentcfg-ImagePullSecret"></a>
+
+### ImagePullSecret
+ImagePullSecret represents an image pull secret and the namespace it is located
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| name | [string](#string) |  |  |
+| namespace | [string](#string) |  |  |
+
+
+
+
+
+
 <a name="gitlab-agent-agentcfg-LoggingCF"></a>
 
 ### LoggingCF
@@ -433,6 +450,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | workspaces_per_user_quota | [int32](#int32) | optional |  |
 | default_max_hours_before_termination | [int32](#int32) | optional |  |
 | max_hours_before_termination_limit | [int32](#int32) | optional |  |
+| image_pull_secrets | [ImagePullSecret](#gitlab-agent-agentcfg-ImagePullSecret) | repeated |  |
 
 
 

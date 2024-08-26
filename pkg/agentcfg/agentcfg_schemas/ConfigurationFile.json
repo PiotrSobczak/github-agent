@@ -378,6 +378,18 @@
             "additionalProperties": false,
             "type": "object"
         },
+        "gitlab.agent.agentcfg.ImagePullSecret": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "namespace": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
         "gitlab.agent.agentcfg.LoggingCF": {
             "properties": {
                 "level": {
@@ -527,6 +539,13 @@
                 },
                 "max_hours_before_termination_limit": {
                     "type": "integer"
+                },
+                "image_pull_secrets": {
+                    "items": {
+                        "$ref": "#/definitions/gitlab.agent.agentcfg.ImagePullSecret"
+                    },
+                    "additionalProperties": false,
+                    "type": "array"
                 }
             },
             "additionalProperties": false,
