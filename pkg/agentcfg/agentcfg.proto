@@ -224,7 +224,7 @@ message ResourceRequirements {
 }
 
 message TrivyK8sWrapperImage {
-  string repository = 1 [json_name = "repository"];
+  string repository = 1 [json_name = "repository", (buf.validate.field).string.min_bytes = 1];
   string tag = 2 [json_name = "tag"];
 }
 
