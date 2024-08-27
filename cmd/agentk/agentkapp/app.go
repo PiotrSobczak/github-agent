@@ -80,7 +80,7 @@ const (
 	defaultLogLevel     agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
 	defaultGRPCLogLevel                       = agentcfg.LogLevelEnum_error
 
-	defaultReceptiveListenNetwork = "tcp"
+	defaultAPIListenNetwork = "tcp"
 
 	defaultPrivateAPIListenNetwork = "tcp"
 	defaultPrivateAPIListenAddress = ":8081"
@@ -142,11 +142,11 @@ type App struct {
 	KASSkipTLSVerify bool
 	KASTLSServerName string
 
-	ReceptiveListenNetwork string
-	ReceptiveListenAddress string
-	ReceptiveCertFile      string
-	ReceptiveKeyFile       string
-	ReceptiveJWTFile       string
+	APIListenNetwork string
+	APIListenAddress string
+	APICertFile      string
+	APIKeyFile       string
+	APIJWTFile       string
 
 	PrivateAPIListenNetwork string
 	PrivateAPIListenAddress string
@@ -225,9 +225,9 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 
 		apiSrv, err := newListenAPIServer( //nolint:contextcheck
 			a.Log, ot, rpcAPIFactory,
-			a.ReceptiveListenNetwork, a.ReceptiveListenAddress,
-			a.ReceptiveCertFile, a.ReceptiveKeyFile,
-			a.ReceptiveJWTFile, api.JWTKAS, api.JWTAgentk,
+			a.APIListenNetwork, a.APIListenAddress,
+			a.APICertFile, a.APIKeyFile,
+			a.APIJWTFile, api.JWTKAS, api.JWTAgentk,
 			v,
 		)
 		if err != nil {
@@ -725,12 +725,12 @@ func NewCommand() *cobra.Command {
 	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
 	f.StringVar(&a.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
-	f.StringVar(&a.ReceptiveListenNetwork, "receptive-listen-network", defaultReceptiveListenNetwork, "Receptive agent network to listen on")
-	f.StringVar(&a.ReceptiveListenAddress, "receptive-listen-address", "", "Receptive agent address to listen on")
-	f.StringVar(&a.ReceptiveCertFile, "receptive-cert-file", "", "File with X.509 certificate in PEM format for receptive agent endpoint TLS")
-	f.StringVar(&a.ReceptiveKeyFile, "receptive-key-file", "", "File with X.509 key in PEM format for receptive agent endpoint TLS")
-	f.StringVar(&a.ReceptiveJWTFile, "receptive-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint")
-	c.MarkFlagsRequiredTogether("receptive-cert-file", "receptive-key-file")
+	f.StringVar(&a.APIListenNetwork, "api-listen-network", defaultAPIListenNetwork, "API network to listen on")
+	f.StringVar(&a.APIListenAddress, "api-listen-address", "", "API address to listen on")
+	f.StringVar(&a.APICertFile, "api-cert-file", "", "File with X.509 certificate in PEM format for API endpoint TLS")
+	f.StringVar(&a.APIKeyFile, "api-key-file", "", "File with X.509 key in PEM format for API endpoint TLS")
+	f.StringVar(&a.APIJWTFile, "api-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
+	c.MarkFlagsRequiredTogether("api-cert-file", "api-key-file")
 
 	f.StringVar(&a.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
 	f.StringVar(&a.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")
@@ -747,8 +747,8 @@ func NewCommand() *cobra.Command {
 	c.MarkFlagsRequiredTogether("observability-cert-file", "observability-key-file")
 
 	kubeConfigFlags.AddFlags(f)
-	c.MarkFlagsOneRequired("kas-address", "receptive-listen-address")
-	c.MarkFlagsMutuallyExclusive("kas-address", "receptive-listen-address")
+	c.MarkFlagsOneRequired("kas-address", "api-listen-address")
+	c.MarkFlagsMutuallyExclusive("kas-address", "api-listen-address")
 
 	return c
 }
