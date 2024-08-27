@@ -281,8 +281,8 @@ message WorkspaceNetworkPolicy {
   repeated WorkspaceNetworkPolicyEgress egress = 2 [json_name = "egress"];
 }
 
-// ImagePullSecret represents an image pull secret and the namespace it is located
-message ImagePullSecret {
+// WorkspaceImagePullSecret represents an image pull secret and the namespace it is located
+message WorkspaceImagePullSecret {
   string name = 1 [json_name = "name"];
   string namespace = 2 [json_name = "namespace"];
 }
@@ -300,7 +300,7 @@ message RemoteDevelopmentCF {
   optional int32 workspaces_per_user_quota = 10 [json_name = "workspaces_per_user_quota"];
   optional int32 default_max_hours_before_termination = 11 [json_name = "default_max_hours_before_termination"];
   optional int32 max_hours_before_termination_limit = 12 [json_name = "max_hours_before_termination_limit"];
-  repeated ImagePullSecret image_pull_secrets = 13  [json_name = "image_pull_secrets"];
+  repeated WorkspaceImagePullSecret image_pull_secrets = 13  [json_name = "image_pull_secrets"];
 }
 
 message FluxCF {
