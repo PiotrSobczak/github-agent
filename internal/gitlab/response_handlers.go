@@ -41,12 +41,12 @@ func NakedResponseHandler(response **http.Response) ResponseHandler {
 
 func ProtoJSONResponseHandler(response proto.Message) ResponseHandler {
 	return ProtoJSONResponseHandlerWithErr(response, func(resp *http.Response) error {
-		return defaultErrorHandler(resp)
+		return DefaultErrorHandler(resp)
 	})
 }
 
 func ProtoJSONResponseHandlerWithStructuredErrReason(response proto.Message) ResponseHandler {
-	return ProtoJSONResponseHandlerWithErr(response, defaultErrorHandlerWithReason)
+	return ProtoJSONResponseHandlerWithErr(response, DefaultErrorHandlerWithReason)
 }
 
 func ProtoJSONResponseHandlerWithErr(response proto.Message, errHandler ErrHandler) ResponseHandler {
@@ -67,7 +67,7 @@ func ProtoJSONResponseHandlerWithErr(response proto.Message, errHandler ErrHandl
 	}
 }
 
-func defaultErrorHandler(resp *http.Response) *ClientError {
+func DefaultErrorHandler(resp *http.Response) *ClientError {
 	path := ""
 	if resp.Request != nil && resp.Request.URL != nil {
 		path = resp.Request.URL.Path
@@ -79,10 +79,10 @@ func defaultErrorHandler(resp *http.Response) *ClientError {
 	}
 }
 
-// defaultErrorHandlerWithReason tries to add an error reason from the response body.
+// DefaultErrorHandlerWithReason tries to add an error reason from the response body.
 // If no reason can be found, none is added to the response
-func defaultErrorHandlerWithReason(resp *http.Response) error {
-	e := defaultErrorHandler(resp)
+func DefaultErrorHandlerWithReason(resp *http.Response) error {
+	e := DefaultErrorHandler(resp)
 
 	contentTypes := resp.Header[httpz.ContentTypeHeader]
 	if len(contentTypes) == 0 {
