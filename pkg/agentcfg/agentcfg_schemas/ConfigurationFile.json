@@ -527,6 +527,13 @@
                 },
                 "max_hours_before_termination_limit": {
                     "type": "integer"
+                },
+                "image_pull_secrets": {
+                    "items": {
+                        "$ref": "#/definitions/gitlab.agent.agentcfg.WorkspaceImagePullSecret"
+                    },
+                    "additionalProperties": false,
+                    "type": "array"
                 }
             },
             "additionalProperties": false,
@@ -668,6 +675,18 @@
                     },
                     "additionalProperties": false,
                     "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.agentcfg.WorkspaceImagePullSecret": {
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "namespace": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

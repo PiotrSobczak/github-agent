@@ -35,6 +35,7 @@
     - [UserAccessGroupCF](#gitlab-agent-agentcfg-UserAccessGroupCF)
     - [UserAccessProjectCF](#gitlab-agent-agentcfg-UserAccessProjectCF)
     - [VulnerabilityReport](#gitlab-agent-agentcfg-VulnerabilityReport)
+    - [WorkspaceImagePullSecret](#gitlab-agent-agentcfg-WorkspaceImagePullSecret)
     - [WorkspaceNetworkPolicy](#gitlab-agent-agentcfg-WorkspaceNetworkPolicy)
     - [WorkspaceNetworkPolicyEgress](#gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress)
   
@@ -433,6 +434,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | workspaces_per_user_quota | [int32](#int32) | optional |  |
 | default_max_hours_before_termination | [int32](#int32) | optional |  |
 | max_hours_before_termination_limit | [int32](#int32) | optional |  |
+| image_pull_secrets | [WorkspaceImagePullSecret](#gitlab-agent-agentcfg-WorkspaceImagePullSecret) | repeated |  |
 
 
 
@@ -564,6 +566,22 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | ----- | ---- | ----- | ----------- |
 | namespaces | [string](#string) | repeated |  |
 | filters | [ContainerScanningFilter](#gitlab-agent-agentcfg-ContainerScanningFilter) | repeated |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-WorkspaceImagePullSecret"></a>
+
+### WorkspaceImagePullSecret
+WorkspaceImagePullSecret represents an image pull secret and the namespace it is located
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| name | [string](#string) |  |  |
+| namespace | [string](#string) |  |  |
 
 
 
