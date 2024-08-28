@@ -147,7 +147,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 	defer span.End()
 
 	md, _ := metadata.FromOutgoingContext(ctx)
-	agentID, err := agentIDFromMeta(md)
+	agentID, err := agentIDFromMeta(md.Get(routingAgentIDMetadataKey))
 	if err != nil {
 		span.SetStatus(otelcodes.Error, "")
 		span.RecordError(err)
@@ -219,8 +219,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 
 func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *slog.Logger, tunserver.FindHandle, error) {
 	ctx := stream.Context()
-	md, _ := metadata.FromIncomingContext(ctx)
-	agentID, err := agentIDFromMeta(md)
+	agentID, err := agentIDFromMeta(metadata.ValueFromIncomingContext(ctx, routingAgentIDMetadataKey))
 	if err != nil {
 		return false, nil, nil, err
 	}
@@ -260,8 +259,7 @@ func SetRoutingMetadata(md metadata.MD, agentID int64) metadata.MD {
 }
 
 // agentIDFromMeta returns agent ID or an gRPC status error.
-func agentIDFromMeta(md metadata.MD) (int64, error) {
-	val := md.Get(routingAgentIDMetadataKey)
+func agentIDFromMeta(val []string) (int64, error) {
 	if len(val) != 1 {
 		return 0, status.Errorf(codes.InvalidArgument, "expecting a single %s, got %d", routingAgentIDMetadataKey, len(val))
 	}

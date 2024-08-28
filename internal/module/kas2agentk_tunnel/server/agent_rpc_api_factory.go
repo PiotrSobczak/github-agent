@@ -42,8 +42,7 @@ func AgentRPCAPIFactory(delegate modserver.AgentRPCAPIFactory) modserver.AgentRP
 		if err != nil {
 			return nil, err
 		}
-		md, _ := metadata.FromIncomingContext(ctx)
-		expectedAgentIDStr := md[agentIDMDKey]
+		expectedAgentIDStr := metadata.ValueFromIncomingContext(ctx, agentIDMDKey)
 		if len(expectedAgentIDStr) != 1 {
 			err = fmt.Errorf("expecting a single %s, got %d", agentIDMDKey, len(expectedAgentIDStr))
 			rpcAPI.HandleProcessingError(rpcAPI.Log(), "AgentID validation", err)
