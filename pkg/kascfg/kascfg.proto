@@ -208,10 +208,8 @@ message AgentCF {
 }
 
 message ReceptiveAgentCF {
-  // If the receptive agent functionality is enabled.
-  optional bool enabled = 1 [json_name = "enabled"];
   // How often to fetch the list of receptive agents from GitLab.
-  google.protobuf.Duration poll_period = 2 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
+  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message AgentConfigurationCF {
