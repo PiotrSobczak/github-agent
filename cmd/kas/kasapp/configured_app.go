@@ -567,7 +567,7 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 		return nil, err
 	}
 	// TLS cert for talking to GitLab/Workhorse.
-	clientTLSConfig, err := tlstool.DefaultClientTLSConfigWithCACert(cfg.Gitlab.CaCertificateFile)
+	clientTLSConfig, err := tlstool.ClientConfigWithCACert(cfg.Gitlab.CaCertificateFile)
 	if err != nil {
 		return nil, err
 	}
@@ -787,7 +787,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 		otlpOptions = append(otlpOptions, otlptracehttp.WithHeaders(headers))
 	}
 
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(otlpCaCertificateFile)
+	tlsConfig, err := tlstool.ClientConfigWithCACert(otlpCaCertificateFile)
 	if err != nil {
 		return nil, err
 	}

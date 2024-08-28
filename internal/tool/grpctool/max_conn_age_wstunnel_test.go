@@ -216,7 +216,7 @@ func TestWSTunnel_TLS(t *testing.T) {
 	require.NoError(t, err)
 	tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1}
 
-	clientTLSConfig, err := tlstool.DefaultClientTLSConfigWithCACert(caCertFile)
+	clientTLSConfig, err := tlstool.ClientConfigWithCACert(caCertFile)
 	require.NoError(t, err)
 
 	l, err := tls.Listen("tcp", "127.0.0.1:0", tlsConfig)

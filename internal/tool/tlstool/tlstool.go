@@ -30,7 +30,7 @@ func ClientConfig() *tls.Config {
 	}
 }
 
-func DefaultClientTLSConfigWithCACert(caCertFile string) (*tls.Config, error) {
+func ClientConfigWithCACert(caCertFile string) (*tls.Config, error) {
 	tlsConfig := ClientConfig()
 	if caCertFile != "" {
 		certPool, err := LoadCACert(caCertFile)
@@ -43,7 +43,7 @@ func DefaultClientTLSConfigWithCACert(caCertFile string) (*tls.Config, error) {
 }
 
 func DefaultClientTLSConfigWithCACertKeyPair(caCertFile, certFile, keyFile string) (*tls.Config, error) {
-	tlsConfig, err := DefaultClientTLSConfigWithCACert(caCertFile)
+	tlsConfig, err := ClientConfigWithCACert(caCertFile)
 	if err != nil {
 		return nil, err
 	}

@@ -482,7 +482,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI fun
 }
 
 func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
+	tlsConfig, err := tlstool.ClientConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
 	}

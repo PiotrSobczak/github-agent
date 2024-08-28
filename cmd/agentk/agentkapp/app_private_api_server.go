@@ -261,7 +261,7 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	if err != nil {
 		return nil, err
 	}
-	tlsCreds, err := tlstool.DefaultClientTLSConfigWithCACert(caCertificateFile)
+	tlsCreds, err := tlstool.ClientConfigWithCACert(caCertificateFile)
 	if err != nil {
 		return nil, err
 	}
