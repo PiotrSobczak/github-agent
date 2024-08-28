@@ -203,6 +203,7 @@ message ContainerScanningCF {
   VulnerabilityReport vulnerability_report = 1 [json_name = "vulnerability_report"];
   string cadence = 2 [json_name = "cadence", (buf.validate.field).string.min_bytes = 1];
   ResourceRequirements resource_requirements = 3 [json_name = "resource_requirements"];
+  TrivyK8sWrapperImage trivy_k8s_wrapper_image = 4 [json_name = "trivy_k8s_wrapper_image"];
 }
 
 message VulnerabilityReport {
@@ -220,6 +221,11 @@ message ContainerScanningFilter {
 message ResourceRequirements {
   Resource limits = 1 [json_name = "limits"];
   Resource requests = 2 [json_name = "requests"];
+}
+
+message TrivyK8sWrapperImage {
+  string repository = 1 [json_name = "repository", (buf.validate.field).string.min_bytes = 1];
+  string tag = 2 [json_name = "tag"];
 }
 
 message Resource {
