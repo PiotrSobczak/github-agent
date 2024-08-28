@@ -42,7 +42,7 @@ func ClientConfigWithCACert(caCertFile string) (*tls.Config, error) {
 	return tlsConfig, nil
 }
 
-func DefaultClientTLSConfigWithCACertKeyPair(caCertFile, certFile, keyFile string) (*tls.Config, error) {
+func ClientConfigWithCACertKeyPair(caCertFile, certFile, keyFile string) (*tls.Config, error) {
 	tlsConfig, err := ClientConfigWithCACert(caCertFile)
 	if err != nil {
 		return nil, err

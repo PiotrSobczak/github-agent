@@ -45,7 +45,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	var tlsConfig *tls.Config
 	if cfg.Temporal.EnableTls {
 		var err error
-		tlsConfig, err = tlstool.DefaultClientTLSConfigWithCACertKeyPair(
+		tlsConfig, err = tlstool.ClientConfigWithCACertKeyPair(
 			cfg.Temporal.GetCaCertificateFile(),
 			cfg.Temporal.GetCertificateFile(),
 			cfg.Temporal.GetKeyFile(),

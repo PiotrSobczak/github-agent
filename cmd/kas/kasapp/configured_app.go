@@ -687,7 +687,7 @@ func (a *ConfiguredApp) constructRedisClient(ot *obsTools) (rueidis.Client, erro
 	var err error
 	var tlsConfig *tls.Config
 	if cfg.Tls != nil && cfg.Tls.Enabled {
-		tlsConfig, err = tlstool.DefaultClientTLSConfigWithCACertKeyPair(cfg.Tls.CaCertificateFile, cfg.Tls.CertificateFile, cfg.Tls.KeyFile)
+		tlsConfig, err = tlstool.ClientConfigWithCACertKeyPair(cfg.Tls.CaCertificateFile, cfg.Tls.CertificateFile, cfg.Tls.KeyFile)
 		if err != nil {
 			return nil, err
 		}
