@@ -30,6 +30,11 @@ func (m *module) Run(ctx context.Context) error {
 	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		resp, err := gapi.GetReceptiveAgents(ctx, m.gitLabClient)
 		if err != nil {
+			if gitlab.IsNotFound(err) {
+				// Receptive agents is a paid feature but this GitLab instance doesn't have a license.
+				m.log.Debug("No license for receptive agents")
+				return nil, retry.Backoff
+			}
 			if ctx.Err() == nil { // not a context error
 				m.api.HandleProcessingError(ctx, m.log, "Failed to get receptive agents", err)
 			}

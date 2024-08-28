@@ -24,7 +24,7 @@ func TestDefaultErrorHandlerWithReason_DiscardUnknownFields(t *testing.T) {
 	}
 
 	// WHEN
-	err = defaultErrorHandlerWithReason(resp)
+	err = DefaultErrorHandlerWithReason(resp)
 
 	// THEN
 	require.EqualError(t, err, "HTTP status code: 401 for path /api/v4/anything with reason anything")
