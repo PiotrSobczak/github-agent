@@ -293,6 +293,9 @@ message WorkspaceImagePullSecret {
   string namespace = 2 [json_name = "namespace"];
 }
 
+// RemoteDevelopmentCF represents configurations for Workspaces for agentk.
+// Only the `enabled` field is used by the agentk.
+// Remaining fields are used in Rails to drive the workspace behaviour.
 message RemoteDevelopmentCF {
   reserved 3,4;
   reserved "partial_sync_interval", "full_sync_interval";
@@ -307,6 +310,11 @@ message RemoteDevelopmentCF {
   optional int32 default_max_hours_before_termination = 11 [json_name = "default_max_hours_before_termination"];
   optional int32 max_hours_before_termination_limit = 12 [json_name = "max_hours_before_termination_limit"];
   repeated WorkspaceImagePullSecret image_pull_secrets = 13  [json_name = "image_pull_secrets"];
+  map<string, string> annotations = 14 [json_name = "annotations" ];
+  map<string, string> labels = 15 [json_name = "labels" ];
+  bool allow_privilege_escalation = 16 [json_name = "allow_privilege_escalation"];
+  bool use_kubernetes_user_namespaces = 17 [json_name = "use_kubernetes_user_namespaces"];
+  string default_runtime_class = 18 [json_name = "default_runtime_class"];
 }
 
 message FluxCF {
