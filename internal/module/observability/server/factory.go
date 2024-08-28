@@ -21,7 +21,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	listenCfg := config.Config.Observability.Listen
 	var listener func() (net.Listener, error)
 
-	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(listenCfg.GetCertificateFile(), listenCfg.GetKeyFile())
+	tlsConfig, err := tlstool.MaybeServerConfig(listenCfg.GetCertificateFile(), listenCfg.GetKeyFile())
 	if err != nil {
 		return nil, err
 	}

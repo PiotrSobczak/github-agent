@@ -189,7 +189,7 @@ func HostWithPort(u *url.URL) string {
 }
 
 func MaybeTLSCreds(certFile, keyFile string) ([]grpc.ServerOption, error) {
-	config, err := tlstool.MaybeDefaultServerTLSConfig(certFile, keyFile)
+	config, err := tlstool.MaybeServerConfig(certFile, keyFile)
 	if err != nil {
 		return nil, err
 	}

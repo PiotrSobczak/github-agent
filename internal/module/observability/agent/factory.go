@@ -31,7 +31,7 @@ func (f *Factory) IsProducingLeaderModules() bool {
 }
 
 func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
-	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(f.CertFile, f.KeyFile)
+	tlsConfig, err := tlstool.MaybeServerConfig(f.CertFile, f.KeyFile)
 	if err != nil {
 		return nil, err
 	}

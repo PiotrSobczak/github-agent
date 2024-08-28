@@ -74,8 +74,8 @@ func ServerConfig(certFile, keyFile string) (*tls.Config, error) {
 	}, nil
 }
 
-// MaybeDefaultServerTLSConfig is like ServerConfig but returns (nil, nil) if certFile and keyFile are empty.
-func MaybeDefaultServerTLSConfig(certFile, keyFile string) (*tls.Config, error) {
+// MaybeServerConfig is like ServerConfig but returns (nil, nil) if certFile and keyFile are empty.
+func MaybeServerConfig(certFile, keyFile string) (*tls.Config, error) {
 	switch {
 	case certFile != "" && keyFile != "":
 		config, err := ServerConfig(certFile, keyFile)
