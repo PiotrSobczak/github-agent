@@ -253,3 +253,11 @@ func TTL(d time.Duration) slog.Attr {
 func WatchID(id string) slog.Attr {
 	return slog.String("watch_id", id)
 }
+
+func Reason(reason string) slog.Attr {
+	return slog.String("reason", reason)
+}
+
+func Msg(msg string) slog.Attr {
+	return slog.String("msg", msg)
+}
