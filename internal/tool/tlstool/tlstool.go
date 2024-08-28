@@ -62,7 +62,7 @@ func ClientConfigWithCACertKeyPair(caCertFile, certFile, keyFile string) (*tls.C
 	return tlsConfig, nil
 }
 
-func DefaultServerTLSConfig(certFile, keyFile string) (*tls.Config, error) {
+func ServerConfig(certFile, keyFile string) (*tls.Config, error) {
 	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {
 		return nil, fmt.Errorf("loading certificate (%s) and key (%s) files: %w", certFile, keyFile, err)
@@ -74,11 +74,11 @@ func DefaultServerTLSConfig(certFile, keyFile string) (*tls.Config, error) {
 	}, nil
 }
 
-// MaybeDefaultServerTLSConfig is like DefaultServerTLSConfig but returns (nil, nil) if certFile and keyFile are empty.
+// MaybeDefaultServerTLSConfig is like ServerConfig but returns (nil, nil) if certFile and keyFile are empty.
 func MaybeDefaultServerTLSConfig(certFile, keyFile string) (*tls.Config, error) {
 	switch {
 	case certFile != "" && keyFile != "":
-		config, err := DefaultServerTLSConfig(certFile, keyFile)
+		config, err := ServerConfig(certFile, keyFile)
 		if err != nil {
 			return nil, err
 		}
