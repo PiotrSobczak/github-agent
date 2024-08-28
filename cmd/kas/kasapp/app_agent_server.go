@@ -34,20 +34,16 @@ import (
 	"google.golang.org/grpc/keepalive"
 )
 
-type inMemServerHolder struct {
-	server   *grpc.Server
-	listener net.Listener
-	conn     *grpc.ClientConn
-}
-
 type agentServer struct {
 	log            *slog.Logger
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
 	server         grpctool.GRPCServer
 	listenServer   *grpc.Server
+	inMemServer    *grpc.Server
+	inMemListener  net.Listener
+	inMemConn      *grpc.ClientConn
 	tunnelRegistry *agentk2kas_tunnel_router.Registry
-	inMemServer    *inMemServerHolder // can be nil
 	auxCancel      context.CancelFunc
 	ready          func()
 }
@@ -101,6 +97,14 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		return nil, err
 	}
 
+	// In-memory gRPC client->listener pipe
+	listener := grpctool.NewDialListener()
+
+	inMemConn, err := newInMemConn(ot, v, listener.DialContext)
+	if err != nil {
+		return nil, err
+	}
+
 	auxCtx, auxCancel := context.WithCancel(context.Background())
 	traceContextProp := propagation.TraceContext{} // only want trace id, not baggage from external clients/agents
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
@@ -141,6 +145,8 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		}
 	}
 
+	inMemSrv := grpc.NewServer(append(sharedOpts, interceptors(inMemFactory)...)...)
+
 	if !listenCfg.Websocket && tlsConfig != nil {
 		// If we are listening for WebSocket connections, gRPC server doesn't need TLS as it's handled by the
 		// HTTP/WebSocket server. Otherwise, we handle it here (if configured).
@@ -148,50 +154,25 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	}
 
 	listenSrv := grpc.NewServer(append(sharedOpts, interceptors(factory)...)...)
-
-	var (
-		h      *inMemServerHolder
-		server grpctool.GRPCServer = listenSrv
-	)
-
-	if *cfg.Agent.ReceptiveAgent.Enabled {
-		// In-memory gRPC client->listener pipe
-		inMemListener := grpctool.NewDialListener()
-
-		inMemConn, err := newInMemConn(ot, v, inMemListener.DialContext)
-		if err != nil {
-			auxCancel()
-			return nil, err
-		}
-		inMemServer := grpc.NewServer(append(sharedOpts, interceptors(inMemFactory)...)...)
-		h = &inMemServerHolder{
-			server:   inMemServer,
-			listener: inMemListener,
-			conn:     inMemConn,
-		}
-		server = grpctool.AggregateServer{listenSrv, inMemServer}
-	}
-
 	return &agentServer{
 		log:            log,
 		listenCfg:      listenCfg,
 		tlsConfig:      tlsConfig,
-		server:         server,
+		server:         grpctool.AggregateServer{listenSrv, inMemSrv},
 		listenServer:   listenSrv,
+		inMemServer:    inMemSrv,
+		inMemListener:  listener,
+		inMemConn:      inMemConn,
 		tunnelRegistry: tunnelRegistry,
-		inMemServer:    h,
 		auxCancel:      auxCancel,
 		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
 	}, nil
 }
 
 func (s *agentServer) Close() error {
-	if s.inMemServer == nil {
-		return nil
-	}
 	return errors.Join(
-		s.inMemServer.conn.Close(),     // first close the client
-		s.inMemServer.listener.Close(), // then close the listener (if not closed already)
+		s.inMemConn.Close(),     // first close the client
+		s.inMemListener.Close(), // then close the listener (if not closed already)
 	)
 }
 
@@ -223,11 +204,9 @@ func (s *agentServer) Start(stage stager.Stage) {
 		)
 	}
 
-	if s.inMemServer != nil {
-		runServer(s.inMemServer.server, func() (net.Listener, error) {
-			return s.inMemServer.listener, nil
-		})
-	}
+	runServer(s.inMemServer, func() (net.Listener, error) {
+		return s.inMemListener, nil
+	})
 	runServer(s.listenServer, func() (net.Listener, error) {
 		var lis net.Listener
 		var err error

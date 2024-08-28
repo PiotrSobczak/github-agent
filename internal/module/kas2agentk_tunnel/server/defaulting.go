@@ -9,7 +9,6 @@ import (
 
 const (
 	defaultReceptiveAgentPollPeriod = 1 * time.Minute
-	defaultReceptiveAgentEnabled    = false
 )
 
 func ApplyDefaults(config *kascfg.ConfigurationFile) {
@@ -18,5 +17,4 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 
 	c := config.Agent.ReceptiveAgent
 	prototool.Duration(&c.PollPeriod, defaultReceptiveAgentPollPeriod)
-	prototool.BoolPtr(&c.Enabled, defaultReceptiveAgentEnabled)
 }

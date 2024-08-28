@@ -348,6 +348,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&flux_server.Factory{},
 		&gitlab_access_server.Factory{},
 		&google_profiler_server.Factory{},
+		&kas2agentk_tunnel_server.Factory{
+			AgentConnPool:         agentPool,
+			AgentServerConn:       agentSrv.inMemConn,
+			StopAPIServerHandlers: agentSrv.auxCancel,
+		},
 		&kubernetes_api_server.Factory{},
 		&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
 		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
@@ -359,14 +364,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			StreamClientProm: ot.streamClientProm,
 			UnaryClientProm:  ot.unaryClientProm,
 		},
-	}
-
-	if *a.Configuration.Agent.ReceptiveAgent.Enabled {
-		factories = append(factories, &kas2agentk_tunnel_server.Factory{
-			AgentConnPool:         agentPool,
-			AgentServerConn:       agentSrv.inMemServer.conn,
-			StopAPIServerHandlers: agentSrv.auxCancel,
-		})
 	}
 
 	// Construct modules

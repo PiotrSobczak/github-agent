@@ -466,7 +466,6 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| enabled | [bool](#bool) | optional | If the receptive agent functionality is enabled. |
 | poll_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How often to fetch the list of receptive agents from GitLab. |
 
 
