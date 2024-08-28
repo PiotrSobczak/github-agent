@@ -20,7 +20,7 @@ variables:
   # must use image digest to invalidate cache if image is updated.
   BUILD_IMAGE_SHA: "latest@sha256:18ed1f35294ad5624e59024367780c80bf0d107d974d024634f82003a8fb8859"
   FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:b267a22789e3b619cad57fa2dfb16a89b5b8e04d03ccd16a396e30ab0df15f7f"
-  DOCKER_VERSION: "27.1.2" # https://hub.docker.com/_/docker
+  DOCKER_VERSION: "27.2.0" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
   # The image we use runs as user "ci" but by default code is cloned as "root".
   # https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags
