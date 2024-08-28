@@ -93,7 +93,7 @@ func applyClientOptions(opts []ClientOption) clientConfig {
 		transportConfig: transportConfig{
 			Proxy:                 http.ProxyFromEnvironment,
 			DialContext:           dialer.DialContext,
-			TLSClientConfig:       tlstool.DefaultClientTLSConfig(),
+			TLSClientConfig:       tlstool.ClientConfig(),
 			TLSHandshakeTimeout:   10 * time.Second,
 			MaxIdleConns:          100,
 			MaxIdleConnsPerHost:   50,

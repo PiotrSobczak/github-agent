@@ -99,7 +99,7 @@ func (s *server) httpDo(ctx context.Context, h *grpctool.HttpRequest_Header, bod
 			return grpctool.DoResponse{}, err
 		}
 		if tlsConfig == nil { // transport.TLSConfigFor() can return nil
-			tlsConfig = tlstool.DefaultClientTLSConfig()
+			tlsConfig = tlstool.ClientConfig()
 		}
 		tlsConfig.NextProtos = []string{httpz.TLSNextProtoH1} // HTTP Upgrade doesn't work over HTTP/2, so enforce HTTP/1.1
 		dialer := &net.Dialer{

@@ -288,7 +288,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	)
 
 	kasPool := grpctool.NewPool(log, rep,
-		credentials.NewTLS(tlstool.DefaultClientTLSConfig()),
+		credentials.NewTLS(tlstool.ClientConfig()),
 	)
 	defer func() {
 		assert.NoError(t, kasPool.Close())

@@ -413,7 +413,7 @@ func redisClient(t *testing.T) rueidis.Client {
 		opts.InitAddress = []string{u.Host}
 	case "rediss":
 		opts.InitAddress = []string{u.Host}
-		opts.TLSConfig = tlstool.DefaultClientTLSConfig()
+		opts.TLSConfig = tlstool.ClientConfig()
 	default:
 		opts.InitAddress = []string{redisURL}
 	}

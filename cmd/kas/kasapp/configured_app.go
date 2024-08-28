@@ -528,7 +528,7 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 			&http.Transport{
 				Proxy:                 http.ProxyFromEnvironment,
 				DialContext:           dialer.DialContext,
-				TLSClientConfig:       tlstool.DefaultClientTLSConfig(),
+				TLSClientConfig:       tlstool.ClientConfig(),
 				MaxIdleConns:          10,
 				IdleConnTimeout:       90 * time.Second,
 				TLSHandshakeTimeout:   10 * time.Second,

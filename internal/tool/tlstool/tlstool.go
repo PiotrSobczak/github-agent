@@ -23,7 +23,7 @@ func LoadCACert(caCertFile string) (*x509.CertPool, error) {
 	return certPool, nil
 }
 
-func DefaultClientTLSConfig() *tls.Config {
+func ClientConfig() *tls.Config {
 	return &tls.Config{
 		CipherSuites: secureCipherSuites(),
 		MinVersion:   tls.VersionTLS12,
@@ -31,7 +31,7 @@ func DefaultClientTLSConfig() *tls.Config {
 }
 
 func DefaultClientTLSConfigWithCACert(caCertFile string) (*tls.Config, error) {
-	tlsConfig := DefaultClientTLSConfig()
+	tlsConfig := ClientConfig()
 	if caCertFile != "" {
 		certPool, err := LoadCACert(caCertFile)
 		if err != nil {

@@ -126,7 +126,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 					Timeout:   30 * time.Second,
 					KeepAlive: 30 * time.Second,
 				}).DialContext,
-				TLSClientConfig:       tlstool.DefaultClientTLSConfig(),
+				TLSClientConfig:       tlstool.ClientConfig(),
 				MaxIdleConns:          10,
 				IdleConnTimeout:       90 * time.Second,
 				TLSHandshakeTimeout:   10 * time.Second,
