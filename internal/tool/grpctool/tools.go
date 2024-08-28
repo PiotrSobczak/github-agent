@@ -193,8 +193,8 @@ func MaybeTLSCreds(certFile, keyFile string) ([]grpc.ServerOption, error) {
 	if err != nil {
 		return nil, err
 	}
-	if config != nil {
-		return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
+	if config == nil {
+		return nil, nil
 	}
-	return nil, nil
+	return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
 }
