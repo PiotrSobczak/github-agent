@@ -58,7 +58,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 
 	jwtSecret, err := ioz.LoadBase64Secret(jwtAuthFile)
 	if err != nil {
-		return nil, fmt.Errorf("private API auth secret file: %w", err)
+		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
 
 	ownURL := os.Getenv(envVarOwnPrivateAPIURL)
@@ -84,10 +84,11 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	}
 
 	// Server
-	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
+	auxCtx, auxCancel := context.WithCancel(context.Background())
 	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, ot, jwtSecret, factory, ownHost, certFile, keyFile, v)
 	if err != nil {
-		return nil, fmt.Errorf("new private API server: %w", err) //nolint: govet
+		auxCancel()
+		return nil, err
 	}
 	return &privateAPIServer{
 		log:           log,

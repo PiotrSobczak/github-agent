@@ -231,7 +231,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			v,
 		)
 		if err != nil {
-			return err
+			return fmt.Errorf("API server: %w", err)
 		}
 
 		privateSrv, err := newPrivateAPIServer( //nolint:contextcheck
@@ -246,7 +246,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			a.PrivateAPIJWTFile,
 		)
 		if err != nil {
-			return err
+			return fmt.Errorf("private API server: %w", err)
 		}
 		defer errz.SafeClose(privateSrv, &retErr)
 
@@ -306,7 +306,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		// Construct in-mem API gRPC server
 		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, v)
 		if err != nil {
-			return err
+			return fmt.Errorf("in-mem API server: %w", err)
 		}
 		defer errz.SafeClose(apiSrv, &retErr)
 
