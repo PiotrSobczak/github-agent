@@ -76,11 +76,9 @@ func (h *RedisExpiringHash[K1, K2]) GetName() string {
 }
 
 func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error {
-	func() {
-		h.mu.Lock()
-		defer h.mu.Unlock()
-		h.dataEX[key] = struct{}{}
-	}()
+	h.mu.Lock()
+	h.dataEX[key] = struct{}{}
+	h.mu.Unlock()
 
 	b := h.api.IOBuilder()
 	b.Set(key, h.ttl, BuilderKV[K2]{
@@ -111,16 +109,14 @@ func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCal
 }
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
-	var keys []K1
-	func() {
-		h.mu.Lock()
-		defer h.mu.Unlock()
-		keys = make([]K1, 0, len(h.dataEX))
-		for key := range h.dataEX {
-			keys = append(keys, key)
-		}
-		clear(h.dataEX)
-	}()
+	h.mu.Lock()
+	keys := make([]K1, 0, len(h.dataEX))
+	for key := range h.dataEX {
+		keys = append(keys, key)
+	}
+	clear(h.dataEX)
+	h.mu.Unlock()
+
 	return h.GCFor(keys)
 }
 
