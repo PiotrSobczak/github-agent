@@ -128,10 +128,10 @@ func (t *asyncTracker) registerTunnel(agentID int64) {
 }
 
 // UnregisterTunnel unregisters tunnel with the tracker.
-func (t *asyncTracker) unregisterTunnel(agentID int64) {
+func (t *asyncTracker) unregisterTunnel(agentIDs ...int64) {
 	t.submitTask(asyncTask{
 		taskType: asyncTaskUnregister,
-		agentIDs: []int64{agentID},
+		agentIDs: agentIDs,
 	})
 }
 
