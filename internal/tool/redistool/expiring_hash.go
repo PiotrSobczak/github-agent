@@ -82,7 +82,7 @@ func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K
 		h.dataEX[key] = struct{}{}
 	}()
 
-	b := h.api.SetBuilder()
+	b := h.api.IOBuilder()
 	b.Set(key, h.ttl, BuilderKV[K2]{
 		HashKey: hashKey,
 		Value: &ExpiringValue{

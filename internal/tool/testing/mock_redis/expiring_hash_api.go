@@ -78,6 +78,44 @@ func (c *MockExpiringHashAPIGCForCall[K1, K2]) DoAndReturn(f func([]K1, bool) fu
 	return c
 }
 
+// IOBuilder mocks base method.
+func (m *MockExpiringHashAPI[K1, K2]) IOBuilder() redistool.IOBuilder[K1, K2] {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "IOBuilder")
+	ret0, _ := ret[0].(redistool.IOBuilder[K1, K2])
+	return ret0
+}
+
+// IOBuilder indicates an expected call of IOBuilder.
+func (mr *MockExpiringHashAPIMockRecorder[K1, K2]) IOBuilder() *MockExpiringHashAPIIOBuilderCall[K1, K2] {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IOBuilder", reflect.TypeOf((*MockExpiringHashAPI[K1, K2])(nil).IOBuilder))
+	return &MockExpiringHashAPIIOBuilderCall[K1, K2]{Call: call}
+}
+
+// MockExpiringHashAPIIOBuilderCall wrap *gomock.Call
+type MockExpiringHashAPIIOBuilderCall[K1 any, K2 any] struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockExpiringHashAPIIOBuilderCall[K1, K2]) Return(arg0 redistool.IOBuilder[K1, K2]) *MockExpiringHashAPIIOBuilderCall[K1, K2] {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockExpiringHashAPIIOBuilderCall[K1, K2]) Do(f func() redistool.IOBuilder[K1, K2]) *MockExpiringHashAPIIOBuilderCall[K1, K2] {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockExpiringHashAPIIOBuilderCall[K1, K2]) DoAndReturn(f func() redistool.IOBuilder[K1, K2]) *MockExpiringHashAPIIOBuilderCall[K1, K2] {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // Scan mocks base method.
 func (m *MockExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb redistool.ScanCallback) error {
 	m.ctrl.T.Helper()
@@ -112,44 +150,6 @@ func (c *MockExpiringHashAPIScanCall[K1, K2]) Do(f func(context.Context, K1, red
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockExpiringHashAPIScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) error) *MockExpiringHashAPIScanCall[K1, K2] {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// SetBuilder mocks base method.
-func (m *MockExpiringHashAPI[K1, K2]) SetBuilder() redistool.SetBuilder[K1, K2] {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SetBuilder")
-	ret0, _ := ret[0].(redistool.SetBuilder[K1, K2])
-	return ret0
-}
-
-// SetBuilder indicates an expected call of SetBuilder.
-func (mr *MockExpiringHashAPIMockRecorder[K1, K2]) SetBuilder() *MockExpiringHashAPISetBuilderCall[K1, K2] {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetBuilder", reflect.TypeOf((*MockExpiringHashAPI[K1, K2])(nil).SetBuilder))
-	return &MockExpiringHashAPISetBuilderCall[K1, K2]{Call: call}
-}
-
-// MockExpiringHashAPISetBuilderCall wrap *gomock.Call
-type MockExpiringHashAPISetBuilderCall[K1 any, K2 any] struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockExpiringHashAPISetBuilderCall[K1, K2]) Return(arg0 redistool.SetBuilder[K1, K2]) *MockExpiringHashAPISetBuilderCall[K1, K2] {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockExpiringHashAPISetBuilderCall[K1, K2]) Do(f func() redistool.SetBuilder[K1, K2]) *MockExpiringHashAPISetBuilderCall[K1, K2] {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockExpiringHashAPISetBuilderCall[K1, K2]) DoAndReturn(f func() redistool.SetBuilder[K1, K2]) *MockExpiringHashAPISetBuilderCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -29,7 +29,7 @@ const (
 func TestRegisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
@@ -38,7 +38,7 @@ func TestRegisterConnection(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b),
 		b.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
@@ -56,7 +56,7 @@ func TestRegisterConnection(t *testing.T) {
 func TestUnregisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
@@ -64,7 +64,7 @@ func TestUnregisterConnection(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b),
 		b.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
@@ -81,8 +81,8 @@ func TestUnregisterConnection(t *testing.T) {
 func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b1 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
-	b2 := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	b2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
@@ -90,14 +90,14 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b1),
 		b1.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
 		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
@@ -149,7 +149,7 @@ func TestKASURLsByAgentID_ScanError(t *testing.T) {
 func TestRefresh_NoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
@@ -157,7 +157,7 @@ func TestRefresh_NoAgents(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b),
 		b.EXPECT().
 			Do(gomock.Any()),
@@ -168,7 +168,7 @@ func TestRefresh_NoAgents(t *testing.T) {
 func TestRefresh_OneAgent(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
@@ -177,7 +177,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b),
 		b.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
@@ -195,7 +195,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 func TestRefresh_TwoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockSetBuilder[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	tm := time.Now()
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
@@ -204,7 +204,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 	}
 	gomock.InOrder(
 		hash.EXPECT().
-			SetBuilder().
+			IOBuilder().
 			Return(b),
 		b.EXPECT().
 			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).

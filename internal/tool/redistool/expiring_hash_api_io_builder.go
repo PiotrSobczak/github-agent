@@ -16,7 +16,7 @@ type BuilderKV[K2 any] struct {
 	Value *ExpiringValue
 }
 
-type SetBuilder[K1 any, K2 any] interface {
+type IOBuilder[K1 any, K2 any] interface {
 	// Set enqueues a HSET command. Does nothing if no kvs provided.
 	Set(key K1, ttl time.Duration, kvs ...BuilderKV[K2])
 	// Do executes enqueued commands. Does nothing if no commands have been enqueued.
@@ -24,7 +24,7 @@ type SetBuilder[K1 any, K2 any] interface {
 	Do(context.Context) error
 }
 
-type RedisSetBuilder[K1 any, K2 any] struct {
+type RedisIOBuilder[K1 any, K2 any] struct {
 	client         rueidis.Client
 	key1ToRedisKey KeyToRedisKey[K1]
 	key2ToRedisKey KeyToRedisKey[K2]
@@ -32,7 +32,7 @@ type RedisSetBuilder[K1 any, K2 any] struct {
 	setErr         error
 }
 
-func (b *RedisSetBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
+func (b *RedisIOBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
 	if len(kvs) == 0 || b.setErr != nil {
 		return
 	}
@@ -54,7 +54,7 @@ func (b *RedisSetBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...BuilderK
 	)
 }
 
-func (b *RedisSetBuilder[K1, K2]) Do(ctx context.Context) error {
+func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
 	if b.setErr != nil { // must be checked before the b.cmd length.
 		return b.setErr
 	}

@@ -60,7 +60,7 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 }
 
 func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error {
-	b := t.tunnelsByAgentID.SetBuilder()
+	b := t.tunnelsByAgentID.IOBuilder()
 	b.Set(agentID, ttl, t.kv(t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
 }
@@ -87,7 +87,7 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 }
 
 func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error {
-	b := t.tunnelsByAgentID.SetBuilder()
+	b := t.tunnelsByAgentID.IOBuilder()
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
 	for _, agentID := range agentIDs {
