@@ -13,7 +13,7 @@ go_library(
         "err_cacher.go",
         "expiring_hash.go",
         "expiring_hash_api.go",
-        "expiring_hash_api_set_builder.go",
+        "expiring_hash_api_io_builder.go",
         "redistool.go",
         "redistool.pb.go",
         "token_limiter.go",
@@ -38,7 +38,7 @@ go_custom_test(
     name = "redistool_test",
     srcs = [
         "err_cacher_test.go",
-        "expiring_hash_api_set_builder_test.go",
+        "expiring_hash_api_io_builder_test.go",
         "expiring_hash_test.go",
         "mock_for_test.go",
         "token_limiter_test.go",

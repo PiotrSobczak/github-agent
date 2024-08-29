@@ -24,7 +24,7 @@ const (
 // ExpiringHashAPI represents a low-level API to work with a two-level hash: key K1 -> hashKey K2 -> value []byte.
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
 type ExpiringHashAPI[K1 any, K2 any] interface {
-	SetBuilder() SetBuilder[K1, K2]
+	IOBuilder() IOBuilder[K1, K2]
 	Unset(ctx context.Context, key K1, hashKey K2) error
 	Scan(ctx context.Context, key K1, cb ScanCallback) error
 	GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error)
@@ -67,8 +67,8 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 	}, nil
 }
 
-func (h *RedisExpiringHashAPI[K1, K2]) SetBuilder() SetBuilder[K1, K2] {
-	return &RedisSetBuilder[K1, K2]{
+func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
+	return &RedisIOBuilder[K1, K2]{
 		client:         h.client,
 		key1ToRedisKey: h.key1ToRedisKey,
 		key2ToRedisKey: h.key2ToRedisKey,
