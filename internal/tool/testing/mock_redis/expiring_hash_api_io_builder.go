@@ -80,9 +80,9 @@ func (c *MockIOBuilderDoCall[K1, K2]) DoAndReturn(f func(context.Context) error)
 }
 
 // Set mocks base method.
-func (m *MockIOBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...redistool.BuilderKV[K2]) {
+func (m *MockIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...redistool.BuilderKV[K2]) {
 	m.ctrl.T.Helper()
-	varargs := []any{key, ttl}
+	varargs := []any{keys, ttl}
 	for _, a := range kvs {
 		varargs = append(varargs, a)
 	}
@@ -90,9 +90,9 @@ func (m *MockIOBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...redistool.
 }
 
 // Set indicates an expected call of Set.
-func (mr *MockIOBuilderMockRecorder[K1, K2]) Set(key, ttl any, kvs ...any) *MockIOBuilderSetCall[K1, K2] {
+func (mr *MockIOBuilderMockRecorder[K1, K2]) Set(keys, ttl any, kvs ...any) *MockIOBuilderSetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{key, ttl}, kvs...)
+	varargs := append([]any{keys, ttl}, kvs...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Set", reflect.TypeOf((*MockIOBuilder[K1, K2])(nil).Set), varargs...)
 	return &MockIOBuilderSetCall[K1, K2]{Call: call}
 }
@@ -109,13 +109,13 @@ func (c *MockIOBuilderSetCall[K1, K2]) Return() *MockIOBuilderSetCall[K1, K2] {
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockIOBuilderSetCall[K1, K2]) Do(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *MockIOBuilderSetCall[K1, K2] {
+func (c *MockIOBuilderSetCall[K1, K2]) Do(f func([]K1, time.Duration, ...redistool.BuilderKV[K2])) *MockIOBuilderSetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockIOBuilderSetCall[K1, K2]) DoAndReturn(f func(K1, time.Duration, ...redistool.BuilderKV[K2])) *MockIOBuilderSetCall[K1, K2] {
+func (c *MockIOBuilderSetCall[K1, K2]) DoAndReturn(f func([]K1, time.Duration, ...redistool.BuilderKV[K2])) *MockIOBuilderSetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

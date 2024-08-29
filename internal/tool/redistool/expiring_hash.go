@@ -81,7 +81,7 @@ func (h *RedisExpiringHash[K1, K2]) SetEX(ctx context.Context, key K1, hashKey K
 	h.mu.Unlock()
 
 	b := h.api.IOBuilder()
-	b.Set(key, h.ttl, BuilderKV[K2]{
+	b.Set([]K1{key}, h.ttl, BuilderKV[K2]{
 		HashKey: hashKey,
 		Value: &ExpiringValue{
 			ExpiresAt: expiresAt.Unix(),

@@ -17,8 +17,8 @@ type BuilderKV[K2 any] struct {
 }
 
 type IOBuilder[K1 any, K2 any] interface {
-	// Set enqueues a HSET command. Does nothing if no kvs provided.
-	Set(key K1, ttl time.Duration, kvs ...BuilderKV[K2])
+	// Set enqueues a HSET command for each key in keys. Does nothing if no keys or kvs provided.
+	Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2])
 	// Do executes enqueued commands. Does nothing if no commands have been enqueued.
 	// Builder must not be reused after this method has been called.
 	Do(context.Context) error
@@ -32,12 +32,12 @@ type RedisIOBuilder[K1 any, K2 any] struct {
 	setErr         error
 }
 
-func (b *RedisIOBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
-	if len(kvs) == 0 || b.setErr != nil {
+func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
+	if len(keys) == 0 || len(kvs) == 0 || b.setErr != nil {
 		return
 	}
-	redisKey := b.key1ToRedisKey(key)
-	hsetCmd := b.client.B().Hset().Key(redisKey).FieldValue()
+
+	kvs2fvs := make([]fv, 0, len(kvs))
 	for _, kv := range kvs {
 		redisValue, err := proto.Marshal(kv.Value)
 		if err != nil {
@@ -46,12 +46,22 @@ func (b *RedisIOBuilder[K1, K2]) Set(key K1, ttl time.Duration, kvs ...BuilderKV
 			b.setErr = fmt.Errorf("failed to marshal ExpiringValue: %w", err)
 			return
 		}
-		hsetCmd.FieldValue(b.key2ToRedisKey(kv.HashKey), rueidis.BinaryString(redisValue))
+		kvs2fvs = append(kvs2fvs, fv{
+			field: b.key2ToRedisKey(kv.HashKey),
+			value: rueidis.BinaryString(redisValue),
+		})
 	}
-	b.cmds = append(b.cmds,
-		hsetCmd.Build(),
-		b.client.B().Pexpire().Key(redisKey).Milliseconds(ttl.Milliseconds()).Build(),
-	)
+	for _, key := range keys {
+		redisKey := b.key1ToRedisKey(key)
+		hsetCmd := b.client.B().Hset().Key(redisKey).FieldValue()
+		for _, kv := range kvs2fvs {
+			hsetCmd.FieldValue(kv.field, kv.value)
+		}
+		b.cmds = append(b.cmds,
+			hsetCmd.Build(),
+			b.client.B().Pexpire().Key(redisKey).Milliseconds(ttl.Milliseconds()).Build(),
+		)
+	}
 }
 
 func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
@@ -69,4 +79,9 @@ func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
 	resp := b.client.DoMulti(ctx, multi...)
 
 	return errors.Join(MultiErrors(resp)...)
+}
+
+type fv struct {
+	field string
+	value string
 }

@@ -41,8 +41,8 @@ func TestRegisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
-			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURL, kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
@@ -67,7 +67,7 @@ func TestUnregisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
 		b.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
@@ -93,14 +93,14 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			IOBuilder().
 			Return(b1),
 		b1.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
 		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()),
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
 		b2.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
@@ -160,6 +160,8 @@ func TestRefresh_NoAgents(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
+			Set(gomock.Len(0), ttl, gomock.Any()),
+		b.EXPECT().
 			Do(gomock.Any()),
 	)
 	assert.NoError(t, r.Refresh(context.Background(), ttl, nil))
@@ -180,8 +182,8 @@ func TestRefresh_OneAgent(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
-			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURL, kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
@@ -207,15 +209,8 @@ func TestRefresh_TwoAgents(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set(testhelpers.AgentID, gomock.Any(), gomock.Any()).
-			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
-				require.Len(t, kvs, 1)
-				assert.Equal(t, selfURL, kvs[0].HashKey)
-				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
-			}),
-		b.EXPECT().
-			Set(testhelpers.AgentID+1, gomock.Any(), gomock.Any()).
-			Do(func(key int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+			Set([]int64{testhelpers.AgentID, testhelpers.AgentID + 1}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURL, kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
