@@ -228,9 +228,7 @@ func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 		return
 	}
 
-	// NOTE: this is temporary set from Debug to Info in the scope of
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	r.log.Info("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+	r.log.Debug("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 	// 2. Register the tunnel
 	toReg.State = tunserver.StateReady
@@ -251,9 +249,7 @@ func (r *Registry) unregisterTunnelLocked(toUnreg *tunserver.TunnelImpl) {
 	info := r.tunsByAgentID[agentID]
 	delete(info.tuns, toUnreg)
 
-	// NOTE: this is temporary set from Debug to Info in the scope of
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	r.log.Info("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
+	r.log.Debug("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
 	if len(info.tuns) > 0 {
 		// There are more tunnels for this agent id, nothing to do.
 		return

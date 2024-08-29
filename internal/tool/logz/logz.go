@@ -238,18 +238,6 @@ func LabelSelector(selector string) slog.Attr {
 	return slog.String("label_selector", selector)
 }
 
-func ExpiringHashName(n string) slog.Attr {
-	return slog.String("expiring_hash", n)
-}
-
-func Expires(t time.Time) slog.Attr {
-	return slog.Time("expires", t.UTC())
-}
-
-func TTL(d time.Duration) slog.Attr {
-	return slog.Duration("ttl", d)
-}
-
 func WatchID(id string) slog.Attr {
 	return slog.String("watch_id", id)
 }
