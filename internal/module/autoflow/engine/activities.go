@@ -85,7 +85,7 @@ func (a *activityState) HTTPDoActivity(ctx context.Context, input *HttpDoActivit
 		return nil, err
 	}
 	return &HttpDoActivityOutput{
-		StatusCode: uint32(resp.StatusCode),
+		StatusCode: uint32(resp.StatusCode), //nolint: gosec
 		Status:     resp.Status,
 		Header:     httpHeaderToValuesMap(resp.Header),
 		Body:       data,

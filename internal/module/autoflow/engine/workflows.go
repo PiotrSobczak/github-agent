@@ -71,7 +71,7 @@ func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleE
 			FlowProject:      input.FlowProject,
 			Entrypoint:       input.Entrypoint,
 			Modules:          output.Modules,
-			Handler:          uint32(handler),
+			Handler:          uint32(handler), //nolint: gosec
 			WorkflowIdPrefix: workflowIDPrefix,
 		})
 		futures = append(futures, fut.GetChildWorkflowExecution())
