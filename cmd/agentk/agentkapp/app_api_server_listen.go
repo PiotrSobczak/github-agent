@@ -2,6 +2,7 @@ package agentkapp
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -40,21 +41,50 @@ type listenAPIServer struct {
 
 func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPIFactory,
 	listenNetwork, listenAddress, certFile, keyFile,
-	jwtSecretFile, jwtIssuer, jwtAudience string, v prototool.Validator) (*listenAPIServer, error) {
+	jwtSecretFile, jwtIssuer, jwtAudience,
+	mtlsClientCAFile string, mtlsEnabled bool,
+	v prototool.Validator) (*listenAPIServer, error) {
 
-	credsOpt, err := grpctool.MaybeTLSCreds(certFile, keyFile)
-	if err != nil {
-		return nil, err
+	var credsOpt []grpc.ServerOption
+
+	stream := []grpc.StreamServerInterceptor{
+		ot.streamProm, // 1. measure all invocations
+		modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
+	}
+	unary := []grpc.UnaryServerInterceptor{
+		ot.unaryProm, // 1. measure all invocations
+		modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
+
 	}
 
-	jwtSecret, err := ioz.LoadBase64Secret(jwtSecretFile)
-	if err != nil {
-		return nil, fmt.Errorf("API auth secret file: %w", err)
+	if jwtSecretFile != "" {
+		if mtlsClientCAFile != "" || mtlsEnabled {
+			return nil, errors.New("must configure either JWT or mTLS authentication. Unset some flags")
+		}
+		jwtSecret, err := ioz.LoadBase64Secret(jwtSecretFile)
+		if err != nil {
+			return nil, fmt.Errorf("auth secret file: %w", err)
+		}
+		credsOpt, err = grpctool.MaybeTLSCreds(certFile, keyFile)
+		if err != nil {
+			return nil, err
+		}
+		jwtAuther := grpctool.NewEdDSAJWTAuther(jwtSecret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
+			return modshared.RPCAPIFromContext(ctx).Log()
+		})
+		stream = append(stream,
+			jwtAuther.StreamServerInterceptor, // 3. auth and maybe log
+		)
+		unary = append(unary,
+			jwtAuther.UnaryServerInterceptor, // 3. auth and maybe log
+		)
+	} else {
+		var err error
+		credsOpt, err = grpctool.MaybeMTLSCreds(certFile, keyFile, mtlsClientCAFile, mtlsEnabled)
+		if err != nil {
+			return nil, err
+		}
 	}
-
-	jwtAuther := grpctool.NewEdDSAJWTAuther(jwtSecret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
-		return modshared.RPCAPIFromContext(ctx).Log()
-	})
 
 	auxCtx, auxCancel := context.WithCancel(context.Background())
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, apiListenMaxConnectionAge)
@@ -68,18 +98,12 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 		)),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
-		grpc.ChainStreamInterceptor(
-			ot.streamProm, // 1. measure all invocations
-			modshared.StreamRPCAPIInterceptor(factory),    // 2. inject RPC API
-			jwtAuther.StreamServerInterceptor,             // 3. auth and maybe log
+		grpc.ChainStreamInterceptor(append(stream,
 			grpctool.StreamServerValidatingInterceptor(v), // x. wrap with validator
-		),
-		grpc.ChainUnaryInterceptor(
-			ot.unaryProm, // 1. measure all invocations
-			modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
-			jwtAuther.UnaryServerInterceptor,             // 3. auth and maybe log
+		)...),
+		grpc.ChainUnaryInterceptor(append(unary,
 			grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
-		),
+		)...),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 			MinTime:             20 * time.Second,
 			PermitWithoutStream: true,

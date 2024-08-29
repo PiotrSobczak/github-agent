@@ -198,3 +198,14 @@ func MaybeTLSCreds(certFile, keyFile string) ([]grpc.ServerOption, error) {
 	}
 	return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
 }
+
+func MaybeMTLSCreds(certFile, keyFile, mtlsClientCAFile string, mtlsEnabled bool) ([]grpc.ServerOption, error) {
+	config, err := tlstool.MaybeServerConfigWithMTLS(certFile, keyFile, mtlsClientCAFile, mtlsEnabled)
+	if err != nil {
+		return nil, err
+	}
+	if config == nil {
+		return nil, nil
+	}
+	return []grpc.ServerOption{grpc.Creds(credentials.NewTLS(config))}, nil
+}
