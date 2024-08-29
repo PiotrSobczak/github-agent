@@ -4,12 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"time"
 	"unsafe"
 
 	"github.com/redis/rueidis"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/protobuf/proto"
@@ -41,13 +39,9 @@ type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	gcCounter        otelmetric.Int64Counter
 	gcConflict       otelmetric.Int64Counter
 	metricAttributes attribute.Set
-
-	// NOTE: this is temporary, see
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	log *slog.Logger
 }
 
-func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1], key2ToRedisKey KeyToRedisKey[K2], m otelmetric.Meter, log *slog.Logger) (*RedisExpiringHashAPI[K1, K2], error) {
+func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1], key2ToRedisKey KeyToRedisKey[K2], m otelmetric.Meter) (*RedisExpiringHashAPI[K1, K2], error) {
 	gcCounter, err := m.Int64Counter(
 		gcDeletedKeysMetricName,
 		otelmetric.WithDescription("Number of keys that have been garbage collected in a single pass"),
@@ -70,7 +64,6 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 		gcCounter:        gcCounter,
 		gcConflict:       gcConflict,
 		metricAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
-		log:              log.With(logz.ExpiringHashName(name)),
 	}, nil
 }
 
@@ -138,7 +131,6 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcHashNonTransactional(ctx context.Contex
 	if len(keysToDelete) == 0 {
 		return 0, errors.Join(errs...)
 	}
-	h.log.Info("Garbage collecting (non-transactional)", slog.Any("key", key), logz.Strings("keys_to_delete", keysToDelete))
 	delCmd := h.client.B().Hdel().Key(redisKey).Field(keysToDelete...).Build()
 	err := h.client.Do(ctx, delCmd).Error()
 	if err != nil {
@@ -180,7 +172,6 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcHashTransactional(ctx context.Context, 
 		if keysDeleted == 0 {
 			return nil, nil // errs is handled outside of the closure
 		}
-		h.log.Info("Garbage collecting (transactional)", slog.Any("key", key), logz.Strings("keys_to_delete", keysToDelete))
 		return []rueidis.Completed{
 			c.B().Hdel().Key(redisKey).Field(keysToDelete...).Build(),
 		}, nil

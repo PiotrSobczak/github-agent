@@ -74,7 +74,7 @@ func DefaultErrorHandler(resp *http.Response) *ClientError {
 	}
 
 	return &ClientError{
-		StatusCode: int32(resp.StatusCode),
+		StatusCode: int32(resp.StatusCode), //nolint: gosec
 		Path:       path,
 	}
 }
@@ -153,7 +153,7 @@ func NoContentResponseHandler() ResponseHandler {
 					path = resp.Request.URL.Path
 				}
 				return &ClientError{
-					StatusCode: int32(resp.StatusCode),
+					StatusCode: int32(resp.StatusCode), //nolint: gosec
 					Path:       path,
 				}
 			}

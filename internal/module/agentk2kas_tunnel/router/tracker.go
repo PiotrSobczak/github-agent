@@ -3,11 +3,9 @@ package router
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"time"
 
 	"github.com/redis/rueidis"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"k8s.io/utils/clock"
@@ -47,14 +45,10 @@ type RedisTracker struct {
 	ownPrivateAPIURL string
 	clock            clock.PassiveClock
 	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas URL -> nil
-
-	// NOTE: this is temporary, see
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	log *slog.Logger
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL string, m otelmetric.Meter, log *slog.Logger) (*RedisTracker, error) {
-	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m, log)
+func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL string, m otelmetric.Meter) (*RedisTracker, error) {
+	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
 	if err != nil {
 		return nil, err
 	}
@@ -62,23 +56,16 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 		ownPrivateAPIURL: ownPrivateAPIURL,
 		clock:            clock.RealClock{},
 		tunnelsByAgentID: tunnelsByAgentID,
-		log:              log,
 	}, nil
 }
 
 func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error {
-	// NOTE: this is temporary, see
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Registering tunnel in registry", logz.AgentID(agentID), logz.TTL(ttl))
 	b := t.tunnelsByAgentID.SetBuilder()
 	b.Set(agentID, ttl, t.kv(t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
 }
 
 func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) error {
-	// NOTE: this is temporary, see
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-	t.log.Info("Unregistering tunnel from registry", logz.AgentID(agentID))
 	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateAPIURL)
 }
 
@@ -104,9 +91,6 @@ func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs 
 	// allocate once. Slice is passed as-is to variadic funcs vs individual args allocate a new one on each call
 	kvs := []redistool.BuilderKV[string]{t.kv(t.clock.Now().Add(ttl))}
 	for _, agentID := range agentIDs {
-		// NOTE: this is temporary, see
-		// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-		t.log.Info("Refreshing tunnel in registry", logz.AgentID(agentID), logz.TTL(ttl))
 		b.Set(agentID, ttl, kvs...)
 	}
 	return b.Do(ctx)
