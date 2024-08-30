@@ -147,6 +147,8 @@ type App struct {
 	APICertFile      string
 	APIKeyFile       string
 	APIJWTFile       string
+	APICACertFile    string
+	APIMTLS          bool
 
 	PrivateAPIListenNetwork string
 	PrivateAPIListenAddress string
@@ -228,10 +230,11 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			a.APIListenNetwork, a.APIListenAddress,
 			a.APICertFile, a.APIKeyFile,
 			a.APIJWTFile, api.JWTKAS, api.JWTAgentk,
+			a.APICACertFile, a.APIMTLS,
 			v,
 		)
 		if err != nil {
-			return err
+			return fmt.Errorf("API server: %w", err)
 		}
 
 		privateSrv, err := newPrivateAPIServer( //nolint:contextcheck
@@ -246,7 +249,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			a.PrivateAPIJWTFile,
 		)
 		if err != nil {
-			return err
+			return fmt.Errorf("private API server: %w", err)
 		}
 		defer errz.SafeClose(privateSrv, &retErr)
 
@@ -306,7 +309,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		// Construct in-mem API gRPC server
 		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, v)
 		if err != nil {
-			return err
+			return fmt.Errorf("in-mem API server: %w", err)
 		}
 		defer errz.SafeClose(apiSrv, &retErr)
 
@@ -482,7 +485,7 @@ func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI fun
 }
 
 func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(a.KASCACertFile)
+	tlsConfig, err := tlstool.ClientConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
 	}
@@ -730,7 +733,10 @@ func NewCommand() *cobra.Command {
 	f.StringVar(&a.APICertFile, "api-cert-file", "", "File with X.509 certificate in PEM format for API endpoint TLS")
 	f.StringVar(&a.APIKeyFile, "api-key-file", "", "File with X.509 key in PEM format for API endpoint TLS")
 	f.StringVar(&a.APIJWTFile, "api-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
+	f.StringVar(&a.APICACertFile, "api-client-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying client cert of KAS (GitLab Kubernetes Agent Server). This is used for kas->agentk mTLS")
+	f.BoolVar(&a.APIMTLS, "api-mtls", false, "Used to enabled kas->agentk mTLS. Defaults to true when --api-client-ca-cert-file is specified")
 	c.MarkFlagsRequiredTogether("api-cert-file", "api-key-file")
+	c.MarkFlagsMutuallyExclusive("api-jwt-file", "api-client-ca-cert-file")
 
 	f.StringVar(&a.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
 	f.StringVar(&a.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")

@@ -52,7 +52,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	keyFile := listenCfg.KeyFile
 	var listener func() (net.Listener, error)
 
-	tlsConfig, err := tlstool.MaybeDefaultServerTLSConfig(certFile, keyFile)
+	tlsConfig, err := tlstool.MaybeServerConfig(certFile, keyFile)
 	if err != nil {
 		return nil, err
 	}

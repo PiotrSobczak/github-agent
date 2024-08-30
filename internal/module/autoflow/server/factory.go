@@ -45,7 +45,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	var tlsConfig *tls.Config
 	if cfg.Temporal.EnableTls {
 		var err error
-		tlsConfig, err = tlstool.DefaultClientTLSConfigWithCACertKeyPair(
+		tlsConfig, err = tlstool.ClientConfigWithCACertKeyPair(
 			cfg.Temporal.GetCaCertificateFile(),
 			cfg.Temporal.GetCertificateFile(),
 			cfg.Temporal.GetKeyFile(),
@@ -126,7 +126,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 					Timeout:   30 * time.Second,
 					KeepAlive: 30 * time.Second,
 				}).DialContext,
-				TLSClientConfig:       tlstool.DefaultClientTLSConfig(),
+				TLSClientConfig:       tlstool.ClientConfig(),
 				MaxIdleConns:          10,
 				IdleConnTimeout:       90 * time.Second,
 				TLSHandshakeTimeout:   10 * time.Second,

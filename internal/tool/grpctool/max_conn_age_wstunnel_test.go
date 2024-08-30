@@ -212,11 +212,11 @@ func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 func TestWSTunnel_TLS(t *testing.T) {
 	caCertFile, _, caCert, caKey := testhelpers.GenerateCACert(t)
 	certFile, keyFile := testhelpers.GenerateCert(t, "srv", caCert, caKey)
-	tlsConfig, err := tlstool.DefaultServerTLSConfig(certFile, keyFile)
+	tlsConfig, err := tlstool.ServerConfig(certFile, keyFile)
 	require.NoError(t, err)
 	tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1}
 
-	clientTLSConfig, err := tlstool.DefaultClientTLSConfigWithCACert(caCertFile)
+	clientTLSConfig, err := tlstool.ClientConfigWithCACert(caCertFile)
 	require.NoError(t, err)
 
 	l, err := tls.Listen("tcp", "127.0.0.1:0", tlsConfig)

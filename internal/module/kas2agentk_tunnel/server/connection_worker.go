@@ -206,7 +206,7 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 }
 
 func (w *connWorker) tlsConfigForAgent() (*tls.Config, error) {
-	tlsConfig := tlstool.DefaultClientTLSConfig()
+	tlsConfig := tlstool.ClientConfig()
 	if w.agent.CaCert != "" {
 		certPool, err := x509.SystemCertPool()
 		if err != nil {

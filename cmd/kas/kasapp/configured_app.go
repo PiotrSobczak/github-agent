@@ -528,7 +528,7 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 			&http.Transport{
 				Proxy:                 http.ProxyFromEnvironment,
 				DialContext:           dialer.DialContext,
-				TLSClientConfig:       tlstool.DefaultClientTLSConfig(),
+				TLSClientConfig:       tlstool.ClientConfig(),
 				MaxIdleConns:          10,
 				IdleConnTimeout:       90 * time.Second,
 				TLSHandshakeTimeout:   10 * time.Second,
@@ -567,7 +567,7 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 		return nil, err
 	}
 	// TLS cert for talking to GitLab/Workhorse.
-	clientTLSConfig, err := tlstool.DefaultClientTLSConfigWithCACert(cfg.Gitlab.CaCertificateFile)
+	clientTLSConfig, err := tlstool.ClientConfigWithCACert(cfg.Gitlab.CaCertificateFile)
 	if err != nil {
 		return nil, err
 	}
@@ -687,7 +687,7 @@ func (a *ConfiguredApp) constructRedisClient(ot *obsTools) (rueidis.Client, erro
 	var err error
 	var tlsConfig *tls.Config
 	if cfg.Tls != nil && cfg.Tls.Enabled {
-		tlsConfig, err = tlstool.DefaultClientTLSConfigWithCACertKeyPair(cfg.Tls.CaCertificateFile, cfg.Tls.CertificateFile, cfg.Tls.KeyFile)
+		tlsConfig, err = tlstool.ClientConfigWithCACertKeyPair(cfg.Tls.CaCertificateFile, cfg.Tls.CertificateFile, cfg.Tls.KeyFile)
 		if err != nil {
 			return nil, err
 		}
@@ -787,7 +787,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 		otlpOptions = append(otlpOptions, otlptracehttp.WithHeaders(headers))
 	}
 
-	tlsConfig, err := tlstool.DefaultClientTLSConfigWithCACert(otlpCaCertificateFile)
+	tlsConfig, err := tlstool.ClientConfigWithCACert(otlpCaCertificateFile)
 	if err != nil {
 		return nil, err
 	}
