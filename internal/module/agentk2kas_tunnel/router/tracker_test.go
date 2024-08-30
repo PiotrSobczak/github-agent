@@ -56,7 +56,8 @@ func TestRegisterConnection(t *testing.T) {
 func TestUnregisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
-	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	b1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	b2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
@@ -65,13 +66,18 @@ func TestUnregisterConnection(t *testing.T) {
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
-			Return(b),
-		b.EXPECT().
+			Return(b1),
+		b1.EXPECT().
 			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
-		b.EXPECT().
+		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentID, selfURL),
+			IOBuilder().
+			Return(b2),
+		b2.EXPECT().
+			Unset(testhelpers.AgentID, selfURL),
+		b2.EXPECT().
+			Do(gomock.Any()),
 	)
 
 	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
@@ -83,6 +89,8 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	b1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	b3 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	b4 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	r := &RedisTracker{
 		ownPrivateAPIURL: selfURL,
 		clock:            clocktesting.NewFakePassiveClock(time.Now()),
@@ -104,9 +112,19 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 		b2.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentID, selfURL),
+			IOBuilder().
+			Return(b3),
+		b3.EXPECT().
+			Unset(testhelpers.AgentID, selfURL),
+		b3.EXPECT().
+			Do(gomock.Any()),
 		hash.EXPECT().
-			Unset(gomock.Any(), testhelpers.AgentID, selfURL),
+			IOBuilder().
+			Return(b4),
+		b4.EXPECT().
+			Unset(testhelpers.AgentID, selfURL),
+		b4.EXPECT().
+			Do(gomock.Any()),
 	)
 
 	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))

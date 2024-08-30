@@ -19,6 +19,8 @@ type BuilderKV[K2 any] struct {
 type IOBuilder[K1 any, K2 any] interface {
 	// Set enqueues a HSET command for each key in keys. Does nothing if no keys or kvs provided.
 	Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2])
+	// Unset enqueues a HDEL command for the key. Does nothing if no hashKeys are provided.
+	Unset(key K1, hashKeys ...K2)
 	// Do executes enqueued commands. Does nothing if no commands have been enqueued.
 	// Builder must not be reused after this method has been called.
 	Do(context.Context) error
@@ -62,6 +64,20 @@ func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...Builde
 			b.client.B().Pexpire().Key(redisKey).Milliseconds(ttl.Milliseconds()).Build(),
 		)
 	}
+}
+
+func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
+	if b.setErr != nil || len(hashKeys) == 0 {
+		return
+	}
+
+	fields := make([]string, 0, len(hashKeys))
+	for _, hk := range hashKeys {
+		fields = append(fields, b.key2ToRedisKey(hk))
+	}
+
+	cmd := b.client.B().Hdel().Key(b.key1ToRedisKey(key)).Field(fields...).Build()
+	b.cmds = append(b.cmds, cmd)
 }
 
 func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {

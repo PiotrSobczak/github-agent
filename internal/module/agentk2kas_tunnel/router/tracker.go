@@ -66,7 +66,9 @@ func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, ag
 }
 
 func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) error {
-	return t.tunnelsByAgentID.Unset(ctx, agentID, t.ownPrivateAPIURL)
+	b := t.tunnelsByAgentID.IOBuilder()
+	b.Unset(agentID, t.ownPrivateAPIURL)
+	return b.Do(ctx)
 }
 
 func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
