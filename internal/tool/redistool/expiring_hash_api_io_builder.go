@@ -65,20 +65,24 @@ func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...Builde
 }
 
 func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
-	if b.setErr != nil { // must be checked before the b.cmd length.
+	if b.setErr != nil { // must be checked before the b.cmds length.
 		return b.setErr
 	}
-	if len(b.cmds) == 0 {
+	switch len(b.cmds) {
+	case 0:
 		return nil
+	case 1:
+		return b.client.Do(ctx, b.cmds[0]).Error()
+	default:
+		multi := make([]rueidis.Completed, 0, len(b.cmds)+2)
+		multi = append(multi, b.client.B().Multi().Build())
+		multi = append(multi, b.cmds...)
+		multi = append(multi, b.client.B().Exec().Build())
+
+		resp := b.client.DoMulti(ctx, multi...)
+
+		return errors.Join(MultiErrors(resp)...)
 	}
-	multi := make([]rueidis.Completed, 0, len(b.cmds)+2)
-	multi = append(multi, b.client.B().Multi().Build())
-	multi = append(multi, b.cmds...)
-	multi = append(multi, b.client.B().Exec().Build())
-
-	resp := b.client.DoMulti(ctx, multi...)
-
-	return errors.Join(MultiErrors(resp)...)
 }
 
 type fv struct {
