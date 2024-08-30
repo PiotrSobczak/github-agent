@@ -366,8 +366,8 @@ github.com/prometheus/procfs v0.15.1 h1:YagwOFzUgYfKKHX6Dr+sHT7km/hxC76UB0leargg
 github.com/prometheus/procfs v0.15.1/go.mod h1:fB45yRUv8NstnjriLhBQLuOUt+WW4BsoGhij/e3PBqk=
 github.com/redis/rueidis v1.0.45 h1:j7hfcqfLLIqgTK3IkxBhXdeJcP34t3XLXvorDLqXfgM=
 github.com/redis/rueidis v1.0.45/go.mod h1:by+34b0cFXndxtYmPAHpoTHO5NkosDlBvhexoTURIxM=
-github.com/redis/rueidis/mock v1.0.44 h1:Uoc4sQjTlrOmziNQLD8e9C5FeGADX/3OoyyymfyrpIQ=
-github.com/redis/rueidis/mock v1.0.44/go.mod h1:re2swJai1N2Fa4Ioaxn1fmyJhHPpCeuKv0rioY8Hol4=
+github.com/redis/rueidis/mock v1.0.45 h1:r2LRiwOtFib8+NAuVxNmcdxL7IMUk3as9IGPzx2v5tA=
+github.com/redis/rueidis/mock v1.0.45/go.mod h1:bjpk7ox5jwue03L8NpjgPBE91tLkm9Amla+XFYhaezc=
 github.com/redis/rueidis/rueidisotel v1.0.45 h1:XBJ1pph3mrzyb4cSttNXYrCeJBogAnAGMO6MJmp/IWI=
 github.com/redis/rueidis/rueidisotel v1.0.45/go.mod h1:XwBcwBJFPWUT7JIUUyVPbx4Mx4f0u04jM9AC8nQ+bwY=
 github.com/robfig/cron v1.2.0 h1:ZjScXvvxeQ63Dbyxy76Fj3AT3Ut0aKsyd2/tl3DTMuQ=
