@@ -119,13 +119,16 @@ func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) e
 	return nil
 }
 
-func (m *WorkerManager[ID, C]) StopAllWorkers() {
-	// Tell all workers to stop
+// Stop tells all workers to stop. It does not wait for workers to stop. Use Wait() for that.
+func (m *WorkerManager[ID, C]) Stop() {
 	for _, holder := range m.workers {
 		m.log.Info("Stopping worker", m.fld(holder.src.ID))
 		holder.stop()
 	}
-	// Wait for all workers to stop
+}
+
+// Wait waits for all workers to stop.
+func (m *WorkerManager[ID, C]) Wait() {
 	for _, holder := range m.workers {
 		m.log.Info("Waiting for worker to stop", m.fld(holder.src.ID))
 		holder.wg.Wait()
@@ -133,6 +136,11 @@ func (m *WorkerManager[ID, C]) StopAllWorkers() {
 	}
 	// Clear the workers map to allow for a proper restart of the workers.
 	clear(m.workers)
+}
+
+func (m *WorkerManager[ID, C]) StopAndWait() {
+	m.Stop()
+	m.Wait()
 }
 
 type workerHolder[ID comparable, C any] struct {
