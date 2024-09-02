@@ -26,6 +26,8 @@
     - [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF)
     - [PathCF](#gitlab-agent-agentcfg-PathCF)
     - [RemoteDevelopmentCF](#gitlab-agent-agentcfg-RemoteDevelopmentCF)
+    - [RemoteDevelopmentCF.AnnotationsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry)
+    - [RemoteDevelopmentCF.LabelsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry)
     - [Resource](#gitlab-agent-agentcfg-Resource)
     - [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements)
     - [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage)
@@ -421,7 +423,9 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 <a name="gitlab-agent-agentcfg-RemoteDevelopmentCF"></a>
 
 ### RemoteDevelopmentCF
-
+RemoteDevelopmentCF represents configurations for Workspaces for agentk.
+Only the `enabled` field is used by the agentk.
+Remaining fields are used in Rails to drive the workspace behaviour.
 
 
 | Field | Type | Label | Description |
@@ -437,6 +441,43 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | default_max_hours_before_termination | [int32](#int32) | optional |  |
 | max_hours_before_termination_limit | [int32](#int32) | optional |  |
 | image_pull_secrets | [WorkspaceImagePullSecret](#gitlab-agent-agentcfg-WorkspaceImagePullSecret) | repeated |  |
+| annotations | [RemoteDevelopmentCF.AnnotationsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry) | repeated |  |
+| labels | [RemoteDevelopmentCF.LabelsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry) | repeated |  |
+| allow_privilege_escalation | [bool](#bool) |  |  |
+| use_kubernetes_user_namespaces | [bool](#bool) |  |  |
+| default_runtime_class | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry"></a>
+
+### RemoteDevelopmentCF.AnnotationsEntry
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| key | [string](#string) |  |  |
+| value | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry"></a>
+
+### RemoteDevelopmentCF.LabelsEntry
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| key | [string](#string) |  |  |
+| value | [string](#string) |  |  |
 
 
 

@@ -538,6 +538,27 @@
                     },
                     "additionalProperties": false,
                     "type": "array"
+                },
+                "annotations": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "labels": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "type": "object"
+                },
+                "allow_privilege_escalation": {
+                    "type": "boolean"
+                },
+                "use_kubernetes_user_namespaces": {
+                    "type": "boolean"
+                },
+                "default_runtime_class": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
