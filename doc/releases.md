@@ -25,6 +25,11 @@ The `gitlab-agent` maintainers are responsible to release and deliver pre-releas
 
 The issue https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20132 addresses the continuous release of KAS to production.
 
+### GitLab Agent release from a (MR) pipeline
+
+The GitLab Agent can be "released" for testing purposes from any (MR) pipeline
+by manually triggering the `push_image_manual` job.
+
 ## Releasing a monthly releases (for self-managed for each milestone)
 
 The release managers of the monthly release are responsible to release milestone releases of KAS.
