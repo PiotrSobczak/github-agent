@@ -348,11 +348,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		&flux_server.Factory{},
 		&gitlab_access_server.Factory{},
 		&google_profiler_server.Factory{},
-		&kas2agentk_tunnel_server.Factory{
-			AgentConnPool:         agentPool,
-			AgentServerConn:       agentSrv.inMemConn,
-			StopAPIServerHandlers: agentSrv.auxCancel,
-		},
+		//&kas2agentk_tunnel_server.Factory{
+		//	AgentConnPool:         agentPool,
+		//	AgentServerConn:       agentSrv.inMemConn,
+		//	StopAPIServerHandlers: agentSrv.auxCancel,
+		//},
 		&kubernetes_api_server.Factory{},
 		&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
 		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
