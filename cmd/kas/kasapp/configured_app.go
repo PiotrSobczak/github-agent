@@ -224,14 +224,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 	defer sentryHub.Flush(time.Second)
 
-	context.AfterFunc(ctx, func() {
-		a.Log.Info("Received shutdown signal")
-
-		if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
+	if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
+		context.AfterFunc(ctx, func() {
 			a.Log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
 			StartStacktraceCollector(a.Log, sentryHub, delayedShutdownGoroutineDumpInterval)
-		}
-	})
+		})
+	}
 
 	// GitLab REST client
 	gitLabClient, err := a.constructGitLabClient(ot) //nolint: contextcheck
