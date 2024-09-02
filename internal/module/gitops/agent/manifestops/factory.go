@@ -9,7 +9,7 @@ type Factory struct {
 }
 
 func (f *Factory) IsProducingLeaderModules() bool {
-	return true
+	return false
 }
 
 func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
