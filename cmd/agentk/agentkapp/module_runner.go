@@ -69,8 +69,8 @@ type moduleRunner struct {
 	holders              []moduleHolder
 }
 
-// RegisterModules registers modules with the runner. It returns a function to run modules.
-func (r *moduleRunner) RegisterModules(modules []modagent.Module) func(context.Context) error {
+// RegisterModules registers modules with the runner. It returns staged functions to run modules.
+func (r *moduleRunner) RegisterModules(modules ...modagent.Module) []stager.StageFunc {
 	holders := make([]moduleHolder, 0, len(modules))
 	for _, module := range modules {
 		holder := moduleHolder{
@@ -81,19 +81,17 @@ func (r *moduleRunner) RegisterModules(modules []modagent.Module) func(context.C
 		holders = append(holders, holder)
 		r.holders = append(r.holders, holder)
 	}
-	return func(ctx context.Context) error {
-		return stager.RunStages(ctx,
-			func(stage stager.Stage) {
-				for _, holder := range holders {
-					stage.Go(holder.runModule)
-				}
-			},
-			func(stage stager.Stage) {
-				for _, holder := range holders {
-					stage.Go(holder.runPipe)
-				}
-			},
-		)
+	return []stager.StageFunc{
+		func(stage stager.Stage) {
+			for _, holder := range holders {
+				stage.Go(holder.runModule)
+			}
+		},
+		func(stage stager.Stage) {
+			for _, holder := range holders {
+				stage.Go(holder.runPipe)
+			}
+		},
 	}
 }
 

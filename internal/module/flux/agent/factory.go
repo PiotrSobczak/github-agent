@@ -12,7 +12,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	apiextensionsv1api "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
@@ -146,11 +145,6 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 func (f *Factory) Name() string {
 	return flux.ModuleName
-}
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// Uses kas connection.
-	return modshared.ModuleStartAfterServers
 }
 
 func isFluxInstalled(ctx context.Context, log *slog.Logger, client apiextensionsv1client.ApiextensionsV1Interface) bool {

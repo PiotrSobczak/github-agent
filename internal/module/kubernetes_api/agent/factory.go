@@ -6,7 +6,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"k8s.io/client-go/rest"
 )
 
@@ -38,9 +37,4 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 func (f *Factory) Name() string {
 	return kubernetes_api.ModuleName
-}
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// This module exposes an API endpoint on the internal server, but it does not make requests to it.
-	return modshared.ModuleStartBeforeServers
 }

@@ -64,6 +64,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
@@ -336,46 +337,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	eventTracker := event_tracker.NewEventTracker()
 
 	// Module factories
-	factories := []modserver.Factory{
-		&agent_configuration_server.Factory{},
-		&agent_registrar_server.Factory{AgentRegisterer: agentTracker},
-		&agent_tracker_server.Factory{AgentQuerier: agentTracker},
-		&agentk2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
-		&configuration_project_server.Factory{},
-		&event_tracker_server.Factory{EventTracker: eventTracker},
-		&flux_server.Factory{},
-		&gitlab_access_server.Factory{},
-		&google_profiler_server.Factory{},
-		//&kas2agentk_tunnel_server.Factory{
-		//	AgentConnPool:         agentPool,
-		//	AgentServerConn:       agentSrv.inMemConn,
-		//	StopAPIServerHandlers: agentSrv.auxCancel,
-		//},
-		&kubernetes_api_server.Factory{},
-		&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
-		&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
-		&server_info_server.Factory{},
-		&usage_metrics_server.Factory{UsageTracker: usageTracker},
-		&autoflow_server.Factory{
-			// TODO these are going to go away once we move to OTEL for metrics.
-			CSH:              ot.csh,
-			StreamClientProm: ot.streamClientProm,
-			UnaryClientProm:  ot.unaryClientProm,
-		},
-	}
-
-	// Construct modules
 	poolWrapper := &gitaly.Pool{
 		ClientPool: gitalyClientPool,
 	}
-	var beforeServersModules, afterServersModules []modserver.Module
-	for _, factory := range factories {
-		// factory.New() must be called from the main goroutine because it may mutate a gRPC server (register an API)
-		// and that can only be done before Serve() is called on the server.
-		moduleName := factory.Name()
-		moduleLog := a.Log.With(logz.ModuleName(moduleName))
-		module, err := factory.New(&modserver.Config{
-			Log:                moduleLog,
+	configForFactory := func(name string) *modserver.Config {
+		return &modserver.Config{
+			Log:                a.Log.With(logz.ModuleName(name)),
 			API:                srvAPI,
 			Config:             a.Configuration,
 			GitLabClient:       gitLabClient,
@@ -399,70 +366,83 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			ProbeRegistry:      ot.probeRegistry,
 			GitLabReleasesList: cmd.GitLabReleasesList,
 			Validator:          a.Validator,
-		})
-		if err != nil {
-			return fmt.Errorf("%s: %w", moduleName, err)
-		}
-		if module == nil {
-			moduleLog.Debug("Module is not started, because the factory did not create it")
-			continue
-		}
-		phase := factory.StartStopPhase()
-		switch phase {
-		case modshared.ModuleStartBeforeServers:
-			beforeServersModules = append(beforeServersModules, module)
-		case modshared.ModuleStartAfterServers:
-			afterServersModules = append(afterServersModules, module)
-		default:
-			return fmt.Errorf("invalid StartStopPhase from factory %s: %d", moduleName, phase)
 		}
 	}
-
-	// Start things up. Stages are shut down in reverse order.
-	return stager.RunStages(ctx,
-		// Start things that modules use.
-		func(stage stager.Stage) {
+	// Start things up. Layers are shut down in reverse order.
+	return syncz.RunLayers(ctx,
+		syncz.LayerFunc(func(stage stager.Stage) {
+			// Start things that modules use.
 			stage.Go(agentTracker.Run)
 			stage.Go(gatewayQuerier.Run)
+		}),
+		&syncz.LogWhenDoneLayer{
+			Log: a.Log,
+			Msg: "Stopping agent tracker and gateway querier",
 		},
-		func(stage stager.Stage) {
-			stage.GoWhenDone(func() error {
-				a.Log.Info("Stopped ModuleStartBeforeServers modules, stopping agent tracker and gateway querier")
-				return nil
-			})
+		&factoriesLayer{
+			log:    a.Log,
+			config: configForFactory,
+			factories: []modserver.Factory{
+				&agent_configuration_server.Factory{},
+				&agent_registrar_server.Factory{AgentRegisterer: agentTracker},
+				&agent_tracker_server.Factory{AgentQuerier: agentTracker},
+				&agentk2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
+				&configuration_project_server.Factory{},
+				&event_tracker_server.Factory{EventTracker: eventTracker},
+				&flux_server.Factory{},
+				&gitlab_access_server.Factory{},
+				&google_profiler_server.Factory{},
+				&notifications_server.Factory{PublishEvent: srvAPI.publishEvent, SubscribeToEvents: srvAPI.subscribeToEvents},
+				&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
+				&server_info_server.Factory{},
+				&usage_metrics_server.Factory{UsageTracker: usageTracker},
+				&autoflow_server.Factory{
+					// TODO these are going to go away once we move to OTEL for metrics.
+					CSH:              ot.csh,
+					StreamClientProm: ot.streamClientProm,
+					UnaryClientProm:  ot.unaryClientProm,
+				},
+			},
 		},
-		// Start modules.
-		func(stage stager.Stage) {
-			startModules(stage, beforeServersModules)
-		},
-		func(stage stager.Stage) {
-			stage.GoWhenDone(func() error {
-				a.Log.Info("Stopped servers, stopping ModuleStartBeforeServers modules")
-				return nil
-			})
-		},
-		// Start other gRPC servers.
-		func(stage stager.Stage) { //nolint:contextcheck
+		// Start gRPC servers.
+		syncz.LayerFunc(func(stage stager.Stage) { //nolint:contextcheck
 			agentSrv.Start(stage)
 			apiSrv.Start(stage)
 			privateAPISrv.Start(stage)
+		}),
+		&syncz.LogWhenDoneLayer{
+			Log: a.Log,
+			Msg: "Stopping servers",
 		},
-		func(stage stager.Stage) {
+		//&factoriesLayer{
+		//	log:    a.Log,
+		//	config: configForFactory,
+		//	factories: []modserver.Factory{
+		//		// Starts after servers because this module provides tunnels, connected to the API server.
+		//		&kas2agentk_tunnel_server.Factory{
+		//			AgentConnPool:         agentPool,
+		//			AgentServerConn:       agentSrv.inMemConn,
+		//			StopAPIServerHandlers: agentSrv.auxCancel,
+		//		},
+		//	},
+		//},
+		&factoriesLayer{
+			log:    a.Log,
+			config: configForFactory,
+			factories: []modserver.Factory{
+				// Uses agent connection (config.AgentConnPool) so depends on:
+				// - private API server for kas <- agentk tunnels.
+				// - kas2agentk_tunnel_server module for kas -> agentk tunnels.
+				// Hence, must stop before those two.
+				&kubernetes_api_server.Factory{},
+			},
+		},
+		syncz.LayerFunc(func(stage stager.Stage) {
 			stage.GoWhenDone(func() error {
-				a.Log.Info("Stopped ModuleStartAfterServers, stopping servers")
+				a.Log.Info("Starting KAS shutdown")
 				return nil
 			})
-		},
-		// Start modules.
-		func(stage stager.Stage) {
-			startModules(stage, afterServersModules)
-		},
-		func(stage stager.Stage) {
-			stage.GoWhenDone(func() error {
-				a.Log.Info("Starting KAS shutdown. Stopping ModuleStartAfterServers modules")
-				return nil
-			})
-		},
+		}),
 	)
 }
 
@@ -937,19 +917,6 @@ func (a *ConfiguredApp) constructObservabilityTools(ctx context.Context) (ot *ob
 func callOnError(f func() error, err *error) {
 	if *err != nil {
 		_ = f()
-	}
-}
-
-func startModules(stage stager.Stage, modules []modserver.Module) {
-	for _, module := range modules {
-		module := module // closure captures the right variable
-		stage.Go(func(ctx context.Context) error {
-			err := module.Run(ctx)
-			if err != nil {
-				return fmt.Errorf("%s: %w", module.Name(), err)
-			}
-			return nil
-		})
 	}
 }
 
