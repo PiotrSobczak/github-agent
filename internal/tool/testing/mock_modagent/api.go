@@ -16,7 +16,6 @@ import (
 	reflect "reflect"
 
 	modagent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	modshared "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	gomock "go.uber.org/mock/gomock"
@@ -381,44 +380,6 @@ func (c *MockFactoryNewCall) Do(f func(*modagent.Config) (modagent.Module, error
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockFactoryNewCall) DoAndReturn(f func(*modagent.Config) (modagent.Module, error)) *MockFactoryNewCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// StartStopPhase mocks base method.
-func (m *MockFactory) StartStopPhase() modshared.ModuleStartStopPhase {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "StartStopPhase")
-	ret0, _ := ret[0].(modshared.ModuleStartStopPhase)
-	return ret0
-}
-
-// StartStopPhase indicates an expected call of StartStopPhase.
-func (mr *MockFactoryMockRecorder) StartStopPhase() *MockFactoryStartStopPhaseCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StartStopPhase", reflect.TypeOf((*MockFactory)(nil).StartStopPhase))
-	return &MockFactoryStartStopPhaseCall{Call: call}
-}
-
-// MockFactoryStartStopPhaseCall wrap *gomock.Call
-type MockFactoryStartStopPhaseCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockFactoryStartStopPhaseCall) Return(arg0 modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockFactoryStartStopPhaseCall) Do(f func() modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockFactoryStartStopPhaseCall) DoAndReturn(f func() modshared.ModuleStartStopPhase) *MockFactoryStartStopPhaseCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
