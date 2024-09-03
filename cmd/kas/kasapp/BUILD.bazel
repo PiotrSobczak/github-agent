@@ -13,6 +13,7 @@ go_library(
         "configured_app.go",
         "defaulting.go",
         "doc.go",
+        "layers.go",
         "rpc_api.go",
         "server_api.go",
     ],

@@ -8,7 +8,6 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
@@ -60,8 +59,4 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 func (f *Factory) Name() string {
 	return observability.ModuleName
-}
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	return modshared.ModuleStartBeforeServers
 }

@@ -24,7 +24,7 @@ type module struct {
 
 func (m *module) Run(ctx context.Context) error {
 	wm := syncz.NewProtoWorkerManager[int64, *gapi.ReceptiveAgent](m.log, logz.AgentID, m.wf)
-	defer wm.StopAllWorkers()
+	defer wm.StopAndWait()
 	defer m.stopAPIServerHandlers()
 
 	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {

@@ -11,7 +11,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modserver",
-        "//internal/module/modshared",
         "//internal/module/server_info",
         "//internal/module/server_info/rpc",
     ],

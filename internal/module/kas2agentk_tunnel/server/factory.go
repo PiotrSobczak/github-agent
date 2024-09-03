@@ -8,7 +8,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunclient"
@@ -93,9 +92,4 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 
 func (f *Factory) Name() string {
 	return kas2agentk_tunnel.ModuleName
-}
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// Starts after servers because this module provides tunnels, connected to the API server.
-	return modshared.ModuleStartAfterServers
 }

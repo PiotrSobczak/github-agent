@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ash2k/stager"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -74,10 +74,10 @@ func TestConfigurationIsApplied(t *testing.T) {
 		log:                  testhelpers.NewLogger(t),
 		configurationWatcher: watcher,
 	}
-	run := a.RegisterModules([]modagent.Module{m})
+	stages := a.RegisterModules(m)
 	g, ctx := errgroup.WithContext(ctx)
 	g.Go(func() error {
-		return run(ctx)
+		return stager.RunStages(ctx, stages...)
 	})
 	g.Go(func() error {
 		return a.RunConfigurationRefresh(ctx)
@@ -130,10 +130,10 @@ func TestConfigurationIsSquashed(t *testing.T) {
 		log:                  testhelpers.NewLogger(t),
 		configurationWatcher: watcher,
 	}
-	run := a.RegisterModules([]modagent.Module{m})
+	stages := a.RegisterModules(m)
 	g, ctx := errgroup.WithContext(ctx)
 	g.Go(func() error {
-		return run(ctx)
+		return stager.RunStages(ctx, stages...)
 	})
 	g.Go(func() error {
 		return a.RunConfigurationRefresh(ctx)

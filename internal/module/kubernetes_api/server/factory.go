@@ -163,12 +163,6 @@ func (f *Factory) Name() string {
 	return kubernetes_api.ModuleName
 }
 
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// Start after servers because proxy uses agent connection (config.AgentConnPool), which works by accessing
-	// the API server. So proxy needs to start after and stop before that server.
-	return modshared.ModuleStartAfterServers
-}
-
 func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisKey[proxyUserCacheKey] {
 	return func(key proxyUserCacheKey) string {
 		// Hash half of the token. Even if that hash leaks, it's not a big deal.

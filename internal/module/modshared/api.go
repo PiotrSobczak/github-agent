@@ -9,17 +9,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 )
 
-type ModuleStartStopPhase byte
-
-const (
-	_ ModuleStartStopPhase = iota
-	// ModuleStartBeforeServers is the default choice.
-	ModuleStartBeforeServers
-	// ModuleStartAfterServers should be used when module uses own API server connection.
-	// This includes the use of kas connection because in kas->agentk routing mode kas is contacted via own API sever.
-	ModuleStartAfterServers
-)
-
 const (
 	NoAgentID int64 = 0
 )
@@ -27,8 +16,6 @@ const (
 type Factory interface {
 	// Name returns module's name.
 	Name() string
-	// StartStopPhase defines when to start and stop module during the program lifecycle.
-	StartStopPhase() ModuleStartStopPhase
 }
 
 // API provides the API for the module to use.

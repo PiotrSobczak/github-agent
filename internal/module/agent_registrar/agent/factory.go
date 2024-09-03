@@ -7,7 +7,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 )
 
@@ -53,9 +52,4 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		KubeVersion: kubeClientset.Discovery(),
 	}
 	return m, nil
-}
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	// Uses kas connection.
-	return modshared.ModuleStartAfterServers
 }

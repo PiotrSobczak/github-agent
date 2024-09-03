@@ -5,6 +5,7 @@ go_library(
     name = "syncz",
     srcs = [
         "doc.go",
+        "layers.go",
         "mutex.go",
         "subscriptions.go",
         "value_holder.go",
@@ -14,6 +15,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz",
     visibility = ["//:__subpackages__"],
     deps = [
+        "@com_github_ash2k_stager//:stager",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@org_golang_google_protobuf//proto",
     ],
@@ -22,6 +24,7 @@ go_library(
 go_custom_test(
     name = "syncz_test",
     srcs = [
+        "layers_test.go",
         "mock1_for_test.go",
         "mock2_for_test.go",
         "subscriptions_test.go",
@@ -32,6 +35,7 @@ go_custom_test(
     embed = [":syncz"],
     deps = [
         "//internal/tool/testing/testhelpers",
+        "@com_github_ash2k_stager//:stager",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",

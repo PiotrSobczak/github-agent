@@ -18,7 +18,6 @@ go_library(
         "//internal/module/agent_configuration",
         "//internal/module/agent_configuration/rpc",
         "//internal/module/modserver",
-        "//internal/module/modshared",
         "//internal/tool/errz",
         "//internal/tool/fieldz",
         "//internal/tool/logz",

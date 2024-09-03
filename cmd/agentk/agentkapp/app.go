@@ -196,7 +196,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	lr := newLeaderRunner(&leaseLeaderElector{
 		namespace: a.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentID.Get(ctx) //nolint: govet
+			id, err := a.AgentID.Get(ctx)
 			if err != nil {
 				return "", err
 			}
@@ -222,7 +222,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	var runQuerier func(ctx context.Context) error
 
 	if a.KASAddress == "" {
-		var err error //nolint:govet
+		var err error
 		sharedAPI := &agentSharedAPI{}
 
 		apiSrv, err := newListenAPIServer( //nolint:contextcheck
@@ -298,7 +298,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		}
 		runQuerier = gq.Run
 	} else {
-		var err error //nolint:govet
+		var err error
 		// Construct gRPC connection to gitlab-kas
 		realKASConn, err := a.constructKASConnection(ot, v)
 		if err != nil {
@@ -321,18 +321,11 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 		tunnelFactory = &agentk2kas_tunnel_agent.Factory{
 			APIServerConn: apiSrv.inMemConn,
 		}
+		runQuerier = func(ctx context.Context) error {
+			return nil
+		}
 	}
 	// ========= things that depend on the mode of operation of the reverse tunnel: kas->agentk / agentk->kas :: END
-
-	// Construct agent modules
-	beforeServersModules, afterServersModules, err := a.constructModules(apiServer, registerKASAPI, kasConn,
-		tunnelFactory, k8sFactory, lr, ot.reg, v, podID)
-	if err != nil {
-		return err
-	}
-	runner := a.newModuleRunner(kasConn)
-	beforeServersModulesRun := runner.RegisterModules(beforeServersModules)
-	afterServersModulesRun := runner.RegisterModules(afterServersModules)
 
 	// Start events processing pipeline.
 	loggingWatch := eventBroadcaster.StartStructuredLogging(0)
@@ -340,36 +333,86 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	eventBroadcaster.StartRecordingToSink(&client_core_v1.EventSinkImpl{Interface: kubeClient.CoreV1().Events("")})
 	defer eventBroadcaster.Shutdown()
 
+	runner := a.newModuleRunner(kasConn)
+	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
+	configForFactory := func(name string) *modagent.Config {
+		return &modagent.Config{
+			Log:       a.Log.With(logz.ModuleName(name)),
+			AgentMeta: a.AgentMeta,
+			API: &agentAPI{
+				moduleName:        name,
+				agentID:           a.AgentID,
+				gitLabExternalURL: a.GitLabExternalURL,
+				client:            accessClient,
+			},
+			K8sUtilFactory:     k8sFactory,
+			KASConn:            kasConn,
+			APIServer:          apiServer,
+			RegisterKASAPI:     registerKASAPI,
+			AgentName:          agentName,
+			ServiceAccountName: a.ServiceAccountName,
+			Validator:          v,
+		}
+	}
+
 	// Start things up. Stages are shut down in reverse order.
-	return stager.RunStages(ctx,
-		func(stage stager.Stage) {
-			stage.Go(func(ctx context.Context) error {
-				// Start leader runner.
-				lr.Run(ctx)
-				return nil
-			})
+	return syncz.RunLayers(ctx,
+		syncz.LayerGoFunc(func(ctx context.Context) error {
+			// Start leader runner.
+			lr.Run(ctx)
+			return nil
+		}),
+		syncz.SiblingLayers{
+			// Start querier. Tunnel routing depends on it so it should stop after servers.
+			syncz.LayerGoFunc(runQuerier),
+			&factoriesLayer{
+				log:    a.Log,
+				config: configForFactory,
+				lr:     lr,
+				mr:     runner,
+				factories: []modagent.Factory{
+					&agent_configuration_agent.Factory{},
+					&gitlab_access_agent.Factory{},
+					&google_profiler_agent.Factory{},
+					&kubernetes_api_agent.Factory{},
+					&manifestops.Factory{},
+					&observability_agent.Factory{
+						LogLevel:            a.LogLevel,
+						GRPCLogLevel:        a.GRPCLogLevel,
+						DefaultGRPCLogLevel: defaultGRPCLogLevel,
+						Gatherer:            ot.reg,
+						Registerer:          ot.reg,
+						ListenNetwork:       a.ObservabilityListenNetwork,
+						ListenAddress:       a.ObservabilityListenAddress,
+						CertFile:            a.ObservabilityCertFile,
+						KeyFile:             a.ObservabilityKeyFile,
+					},
+					&remote_development_agent.Factory{},
+					&starboard_vulnerability.Factory{},
+				},
+			},
 		},
-		func(stage stager.Stage) {
-			// Start modules.
-			stage.Go(beforeServersModulesRun)
-			if runQuerier != nil {
-				// Start querier. Tunnel routing depends on it so it should stop after servers.
-				stage.Go(runQuerier)
-			}
-		},
-		func(stage stager.Stage) {
+		syncz.LayerFunc(func(stage stager.Stage) {
 			// Start servers.
 			privateAPIServerStart(stage)
 			apiServerStart(stage)
+		}),
+		&factoriesLayer{
+			log:    a.Log,
+			config: configForFactory,
+			lr:     lr,
+			mr:     runner,
+			factories: []modagent.Factory{
+				// Uses kas connection.
+				&agent_registrar_agent.Factory{PodID: podID},
+				// Uses kas connection.
+				&flux_agent.Factory{},
+				// Uses kas connection.
+				tunnelFactory,
+			},
 		},
-		func(stage stager.Stage) {
-			// Start modules that use the API server.
-			stage.Go(afterServersModulesRun)
-		},
-		func(stage stager.Stage) {
-			// Start configuration refresh.
-			stage.Go(runner.RunConfigurationRefresh)
-		},
+		// Start configuration refresh.
+		syncz.LayerGoFunc(runner.RunConfigurationRefresh),
 	)
 }
 
@@ -411,77 +454,6 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 			},
 		},
 	}
-}
-
-func (a *App) constructModules(apiServer grpctool.GRPCServer, registerKASAPI func(*grpc.ServiceDesc),
-	kasConn grpc.ClientConnInterface, tunnelFactory modagent.Factory, k8sFactory util.Factory, lr *leaderRunner,
-	reg *prometheus.Registry, v prototool.Validator, podID int64) ([]modagent.Module, []modagent.Module, error) {
-	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
-	factories := []modagent.Factory{
-		&agent_configuration_agent.Factory{},
-		&agent_registrar_agent.Factory{PodID: podID},
-		&flux_agent.Factory{},
-		&gitlab_access_agent.Factory{},
-		&google_profiler_agent.Factory{},
-		&kubernetes_api_agent.Factory{},
-		&manifestops.Factory{},
-		&observability_agent.Factory{
-			LogLevel:            a.LogLevel,
-			GRPCLogLevel:        a.GRPCLogLevel,
-			DefaultGRPCLogLevel: defaultGRPCLogLevel,
-			Gatherer:            reg,
-			Registerer:          reg,
-			ListenNetwork:       a.ObservabilityListenNetwork,
-			ListenAddress:       a.ObservabilityListenAddress,
-			CertFile:            a.ObservabilityCertFile,
-			KeyFile:             a.ObservabilityKeyFile,
-		},
-		&remote_development_agent.Factory{},
-		&starboard_vulnerability.Factory{},
-		tunnelFactory,
-	}
-	var beforeServersModules, afterServersModules []modagent.Module
-	for _, f := range factories {
-		moduleName := f.Name()
-		moduleLog := a.Log.With(logz.ModuleName(moduleName))
-		module, err := f.New(&modagent.Config{
-			Log:       moduleLog,
-			AgentMeta: a.AgentMeta,
-			API: &agentAPI{
-				moduleName:        moduleName,
-				agentID:           a.AgentID,
-				gitLabExternalURL: a.GitLabExternalURL,
-				client:            accessClient,
-			},
-			K8sUtilFactory:     k8sFactory,
-			KASConn:            kasConn,
-			APIServer:          apiServer,
-			RegisterKASAPI:     registerKASAPI,
-			AgentName:          agentName,
-			ServiceAccountName: a.ServiceAccountName,
-			Validator:          v,
-		})
-		if err != nil {
-			return nil, nil, err
-		}
-		if module == nil {
-			moduleLog.Debug("Module is not started, because the factory did not create it")
-			continue
-		}
-		if f.IsProducingLeaderModules() {
-			module = lr.WrapModule(module)
-		}
-		phase := f.StartStopPhase()
-		switch phase {
-		case modshared.ModuleStartBeforeServers:
-			beforeServersModules = append(beforeServersModules, module)
-		case modshared.ModuleStartAfterServers:
-			afterServersModules = append(afterServersModules, module)
-		default:
-			return nil, nil, fmt.Errorf("invalid StartStopPhase from factory %s: %d", moduleName, phase)
-		}
-	}
-	return beforeServersModules, afterServersModules, nil
 }
 
 func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {

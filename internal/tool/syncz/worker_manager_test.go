@@ -96,7 +96,7 @@ func setupWM(t *testing.T) (*WorkerManager[string, int], *gomock.Controller, *Mo
 	ctrl := gomock.NewController(t)
 	workerFactory := NewMockWorkerFactory[string, int](ctrl)
 	wm := NewWorkerManager[string, int](testhelpers.NewLogger(t), testFld, workerFactory, testEqual)
-	t.Cleanup(wm.StopAllWorkers)
+	t.Cleanup(wm.StopAndWait)
 	return wm, ctrl, workerFactory
 }
 

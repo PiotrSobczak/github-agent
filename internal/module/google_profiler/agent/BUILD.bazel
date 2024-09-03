@@ -14,7 +14,6 @@ go_library(
     deps = [
         "//internal/module/google_profiler",
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//internal/tool/logz",
         "//internal/tool/prototool",
         "//pkg/agentcfg",

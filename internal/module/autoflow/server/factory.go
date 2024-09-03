@@ -158,7 +158,3 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 func (f *Factory) Name() string {
 	return autoflow.ModuleName
 }
-
-func (f *Factory) StartStopPhase() modshared.ModuleStartStopPhase {
-	return modshared.ModuleStartBeforeServers
-}
