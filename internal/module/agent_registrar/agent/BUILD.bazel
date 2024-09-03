@@ -13,7 +13,6 @@ go_library(
         "//internal/module/agent_registrar",
         "//internal/module/agent_registrar/rpc",
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/logz",
         "//internal/tool/retry",

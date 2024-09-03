@@ -21,7 +21,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//internal/module/remote_development",
         "//internal/module/remote_development/agent/k8s",
         "//internal/module/remote_development/agent/util",

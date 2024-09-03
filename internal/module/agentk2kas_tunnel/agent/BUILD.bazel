@@ -12,7 +12,6 @@ go_library(
     deps = [
         "//internal/module/agentk2kas_tunnel",
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//internal/tool/retry",
         "//internal/tunnel/info",
         "//internal/tunnel/rpc",

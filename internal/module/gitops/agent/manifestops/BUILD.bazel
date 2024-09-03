@@ -10,7 +10,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//pkg/agentcfg",
     ],
 )

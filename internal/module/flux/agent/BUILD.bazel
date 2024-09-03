@@ -18,7 +18,6 @@ go_library(
         "//internal/module/flux",
         "//internal/module/flux/rpc",
         "//internal/module/modagent",
-        "//internal/module/modshared",
         "//internal/tool/errz",
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",

@@ -13,7 +13,6 @@ go_library(
         "//internal/module/agentk2kas_tunnel",
         "//internal/module/agentk2kas_tunnel/router",
         "//internal/module/modserver",
-        "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/retry",
         "//internal/tunnel/rpc",
