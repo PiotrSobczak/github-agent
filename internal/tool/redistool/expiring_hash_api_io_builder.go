@@ -31,11 +31,11 @@ type RedisIOBuilder[K1 any, K2 any] struct {
 	key1ToRedisKey KeyToRedisKey[K1]
 	key2ToRedisKey KeyToRedisKey[K2]
 	cmds           []rueidis.Completed
-	setErr         error
+	err            error
 }
 
 func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
-	if len(keys) == 0 || len(kvs) == 0 || b.setErr != nil {
+	if len(keys) == 0 || len(kvs) == 0 || b.err != nil {
 		return
 	}
 
@@ -45,7 +45,7 @@ func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...Builde
 		if err != nil {
 			// This should never happen. Rather than returning an error here and complicating the API, we store the error
 			// and return it when Do() is called.
-			b.setErr = fmt.Errorf("failed to marshal ExpiringValue: %w", err)
+			b.err = fmt.Errorf("failed to marshal ExpiringValue: %w", err)
 			return
 		}
 		kvs2fvs = append(kvs2fvs, fv{
@@ -67,7 +67,7 @@ func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...Builde
 }
 
 func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
-	if b.setErr != nil || len(hashKeys) == 0 {
+	if b.err != nil || len(hashKeys) == 0 {
 		return
 	}
 
@@ -81,8 +81,8 @@ func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
 }
 
 func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
-	if b.setErr != nil { // must be checked before the b.cmds length.
-		return b.setErr
+	if b.err != nil { // must be checked before the b.cmds length.
+		return b.err
 	}
 	switch len(b.cmds) {
 	case 0:

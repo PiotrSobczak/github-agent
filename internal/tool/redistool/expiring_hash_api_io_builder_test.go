@@ -11,7 +11,7 @@ import (
 
 func TestDoReturnsErrorOnFailedEmptySet(t *testing.T) {
 	b := RedisIOBuilder[int, int]{
-		setErr: errors.New("boom"),
+		err: errors.New("boom"),
 	}
 
 	assert.EqualError(t, b.Do(context.Background()), "boom")
@@ -19,8 +19,8 @@ func TestDoReturnsErrorOnFailedEmptySet(t *testing.T) {
 
 func TestDoReturnsErrorOnFailedNonEmptySet(t *testing.T) {
 	b := RedisIOBuilder[int, int]{
-		setErr: errors.New("boom"),
-		cmds:   make([]rueidis.Completed, 1),
+		err:  errors.New("boom"),
+		cmds: make([]rueidis.Completed, 1),
 	}
 
 	assert.EqualError(t, b.Do(context.Background()), "boom")
