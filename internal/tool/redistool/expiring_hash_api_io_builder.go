@@ -16,13 +16,14 @@ type BuilderKV[K2 any] struct {
 	Value *ExpiringValue
 }
 
+// IOBuilder allows to batch Set and Unset commands.
+// Can be reused after the Do method is called.
 type IOBuilder[K1 any, K2 any] interface {
 	// Set enqueues a HSET command for each key in keys. Does nothing if no keys or kvs provided.
 	Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2])
 	// Unset enqueues a HDEL command for the key. Does nothing if no hashKeys are provided.
 	Unset(key K1, hashKeys ...K2)
 	// Do executes enqueued commands. Does nothing if no commands have been enqueued.
-	// Builder must not be reused after this method has been called.
 	Do(context.Context) error
 }
 
@@ -81,6 +82,11 @@ func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
 }
 
 func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
+	defer func() { // reset builder state to allow reuse
+		clear(b.cmds)       // clear the backing array to allow GC
+		b.cmds = b.cmds[:0] // reset length to 0 but reuse backing array
+		b.err = nil
+	}()
 	if b.err != nil { // must be checked before the b.cmds length.
 		return b.err
 	}
