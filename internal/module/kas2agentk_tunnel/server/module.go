@@ -3,6 +3,8 @@ package server
 import (
 	"context"
 	"log/slog"
+	"net"
+	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
@@ -11,22 +13,50 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/grpc"
 )
 
 type module struct {
-	log                   *slog.Logger
-	api                   modserver.API
-	gitLabClient          gitlab.ClientInterface
-	getAgentsPollConfig   retry.PollConfigFactory
-	stopAPIServerHandlers context.CancelFunc
-	wf                    *connWorkerFactory
+	log                 *slog.Logger
+	api                 modserver.API
+	gitLabClient        gitlab.ClientInterface
+	getAgentsPollConfig retry.PollConfigFactory
+
+	agentInMemServer     *grpc.Server
+	agentInMemListener   net.Listener
+	agentInMemServerConn *grpc.ClientConn
+	agentInMemAuxCancel  context.CancelFunc
+
+	wf *connWorkerFactory
 }
 
 func (m *module) Run(ctx context.Context) error {
-	wm := syncz.NewProtoWorkerManager[int64, *gapi.ReceptiveAgent](m.log, logz.AgentID, m.wf)
-	defer wm.StopAndWait()
-	defer m.stopAPIServerHandlers()
+	g, ctx := errgroup.WithContext(ctx)
+	g.Go(func() error {
+		return m.agentInMemServer.Serve(m.agentInMemListener)
+	})
+	g.Go(func() error {
+		wm := syncz.NewProtoWorkerManager(m.log, logz.AgentID, m.wf)
 
+		m.runWorkers(ctx, wm)
+
+		wm.Stop() // Tell all workers to stop
+		// We first want gRPC server to send GOAWAY and only then return from the RPC handlers.
+		// So we delay signaling the handlers.
+		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
+		// Start a goroutine in a second and...
+		time.AfterFunc(time.Second, func() {
+			m.agentInMemAuxCancel() // Signal RPC handlers to cleanly return ASAP
+		})
+		m.agentInMemServer.GracefulStop()     // Close the listener, send GOAWAY, and wait for all handlers to return
+		wm.Wait()                             // Wait for all workers to stop
+		return m.agentInMemServerConn.Close() // Close the client since nothing will use it
+	})
+	return g.Wait()
+}
+
+func (m *module) runWorkers(ctx context.Context, wm *syncz.WorkerManager[int64, *gapi.ReceptiveAgent]) {
 	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		resp, err := gapi.GetReceptiveAgents(ctx, m.gitLabClient)
 		if err != nil {
@@ -47,8 +77,6 @@ func (m *module) Run(ctx context.Context) error {
 		}
 		return nil, retry.Continue
 	})
-
-	return nil
 }
 
 func (m *module) Name() string {

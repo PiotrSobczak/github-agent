@@ -404,28 +404,35 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 				},
 			},
 		},
-		// Start gRPC servers.
-		syncz.LayerFunc(func(stage stager.Stage) { //nolint:contextcheck
-			agentSrv.Start(stage)
-			apiSrv.Start(stage)
-			privateAPISrv.Start(stage)
-		}),
+		syncz.SiblingLayers{
+			// kas2agentk_tunnel_server starts as a sibling to the servers since it owns and runs the
+			// in-memory agent API server for kas->agentk tunnels. Those tunnels can take a while to
+			// wrap up handling in-flight requests so it makes sense to shut them down concurrently with
+			// the other servers, which too can take a while to wrap up.
+			syncz.LayerFunc(func(stage stager.Stage) { //nolint:contextcheck
+				// Start gRPC servers.
+				agentSrv.Start(stage)
+				apiSrv.Start(stage)
+				privateAPISrv.Start(stage)
+			}),
+			&factoriesLayer{
+				log:    a.Log,
+				config: configForFactory,
+				factories: []modserver.Factory{
+					&kas2agentk_tunnel_server.Factory{
+						AgentConnPool:        agentPool,
+						AgentInMemServer:     agentSrv.inMemServer,
+						AgentInMemListener:   agentSrv.inMemListener,
+						AgentInMemServerConn: agentSrv.inMemConn,
+						AgentInMemAuxCancel:  agentSrv.inMemAuxCancel,
+					},
+				},
+			},
+		},
 		&syncz.LogWhenDoneLayer{
 			Log: a.Log,
 			Msg: "Stopping servers",
 		},
-		//&factoriesLayer{
-		//	log:    a.Log,
-		//	config: configForFactory,
-		//	factories: []modserver.Factory{
-		//		// Starts after servers because this module provides tunnels, connected to the API server.
-		//		&kas2agentk_tunnel_server.Factory{
-		//			AgentConnPool:         agentPool,
-		//			AgentServerConn:       agentSrv.inMemConn,
-		//			StopAPIServerHandlers: agentSrv.auxCancel,
-		//		},
-		//	},
-		//},
 		&factoriesLayer{
 			log:    a.Log,
 			config: configForFactory,

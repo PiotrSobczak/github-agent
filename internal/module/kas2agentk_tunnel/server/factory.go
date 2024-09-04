@@ -1,7 +1,9 @@
 package server
 
 import (
+	"context"
 	"fmt"
+	"net"
 	"sync"
 	"time"
 
@@ -35,9 +37,11 @@ const (
 )
 
 type Factory struct {
-	AgentConnPool         AgentConnPool
-	AgentServerConn       grpc.ClientConnInterface
-	StopAPIServerHandlers func()
+	AgentConnPool        AgentConnPool
+	AgentInMemServer     *grpc.Server
+	AgentInMemListener   net.Listener
+	AgentInMemServerConn *grpc.ClientConn
+	AgentInMemAuxCancel  context.CancelFunc
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -56,7 +60,10 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				getAgentsJitter,
 			),
 		),
-		stopAPIServerHandlers: f.StopAPIServerHandlers,
+		agentInMemServer:     f.AgentInMemServer,
+		agentInMemListener:   f.AgentInMemListener,
+		agentInMemServerConn: f.AgentInMemServerConn,
+		agentInMemAuxCancel:  f.AgentInMemAuxCancel,
 		wf: &connWorkerFactory{
 			log:                config.Log,
 			api:                config.API,
@@ -79,7 +86,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				return tunclient.APIDescriptor(config.AgentServer)
 			}),
 			agentConnPool:    f.AgentConnPool,
-			agentServerConn:  f.AgentServerConn,
+			agentServerConn:  f.AgentInMemServerConn,
 			tp:               config.TraceProvider,
 			mp:               config.MeterProvider,
 			p:                config.TracePropagator,
