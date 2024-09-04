@@ -14,8 +14,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
@@ -52,7 +52,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -95,7 +95,7 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -165,7 +165,7 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 	defer cancel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -230,7 +230,7 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -269,8 +269,8 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer1 := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
-	connectServer2 := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer1 := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer2 := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
 	connectServer1.EXPECT().
 		Context().
@@ -355,7 +355,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 func TestHandleTunnelReturnErrOnRecvErr(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(context.Background()).
@@ -373,7 +373,7 @@ func TestHandleTunnelReturnErrOnRecvErr(t *testing.T) {
 func TestHandleTunnelReturnErrOnInvalidMsg(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(context.Background()).
@@ -423,7 +423,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(context.Background()).
@@ -500,7 +500,7 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modshared.NewMockAPI(ctrl)
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(context.Background()).
@@ -604,7 +604,7 @@ func TestRefreshRegistrations(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRPCAPI, *mock_tunnel_tunserver.MockDataCallback, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
+func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServerStream, *mock_modshared.MockRPCAPI, *mock_tunnel_tunserver.MockDataCallback, *mock_tunnel_rpc.MockReverseTunnel_ConnectServer, *Registry) {
 	const metaKey = "Cba"
 	meta := metadata.MD{}
 	meta.Set(metaKey, "3", "4")
@@ -623,7 +623,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 		MinTimes(1)
 
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(context.Background()).

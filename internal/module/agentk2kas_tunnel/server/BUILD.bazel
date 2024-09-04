@@ -35,7 +35,7 @@ go_custom_test(
         "//internal/tool/retry",
         "//internal/tool/testing/mock_agentk2kas_router",
         "//internal/tool/testing/mock_modserver",
-        "//internal/tool/testing/mock_reverse_tunnel_rpc",
+        "//internal/tool/testing/mock_tunnel_rpc",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/rpc",
         "@com_github_stretchr_testify//assert",
