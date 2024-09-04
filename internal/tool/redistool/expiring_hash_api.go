@@ -67,7 +67,7 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
-	return &RedisIOBuilder[K1, K2]{
+	return &redisIOBuilder[K1, K2]{
 		client:         h.client,
 		key1ToRedisKey: h.key1ToRedisKey,
 		key2ToRedisKey: h.key2ToRedisKey,

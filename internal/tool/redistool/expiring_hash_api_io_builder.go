@@ -27,7 +27,7 @@ type IOBuilder[K1 any, K2 any] interface {
 	Do(context.Context) error
 }
 
-type RedisIOBuilder[K1 any, K2 any] struct {
+type redisIOBuilder[K1 any, K2 any] struct {
 	client         rueidis.Client
 	key1ToRedisKey KeyToRedisKey[K1]
 	key2ToRedisKey KeyToRedisKey[K2]
@@ -35,7 +35,7 @@ type RedisIOBuilder[K1 any, K2 any] struct {
 	err            error
 }
 
-func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
+func (b *redisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...BuilderKV[K2]) {
 	if len(keys) == 0 || len(kvs) == 0 || b.err != nil {
 		return
 	}
@@ -67,7 +67,7 @@ func (b *RedisIOBuilder[K1, K2]) Set(keys []K1, ttl time.Duration, kvs ...Builde
 	}
 }
 
-func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
+func (b *redisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
 	if b.err != nil || len(hashKeys) == 0 {
 		return
 	}
@@ -81,7 +81,7 @@ func (b *RedisIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
 	b.cmds = append(b.cmds, cmd)
 }
 
-func (b *RedisIOBuilder[K1, K2]) Do(ctx context.Context) error {
+func (b *redisIOBuilder[K1, K2]) Do(ctx context.Context) error {
 	defer func() { // reset builder state to allow reuse
 		clear(b.cmds)       // clear the backing array to allow GC
 		b.cmds = b.cmds[:0] // reset length to 0 but reuse backing array

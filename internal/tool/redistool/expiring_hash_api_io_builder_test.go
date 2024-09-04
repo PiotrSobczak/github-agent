@@ -10,7 +10,7 @@ import (
 )
 
 func TestDoReturnsErrorOnFailedEmptySet(t *testing.T) {
-	b := RedisIOBuilder[int, int]{
+	b := redisIOBuilder[int, int]{
 		err: errors.New("boom"),
 	}
 
@@ -18,7 +18,7 @@ func TestDoReturnsErrorOnFailedEmptySet(t *testing.T) {
 }
 
 func TestDoReturnsErrorOnFailedNonEmptySet(t *testing.T) {
-	b := RedisIOBuilder[int, int]{
+	b := redisIOBuilder[int, int]{
 		err:  errors.New("boom"),
 		cmds: make([]rueidis.Completed, 1),
 	}
