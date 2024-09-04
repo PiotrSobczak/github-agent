@@ -3,7 +3,6 @@ package kasapp
 import (
 	"context"
 	"crypto/tls"
-	"errors"
 	"log/slog"
 	"net"
 	"sync"
@@ -34,18 +33,25 @@ import (
 	"google.golang.org/grpc/keepalive"
 )
 
+// agentServer is the agent API server. It handles requests from agentk.
+// Note that while both the network listening and in-memory servers are constructed here, only the former one
+// is started and shut down here. The in-memory server is operated by other code.
 type agentServer struct {
 	log            *slog.Logger
 	listenCfg      *kascfg.ListenAgentCF
 	tlsConfig      *tls.Config
-	server         grpctool.GRPCServer
-	listenServer   *grpc.Server
+	tunnelRegistry *agentk2kas_tunnel_router.Registry
+	ready          func()
+
+	server grpctool.GRPCServer
+
+	listenServer    *grpc.Server
+	listenAuxCancel context.CancelFunc
+
 	inMemServer    *grpc.Server
 	inMemListener  net.Listener
 	inMemConn      *grpc.ClientConn
-	tunnelRegistry *agentk2kas_tunnel_router.Registry
-	auxCancel      context.CancelFunc
-	ready          func()
+	inMemAuxCancel context.CancelFunc
 }
 
 func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
@@ -105,9 +111,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		return nil, err
 	}
 
-	auxCtx, auxCancel := context.WithCancel(context.Background())
 	traceContextProp := propagation.TraceContext{} // only want trace id, not baggage from external clients/agents
-	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
 	sharedOpts := []grpc.ServerOption{
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
 			otelgrpc.WithTracerProvider(ot.tp),
@@ -116,24 +120,25 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
 		grpc.StatsHandler(ot.ssh),
-		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 			MinTime:             20 * time.Second,
 			PermitWithoutStream: true,
 		}),
-		keepaliveOpt,
 		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 
-	interceptors := func(rpcAPIFactory modserver.AgentRPCAPIFactory) []grpc.ServerOption {
+	perServerOpts := func(auxCtx context.Context, rpcAPIFactory modserver.AgentRPCAPIFactory) []grpc.ServerOption {
+		keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())
 		return []grpc.ServerOption{
+			keepaliveOpt,
+			grpc.StatsHandler(sh),
 			grpc.ChainStreamInterceptor(
 				ot.streamProm, // 1. measure all invocations
-				modserver.StreamAgentRPCAPIInterceptor(rpcAPIFactory), // 2. inject RPC API
-				grpctool.StreamServerValidatingInterceptor(v),         // x. wrap with validator
-				grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),
-				grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter),
+				modserver.StreamAgentRPCAPIInterceptor(rpcAPIFactory),                  // 2. inject RPC API
+				grpctool.StreamServerValidatingInterceptor(v),                          // x. wrap with validator
+				grpctool.StreamServerLimitingInterceptor(agentConnectionLimiter),       //nolint:contextcheck
+				grpctool.StreamServerErrorReporterInterceptor(grpcServerErrorReporter), //nolint:contextcheck
 			),
 			grpc.ChainUnaryInterceptor(
 				ot.unaryProm, // 1. measure all invocations
@@ -145,35 +150,44 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		}
 	}
 
-	inMemSrv := grpc.NewServer(append(sharedOpts, interceptors(inMemFactory)...)...)
+	inMemAuxCtx, inMemAuxCancel := context.WithCancel(context.Background())
+	inMemSrv := grpc.NewServer(append(sharedOpts, perServerOpts(inMemAuxCtx, inMemFactory)...)...)
 
+	listenSrvOpts := sharedOpts
 	if !listenCfg.Websocket && tlsConfig != nil {
 		// If we are listening for WebSocket connections, gRPC server doesn't need TLS as it's handled by the
 		// HTTP/WebSocket server. Otherwise, we handle it here (if configured).
-		sharedOpts = append(sharedOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
+		listenSrvOpts = append(listenSrvOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
 	}
 
-	listenSrv := grpc.NewServer(append(sharedOpts, interceptors(factory)...)...)
+	listenAuxCtx, listenAuxCancel := context.WithCancel(context.Background())
+	listenSrv := grpc.NewServer(append(listenSrvOpts, perServerOpts(listenAuxCtx, factory)...)...)
 	return &agentServer{
 		log:            log,
 		listenCfg:      listenCfg,
 		tlsConfig:      tlsConfig,
-		server:         grpctool.AggregateServer{listenSrv, inMemSrv},
-		listenServer:   listenSrv,
+		tunnelRegistry: tunnelRegistry,
+		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
+
+		server: grpctool.AggregateServer{listenSrv, inMemSrv},
+
+		listenServer:    listenSrv,
+		listenAuxCancel: listenAuxCancel,
+
 		inMemServer:    inMemSrv,
 		inMemListener:  listener,
 		inMemConn:      inMemConn,
-		tunnelRegistry: tunnelRegistry,
-		auxCancel:      auxCancel,
-		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
+		inMemAuxCancel: inMemAuxCancel,
 	}, nil
 }
 
 func (s *agentServer) Close() error {
-	return errors.Join(
-		s.inMemConn.Close(),     // first close the client
-		s.inMemListener.Close(), // then close the listener (if not closed already)
-	)
+	// Closing these here is as a safety net for unfinished startup.
+	// Normally they are closed somewhere else.
+	// They may return errors when closed the second time, so we ignore them.
+	_ = s.inMemConn.Close()     // first close the client
+	_ = s.inMemListener.Close() // then close the listener
+	return nil
 }
 
 func (s *agentServer) Start(stage stager.Stage) {
@@ -188,64 +202,58 @@ func (s *agentServer) Start(stage stager.Stage) {
 		// So we delay signaling the handlers and registry.
 		// See https://github.com/grpc/grpc-go/issues/6830 for more background.
 		time.Sleep(graceDuration + time.Second)
-		s.auxCancel() // Signal running RPC handlers to stop.
-		wg.Wait()     // Wait for both servers to stop.
-		// Now that both agent servers have stopped, there can be no new tunnels. We can stop the registry.
+		s.listenAuxCancel() // Signal running RPC handlers to stop.
+		wg.Wait()           // Wait for the server to stop.
+		// Now that the agent server has stopped, there can be no new tunnels. We can stop the registry.
 		registryCancel()
 		return nil
 	})
-	runServer := func(server *grpc.Server, listener func() (net.Listener, error)) {
-		wg.Add(1)
-		grpctool.StartServer(stage, server, listener,
-			func() {
-				time.Sleep(graceDuration) // This delays closing the listener.
-			},
-			wg.Done, // the server has stopped and drained all connections.
-		)
-	}
-
-	runServer(s.inMemServer, func() (net.Listener, error) {
-		return s.inMemListener, nil
-	})
-	runServer(s.listenServer, func() (net.Listener, error) {
-		var lis net.Listener
-		var err error
-		if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
-			if s.tlsConfig != nil {
-				s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
-				lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
+	wg.Add(1)
+	grpctool.StartServer(stage, s.listenServer,
+		func() (net.Listener, error) {
+			var lis net.Listener
+			var err error
+			if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
+				if s.tlsConfig != nil {
+					s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
+					lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
+				} else {
+					lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+				}
+				if err != nil {
+					return nil, err
+				}
+				wsWrapper := wstunnel.ListenerWrapper{
+					AcceptOptions: websocket.AcceptOptions{
+						CompressionMode: websocket.CompressionDisabled,
+					},
+					// TODO set timeouts
+					ReadLimit:  api.WebSocketMaxMessageSize,
+					ServerName: kasServerName(),
+				}
+				lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
 			} else {
 				lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+				if err != nil {
+					return nil, err
+				}
 			}
-			if err != nil {
-				return nil, err
-			}
-			wsWrapper := wstunnel.ListenerWrapper{
-				AcceptOptions: websocket.AcceptOptions{
-					CompressionMode: websocket.CompressionDisabled,
-				},
-				// TODO set timeouts
-				ReadLimit:  api.WebSocketMaxMessageSize,
-				ServerName: kasServerName(),
-			}
-			lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
-		} else {
-			lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
-			if err != nil {
-				return nil, err
-			}
-		}
-		addr := lis.Addr()
-		s.log.Info("Agentk API endpoint is up",
-			logz.NetNetworkFromAddr(addr),
-			logz.NetAddressFromAddr(addr),
-			logz.IsWebSocket(s.listenCfg.Websocket),
-		)
+			addr := lis.Addr()
+			s.log.Info("Agentk API endpoint is up",
+				logz.NetNetworkFromAddr(addr),
+				logz.NetAddressFromAddr(addr),
+				logz.IsWebSocket(s.listenCfg.Websocket),
+			)
 
-		s.ready()
+			s.ready()
 
-		return lis, nil
-	})
+			return lis, nil
+		},
+		func() {
+			time.Sleep(graceDuration) // This delays closing the listener.
+		},
+		wg.Done, // the server has stopped and drained all connections.
+	)
 }
 
 func newInMemConn(ot *obsTools, v prototool.Validator, dialer func(context.Context, string) (net.Conn, error)) (*grpc.ClientConn, error) {
