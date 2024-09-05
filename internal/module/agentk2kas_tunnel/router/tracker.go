@@ -22,14 +22,22 @@ type Querier interface {
 	KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error)
 }
 
+// RegistrationBuilder allows batching tunnel (un)registrations.
+// Can be reused after Do is called.
+type RegistrationBuilder interface {
+	// RegisterTunnels registers tunnels for the given agent ids with the tracker.
+	RegisterTunnels(ttl time.Duration, agentIDs ...int64)
+	// UnregisterTunnels unregisters tunnels for the given agent ids with the tracker.
+	UnregisterTunnels(agentIDs ...int64)
+	// Do executes the enqueued operations.
+	Do(context.Context) error
+}
+
 // Registerer allows to register and unregister tunnels.
 // Caller is responsible for periodically calling GC() and Refresh().
 // Not safe for concurrent use.
 type Registerer interface {
-	// RegisterTunnel registers tunnel with the tracker.
-	RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error
-	// UnregisterTunnel unregisters tunnel with the tracker.
-	UnregisterTunnel(ctx context.Context, agentID int64) error
+	RegistrationBuilder() RegistrationBuilder
 	// GC deletes expired tunnels from the underlying storage.
 	GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error)
 	// Refresh refreshes registered tunnels in the underlying storage.
@@ -59,16 +67,12 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 	}, nil
 }
 
-func (t *RedisTracker) RegisterTunnel(ctx context.Context, ttl time.Duration, agentID int64) error {
-	b := t.tunnelsByAgentID.IOBuilder()
-	b.Set([]int64{agentID}, ttl, t.kv(t.clock.Now().Add(ttl)))
-	return b.Do(ctx)
-}
-
-func (t *RedisTracker) UnregisterTunnel(ctx context.Context, agentID int64) error {
-	b := t.tunnelsByAgentID.IOBuilder()
-	b.Unset([]int64{agentID}, t.ownPrivateAPIURL)
-	return b.Do(ctx)
+func (t *RedisTracker) RegistrationBuilder() RegistrationBuilder {
+	return &redisRegistrationBuilder{
+		ownPrivateAPIURL: t.ownPrivateAPIURL,
+		clock:            t.clock,
+		iob:              t.tunnelsByAgentID.IOBuilder(),
+	}
 }
 
 func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
@@ -90,7 +94,7 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 
 func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error {
 	b := t.tunnelsByAgentID.IOBuilder()
-	b.Set(agentIDs, ttl, t.kv(t.clock.Now().Add(ttl)))
+	b.Set(agentIDs, ttl, kv(t.ownPrivateAPIURL, t.clock.Now().Add(ttl)))
 	return b.Do(ctx)
 }
 
@@ -98,9 +102,27 @@ func (t *RedisTracker) GC(ctx context.Context, agentIDs []int64) (int /* keysDel
 	return t.tunnelsByAgentID.GCFor(agentIDs, true)(ctx)
 }
 
-func (t *RedisTracker) kv(expiresAt time.Time) redistool.BuilderKV[string] {
+type redisRegistrationBuilder struct {
+	ownPrivateAPIURL string
+	clock            clock.PassiveClock
+	iob              redistool.IOBuilder[int64, string]
+}
+
+func (b *redisRegistrationBuilder) RegisterTunnels(ttl time.Duration, agentIDs ...int64) {
+	b.iob.Set(agentIDs, ttl, kv(b.ownPrivateAPIURL, b.clock.Now().Add(ttl)))
+}
+
+func (b *redisRegistrationBuilder) UnregisterTunnels(agentIDs ...int64) {
+	b.iob.Unset(agentIDs, b.ownPrivateAPIURL)
+}
+
+func (b *redisRegistrationBuilder) Do(ctx context.Context) error {
+	return b.iob.Do(ctx)
+}
+
+func kv(ownPrivateAPIURL string, expiresAt time.Time) redistool.BuilderKV[string] {
 	return redistool.BuilderKV[string]{
-		HashKey: t.ownPrivateAPIURL,
+		HashKey: ownPrivateAPIURL,
 		Value: &redistool.ExpiringValue{
 			ExpiresAt: expiresAt.Unix(),
 			Value:     nil, // nothing to store.

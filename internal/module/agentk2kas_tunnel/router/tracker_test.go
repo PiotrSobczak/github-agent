@@ -50,7 +50,9 @@ func TestRegisterConnection(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
+	bld := r.RegistrationBuilder()
+	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	assert.NoError(t, bld.Do(context.Background()))
 }
 
 func TestUnregisterConnection(t *testing.T) {
@@ -80,8 +82,40 @@ func TestUnregisterConnection(t *testing.T) {
 			Do(gomock.Any()),
 	)
 
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
+	bld := r.RegistrationBuilder()
+	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
+
+	bld = r.RegistrationBuilder()
+	bld.UnregisterTunnels(testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
+}
+
+func TestUnregisterConnection_Batched(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	r := &RedisTracker{
+		ownPrivateAPIURL: selfURL,
+		clock:            clocktesting.NewFakePassiveClock(time.Now()),
+		tunnelsByAgentID: hash,
+	}
+	gomock.InOrder(
+		hash.EXPECT().
+			IOBuilder().
+			Return(b),
+		b.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+		b.EXPECT().
+			Unset([]int64{testhelpers.AgentID}, selfURL),
+		b.EXPECT().
+			Do(gomock.Any()),
+	)
+
+	bld := r.RegistrationBuilder()
+	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	bld.UnregisterTunnels(testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
 }
 
 func TestUnregisterConnection_TwoConnections(t *testing.T) {
@@ -127,10 +161,21 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			Do(gomock.Any()),
 	)
 
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
-	assert.NoError(t, r.RegisterTunnel(context.Background(), ttl, testhelpers.AgentID))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
-	assert.NoError(t, r.UnregisterTunnel(context.Background(), testhelpers.AgentID))
+	bld := r.RegistrationBuilder()
+	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
+
+	bld = r.RegistrationBuilder()
+	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
+
+	bld = r.RegistrationBuilder()
+	bld.UnregisterTunnels(testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
+
+	bld = r.RegistrationBuilder()
+	bld.UnregisterTunnels(testhelpers.AgentID)
+	require.NoError(t, bld.Do(context.Background()))
 }
 
 func TestKASURLsByAgentID_HappyPath(t *testing.T) {
