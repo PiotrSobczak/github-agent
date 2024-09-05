@@ -97,7 +97,7 @@ func (h *RedisExpiringHash[K1, K2]) DelEX(ctx context.Context, key K1, hashKey K
 	h.mu.Unlock()
 
 	b := h.api.IOBuilder()
-	b.Unset(key, hashKey)
+	b.Unset([]K1{key}, hashKey)
 
 	return b.Do(ctx)
 }

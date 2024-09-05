@@ -121,9 +121,9 @@ func (c *MockIOBuilderSetCall[K1, K2]) DoAndReturn(f func([]K1, time.Duration, .
 }
 
 // Unset mocks base method.
-func (m *MockIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
+func (m *MockIOBuilder[K1, K2]) Unset(keys []K1, hashKeys ...K2) {
 	m.ctrl.T.Helper()
-	varargs := []any{key}
+	varargs := []any{keys}
 	for _, a := range hashKeys {
 		varargs = append(varargs, a)
 	}
@@ -131,9 +131,9 @@ func (m *MockIOBuilder[K1, K2]) Unset(key K1, hashKeys ...K2) {
 }
 
 // Unset indicates an expected call of Unset.
-func (mr *MockIOBuilderMockRecorder[K1, K2]) Unset(key any, hashKeys ...any) *MockIOBuilderUnsetCall[K1, K2] {
+func (mr *MockIOBuilderMockRecorder[K1, K2]) Unset(keys any, hashKeys ...any) *MockIOBuilderUnsetCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{key}, hashKeys...)
+	varargs := append([]any{keys}, hashKeys...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unset", reflect.TypeOf((*MockIOBuilder[K1, K2])(nil).Unset), varargs...)
 	return &MockIOBuilderUnsetCall[K1, K2]{Call: call}
 }
@@ -150,13 +150,13 @@ func (c *MockIOBuilderUnsetCall[K1, K2]) Return() *MockIOBuilderUnsetCall[K1, K2
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockIOBuilderUnsetCall[K1, K2]) Do(f func(K1, ...K2)) *MockIOBuilderUnsetCall[K1, K2] {
+func (c *MockIOBuilderUnsetCall[K1, K2]) Do(f func([]K1, ...K2)) *MockIOBuilderUnsetCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockIOBuilderUnsetCall[K1, K2]) DoAndReturn(f func(K1, ...K2)) *MockIOBuilderUnsetCall[K1, K2] {
+func (c *MockIOBuilderUnsetCall[K1, K2]) DoAndReturn(f func([]K1, ...K2)) *MockIOBuilderUnsetCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

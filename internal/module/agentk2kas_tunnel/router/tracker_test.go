@@ -75,7 +75,7 @@ func TestUnregisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Unset(testhelpers.AgentID, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURL),
 		b2.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -115,14 +115,14 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			IOBuilder().
 			Return(b3),
 		b3.EXPECT().
-			Unset(testhelpers.AgentID, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURL),
 		b3.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b4),
 		b4.EXPECT().
-			Unset(testhelpers.AgentID, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURL),
 		b4.EXPECT().
 			Do(gomock.Any()),
 	)
