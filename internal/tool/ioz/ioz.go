@@ -23,7 +23,7 @@ func LoadBase64Secret(filename string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read file: %w", err)
 	}
-	decodedAuthSecret := make([]byte, len(encodedAuthSecret))
+	decodedAuthSecret := make([]byte, base64.StdEncoding.DecodedLen(len(encodedAuthSecret)))
 
 	n, err := base64.StdEncoding.Decode(decodedAuthSecret, encodedAuthSecret)
 	if err != nil {
