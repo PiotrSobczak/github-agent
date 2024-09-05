@@ -62,6 +62,7 @@ go_custom_test(
         "//internal/module/remote_development/agent/util",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//pkg/agentcfg",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",

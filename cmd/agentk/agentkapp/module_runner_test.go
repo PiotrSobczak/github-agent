@@ -12,7 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
@@ -71,7 +71,7 @@ func TestConfigurationIsApplied(t *testing.T) {
 			DefaultAndValidateConfiguration(cfg2),
 	)
 	a := moduleRunner{
-		log:                  testhelpers.NewLogger(t),
+		log:                  testlogger.New(t),
 		configurationWatcher: watcher,
 	}
 	stages := a.RegisterModules(m)
@@ -127,7 +127,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 			DefaultAndValidateConfiguration(cfg2),
 	)
 	a := moduleRunner{
-		log:                  testhelpers.NewLogger(t),
+		log:                  testlogger.New(t),
 		configurationWatcher: watcher,
 	}
 	stages := a.RegisterModules(m)

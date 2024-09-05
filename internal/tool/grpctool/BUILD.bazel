@@ -121,6 +121,7 @@ go_custom_test(
         "//internal/tool/testing/mock_stdlib",
         "//internal/tool/testing/mock_tool",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//internal/tool/tlstool",
         "//internal/tool/wstunnel",
         "@com_github_bufbuild_protovalidate_go//:protovalidate-go",

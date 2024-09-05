@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
@@ -86,7 +86,7 @@ func setupNormal(t *testing.T) (*ErrCacher[string], *rmock.Client, *mock_tool.Mo
 	client := rmock.NewClient(ctrl)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	ec := &ErrCacher[string]{
-		Log:    testhelpers.NewLogger(t),
+		Log:    testlogger.New(t),
 		ErrRep: rep,
 		Client: client,
 		ErrMarshaler: testErrMarshaler{
@@ -109,7 +109,7 @@ func setupError(t *testing.T) (*ErrCacher[string], *rmock.Client, *mock_tool.Moc
 	client := rmock.NewClient(ctrl)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	ec := &ErrCacher[string]{
-		Log:    testhelpers.NewLogger(t),
+		Log:    testlogger.New(t),
 		ErrRep: rep,
 		Client: client,
 		ErrMarshaler: testErrMarshaler{

@@ -41,6 +41,7 @@ go_custom_test(
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_rpc",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//pkg/agentcfg",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",

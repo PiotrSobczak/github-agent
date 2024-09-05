@@ -21,6 +21,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 	"go.uber.org/mock/gomock"
@@ -151,7 +152,7 @@ func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
 }
 
 func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *slog.Logger, *MockSentryHub, *serverAgentRPCAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)

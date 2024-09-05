@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
@@ -186,7 +187,7 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder, *Moc
 
 	tf := NewGatewayFinder(
 		ctx,
-		testhelpers.NewLogger(t),
+		testlogger.New(t),
 		kasPool,
 		querier,
 		api,

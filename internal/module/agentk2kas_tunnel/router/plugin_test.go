@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/trace/noop"
@@ -27,7 +28,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	af := NewMockAgentFinder(ctrl)
 	agentLastConnected := time.Unix(1, 0)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 
@@ -64,7 +65,7 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	af := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 
@@ -101,7 +102,7 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	af := NewMockAgentFinder(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
 	gf := mock_tunnel_tunserver.NewMockGatewayFinder(ctrl)
 

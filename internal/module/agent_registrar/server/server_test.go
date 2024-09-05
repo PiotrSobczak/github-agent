@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -28,7 +29,7 @@ func TestRegister(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(testhelpers.NewLogger(t))
+		Return(testlogger.New(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(testhelpers.AgentInfoObj(), nil)
@@ -58,7 +59,7 @@ func TestRegister_AgentInfo_Error(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(testhelpers.NewLogger(t))
+		Return(testlogger.New(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(nil, status.Error(codes.Unavailable, "failed to register agent"))
@@ -75,7 +76,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(testhelpers.NewLogger(t))
+		Return(testlogger.New(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(testhelpers.AgentInfoObj(), nil)

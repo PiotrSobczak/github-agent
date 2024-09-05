@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
@@ -552,7 +553,7 @@ func setupConnection(t *testing.T) (*mock_tunnel_rpc.MockReverseTunnelClient, *m
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
 	tunnel := mock_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
 	c := &Connection{
-		Log:             testhelpers.NewLogger(t),
+		Log:             testlogger.New(t),
 		Descriptor:      descriptor(),
 		Client:          client,
 		OwnServerConn:   conn,

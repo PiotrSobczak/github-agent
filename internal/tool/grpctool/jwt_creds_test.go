@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
@@ -35,7 +35,7 @@ func TestJWTCredentialsProducesValidToken(t *testing.T) {
 		Insecure:      true,
 	}
 	auther := NewHMACJWTAuther([]byte(secret), issuer, audience, func(ctx context.Context) *slog.Logger { //nolint: misspell
-		return testhelpers.NewLogger(t)
+		return testlogger.New(t)
 	})
 	listener := NewDialListener()
 

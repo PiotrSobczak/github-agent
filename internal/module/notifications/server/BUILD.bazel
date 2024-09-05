@@ -30,7 +30,7 @@ go_custom_test(
         "//internal/module/modshared",
         "//internal/module/notifications/rpc",
         "//internal/tool/testing/mock_modshared",
-        "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//pkg/event",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",

@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
@@ -95,7 +95,7 @@ func TestErrorsOnDuplicateSourceID(t *testing.T) {
 func setupWM(t *testing.T) (*WorkerManager[string, int], *gomock.Controller, *MockWorkerFactory[string, int]) {
 	ctrl := gomock.NewController(t)
 	workerFactory := NewMockWorkerFactory[string, int](ctrl)
-	wm := NewWorkerManager[string, int](testhelpers.NewLogger(t), testFld, workerFactory, testEqual)
+	wm := NewWorkerManager[string, int](testlogger.New(t), testFld, workerFactory, testEqual)
 	t.Cleanup(wm.StopAndWait)
 	return wm, ctrl, workerFactory
 }

@@ -31,6 +31,7 @@ go_custom_test(
         "//internal/module/agent_registrar/rpc",
         "//internal/tool/testing/mock_agent_registrar",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//pkg/entity",
         "@io_k8s_client_go//kubernetes/fake",
         "@org_golang_google_grpc//:grpc",

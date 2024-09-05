@@ -143,6 +143,7 @@ go_custom_test(
         "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/mock_rpc",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//internal/tunnel/rpc",
         "//pkg/entity",
         "@com_github_getsentry_sentry_go//:sentry-go",
