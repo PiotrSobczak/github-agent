@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
@@ -27,7 +27,7 @@ var (
 func TestTunnel_ForwardStream_VisitorErrorIsReturnedOnErrorMessageAndReadError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	tunnelRetErr := make(chan error)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
 	incomingCtx := grpc.NewContextWithServerTransportStream(context.Background(), sts)
@@ -87,7 +87,7 @@ func TestTunnel_ForwardStream_IsUnblockedWhenIncomingStreamContextIsCanceledAfte
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	tunnelRetErr := make(chan error, 1)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	incomingStream := mock_rpc.NewMockServerStream(ctrl)
 	sts := mock_rpc.NewMockServerTransportStream(ctrl)
 	incomingCtx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)

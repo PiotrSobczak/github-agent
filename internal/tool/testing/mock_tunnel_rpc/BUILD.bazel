@@ -1,14 +1,14 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 
 go_library(
-    name = "mock_reverse_tunnel_rpc",
+    name = "mock_tunnel_rpc",
     testonly = True,
     srcs = [
         "doc.go",
         "mock.go",
         "rpc.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tunnel/rpc",

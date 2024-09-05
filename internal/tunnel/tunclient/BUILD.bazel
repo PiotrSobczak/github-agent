@@ -35,8 +35,8 @@ go_custom_test(
     deps = [
         "//internal/tool/prototool",
         "//internal/tool/testing/matcher",
-        "//internal/tool/testing/mock_reverse_tunnel_rpc",
         "//internal/tool/testing/mock_rpc",
+        "//internal/tool/testing/mock_tunnel_rpc",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/info",
         "//internal/tunnel/rpc",

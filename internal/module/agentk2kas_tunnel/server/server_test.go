@@ -12,7 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
@@ -39,7 +39,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
 	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(ctx).
@@ -69,7 +69,7 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
 	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(ctx).
@@ -95,7 +95,7 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 	}
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
 	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
-	connectServer := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
+	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
 		Return(ctx).

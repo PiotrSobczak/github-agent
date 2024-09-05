@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_reverse_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
@@ -546,11 +546,11 @@ func TestAttemptIsUnblockedOnTunnelHeaderSendError(t *testing.T) {
 	require.EqualError(t, err, "expected recv error")
 }
 
-func setupConnection(t *testing.T) (*mock_reverse_tunnel_rpc.MockReverseTunnelClient, *mock_rpc.MockClientConnInterface, *mock_reverse_tunnel_rpc.MockReverseTunnel_ConnectClient, *Connection) {
+func setupConnection(t *testing.T) (*mock_tunnel_rpc.MockReverseTunnelClient, *mock_rpc.MockClientConnInterface, *mock_tunnel_rpc.MockReverseTunnel_ConnectClient, *Connection) {
 	ctrl := gomock.NewController(t)
-	client := mock_reverse_tunnel_rpc.NewMockReverseTunnelClient(ctrl)
+	client := mock_tunnel_rpc.NewMockReverseTunnelClient(ctrl)
 	conn := mock_rpc.NewMockClientConnInterface(ctrl)
-	tunnel := mock_reverse_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
+	tunnel := mock_tunnel_rpc.NewMockReverseTunnel_ConnectClient(ctrl)
 	c := &Connection{
 		Log:             testhelpers.NewLogger(t),
 		Descriptor:      descriptor(),
