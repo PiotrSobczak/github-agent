@@ -61,7 +61,7 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 		if mtlsClientCAFile != "" || mtlsEnabled {
 			return nil, errors.New("must configure either JWT or mTLS authentication. Unset some flags")
 		}
-		jwtSecret, err := ioz.LoadBase64Secret(jwtSecretFile)
+		jwtSecret, err := ioz.LoadEd25519Base64PublicKey(log, jwtSecretFile)
 		if err != nil {
 			return nil, fmt.Errorf("auth secret file: %w", err)
 		}

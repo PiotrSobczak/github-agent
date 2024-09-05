@@ -56,7 +56,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	v prototool.Validator,
 	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*privateAPIServer, error) {
 
-	jwtSecret, err := ioz.LoadBase64Secret(jwtAuthFile)
+	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, jwtAuthFile)
 	if err != nil {
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}

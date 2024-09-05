@@ -21,6 +21,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -116,7 +117,7 @@ func TestAsClient(t *testing.T) {
 func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grpc.ClientConn {
 	v, err := protovalidate.New()
 	require.NoError(t, err)
-	jwtSecret, err := ioz.LoadBase64Secret(kasSecretFile)
+	jwtSecret, err := ioz.LoadSHA256Base64Secret(testlogger.New(t), kasSecretFile)
 	require.NoError(t, err)
 	u, err := url.Parse(kasAddress)
 	require.NoError(t, err)
@@ -151,7 +152,7 @@ func constructKASConnection(t *testing.T, kasAddress, kasSecretFile string) *grp
 func constructGitLabClient(t *testing.T, gitLabAddress, gitLabSecretFile string) *gitlab.Client {
 	gitLabURL, err := url.Parse(gitLabAddress)
 	require.NoError(t, err)
-	secret, err := ioz.LoadBase64Secret(gitLabSecretFile)
+	secret, err := ioz.LoadSHA256Base64Secret(testlogger.New(t), gitLabSecretFile)
 	require.NoError(t, err)
 	// Secret for JWT signing
 	return gitlab.NewClient(

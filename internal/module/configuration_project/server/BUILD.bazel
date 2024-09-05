@@ -38,6 +38,7 @@ go_custom_test(
         "//internal/module/modserver",
         "//internal/tool/grpctool",
         "//internal/tool/ioz",
+        "//internal/tool/testing/testlogger",
         "//pkg/entity",
         "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_golang_jwt_jwt_v5//:jwt",
