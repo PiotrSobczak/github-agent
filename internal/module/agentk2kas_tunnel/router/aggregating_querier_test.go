@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
@@ -20,7 +19,7 @@ var (
 
 func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
+	q := NewMockQuerier(ctrl)
 	q.EXPECT().
 		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID)
 	api := mock_modshared.NewMockAPI(ctrl)
@@ -37,7 +36,7 @@ func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 
 func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
+	q := NewMockQuerier(ctrl)
 	q.EXPECT().
 		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 		Return([]string{"url1", "url2"}, nil)
@@ -59,7 +58,7 @@ func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 
 func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
+	q := NewMockQuerier(ctrl)
 	gomock.InOrder(
 		q.EXPECT().
 			KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
@@ -86,7 +85,7 @@ func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 
 func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
+	q := NewMockQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(testhelpers.NewLogger(t), q, api, nt(), testhelpers.NewPollConfig(time.Second), time.Minute)
 	start1 := make(chan struct{})
@@ -141,7 +140,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 
 func TestPollGatewayURLs_GCRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	q := mock_agentk2kas_router.NewMockQuerier(ctrl)
+	q := NewMockQuerier(ctrl)
 	q.EXPECT().
 		KASURLsByAgentID(gomock.Any(), testhelpers.AgentID).
 		Return([]string{"url1"}, nil)

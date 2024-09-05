@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
@@ -23,7 +22,8 @@ const (
 )
 
 const (
-	queueSize                             = 256
+	queueSize                             = 4 * 1024
+	maxBatchSize                          = 100
 	asyncTaskSubmissionDurationMetricName = "registry_async_submission_duration"
 	asyncTaskSubmissionCounterMetricName  = "registry_async_submission_total"
 )
@@ -47,6 +47,9 @@ type asyncTracker struct {
 	taskQueue          chan asyncTask
 	submissionDuration otelmetric.Float64Histogram
 	submissionCounter  otelmetric.Int64Counter
+
+	batch        RegistrationBuilder
+	batchedTasks int
 }
 
 func newAsyncTracker(log *slog.Logger, api modshared.API, meter otelmetric.Meter, tunnelTracker Registerer, ttl time.Duration) (*asyncTracker, error) {
@@ -74,6 +77,7 @@ func newAsyncTracker(log *slog.Logger, api modshared.API, meter otelmetric.Meter
 		taskQueue:          make(chan asyncTask, queueSize),
 		submissionDuration: submissionDuration,
 		submissionCounter:  submissionCounter,
+		batch:              tunnelTracker.RegistrationBuilder(),
 	}, nil
 }
 
@@ -83,43 +87,65 @@ func (t *asyncTracker) done() {
 
 func (t *asyncTracker) run() {
 	for task := range t.taskQueue {
-		switch task.taskType {
-		case asyncTaskRegister:
-			for _, agentID := range task.agentIDs {
-				err := t.tunnelTracker.RegisterTunnel(context.Background(), t.ttl, agentID)
-				if err != nil {
-					t.api.HandleProcessingError(context.Background(), t.log.With(logz.AgentID(agentID)),
-						"Failed to register tunnel", err, fieldz.AgentID(agentID))
+		t.handleTask(task)
+	batching:
+		for {
+			var ok bool
+			select {
+			case task, ok = <-t.taskQueue:
+				if !ok {
+					break batching
 				}
-			}
-		case asyncTaskUnregister:
-			for _, agentID := range task.agentIDs {
-				err := t.tunnelTracker.UnregisterTunnel(context.Background(), agentID)
-				if err != nil {
-					t.api.HandleProcessingError(context.Background(), t.log.With(logz.AgentID(agentID)),
-						"Failed to unregister tunnel", err, fieldz.AgentID(agentID))
+				t.handleTask(task)
+				if t.batchedTasks >= maxBatchSize {
+					break batching
 				}
+			default:
+				// Nothing else in the queue, time to submit what we've accumulated.
+				break batching
 			}
-		case asyncTaskRefresh:
-			err := t.tunnelTracker.Refresh(context.Background(), t.ttl, task.agentIDs)
-			if err != nil {
-				t.api.HandleProcessingError(context.Background(), t.log, "Failed to refresh data", err)
-			}
-		case asyncTaskGC:
-			deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentIDs)
-			if err != nil {
-				t.api.HandleProcessingError(context.Background(), t.log, "Failed to GC data of registry stripe", err)
-			}
-			if deletedKeys > 0 {
-				t.log.Info("Deleted expired agent tunnel records", logz.RemovedHashKeys(deletedKeys))
-			}
-		default:
-			panic(fmt.Sprintf("unknown task type: %d", task.taskType))
 		}
+		t.submitBatch()
 	}
 }
 
-// RegisterTunnel registers tunnel with the tracker.
+func (t *asyncTracker) handleTask(task asyncTask) {
+	switch task.taskType {
+	case asyncTaskRegister:
+		t.batch.RegisterTunnels(t.ttl, task.agentIDs...)
+		t.batchedTasks++
+	case asyncTaskUnregister:
+		t.batch.UnregisterTunnels(task.agentIDs...)
+		t.batchedTasks++
+	case asyncTaskRefresh:
+		t.submitBatch()
+		err := t.tunnelTracker.Refresh(context.Background(), t.ttl, task.agentIDs)
+		if err != nil {
+			t.api.HandleProcessingError(context.Background(), t.log, "Failed to refresh data", err)
+		}
+	case asyncTaskGC:
+		t.submitBatch()
+		deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentIDs)
+		if err != nil {
+			t.api.HandleProcessingError(context.Background(), t.log, "Failed to GC data", err)
+		}
+		if deletedKeys > 0 {
+			t.log.Info("Deleted expired agent tunnel records", logz.RemovedHashKeys(deletedKeys))
+		}
+	default:
+		panic(fmt.Sprintf("unknown task type: %d", task.taskType))
+	}
+}
+
+func (t *asyncTracker) submitBatch() {
+	t.batchedTasks = 0
+	err := t.batch.Do(context.Background())
+	if err != nil {
+		t.api.HandleProcessingError(context.Background(), t.log, "Failed to (un)register tunnels", err)
+	}
+}
+
+// RegisterTunnels registers tunnel with the tracker.
 func (t *asyncTracker) registerTunnel(agentID int64) {
 	t.submitTask(asyncTask{
 		taskType: asyncTaskRegister,
@@ -127,8 +153,11 @@ func (t *asyncTracker) registerTunnel(agentID int64) {
 	})
 }
 
-// UnregisterTunnel unregisters tunnel with the tracker.
+// UnregisterTunnels unregisters tunnels with the tracker.
 func (t *asyncTracker) unregisterTunnel(agentIDs ...int64) {
+	if len(agentIDs) == 0 {
+		return
+	}
 	t.submitTask(asyncTask{
 		taskType: asyncTaskUnregister,
 		agentIDs: agentIDs,
@@ -137,6 +166,9 @@ func (t *asyncTracker) unregisterTunnel(agentIDs ...int64) {
 
 // GC deletes expired tunnels from the underlying storage.
 func (t *asyncTracker) gc(agentIDs []int64) {
+	if len(agentIDs) == 0 {
+		return
+	}
 	t.submitTask(asyncTask{
 		taskType: asyncTaskGC,
 		agentIDs: agentIDs,
@@ -145,6 +177,9 @@ func (t *asyncTracker) gc(agentIDs []int64) {
 
 // Refresh refreshes registered tunnels in the underlying storage.
 func (t *asyncTracker) refresh(agentIDs []int64) {
+	if len(agentIDs) == 0 {
+		return
+	}
 	t.submitTask(asyncTask{
 		taskType: asyncTaskRefresh,
 		agentIDs: agentIDs,

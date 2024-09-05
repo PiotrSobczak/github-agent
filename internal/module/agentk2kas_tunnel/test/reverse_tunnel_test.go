@@ -266,7 +266,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 	ctx, cancel := context.WithCancel(ctx)
 
 	// Construct server and agent components
-	runServer, kasConn, serverInternalServerConn, serverRPCAPI, tunnelRegisterer := serverConstructComponents(ctx, t)
+	runServer, kasConn, serverInternalServerConn, serverRPCAPI := serverConstructComponents(ctx, t)
 	defer func() {
 		assert.NoError(t, kasConn.Close())
 		assert.NoError(t, serverInternalServerConn.Close())
@@ -284,13 +284,6 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(agentInfo, nil).
 		MinTimes(1)
-
-	tunnelRegisterer.EXPECT().
-		RegisterTunnel(gomock.Any(), gomock.Any(), gomock.Any()).
-		AnyTimes() // may be 0 if incoming connections arrive before tunnel connections
-	tunnelRegisterer.EXPECT().
-		UnregisterTunnel(gomock.Any(), gomock.Any()).
-		AnyTimes()
 
 	test.RegisterTestingServer(agentAPIServer, ats)
 

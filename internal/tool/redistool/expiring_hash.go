@@ -96,7 +96,10 @@ func (h *RedisExpiringHash[K1, K2]) DelEX(ctx context.Context, key K1, hashKey K
 	delete(h.dataEX, key)
 	h.mu.Unlock()
 
-	return h.api.Unset(ctx, key, hashKey)
+	b := h.api.IOBuilder()
+	b.Unset([]K1{key}, hashKey)
+
+	return b.Do(ctx)
 }
 
 func (h *RedisExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (size int64, retErr error) {

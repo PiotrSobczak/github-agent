@@ -31,7 +31,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
-func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI, *mock_agentk2kas_router.MockTracker) {
+func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.Context) error, *grpc.ClientConn, *grpc.ClientConn, *mock_modserver.MockAgentRPCAPI) {
 	log := testhelpers.NewLogger(t)
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
@@ -55,7 +55,21 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 
+	rb := mock_agentk2kas_router.NewMockRegistrationBuilder(ctrl)
+	rb.EXPECT().
+		RegisterTunnels(gomock.Any(), gomock.Any()).
+		AnyTimes() // may be 0 if incoming connections arrive before tunnel connections
+	rb.EXPECT().
+		UnregisterTunnels(gomock.Any()).
+		AnyTimes()
+	rb.EXPECT().
+		Do(gomock.Any()).
+		AnyTimes()
 	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
+	tunnelTracker.EXPECT().
+		RegistrationBuilder().
+		Return(rb)
+
 	agentServer := serverConstructAgentServer(ctx, v, serverRPCAPI)
 	agentServerListener := grpctool.NewDialListener()
 
@@ -112,7 +126,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 				serverStartInternalServer(stage, internalServer, internalListener)
 			},
 		)
-	}, kasConn, internalServerConn, serverRPCAPI, tunnelTracker
+	}, kasConn, internalServerConn, serverRPCAPI
 }
 
 func serverConstructInternalServer(ctx context.Context, log *slog.Logger) *grpc.Server {

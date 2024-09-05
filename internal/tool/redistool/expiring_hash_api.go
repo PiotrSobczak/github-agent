@@ -25,7 +25,6 @@ const (
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
 type ExpiringHashAPI[K1 any, K2 any] interface {
 	IOBuilder() IOBuilder[K1, K2]
-	Unset(ctx context.Context, key K1, hashKey K2) error
 	Scan(ctx context.Context, key K1, cb ScanCallback) error
 	GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error)
 }
@@ -68,16 +67,11 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
-	return &RedisIOBuilder[K1, K2]{
+	return &redisIOBuilder[K1, K2]{
 		client:         h.client,
 		key1ToRedisKey: h.key1ToRedisKey,
 		key2ToRedisKey: h.key2ToRedisKey,
 	}
-}
-
-func (h *RedisExpiringHashAPI[K1, K2]) Unset(ctx context.Context, key K1, hashKey K2) error {
-	hdelCmd := h.client.B().Hdel().Key(h.key1ToRedisKey(key)).Field(h.key2ToRedisKey(hashKey)).Build()
-	return h.client.Do(ctx, hdelCmd).Error()
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) error {
