@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/mock/gomock"
@@ -88,7 +89,7 @@ func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
 }
 
 func setupAPI(t *testing.T) (context.Context, *slog.Logger, *MockSentryHub, *serverAPI, trace.TraceID, *mock_modserver.MockAgentInfoResolver) {
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)

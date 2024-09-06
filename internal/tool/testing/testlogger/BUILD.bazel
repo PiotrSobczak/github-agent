@@ -1,0 +1,10 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "testlogger",
+    testonly = True,
+    srcs = ["logger.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger",
+    visibility = ["//:__subpackages__"],
+    deps = ["//internal/tool/logz"],
+)

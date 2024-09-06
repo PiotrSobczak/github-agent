@@ -56,7 +56,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
 	v prototool.Validator) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
-	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
+	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, listenCfg.AuthenticationSecretFile)
 	if err != nil {
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}

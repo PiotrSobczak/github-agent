@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 )
@@ -23,7 +23,7 @@ func TestModule_Run_NoStartWhenNotEnabled(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockProfilerRunner := NewMockprofilerRunner(ctrl)
 	m := module{
-		log:    testhelpers.NewLogger(t),
+		log:    testlogger.New(t),
 		runner: mockProfilerRunner,
 	}
 
@@ -53,7 +53,7 @@ func TestModule_Run_StartWhenEnabled(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockProfilerRunner := NewMockprofilerRunner(ctrl)
 	m := module{
-		log:    testhelpers.NewLogger(t),
+		log:    testlogger.New(t),
 		runner: mockProfilerRunner,
 	}
 
@@ -84,7 +84,7 @@ func TestModule_Run_StartWhenEnabledAndNotStartedAgain(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockProfilerRunner := NewMockprofilerRunner(ctrl)
 	m := module{
-		log:    testhelpers.NewLogger(t),
+		log:    testlogger.New(t),
 		runner: mockProfilerRunner,
 	}
 
@@ -125,7 +125,7 @@ func TestModule_Run_StartWhenEnabledAfterPreviousStartFailure(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockProfilerRunner := NewMockprofilerRunner(ctrl)
 	m := module{
-		log:    testhelpers.NewLogger(t),
+		log:    testlogger.New(t),
 		runner: mockProfilerRunner,
 	}
 

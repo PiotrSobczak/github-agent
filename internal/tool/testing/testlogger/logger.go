@@ -1,4 +1,4 @@
-package testhelpers
+package testlogger
 
 import (
 	"bytes"
@@ -26,7 +26,7 @@ func NewHandler(t testing.TB) slog.Handler {
 	)
 }
 
-func NewLogger(t testing.TB) *slog.Logger {
+func New(t testing.TB) *slog.Logger {
 	return slog.New(NewHandler(t))
 }
 

@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
@@ -21,7 +21,7 @@ func TestMetricServer(t *testing.T) {
 	listener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
 	defer listener.Close()
-	logger := testhelpers.NewLogger(t)
+	logger := testlogger.New(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	probeRegistry := observability.NewProbeRegistry()
 	metricSrv := observability.MetricServer{

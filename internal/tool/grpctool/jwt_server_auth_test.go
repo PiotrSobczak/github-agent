@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -65,7 +65,7 @@ func TestJWTServerAuth(t *testing.T) {
 		pubKey, privKey, err := ed25519.GenerateKey(nil)
 		require.NoError(t, err)
 		jwtAuther := grpctool.NewEdDSAJWTAuther(pubKey, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
-			return testhelpers.NewLogger(t)
+			return testlogger.New(t)
 		})
 
 		now := time.Now()
@@ -165,7 +165,7 @@ func TestJWTServerAuth(t *testing.T) {
 
 func setupAuther(t *testing.T) *grpctool.JWTAuther {
 	return grpctool.NewHMACJWTAuther(secret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
-		return testhelpers.NewLogger(t)
+		return testlogger.New(t)
 	})
 }
 

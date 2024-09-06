@@ -11,6 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -34,7 +35,7 @@ func TestAgentRPCAPIFactory_HappyPath(t *testing.T) {
 	api, err := f(ctx, "/service/method")
 	require.NoError(t, err)
 
-	gotInfo, err := api.AgentInfo(context.Background(), testhelpers.NewLogger(t))
+	gotInfo, err := api.AgentInfo(context.Background(), testlogger.New(t))
 	require.NoError(t, err)
 	assert.Empty(t, cmp.Diff(info, gotInfo, protocmp.Transform()))
 }
@@ -54,7 +55,7 @@ func TestAgentRPCAPIFactory_DelegateError(t *testing.T) {
 	api, err := f(ctx, "/service/method")
 	require.NoError(t, err)
 
-	_, err = api.AgentInfo(context.Background(), testhelpers.NewLogger(t))
+	_, err = api.AgentInfo(context.Background(), testlogger.New(t))
 	assert.EqualError(t, err, "rpc error: code = Unauthenticated desc = you shall not pass!")
 }
 
@@ -63,7 +64,7 @@ func TestAgentRPCAPIFactory_MissingAgentIDMDKey(t *testing.T) {
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	mockRPCAPI.EXPECT().
 		Log().
-		Return(testhelpers.NewLogger(t)).
+		Return(testlogger.New(t)).
 		MinTimes(1)
 	mockRPCAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), "AgentID validation", matcher.ErrorEq("expecting a single kas2agentk-tunnel-agent-id, got 0"))

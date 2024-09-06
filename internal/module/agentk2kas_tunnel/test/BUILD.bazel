@@ -24,6 +24,7 @@ go_custom_test(
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//internal/tunnel/tunserver",
         "//pkg/kascfg",
         "@com_github_ash2k_stager//:stager",

@@ -34,7 +34,7 @@ go_custom_test(
     ],
     embed = [":syncz"],
     deps = [
-        "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "@com_github_ash2k_stager//:stager",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",

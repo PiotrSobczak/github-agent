@@ -50,6 +50,7 @@ go_custom_test(
         "//internal/tool/testing/mock_otel",
         "//internal/tool/testing/mock_tool",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//internal/tool/tlstool",
         "@com_github_redis_rueidis//:rueidis",
         "@com_github_redis_rueidis_mock//:mock",

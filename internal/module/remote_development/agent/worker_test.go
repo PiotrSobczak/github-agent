@@ -8,12 +8,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
 func TestFullReconciliationExecution(t *testing.T) {
-	logger := testhelpers.NewLogger(t)
+	logger := testlogger.New(t)
 	mockAPI := newMockAPI(t)
 
 	// the following section is being run as a flaky test as it relies on real timers and hence
@@ -99,7 +99,7 @@ func TestWorker_UpdatedWorkerSettings(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		logger := testhelpers.NewLogger(t)
+		logger := testlogger.New(t)
 		mockAPI := newMockAPI(t)
 
 		t.Run(tt.description, func(t *testing.T) {

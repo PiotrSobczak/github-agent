@@ -22,6 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -188,7 +189,7 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 	m, err := f.New(&modserver.Config{
-		Log:          testhelpers.NewLogger(t),
+		Log:          testlogger.New(t),
 		API:          mockAPI,
 		Config:       config,
 		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventAPIPath, handler),

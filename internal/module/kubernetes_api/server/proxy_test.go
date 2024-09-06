@@ -35,6 +35,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/propagation"
@@ -1364,7 +1365,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	require.NoError(t, err)
 
 	p := kubernetesAPIProxy{
-		log: testhelpers.NewLogger(t),
+		log: testlogger.New(t),
 		api: mockAPI,
 		agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
 			return k8sClient
@@ -1843,7 +1844,7 @@ func TestProxy_WarningHeaderForOutdatedAgents(t *testing.T) {
 
 func TestProxy_WarningHeaderForOutdatedAgents_InvalidAgentVersion(t *testing.T) {
 	// GIVEN
-	proxy := &kubernetesAPIProxy{log: testhelpers.NewLogger(t)}
+	proxy := &kubernetesAPIProxy{log: testlogger.New(t)}
 	outbound := http.Header{httpz.GitlabAgentVersionHeader: {"invalid.version"}}
 	inbound := http.Header{}
 

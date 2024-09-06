@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
@@ -97,7 +97,7 @@ func TestConfigChange(t *testing.T) {
 			}
 
 			mod := module{
-				log: testhelpers.NewLogger(t),
+				log: testlogger.New(t),
 				api: newMockAPI(t),
 				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
 					return mock, nil

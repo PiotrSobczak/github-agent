@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -24,7 +24,7 @@ func setupK8sClient(t *testing.T) *K8sClient {
 	mockFactory.EXPECT().ToRESTMapper().AnyTimes()
 	mockFactory.EXPECT().ToDiscoveryClient().AnyTimes()
 	mockFactory.EXPECT().ToRESTConfig().AnyTimes()
-	logger := testhelpers.NewLogger(t)
+	logger := testlogger.New(t)
 	k8sClient, err := New(logger, mockFactory)
 	if err != nil {
 		t.Fatalf("Error during setup: %v", err)

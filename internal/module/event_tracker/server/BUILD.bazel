@@ -38,6 +38,7 @@ go_custom_test(
         "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/mock_otel",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//pkg/kascfg",
         "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_stretchr_testify//assert",

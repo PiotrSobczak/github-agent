@@ -20,6 +20,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
@@ -467,7 +468,7 @@ func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 	}
 
 	x := grpctool.InboundHTTPToOutboundGRPC{
-		Log: testhelpers.NewLogger(t),
+		Log: testlogger.New(t),
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},

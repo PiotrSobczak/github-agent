@@ -33,7 +33,7 @@ func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
 	v prototool.Validator) (*apiServer, error) {
 	listenCfg := cfg.Api.Listen
-	jwtSecret, err := ioz.LoadBase64Secret(listenCfg.AuthenticationSecretFile)
+	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, listenCfg.AuthenticationSecretFile)
 	if err != nil {
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}

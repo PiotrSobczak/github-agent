@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	clock_testing "k8s.io/utils/clock/testing"
 )
@@ -110,7 +111,7 @@ func setup(t *testing.T) (context.Context, *MockRPCAPI, *rmock.Client, *TokenLim
 	rpcAPI := NewMockRPCAPI(ctrl)
 	rpcAPI.EXPECT().
 		Log().
-		Return(testhelpers.NewLogger(t)).
+		Return(testlogger.New(t)).
 		AnyTimes()
 
 	limiter := NewTokenLimiter(client, "key_prefix", 1,

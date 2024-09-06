@@ -17,6 +17,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
@@ -261,7 +262,7 @@ func mdContains(t *testing.T, expectedMd metadata.MD, actualMd metadata.MD) {
 func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.TestingClient)) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	log := testhelpers.NewLogger(t)
+	log := testlogger.New(t)
 	querier := NewMockPollingGatewayURLQuerier(ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)

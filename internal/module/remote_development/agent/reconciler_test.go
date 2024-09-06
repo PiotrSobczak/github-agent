@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 )
 
@@ -656,7 +657,7 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	r.runner = reconciler{
-		log:                testhelpers.NewLogger(r.T()),
+		log:                testlogger.New(r.T()),
 		agentID:            testhelpers.AgentID,
 		api:                r.mockAPI,
 		pollConfig:         testhelpers.NewPollConfig(time.Second),

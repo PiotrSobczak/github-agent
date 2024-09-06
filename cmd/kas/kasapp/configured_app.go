@@ -99,8 +99,6 @@ const (
 	routingCachePeriod       = 5 * time.Minute
 	routingTryNewKASInterval = 10 * time.Millisecond
 
-	authSecretLength = 32
-
 	kasName = "gitlab-kas"
 
 	kasTracerName = "kas"
@@ -533,17 +531,6 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 	return sentry.NewHub(sentryClient, scope), nil
 }
 
-func (a *ConfiguredApp) loadGitLabClientAuthSecret() ([]byte, error) {
-	decodedAuthSecret, err := ioz.LoadBase64Secret(a.Configuration.Gitlab.AuthenticationSecretFile)
-	if err != nil {
-		return nil, fmt.Errorf("read file: %w", err)
-	}
-	if len(decodedAuthSecret) != authSecretLength {
-		return nil, fmt.Errorf("decoding: expecting %d bytes, was %d", authSecretLength, len(decodedAuthSecret))
-	}
-	return decodedAuthSecret, nil
-}
-
 func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 	cfg := a.Configuration
 
@@ -557,9 +544,9 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 		return nil, err
 	}
 	// Secret for JWT signing
-	decodedAuthSecret, err := a.loadGitLabClientAuthSecret()
+	decodedAuthSecret, err := ioz.LoadSHA256Base64Secret(a.Log, a.Configuration.Gitlab.AuthenticationSecretFile)
 	if err != nil {
-		return nil, fmt.Errorf("authentication secret: %w", err)
+		return nil, fmt.Errorf("GitLab authentication secret: %w", err)
 	}
 	var limiter httpz.Limiter
 	limiter = rate.NewLimiter(

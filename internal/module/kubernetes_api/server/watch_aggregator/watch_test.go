@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -36,7 +36,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 
 		return nil, false
 	}
-	watch, err := newWatch(ctx, testhelpers.NewLogger(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
+	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
 	require.NoError(t, err)
 
 	// THEN
@@ -69,7 +69,7 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 
 		return nil, false
 	}
-	watch, err := newWatch(ctx, testhelpers.NewLogger(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
+	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
 	require.NoError(t, err)
 
 	// THEN

@@ -58,6 +58,7 @@ go_custom_test(
         "//internal/tool/testing/mock_tool",
         "//internal/tool/testing/mock_tunnel_rpc",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "//internal/tool/tlstool",
         "//internal/tunnel/rpc",
         "@com_github_google_go_cmp//cmp",

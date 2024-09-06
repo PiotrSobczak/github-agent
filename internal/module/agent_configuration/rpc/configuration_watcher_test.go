@@ -11,6 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/testing/protocmp"
@@ -63,7 +64,7 @@ func TestConfigurationWatcher(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                testhelpers.NewLogger(t),
+		Log:                testlogger.New(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },
@@ -116,7 +117,7 @@ func TestConfigurationWatcher_ResumeConnection(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                testhelpers.NewLogger(t),
+		Log:                testlogger.New(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },
@@ -166,7 +167,7 @@ func TestConfigurationWatcher_ImmediateReconnectOnEOF(t *testing.T) {
 			}),
 	)
 	w := rpc.ConfigurationWatcher{
-		Log:                testhelpers.NewLogger(t),
+		Log:                testlogger.New(t),
 		Client:             client,
 		PollConfig:         testhelpers.NewPollConfig(0),
 		ConfigPreProcessor: func(data rpc.ConfigurationData) error { return nil },

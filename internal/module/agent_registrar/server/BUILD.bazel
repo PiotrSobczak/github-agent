@@ -35,6 +35,7 @@ go_custom_test(
         "//internal/tool/testing/mock_event_tracker",
         "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
         "@com_github_stretchr_testify//assert",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//status",
