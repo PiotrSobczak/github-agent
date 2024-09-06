@@ -256,11 +256,7 @@ func (r *Registry) unregisterTunnelLocked(toUnreg *tunserver.TunnelImpl) {
 	}
 	// Last tunnel for this agentID had been used. Unregister it.
 	delete(r.tunsByAgentID, agentID)
-	r.unregisterTunnelIO(agentID)
-}
-
-func (r *Registry) unregisterTunnelIO(agentID ...int64) {
-	r.asyncTracker.unregister(agentID...)
+	r.asyncTracker.unregister(agentID)
 }
 
 func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {
@@ -381,7 +377,7 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 		stoppedTun += len(info.tuns)
 		agentIDs = append(agentIDs, agentID)
 	}
-	r.unregisterTunnelIO(agentIDs...) //nolint:contextcheck
+	r.asyncTracker.unregister(agentIDs...) //nolint:contextcheck
 	clear(r.tunsByAgentID)
 
 	if stoppedTun > 0 || abortedFtr > 0 {
