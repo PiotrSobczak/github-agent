@@ -44,6 +44,7 @@ go_custom_test(
     name = "router_test",
     srcs = [
         "aggregating_querier_test.go",
+        "async_tracker_test.go",
         "mock_for_test.go",
         "plugin_test.go",
         "registry_test.go",

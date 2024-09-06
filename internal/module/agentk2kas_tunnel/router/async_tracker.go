@@ -48,8 +48,12 @@ type asyncTracker struct {
 	submissionDuration otelmetric.Float64Histogram
 	submissionCounter  otelmetric.Int64Counter
 
-	batch        RegistrationBuilder
-	batchedTasks int
+	batch RegistrationBuilder
+	// batchedAgentIDs counts for how many agent ids batch has outstanding operations.
+	// It's a coarse way to limit the size of a batch.
+	// We don't use number of operations (i.e. register/unregister/refresh) because number of agent ids per operation
+	// can be as little as 1 or potentially very huge (thousands for refresh).
+	batchedAgentIDs int
 }
 
 func newAsyncTracker(log *slog.Logger, api modshared.API, meter otelmetric.Meter, tunnelTracker Registerer, ttl time.Duration) (*asyncTracker, error) {
@@ -97,9 +101,6 @@ func (t *asyncTracker) run() {
 					break batching
 				}
 				t.handleTask(task)
-				if t.batchedTasks >= maxBatchSize {
-					break batching
-				}
 			default:
 				// Nothing else in the queue, time to submit what we've accumulated.
 				break batching
@@ -109,17 +110,23 @@ func (t *asyncTracker) run() {
 	}
 }
 
+func (t *asyncTracker) internalRefresh(agentIDs ...int64) {
+	t.batch.Refresh(t.ttl, agentIDs...)
+}
+
+func (t *asyncTracker) internalRegister(agentIDs ...int64) {
+	t.batch.Register(t.ttl, agentIDs...)
+}
+
 func (t *asyncTracker) handleTask(task asyncTask) {
+	var op func(...int64)
 	switch task.taskType {
 	case asyncTaskRegister:
-		t.batch.Register(t.ttl, task.agentIDs...)
-		t.batchedTasks++
+		op = t.internalRegister
 	case asyncTaskUnregister:
-		t.batch.Unregister(task.agentIDs...)
-		t.batchedTasks++
+		op = t.batch.Unregister
 	case asyncTaskRefresh:
-		t.batch.Refresh(t.ttl, task.agentIDs...)
-		t.batchedTasks++
+		op = t.internalRefresh
 	case asyncTaskGC:
 		t.submitBatch()
 		deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentIDs)
@@ -129,13 +136,28 @@ func (t *asyncTracker) handleTask(task asyncTask) {
 		if deletedKeys > 0 {
 			t.log.Info("Deleted expired agent tunnel records", logz.RemovedHashKeys(deletedKeys))
 		}
+		return
 	default:
 		panic(fmt.Sprintf("unknown task type: %d", task.taskType))
+	}
+
+	for len(task.agentIDs) > 0 {
+		batch := task.agentIDs[:min(len(task.agentIDs), maxBatchSize-t.batchedAgentIDs)]
+		op(batch...)
+		t.batchedAgentIDs += len(batch)
+		t.maybeSubmitBatch()
+		task.agentIDs = task.agentIDs[len(batch):]
+	}
+}
+
+func (t *asyncTracker) maybeSubmitBatch() {
+	if t.batchedAgentIDs >= maxBatchSize {
+		t.submitBatch()
 	}
 }
 
 func (t *asyncTracker) submitBatch() {
-	t.batchedTasks = 0
+	t.batchedAgentIDs = 0
 	err := t.batch.Do(context.Background())
 	if err != nil {
 		t.api.HandleProcessingError(context.Background(), t.log, "Failed to (un)register tunnels", err)
