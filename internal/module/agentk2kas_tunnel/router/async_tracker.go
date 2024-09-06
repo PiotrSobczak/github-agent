@@ -29,8 +29,8 @@ const (
 )
 
 type asyncTask struct {
-	taskType asyncTaskType
 	agentIDs []int64
+	taskType asyncTaskType
 }
 
 // asyncTracker performs all tunnel tracker (un)registration/refresh/GC I/O for the registry.
@@ -148,8 +148,8 @@ func (t *asyncTracker) submitBatch() {
 // RegisterTunnels registers tunnel with the tracker.
 func (t *asyncTracker) registerTunnel(agentID int64) {
 	t.submitTask(asyncTask{
-		taskType: asyncTaskRegister,
 		agentIDs: []int64{agentID},
+		taskType: asyncTaskRegister,
 	})
 }
 
@@ -159,8 +159,8 @@ func (t *asyncTracker) unregisterTunnel(agentIDs ...int64) {
 		return
 	}
 	t.submitTask(asyncTask{
-		taskType: asyncTaskUnregister,
 		agentIDs: agentIDs,
+		taskType: asyncTaskUnregister,
 	})
 }
 
@@ -170,8 +170,8 @@ func (t *asyncTracker) gc(agentIDs []int64) {
 		return
 	}
 	t.submitTask(asyncTask{
-		taskType: asyncTaskGC,
 		agentIDs: agentIDs,
+		taskType: asyncTaskGC,
 	})
 }
 
@@ -181,8 +181,8 @@ func (t *asyncTracker) refresh(agentIDs []int64) {
 		return
 	}
 	t.submitTask(asyncTask{
-		taskType: asyncTaskRefresh,
 		agentIDs: agentIDs,
+		taskType: asyncTaskRefresh,
 	})
 }
 
