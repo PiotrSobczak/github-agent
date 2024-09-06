@@ -118,11 +118,8 @@ func (t *asyncTracker) handleTask(task asyncTask) {
 		t.batch.UnregisterTunnels(task.agentIDs...)
 		t.batchedTasks++
 	case asyncTaskRefresh:
-		t.submitBatch()
-		err := t.tunnelTracker.Refresh(context.Background(), t.ttl, task.agentIDs)
-		if err != nil {
-			t.api.HandleProcessingError(context.Background(), t.log, "Failed to refresh data", err)
-		}
+		t.batch.Refresh(t.ttl, task.agentIDs...)
+		t.batchedTasks++
 	case asyncTaskGC:
 		t.submitBatch()
 		deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentIDs)

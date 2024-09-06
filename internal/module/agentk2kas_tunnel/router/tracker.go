@@ -29,6 +29,8 @@ type RegistrationBuilder interface {
 	RegisterTunnels(ttl time.Duration, agentIDs ...int64)
 	// UnregisterTunnels unregisters tunnels for the given agent ids with the tracker.
 	UnregisterTunnels(agentIDs ...int64)
+	// Refresh refreshes registered tunnels in the underlying storage.
+	Refresh(ttl time.Duration, agentIDs ...int64)
 	// Do executes the enqueued operations.
 	Do(context.Context) error
 }
@@ -40,8 +42,6 @@ type Registerer interface {
 	RegistrationBuilder() RegistrationBuilder
 	// GC deletes expired tunnels from the underlying storage.
 	GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error)
-	// Refresh refreshes registered tunnels in the underlying storage.
-	Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error
 }
 
 type Tracker interface {
@@ -92,12 +92,6 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 	return urls, errors.Join(errs...)
 }
 
-func (t *RedisTracker) Refresh(ctx context.Context, ttl time.Duration, agentIDs []int64) error {
-	b := t.tunnelsByAgentID.IOBuilder()
-	b.Set(agentIDs, ttl, kv(t.ownPrivateAPIURL, t.clock.Now().Add(ttl)))
-	return b.Do(ctx)
-}
-
 func (t *RedisTracker) GC(ctx context.Context, agentIDs []int64) (int /* keysDeleted */, error) {
 	return t.tunnelsByAgentID.GCFor(agentIDs, true)(ctx)
 }
@@ -114,6 +108,11 @@ func (b *redisRegistrationBuilder) RegisterTunnels(ttl time.Duration, agentIDs .
 
 func (b *redisRegistrationBuilder) UnregisterTunnels(agentIDs ...int64) {
 	b.iob.Unset(agentIDs, b.ownPrivateAPIURL)
+}
+
+func (b *redisRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...int64) {
+	// Refresh is the same as registration right now, but this might change in the future.
+	b.RegisterTunnels(ttl, agentIDs...)
 }
 
 func (b *redisRegistrationBuilder) Do(ctx context.Context) error {

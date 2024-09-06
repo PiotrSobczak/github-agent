@@ -227,7 +227,9 @@ func TestRefresh_NoAgents(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.Refresh(context.Background(), ttl, nil))
+	builder := r.RegistrationBuilder()
+	builder.Refresh(ttl)
+	assert.NoError(t, builder.Do(context.Background()))
 }
 
 func TestRefresh_OneAgent(t *testing.T) {
@@ -254,7 +256,9 @@ func TestRefresh_OneAgent(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.Refresh(context.Background(), ttl, []int64{testhelpers.AgentID}))
+	builder := r.RegistrationBuilder()
+	builder.Refresh(ttl, testhelpers.AgentID)
+	assert.NoError(t, builder.Do(context.Background()))
 }
 
 func TestRefresh_TwoAgents(t *testing.T) {
@@ -281,7 +285,9 @@ func TestRefresh_TwoAgents(t *testing.T) {
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
-	assert.NoError(t, r.Refresh(context.Background(), ttl, []int64{testhelpers.AgentID, testhelpers.AgentID + 1}))
+	builder := r.RegistrationBuilder()
+	builder.Refresh(ttl, testhelpers.AgentID, testhelpers.AgentID+1)
+	assert.NoError(t, builder.Do(context.Background()))
 }
 
 func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[int64, string]) {

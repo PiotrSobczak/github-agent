@@ -243,44 +243,6 @@ func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, in
 	return c
 }
 
-// Refresh mocks base method.
-func (m *MockTracker) Refresh(arg0 context.Context, arg1 time.Duration, arg2 []int64) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Refresh", arg0, arg1, arg2)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Refresh indicates an expected call of Refresh.
-func (mr *MockTrackerMockRecorder) Refresh(arg0, arg1, arg2 any) *MockTrackerRefreshCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockTracker)(nil).Refresh), arg0, arg1, arg2)
-	return &MockTrackerRefreshCall{Call: call}
-}
-
-// MockTrackerRefreshCall wrap *gomock.Call
-type MockTrackerRefreshCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockTrackerRefreshCall) Return(arg0 error) *MockTrackerRefreshCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockTrackerRefreshCall) Do(f func(context.Context, time.Duration, []int64) error) *MockTrackerRefreshCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerRefreshCall) DoAndReturn(f func(context.Context, time.Duration, []int64) error) *MockTrackerRefreshCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // RegistrationBuilder mocks base method.
 func (m *MockTracker) RegistrationBuilder() RegistrationBuilder {
 	m.ctrl.T.Helper()
@@ -376,6 +338,47 @@ func (c *MockRegistrationBuilderDoCall) Do(f func(context.Context) error) *MockR
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockRegistrationBuilderDoCall) DoAndReturn(f func(context.Context) error) *MockRegistrationBuilderDoCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// Refresh mocks base method.
+func (m *MockRegistrationBuilder) Refresh(arg0 time.Duration, arg1 ...int64) {
+	m.ctrl.T.Helper()
+	varargs := []any{arg0}
+	for _, a := range arg1 {
+		varargs = append(varargs, a)
+	}
+	m.ctrl.Call(m, "Refresh", varargs...)
+}
+
+// Refresh indicates an expected call of Refresh.
+func (mr *MockRegistrationBuilderMockRecorder) Refresh(arg0 any, arg1 ...any) *MockRegistrationBuilderRefreshCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{arg0}, arg1...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockRegistrationBuilder)(nil).Refresh), varargs...)
+	return &MockRegistrationBuilderRefreshCall{Call: call}
+}
+
+// MockRegistrationBuilderRefreshCall wrap *gomock.Call
+type MockRegistrationBuilderRefreshCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRegistrationBuilderRefreshCall) Return() *MockRegistrationBuilderRefreshCall {
+	c.Call = c.Call.Return()
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRegistrationBuilderRefreshCall) Do(f func(time.Duration, ...int64)) *MockRegistrationBuilderRefreshCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, ...int64)) *MockRegistrationBuilderRefreshCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

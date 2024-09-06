@@ -690,12 +690,6 @@ func TestRefreshRegistrations(t *testing.T) {
 	tunnelTracker.EXPECT().
 		RegistrationBuilder().
 		Return(rb)
-	tunnelTracker.EXPECT().
-		Refresh(gomock.Any(), gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, duration time.Duration, int64s []int64) error {
-			cancel()
-			return nil
-		})
 	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -711,6 +705,11 @@ func TestRefreshRegistrations(t *testing.T) {
 	gomock.InOrder(
 		rb.EXPECT().
 			RegisterTunnels(gomock.Any(), gomock.Any()),
+		rb.EXPECT().
+			Refresh(gomock.Any(), gomock.Any()).
+			Do(func(tttl time.Duration, agentIDs ...int64) {
+				cancel()
+			}),
 		rb.EXPECT().
 			UnregisterTunnels(gomock.Any()),
 	)
