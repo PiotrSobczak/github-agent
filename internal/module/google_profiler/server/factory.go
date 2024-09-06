@@ -5,6 +5,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 )
 
+const (
+	gitRefChars = 4
+)
+
 type Factory struct {
 }
 
@@ -15,10 +19,14 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	return &module{
 		cfg:     config.Config.Observability.GoogleProfiler,
 		service: config.KASName,
-		version: config.Version,
+		version: constructVersion(config),
 	}, nil
 }
 
 func (f *Factory) Name() string {
 	return google_profiler.ModuleName
+}
+
+func constructVersion(config *modserver.Config) string {
+	return config.Version + "+" + config.GitRef[:min(gitRefChars, len(config.GitRef))]
 }
