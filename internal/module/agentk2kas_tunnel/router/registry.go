@@ -239,7 +239,7 @@ func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 		}
 		r.tunsByAgentID[agentID] = info // not a pointer, put it in
 		// First tunnel for this agentID. Register it.
-		r.asyncTracker.registerTunnel(agentID)
+		r.asyncTracker.register(agentID)
 	}
 	info.tuns[toReg] = struct{}{}
 }
@@ -260,7 +260,7 @@ func (r *Registry) unregisterTunnelLocked(toUnreg *tunserver.TunnelImpl) {
 }
 
 func (r *Registry) unregisterTunnelIO(agentID ...int64) {
-	r.asyncTracker.unregisterTunnel(agentID...)
+	r.asyncTracker.unregister(agentID...)
 }
 
 func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {

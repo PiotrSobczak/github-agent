@@ -142,16 +142,16 @@ func (t *asyncTracker) submitBatch() {
 	}
 }
 
-// RegisterTunnels registers tunnel with the tracker.
-func (t *asyncTracker) registerTunnel(agentID int64) {
+// register registers tunnel with the tracker.
+func (t *asyncTracker) register(agentID int64) {
 	t.submitTask(asyncTask{
 		agentIDs: []int64{agentID},
 		taskType: asyncTaskRegister,
 	})
 }
 
-// UnregisterTunnels unregisters tunnels with the tracker.
-func (t *asyncTracker) unregisterTunnel(agentIDs ...int64) {
+// unregister unregisters tunnels with the tracker.
+func (t *asyncTracker) unregister(agentIDs ...int64) {
 	if len(agentIDs) == 0 {
 		return
 	}
