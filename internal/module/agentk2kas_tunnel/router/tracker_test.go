@@ -51,7 +51,7 @@ func TestRegisterConnection(t *testing.T) {
 			Do(gomock.Any()),
 	)
 	bld := r.RegistrationBuilder()
-	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentID)
 	assert.NoError(t, bld.Do(context.Background()))
 }
 
@@ -83,11 +83,11 @@ func TestUnregisterConnection(t *testing.T) {
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.UnregisterTunnels(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 }
 
@@ -113,8 +113,8 @@ func TestUnregisterConnection_Batched(t *testing.T) {
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.RegisterTunnels(ttl, testhelpers.AgentID)
-	bld.UnregisterTunnels(testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 }
 
@@ -162,19 +162,19 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.RegisterTunnels(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.UnregisterTunnels(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.UnregisterTunnels(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentID)
 	require.NoError(t, bld.Do(context.Background()))
 }
 

@@ -383,83 +383,83 @@ func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, .
 	return c
 }
 
-// RegisterTunnels mocks base method.
-func (m *MockRegistrationBuilder) RegisterTunnels(arg0 time.Duration, arg1 ...int64) {
+// Register mocks base method.
+func (m *MockRegistrationBuilder) Register(arg0 time.Duration, arg1 ...int64) {
 	m.ctrl.T.Helper()
 	varargs := []any{arg0}
 	for _, a := range arg1 {
 		varargs = append(varargs, a)
 	}
-	m.ctrl.Call(m, "RegisterTunnels", varargs...)
+	m.ctrl.Call(m, "Register", varargs...)
 }
 
-// RegisterTunnels indicates an expected call of RegisterTunnels.
-func (mr *MockRegistrationBuilderMockRecorder) RegisterTunnels(arg0 any, arg1 ...any) *MockRegistrationBuilderRegisterTunnelsCall {
+// Register indicates an expected call of Register.
+func (mr *MockRegistrationBuilderMockRecorder) Register(arg0 any, arg1 ...any) *MockRegistrationBuilderRegisterCall {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{arg0}, arg1...)
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterTunnels", reflect.TypeOf((*MockRegistrationBuilder)(nil).RegisterTunnels), varargs...)
-	return &MockRegistrationBuilderRegisterTunnelsCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Register", reflect.TypeOf((*MockRegistrationBuilder)(nil).Register), varargs...)
+	return &MockRegistrationBuilderRegisterCall{Call: call}
 }
 
-// MockRegistrationBuilderRegisterTunnelsCall wrap *gomock.Call
-type MockRegistrationBuilderRegisterTunnelsCall struct {
+// MockRegistrationBuilderRegisterCall wrap *gomock.Call
+type MockRegistrationBuilderRegisterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRegistrationBuilderRegisterTunnelsCall) Return() *MockRegistrationBuilderRegisterTunnelsCall {
+func (c *MockRegistrationBuilderRegisterCall) Return() *MockRegistrationBuilderRegisterCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRegistrationBuilderRegisterTunnelsCall) Do(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterTunnelsCall {
+func (c *MockRegistrationBuilderRegisterCall) Do(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRegistrationBuilderRegisterTunnelsCall) DoAndReturn(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterTunnelsCall {
+func (c *MockRegistrationBuilderRegisterCall) DoAndReturn(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
-// UnregisterTunnels mocks base method.
-func (m *MockRegistrationBuilder) UnregisterTunnels(arg0 ...int64) {
+// Unregister mocks base method.
+func (m *MockRegistrationBuilder) Unregister(arg0 ...int64) {
 	m.ctrl.T.Helper()
 	varargs := []any{}
 	for _, a := range arg0 {
 		varargs = append(varargs, a)
 	}
-	m.ctrl.Call(m, "UnregisterTunnels", varargs...)
+	m.ctrl.Call(m, "Unregister", varargs...)
 }
 
-// UnregisterTunnels indicates an expected call of UnregisterTunnels.
-func (mr *MockRegistrationBuilderMockRecorder) UnregisterTunnels(arg0 ...any) *MockRegistrationBuilderUnregisterTunnelsCall {
+// Unregister indicates an expected call of Unregister.
+func (mr *MockRegistrationBuilderMockRecorder) Unregister(arg0 ...any) *MockRegistrationBuilderUnregisterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnregisterTunnels", reflect.TypeOf((*MockRegistrationBuilder)(nil).UnregisterTunnels), arg0...)
-	return &MockRegistrationBuilderUnregisterTunnelsCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockRegistrationBuilder)(nil).Unregister), arg0...)
+	return &MockRegistrationBuilderUnregisterCall{Call: call}
 }
 
-// MockRegistrationBuilderUnregisterTunnelsCall wrap *gomock.Call
-type MockRegistrationBuilderUnregisterTunnelsCall struct {
+// MockRegistrationBuilderUnregisterCall wrap *gomock.Call
+type MockRegistrationBuilderUnregisterCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRegistrationBuilderUnregisterTunnelsCall) Return() *MockRegistrationBuilderUnregisterTunnelsCall {
+func (c *MockRegistrationBuilderUnregisterCall) Return() *MockRegistrationBuilderUnregisterCall {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRegistrationBuilderUnregisterTunnelsCall) Do(f func(...int64)) *MockRegistrationBuilderUnregisterTunnelsCall {
+func (c *MockRegistrationBuilderUnregisterCall) Do(f func(...int64)) *MockRegistrationBuilderUnregisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRegistrationBuilderUnregisterTunnelsCall) DoAndReturn(f func(...int64)) *MockRegistrationBuilderUnregisterTunnelsCall {
+func (c *MockRegistrationBuilderUnregisterCall) DoAndReturn(f func(...int64)) *MockRegistrationBuilderUnregisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

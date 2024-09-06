@@ -112,10 +112,10 @@ func (t *asyncTracker) run() {
 func (t *asyncTracker) handleTask(task asyncTask) {
 	switch task.taskType {
 	case asyncTaskRegister:
-		t.batch.RegisterTunnels(t.ttl, task.agentIDs...)
+		t.batch.Register(t.ttl, task.agentIDs...)
 		t.batchedTasks++
 	case asyncTaskUnregister:
-		t.batch.UnregisterTunnels(task.agentIDs...)
+		t.batch.Unregister(task.agentIDs...)
 		t.batchedTasks++
 	case asyncTaskRefresh:
 		t.batch.Refresh(t.ttl, task.agentIDs...)
