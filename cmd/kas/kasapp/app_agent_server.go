@@ -289,6 +289,6 @@ func newInMemConn(ot *obsTools, v prototool.Validator, dialer func(context.Conte
 		),
 		grpc.WithContextDialer(dialer),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{}), grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(api.GRPCMaxMessageSize)),
 	)
 }

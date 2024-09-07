@@ -98,7 +98,9 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 		grpctool.WithCallback(requestInfoNumber, func(reqInfo *rpc.RequestInfo) error {
 			c.OnActive(c)
 			outgoingCtx := metadata.NewOutgoingContext(ctx, c.PrepareMetadata(reqInfo.Metadata()))
-			clientStream, err = c.OwnServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName)
+			clientStream, err = c.OwnServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName,
+				grpc.ForceCodec(grpctool.RawCodec{}),
+			)
 			if err != nil {
 				return fmt.Errorf("NewStream(): %w", err)
 			}
