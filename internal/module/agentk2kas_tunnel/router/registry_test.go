@@ -70,7 +70,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 				},
 			}, nil),
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), testhelpers.AgentID),
+			Register(gomock.Any(), testhelpers.AgentID),
 		rb.EXPECT().
 			Do(gomock.Any()).
 			Do(func(ctx context.Context) error {
@@ -78,7 +78,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 				return nil
 			}),
 		rb.EXPECT().
-			UnregisterTunnels(testhelpers.AgentID),
+			Unregister(testhelpers.AgentID),
 		rb.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -125,20 +125,20 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 				},
 			}, nil),
 		rb.EXPECT(). // HandleTunnel()
-				RegisterTunnels(gomock.Any(), gomock.Any()).
+				Register(gomock.Any(), gomock.Any()).
 				Do(func(ttl time.Duration, agentIDs ...int64) {
 				close(reg)
 			}),
 		rb.EXPECT(). // FindTunnel()
-				UnregisterTunnels(gomock.Any()),
+				Unregister(gomock.Any()),
 		rb.EXPECT(). // Done()
-				RegisterTunnels(gomock.Any(), gomock.Any()),
+				Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT(). // FindTunnel()
-				UnregisterTunnels(gomock.Any()),
+				Unregister(gomock.Any()),
 		rb.EXPECT(). // Done()
-				RegisterTunnels(gomock.Any(), gomock.Any()),
+				Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT(). // stopInternal()
-				UnregisterTunnels(gomock.Any()),
+				Unregister(gomock.Any()),
 	)
 	mockAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
@@ -201,16 +201,16 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()).
+			Register(gomock.Any(), gomock.Any()).
 			Do(func(ttl time.Duration, agentIDs ...int64) {
 				close(reg)
 			}),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	mockAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
@@ -271,9 +271,9 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 				},
 			}, nil),
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	r, err := NewRegistry(testlogger.New(t), mockAPI, nt(), nm(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
@@ -330,9 +330,9 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	r, err := NewRegistry(testlogger.New(t), mockAPI, nt(), nm(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
@@ -485,9 +485,9 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	mockAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
@@ -569,9 +569,9 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	mockAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
@@ -657,9 +657,9 @@ func TestGC(t *testing.T) {
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Unregister(gomock.Any()),
 	)
 	agentInfo := testhelpers.AgentInfoObj()
 	r, err := NewRegistry(testlogger.New(t), mockAPI, nt(), nm(), time.Minute, 50*time.Millisecond, time.Minute, tunnelTracker)
@@ -690,12 +690,6 @@ func TestRefreshRegistrations(t *testing.T) {
 	tunnelTracker.EXPECT().
 		RegistrationBuilder().
 		Return(rb)
-	tunnelTracker.EXPECT().
-		Refresh(gomock.Any(), gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, duration time.Duration, int64s []int64) error {
-			cancel()
-			return nil
-		})
 	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
 	connectServer.EXPECT().
 		Context().
@@ -710,9 +704,14 @@ func TestRefreshRegistrations(t *testing.T) {
 		}, nil)
 	gomock.InOrder(
 		rb.EXPECT().
-			RegisterTunnels(gomock.Any(), gomock.Any()),
+			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
-			UnregisterTunnels(gomock.Any()),
+			Refresh(gomock.Any(), gomock.Any()).
+			Do(func(tttl time.Duration, agentIDs ...int64) {
+				cancel()
+			}),
+		rb.EXPECT().
+			Unregister(gomock.Any()),
 	)
 	agentInfo := testhelpers.AgentInfoObj()
 	r, err := NewRegistry(testlogger.New(t), mockAPI, nt(), nm(), 50*time.Millisecond, time.Minute, time.Minute, tunnelTracker)
@@ -768,9 +767,9 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			MinTimes(1)
 		gomock.InOrder(
 			rb.EXPECT().
-				RegisterTunnels(gomock.Any(), testhelpers.AgentID),
+				Register(gomock.Any(), testhelpers.AgentID),
 			rb.EXPECT().
-				UnregisterTunnels(testhelpers.AgentID),
+				Unregister(testhelpers.AgentID),
 		)
 	}
 	frame := grpctool.RawFrame{

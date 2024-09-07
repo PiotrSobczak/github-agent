@@ -58,10 +58,10 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 
 	rb := mock_agentk2kas_router.NewMockRegistrationBuilder(ctrl)
 	rb.EXPECT().
-		RegisterTunnels(gomock.Any(), gomock.Any()).
+		Register(gomock.Any(), gomock.Any()).
 		AnyTimes() // may be 0 if incoming connections arrive before tunnel connections
 	rb.EXPECT().
-		UnregisterTunnels(gomock.Any()).
+		Unregister(gomock.Any()).
 		AnyTimes()
 	rb.EXPECT().
 		Do(gomock.Any()).
