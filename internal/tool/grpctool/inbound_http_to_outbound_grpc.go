@@ -246,8 +246,9 @@ func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutbound(outboundClient HTTPReq
 }
 
 func (x *InboundHTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestClient, body io.Reader) *ErrResp {
-	buffer := memz.Get32k()
-	defer memz.Put32k(buffer)
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
 	for {
 		n, readErr := body.Read(buffer)
 		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
@@ -362,8 +363,9 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Reader) error {
-	buffer := memz.Get32k()
-	defer memz.Put32k(buffer)
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
 	for {
 		n, readErr := inboundStream.Read(buffer)
 		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded

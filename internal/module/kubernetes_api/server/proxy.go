@@ -631,9 +631,9 @@ func (p *kubernetesAPIProxy) writeErrorResponse(log *slog.Logger, agentID int64)
 			Reason:  code2reason[errResp.StatusCode], // if mapping is not present, then "" means metav1.StatusReasonUnknown
 			Code:    errResp.StatusCode,
 		}
-		buf := memz.Get32k() // use a temporary buffer to segregate I/O errors and encoding errors
-		defer memz.Put32k(buf)
-		buf = buf[:0] // don't care what's in the buf, start writing from the start
+		bp := memz.Get32k() // use a temporary buffer to segregate I/O errors and encoding errors
+		defer memz.Put32k(bp)
+		buf := (*bp)[:0] // don't care what's in the buf, start writing from the start
 		b := bytes.NewBuffer(buf)
 		err = info.Serializer.Encode(s, b) // encoding errors
 		if err != nil {

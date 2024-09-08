@@ -261,8 +261,9 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 		return x.handleIOError("SendMsg(HttpResponse_Header) failed", err)
 	}
 
-	buffer := memz.Get32k()
-	defer memz.Put32k(buffer)
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
 	for {
 		n, readErr := resp.Body.Read(buffer)
 		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
@@ -288,8 +289,9 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 }
 
 func (x *InboundGRPCToOutboundHTTP) sendUpgradeResponseStream(inbound InboundGRPCToOutboundHTTPStream, upgradeConn *bufio.Reader) error {
-	buffer := memz.Get32k()
-	defer memz.Put32k(buffer)
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
 	for {
 		n, readErr := upgradeConn.Read(buffer)
 		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
