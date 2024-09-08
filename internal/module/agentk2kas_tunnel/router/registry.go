@@ -219,9 +219,8 @@ func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 		}
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
-		// NOTE: this is temporary set from Debug to Info in the scope of
-		// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/585
-		r.log.Info("Registering agent tunnel and immediately found request to satisfy", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+		r.log.Debug("Registering agent tunnel and immediately found request to satisfy",
+			logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
 
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
