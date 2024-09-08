@@ -106,20 +106,20 @@ func setupConnManager(t *testing.T) (*ConnectionManager, *[]*mockConnection, *sy
 		assert.Zero(t, cm.activeConnections)
 		assert.Empty(t, cm.connections)
 		for _, c := range conns {
-			assert.EqualValues(t, 1, c.runCalled)
-			assert.EqualValues(t, 1, c.stopped)
+			assert.EqualValues(t, 1, c.runCalled.Load())
+			assert.EqualValues(t, 1, c.stopped.Load())
 		}
 	})
 	return cm, &conns, &mu
 }
 
 type mockConnection struct {
-	runCalled, stopped int32
+	runCalled, stopped atomic.Int32
 	onActive, onIdle   func(ConnectionInterface)
 }
 
 func (m *mockConnection) Run(attemptCtx, pollCtx context.Context) {
-	defer atomic.AddInt32(&m.stopped, 1)
-	atomic.AddInt32(&m.runCalled, 1)
+	defer m.stopped.Add(1)
+	m.runCalled.Add(1)
 	<-pollCtx.Done()
 }
