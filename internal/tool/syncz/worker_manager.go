@@ -6,7 +6,6 @@ import (
 	"log/slog"
 
 	"google.golang.org/protobuf/proto"
-	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 type WorkSource[ID comparable, C any] struct {
@@ -48,16 +47,19 @@ func (m *WorkerManager[ID, C]) startNewWorker(source WorkSource[ID, C]) {
 	// Synchronously call from the original goroutine to avoid calling the factory concurrently.
 	worker := m.workerFactory.New(source)
 	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
 	holder := &workerHolder[ID, C]{
 		src:  source,
+		done: done,
 		stop: cancel,
 	}
-	holder.wg.StartWithContext(ctx, func(ctx context.Context) {
+	go func() {
+		defer close(done)
 		if oldHolder != nil {
 			m.log.Info("Stopping worker", m.fld(id))
 			oldHolder.stop()
 			m.log.Info("Waiting for worker to stop", m.fld(id))
-			oldHolder.wg.Wait()
+			<-oldHolder.done
 			m.log.Info("Worker stopped", m.fld(id))
 			select {
 			case <-ctx.Done():
@@ -68,14 +70,13 @@ func (m *WorkerManager[ID, C]) startNewWorker(source WorkSource[ID, C]) {
 		}
 		m.log.Info("Starting worker", m.fld(id))
 		worker.Run(ctx)
-	})
+	}()
 	m.workers[id] = holder
 }
 
 func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) error {
 	newSetOfSources := make(map[ID]struct{}, len(sources))
 	var sourcesToStartWorkersFor []WorkSource[ID, C]
-	var workersToStop []*workerHolder[ID, C] //nolint:prealloc
 
 	// Collect sources without workers or with updated configuration.
 	for _, source := range sources {
@@ -98,18 +99,20 @@ func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) e
 	}
 
 	// Stop workers for sources which have been removed from the list.
+	// Also, remove old workers that have stopped.
 	for sourceID, holder := range m.workers {
+		select {
+		case <-holder.done:
+			delete(m.workers, sourceID)
+			continue
+		default:
+		}
 		if _, ok := newSetOfSources[sourceID]; ok {
 			continue
 		}
-		workersToStop = append(workersToStop, holder)
-	}
-
-	// Tell workers that should be stopped to stop.
-	for _, holder := range workersToStop {
-		m.log.Info("Stopping worker", m.fld(holder.src.ID))
+		m.log.Info("Stopping worker", m.fld(sourceID))
 		holder.stop()
-		delete(m.workers, holder.src.ID)
+		// Don't immediately delete stopped workers so that Wait() can wait for them to stop.
 	}
 
 	// Start new workers for new sources or because of updated configuration.
@@ -121,18 +124,18 @@ func (m *WorkerManager[ID, C]) ApplyConfiguration(sources []WorkSource[ID, C]) e
 
 // Stop tells all workers to stop. It does not wait for workers to stop. Use Wait() for that.
 func (m *WorkerManager[ID, C]) Stop() {
-	for _, holder := range m.workers {
-		m.log.Info("Stopping worker", m.fld(holder.src.ID))
+	for sourceID, holder := range m.workers {
+		m.log.Info("Stopping worker", m.fld(sourceID))
 		holder.stop()
 	}
 }
 
 // Wait waits for all workers to stop.
 func (m *WorkerManager[ID, C]) Wait() {
-	for _, holder := range m.workers {
-		m.log.Info("Waiting for worker to stop", m.fld(holder.src.ID))
-		holder.wg.Wait()
-		m.log.Info("Worker stopped", m.fld(holder.src.ID))
+	for sourceID, holder := range m.workers {
+		m.log.Info("Waiting for worker to stop", m.fld(sourceID))
+		<-holder.done
+		m.log.Info("Worker stopped", m.fld(sourceID))
 	}
 	// Clear the workers map to allow for a proper restart of the workers.
 	clear(m.workers)
@@ -145,6 +148,6 @@ func (m *WorkerManager[ID, C]) StopAndWait() {
 
 type workerHolder[ID comparable, C any] struct {
 	src  WorkSource[ID, C]
-	wg   wait.Group
+	done <-chan struct{}
 	stop context.CancelFunc
 }
