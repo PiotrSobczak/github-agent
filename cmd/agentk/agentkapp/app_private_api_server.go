@@ -200,7 +200,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 			MinTime:             20 * time.Second,
 			PermitWithoutStream: true,
 		}),
-		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
+		grpc.ForceServerCodecV2(grpctool.RawCodecWithProtoFallback{}),
 		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 	server := grpc.NewServer(append(sharedOpts, credsOpt...)...)

@@ -13,6 +13,7 @@ import (
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -124,13 +125,16 @@ func (t *TunnelImpl) forwardStream(log *slog.Logger, rpcAPI modshared.RPCAPI, in
 				}
 				return status.Error(codes.Canceled, "read from incoming stream"), err
 			}
+			data := frame.Data.MaterializeToBuffer(mem.DefaultBufferPool())
+			frame.Data.Free() // No longer needed, free ASAP.
 			err = t.Tunnel.Send(&rpc.ConnectResponse{
 				Msg: &rpc.ConnectResponse_Message{
 					Message: &rpc.Message{
-						Data: frame.Data,
+						Data: data.ReadOnlyData(),
 					},
 				},
 			})
+			data.Free() // No longer needed, free ASAP.
 			if err != nil {
 				err = rpcAPI.HandleIOError(log, "Send(ConnectResponse_Message)", err)
 				return err, err

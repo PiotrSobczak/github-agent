@@ -18,7 +18,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
-	"google.golang.org/grpc/encoding/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
@@ -40,7 +39,6 @@ var (
 
 	// tunnelReadySentinelError is a sentinel error value to make stream visitor exit early.
 	tunnelReadySentinelError = errors.New("")
-	protoCodec               = encoding.GetCodec(proto.Name)
 )
 
 type connAttempt struct {
@@ -51,7 +49,7 @@ type ReadyGateway struct {
 	URL          string
 	Stream       grpc.ClientStream
 	StreamCancel context.CancelFunc
-	Codec        encoding.Codec
+	Codec        encoding.CodecV2
 }
 
 // PollGatewayURLsCallback is called periodically with found gateway tunserver URLs for a particular agent id.
@@ -305,7 +303,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 			URL:          gatewayURL,
 			Stream:       gatewayStream,
 			StreamCancel: cancel,
-			Codec:        protoCodec,
+			Codec:        grpctool.ProtoCodec,
 		}
 		select {
 		case <-attemptCtx.Done():

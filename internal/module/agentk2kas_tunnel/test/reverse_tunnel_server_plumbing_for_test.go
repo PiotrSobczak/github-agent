@@ -142,7 +142,7 @@ func serverConstructInternalServer(ctx context.Context, log *slog.Logger) *grpc.
 	}
 	return grpc.NewServer(
 		grpc.StatsHandler(sh),
-		grpc.ForceServerCodec(grpctool.RawCodec{}),
+		grpc.ForceServerCodecV2(grpctool.RawCodec{}),
 		grpc.ChainStreamInterceptor(
 			modshared.StreamRPCAPIInterceptor(factory),
 		),

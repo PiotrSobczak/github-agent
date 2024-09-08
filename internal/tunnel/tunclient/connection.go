@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -99,7 +100,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 			c.OnActive(c)
 			outgoingCtx := metadata.NewOutgoingContext(ctx, c.PrepareMetadata(reqInfo.Metadata()))
 			clientStream, err = c.OwnServerConn.NewStream(outgoingCtx, &proxyStreamDesc, reqInfo.MethodName,
-				grpc.ForceCodec(grpctool.RawCodec{}),
+				grpc.ForceCodecV2(grpctool.RawCodec{}),
 			)
 			if err != nil {
 				return fmt.Errorf("NewStream(): %w", err)
@@ -116,7 +117,7 @@ func (c *Connection) attempt(ctx context.Context) (retErr error) {
 		}),
 		grpctool.WithCallback(messageNumber, func(message *rpc.Message) error {
 			err = clientStream.SendMsg(&grpctool.RawFrame{
-				Data: message.Data,
+				Data: mem.BufferSlice{mem.SliceBuffer(message.Data)},
 			})
 			if err != nil {
 				if err == io.EOF { //nolint:errorlint
@@ -188,13 +189,16 @@ func pipeClientIntoTunnel(tunnel grpc.BidiStreamingClient[rpc.ConnectRequest, rp
 			}
 			return sendErrorToTunnel(recvErr, tunnel)
 		}
+		data := frame.Data.MaterializeToBuffer(mem.DefaultBufferPool())
+		frame.Data.Free() // No longer needed, free ASAP.
 		err = tunnel.Send(&rpc.ConnectRequest{
 			Msg: &rpc.ConnectRequest_Message{
 				Message: &rpc.Message{
-					Data: frame.Data,
+					Data: data.ReadOnlyData(),
 				},
 			},
 		})
+		data.Free() // No longer needed, free ASAP.
 		if err != nil {
 			if err == io.EOF { //nolint:errorlint
 				return nil // the other goroutine will receive the error in RecvMsg()
