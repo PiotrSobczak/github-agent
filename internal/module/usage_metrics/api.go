@@ -49,20 +49,19 @@ type Counter interface {
 }
 
 type counter struct {
-	// n is the first element in an allocated struct to ensure 64 bit alignment for atomic access.
-	n int64
+	n atomic.Int64
 }
 
 func (c *counter) Inc() {
-	atomic.AddInt64(&c.n, 1)
+	c.n.Add(1)
 }
 
 func (c *counter) get() int64 {
-	return atomic.LoadInt64(&c.n)
+	return c.n.Load()
 }
 
 func (c *counter) subtract(n int64) {
-	atomic.AddInt64(&c.n, -n)
+	c.n.Add(-n)
 }
 
 type UsageTrackerRegisterer interface {

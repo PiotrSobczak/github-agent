@@ -44,15 +44,15 @@ type ProbeRegistry struct {
 }
 
 type toggleValue struct {
-	value int32
+	value atomic.Int32
 }
 
 func (t *toggleValue) SetTrue() {
-	atomic.StoreInt32(&t.value, 1)
+	t.value.Store(1)
 }
 
 func (t *toggleValue) True() bool {
-	return atomic.LoadInt32(&t.value) == 1
+	return t.value.Load() == 1
 }
 
 func (p *ProbeRegistry) RegisterLivenessProbe(key string, probe Probe) {
