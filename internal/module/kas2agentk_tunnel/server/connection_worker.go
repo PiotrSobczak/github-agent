@@ -186,7 +186,10 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 	if j := w.agent.GetJwt(); j != nil {
 		jwtSecret, decodeErr := base64.StdEncoding.DecodeString(j.PrivateKey)
 		if decodeErr != nil {
-			return nil, fmt.Errorf("decode agent JWT token: %w", decodeErr)
+			return nil, fmt.Errorf("decode agent JWT private key: %w", decodeErr)
+		}
+		if len(jwtSecret) != ed25519.SeedSize {
+			return nil, fmt.Errorf("invalid agent JWT private key length: %d", len(jwtSecret))
 		}
 		opts = append(opts, grpc.WithPerRPCCredentials(&grpctool.JWTCredentials{
 			SigningMethod: jwt.SigningMethodEdDSA,
