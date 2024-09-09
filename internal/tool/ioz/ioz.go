@@ -8,6 +8,8 @@ import (
 	"io"
 	"log/slog"
 	"os"
+
+	"google.golang.org/grpc/mem"
 )
 
 const (
@@ -16,6 +18,8 @@ const (
 	hmacSHA256MinKeySize = sha256.Size
 	// hmacSHA256MaxKeySize is the maximum HMAC SHA256 key size that is not hashed into 32 bytes.
 	hmacSHA256MaxKeySize = sha256.BlockSize
+
+	readAllBufSize = 32 * 1024
 )
 
 // DiscardData discards up to 8KiB of data from r.
@@ -57,4 +61,70 @@ func LoadBase64Secret(log *slog.Logger, filename string, minLen, maxLen int) ([]
 	}
 
 	return decodedAuthSecret[:n], nil
+}
+
+// ReadAll reads from the reader until io.EOF or an error.
+// Returns the read data as a slice of buffers or an error.
+func ReadAll(r io.Reader) (mem.BufferSlice, error) {
+	return ReadAllWithPool(r, mem.DefaultBufferPool())
+}
+
+func ReadAllWithPool(r io.Reader, pool mem.BufferPool) (mem.BufferSlice, error) {
+	var result mem.BufferSlice
+	wt, ok := r.(io.WriterTo)
+	if ok {
+		// This is more optimal since wt knows the size of chunks it wants to write and, hence, we can allocate
+		// buffers of an optimal size to fit them. E.g. might be a single big chunk, and we wouldn't chop it into pieces.
+		w := mem.NewWriter(&result, pool)
+		_, err := wt.WriteTo(w)
+		if err != nil {
+			result.Free() // free any written buffers
+			return nil, err
+		}
+		return result, nil
+	}
+	for {
+		buf := pool.Get(readAllBufSize)
+		// We asked for 32KiB but may have been given a bigger buffer. Use all of it if that's the case.
+		*buf = (*buf)[:cap(*buf)]
+		usedCap := 0
+		for {
+			n, err := r.Read((*buf)[usedCap:])
+			usedCap += n
+			if err != nil {
+				if err == io.EOF {
+					if usedCap == 0 {
+						// Nothing in this buf, put it back
+						pool.Put(buf)
+					} else {
+						*buf = (*buf)[:usedCap]
+						buffer := mem.NewBuffer(buf, pool)
+						result = append(result, buffer)
+					}
+					return result, nil
+				}
+				pool.Put(buf)
+				result.Free()
+				return nil, err
+			}
+			if len(*buf) == usedCap {
+				buffer := mem.NewBuffer(buf, pool)
+				result = append(result, buffer)
+				break // grab a new buf from pool
+			}
+		}
+	}
+}
+
+// ReadAllFunc fully reads the reader and passes the data to the callback.
+// Callback must not retain the buffer or any portion of it.
+func ReadAllFunc(r io.Reader, f func([]byte) error) error {
+	bs, err := ReadAll(r)
+	if err != nil {
+		return fmt.Errorf("read all: %w", err)
+	}
+	data := bs.MaterializeToBuffer(mem.DefaultBufferPool())
+	bs.Free()
+	defer data.Free()
+	return f(data.ReadOnlyData())
 }

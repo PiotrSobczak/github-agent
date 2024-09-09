@@ -2,11 +2,11 @@ package gitlab
 
 import (
 	"fmt"
-	"io"
 	"net/http"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -96,19 +96,18 @@ func DefaultErrorHandlerWithReason(resp *http.Response) error {
 		return e
 	}
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		e.Reason = fmt.Sprintf("<unknown reason: unable to read response body: %s>", err)
-		return e
-	}
-
 	var message DefaultApiError
-	err = protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(body, &message)
+	err := ioz.ReadAllFunc(resp.Body, func(body []byte) error {
+		err := protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(body, &message)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
 	if err != nil {
 		e.Reason = fmt.Sprintf("<unknown reason: %s>", err)
 		return e
 	}
-
 	e.Reason = message.Message
 	return e
 }
@@ -125,11 +124,13 @@ func handleOkResponse(h func(v prototool.Validator, body []byte) error, errHandl
 			if !httpz.IsContentType(contentType, "application/json") {
 				return fmt.Errorf("unexpected %s in response: %q", httpz.ContentTypeHeader, contentType)
 			}
-			body, err := io.ReadAll(resp.Body)
+			err = ioz.ReadAllFunc(resp.Body, func(body []byte) error {
+				return h(v, body)
+			})
 			if err != nil {
-				return fmt.Errorf("response body read: %w", err)
+				return fmt.Errorf("response body: %w", err)
 			}
-			return h(v, body)
+			return nil
 		default: // Unexpected status
 			return errHandler(resp)
 		}

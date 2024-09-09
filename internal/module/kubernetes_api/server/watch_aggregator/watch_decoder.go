@@ -21,6 +21,7 @@ package watch_aggregator //nolint:stylecheck
 import (
 	"io"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -55,16 +56,13 @@ type watchErrorDecoder struct {
 }
 
 func (d *watchErrorDecoder) decode() (runtime.Object, error) {
-	b, err := io.ReadAll(d.r)
-	if err != nil {
-		return nil, err
-	}
-	o, err := runtime.Decode(serializer, b)
-	if err != nil {
-		return nil, err
-	}
-	return o, nil
-
+	var err error
+	var o runtime.Object
+	err = ioz.ReadAllFunc(d.r, func(data []byte) error {
+		o, err = runtime.Decode(serializer, data)
+		return err
+	})
+	return o, err
 }
 
 type unstructuredCreater struct {

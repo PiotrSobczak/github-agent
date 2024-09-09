@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"sync/atomic"
@@ -16,6 +15,7 @@ import (
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
@@ -408,19 +408,19 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
-	body, err := io.ReadAll(resp.Body)
+	var bodyLen int
+	err = ioz.ReadAllFunc(resp.Body, func(body []byte) error {
+		bodyLen = len(body)
+		responsePayload = newResponsePayloadWithDefaultSettings()
+		return json.Unmarshal(body, responsePayload)
+	})
 	if err != nil {
-		return nil, fmt.Errorf("error reading response body: %w", err)
-	}
-
-	responsePayload = newResponsePayloadWithDefaultSettings()
-	if err = json.Unmarshal(body, &responsePayload); err != nil {
-		return nil, fmt.Errorf("error parsing response body: %w", err)
+		return nil, fmt.Errorf("response body: %w", err)
 	}
 
 	r.log.Debug(
 		"Read body from the Rails API",
-		logz.PayloadSizeInBytes(len(body)),
+		logz.PayloadSizeInBytes(bodyLen),
 		logz.WorkspaceDataCount(len(responsePayload.WorkspaceRailsInfos)),
 	)
 
