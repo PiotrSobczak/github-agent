@@ -114,7 +114,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	traceContextProp := propagation.TraceContext{} // only want trace id, not baggage from external clients/agents
 	sharedOpts := []grpc.ServerOption{
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(ot.tp),
+			otelgrpc.WithTracerProvider(ot.MaybeTraceProvider(ot.grpcServerTracing)),
 			otelgrpc.WithMeterProvider(ot.mp),
 			otelgrpc.WithPropagators(traceContextProp),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
