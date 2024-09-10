@@ -30,6 +30,7 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
@@ -69,6 +70,7 @@ type connWorker struct {
 	streamClientProm     grpc.StreamClientInterceptor
 	unaryClientProm      grpc.UnaryClientInterceptor
 	validator            prototool.Validator
+	grpcClientTracing    bool
 }
 
 func (w *connWorker) Run(ctx context.Context) {
@@ -144,10 +146,16 @@ func (w *connWorker) constructAgentConnection() (*grpc.ClientConn, error) {
 		return nil, fmt.Errorf("unsupported scheme in agent URL: %q", u.Scheme)
 	}
 
+	var tp trace.TracerProvider
+	if w.grpcClientTracing {
+		tp = w.tp
+	} else {
+		tp = noop.NewTracerProvider()
+	}
 	opts := []grpc.DialOption{
 		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
-			otelgrpc.WithTracerProvider(w.tp),
+			otelgrpc.WithTracerProvider(tp),
 			otelgrpc.WithMeterProvider(w.mp),
 			otelgrpc.WithPropagators(w.p),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),

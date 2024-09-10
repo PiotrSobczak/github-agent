@@ -244,7 +244,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				Code:   http.StatusUnauthorized,
 			}
 			actualStatus := readStatus(t, resp)
-			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message+". Trace ID: "))
+			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message))
 			assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 		})
 	}
@@ -306,7 +306,7 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 				Code:   int32(tc.expectedHTTPStatus),
 			}
 			actualStatus := readStatus(t, resp)
-			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message+". Trace ID: "))
+			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message))
 			assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 		})
 	}
@@ -392,7 +392,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			}
 			assertCORSHeaders(t, resp.Header)
 			actualStatus := readStatus(t, resp)
-			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message+". Trace ID: "))
+			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message))
 			assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 		})
 	}
@@ -812,7 +812,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 				Code:   http.StatusBadGateway,
 			},
 			expectedStatusCode:    http.StatusBadGateway,
-			expectedMessagePrefix: "GitLab Agent Server: HTTP->gRPC: bad server response: redirects are not allowed. Trace ID: ",
+			expectedMessagePrefix: "GitLab Agent Server: HTTP->gRPC: bad server response: redirects are not allowed",
 		}
 	}
 
@@ -1394,6 +1394,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		serverName:               "sv1",
 		serverVia:                "gRPC/1.0 sv1",
 		urlPathPrefix:            urlPathPrefix,
+		httpServerTracing:        true,
 	}
 	listener := grpctool.NewDialListener()
 	var wg wait.Group

@@ -85,14 +85,15 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			apiDescriptor: sync.OnceValue(func() *info.APIDescriptor {
 				return tunclient.APIDescriptor(config.AgentServer)
 			}),
-			agentConnPool:    f.AgentConnPool,
-			agentServerConn:  f.AgentInMemServerConn,
-			tp:               config.TraceProvider,
-			mp:               config.MeterProvider,
-			p:                config.TracePropagator,
-			streamClientProm: config.StreamClientProm,
-			unaryClientProm:  config.UnaryClientProm,
-			validator:        config.Validator,
+			agentConnPool:     f.AgentConnPool,
+			agentServerConn:   f.AgentInMemServerConn,
+			tp:                config.TraceProvider,
+			mp:                config.MeterProvider,
+			p:                 config.TracePropagator,
+			streamClientProm:  config.StreamClientProm,
+			unaryClientProm:   config.UnaryClientProm,
+			validator:         config.Validator,
+			grpcClientTracing: config.GRPCClientTracing,
 		},
 	}, nil
 }

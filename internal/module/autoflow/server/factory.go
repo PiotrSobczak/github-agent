@@ -72,8 +72,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			//KeepAlivePermitWithoutStream: false,
 			//MaxPayloadSize:               0,
 			DialOptions: []grpc.DialOption{
-				grpc.WithStatsHandler(otelgrpc.NewServerHandler(
-					otelgrpc.WithTracerProvider(config.TraceProvider),
+				grpc.WithStatsHandler(otelgrpc.NewClientHandler(
+					otelgrpc.WithTracerProvider(config.MaybeTraceProvider(config.GRPCClientTracing)),
 					otelgrpc.WithMeterProvider(config.MeterProvider),
 					otelgrpc.WithPropagators(config.TracePropagator),
 					otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
@@ -134,7 +134,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				ForceAttemptHTTP2:     true,
 			},
 			otelhttp.WithPropagators(config.TracePropagator),
-			otelhttp.WithTracerProvider(config.TraceProvider),
+			otelhttp.WithTracerProvider(config.MaybeTraceProvider(config.HTTPClientTracing)),
 			otelhttp.WithMeterProvider(config.MeterProvider),
 		),
 		TaskQueue: kasWorkerTaskQueue,

@@ -19,6 +19,7 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/grpc"
 )
 
@@ -82,6 +83,19 @@ type Config struct {
 	// List of available GitLab Releases Information
 	GitLabReleasesList []string
 	Validator          prototool.Validator
+
+	// Tracing enabled flags
+	HTTPServerTracing bool
+	HTTPClientTracing bool
+	GRPCServerTracing bool
+	GRPCClientTracing bool
+}
+
+func (c *Config) MaybeTraceProvider(flag bool) trace.TracerProvider {
+	if flag {
+		return c.TraceProvider
+	}
+	return noop.NewTracerProvider()
 }
 
 // API provides the API for the module to use.

@@ -36,15 +36,16 @@ type connWorkerFactory struct {
 	jwtIssuer            string
 	connectionPollConfig retry.PollConfigFactory
 	// apiDescriptor returns the APIDescriptor for the gRPC server agents can talk to via the reverse tunnel.
-	apiDescriptor    func() *info.APIDescriptor
-	agentConnPool    AgentConnPool
-	agentServerConn  grpc.ClientConnInterface
-	tp               trace.TracerProvider
-	mp               otelmetric.MeterProvider
-	p                propagation.TextMapPropagator
-	streamClientProm grpc.StreamClientInterceptor
-	unaryClientProm  grpc.UnaryClientInterceptor
-	validator        prototool.Validator
+	apiDescriptor     func() *info.APIDescriptor
+	agentConnPool     AgentConnPool
+	agentServerConn   grpc.ClientConnInterface
+	tp                trace.TracerProvider
+	mp                otelmetric.MeterProvider
+	p                 propagation.TextMapPropagator
+	streamClientProm  grpc.StreamClientInterceptor
+	unaryClientProm   grpc.UnaryClientInterceptor
+	validator         prototool.Validator
+	grpcClientTracing bool
 }
 
 func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent]) syncz.Worker {
@@ -69,5 +70,6 @@ func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent
 		streamClientProm:     w.streamClientProm,
 		unaryClientProm:      w.unaryClientProm,
 		validator:            w.validator,
+		grpcClientTracing:    w.grpcClientTracing,
 	}
 }

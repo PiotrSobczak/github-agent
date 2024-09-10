@@ -152,6 +152,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			listenerGracePeriod:      listenCfg.ListenGracePeriod.AsDuration(),
 			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
 			gitlabReleasesList:       config.GitLabReleasesList,
+			httpServerTracing:        config.HTTPServerTracing,
 		},
 		listener: listener,
 	}
