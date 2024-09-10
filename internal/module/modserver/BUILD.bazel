@@ -49,6 +49,7 @@ go_library(
         "@io_opentelemetry_go_otel//propagation",
         "@io_opentelemetry_go_otel_metric//:metric",
         "@io_opentelemetry_go_otel_trace//:trace",
+        "@io_opentelemetry_go_otel_trace//noop",
         "@org_golang_google_grpc//:grpc",
     ],
 )

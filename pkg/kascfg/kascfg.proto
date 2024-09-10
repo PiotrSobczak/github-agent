@@ -74,6 +74,12 @@ message TracingCF {
   // Supported protocols are: http, https. Traces are protobuf encoded.
   // Example: https://localhost:4317/traces/foo/bar
   optional string otlp_legacy_endpoint = 5 [json_name = "otlp_legacy_endpoint", (buf.validate.field).string.min_bytes = 1];
+
+  bool http_server_enabled = 6 [json_name = "http_server_enabled"];
+  bool http_client_enabled = 7 [json_name = "http_client_enabled"];
+  bool grpc_server_enabled = 8 [json_name = "grpc_server_enabled"];
+  bool grpc_client_enabled = 9 [json_name = "grpc_client_enabled"];
+  bool redis_enabled = 10 [json_name = "redis_enabled"];
 }
 
 enum log_level_enum {

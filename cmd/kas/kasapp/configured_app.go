@@ -126,6 +126,20 @@ type obsTools struct {
 	unaryProm        grpc.UnaryServerInterceptor
 	streamClientProm grpc.StreamClientInterceptor
 	unaryClientProm  grpc.UnaryClientInterceptor
+
+	// Tracing enabled flags
+	httpServerTracing bool
+	httpClientTracing bool
+	grpcServerTracing bool
+	grpcClientTracing bool
+	redisTracing      bool
+}
+
+func (ot *obsTools) MaybeTraceProvider(flag bool) trace.TracerProvider {
+	if flag {
+		return ot.tp
+	}
+	return noop.NewTracerProvider()
 }
 
 type ConfiguredApp struct {
@@ -364,6 +378,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			ProbeRegistry:      ot.probeRegistry,
 			GitLabReleasesList: cmd.GitLabReleasesList,
 			Validator:          a.Validator,
+			HTTPServerTracing:  ot.httpServerTracing,
+			HTTPClientTracing:  ot.httpClientTracing,
+			GRPCServerTracing:  ot.grpcServerTracing,
+			GRPCClientTracing:  ot.grpcClientTracing,
 		}
 	}
 	// Start things up. Layers are shut down in reverse order.
@@ -886,20 +904,28 @@ func (a *ConfiguredApp) constructObservabilityTools(ctx context.Context) (ot *ob
 	}
 	defer callOnError(tpStop, &retErr)
 
+	// may be nil
+	tracing := a.Configuration.Observability.Tracing
+
 	return &obsTools{
-			probeRegistry:    observability.NewProbeRegistry(),
-			reg:              reg,
-			tracer:           tp.Tracer(kasTracerName),
-			meter:            dm,
-			tp:               tp,
-			mp:               mp,
-			p:                p,
-			ssh:              ssh,
-			csh:              csh,
-			streamProm:       srvProm.StreamServerInterceptor(),
-			unaryProm:        srvProm.UnaryServerInterceptor(),
-			streamClientProm: clientProm.StreamClientInterceptor(),
-			unaryClientProm:  clientProm.UnaryClientInterceptor(),
+			probeRegistry:     observability.NewProbeRegistry(),
+			reg:               reg,
+			tracer:            tp.Tracer(kasTracerName),
+			meter:             dm,
+			tp:                tp,
+			mp:                mp,
+			p:                 p,
+			ssh:               ssh,
+			csh:               csh,
+			streamProm:        srvProm.StreamServerInterceptor(),
+			unaryProm:         srvProm.UnaryServerInterceptor(),
+			streamClientProm:  clientProm.StreamClientInterceptor(),
+			unaryClientProm:   clientProm.UnaryClientInterceptor(),
+			httpServerTracing: tracing.GetHttpServerEnabled(),
+			httpClientTracing: tracing.GetHttpClientEnabled(),
+			grpcServerTracing: tracing.GetGrpcServerEnabled(),
+			grpcClientTracing: tracing.GetGrpcClientEnabled(),
+			redisTracing:      tracing.GetRedisEnabled(),
 		}, func() error {
 			return errors.Join(
 				mpStop(),
