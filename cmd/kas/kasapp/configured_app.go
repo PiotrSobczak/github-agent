@@ -740,7 +740,7 @@ func (a *ConfiguredApp) constructRedisClient(ot *obsTools) (rueidis.Client, erro
 	}
 	// Instrument Redis client with tracing and metrics.
 	return rueidisotel.NewClient(opts,
-		rueidisotel.WithTracerProvider(ot.tp),
+		rueidisotel.WithTracerProvider(ot.MaybeTraceProvider(ot.redisTracing)),
 		rueidisotel.WithMeterProvider(ot.mp),
 	)
 }
