@@ -618,7 +618,7 @@ func (a *ConfiguredApp) constructGitalyPool(ot *obsTools) (*client.Pool, error) 
 			grpc.WithUserAgent(kasServerName()),
 			grpc.WithStatsHandler(ot.csh),
 			grpc.WithStatsHandler(otelgrpc.NewClientHandler(
-				otelgrpc.WithTracerProvider(ot.tp),
+				otelgrpc.WithTracerProvider(ot.MaybeTraceProvider(ot.grpcClientTracing)),
 				otelgrpc.WithMeterProvider(ot.mp),
 				otelgrpc.WithPropagators(ot.p),
 				otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),

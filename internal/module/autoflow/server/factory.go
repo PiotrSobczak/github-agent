@@ -73,7 +73,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			//MaxPayloadSize:               0,
 			DialOptions: []grpc.DialOption{
 				grpc.WithStatsHandler(otelgrpc.NewServerHandler(
-					otelgrpc.WithTracerProvider(config.TraceProvider),
+					otelgrpc.WithTracerProvider(config.MaybeTraceProvider(config.GRPCClientTracing)),
 					otelgrpc.WithMeterProvider(config.MeterProvider),
 					otelgrpc.WithPropagators(config.TracePropagator),
 					otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
