@@ -741,6 +741,21 @@
                 },
                 "otlp_legacy_endpoint": {
                     "type": "string"
+                },
+                "http_server_enabled": {
+                    "type": "boolean"
+                },
+                "http_client_enabled": {
+                    "type": "boolean"
+                },
+                "grpc_server_enabled": {
+                    "type": "boolean"
+                },
+                "grpc_client_enabled": {
+                    "type": "boolean"
+                },
+                "redis_enabled": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
