@@ -38,6 +38,7 @@ import (
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -137,6 +138,7 @@ type kubernetesAPIProxy struct {
 	listenerGracePeriod time.Duration
 	shutdownGracePeriod time.Duration
 	gitlabReleasesList  []string
+	httpServerTracing   bool
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -146,8 +148,14 @@ func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) err
 		defer auxCancel()
 		p.proxy(auxCtx, w, r)
 	})
+	var tp trace.TracerProvider
+	if p.httpServerTracing {
+		tp = p.traceProvider
+	} else {
+		tp = noop.NewTracerProvider()
+	}
 	handler = otelhttp.NewHandler(handler, "k8s-proxy",
-		otelhttp.WithTracerProvider(p.traceProvider),
+		otelhttp.WithTracerProvider(tp),
 		otelhttp.WithPropagators(p.tracePropagator),
 		otelhttp.WithMeterProvider(p.meterProvider),
 		otelhttp.WithPublicEndpoint(),
