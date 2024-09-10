@@ -12,10 +12,11 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
-	"go.opentelemetry.io/otel"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 )
 
 const (
@@ -102,9 +103,9 @@ func applyClientOptions(opts []ClientOption) clientConfig {
 			ResponseHeaderTimeout: 20 * time.Second,
 			ForceAttemptHTTP2:     true,
 		},
-		tracePropagator: otel.GetTextMapPropagator(),
-		traceProvider:   otel.GetTracerProvider(),
-		meterProvider:   otel.GetMeterProvider(),
+		tracePropagator: propagation.NewCompositeTextMapPropagator(), // noop
+		traceProvider:   noop.NewTracerProvider(),                    // noop
+		meterProvider:   metricnoop.NewMeterProvider(),               // noop
 		userAgent:       "",
 		validator:       prototool.NopValidator{},
 	}
