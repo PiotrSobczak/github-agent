@@ -134,7 +134,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				ForceAttemptHTTP2:     true,
 			},
 			otelhttp.WithPropagators(config.TracePropagator),
-			otelhttp.WithTracerProvider(config.TraceProvider),
+			otelhttp.WithTracerProvider(config.MaybeTraceProvider(config.HTTPClientTracing)),
 			otelhttp.WithMeterProvider(config.MeterProvider),
 		),
 		TaskQueue: kasWorkerTaskQueue,

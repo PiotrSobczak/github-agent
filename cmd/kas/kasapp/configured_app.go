@@ -537,7 +537,7 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 				ForceAttemptHTTP2:     true,
 			},
 			otelhttp.WithPropagators(ot.p),
-			otelhttp.WithTracerProvider(ot.tp),
+			otelhttp.WithTracerProvider(ot.MaybeTraceProvider(ot.httpClientTracing)),
 			otelhttp.WithMeterProvider(ot.mp),
 		),
 	})
@@ -586,7 +586,7 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 		gitLabURL,
 		decodedAuthSecret,
 		gitlab.WithTextMapPropagator(ot.p),
-		gitlab.WithTracerProvider(ot.tp),
+		gitlab.WithTracerProvider(ot.MaybeTraceProvider(ot.httpClientTracing)),
 		gitlab.WithMeterProvider(ot.mp),
 		gitlab.WithUserAgent(kasServerName()),
 		gitlab.WithTLSConfig(clientTLSConfig),
