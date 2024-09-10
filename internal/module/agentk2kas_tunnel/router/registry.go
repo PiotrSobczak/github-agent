@@ -82,7 +82,7 @@ func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, meter
 }
 
 func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
-	_, span := r.tracer.Start(ctx, "registryStripe.FindTunnel", trace.WithSpanKind(trace.SpanKindInternal))
+	_, span := r.tracer.Start(ctx, "Registry.FindTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	// Buffer 1 to not block on send when a tunnel is found before find request is registered.
@@ -139,7 +139,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 
 func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	ctx := server.Context()
-	_, span := r.tracer.Start(ctx, "registryStripe.HandleTunnel", trace.WithSpanKind(trace.SpanKindServer))
+	_, span := r.tracer.Start(ctx, "Registry.HandleTunnel", trace.WithSpanKind(trace.SpanKindServer))
 	defer span.End() // we don't add the returned error to the span as it's added by the gRPC OTEL stats handler already.
 
 	recv, err := server.Recv()
@@ -279,7 +279,7 @@ func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {
 }
 
 func (r *Registry) onTunnelDone(ctx context.Context, tun *tunserver.TunnelImpl) {
-	_, span := r.tracer.Start(ctx, "registryStripe.onTunnelDone", trace.WithSpanKind(trace.SpanKindInternal))
+	_, span := r.tracer.Start(ctx, "Registry.onTunnelDone", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	r.mu.Lock()
