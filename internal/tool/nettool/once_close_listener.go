@@ -13,15 +13,16 @@ var (
 // multiple Close calls.
 type OnceCloseListener struct {
 	net.Listener
-	once     sync.Once
-	closeErr error
+	mu     sync.Mutex
+	closed bool
 }
 
 func (oc *OnceCloseListener) Close() error {
-	oc.once.Do(oc.close)
-	return oc.closeErr
-}
-
-func (oc *OnceCloseListener) close() {
-	oc.closeErr = oc.Listener.Close()
+	oc.mu.Lock()
+	defer oc.mu.Unlock()
+	if oc.closed {
+		return nil
+	}
+	oc.closed = true
+	return oc.Listener.Close() // only close and return an error once
 }
