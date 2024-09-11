@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/ash2k/stager"
@@ -48,6 +49,7 @@ type privateAPIServer struct {
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
 	kasPool       grpctool.PoolInterface
+	kasPoolClose  func() error
 	auxCancel     context.CancelFunc
 	ready         func()
 }
@@ -102,6 +104,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		inMemServer:   inMemServer,
 		inMemListener: listener,
 		kasPool:       kasPool,
+		kasPoolClose:  sync.OnceValue(kasPool.Close),
 		auxCancel:     auxCancel,
 		ready:         ot.probeRegistry.RegisterReadinessToggle("privateAPIServer"),
 	}, nil
@@ -115,7 +118,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		},
 		func() {
 			<-stopInMem
-			err := s.kasPool.Close()
+			err := s.kasPoolClose()
 			if err != nil {
 				s.log.Error("Failed to close KAS connection pool", logz.Error(err))
 			}
@@ -153,7 +156,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 
 func (s *privateAPIServer) Close() error {
 	return errors.Join(
-		s.kasPool.Close(),       // first close the client
+		s.kasPoolClose(),        // first close the client (if not closed already)
 		s.inMemListener.Close(), // then close the listener (if not closed already)
 	)
 }
