@@ -105,13 +105,13 @@ func (p *Pool) Close() error {
 	for targetURL, conn := range p.conns {
 		log := p.log.With(logz.PoolConnectionURL(targetURL))
 		if conn.numUsers > 0 {
-			log.Warn(fmt.Sprintf("Closing pool connection that is being used by %d callers", conn.numUsers))
+			log.Warn(fmt.Sprintf("Closing pooled connection that is being used by %d callers", conn.numUsers))
 		}
 		err := conn.Close()
 		if err != nil {
-			p.errRep.HandleProcessingError(context.Background(), log, "Error closing pool connection", err)
+			p.errRep.HandleProcessingError(context.Background(), log, "Error closing pooled connection", err)
 		} else {
-			log.Debug("Closed pool connection")
+			log.Debug("Closed pooled connection")
 		}
 	}
 	clear(p.conns)
@@ -133,9 +133,9 @@ func (p *Pool) runGCLocked() {
 			delete(p.conns, targetURL)
 			err := conn.Close()
 			if err != nil {
-				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionURL(targetURL)), "Error closing idle pool connection", err)
+				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionURL(targetURL)), "Error closing idle pooled connection", err)
 			} else {
-				p.log.Debug("Closed idle pool connection", logz.PoolConnectionURL(targetURL))
+				p.log.Debug("Closed idle pooled connection", logz.PoolConnectionURL(targetURL))
 			}
 		}
 	}
@@ -154,7 +154,7 @@ type poolConn struct {
 
 func (c *poolConn) Done() {
 	if c.done == nil {
-		panic("pool connection Done() called more than once")
+		panic("pooled connection Done() called more than once")
 	}
 	done := c.done
 	c.done = nil
