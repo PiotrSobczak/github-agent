@@ -12,6 +12,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/httpz",
+        "//internal/tool/nettool",
         "@com_github_coder_websocket//:websocket",
     ],
 )

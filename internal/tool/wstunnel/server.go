@@ -10,11 +10,11 @@ import (
 	"log" //nolint:depguard
 	"net"
 	"net/http"
-	"sync"
 	"time"
 
 	"github.com/coder/websocket"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 )
 
 // ListenerWrapper does two things:
@@ -74,7 +74,10 @@ func (w *ListenerWrapper) Wrap(source net.Listener, isTLS bool) Listener {
 	}
 	s := &wrapperServer{
 		cancelAccept: cancel,
-		source: &onceCloseListener{
+		// We get two Close calls:
+		// - server.Serve(s.source) closes the listener before returning
+		// - Close() method
+		source: &nettool.OnceCloseListener{
 			Listener: pl,
 		},
 		server: &http.Server{
@@ -190,26 +193,6 @@ func (h *HTTPHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		netConn.Close() //nolint: errcheck, gosec
 	case h.Sink <- netConn:
 	}
-}
-
-// onceCloseListener wraps a net.Listener, protecting it from
-// multiple Close calls.
-// We get two Close calls:
-// - server.Serve(s.source) closes the listener before returning
-// - Close() method
-type onceCloseListener struct {
-	net.Listener
-	once     sync.Once
-	closeErr error
-}
-
-func (oc *onceCloseListener) Close() error {
-	oc.once.Do(oc.close)
-	return oc.closeErr
-}
-
-func (oc *onceCloseListener) close() {
-	oc.closeErr = oc.Listener.Close()
 }
 
 type acceptResult struct {
