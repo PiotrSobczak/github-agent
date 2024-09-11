@@ -2,6 +2,7 @@ package grpctool
 
 import (
 	"context"
+	"errors"
 
 	"google.golang.org/grpc"
 )
@@ -13,12 +14,12 @@ type PoolSelf struct {
 	conn     selfPoolConn
 }
 
-func NewPoolSelf(delegate PoolInterface, selfURL string, selfConn grpc.ClientConnInterface) *PoolSelf {
+func NewPoolSelf(delegate PoolInterface, selfURL string, selfConn *grpc.ClientConn) *PoolSelf {
 	return &PoolSelf{
 		delegate: delegate,
 		selfURL:  selfURL,
 		conn: selfPoolConn{
-			ClientConnInterface: selfConn,
+			ClientConn: selfConn,
 		},
 	}
 }
@@ -31,11 +32,14 @@ func (p *PoolSelf) Dial(ctx context.Context, targetURL string) (PoolConn, error)
 }
 
 func (p *PoolSelf) Close() error {
-	return p.delegate.Close()
+	return errors.Join(
+		p.delegate.Close(),
+		p.conn.Close(),
+	)
 }
 
 type selfPoolConn struct {
-	grpc.ClientConnInterface
+	*grpc.ClientConn
 }
 
 func (s *selfPoolConn) Done() {
