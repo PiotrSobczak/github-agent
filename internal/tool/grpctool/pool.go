@@ -103,7 +103,6 @@ func (p *Pool) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for targetURL, conn := range p.conns {
-		delete(p.conns, targetURL)
 		log := p.log.With(logz.PoolConnectionURL(targetURL))
 		if conn.numUsers > 0 {
 			log.Warn(fmt.Sprintf("Closing pool connection that is being used by %d callers", conn.numUsers))
@@ -115,6 +114,7 @@ func (p *Pool) Close() error {
 			log.Debug("Closed pool connection")
 		}
 	}
+	clear(p.conns)
 	return nil
 }
 
