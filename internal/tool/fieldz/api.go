@@ -14,7 +14,7 @@ type Field struct {
 	Value any
 }
 
-func NewField(key string, value any) Field {
+func New(key string, value any) Field {
 	return Field{Key: key, Value: value}
 }
 
