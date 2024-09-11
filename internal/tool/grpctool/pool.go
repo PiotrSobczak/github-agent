@@ -154,7 +154,7 @@ type poolConn struct {
 
 func (c *poolConn) Done() {
 	if c.done == nil {
-		panic(errors.New("pool connection Done() called more than once"))
+		panic("pool connection Done() called more than once")
 	}
 	done := c.done
 	c.done = nil

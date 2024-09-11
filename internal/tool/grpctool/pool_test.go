@@ -91,7 +91,7 @@ func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	c.Done()
-	assert.PanicsWithError(t, "pool connection Done() called more than once", func() {
+	assert.PanicsWithValue(t, "pool connection Done() called more than once", func() {
 		c.Done()
 	})
 }
