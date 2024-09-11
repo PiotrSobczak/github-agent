@@ -94,7 +94,7 @@ func GatewayURL(gatewayURL string) slog.Attr {
 	return slog.String("gateway_url", gatewayURL)
 }
 
-func PoolConnectionURL(poolConnURL string) slog.Attr {
+func PooledConnectionURL(poolConnURL string) slog.Attr {
 	return slog.String("pool_conn_url", poolConnURL)
 }
 
