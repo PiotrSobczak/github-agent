@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -105,7 +106,8 @@ func (p *Pool) Close() error {
 	for targetURL, conn := range p.conns {
 		log := p.log.With(logz.PooledConnectionURL(targetURL))
 		if conn.numUsers > 0 {
-			log.Warn(fmt.Sprintf("Closing pooled connection that is being used by %d callers", conn.numUsers))
+			p.errRep.HandleProcessingError(context.Background(), log, "Closing pooled connection",
+				errors.New("connection is in use"), fieldz.New("num_users", conn.numUsers))
 		}
 		err := conn.Close()
 		if err != nil {
