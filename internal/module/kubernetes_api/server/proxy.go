@@ -165,7 +165,7 @@ func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) err
 		ReadHeaderTimeout: readHeaderTimeout,
 		IdleTimeout:       idleTimeout,
 	}
-	return httpz.RunServer(ctx, srv, listener, p.listenerGracePeriod, p.shutdownGracePeriod)
+	return httpz.RunServerWithUpgradeSupport(ctx, srv, listener, p.listenerGracePeriod, p.shutdownGracePeriod)
 }
 
 // proxy Kubernetes API calls via agentk to the cluster Kube API.
