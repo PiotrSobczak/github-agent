@@ -26,11 +26,10 @@ func RunServer(ctx context.Context, srv *http.Server, listener net.Listener, lis
 	})
 
 	err := srv.Serve(listener)
-
-	if err != http.ErrServerClosed {
-		// Failed to start or dirty shutdown
-		return err
+	if err == http.ErrServerClosed {
+		// Clean shutdown
+		return nil
 	}
-	// Clean shutdown
-	return nil
+	// Failed to start or dirty shutdown
+	return err
 }
