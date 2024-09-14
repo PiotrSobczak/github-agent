@@ -447,6 +447,8 @@ Remaining fields are used in Rails to drive the workspace behaviour.
 | allow_privilege_escalation | [bool](#bool) |  |  |
 | use_kubernetes_user_namespaces | [bool](#bool) |  |  |
 | default_runtime_class | [string](#string) |  |  |
+| max_active_hours_before_stop | [int32](#int32) | optional |  |
+| max_stopped_hours_before_termination | [int32](#int32) | optional |  |
 
 
 
