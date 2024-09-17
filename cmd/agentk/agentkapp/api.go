@@ -179,8 +179,9 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 
 func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, body io.ReadCloser) (retErr error) {
 	defer errz.SafeClose(body, &retErr) // close ASAP
-	buffer := memz.Get32k()
-	defer memz.Put32k(buffer)
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
 	for {
 		n, readErr := body.Read(buffer)
 		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded

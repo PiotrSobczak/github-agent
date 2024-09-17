@@ -103,7 +103,7 @@ func TestNoErrorOnEofAfterRequestInfo(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -143,7 +143,7 @@ func TestNoErrorOnEofAfterMessage(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -205,7 +205,7 @@ func TestNoTrailerAfterHeaderError(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -271,7 +271,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -346,7 +346,7 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -420,7 +420,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -476,7 +476,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 				newStreamCtx = ctx
 				return clientStream, nil
@@ -527,7 +527,7 @@ func TestAttemptIsUnblockedOnTunnelHeaderSendError(t *testing.T) {
 				},
 			})),
 		conn.EXPECT().
-			NewStream(gomock.Any(), gomock.Any(), gomock.Any()).
+			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			Return(clientStream, nil),
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).

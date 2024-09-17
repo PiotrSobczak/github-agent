@@ -772,9 +772,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 				Unregister(testhelpers.AgentID),
 		)
 	}
-	frame := grpctool.RawFrame{
-		Data: []byte{1, 2, 3},
-	}
+	frame := grpctool.RawFrame{}
 	gomock.InOrder(
 		sts.EXPECT().
 			Method().
@@ -798,7 +796,7 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			Send(matcher.ProtoEq(t, &rpc.ConnectResponse{
 				Msg: &rpc.ConnectResponse_Message{
 					Message: &rpc.Message{
-						Data: frame.Data,
+						Data: frame.Data.Materialize(),
 					},
 				},
 			})),

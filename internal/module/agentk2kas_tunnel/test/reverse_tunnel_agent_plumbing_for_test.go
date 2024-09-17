@@ -85,6 +85,5 @@ func agentConstructInternalServerConn(dialContext func(ctx context.Context, addr
 	return grpc.NewClient("passthrough:internal-server",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.ForceCodec(grpctool.RawCodec{})),
 	)
 }

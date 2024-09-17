@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
+	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
@@ -26,7 +27,7 @@ type routingStream struct {
 	agentID           int64
 	destination       grpc.ClientStream
 	destinationCancel context.CancelFunc
-	codec             encoding.Codec
+	codec             encoding.CodecV2
 	recvError         error
 	header            metadata.MD
 	trailer           metadata.MD
@@ -103,7 +104,8 @@ func (s *routingStream) RecvMsg(m any) error {
 			}
 			s.setHeader(msg.Header.Metadata())
 		case *rpc.GatewayResponse_Message_:
-			err = s.codec.Unmarshal(msg.Message.Data, m)
+			data := mem.BufferSlice{mem.SliceBuffer(msg.Message.Data)}
+			err = s.codec.Unmarshal(data, m)
 			if err != nil {
 				s.recvError = status.Errorf(codes.Internal, "codec.Unmarshal(): %v", err)
 				s.haveRecvErr = true

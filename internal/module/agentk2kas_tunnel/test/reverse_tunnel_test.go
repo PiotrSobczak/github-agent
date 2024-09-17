@@ -21,6 +21,7 @@ import (
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -356,7 +357,9 @@ func (c streamingCallback) Header(md map[string]*prototool.HeaderValues) error {
 }
 
 func (c streamingCallback) Message(data []byte) error {
-	return c.incomingStream.SendMsg(&grpctool.RawFrame{Data: data})
+	return c.incomingStream.SendMsg(&grpctool.RawFrame{
+		Data: mem.BufferSlice{mem.SliceBuffer(data)},
+	})
 }
 
 func (c streamingCallback) Trailer(md map[string]*prototool.HeaderValues) error {

@@ -285,7 +285,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		grpc.ChainUnaryInterceptor(
 			modshared.UnaryRPCAPIInterceptor(factory),
 		),
-		grpc.ForceServerCodec(grpctool.RawCodecWithProtoFallback{}),
+		grpc.ForceServerCodecV2(grpctool.RawCodecWithProtoFallback{}),
 	)
 
 	kasPool := grpctool.NewPool(log, rep,

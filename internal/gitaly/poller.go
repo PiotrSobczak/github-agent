@@ -5,10 +5,13 @@ import (
 	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/encoding"
 	protoenc "google.golang.org/grpc/encoding/proto"
+	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 )
@@ -18,7 +21,7 @@ const (
 )
 
 var (
-	_ encoding.Codec = (*pollingCodec)(nil)
+	_ encoding.CodecV2 = (*pollingCodec)(nil)
 )
 
 // PollerInterface does the following:
@@ -56,7 +59,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 	commit, err := p.Client.FindCommit(ctx, &gitalypb.FindCommitRequest{
 		Repository: repo,
 		Revision:   []byte(fullRefName),
-	}, grpc.ForceCodec(pollingCodec{}))
+	}, grpc.ForceCodecV2(pollingCodec{}))
 	if err != nil {
 		switch status.Code(err) { //nolint:exhaustive
 		case codes.NotFound:
@@ -81,19 +84,20 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 type pollingCodec struct {
 }
 
-func (c pollingCodec) Marshal(v any) ([]byte, error) {
-	return proto.Marshal(v.(proto.Message))
+func (c pollingCodec) Marshal(v any) (mem.BufferSlice, error) {
+	return grpctool.ProtoCodec.Marshal(v)
 }
 
-func (c pollingCodec) Unmarshal(data []byte, v any) error {
+func (c pollingCodec) Unmarshal(data mem.BufferSlice, v any) error {
 	typedV, ok := v.(*gitalypb.FindCommitResponse)
 	if !ok {
 		return fmt.Errorf("unexpected message type: %T", v)
 	}
 	var pollingV FindCommitResponseForPolling
-	err := proto.UnmarshalOptions{
+	opts := proto.UnmarshalOptions{
 		DiscardUnknown: true, // don't care about other fields, that's the point of this codec!
-	}.Unmarshal(data, &pollingV)
+	}
+	err := prototool.UnmarshalProto(opts, data, &pollingV)
 	if err != nil {
 		return err
 	}
