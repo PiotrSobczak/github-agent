@@ -460,12 +460,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 				&kubernetes_api_server.Factory{},
 			},
 		},
-		syncz.LayerFunc(func(stage stager.Stage) {
-			stage.GoWhenDone(func() error {
-				a.Log.Info("Starting KAS shutdown")
-				return nil
-			})
-		}),
+		&syncz.LogWhenDoneLayer{
+			Log: a.Log,
+			Msg: "Starting KAS shutdown",
+		},
 	)
 }
 
