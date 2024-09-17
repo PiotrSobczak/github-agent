@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -103,18 +104,19 @@ func (p *Pool) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for targetURL, conn := range p.conns {
-		delete(p.conns, targetURL)
-		log := p.log.With(logz.PoolConnectionURL(targetURL))
+		log := p.log.With(logz.PooledConnectionURL(targetURL))
 		if conn.numUsers > 0 {
-			log.Warn(fmt.Sprintf("Closing pool connection that is being used by %d callers", conn.numUsers))
+			p.errRep.HandleProcessingError(context.Background(), log, "Closing pooled connection",
+				errors.New("connection is in use"), fieldz.New("num_users", conn.numUsers))
 		}
 		err := conn.Close()
 		if err != nil {
-			p.errRep.HandleProcessingError(context.Background(), log, "Error closing pool connection", err)
+			p.errRep.HandleProcessingError(context.Background(), log, "Error closing pooled connection", err)
 		} else {
-			log.Debug("Closed pool connection")
+			log.Debug("Closed pooled connection")
 		}
 	}
+	clear(p.conns)
 	return nil
 }
 
@@ -133,9 +135,9 @@ func (p *Pool) runGCLocked() {
 			delete(p.conns, targetURL)
 			err := conn.Close()
 			if err != nil {
-				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PoolConnectionURL(targetURL)), "Error closing idle pool connection", err)
+				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PooledConnectionURL(targetURL)), "Error closing idle pooled connection", err)
 			} else {
-				p.log.Debug("Closed idle pool connection", logz.PoolConnectionURL(targetURL))
+				p.log.Debug("Closed idle pooled connection", logz.PooledConnectionURL(targetURL))
 			}
 		}
 	}
@@ -154,7 +156,7 @@ type poolConn struct {
 
 func (c *poolConn) Done() {
 	if c.done == nil {
-		panic(errors.New("pool connection Done() called more than once"))
+		panic("pooled connection Done() called more than once")
 	}
 	done := c.done
 	c.done = nil

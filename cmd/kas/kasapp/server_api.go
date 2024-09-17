@@ -184,7 +184,7 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 			agentInfo, airErr := agentInfoResolver.Get(resolverCtx, agentID)
 			if airErr != nil {
 				log.Error("Failed to retrieve extra agent information to send to sentry", logz.Error(airErr))
-				// we still continue here to not lose the error that we wanted to sent. It'll just not contain the extra agent information.
+				// we still continue here to not lose the error that we wanted to send. It'll just not contain the extra agent information.
 			}
 			maps.Copy(extraData, agentInfo)
 		}

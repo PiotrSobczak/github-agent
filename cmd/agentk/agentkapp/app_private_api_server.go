@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/ash2k/stager"
@@ -38,18 +39,19 @@ const (
 )
 
 type privateAPIServer struct {
-	log           *slog.Logger
-	listenNetwork string
-	listenAddress string
-	ownURL        string
-	ownURLScheme  string
-	ownURLPort    string
-	server        grpctool.GRPCServer
-	listenServer  *grpc.Server
-	inMemServer   *grpc.Server
-	inMemListener net.Listener
-	agentkPool    grpctool.PoolInterface
-	auxCancel     context.CancelFunc
+	log             *slog.Logger
+	listenNetwork   string
+	listenAddress   string
+	ownURL          string
+	ownURLScheme    string
+	ownURLPort      string
+	server          grpctool.GRPCServer
+	listenServer    *grpc.Server
+	inMemServer     *grpc.Server
+	inMemListener   net.Listener
+	agentkPool      grpctool.PoolInterface
+	agentkPoolClose func() error
+	auxCancel       context.CancelFunc
 }
 
 func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
@@ -91,18 +93,19 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		return nil, err
 	}
 	return &privateAPIServer{
-		log:           log,
-		listenNetwork: listenNetwork,
-		listenAddress: listenAddress,
-		ownURL:        ownURL,
-		ownURLScheme:  ownURLScheme,
-		ownURLPort:    ownURLPort,
-		server:        grpctool.AggregateServer{server, inMemServer},
-		listenServer:  server,
-		inMemServer:   inMemServer,
-		inMemListener: listener,
-		agentkPool:    agentkPool,
-		auxCancel:     auxCancel,
+		log:             log,
+		listenNetwork:   listenNetwork,
+		listenAddress:   listenAddress,
+		ownURL:          ownURL,
+		ownURLScheme:    ownURLScheme,
+		ownURLPort:      ownURLPort,
+		server:          grpctool.AggregateServer{server, inMemServer},
+		listenServer:    server,
+		inMemServer:     inMemServer,
+		inMemListener:   listener,
+		agentkPool:      agentkPool,
+		agentkPoolClose: sync.OnceValue(agentkPool.Close),
+		auxCancel:       auxCancel,
 	}, nil
 }
 
@@ -114,7 +117,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		},
 		func() {
 			<-stopInMem
-			err := s.agentkPool.Close()
+			err := s.agentkPoolClose()
 			if err != nil {
 				s.log.Error("Failed to close agentk connection pool", logz.Error(err))
 			}
@@ -151,7 +154,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 
 func (s *privateAPIServer) Close() error {
 	return errors.Join(
-		s.agentkPool.Close(),    // first close the client
+		s.agentkPoolClose(),     // first close the client (if not closed already)
 		s.inMemListener.Close(), // then close the listener (if not closed already)
 	)
 }
