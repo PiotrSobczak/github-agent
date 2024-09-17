@@ -191,7 +191,7 @@ func TestMaxConnectionAgeUsesRPCContext(t *testing.T) {
 	var ageCtx context.Context
 	srv := &test.GRPCTestingServer{
 		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
-			ageCtx = MaxConnectionAgeContextFromStreamContext(server.Context())
+			ageCtx = MaxConnectionAgeContextFromStreamContext(server.Context()) //nolint: fatcontext
 			return nil
 		},
 	}
