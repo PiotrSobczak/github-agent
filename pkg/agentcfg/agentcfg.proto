@@ -204,6 +204,7 @@ message ContainerScanningCF {
   string cadence = 2 [json_name = "cadence", (buf.validate.field).string.min_bytes = 1];
   ResourceRequirements resource_requirements = 3 [json_name = "resource_requirements"];
   TrivyK8sWrapperImage trivy_k8s_wrapper_image = 4 [json_name = "trivy_k8s_wrapper_image"];
+  optional bool persist_ocs_status = 5 [json_name = "persist_ocs_status"];
 }
 
 message VulnerabilityReport {

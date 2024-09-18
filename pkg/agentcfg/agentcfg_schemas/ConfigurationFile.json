@@ -223,6 +223,9 @@
                 "trivy_k8s_wrapper_image": {
                     "$ref": "#/definitions/gitlab.agent.agentcfg.TrivyK8sWrapperImage",
                     "additionalProperties": false
+                },
+                "persist_ocs_status": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
