@@ -61,6 +61,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
@@ -271,13 +272,18 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
+	listenMetric, err := nettool.NewListenerMetrics(a.Log, ot.meter, redisClient, a.Configuration.Redis.KeyPrefix, errRep)
+	if err != nil {
+		return err
+	}
+
 	// RPC API factory
 	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient,
 		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
 	privateAPISrv, err := newPrivateAPIServer(a.Log, ot, errRep, a.Configuration, rpcAPIFactory, //nolint: contextcheck
-		grpcServerErrorReporter, a.Validator)
+		grpcServerErrorReporter, a.Validator, listenMetric)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
@@ -286,14 +292,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Server for handling agentk requests
 	agentSrv, err := newAgentServer(a.Log, ot, a.Configuration, srvAPI, redisClient, //nolint: contextcheck
 		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, a.Validator,
-		privateAPISrv.ownURL, grpcServerErrorReporter)
+		privateAPISrv.ownURL, grpcServerErrorReporter, listenMetric)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
 	}
 	defer errz.SafeClose(agentSrv, &retErr)
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter, a.Validator) //nolint: contextcheck
+	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter, a.Validator, listenMetric) //nolint: contextcheck
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
@@ -348,10 +354,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	// Event tracker
 	eventTracker := event_tracker.NewEventTracker()
 
-	// Module factories
 	poolWrapper := &gitaly.Pool{
 		ClientPool: gitalyClientPool,
 	}
+
+	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
 			Log:                a.Log.With(logz.ModuleName(name)),
@@ -364,6 +371,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			APIServer:          apiSrv.server,
 			RegisterAgentAPI:   kasToAgentRouter.RegisterTunclientAPI,
 			AgentConnPool:      agentPool.Get,
+			ListenerMetrics:    listenMetric.Wrap,
 			Gitaly:             poolWrapper,
 			TraceProvider:      ot.tp,
 			TracePropagator:    ot.p,

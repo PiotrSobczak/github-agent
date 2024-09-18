@@ -245,3 +245,7 @@ func Reason(reason string) slog.Attr {
 func Msg(msg string) slog.Attr {
 	return slog.String("msg", msg)
 }
+
+func ListenerName(name string) slog.Attr {
+	return slog.String("listener_name", name)
+}

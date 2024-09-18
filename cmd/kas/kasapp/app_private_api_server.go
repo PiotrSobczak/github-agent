@@ -43,6 +43,7 @@ const (
 type privateAPIServer struct {
 	log           *slog.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
+	listenMetric  *nettool.ListenerMetrics
 	ownURL        string
 	server        grpctool.GRPCServer
 	listenServer  *grpc.Server
@@ -55,8 +56,8 @@ type privateAPIServer struct {
 }
 
 func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
-	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
-	v prototool.Validator) (*privateAPIServer, error) {
+	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter, v prototool.Validator,
+	listenMetric *nettool.ListenerMetrics) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -98,6 +99,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	return &privateAPIServer{
 		log:           log,
 		listenCfg:     listenCfg,
+		listenMetric:  listenMetric,
 		ownURL:        ownURL,
 		server:        grpctool.AggregateServer{server, inMemServer},
 		listenServer:  server,
@@ -131,13 +133,18 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 			if err != nil {
 				return nil, err
 			}
-			addr := lis.Addr()
+			lisWrapped, err := s.listenMetric.Wrap("private_api", lis)
+			if err != nil {
+				_ = lis.Close()
+				return nil, err
+			}
+			addr := lisWrapped.Addr()
 			s.log.Info("Private API endpoint is up",
 				logz.NetNetworkFromAddr(addr),
 				logz.NetAddressFromAddr(addr),
 			)
 			s.ready()
-			return lis, nil
+			return lisWrapped, nil
 		},
 		func() {
 			time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())
