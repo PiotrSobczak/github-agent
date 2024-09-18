@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"net/url"
 
@@ -15,7 +14,7 @@ const (
 )
 
 func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken,
-	moduleName, method, urlPath string, query url.Values, header http.Header, body io.Reader,
+	moduleName, method, urlPath string, query url.Values, header http.Header, body []byte,
 	opts ...gitlab.DoOption) (*http.Response, error) {
 	var resp *http.Response
 	err := client.Do(ctx,
@@ -26,7 +25,7 @@ func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agent
 			gitlab.WithHeader(header),
 			gitlab.WithAgentToken(agentToken),
 			gitlab.WithJWT(true),
-			gitlab.WithRequestBodyReader(body, ""),
+			gitlab.WithRequestBodyBytes(body, ""),
 			gitlab.WithResponseHandler(gitlab.NakedResponseHandler(&resp)),
 		)...,
 	)
