@@ -6,15 +6,20 @@ go_library(
     srcs = ["ioz.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz",
     visibility = ["//:__subpackages__"],
+    deps = ["@org_golang_google_grpc//mem"],
 )
 
 go_custom_test(
     name = "ioz_test",
-    srcs = ["ioz_test.go"],
+    srcs = [
+        "helpers_for_test.go",
+        "ioz_test.go",
+    ],
     embed = [":ioz"],
     deps = [
         "//internal/tool/testing/testlogger",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
+        "@org_golang_google_grpc//mem",
     ],
 )
