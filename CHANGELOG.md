@@ -1,3 +1,71 @@
+## 17.4.0 (2024-09-18)
+
+### Added (9 changes)
+
+- [Granular on/off tracing for HTTP servers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/818cad28f242fadd92cfd835569d891e0762f14c) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Granular on/off tracing for HTTP clients](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/985f6862e97666861ef7403ade8d759bfa33abc5) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Granular on/off tracing for the Redis client](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/dd1baff80ed51b376e11a6fa6d5b05f6247c1942) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Granular on/off tracing for gRPC clients](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/16adf474aa79a55b76c6eae8002d75beb8420679) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Granular on/off tracing for gRPC servers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9f4f682268bda395f94d26bf1d14c05a17254772) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [More granular tracing configuration](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/1cee95744638a1b2994ea39dce988bae86cdff2b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Add Deployment to list of workloads to scan](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/edf84ebd75253b4e59d24214a532568f80d8a515) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1772))
+- [Metrics for async tunnel tracker](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/6fcc6b278520b3102f42b2e9d0ad725469be6d47) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1740))
+- [git_ref attribute to track deployments](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/8545b6ddc530119473bf167d80293954762aa855) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1710))
+
+### Fixed (9 changes)
+
+- [Use client handler in AutoFlow module](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/6407e28cf3d6d3e1f7d901481d7e2d2a8a66da41) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1809))
+- [Validate Ed25519 key size](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/0ffc27eb37cd3832f9c230511f7ec058bca9c68e) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1805))
+- [Make WorkerManager wait for all stopped workers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/48f7ada7ef65b0483905b7ad9f3cf6fe7568a180) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1801))
+- [Fix receptive agents module shutdown](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/14141611f7569a2589599523867f3d509317dbc1) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1789))
+- [Disable receptive agents](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/220ade0a9398c761f4449d8151bcc7c81222d99b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1782))
+- [Pick up otelhttp fix](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/0701707d54d1aa79c439717bccc5c282291ed819) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1781))
+- [Support mTLS for receptive agents](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/e42ec6b3d740beb375776d7202d30def1cc1a9da) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1764))
+- [Use own validator for gRPC server validation](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/d45f35588f285438d508463a1e2b67726cf8a411) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1726))
+- [Verify agent id for agent token for receptive agents](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/614f6c1e4075dc93c5d13c9ed5c58e0985898332) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1720))
+
+### Changed (14 changes)
+
+- [Prefer atomic.* types to naked scalars](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/eb9cbdfa085da5c8e8ebf45fd6857812cb3f6aee) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1801))
+- [Rely on compiler guarantee for field alignment](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/5be6d59008b406971146c2d7f44c753ea607c4cf) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1801))
+- [Check HMAC key sizes](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/ea5ef276d3fb1fadf0ccf72a38f4bdd48d793ef0) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1791))
+- [Handle unlicensed receptive agents](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7b580b3b0f65217ddc037e031475981139fe1566) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1766))
+- [Expose default error handlers for reuse](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/fdb2613200278870efa095e09814c825e111efdd) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1766))
+- [Improve Sentry event reporting](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/63dc1b0fb08565d760e46871cf5683c2f8f589ab) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1744))
+- [Explicitly use the noop meter](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/328a2ec4f63a6b6f3f1fb7012d678bd59f567c28) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1740))
+- [Explicitly set gRPC max recv message size](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/a28a66ed3451ed35a56268d97e1f7067cdb4a9b8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1738))
+- [Consistent MakeGitLabRequest() usage](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/3e63537e145e031f9275a2cdf694cf1abc2a6564) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1735))
+- [Update receptive agents spec](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/3cc1ff1b056d9c05e91427b42db3f46c49896fe1) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1721))
+- [Make workers start/stop/restart independently of each other](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/49c3ffaecebc915a92db0a68f898099e4194f3d6) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1716))
+- [Bump linter](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/f55482297d023f3b91964c60b5f8e12c21635fda) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1716))
+- [Make it clear that kas config contains default values only](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/6b0f814e56ffeb2be58324dfb8f5480bdcab8984) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1707))
+- [nhooyr.io/websocket -> github.com/coder/websocket](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/3c6764abc995dd21a6f342107d22cdb62b6769f1) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1703))
+
+### Performance (13 changes)
+
+- [Limit batch size](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/180fd1184cdc0034847e228fcb237136a43e2a6d) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1797))
+- [Batch tunnel refresh](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/7c61a8b410824dfc893778b7375c6c4604f42af1) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1797))
+- [Append Git ref to version to disambiguate profiles](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/8b0c7443b0c29f4e2ee1514dd5d8810c95c7e532) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1796))
+- [Batch tunnel (un)registration](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/244cc8043f51e768677cb9a788ceb013ee041b74) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1792))
+- [IOBuilder.Unset() for multiple keys](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/18fc80e014be0ef0b9ce7d722822ba914bbafe7b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1792))
+- [Allow IOBuilder to be reused](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/e92b6eb2f2bf8b37fe99f30c3cc4a4932573d4bc) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1792))
+- [IOBuilder.Unset() to enable batching](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b0c2b64dbac20504e1025eb6a59059981132a881) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1792))
+- [No need for MULTI/EXEC with a single command.](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/c3b629b1ea278b94d2c2f66abf9fa18538b6062c) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1792))
+- [RedisIOBuilder.Set() for multiple keys](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/81c79665adffeb7e50fd8eb85ef13ea2815a3015) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1774))
+- [Batch tunnel unregistration](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/e1b1735c3da86c04465a3f0ab5c2590d6a45301b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1774))
+- [Use move optimal metadata.ValueFromIncomingContext()](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/566dda368986caabddaf6dbebf295692514bf8ef) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1767))
+- [Pass body bytes directly to avoid copying in GitLab client](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/f6e7fcf5347fdaa06bfb56b52e4ea2945c3da11f) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1739))
+- [Only run in-memory agent API server when needed](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/853e25f94e69ca30f5e875d34b4964e50417dbe9) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1729))
+
+### Other (6 changes)
+
+- [Bump Go dependencies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/a78d09fbc34b2b135b02ba9030fbb8bdc3189d21) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1807))
+- [Bump Debian images](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/e200823c53c01bc10883ddb2f527f49861d5d697) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1807))
+- [Bump Bazel](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/a7b1a0ec0866240c48af7b229504caa5cfcaea49) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1807))
+- [Remove temporary logging](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/f38db47c053d8849085d0a208c6b30e939652bfb) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1800))
+- [Batch size histogram](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/49dff1b8fc4db5dae51599c30cf60e0663ac9042) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1797))
+- [More flexible shutdown ordering machinery](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/18c7ba930d032d98f25469484048861e33f4928a) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1787))
+
 ## 17.3.3 (2024-09-16)
 
 No changes.
