@@ -226,6 +226,7 @@ ConfigurationFile represents user-facing configuration file.
 | cadence | [string](#string) |  |  |
 | resource_requirements | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
 | trivy_k8s_wrapper_image | [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage) |  |  |
+| persist_ocs_status | [bool](#bool) | optional |  |
 
 
 

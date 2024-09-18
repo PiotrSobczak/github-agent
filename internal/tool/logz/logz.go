@@ -249,3 +249,7 @@ func Msg(msg string) slog.Attr {
 func ListenerName(name string) slog.Attr {
 	return slog.String("listener_name", name)
 }
+
+func Attempt(attempt int) slog.Attr {
+	return slog.Int("attempt", attempt)
+}
