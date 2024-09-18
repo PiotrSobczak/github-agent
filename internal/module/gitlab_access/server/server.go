@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/http"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"google.golang.org/grpc"
 )
 
@@ -49,17 +51,21 @@ func (s *server) httpDo(ctx context.Context, header *grpctool.HttpRequest_Header
 	if err != nil {
 		return grpctool.DoResponse{}, err
 	}
-	resp, err := gapi.MakeModuleRequest( //nolint: bodyclose
-		ctx,
-		s.gitLabClient,
-		modserver.AgentRPCAPIFromContext(ctx).AgentToken(),
-		extra.ModuleName,
-		header.Request.Method,
-		header.Request.UrlPath,
-		header.Request.URLQuery(),
-		header.Request.HTTPHeader(),
-		body,
-	)
+	var resp *http.Response
+	err = ioz.ReadAllFunc(body, func(body []byte) error {
+		resp, err = gapi.MakeModuleRequest( //nolint: bodyclose
+			ctx,
+			s.gitLabClient,
+			modserver.AgentRPCAPIFromContext(ctx).AgentToken(),
+			extra.ModuleName,
+			header.Request.Method,
+			header.Request.UrlPath,
+			header.Request.URLQuery(),
+			header.Request.HTTPHeader(),
+			body,
+		)
+		return err
+	})
 	if err != nil {
 		return grpctool.DoResponse{}, err
 	}

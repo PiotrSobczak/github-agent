@@ -136,14 +136,18 @@ func WithJobToken(jobToken string) DoOption {
 	}
 }
 
+// The WithRequestBodyReader option is not used at the moment because the client always buffers the reader's contents into a buffer anyway.
+// This allows the client to retry failed requests.
+// If one day we need to support real streaming, we'll need to rework the client to not use the retrying client.
+
 // WithRequestBodyReader sets the request body and HTTP Content-Type header if contentType is not empty.
-func WithRequestBodyReader(body io.Reader, contentType string) DoOption {
-	return func(config *doConfig) error {
-		config.bodyReader = body
-		maybeSetContentType(config, contentType)
-		return nil
-	}
-}
+//func WithRequestBodyReader(body io.Reader, contentType string) DoOption {
+//	return func(config *doConfig) error {
+//		config.bodyReader = body
+//		maybeSetContentType(config, contentType)
+//		return nil
+//	}
+//}
 
 // WithRequestBodyBytes sets the request body and HTTP Content-Type header if contentType is not empty.
 func WithRequestBodyBytes(body []byte, contentType string) DoOption {
