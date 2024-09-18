@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
@@ -57,12 +58,25 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 	if tlsConfig != nil {
+		// This enables HTTP/2 when the listener is configured with TLS.
+		tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1}
 		listener = func() (net.Listener, error) {
+			// stdlib's HTTP server requires tls.Conn for HTTP/2, so we cannot wrap connections here.
+			// See https://pkg.go.dev/net/http#Server.Serve.
 			return nettool.TLSListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address, tlsConfig)
 		}
 	} else {
 		listener = func() (net.Listener, error) {
-			return nettool.ListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address)
+			lis, lisErr := nettool.ListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address)
+			if lisErr != nil {
+				return nil, lisErr
+			}
+			wrappedLis, lisErr := config.ListenerMetrics("kubernetes_api", lis)
+			if lisErr != nil {
+				_ = lis.Close()
+				return nil, lisErr
+			}
+			return wrappedLis, nil
 		}
 	}
 	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef)

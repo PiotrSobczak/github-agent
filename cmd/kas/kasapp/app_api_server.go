@@ -22,16 +22,16 @@ import (
 )
 
 type apiServer struct {
-	log       *slog.Logger
-	listenCfg *kascfg.ListenApiCF
-	server    *grpc.Server
-	auxCancel context.CancelFunc
-	ready     func()
+	log          *slog.Logger
+	listenCfg    *kascfg.ListenApiCF
+	listenMetric *nettool.ListenerMetrics
+	server       *grpc.Server
+	auxCancel    context.CancelFunc
+	ready        func()
 }
 
-func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
-	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
-	v prototool.Validator) (*apiServer, error) {
+func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, factory modshared.RPCAPIFactory,
+	grpcServerErrorReporter grpctool.ServerErrorReporter, v prototool.Validator, listenMetric *nettool.ListenerMetrics) (*apiServer, error) {
 	listenCfg := cfg.Api.Listen
 	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, listenCfg.AuthenticationSecretFile)
 	if err != nil {
@@ -83,11 +83,12 @@ func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	serverOpts = append(serverOpts, credsOpt...)
 
 	return &apiServer{
-		log:       log,
-		listenCfg: listenCfg,
-		server:    grpc.NewServer(serverOpts...),
-		auxCancel: auxCancel,
-		ready:     ot.probeRegistry.RegisterReadinessToggle("apiServer"),
+		log:          log,
+		listenCfg:    listenCfg,
+		listenMetric: listenMetric,
+		server:       grpc.NewServer(serverOpts...),
+		auxCancel:    auxCancel,
+		ready:        ot.probeRegistry.RegisterReadinessToggle("apiServer"),
 	}, nil
 }
 
@@ -98,13 +99,18 @@ func (s *apiServer) Start(stage stager.Stage) {
 			if err != nil {
 				return nil, err
 			}
-			addr := lis.Addr()
+			lisWrapped, err := s.listenMetric.Wrap("api", lis)
+			if err != nil {
+				_ = lis.Close()
+				return nil, err
+			}
+			addr := lisWrapped.Addr()
 			s.log.Info("API endpoint is up",
 				logz.NetNetworkFromAddr(addr),
 				logz.NetAddressFromAddr(addr),
 			)
 			s.ready()
-			return lis, nil
+			return lisWrapped, nil
 		},
 		func() {
 			time.Sleep(s.listenCfg.ListenGracePeriod.AsDuration())

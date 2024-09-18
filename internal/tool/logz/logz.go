@@ -40,10 +40,6 @@ func AgentID(agentID int64) slog.Attr {
 	return slog.Int64(fieldz.AgentIDFieldName, agentID)
 }
 
-func AgentVersion(agentVersion string) slog.Attr {
-	return slog.String("agent_version", agentVersion)
-}
-
 func CommitID(commitID string) slog.Attr {
 	return slog.String("commit_id", commitID)
 }
@@ -248,4 +244,8 @@ func Reason(reason string) slog.Attr {
 
 func Msg(msg string) slog.Attr {
 	return slog.String("msg", msg)
+}
+
+func ListenerName(name string) slog.Attr {
+	return slog.String("listener_name", name)
 }

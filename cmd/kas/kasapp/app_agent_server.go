@@ -39,6 +39,7 @@ import (
 type agentServer struct {
 	log            *slog.Logger
 	listenCfg      *kascfg.ListenAgentCF
+	listenMetric   *nettool.ListenerMetrics
 	tlsConfig      *tls.Config
 	tunnelRegistry *agentk2kas_tunnel_router.Registry
 	ready          func()
@@ -56,7 +57,7 @@ type agentServer struct {
 
 func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile, srvAPI modserver.API,
 	redisClient rueidis.Client, inMemFactory, factory modserver.AgentRPCAPIFactory, v prototool.Validator,
-	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter) (*agentServer, error) {
+	ownPrivateAPIURL string, grpcServerErrorReporter grpctool.ServerErrorReporter, listenMetric *nettool.ListenerMetrics) (*agentServer, error) {
 	listenCfg := cfg.Agent.Listen
 	tlsConfig, err := tlstool.MaybeServerConfig(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
@@ -165,6 +166,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	return &agentServer{
 		log:            log,
 		listenCfg:      listenCfg,
+		listenMetric:   listenMetric,
 		tlsConfig:      tlsConfig,
 		tunnelRegistry: tunnelRegistry,
 		ready:          ot.probeRegistry.RegisterReadinessToggle("agentServer"),
@@ -223,6 +225,11 @@ func (s *agentServer) Start(stage stager.Stage) {
 				if err != nil {
 					return nil, err
 				}
+				lisWrapped, wrapErr := s.listenMetric.Wrap("agent_api", lis)
+				if wrapErr != nil {
+					_ = lis.Close()
+					return nil, wrapErr
+				}
 				wsWrapper := wstunnel.ListenerWrapper{
 					AcceptOptions: websocket.AcceptOptions{
 						CompressionMode: websocket.CompressionDisabled,
@@ -231,12 +238,18 @@ func (s *agentServer) Start(stage stager.Stage) {
 					ReadLimit:  api.WebSocketMaxMessageSize,
 					ServerName: kasServerName(),
 				}
-				lis = wsWrapper.Wrap(lis, s.tlsConfig != nil)
+				lis = wsWrapper.Wrap(lisWrapped, s.tlsConfig != nil)
 			} else {
 				lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
 				if err != nil {
 					return nil, err
 				}
+				lisWrapped, err := s.listenMetric.Wrap("agent_api", lis)
+				if err != nil {
+					_ = lis.Close()
+					return nil, err
+				}
+				lis = lisWrapped
 			}
 			addr := lis.Addr()
 			s.log.Info("Agentk API endpoint is up",

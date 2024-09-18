@@ -3,6 +3,7 @@ package modserver
 import (
 	"context"
 	"log/slog"
+	"net"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -63,7 +64,9 @@ type Config struct {
 	RegisterAgentAPI func(*grpc.ServiceDesc)
 	// AgentConnPool returns a gRPC connection that can be used to send requests to an agentk instance.
 	// Make sure module factory returns modshared.ModuleStartAfterServers if module uses this connection.
-	AgentConnPool    func(agentID int64) grpc.ClientConnInterface
+	AgentConnPool func(agentID int64) grpc.ClientConnInterface
+	// ListenerMetrics wraps a named net.Listener to collect metrics.
+	ListenerMetrics  func(name string, l net.Listener) (net.Listener, error)
 	Gitaly           gitaly.PoolInterface
 	TraceProvider    trace.TracerProvider
 	TracePropagator  propagation.TextMapPropagator

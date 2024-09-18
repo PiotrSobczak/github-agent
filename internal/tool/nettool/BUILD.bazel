@@ -4,8 +4,16 @@ go_library(
     name = "nettool",
     srcs = [
         "keepalive_os_defaults.go",
+        "listener_metrics.go",
         "once_close_listener.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool",
     visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/tool/errz",
+        "//internal/tool/logz",
+        "@com_github_redis_rueidis//:rueidis",
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_metric//:metric",
+    ],
 )
