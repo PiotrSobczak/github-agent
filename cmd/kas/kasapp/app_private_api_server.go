@@ -330,7 +330,7 @@ func detectOwnPort(ownPort string) (uint16, error) {
 	if port == 0 || port > math.MaxUint16 { // mostly to check for 0, but do a full range check for completeness.
 		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateAPIPort, port)
 	}
-	return uint16(port), nil //nolint: gosec
+	return uint16(port), nil
 }
 
 func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),

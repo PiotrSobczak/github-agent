@@ -25,7 +25,7 @@ const useOSTCPKeepAlive time.Duration = -1
 // the Go stdlib will use the OS default keepalive settings.
 func controlTCPKeepAlive(_, _ string, c syscall.RawConn) error {
 	return c.Control(func(fd uintptr) {
-		err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_KEEPALIVE, 1) //nolint: gosec
+		err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_KEEPALIVE, 1)
 		if err != nil {
 			panic(fmt.Errorf("failed to set SO_KEEPALIVE option on socket: %w", err))
 		}

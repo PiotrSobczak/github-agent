@@ -39,7 +39,7 @@ func UnaryRPCAPIInterceptor(factory RPCAPIFactory) grpc.UnaryServerInterceptor {
 func StreamRPCAPIInterceptor(factory RPCAPIFactory) grpc.StreamServerInterceptor {
 	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		wrapper := grpc_middleware.WrapServerStream(ss)
-		wrapper.WrappedContext = augmentContextWithRPCAPI(wrapper.WrappedContext, info.FullMethod, factory)
+		wrapper.WrappedContext = augmentContextWithRPCAPI(wrapper.WrappedContext, info.FullMethod, factory) //nolint: fatcontext
 		return handler(srv, wrapper)
 	}
 }

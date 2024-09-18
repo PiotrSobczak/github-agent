@@ -173,7 +173,7 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		// Use delimiters between fields to ensure hash of "ab" + "c" is different from "a" + "bc".
 		h := sha256.New()
 		id := make([]byte, 8)
-		binary.LittleEndian.PutUint64(id, uint64(key.agentID))
+		binary.LittleEndian.PutUint64(id, uint64(key.agentID)) //nolint: gosec
 		h.Write(id)
 		// Don't need a delimiter here because id is fixed size in bytes
 		h.Write([]byte(key.accessType))

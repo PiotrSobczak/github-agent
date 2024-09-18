@@ -371,7 +371,7 @@ func TestRecvMsgUnblocksIfNotStartedStreaming(t *testing.T) {
 		client.EXPECT().
 			Connect(gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], error) {
-				connectCtx = ctx
+				connectCtx = ctx //nolint: fatcontext
 				return tunnel, nil
 			}),
 		tunnel.EXPECT().
@@ -409,7 +409,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 		client.EXPECT().
 			Connect(gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse], error) {
-				connectCtx = ctx
+				connectCtx = ctx //nolint: fatcontext
 				return tunnel, nil
 			}),
 		tunnel.EXPECT().
@@ -478,7 +478,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 			DoAndReturn(func(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
-				newStreamCtx = ctx
+				newStreamCtx = ctx //nolint: fatcontext
 				return clientStream, nil
 			}),
 		tunnel.EXPECT().

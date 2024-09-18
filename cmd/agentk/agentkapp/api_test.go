@@ -152,7 +152,7 @@ func TestMakeGitLabRequest_SendError(t *testing.T) {
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
 		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (gitlab_access_rpc.GitlabAccess_MakeRequestClient, error) {
-			clientCtx = ctx
+			clientCtx = ctx //nolint: fatcontext
 			return clientStream, nil
 		})
 	clientStream.EXPECT().
@@ -179,7 +179,7 @@ func TestMakeGitLabRequest_RecvError(t *testing.T) {
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
 		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (gitlab_access_rpc.GitlabAccess_MakeRequestClient, error) {
-			clientCtx = ctx
+			clientCtx = ctx //nolint: fatcontext
 			return clientStream, nil
 		})
 	clientStream.EXPECT().
@@ -206,7 +206,7 @@ func TestMakeGitLabRequest_LateRecvError(t *testing.T) {
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
 		DoAndReturn(func(ctx context.Context, opts ...grpc.CallOption) (gitlab_access_rpc.GitlabAccess_MakeRequestClient, error) {
-			clientCtx = ctx
+			clientCtx = ctx //nolint: fatcontext
 			return clientStream, nil
 		})
 	clientStream.EXPECT().
