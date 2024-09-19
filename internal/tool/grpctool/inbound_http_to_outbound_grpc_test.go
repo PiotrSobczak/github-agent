@@ -31,7 +31,7 @@ const (
 )
 
 func TestHTTP2GRPC_HappyPath(t *testing.T) {
-	mrClient, w, r, x := setupHTTP2grpc(t, false)
+	mrClient, w, r, x := setupHTTP2GRPC(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
 	wh := make(http.Header)
@@ -99,7 +99,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 
 func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	mrClient, w, r, x := setupHTTP2grpc(t, true)
+	mrClient, w, r, x := setupHTTP2GRPC(t, true)
 	conn := mock_stdlib.NewMockConn(ctrl)
 	headerExtra := &test.Request{}
 	wh := make(http.Header)
@@ -217,7 +217,7 @@ func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 }
 
 func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
-	mrClient, w, r, x := setupHTTP2grpc(t, true)
+	mrClient, w, r, x := setupHTTP2GRPC(t, true)
 	headerExtra := &test.Request{}
 	wh := make(http.Header)
 	extra, err := anypb.New(headerExtra)
@@ -317,7 +317,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 }
 
 func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
-	mrClient, w, r, x := setupHTTP2grpc(t, false)
+	mrClient, w, r, x := setupHTTP2GRPC(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
 	recv := []any{
@@ -336,7 +336,7 @@ func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
 }
 
 func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
-	mrClient, w, r, x := setupHTTP2grpc(t, false)
+	mrClient, w, r, x := setupHTTP2GRPC(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
 	wh := make(http.Header)
@@ -384,7 +384,7 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 }
 
 func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
-	mrClient, w, r, x := setupHTTP2grpc(t, false)
+	mrClient, w, r, x := setupHTTP2GRPC(t, false)
 	headerExtra := &test.Request{}
 	send := mockSendHappy(t, mrClient, headerExtra, false)
 	wh := make(http.Header)
@@ -444,7 +444,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 	assert.True(t, abort)
 }
 
-func setupHTTP2grpc(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *mock_stdlib.MockResponseWriterFlusher, *http.Request, grpctool.InboundHTTPToOutboundGRPC) {
+func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *mock_stdlib.MockResponseWriterFlusher, *http.Request, grpctool.InboundHTTPToOutboundGRPC) {
 	ctrl := gomock.NewController(t)
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(ctrl)
 	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
