@@ -223,7 +223,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 	extra, err := anypb.New(headerExtra)
 	require.NoError(t, err)
 	contentLength := int64(len(requestBodyData))
-	send := mockSendHTTP2grpcStream(t, mrClient, false,
+	send := mockSendHTTP2GRPCStream(t, mrClient, false,
 		&grpctool.HttpRequest{
 			Message: &grpctool.HttpRequest_Header_{
 				Header: &grpctool.HttpRequest_Header{
@@ -504,7 +504,7 @@ func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi
 		}
 	}
 	contentLength := int64(len(requestBodyData))
-	return mockSendHTTP2grpcStream(t, mrClient, !isUpgrade,
+	return mockSendHTTP2GRPCStream(t, mrClient, !isUpgrade,
 		&grpctool.HttpRequest{
 			Message: &grpctool.HttpRequest_Header_{
 				Header: &grpctool.HttpRequest_Header{
@@ -538,7 +538,7 @@ func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi
 	)
 }
 
-func mockSendHTTP2grpcStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, close bool, msgs ...*grpctool.HttpRequest) []any {
+func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, close bool, msgs ...*grpctool.HttpRequest) []any {
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
