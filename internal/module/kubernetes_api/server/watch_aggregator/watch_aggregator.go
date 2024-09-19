@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -96,7 +97,7 @@ func NewWatchAggregator(log *slog.Logger, api modshared.API, v prototool.Validat
 func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
 	c, err := accept()
 	if err != nil {
-		log.Debug("Unable to accept aggregated watch websocket request", logz.Error(err))
+		log.Debug("Unable to accept aggregated watch WebSocket request", logz.Error(err))
 		return nil
 	}
 
@@ -121,13 +122,8 @@ func (a *WatchAggregator) Handle(ctx context.Context) {
 	var watchesWg wait.Group
 	defer watchesWg.Wait()
 
-	defer func() {
-		a.mu.Lock()
-		defer a.mu.Unlock()
-		for _, w := range a.watches {
-			w()
-		}
-	}()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
 	// Start the write loop
 	wg.StartWithContext(ctx, a.writer)
@@ -176,7 +172,7 @@ func (a *WatchAggregator) writer(ctx context.Context) {
 
 	// The connection may have already been closed by the writer or reader,
 	// we don't really care.
-	// TODO: improve once the websocket package supports canceling with a cause.
+	// TODO: improve once the WebSocket package supports canceling with a cause.
 	_ = a.ws.Close(websocket.StatusNormalClosure, "")
 }
 
@@ -185,18 +181,18 @@ func (a *WatchAggregator) write(ctx context.Context, event *watchEvent) (success
 	w, err := a.ws.Writer(ctx, websocket.MessageText)
 	if err != nil {
 		// When KAS is shutting down the ctx is canceled leading to
-		// the websocket package automatically closing the connection
+		// the WebSocket package automatically closing the connection
 		// and hence we should immediately stop to write anything to it.
 		// We don't need to log anything as those would be false positives.
 		if !isShutdown(err, ctx) {
-			a.log.Debug("Unable to get websocket writer", logz.Error(err), logz.WatchID(event.WatchID))
+			a.log.Debug("Unable to get WebSocket writer", logz.Error(err), logz.WatchID(event.WatchID))
 		}
 		return false
 	}
 	defer func() {
 		closeErr := w.Close()
 		if closeErr != nil && !isShutdown(closeErr, ctx) {
-			a.log.Debug("Unable to close writer", logz.Error(closeErr), logz.WatchID(event.WatchID))
+			a.log.Debug("Unable to close WebSocket writer", logz.Error(closeErr), logz.WatchID(event.WatchID))
 			success = false
 		}
 	}()
@@ -223,11 +219,11 @@ func (a *WatchAggregator) write(ctx context.Context, event *watchEvent) (success
 	_, err = w.Write(b)
 	if err != nil {
 		// When KAS is shutting down the ctx is canceled leading to
-		// the websocket package automatically closing the connection
+		// the WebSocket package automatically closing the connection
 		// and hence we should immediately stop to write anything to it.
 		// We don't need to log anything as those would be false positives.
 		if !isShutdown(err, ctx) {
-			a.log.Debug("Unable to write event on websocket connection", logz.Error(err), logz.WatchID(event.WatchID))
+			a.log.Debug("Unable to write event on WebSocket connection", logz.Error(err), logz.WatchID(event.WatchID))
 		}
 		return false
 	}
@@ -263,7 +259,7 @@ func (a *WatchAggregator) startWatch(ctx context.Context, wr *WatchRequest) {
 		defer a.mu.Unlock()
 
 		if _, ok := a.watches[wr.WatchId]; ok {
-			return nil, fmt.Errorf("a watch with this id is already registered, stop it before starting a new one with the same id")
+			return nil, errors.New("a watch with this id is already registered, stop it before starting a new one with the same id")
 		}
 
 		if len(a.watches) >= watchRequestLimit {

@@ -3,7 +3,7 @@ package watch_aggregator //nolint:stylecheck
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
 	"testing"
 
@@ -73,7 +73,7 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 	require.NoError(t, err)
 
 	// THEN
-	mockSender.EXPECT().sendError(watchID, watchRequestFailedErrorType, fmt.Errorf("unable to watch"), gomock.Any())
+	mockSender.EXPECT().sendError(watchID, watchRequestFailedErrorType, errors.New("unable to watch"), gomock.Any())
 
 	// WHEN
 	watch.handle()

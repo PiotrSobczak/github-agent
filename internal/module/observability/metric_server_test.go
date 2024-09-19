@@ -2,6 +2,7 @@ package observability_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -63,7 +64,7 @@ func TestMetricServer(t *testing.T) {
 		httpResponse.Body.Close()
 
 		// fails when a probe fails
-		probeErr := fmt.Errorf("failed liveness on purpose")
+		probeErr := errors.New("failed liveness on purpose")
 		expectedErr := fmt.Errorf("test-liveness: %w", probeErr)
 		probeRegistry.RegisterLivenessProbe("test-liveness", func(ctx context.Context) error {
 			return probeErr
@@ -81,7 +82,7 @@ func TestMetricServer(t *testing.T) {
 		markReady := probeRegistry.RegisterReadinessToggle("test-readiness-toggle")
 
 		// fails when toggle has not been called
-		expectedErr := fmt.Errorf("test-readiness-toggle: %w", fmt.Errorf("not ready yet"))
+		expectedErr := fmt.Errorf("test-readiness-toggle: %w", errors.New("not ready yet"))
 		mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), "ReadinessProbe failed", expectedErr)
 		rec := httpGet(t, "/readiness")
 		httpResponse := rec.Result()
@@ -98,7 +99,7 @@ func TestMetricServer(t *testing.T) {
 		httpResponse.Body.Close()
 
 		// fails when a probe fails
-		probeErr := fmt.Errorf("failed readiness on purpose")
+		probeErr := errors.New("failed readiness on purpose")
 		expectedErr = fmt.Errorf("test-readiness: %w", probeErr)
 		probeRegistry.RegisterReadinessProbe("test-readiness", func(ctx context.Context) error {
 			return probeErr

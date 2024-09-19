@@ -149,8 +149,12 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 			// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
 			if responseStatusCode >= 200 {
 				err = flush()
+				if err != nil {
+					writeFailed = true
+					return err
+				}
 			}
-			return err
+			return nil
 		}),
 		WithCallback(HTTPResponseDataFieldNumber, func(data *HttpResponse_Data) error {
 			_, err := w.Write(data.Data)
