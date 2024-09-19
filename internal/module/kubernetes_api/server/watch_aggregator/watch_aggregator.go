@@ -121,13 +121,8 @@ func (a *WatchAggregator) Handle(ctx context.Context) {
 	var watchesWg wait.Group
 	defer watchesWg.Wait()
 
-	defer func() {
-		a.mu.Lock()
-		defer a.mu.Unlock()
-		for _, w := range a.watches {
-			w()
-		}
-	}()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
 	// Start the write loop
 	wg.StartWithContext(ctx, a.writer)
