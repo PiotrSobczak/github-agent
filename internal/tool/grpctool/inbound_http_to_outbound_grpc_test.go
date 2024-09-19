@@ -2,6 +2,7 @@ package grpctool_test
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -93,7 +94,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 	calls := send
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.False(t, abort)
 }
 
@@ -212,7 +213,7 @@ func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 		mrClient.EXPECT().CloseSend(),
 		connCloseCall,
 	)
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.False(t, abort)
 }
 
@@ -312,7 +313,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 	calls := send
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.False(t, abort)
 }
 
@@ -331,7 +332,7 @@ func TestHTTP2GRPC_HeaderRecvError(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.False(t, abort)
 }
 
@@ -379,7 +380,7 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.True(t, abort)
 }
 
@@ -440,7 +441,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 
-	abort := x.Pipe(mrClient, w, r, headerExtra)
+	abort := x.Pipe(w, r, headerExtra)
 	assert.True(t, abort)
 }
 
@@ -469,6 +470,9 @@ func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 
 	x := grpctool.InboundHTTPToOutboundGRPC{
 		Log: testlogger.New(t),
+		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
+			return mrClient, nil
+		},
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},

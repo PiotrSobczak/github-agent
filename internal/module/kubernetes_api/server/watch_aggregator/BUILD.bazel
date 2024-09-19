@@ -24,7 +24,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modshared",
-        "//internal/tool/grpctool",
         "//internal/tool/httpz",
         "//internal/tool/ioz",
         "//internal/tool/logz",
@@ -55,7 +54,6 @@ go_custom_test(
     ],
     embed = [":watch_aggregator"],
     deps = [
-        "//internal/tool/grpctool",
         "//internal/tool/httpz",
         "//internal/tool/testing/mock_modshared",
         "//internal/tool/testing/mock_stdlib",

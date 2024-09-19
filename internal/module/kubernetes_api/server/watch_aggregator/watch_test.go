@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
@@ -25,7 +24,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
 	event := k8sWatchEvent{Type: "ADDED", Object: &corev1.Pod{TypeMeta: metav1.TypeMeta{Kind: "pod", APIVersion: "v1"}}}
-	proxyRequest := func(w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
+	proxyRequest := func(w http.ResponseWriter, r *http.Request) bool {
 		w.Header().Add(httpz.ContentTypeHeader, acceptedContentType)
 		w.WriteHeader(http.StatusOK)
 
@@ -34,7 +33,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 		_, err = w.Write(b)
 		require.NoError(t, err) //nolint:testifylint
 
-		return nil, false
+		return false
 	}
 	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
 	require.NoError(t, err)
@@ -58,7 +57,7 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
 	event := &metav1.Status{TypeMeta: metav1.TypeMeta{Kind: "status", APIVersion: "v1"}, Status: "Failure", Message: "something went wrong"}
-	proxyRequest := func(w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
+	proxyRequest := func(w http.ResponseWriter, r *http.Request) bool {
 		w.Header().Add(httpz.ContentTypeHeader, acceptedContentType)
 		w.WriteHeader(http.StatusBadRequest)
 
@@ -67,7 +66,7 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 		_, err = w.Write(b)
 		require.NoError(t, err) //nolint:testifylint
 
-		return nil, false
+		return false
 	}
 	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
 	require.NoError(t, err)

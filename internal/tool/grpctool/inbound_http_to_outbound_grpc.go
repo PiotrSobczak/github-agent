@@ -3,6 +3,7 @@ package grpctool
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -59,15 +60,17 @@ type ErrResp struct {
 
 type InboundHTTPToOutboundGRPC struct {
 	Log                   *slog.Logger
+	NewClient             func(context.Context) (HTTPRequestClient, error)
 	HandleProcessingError HandleProcessingErrorFunc
 	WriteErrorResponse    WriteErrorResponse
 	MergeHeaders          MergeHeadersFunc
 	CheckHeader           CheckHeader
 }
 
-func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) bool /* abort */ {
-	// headerExtra can be nil.
-	headerWritten, eResp := x.pipe(outboundClient, w, r, headerExtra)
+// Pipe pipes.
+// headerExtra can be nil.
+func (x *InboundHTTPToOutboundGRPC) Pipe(w http.ResponseWriter, r *http.Request, headerExtra proto.Message) bool /* abort */ {
+	headerWritten, eResp := x.pipe(w, r, headerExtra)
 	if eResp != nil {
 		if headerWritten {
 			// HTTP status has been written already as part of the normal response flow.
@@ -85,8 +88,17 @@ func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w htt
 	return false
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request,
-	headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipe(w http.ResponseWriter, r *http.Request, headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
+	// 0. Construct the outbound client
+	outboundClient, err := x.NewClient(r.Context())
+	if err != nil {
+		return false, &ErrResp{
+			StatusCode: http.StatusInternalServerError,
+			Msg:        "Proxy failed to make outbound request",
+			Err:        err,
+		}
+	}
+
 	// http.ResponseWriter does not support concurrent request body reads and response writes so
 	// consume the request body first and then write the response from remote.
 	// See https://github.com/golang/go/issues/15527

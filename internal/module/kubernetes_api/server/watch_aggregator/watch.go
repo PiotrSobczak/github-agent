@@ -11,7 +11,6 @@ import (
 	"path"
 	"strconv"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
@@ -43,17 +42,6 @@ type watch struct {
 	discardResponse func()
 	receiveHeaders  func() (int /* status code */, http.Header, bool)
 	proxyFunc       func()
-}
-
-type errWatchFailed struct {
-	inner *grpctool.ErrResp
-}
-
-func (e *errWatchFailed) Error() string {
-	if e.inner.Err == nil {
-		return fmt.Sprintf("watch failed with %s (status code=%d)", e.inner.Msg, e.inner.StatusCode)
-	}
-	return fmt.Sprintf("watch failed with %s (status code=%d) and error %s", e.inner.Msg, e.inner.StatusCode, e.inner.Err.Error())
 }
 
 var errWatchAborted = errors.New("watch proxy request aborted")
@@ -110,7 +98,7 @@ func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, 
 				case headerCh <- writtenHeader{statusCode: statusCode, header: header}:
 				}
 			})
-			eResp, abort := proxyRequest(w, r)
+			abort := proxyRequest(w, r)
 
 			// If we have an abort, but the watch ctx is canceled it indicates a normal shutdown flow
 			// and we don't want to report an abort error.
@@ -118,12 +106,6 @@ func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, 
 				_ = pw.CloseWithError(errWatchAborted)
 				return
 			}
-
-			if eResp != nil {
-				_ = pw.CloseWithError(&errWatchFailed{inner: eResp})
-				return
-			}
-
 			_ = pw.Close()
 		},
 	}
@@ -166,13 +148,6 @@ func (w *watch) receiveWatchEvents() {
 	for {
 		action, obj, err := w.decoder.Decode()
 		if err != nil {
-
-			var watchFailedErr *errWatchFailed
-			if errors.As(err, &watchFailedErr) {
-				w.sender.sendError(w.id, watchFailedErrorType, watchFailedErr, nil)
-				return
-			}
-
 			switch err {
 			case errWatchAborted: //nolint:errorlint
 				w.sender.sendError(w.id, watchFailedErrorType, err, nil)
