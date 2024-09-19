@@ -3,7 +3,6 @@ package flow
 import (
 	"context"
 	"errors"
-	"fmt"
 	"path"
 	"time"
 
@@ -66,7 +65,7 @@ func (l *loader) load(thread *starlark.Thread, module string) (starlark.StringDi
 	if e == nil {
 		if ok {
 			// request for package whose loading is in progress
-			return nil, fmt.Errorf("cycle in load() graph")
+			return nil, errors.New("cycle in load() graph")
 		}
 
 		// Add a placeholder to indicate "load in progress".

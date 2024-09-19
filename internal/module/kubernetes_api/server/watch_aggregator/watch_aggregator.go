@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -258,7 +259,7 @@ func (a *WatchAggregator) startWatch(ctx context.Context, wr *WatchRequest) {
 		defer a.mu.Unlock()
 
 		if _, ok := a.watches[wr.WatchId]; ok {
-			return nil, fmt.Errorf("a watch with this id is already registered, stop it before starting a new one with the same id")
+			return nil, errors.New("a watch with this id is already registered, stop it before starting a new one with the same id")
 		}
 
 		if len(a.watches) >= watchRequestLimit {
