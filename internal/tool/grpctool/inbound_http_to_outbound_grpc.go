@@ -90,7 +90,9 @@ func (x *InboundHTTPToOutboundGRPC) Pipe(w http.ResponseWriter, r *http.Request,
 
 func (x *InboundHTTPToOutboundGRPC) pipe(w http.ResponseWriter, r *http.Request, headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
 	// 0. Construct the outbound client
-	outboundClient, err := x.NewClient(r.Context())
+	ctx, cancel := context.WithCancelCause(r.Context())
+	defer cancel(nil)
+	outboundClient, err := x.NewClient(ctx)
 	if err != nil {
 		return false, &ErrResp{
 			StatusCode: http.StatusInternalServerError,
@@ -129,7 +131,7 @@ func (x *InboundHTTPToOutboundGRPC) pipe(w http.ResponseWriter, r *http.Request,
 		// Remote doesn't want to upgrade the connection
 		return true, nil
 	}
-	return true, x.pipeUpgradedConnection(outboundClient, w)
+	return true, x.pipeUpgradedConnection(outboundClient, w, cancel)
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
@@ -335,7 +337,8 @@ func (x *InboundHTTPToOutboundGRPC) handleProcessingError(statusCode int32, msg 
 	}
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter,
+	cancelOutbound context.CancelCauseFunc) (errRet *ErrResp) {
 	// Connection upgrade requested. For that ResponseWriter must support hijacking.
 	conn, bufrw, err := http.NewResponseController(w).Hijack() //nolint:bodyclose
 	if err != nil {
@@ -365,7 +368,14 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	p := InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
-			return x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			in2outErr := x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			if in2outErr != nil {
+				// Hijacked connections do not cancel the request context when they break.
+				// See https://github.com/golang/go/blob/go1.23.1/src/net/http/server.go#L203-L205.
+				// We have to manually unblock the outbound client since it relies on context cancellation to be unblocked.
+				cancelOutbound(in2outErr)
+			}
+			return in2outErr
 		},
 		PipeOutboundToInbound: func() error {
 			return x.pipeOutboundToInboundUpgraded(outboundClient, conn)

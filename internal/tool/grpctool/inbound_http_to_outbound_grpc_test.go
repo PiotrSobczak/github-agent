@@ -98,7 +98,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 	assert.False(t, abort)
 }
 
-func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
+func TestHTTP2GRPC_Upgrade_HappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mrClient, w, r, x := setupHTTP2GRPC(t, true)
 	conn := mock_stdlib.NewMockConn(ctrl)
@@ -215,6 +215,131 @@ func TestHTTP2GRPC_UpgradeHappyPath(t *testing.T) {
 	)
 	abort := x.Pipe(w, r, headerExtra)
 	assert.False(t, abort)
+}
+
+func TestHTTP2GRPC_Upgrade_InboundConnectionBreak(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(ctrl)
+	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
+	r := &http.Request{
+		Method: http.MethodGet,
+		URL: &url.URL{
+			Scheme:   "http",
+			Host:     "example.com",
+			Path:     requestPath,
+			RawQuery: "x=1",
+		},
+		Header: http.Header{
+			"A":                    []string{"a1", "a2"},
+			httpz.ConnectionHeader: []string{"upgrade"},
+			httpz.UpgradeHeader:    []string{"http/x"},
+		},
+		ContentLength: int64(len(requestBodyData)),
+		Body:          io.NopCloser(strings.NewReader(requestBodyData)),
+	}
+
+	var mrClientCtx context.Context
+	x := grpctool.InboundHTTPToOutboundGRPC{
+		Log: testlogger.New(t),
+		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
+			mrClientCtx = ctx //nolint:fatcontext
+			return mrClient, nil
+		},
+		HandleProcessingError: func(msg string, err error) {
+			t.Error(msg, err)
+		},
+		WriteErrorResponse: func(w http.ResponseWriter, r *http.Request, eResp *grpctool.ErrResp) {
+			w.WriteHeader(int(eResp.StatusCode))
+		},
+		MergeHeaders: mergeHeaders,
+		CheckHeader: func(statusCode int32, header http.Header) error {
+			return nil
+		},
+	}
+	conn := mock_stdlib.NewMockConn(ctrl)
+	headerExtra := &test.Request{}
+	wh := make(http.Header)
+	setReadDeadlineCall := conn.EXPECT().
+		SetReadDeadline(time.Time{})
+	send := mockSendHappy(t, mrClient, headerExtra, true)
+	recv := []any{
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+				Message: &grpctool.HttpResponse_Header_{
+					Header: &grpctool.HttpResponse_Header{
+						Response: &prototool.HttpResponse{
+							StatusCode: http.StatusSwitchingProtocols,
+							Status:     http.StatusText(http.StatusSwitchingProtocols),
+							Header: map[string]*prototool.HeaderValues{
+								httpz.UpgradeHeader: {
+									Value: []string{"http/x"},
+								},
+								httpz.ConnectionHeader: {
+									Value: []string{"upgrade"},
+								},
+							},
+						},
+					},
+				},
+			})),
+		w.EXPECT().
+			Header().
+			Return(wh),
+		w.EXPECT().
+			WriteHeader(http.StatusSwitchingProtocols),
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+				Message: &grpctool.HttpResponse_Data_{
+					Data: &grpctool.HttpResponse_Data{
+						Data: []byte(responseBodyData),
+					},
+				},
+			})),
+		w.EXPECT().
+			Write([]byte(responseBodyData)),
+		w.EXPECT().
+			Flush(),
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+				Message: &grpctool.HttpResponse_Trailer_{
+					Trailer: &grpctool.HttpResponse_Trailer{},
+				},
+			})),
+		w.EXPECT().
+			Hijack().
+			Return(conn, bufio.NewReadWriter(bufio.NewReader(conn), nil), nil),
+		setReadDeadlineCall,
+	}
+	calls := send
+	calls = append(calls, recv...)
+	gomock.InOrder(calls...)
+	connCloseCall := conn.EXPECT().Close()
+	// pipeOutboundToInboundUpgraded
+	gomock.InOrder(
+		setReadDeadlineCall,
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(func(msg any) error {
+				<-mrClientCtx.Done() // block!
+				return mrClientCtx.Err()
+			}),
+		connCloseCall,
+	)
+	// pipeInboundToOutboundUpgraded
+	gomock.InOrder(
+		setReadDeadlineCall,
+		conn.EXPECT().
+			Read(gomock.Any()).
+			DoAndReturn(func(b []byte) (int, error) {
+				return 0, errors.New("broken read")
+			}),
+		connCloseCall,
+	)
+	abort := x.Pipe(w, r, headerExtra)
+	assert.True(t, abort)
 }
 
 func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
@@ -479,16 +604,18 @@ func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 		WriteErrorResponse: func(w http.ResponseWriter, r *http.Request, eResp *grpctool.ErrResp) {
 			w.WriteHeader(int(eResp.StatusCode))
 		},
-		MergeHeaders: func(outboundResponse, inboundResponse http.Header) {
-			for k, v := range outboundResponse {
-				inboundResponse[k] = append(inboundResponse[k], v...)
-			}
-		},
+		MergeHeaders: mergeHeaders,
 		CheckHeader: func(statusCode int32, header http.Header) error {
 			return nil
 		},
 	}
 	return mrClient, w, r, x
+}
+
+func mergeHeaders(outboundResponse, inboundResponse http.Header) {
+	for k, v := range outboundResponse {
+		inboundResponse[k] = append(inboundResponse[k], v...)
+	}
 }
 
 func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, headerExtra proto.Message, isUpgrade bool) []any {
