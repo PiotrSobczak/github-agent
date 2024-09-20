@@ -6,7 +6,8 @@ import (
 )
 
 const (
-	gitRefChars = 4
+	// 6 chars is the minimum that can be used to search for a commit in GoLand.
+	gitRefChars = 6
 )
 
 type Factory struct {
