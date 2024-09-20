@@ -12,7 +12,6 @@ import (
 
 	"github.com/coder/websocket"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -31,7 +30,7 @@ const (
 	watchRequestLimit           = 100
 )
 
-type ProxyRequest func(w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool /* abort */)
+type ProxyRequest func(w http.ResponseWriter, r *http.Request) bool /* abort */
 
 type watchFactory interface {
 	new(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (watchInterface, error)

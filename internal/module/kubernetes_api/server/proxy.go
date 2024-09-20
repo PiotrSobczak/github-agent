@@ -39,7 +39,6 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
-	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -253,15 +252,10 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		return
 	}
 
-	var abort bool
-	eResp, abort = p.proxyRequest(log, agentID, impConfig, creds, w, r)
+	abort := p.proxyRequest(log, agentID, impConfig, creds, w, r) //nolint:contextcheck
 	if abort {
 		// we need to use panic here for proper status code handling.
 		panic(http.ErrAbortHandler)
-	}
-
-	if eResp != nil {
-		p.writeErrorResponse(log, agentID)(w, r, eResp)
 	}
 }
 
@@ -275,23 +269,47 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 }
 
 func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig,
-	creds any, w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
-	ctx := r.Context()
+	creds any, w http.ResponseWriter, r *http.Request) bool {
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
-	mkClient, err := p.agentConnPool(agentID).MakeRequest(ctx)
-	if err != nil {
-		msg := "Proxy failed to make outbound request"
-		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
-		return &grpctool.ErrResp{
-			StatusCode: http.StatusInternalServerError,
-			Msg:        msg,
-			Err:        err,
-		}, false
-	}
+	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
+		Log: log,
+		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
+			return p.agentConnPool(agentID).MakeRequest(ctx)
+		},
+		HandleProcessingError: func(msg string, err error) {
+			p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
+		},
+		WriteErrorResponse: p.writeErrorResponse(log, agentID),
+		MergeHeaders:       p.mergeProxiedResponseHeaders,
+		CheckHeader: func(statusCode int32, header http.Header) error {
+			if !isCookieAuthn(creds) {
+				// The below checks only apply to requests that authenticate using a cookie.
+				return nil
+			}
+			if isHTTPRedirectStatusCode(statusCode) {
+				// Do not proxy redirects for requests with Cookie + CSRF token authentication.
+				return errors.New("redirects are not allowed")
+			}
+			err := checkContentType(header, allowedResponseContentTypes...)
+			if err != nil {
+				return err
+			}
 
-	abort := p.pipeStreams(log, agentID, w, r, mkClient, impConfig, creds) //nolint: contextcheck
-	return nil, abort
+			if len(header[httpz.SetCookieHeader]) > 0 {
+				delete(header, httpz.SetCookieHeader)
+				log.Debug("Deleted Set-Cookie from the server's response")
+			}
+			return nil
+		},
+	}
+	var extra proto.Message // don't use a concrete type here or extra will be passed as a typed nil.
+	if impConfig != nil {
+		extra = &rpc.HeaderExtra{
+			ImpConfig: impConfig,
+		}
+	}
+	return http2grpc.Pipe(w, r, extra)
 }
 
 func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) {
@@ -302,7 +320,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 		func() (watch_aggregator.WebSocketInterface, error) {
 			return watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
 		},
-		func(w http.ResponseWriter, r *http.Request) (*grpctool.ErrResp, bool) {
+		func(w http.ResponseWriter, r *http.Request) bool { //nolint:contextcheck
 			return p.proxyRequest(log, agentID, impConfig, creds, w, r)
 		},
 	)
@@ -486,45 +504,6 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 
 	}
 	return auth, nil
-}
-
-func (p *kubernetesAPIProxy) pipeStreams(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request,
-	client grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse], impConfig *rpc.ImpersonationConfig, creds any) bool /* abort */ {
-	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
-		Log: log,
-		HandleProcessingError: func(msg string, err error) {
-			p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
-		},
-		WriteErrorResponse: p.writeErrorResponse(log, agentID),
-		MergeHeaders:       p.mergeProxiedResponseHeaders,
-		CheckHeader: func(statusCode int32, header http.Header) error {
-			if !isCookieAuthn(creds) {
-				// The below checks only apply to requests that authenticate using a cookie.
-				return nil
-			}
-			if isHTTPRedirectStatusCode(statusCode) {
-				// Do not proxy redirects for requests with Cookie + CSRF token authentication.
-				return errors.New("redirects are not allowed")
-			}
-			err := checkContentType(header, allowedResponseContentTypes...)
-			if err != nil {
-				return err
-			}
-
-			if len(header[httpz.SetCookieHeader]) > 0 {
-				delete(header, httpz.SetCookieHeader)
-				log.Debug("Deleted Set-Cookie from the server's response")
-			}
-			return nil
-		},
-	}
-	var extra proto.Message // don't use a concrete type here or extra will be passed as a typed nil.
-	if impConfig != nil {
-		extra = &rpc.HeaderExtra{
-			ImpConfig: impConfig,
-		}
-	}
-	return http2grpc.Pipe(client, w, r, extra)
 }
 
 func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {

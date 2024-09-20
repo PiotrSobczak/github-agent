@@ -18,7 +18,6 @@ import (
 	"github.com/coder/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
@@ -491,8 +490,8 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 	wg.StartWithContext(auxCtx, wa.Handle)
 }
 
-func fakeProxyRequest(http.ResponseWriter, *http.Request) (*grpctool.ErrResp, bool) {
-	return nil, false
+func fakeProxyRequest(http.ResponseWriter, *http.Request) bool {
+	return false
 }
 
 func createWatchRequest(t *testing.T, ctx context.Context) *http.Request {

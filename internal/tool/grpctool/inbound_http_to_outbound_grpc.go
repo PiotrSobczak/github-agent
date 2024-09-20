@@ -3,6 +3,7 @@ package grpctool
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -59,15 +60,17 @@ type ErrResp struct {
 
 type InboundHTTPToOutboundGRPC struct {
 	Log                   *slog.Logger
+	NewClient             func(context.Context) (HTTPRequestClient, error)
 	HandleProcessingError HandleProcessingErrorFunc
 	WriteErrorResponse    WriteErrorResponse
 	MergeHeaders          MergeHeadersFunc
 	CheckHeader           CheckHeader
 }
 
-func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request, headerExtra proto.Message) bool /* abort */ {
-	// headerExtra can be nil.
-	headerWritten, eResp := x.pipe(outboundClient, w, r, headerExtra)
+// Pipe pipes.
+// headerExtra can be nil.
+func (x *InboundHTTPToOutboundGRPC) Pipe(w http.ResponseWriter, r *http.Request, headerExtra proto.Message) bool /* abort */ {
+	headerWritten, eResp := x.pipe(w, r, headerExtra)
 	if eResp != nil {
 		if headerWritten {
 			// HTTP status has been written already as part of the normal response flow.
@@ -85,8 +88,19 @@ func (x *InboundHTTPToOutboundGRPC) Pipe(outboundClient HTTPRequestClient, w htt
 	return false
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w http.ResponseWriter, r *http.Request,
-	headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipe(w http.ResponseWriter, r *http.Request, headerExtra proto.Message) (bool /* headerWritten */, *ErrResp) {
+	// 0. Construct the outbound client
+	ctx, cancel := context.WithCancelCause(r.Context())
+	defer cancel(nil)
+	outboundClient, err := x.NewClient(ctx)
+	if err != nil {
+		return false, &ErrResp{
+			StatusCode: http.StatusInternalServerError,
+			Msg:        "Proxy failed to make outbound request",
+			Err:        err,
+		}
+	}
+
 	// http.ResponseWriter does not support concurrent request body reads and response writes so
 	// consume the request body first and then write the response from remote.
 	// See https://github.com/golang/go/issues/15527
@@ -117,7 +131,7 @@ func (x *InboundHTTPToOutboundGRPC) pipe(outboundClient HTTPRequestClient, w htt
 		// Remote doesn't want to upgrade the connection
 		return true, nil
 	}
-	return true, x.pipeUpgradedConnection(outboundClient, w)
+	return true, x.pipeUpgradedConnection(outboundClient, w, cancel)
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
@@ -323,7 +337,8 @@ func (x *InboundHTTPToOutboundGRPC) handleProcessingError(statusCode int32, msg 
 	}
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter) (errRet *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter,
+	cancelOutbound context.CancelCauseFunc) (errRet *ErrResp) {
 	// Connection upgrade requested. For that ResponseWriter must support hijacking.
 	conn, bufrw, err := http.NewResponseController(w).Hijack() //nolint:bodyclose
 	if err != nil {
@@ -353,7 +368,14 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	p := InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
-			return x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			in2outErr := x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			if in2outErr != nil {
+				// Hijacked connections do not cancel the request context when they break.
+				// See https://github.com/golang/go/blob/go1.23.1/src/net/http/server.go#L203-L205.
+				// We have to manually unblock the outbound client since it relies on context cancellation to be unblocked.
+				cancelOutbound(in2outErr)
+			}
+			return in2outErr
 		},
 		PipeOutboundToInbound: func() error {
 			return x.pipeOutboundToInboundUpgraded(outboundClient, conn)
