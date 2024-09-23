@@ -128,6 +128,7 @@ type App struct {
 	Log                *slog.Logger
 	LogLevel           *slog.LevelVar
 	GRPCLogLevel       *slog.LevelVar
+	Validator          prototool.Validator
 	AgentMeta          *entity.AgentMeta
 	AgentID            *syncz.ValueHolder[int64]
 	GitLabExternalURL  *syncz.ValueHolder[url.URL]
@@ -188,12 +189,22 @@ func (a *App) runGlobals(ctx context.Context) error {
 	}
 	a.GRPCLogLevel = grpcLogLevel
 
-	podNs := os.Getenv(envVarPodNamespace)
-	if podNs == "" {
+	a.Validator, err = protovalidate.New()
+	if err != nil {
+		return err
+	}
+
+	err = a.Validator.Validate(a.AgentMeta) // validate the constraints in the proto
+	if err != nil {
+		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
+			envVarPodNamespace, envVarPodName, err)
+	}
+	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
+	// Hence, manual validation on the client side in new agents.
+	if a.AgentMeta.PodNamespace == "" {
 		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
 	}
-	podName := os.Getenv(envVarPodName)
-	if podName == "" {
+	if a.AgentMeta.PodName == "" {
 		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
 	}
 
@@ -218,9 +229,6 @@ func (a *App) runGlobals(ctx context.Context) error {
 		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
 	}
 
-	a.AgentMeta.PodNamespace = podNs
-	a.AgentMeta.PodName = podName
-
 	grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
 	logrLogger := logr.FromSlogHandler(handler)
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
@@ -243,11 +251,6 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	// Construct Kubernetes tools.
 	k8sFactory := util.NewFactory(a.K8sClientGetter)
 	kubeClient, err := k8sFactory.KubernetesClientSet()
-	if err != nil {
-		return err
-	}
-
-	v, err := protovalidate.New()
 	if err != nil {
 		return err
 	}
@@ -295,7 +298,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			a.APICertFile, a.APIKeyFile,
 			a.APIJWTFile, api.JWTKAS, api.JWTAgentk,
 			a.APICACertFile, a.APIMTLS,
-			v,
+			a.Validator,
 		)
 		if err != nil {
 			return fmt.Errorf("API server: %w", err)
@@ -306,7 +309,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			ot,
 			modshared.APIToErrReporter(sharedAPI),
 			rpcAPIFactory,
-			v,
+			a.Validator,
 			a.agentkName(),
 			a.PrivateAPIListenNetwork, a.PrivateAPIListenAddress,
 			a.PrivateAPICertFile, a.PrivateAPIKeyFile, a.PrivateAPICACertFile,
@@ -364,14 +367,14 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	} else {
 		var err error
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := a.constructKASConnection(ot, v)
+		realKASConn, err := a.constructKASConnection(ot)
 		if err != nil {
 			return err
 		}
 		defer errz.SafeClose(realKASConn, &retErr)
 
 		// Construct in-mem API gRPC server
-		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, v)
+		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, a.Validator)
 		if err != nil {
 			return fmt.Errorf("in-mem API server: %w", err)
 		}
@@ -415,7 +418,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,
-			Validator:          v,
+			Validator:          a.Validator,
 		}
 	}
 
@@ -520,7 +523,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	}
 }
 
-func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {
+func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.ClientConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -564,11 +567,11 @@ func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor(v),
+			grpctool.StreamClientValidatingInterceptor(a.Validator),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor(v),
+			grpctool.UnaryClientValidatingInterceptor(a.Validator),
 		),
 	}
 	var addressToDial string
@@ -684,8 +687,10 @@ func NewCommand() *cobra.Command {
 		AgentMeta: &entity.AgentMeta{
 			Version:           cmd.Version,
 			CommitId:          cmd.GitRef, // For backwards compatibility.
-			GitRef:            cmd.GitRef,
+			PodNamespace:      os.Getenv(envVarPodNamespace),
+			PodName:           os.Getenv(envVarPodName),
 			KubernetesVersion: &entity.KubernetesVersion{},
+			GitRef:            cmd.GitRef,
 		},
 		AgentID:            syncz.NewValueHolder[int64](),
 		GitLabExternalURL:  syncz.NewValueHolder[url.URL](),
