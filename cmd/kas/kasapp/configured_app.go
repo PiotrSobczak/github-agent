@@ -70,7 +70,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	promexp "go.opentelemetry.io/otel/exporters/prometheus"
@@ -232,7 +231,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeCall(stop, &retErr)
 
 	// Sentry
-	sentryHub, err := a.constructSentryHub(ot)
+	sentryHub, err := a.constructSentryHub()
 	if err != nil {
 		return fmt.Errorf("error tracker: %w", err)
 	}
@@ -520,7 +519,7 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 	return t, err
 }
 
-func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
+func (a *ConfiguredApp) constructSentryHub() (*sentry.Hub, error) {
 	s := a.Configuration.Observability.Sentry
 	dialer := net.Dialer{
 		Timeout:   30 * time.Second,
@@ -531,21 +530,16 @@ func (a *ConfiguredApp) constructSentryHub(ot *obsTools) (*sentry.Hub, error) {
 		SampleRate:  1,     // no sampling
 		Release:     cmd.Version,
 		Environment: s.Environment,
-		HTTPTransport: otelhttp.NewTransport(
-			&http.Transport{
-				Proxy:                 http.ProxyFromEnvironment,
-				DialContext:           dialer.DialContext,
-				TLSClientConfig:       tlstool.ClientConfig(),
-				MaxIdleConns:          10,
-				IdleConnTimeout:       90 * time.Second,
-				TLSHandshakeTimeout:   10 * time.Second,
-				ResponseHeaderTimeout: 20 * time.Second,
-				ForceAttemptHTTP2:     true,
-			},
-			otelhttp.WithPropagators(ot.p),
-			otelhttp.WithTracerProvider(ot.MaybeTraceProvider(ot.httpClientTracing)),
-			otelhttp.WithMeterProvider(ot.mp),
-		),
+		HTTPTransport: &http.Transport{
+			Proxy:                 http.ProxyFromEnvironment,
+			DialContext:           dialer.DialContext,
+			TLSClientConfig:       tlstool.ClientConfig(),
+			MaxIdleConns:          10,
+			IdleConnTimeout:       90 * time.Second,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ResponseHeaderTimeout: 20 * time.Second,
+			ForceAttemptHTTP2:     true,
+		},
 	})
 	if err != nil {
 		return nil, err
