@@ -39,27 +39,31 @@ type App struct {
 }
 
 func (a *App) Run(ctx context.Context) error {
+	return cmd.RunAndLog(ctx, a.runGlobals)
+}
+
+func (a *App) runGlobals(ctx context.Context) (*slog.Logger, error) {
 	cfg, err := LoadConfigurationFile(ctx, a.ConfigurationFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	ApplyDefaultsToKASConfigurationFile(cfg)
 	v, err := protovalidate.New()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	err = v.Validate(cfg)
 	if err != nil {
-		return fmt.Errorf("config validate: %w", err)
+		return nil, fmt.Errorf("config validate: %w", err)
 	}
 	log, grpcLog, err := loggerFromConfig(cfg.Observability.Logging)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	// Sentry
 	hub, err := constructSentryHub(cfg.Observability.Sentry.Dsn, cfg.Observability.Sentry.Environment)
 	if err != nil {
-		return fmt.Errorf("sentry: %w", err)
+		return log, fmt.Errorf("sentry: %w", err)
 	}
 	defer hub.Flush(time.Second)
 
@@ -86,7 +90,7 @@ func (a *App) Run(ctx context.Context) error {
 		Validator:     v,
 		Configuration: cfg,
 	}
-	return app.Run(ctx)
+	return log, app.Run(ctx)
 }
 
 // LoadConfigurationFile loads the configuration file.

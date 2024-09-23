@@ -167,7 +167,71 @@ type App struct {
 	K8sClientGetter genericclioptions.RESTClientGetter
 }
 
-func (a *App) Run(ctx context.Context) (retErr error) {
+func (a *App) Run(ctx context.Context) error {
+	return cmd.RunAndLog(ctx, func(ctx context.Context) (*slog.Logger, error) {
+		err := a.runGlobals(ctx)
+		return a.Log, err
+	})
+}
+
+func (a *App) runGlobals(ctx context.Context) error {
+	stderr := &logz.LockedWriter{Writer: os.Stderr}
+	handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
+	if err != nil {
+		return err
+	}
+	a.Log = slog.New(handler)
+	a.LogLevel = logLevel
+	grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
+	if err != nil {
+		return err
+	}
+	a.GRPCLogLevel = grpcLogLevel
+
+	podNs := os.Getenv(envVarPodNamespace)
+	if podNs == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
+	}
+	podName := os.Getenv(envVarPodName)
+	if podName == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
+	}
+
+	tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
+	switch {
+	case a.TokenFile != "" && ok:
+		return fmt.Errorf("unable to use both token file and %s environment variable to set the agent token", envVarAgentkToken)
+	case a.TokenFile != "":
+		tokenData, err := os.ReadFile(a.TokenFile)
+		if err != nil {
+			return fmt.Errorf("token file: %w", err)
+		}
+		tokenData = bytes.TrimSuffix(tokenData, []byte{'\n'})
+		a.AgentToken = api.AgentToken(tokenData)
+	case ok:
+		a.AgentToken = api.AgentToken(tokenFromEnv)
+		err := os.Unsetenv(envVarAgentkToken)
+		if err != nil {
+			return fmt.Errorf("failed to unset env var: %w", err)
+		}
+	default:
+		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
+	}
+
+	a.AgentMeta.PodNamespace = podNs
+	a.AgentMeta.PodName = podName
+
+	grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
+	logrLogger := logr.FromSlogHandler(handler)
+	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
+	klog.SetLogger(logrLogger)
+	otel.SetLogger(logrLogger)
+	otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
+
+	return a.run(ctx)
+}
+
+func (a *App) run(ctx context.Context) (retErr error) {
 	// podID is used to distinguish agentk pods from each other.
 	podID := rand.Int64() //nolint: gosec
 	ot, stop, err := a.constructObservabilityTools()
@@ -633,59 +697,6 @@ func NewCommand() *cobra.Command {
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) (retErr error) {
-			podNs := os.Getenv(envVarPodNamespace)
-			if podNs == "" {
-				return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
-			}
-			podName := os.Getenv(envVarPodName)
-			if podName == "" {
-				return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
-			}
-
-			tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
-			switch {
-			case a.TokenFile != "" && ok:
-				return fmt.Errorf("unable to use both token file and %s environment variable to set the agent token", envVarAgentkToken)
-			case a.TokenFile != "":
-				tokenData, err := os.ReadFile(a.TokenFile)
-				if err != nil {
-					return fmt.Errorf("token file: %w", err)
-				}
-				tokenData = bytes.TrimSuffix(tokenData, []byte{'\n'})
-				a.AgentToken = api.AgentToken(tokenData)
-			case ok:
-				a.AgentToken = api.AgentToken(tokenFromEnv)
-				err := os.Unsetenv(envVarAgentkToken)
-				if err != nil {
-					return fmt.Errorf("failed to unset env var: %w", err)
-				}
-			default:
-				return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
-			}
-
-			a.AgentMeta.PodNamespace = podNs
-			a.AgentMeta.PodName = podName
-			stderr := &logz.LockedWriter{Writer: os.Stderr}
-			handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
-			if err != nil {
-				return err
-			}
-			a.Log = slog.New(handler)
-			a.LogLevel = logLevel
-
-			grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
-			if err != nil {
-				return err
-			}
-			a.GRPCLogLevel = grpcLogLevel
-
-			grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
-			logrLogger := logr.FromSlogHandler(handler)
-			// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
-			klog.SetLogger(logrLogger)
-			otel.SetLogger(logrLogger)
-			otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
-
 			return a.Run(cmd.Context())
 		},
 		SilenceErrors: true,
