@@ -12,7 +12,6 @@ import (
 	"net"
 	"net/url"
 	"os"
-	"runtime/pprof"
 	"strings"
 	"time"
 
@@ -106,9 +105,6 @@ const (
 	gitlabBuildInfoGaugeMetricName               = "gitlab_build_info"
 	kasVersionAttr                 attribute.Key = "version"
 	kasGitRefAttr                  attribute.Key = "git_ref"
-
-	delayedShutdownGoroutineDumpInterval   = 15 * time.Minute
-	delayedShutdownGoroutineDumpEnvVarName = "KAS_DEBUG_DELAYED_SHUTDOWN"
 )
 
 type obsTools struct {
@@ -177,49 +173,6 @@ func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
 	return errors.Join(err1, err2)
 }
 
-type stacktraceCollector struct {
-	log      *slog.Logger
-	hub      *sentry.Hub
-	interval time.Duration
-	start    time.Time
-}
-
-func StartStacktraceCollector(log *slog.Logger, hub *sentry.Hub, interval time.Duration) {
-	s := &stacktraceCollector{log: log, hub: hub, interval: interval, start: time.Now().UTC()}
-	s.Start()
-}
-
-func (s *stacktraceCollector) Start() {
-	time.AfterFunc(s.interval, s.capture)
-}
-
-func (s *stacktraceCollector) capture() {
-	defer s.Start() // restart for periodic capturing
-
-	delayedBySec := time.Since(s.start) / time.Second
-
-	s.log.Warn("Capturing goroutines because of delayed shutdown", slog.Time("start", s.start), slog.Int64("delayed_by_sec", int64(delayedBySec)))
-
-	var b bytes.Buffer
-	_ = pprof.Lookup("goroutine").WriteTo(&b, 1)
-
-	e := sentry.NewEvent()
-	e.Level = sentry.LevelWarning
-	e.SetException(errors.New("delayed shutdown"), -1)
-	e.Attachments = []*sentry.Attachment{
-		{
-			Filename:    "goroutines.txt",
-			ContentType: "text/plain",
-			Payload:     b.Bytes(),
-		},
-	}
-	e.Extra = map[string]any{
-		"start":          s.start,
-		"delayed_by_sec": delayedBySec,
-	}
-	s.hub.CaptureEvent(e)
-}
-
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	a.Log.Info("Running KAS", kasServerNameField())
 	defer a.Log.Info("KAS shutdown done, exiting")
@@ -230,13 +183,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		return err
 	}
 	defer errz.SafeCall(stop, &retErr)
-
-	if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
-		context.AfterFunc(ctx, func() {
-			a.Log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
-			StartStacktraceCollector(a.Log, a.Hub, delayedShutdownGoroutineDumpInterval)
-		})
-	}
 
 	// GitLab REST client
 	gitLabClient, err := a.constructGitLabClient(ot) //nolint: contextcheck

@@ -16,6 +16,7 @@ go_library(
         "layers.go",
         "rpc_api.go",
         "server_api.go",
+        "stacktrace_collector.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/kas/kasapp",
     visibility = ["//visibility:public"],

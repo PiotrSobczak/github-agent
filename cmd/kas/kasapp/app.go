@@ -29,6 +29,11 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
+const (
+	delayedShutdownGoroutineDumpInterval   = 15 * time.Minute
+	delayedShutdownGoroutineDumpEnvVarName = "KAS_DEBUG_DELAYED_SHUTDOWN"
+)
+
 type App struct {
 	ConfigurationFile string
 }
@@ -67,6 +72,14 @@ func (a *App) Run(ctx context.Context) error {
 		log: log,
 		hub: hub,
 	})
+
+	if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
+		context.AfterFunc(ctx, func() {
+			log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
+			startStacktraceCollector(log, hub, delayedShutdownGoroutineDumpInterval)
+		})
+	}
+
 	app := ConfiguredApp{
 		Log:           log,
 		Hub:           hub,
