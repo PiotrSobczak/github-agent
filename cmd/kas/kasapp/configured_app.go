@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
-	"net/http"
 	"net/url"
 	"os"
 	"runtime/pprof"
@@ -144,6 +143,7 @@ func (ot *obsTools) MaybeTraceProvider(flag bool) trace.TracerProvider {
 
 type ConfiguredApp struct {
 	Log           *slog.Logger
+	Hub           *sentry.Hub
 	Validator     prototool.Validator
 	Configuration *kascfg.ConfigurationFile
 }
@@ -224,23 +224,17 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	a.Log.Info("Running KAS", kasServerNameField())
 	defer a.Log.Info("KAS shutdown done, exiting")
 
+	// Observability
 	ot, stop, err := a.constructObservabilityTools(ctx)
 	if err != nil {
 		return err
 	}
 	defer errz.SafeCall(stop, &retErr)
 
-	// Sentry
-	sentryHub, err := a.constructSentryHub()
-	if err != nil {
-		return fmt.Errorf("error tracker: %w", err)
-	}
-	defer sentryHub.Flush(time.Second)
-
 	if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
 		context.AfterFunc(ctx, func() {
 			a.Log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
-			StartStacktraceCollector(a.Log, sentryHub, delayedShutdownGoroutineDumpInterval)
+			StartStacktraceCollector(a.Log, a.Hub, delayedShutdownGoroutineDumpInterval)
 		})
 	}
 
@@ -259,14 +253,14 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	ot.probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
 	// Agent tracker
-	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(sentryHub), redisClient, ot.meter)
+	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(a.Hub), redisClient, ot.meter)
 	if err != nil {
 		return err
 	}
 
 	agentInfoResolver := constructAgentInfoResolver(agentTracker)
 
-	srvAPI := newServerAPI(a.Log, sentryHub, redisClient, agentInfoResolver)
+	srvAPI := newServerAPI(a.Log, a.Hub, redisClient, agentInfoResolver)
 
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
@@ -277,7 +271,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	}
 
 	// RPC API factory
-	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, sentryHub, gitLabClient, redisClient,
+	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, gitLabClient, redisClient,
 		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
@@ -474,11 +468,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, sentryHub *sentry.Hub, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRPCAPIFactory{
 		log:               a.Log,
-		sentryHub:         sentryHub,
+		sentryHub:         a.Hub,
 		agentInfoResolver: agentInfoResolver,
 	}
 	fAgent := serverAgentRPCAPIFactory{
@@ -517,36 +511,6 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 		m,
 	)
 	return t, err
-}
-
-func (a *ConfiguredApp) constructSentryHub() (*sentry.Hub, error) {
-	s := a.Configuration.Observability.Sentry
-	dialer := net.Dialer{
-		Timeout:   30 * time.Second,
-		KeepAlive: 30 * time.Second,
-	}
-	sentryClient, err := sentry.NewClient(sentry.ClientOptions{
-		Dsn:         s.Dsn, // empty DSN disables Sentry transport
-		SampleRate:  1,     // no sampling
-		Release:     cmd.Version,
-		Environment: s.Environment,
-		HTTPTransport: &http.Transport{
-			Proxy:                 http.ProxyFromEnvironment,
-			DialContext:           dialer.DialContext,
-			TLSClientConfig:       tlstool.ClientConfig(),
-			MaxIdleConns:          10,
-			IdleConnTimeout:       90 * time.Second,
-			TLSHandshakeTimeout:   10 * time.Second,
-			ResponseHeaderTimeout: 20 * time.Second,
-			ForceAttemptHTTP2:     true,
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	scope := sentry.NewScope()
-	scope.SetTag("git_ref", cmd.GitRef)
-	return sentry.NewHub(sentryClient, scope), nil
 }
 
 func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {

@@ -4,16 +4,22 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	"github.com/bufbuild/protovalidate-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/go-logr/logr"
 	"github.com/spf13/cobra"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/otel"
 	"google.golang.org/grpc/grpclog"
@@ -27,7 +33,7 @@ type App struct {
 	ConfigurationFile string
 }
 
-func (a *App) Run(ctx context.Context) (retErr error) {
+func (a *App) Run(ctx context.Context) error {
 	cfg, err := LoadConfigurationFile(ctx, a.ConfigurationFile)
 	if err != nil {
 		return err
@@ -45,14 +51,25 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
+	// Sentry
+	hub, err := constructSentryHub(cfg.Observability.Sentry.Dsn, cfg.Observability.Sentry.Environment)
+	if err != nil {
+		return fmt.Errorf("sentry: %w", err)
+	}
+	defer hub.Flush(time.Second)
+
 	grpclog.SetLoggerV2(grpcLog) // pipe gRPC logs into slog
 	logrLogger := logr.FromSlogHandler(log.Handler())
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 	klog.SetLogger(logrLogger)
 	otel.SetLogger(logrLogger)
-	otel.SetErrorHandler((*metric.OtelErrorHandler)(log))
+	otel.SetErrorHandler(&otelErrorHandler{
+		log: log,
+		hub: hub,
+	})
 	app := ConfiguredApp{
 		Log:           log,
+		Hub:           hub,
 		Validator:     v,
 		Configuration: cfg,
 	}
@@ -151,4 +168,43 @@ func yamlToConfig(configYAML []byte) (*kascfg.ConfigurationFile, error) {
 func splitCommand(cmd string) (string, []string) {
 	cmdAndArgs := strings.Split(cmd, " ")
 	return cmdAndArgs[0], cmdAndArgs[1:]
+}
+
+func constructSentryHub(dsn, environment string) (*sentry.Hub, error) {
+	dialer := net.Dialer{
+		Timeout:   30 * time.Second,
+		KeepAlive: 30 * time.Second,
+	}
+	sentryClient, err := sentry.NewClient(sentry.ClientOptions{
+		Dsn:         dsn, // empty DSN disables Sentry transport
+		SampleRate:  1,   // no sampling
+		Release:     cmd.Version,
+		Environment: environment,
+		HTTPTransport: &http.Transport{
+			Proxy:                 http.ProxyFromEnvironment,
+			DialContext:           dialer.DialContext,
+			TLSClientConfig:       tlstool.ClientConfig(),
+			MaxIdleConns:          10,
+			IdleConnTimeout:       90 * time.Second,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ResponseHeaderTimeout: 20 * time.Second,
+			ForceAttemptHTTP2:     true,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	scope := sentry.NewScope()
+	scope.SetTag("git_ref", cmd.GitRef)
+	return sentry.NewHub(sentryClient, scope), nil
+}
+
+type otelErrorHandler struct {
+	log *slog.Logger
+	hub *sentry.Hub
+}
+
+func (h *otelErrorHandler) Handle(err error) {
+	h.log.LogAttrs(context.Background(), slog.LevelError, "OpenTelemetry error", logz.Error(err))
+	capture(context.Background(), h.hub, "", modshared.NoAgentID, "OpenTelemetry error", err, nil)
 }
