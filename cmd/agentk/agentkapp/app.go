@@ -128,6 +128,7 @@ type App struct {
 	Log                *slog.Logger
 	LogLevel           *slog.LevelVar
 	GRPCLogLevel       *slog.LevelVar
+	Validator          prototool.Validator
 	AgentMeta          *entity.AgentMeta
 	AgentID            *syncz.ValueHolder[int64]
 	GitLabExternalURL  *syncz.ValueHolder[url.URL]
@@ -167,7 +168,78 @@ type App struct {
 	K8sClientGetter genericclioptions.RESTClientGetter
 }
 
-func (a *App) Run(ctx context.Context) (retErr error) {
+func (a *App) Run(ctx context.Context) error {
+	return cmd.RunAndLog(ctx, func(ctx context.Context) (*slog.Logger, error) {
+		err := a.runGlobals(ctx)
+		return a.Log, err
+	})
+}
+
+func (a *App) runGlobals(ctx context.Context) error {
+	stderr := &logz.LockedWriter{Writer: os.Stderr}
+	handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
+	if err != nil {
+		return err
+	}
+	a.Log = slog.New(handler)
+	a.LogLevel = logLevel
+	grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
+	if err != nil {
+		return err
+	}
+	a.GRPCLogLevel = grpcLogLevel
+
+	a.Validator, err = protovalidate.New()
+	if err != nil {
+		return err
+	}
+
+	err = a.Validator.Validate(a.AgentMeta) // validate the constraints in the proto
+	if err != nil {
+		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
+			envVarPodNamespace, envVarPodName, err)
+	}
+	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
+	// Hence, manual validation on the client side in new agents.
+	if a.AgentMeta.PodNamespace == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
+	}
+	if a.AgentMeta.PodName == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
+	}
+
+	tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
+	switch {
+	case a.TokenFile != "" && ok:
+		return fmt.Errorf("unable to use both token file and %s environment variable to set the agent token", envVarAgentkToken)
+	case a.TokenFile != "":
+		tokenData, err := os.ReadFile(a.TokenFile)
+		if err != nil {
+			return fmt.Errorf("token file: %w", err)
+		}
+		tokenData = bytes.TrimSuffix(tokenData, []byte{'\n'})
+		a.AgentToken = api.AgentToken(tokenData)
+	case ok:
+		a.AgentToken = api.AgentToken(tokenFromEnv)
+		err := os.Unsetenv(envVarAgentkToken)
+		if err != nil {
+			return fmt.Errorf("failed to unset env var: %w", err)
+		}
+	default:
+		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
+	}
+
+	grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
+	logrLogger := logr.FromSlogHandler(handler)
+	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
+	klog.SetLogger(logrLogger)
+	otel.SetLogger(logrLogger)
+	otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
+
+	return a.run(ctx)
+}
+
+func (a *App) run(ctx context.Context) (retErr error) {
 	// podID is used to distinguish agentk pods from each other.
 	podID := rand.Int64() //nolint: gosec
 	ot, stop, err := a.constructObservabilityTools()
@@ -179,11 +251,6 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	// Construct Kubernetes tools.
 	k8sFactory := util.NewFactory(a.K8sClientGetter)
 	kubeClient, err := k8sFactory.KubernetesClientSet()
-	if err != nil {
-		return err
-	}
-
-	v, err := protovalidate.New()
 	if err != nil {
 		return err
 	}
@@ -231,7 +298,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			a.APICertFile, a.APIKeyFile,
 			a.APIJWTFile, api.JWTKAS, api.JWTAgentk,
 			a.APICACertFile, a.APIMTLS,
-			v,
+			a.Validator,
 		)
 		if err != nil {
 			return fmt.Errorf("API server: %w", err)
@@ -242,7 +309,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			ot,
 			modshared.APIToErrReporter(sharedAPI),
 			rpcAPIFactory,
-			v,
+			a.Validator,
 			a.agentkName(),
 			a.PrivateAPIListenNetwork, a.PrivateAPIListenAddress,
 			a.PrivateAPICertFile, a.PrivateAPIKeyFile, a.PrivateAPICACertFile,
@@ -300,14 +367,14 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 	} else {
 		var err error
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := a.constructKASConnection(ot, v)
+		realKASConn, err := a.constructKASConnection(ot)
 		if err != nil {
 			return err
 		}
 		defer errz.SafeClose(realKASConn, &retErr)
 
 		// Construct in-mem API gRPC server
-		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, v)
+		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, a.Validator)
 		if err != nil {
 			return fmt.Errorf("in-mem API server: %w", err)
 		}
@@ -351,7 +418,7 @@ func (a *App) Run(ctx context.Context) (retErr error) {
 			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
 			ServiceAccountName: a.ServiceAccountName,
-			Validator:          v,
+			Validator:          a.Validator,
 		}
 	}
 
@@ -456,7 +523,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	}
 }
 
-func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc.ClientConn, error) {
+func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.ClientConfigWithCACert(a.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -500,11 +567,11 @@ func (a *App) constructKASConnection(ot *obsTools, v prototool.Validator) (*grpc
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor(v),
+			grpctool.StreamClientValidatingInterceptor(a.Validator),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor(v),
+			grpctool.UnaryClientValidatingInterceptor(a.Validator),
 		),
 	}
 	var addressToDial string
@@ -620,8 +687,10 @@ func NewCommand() *cobra.Command {
 		AgentMeta: &entity.AgentMeta{
 			Version:           cmd.Version,
 			CommitId:          cmd.GitRef, // For backwards compatibility.
-			GitRef:            cmd.GitRef,
+			PodNamespace:      os.Getenv(envVarPodNamespace),
+			PodName:           os.Getenv(envVarPodName),
 			KubernetesVersion: &entity.KubernetesVersion{},
+			GitRef:            cmd.GitRef,
 		},
 		AgentID:            syncz.NewValueHolder[int64](),
 		GitLabExternalURL:  syncz.NewValueHolder[url.URL](),
@@ -633,59 +702,6 @@ func NewCommand() *cobra.Command {
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) (retErr error) {
-			podNs := os.Getenv(envVarPodNamespace)
-			if podNs == "" {
-				return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
-			}
-			podName := os.Getenv(envVarPodName)
-			if podName == "" {
-				return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
-			}
-
-			tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
-			switch {
-			case a.TokenFile != "" && ok:
-				return fmt.Errorf("unable to use both token file and %s environment variable to set the agent token", envVarAgentkToken)
-			case a.TokenFile != "":
-				tokenData, err := os.ReadFile(a.TokenFile)
-				if err != nil {
-					return fmt.Errorf("token file: %w", err)
-				}
-				tokenData = bytes.TrimSuffix(tokenData, []byte{'\n'})
-				a.AgentToken = api.AgentToken(tokenData)
-			case ok:
-				a.AgentToken = api.AgentToken(tokenFromEnv)
-				err := os.Unsetenv(envVarAgentkToken)
-				if err != nil {
-					return fmt.Errorf("failed to unset env var: %w", err)
-				}
-			default:
-				return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
-			}
-
-			a.AgentMeta.PodNamespace = podNs
-			a.AgentMeta.PodName = podName
-			stderr := &logz.LockedWriter{Writer: os.Stderr}
-			handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
-			if err != nil {
-				return err
-			}
-			a.Log = slog.New(handler)
-			a.LogLevel = logLevel
-
-			grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
-			if err != nil {
-				return err
-			}
-			a.GRPCLogLevel = grpcLogLevel
-
-			grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
-			logrLogger := logr.FromSlogHandler(handler)
-			// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
-			klog.SetLogger(logrLogger)
-			otel.SetLogger(logrLogger)
-			otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
-
 			return a.Run(cmd.Context())
 		},
 		SilenceErrors: true,
