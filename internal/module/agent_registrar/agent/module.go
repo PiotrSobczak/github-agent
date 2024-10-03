@@ -19,7 +19,7 @@ import (
 type module struct {
 	Log         *slog.Logger
 	AgentMeta   *entity.AgentMeta
-	PodID       int64
+	InstanceID  int64
 	PollConfig  retry.PollConfigFactory
 	Client      rpc.AgentRegistrarClient
 	KubeVersion discovery.ServerVersionInterface
@@ -35,7 +35,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		defer unregisterCancel()
 		_, err := m.Client.Unregister(unregisterCtx, &rpc.UnregisterRequest{
 			AgentMeta: agentMeta,
-			PodId:     m.PodID,
+			PodId:     m.InstanceID,
 		})
 		if err != nil {
 			m.Log.Error("Unable to unregister", logz.Error(err))
@@ -56,7 +56,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 
 		_, err = m.Client.Register(ctx, &rpc.RegisterRequest{
 			AgentMeta: agentMeta,
-			PodId:     m.PodID,
+			PodId:     m.InstanceID,
 		})
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {

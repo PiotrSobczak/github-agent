@@ -34,7 +34,7 @@ func TestModule_Run(t *testing.T) {
 	m := &module{
 		Log:         testlogger.New(t),
 		AgentMeta:   &entity.AgentMeta{KubernetesVersion: &entity.KubernetesVersion{}},
-		PodID:       rand.Int64(),
+		InstanceID:  rand.Int64(),
 		PollConfig:  testhelpers.NewPollConfig(0),
 		Client:      client,
 		KubeVersion: fake.NewSimpleClientset().Discovery(),

@@ -240,8 +240,6 @@ func (a *App) runGlobals(ctx context.Context) error {
 }
 
 func (a *App) run(ctx context.Context) (retErr error) {
-	// podID is used to distinguish agentk pods from each other.
-	podID := rand.Int64() //nolint: gosec
 	ot, stop, err := a.constructObservabilityTools()
 	if err != nil {
 		return err
@@ -400,12 +398,14 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	eventBroadcaster.StartRecordingToSink(&client_core_v1.EventSinkImpl{Interface: kubeClient.CoreV1().Events("")})
 	defer eventBroadcaster.Shutdown()
 
+	instanceID := rand.Int64() //nolint: gosec
 	runner := a.newModuleRunner(kasConn)
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	configForFactory := func(name string) *modagent.Config {
 		return &modagent.Config{
-			Log:       a.Log.With(logz.ModuleName(name)),
-			AgentMeta: a.AgentMeta,
+			Log:        a.Log.With(logz.ModuleName(name)),
+			InstanceID: instanceID,
+			AgentMeta:  a.AgentMeta,
 			API: &agentAPI{
 				moduleName:        name,
 				agentID:           a.AgentID,
@@ -471,7 +471,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			mr:     runner,
 			factories: []modagent.Factory{
 				// Uses kas connection.
-				&agent_registrar_agent.Factory{PodID: podID},
+				&agent_registrar_agent.Factory{},
 				// Uses kas connection.
 				&flux_agent.Factory{},
 				// Uses kas connection.
