@@ -34,8 +34,8 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		unregisterCtx, unregisterCancel := context.WithTimeout(context.WithoutCancel(ctx), 1*time.Second)
 		defer unregisterCancel()
 		_, err := m.Client.Unregister(unregisterCtx, &rpc.UnregisterRequest{
-			AgentMeta: agentMeta,
-			PodId:     m.InstanceID,
+			AgentMeta:  agentMeta,
+			InstanceId: m.InstanceID,
 		})
 		if err != nil {
 			m.Log.Error("Unable to unregister", logz.Error(err))
@@ -55,8 +55,8 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		}
 
 		_, err = m.Client.Register(ctx, &rpc.RegisterRequest{
-			AgentMeta: agentMeta,
-			PodId:     m.InstanceID,
+			AgentMeta:  agentMeta,
+			InstanceId: m.InstanceID,
 		})
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {

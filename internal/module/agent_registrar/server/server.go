@@ -50,7 +50,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{
 		AgentMeta:    req.AgentMeta,
 		ConnectedAt:  timestamppb.Now(),
-		ConnectionId: req.PodId,
+		ConnectionId: req.InstanceId,
 		AgentId:      agentInfo.ID,
 		ProjectId:    agentInfo.ProjectID,
 	}
@@ -66,7 +66,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		ProjectID:    agentInfo.ProjectID,
 		AgentVersion: req.AgentMeta.Version,
 		Architecture: extractArch(req.AgentMeta.KubernetesVersion.Platform),
-		ConnectionID: req.PodId,
+		ConnectionID: req.InstanceId,
 	}
 	s.registerAgentEventTracker.EmitEvent(event)
 	return &rpc.RegisterResponse{}, nil
@@ -84,7 +84,7 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 
 	disconnectAgentInfo := &agent_tracker.DisconnectAgentInfo{
 		AgentMeta:    req.AgentMeta,
-		ConnectionId: req.PodId,
+		ConnectionId: req.InstanceId,
 		AgentId:      agentInfo.ID,
 		ProjectId:    agentInfo.ProjectID,
 	}
