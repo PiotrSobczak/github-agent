@@ -19,7 +19,6 @@ const (
 )
 
 type Factory struct {
-	PodID int64
 }
 
 func (f *Factory) IsProducingLeaderModules() bool {
@@ -38,9 +37,9 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	config.RegisterKASAPI(&rpc.AgentRegistrar_ServiceDesc)
 	m := &module{
-		Log:       config.Log,
-		AgentMeta: config.AgentMeta,
-		PodID:     f.PodID,
+		Log:        config.Log,
+		AgentMeta:  config.AgentMeta,
+		InstanceID: config.InstanceID,
 		PollConfig: retry.NewPollConfigFactory(agent_registrar.RegisterAttemptInterval, retry.NewExponentialBackoffFactory(
 			registerInitBackoff,
 			registerMaxBackoff,

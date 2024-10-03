@@ -32,9 +32,11 @@ const (
 type Config struct {
 	// Log can be used for logging from the module.
 	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
-	Log       *slog.Logger
-	AgentMeta *entity.AgentMeta
-	API       API
+	Log *slog.Logger
+	// InstanceID can be used to distinguish agentk Pods from each other.
+	InstanceID int64
+	AgentMeta  *entity.AgentMeta
+	API        API
 	// K8sUtilFactory provides means to interact with the Kubernetes cluster agentk is running in.
 	K8sUtilFactory util.Factory
 	// KASConn is the gRPC connection to gitlab-kas.

@@ -12,8 +12,8 @@ import "buf/validate/validate.proto";
 message RegisterRequest {
   entity.AgentMeta agent_meta = 1 [(buf.validate.field).required = true];
   // Uniquely identifies a particular agentk Pod.
-  // Randomly generated when an agentk Pod starts up.
-  int64 pod_id = 2;
+  // Randomly generated when agentk Pod starts up.
+  int64 instance_id = 2;
 }
 
 message RegisterResponse {
@@ -21,9 +21,9 @@ message RegisterResponse {
 
 message UnregisterRequest {
   entity.AgentMeta agent_meta = 1 [(buf.validate.field).required = true];
-  // Uniquely identifies a particular agentk pods.
-  // Randomly generated when an agentk pod starts working.
-  int64 pod_id = 2;
+  // Uniquely identifies a particular agentk Pod.
+  // Randomly generated when agentk Pod starts up.
+  int64 instance_id = 2;
 }
 
 message UnregisterResponse {

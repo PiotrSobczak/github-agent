@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net"
 	"net/url"
 	"os"
@@ -297,10 +298,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		ClientPool: gitalyClientPool,
 	}
 
+	instanceID := rand.Int64() //nolint: gosec
 	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
 			Log:                a.Log.With(logz.ModuleName(name)),
+			InstanceID:         instanceID,
 			API:                srvAPI,
 			Config:             a.Configuration,
 			GitLabClient:       gitLabClient,

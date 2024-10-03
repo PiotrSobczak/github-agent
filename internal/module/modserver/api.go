@@ -40,7 +40,9 @@ type ApplyDefaults func(*kascfg.ConfigurationFile)
 type Config struct {
 	// Log can be used for logging from the module.
 	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
-	Log          *slog.Logger
+	Log *slog.Logger
+	// InstanceID can be used to distinguish kas replicas from each other.
+	InstanceID   int64
 	API          API
 	Config       *kascfg.ConfigurationFile
 	GitLabClient gitlab.ClientInterface

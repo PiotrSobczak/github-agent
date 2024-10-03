@@ -105,8 +105,8 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 	}
 
 	req := &rpc.RegisterRequest{
-		AgentMeta: mock_modserver.AgentMeta(),
-		PodId:     123456789,
+		AgentMeta:  mock_modserver.AgentMeta(),
+		InstanceId: 123456789,
 	}
 
 	ctx := modserver.InjectAgentRPCAPI(context.Background(), mockRPCAPI)
