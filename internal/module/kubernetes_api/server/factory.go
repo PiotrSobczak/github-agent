@@ -71,7 +71,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			if lisErr != nil {
 				return nil, lisErr
 			}
-			wrappedLis, lisErr := config.ListenerMetrics("kubernetes_api", lis)
+			// Proxied traffic goes via the private API server, so use max connection age from it.
+			wrappedLis, lisErr := config.ListenerMetrics(lis, "kubernetes_api", config.Config.PrivateApi.Listen.MaxConnectionAge.AsDuration())
 			if lisErr != nil {
 				_ = lis.Close()
 				return nil, lisErr

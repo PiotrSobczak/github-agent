@@ -12,8 +12,5 @@ go_library(
     deps = [
         "//internal/tool/errz",
         "//internal/tool/logz",
-        "@com_github_redis_rueidis//:rueidis",
-        "@io_opentelemetry_go_otel//attribute",
-        "@io_opentelemetry_go_otel_metric//:metric",
     ],
 )

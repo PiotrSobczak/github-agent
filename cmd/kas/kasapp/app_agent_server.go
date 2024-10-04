@@ -215,6 +215,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 		func() (net.Listener, error) {
 			var lis net.Listener
 			var err error
+			maxConnAge := s.listenCfg.MaxConnectionAge.AsDuration()
 			if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
 				if s.tlsConfig != nil {
 					s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
@@ -225,7 +226,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 				if err != nil {
 					return nil, err
 				}
-				lisWrapped, wrapErr := s.listenMetric.Wrap("agent_api", lis)
+				lisWrapped, wrapErr := s.listenMetric.Wrap(lis, "agent_api", maxConnAge)
 				if wrapErr != nil {
 					_ = lis.Close()
 					return nil, wrapErr
@@ -244,7 +245,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 				if err != nil {
 					return nil, err
 				}
-				lisWrapped, err := s.listenMetric.Wrap("agent_api", lis)
+				lisWrapped, err := s.listenMetric.Wrap(lis, "agent_api", maxConnAge)
 				if err != nil {
 					_ = lis.Close()
 					return nil, err
