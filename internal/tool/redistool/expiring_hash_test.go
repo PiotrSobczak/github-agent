@@ -15,7 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
-	"go.opentelemetry.io/otel/attribute"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
@@ -224,9 +223,8 @@ func TestTransactionConflict_Sibling(t *testing.T) {
 	iteration := 0
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	gcC, err := tm.Int64Counter(gcConflictMetricName)
-	a := attribute.NewSet()
 	require.NoError(t, err)
-	err = transaction(context.Background(), 10, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
+	err = transaction(context.Background(), 10, c, gcC, nil, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
@@ -260,9 +258,8 @@ func TestTransactionConflict_SameKey(t *testing.T) {
 	iteration := 0
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	gcC, err := tm.Int64Counter(gcConflictMetricName)
-	a := attribute.NewSet()
 	require.NoError(t, err)
-	err = transaction(context.Background(), 10, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
+	err = transaction(context.Background(), 10, c, gcC, nil, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.
@@ -293,9 +290,8 @@ func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
 	iteration := 0
 	tm := metricnoop.NewMeterProvider().Meter("test")
 	gcC, err := tm.Int64Counter(gcConflictMetricName)
-	a := attribute.NewSet()
 	require.NoError(t, err)
-	err = transaction(context.Background(), 1, c, gcC, a, func(ctx context.Context) ([]rueidis.Completed, error) {
+	err = transaction(context.Background(), 1, c, gcC, nil, func(ctx context.Context) ([]rueidis.Completed, error) {
 		switch iteration {
 		case 0:
 			// Mutate a sibling mapping on purpose to trigger a conflict situation.

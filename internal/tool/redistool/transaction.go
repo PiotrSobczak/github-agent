@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"github.com/redis/rueidis"
-	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
@@ -18,7 +17,7 @@ var (
 // See https://github.com/redis/rueidis#cas-pattern
 // Returns attemptsExceeded if maxAttempts attempts ware made but all failed.
 func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient,
-	conflict otelmetric.Int64Counter, attributes attribute.Set,
+	conflict otelmetric.Int64Counter, addOpts []otelmetric.AddOption,
 	cb func(context.Context) ([]rueidis.Completed, error), keys ...string) (retErr error) {
 	execCalled := false
 	defer func() {
@@ -64,7 +63,7 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 			return nil
 		case rueidis.Nil: //nolint:errorlint
 			// EXEC detected a conflict, retry.
-			conflict.Add(context.Background(), 1, otelmetric.WithAttributeSet(attributes)) //nolint: contextcheck
+			conflict.Add(context.Background(), 1, addOpts...) //nolint: contextcheck
 		default: // EXEC failed in a bad way, abort
 			return execErr
 		}
