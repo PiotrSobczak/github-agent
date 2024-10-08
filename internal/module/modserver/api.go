@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net"
+	"time"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -68,7 +69,7 @@ type Config struct {
 	// Make sure module factory returns modshared.ModuleStartAfterServers if module uses this connection.
 	AgentConnPool func(agentID int64) grpc.ClientConnInterface
 	// ListenerMetrics wraps a named net.Listener to collect metrics.
-	ListenerMetrics  func(name string, l net.Listener) (net.Listener, error)
+	ListenerMetrics  func(l net.Listener, name string, ttl time.Duration) (net.Listener, error)
 	Gitaly           gitaly.PoolInterface
 	TraceProvider    trace.TracerProvider
 	TracePropagator  propagation.TextMapPropagator

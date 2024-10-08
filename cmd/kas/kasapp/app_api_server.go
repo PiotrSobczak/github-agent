@@ -99,7 +99,7 @@ func (s *apiServer) Start(stage stager.Stage) {
 			if err != nil {
 				return nil, err
 			}
-			lisWrapped, err := s.listenMetric.Wrap("api", lis)
+			lisWrapped, err := s.listenMetric.Wrap(lis, "api", s.listenCfg.MaxConnectionAge.AsDuration())
 			if err != nil {
 				_ = lis.Close()
 				return nil, err

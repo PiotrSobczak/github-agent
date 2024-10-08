@@ -133,7 +133,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 			if err != nil {
 				return nil, err
 			}
-			lisWrapped, err := s.listenMetric.Wrap("private_api", lis)
+			lisWrapped, err := s.listenMetric.Wrap(lis, "private_api", s.listenCfg.MaxConnectionAge.AsDuration())
 			if err != nil {
 				_ = lis.Close()
 				return nil, err

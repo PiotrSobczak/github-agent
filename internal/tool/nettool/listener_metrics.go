@@ -6,13 +6,11 @@ import (
 	"log/slog"
 	"net"
 	"sync"
+	"sync/atomic"
 	"time"
 
-	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 )
 
 var (
@@ -20,78 +18,89 @@ var (
 	_ net.Conn     = (*connMetricsWrapper)(nil)
 )
 
-const (
-	connectionsAcceptedTotalMetricName = "connections_accepted_total"
-	connectionsClosedTotalMetricName   = "connections_closed_total"
+type ConnectionSet interface {
+	Set(connID int64) error
+	Unset(connID int64) error
+	GC(context.Context) error
+}
 
-	listenerNameAttr attribute.Key = "listener_name"
-)
+type NewConnectionSet func(name string, ttl time.Duration) (ConnectionSet, error)
+
+type connectionSetHolder struct {
+	name string
+	set  ConnectionSet
+}
 
 type ListenerMetrics struct {
-	log            *slog.Logger
-	meter          metric.Meter
-	redis          rueidis.Client
-	redisKeyPrefix string
-	errRep         errz.ErrReporter
-	accepted       metric.Int64ObservableCounter
-	closed         metric.Int64ObservableCounter
+	Log      *slog.Logger
+	NewSet   NewConnectionSet
+	GCPeriod time.Duration
+	ErrRep   errz.ErrReporter
+
+	mu   sync.Mutex // protects sets
+	sets []connectionSetHolder
 }
 
-func NewListenerMetrics(log *slog.Logger, m metric.Meter, redis rueidis.Client, redisKeyPrefix string, errRep errz.ErrReporter) (*ListenerMetrics, error) {
-	lm := &ListenerMetrics{
-		log:            log,
-		meter:          m,
-		redis:          redis,
-		redisKeyPrefix: redisKeyPrefix,
-		errRep:         errRep,
+func (m *ListenerMetrics) RunGC(ctx context.Context) {
+	ticker := time.NewTicker(m.GCPeriod)
+	defer ticker.Stop()
+	done := ctx.Done()
+	for {
+		select {
+		case <-done:
+			return
+		case <-ticker.C:
+			m.runGC() //nolint: contextcheck
+		}
 	}
-	var err error
-	lm.accepted, err = m.Int64ObservableCounter(connectionsAcceptedTotalMetricName,
-		metric.WithDescription("Total number of accepted connections"),
-	)
+}
+
+func (m *ListenerMetrics) runGC() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	// Iterating with the mutex held since nothing else should be using it at this stage.
+
+	for _, setH := range m.sets {
+		func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			err := setH.set.GC(ctx)
+			if err != nil {
+				m.ErrRep.HandleProcessingError(context.Background(), m.Log, "Connection set GC failed", fmt.Errorf("%s: %w", setH.name, err))
+			}
+		}()
+	}
+}
+
+// Wrap wraps the provided listener.
+// Can be called concurrently.
+func (m *ListenerMetrics) Wrap(l net.Listener, name string, ttl time.Duration) (net.Listener, error) {
+	set, err := m.NewSet(name, ttl)
 	if err != nil {
 		return nil, err
 	}
-	lm.closed, err = m.Int64ObservableCounter(connectionsClosedTotalMetricName,
-		metric.WithDescription("Total number of closed connections"),
-	)
-	if err != nil {
-		return nil, err
-	}
-	return lm, nil
-}
-
-func (m *ListenerMetrics) Wrap(name string, l net.Listener) (net.Listener, error) {
+	m.mu.Lock()
+	m.sets = append(m.sets, connectionSetHolder{
+		name: name,
+		set:  set,
+	})
+	m.mu.Unlock()
 	wrapper := &listenerMetricsWrapper{
-		Listener:  l,
-		log:       m.log.With(logz.ListenerName(name)),
-		redis:     m.redis,
-		errRep:    m.errRep,
-		acceptKey: fmt.Sprintf("%s:conn_accepted:%s", m.redisKeyPrefix, name),
-		closeKey:  fmt.Sprintf("%s:conn_closed:%s", m.redisKeyPrefix, name),
-		accepted:  m.accepted,
-		closed:    m.closed,
-		observeOpts: []metric.ObserveOption{
-			metric.WithAttributeSet(attribute.NewSet(listenerNameAttr.String(name))),
-		},
-	}
-	_, err := m.meter.RegisterCallback(wrapper.observe, m.accepted, m.closed)
-	if err != nil {
-		return nil, err
+		Listener: l,
+		log:      m.Log.With(logz.ListenerName(name)),
+		set:      set,
+		errRep:   m.ErrRep,
 	}
 	return wrapper, nil
 }
 
 type listenerMetricsWrapper struct {
+	connCounter atomic.Int64
 	net.Listener
-	log         *slog.Logger
-	redis       rueidis.Client
-	errRep      errz.ErrReporter
-	acceptKey   string
-	closeKey    string
-	accepted    metric.Int64ObservableCounter
-	closed      metric.Int64ObservableCounter
-	observeOpts []metric.ObserveOption
+	log    *slog.Logger
+	set    ConnectionSet
+	errRep errz.ErrReporter
 }
 
 func (w *listenerMetricsWrapper) Accept() (net.Conn, error) {
@@ -99,45 +108,26 @@ func (w *listenerMetricsWrapper) Accept() (net.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	incrCmd := w.redis.B().Incr().Key(w.acceptKey).Build()                // if this EVER overflows, just delete the key in Redis.
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second) // Don't want to block accept for too long.
-	defer cancel()
-	err = w.redis.Do(ctx, incrCmd).Error()
+	connID := w.connCounter.Add(1)
+	err = w.set.Set(connID)
 	if err != nil {
-		w.errRep.HandleProcessingError(context.Background(), w.log, "conn accept counter: Redis INCR failed", err)
+		w.errRep.HandleProcessingError(context.Background(), w.log, "conn accept Set failed", err)
 		// continue
 	}
 	return &connMetricsWrapper{
-		Conn:      conn,
-		closeOnce: sync.OnceFunc(w.closeConn), // only want to increment metrics once
+		Conn: conn,
+		closeOnce: sync.OnceFunc(func() {
+			// only want to unset once
+			w.unset(connID)
+		}),
 	}, nil
 }
 
-func (w *listenerMetricsWrapper) closeConn() {
-	incrCmd := w.redis.B().Incr().Key(w.closeKey).Build()                 // if this EVER overflows, just delete the key in Redis.
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second) // Don't want to block close for too long.
-	defer cancel()
-	err := w.redis.Do(ctx, incrCmd).Error()
+func (w *listenerMetricsWrapper) unset(connID int64) {
+	err := w.set.Unset(connID)
 	if err != nil {
-		w.errRep.HandleProcessingError(context.Background(), w.log, "conn close counter: Redis INCR failed", err)
+		w.errRep.HandleProcessingError(context.Background(), w.log, "conn close Unset failed", err)
 	}
-}
-
-func (w *listenerMetricsWrapper) observe(ctx context.Context, o metric.Observer) error {
-	mgetCmd := w.redis.B().Mget().Key(w.acceptKey, w.closeKey).Build()
-	vals, err := w.redis.Do(ctx, mgetCmd).AsIntSlice()
-	if err != nil {
-		w.errRep.HandleProcessingError(ctx, w.log, "conn metrics counter: Redis MGET failed", err)
-		return nil // don't need to bubble this one up
-	}
-	if len(vals) != 2 {
-		w.errRep.HandleProcessingError(ctx, w.log, "conn metrics counter: unexpected size of Redis MGET response",
-			fmt.Errorf("expected 2, got %d", len(vals)))
-		return nil // don't need to bubble this one up
-	}
-	o.ObserveInt64(w.accepted, vals[0], w.observeOpts...)
-	o.ObserveInt64(w.closed, vals[1], w.observeOpts...)
-	return nil
 }
 
 type connMetricsWrapper struct {

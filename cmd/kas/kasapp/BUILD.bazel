@@ -11,6 +11,7 @@ go_library(
         "app_api_server.go",
         "app_private_api_server.go",
         "configured_app.go",
+        "connection_set.go",
         "defaulting.go",
         "doc.go",
         "layers.go",

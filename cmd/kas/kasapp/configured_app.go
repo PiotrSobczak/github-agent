@@ -212,9 +212,17 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	errRep := modshared.APIToErrReporter(srvAPI)
 	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
 
-	listenMetric, err := nettool.NewListenerMetrics(a.Log, ot.meter, redisClient, a.Configuration.Redis.KeyPrefix, errRep)
-	if err != nil {
-		return err
+	instanceID := rand.Int64() //nolint: gosec
+	listenMetric := &nettool.ListenerMetrics{
+		Log: a.Log,
+		NewSet: (&connectionSetFactory{
+			instanceID: instanceID,
+			redis:      redisClient,
+			keyPrefix:  a.Configuration.Redis.KeyPrefix,
+			m:          ot.meter,
+		}).newConnectionSet,
+		GCPeriod: 10 * time.Minute,
+		ErrRep:   errRep,
 	}
 
 	// RPC API factory
@@ -298,7 +306,6 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		ClientPool: gitalyClientPool,
 	}
 
-	instanceID := rand.Int64() //nolint: gosec
 	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
@@ -340,6 +347,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			// Start things that modules use.
 			stage.Go(agentTracker.Run)
 			stage.Go(gatewayQuerier.Run)
+			stage.Go(func(ctx context.Context) error {
+				listenMetric.RunGC(ctx)
+				return nil
+			})
 		}),
 		&syncz.LogWhenDoneLayer{
 			Log: a.Log,

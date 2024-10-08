@@ -32,12 +32,12 @@ type ExpiringHashAPI[K1 any, K2 any] interface {
 type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done */, error)
 
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
-	client           rueidis.Client
-	key1ToRedisKey   KeyToRedisKey[K1]
-	key2ToRedisKey   KeyToRedisKey[K2]
-	gcCounter        otelmetric.Int64Counter
-	gcConflict       otelmetric.Int64Counter
-	metricAttributes attribute.Set
+	client         rueidis.Client
+	key1ToRedisKey KeyToRedisKey[K1]
+	key2ToRedisKey KeyToRedisKey[K2]
+	gcCounter      otelmetric.Int64Counter
+	gcConflict     otelmetric.Int64Counter
+	addOpts        []otelmetric.AddOption
 }
 
 func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client, key1ToRedisKey KeyToRedisKey[K1], key2ToRedisKey KeyToRedisKey[K2], m otelmetric.Meter) (*RedisExpiringHashAPI[K1, K2], error) {
@@ -57,12 +57,14 @@ func NewRedisExpiringHashAPI[K1 any, K2 any](name string, client rueidis.Client,
 	}
 
 	return &RedisExpiringHashAPI[K1, K2]{
-		client:           client,
-		key1ToRedisKey:   key1ToRedisKey,
-		key2ToRedisKey:   key2ToRedisKey,
-		gcCounter:        gcCounter,
-		gcConflict:       gcConflict,
-		metricAttributes: attribute.NewSet(expiringHashNameKey.String(name)),
+		client:         client,
+		key1ToRedisKey: key1ToRedisKey,
+		key2ToRedisKey: key2ToRedisKey,
+		gcCounter:      gcCounter,
+		gcConflict:     gcConflict,
+		addOpts: []otelmetric.AddOption{
+			otelmetric.WithAttributeSet(attribute.NewSet(expiringHashNameKey.String(name))),
+		},
 	}, nil
 }
 
@@ -94,7 +96,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb Scan
 func (h *RedisExpiringHashAPI[K1, K2]) GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error) {
 	return func(ctx context.Context) (deletedKeys int, retErr error) {
 		defer func() { //nolint:contextcheck
-			h.gcCounter.Add(context.Background(), int64(deletedKeys), otelmetric.WithAttributeSet(h.metricAttributes))
+			h.gcCounter.Add(context.Background(), int64(deletedKeys), h.addOpts...)
 		}()
 
 		if transactional {
@@ -159,7 +161,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcHashTransactional(ctx context.Context, 
 	redisKey := h.key1ToRedisKey(key)
 	// We don't want to delete a k->v mapping that has just been overwritten by another client. So use a transaction.
 	// We don't want to retry too many times to GC to avoid spending too much time on it. Retry once.
-	err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.metricAttributes, func(ctx context.Context) ([]rueidis.Completed, error) {
+	err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.addOpts, func(ctx context.Context) ([]rueidis.Completed, error) {
 		var keysToDelete []string
 		keysToDelete, errs = h.getKeysToGC(ctx, redisKey, c)
 		keysDeleted = len(keysToDelete)
