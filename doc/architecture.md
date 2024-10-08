@@ -9,7 +9,7 @@
 - Enable real-time features by pushing information about events happening in a cluster.
   For example, you could build a cluster view dashboard to visualize changes in progress
   in a cluster. For more information about these efforts, read about the
-  [Real-Time Working Group](https://about.gitlab.com/company/team/structure/working-groups/real-time/).
+  [Real-Time Working Group](https://handbook.gitlab.com/handbook/company/working-groups/real-time/).
 - Enable a [cache of Kubernetes objects through informers](https://github.com/kubernetes/client-go/blob/ccd5becdffb7fd8006e31341baaaacd14db2dcb7/tools/cache/shared_informer.go#L34-L183),
   kept up-to-date with very low latency. This cache helps you:
 
@@ -60,7 +60,6 @@ graph TB
   - Matching incoming requests from `GitLab RoR` with existing connections from
     the right `agentk`, forwarding requests to it and forwarding responses back.
   - (Optional) Sending notifications through ActionCable for events received from `agentk`.
-  - Polling manifest repositories for [GitOps support](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/gitops.md) by communicating with Gitaly.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 To learn more about how the repository is structured, see
@@ -116,7 +115,7 @@ to upgrade `agentk` in your clusters.
 
   **A**: There are several reasons:
 
-  - Polling cost is higher for the "front door". For GitLab.com, HTTPS traffic access via the "front door" goes via CloudFlare, HAProxy, and [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse/). For SSH traffic - CloudFlare and GitLab Shell. Only then a request reaches Gitaly. Using the "front door" would mean more traffic for the infrastructure to handle. More load means higher running cost because more hardware/VMs and bandwidth is needed.
+  - Polling cost is higher for the "front door". For GitLab.com, HTTPS traffic access via the "front door" goes via CloudFlare, HAProxy, and [GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab/tree/master/workhorse). For SSH traffic - CloudFlare and GitLab Shell. Only then a request reaches Gitaly. Using the "front door" would mean more traffic for the infrastructure to handle. More load means higher running cost because more hardware/VMs and bandwidth is needed.
 
   - Accessing Gitaly via gRPC is a better development experience vs invoking Git for repository access. It's essentially the difference between calling a function vs invoking a binary. Better development experience means faster iterations.
 
