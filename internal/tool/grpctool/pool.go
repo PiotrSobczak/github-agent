@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/url"
 	"sync"
@@ -30,33 +29,39 @@ type PoolConn interface {
 
 type PoolInterface interface {
 	Dial(ctx context.Context, targetURL string) (PoolConn, error)
-	io.Closer
+	Shutdown(deadline time.Duration)
 }
 
 type Pool struct {
-	mu       sync.Mutex
-	log      *slog.Logger
-	errRep   errz.ErrReporter
-	tlsCreds credentials.TransportCredentials
-	dialOpts []grpc.DialOption
-	conns    map[string]*connHolder // target -> conn
-	clk      clock.PassiveClock
+	mu            sync.Mutex
+	log           *slog.Logger
+	errRep        errz.ErrReporter
+	tlsCreds      credentials.TransportCredentials
+	dialOpts      []grpc.DialOption
+	conns         map[string]*connHolder // target -> conn
+	clk           clock.PassiveClock
+	closed        bool
+	closePoolChan chan struct{}
 }
 
 func NewPool(log *slog.Logger, errRep errz.ErrReporter, tlsCreds credentials.TransportCredentials, dialOpts ...grpc.DialOption) *Pool {
 	return &Pool{
-		log:      log,
-		errRep:   errRep,
-		tlsCreds: tlsCreds,
-		dialOpts: dialOpts,
-		conns:    map[string]*connHolder{},
-		clk:      clock.RealClock{},
+		log:           log,
+		errRep:        errRep,
+		tlsCreds:      tlsCreds,
+		dialOpts:      dialOpts,
+		conns:         map[string]*connHolder{},
+		clk:           clock.RealClock{},
+		closePoolChan: make(chan struct{}),
 	}
 }
 
 func (p *Pool) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.closed {
+		return nil, errors.New("pool has been closed, cannot dial up new connections")
+	}
 	conn := p.conns[targetURL]
 	if conn == nil {
 		u, err := url.Parse(targetURL)
@@ -100,9 +105,29 @@ func (p *Pool) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
 	}, nil
 }
 
-func (p *Pool) Close() error {
+func (p *Pool) usersExistLocked() bool {
+	for _, conn := range p.conns {
+		if conn.numUsers != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Pool) Shutdown(deadline time.Duration) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.closed = true
+
+	if p.usersExistLocked() {
+		p.mu.Unlock()
+		select {
+		case <-time.After(deadline):
+		case <-p.closePoolChan:
+		}
+		p.mu.Lock()
+	}
+
 	for targetURL, conn := range p.conns {
 		log := p.log.With(logz.PooledConnectionURL(targetURL))
 		if conn.numUsers > 0 {
@@ -115,14 +140,23 @@ func (p *Pool) Close() error {
 		} else {
 			log.Debug("Closed pooled connection")
 		}
+		conn.numUsers = 0
 	}
 	clear(p.conns)
-	return nil
+	select {
+	case <-p.closePoolChan:
+	default:
+		close(p.closePoolChan)
+	}
 }
 
 func (p *Pool) connDone(conn *connHolder) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	// A call to Shutdown has occurred, no need to handle closing connection
+	if conn.numUsers == 0 {
+		return
+	}
 	conn.numUsers--
 	conn.lastUsed = p.clk.Now()
 	p.runGCLocked()
@@ -141,6 +175,10 @@ func (p *Pool) runGCLocked() {
 			}
 		}
 	}
+	if p.closed && !p.usersExistLocked() {
+		close(p.closePoolChan)
+	}
+
 }
 
 type connHolder struct {

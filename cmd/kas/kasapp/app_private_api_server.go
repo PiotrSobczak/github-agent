@@ -2,7 +2,6 @@ package kasapp
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -50,7 +49,7 @@ type privateAPIServer struct {
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
 	kasPool       grpctool.PoolInterface
-	kasPoolClose  func() error
+	kasPoolClose  func()
 	auxCancel     context.CancelFunc
 	ready         func()
 }
@@ -106,7 +105,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		inMemServer:   inMemServer,
 		inMemListener: listener,
 		kasPool:       kasPool,
-		kasPoolClose:  sync.OnceValue(kasPool.Close),
+		kasPoolClose:  sync.OnceFunc(func() { kasPool.Shutdown(30 * time.Second) }),
 		auxCancel:     auxCancel,
 		ready:         ot.probeRegistry.RegisterReadinessToggle("privateAPIServer"),
 	}, nil
@@ -120,10 +119,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		},
 		func() {
 			<-stopInMem
-			err := s.kasPoolClose()
-			if err != nil {
-				s.log.Error("Failed to close KAS connection pool", logz.Error(err))
-			}
+			s.kasPoolClose()
 		},
 		func() {},
 	)
@@ -162,10 +158,8 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 }
 
 func (s *privateAPIServer) Close() error {
-	return errors.Join(
-		s.kasPoolClose(),        // first close the client (if not closed already)
-		s.inMemListener.Close(), // then close the listener (if not closed already)
-	)
+	s.kasPoolClose()               // first close the client (if not closed already)
+	return s.inMemListener.Close() // then close the listener (if not closed already)
 }
 
 func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
@@ -283,7 +277,7 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 	}
 	tlsCreds.ServerName = ownPrivateAPIHost
 	kasPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
-	return grpctool.NewPoolSelf(kasPool, ownPrivateAPIURL, inMemConn), nil
+	return grpctool.NewPoolSelf(log, errRep, kasPool, ownPrivateAPIURL, inMemConn), nil
 }
 
 func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
