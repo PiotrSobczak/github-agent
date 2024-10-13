@@ -12,6 +12,7 @@ package mock_rpc
 import (
 	context "context"
 	reflect "reflect"
+	time "time"
 
 	grpctool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	gomock "go.uber.org/mock/gomock"
@@ -475,44 +476,6 @@ func (m *MockPoolInterface) EXPECT() *MockPoolInterfaceMockRecorder {
 	return m.recorder
 }
 
-// Close mocks base method.
-func (m *MockPoolInterface) Close() error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Close")
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Close indicates an expected call of Close.
-func (mr *MockPoolInterfaceMockRecorder) Close() *MockPoolInterfaceCloseCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockPoolInterface)(nil).Close))
-	return &MockPoolInterfaceCloseCall{Call: call}
-}
-
-// MockPoolInterfaceCloseCall wrap *gomock.Call
-type MockPoolInterfaceCloseCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockPoolInterfaceCloseCall) Return(arg0 error) *MockPoolInterfaceCloseCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockPoolInterfaceCloseCall) Do(f func() error) *MockPoolInterfaceCloseCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPoolInterfaceCloseCall) DoAndReturn(f func() error) *MockPoolInterfaceCloseCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // Dial mocks base method.
 func (m *MockPoolInterface) Dial(arg0 context.Context, arg1 string) (grpctool.PoolConn, error) {
 	m.ctrl.T.Helper()
@@ -548,6 +511,42 @@ func (c *MockPoolInterfaceDialCall) Do(f func(context.Context, string) (grpctool
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockPoolInterfaceDialCall) DoAndReturn(f func(context.Context, string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// Shutdown mocks base method.
+func (m *MockPoolInterface) Shutdown(arg0 time.Duration) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "Shutdown", arg0)
+}
+
+// Shutdown indicates an expected call of Shutdown.
+func (mr *MockPoolInterfaceMockRecorder) Shutdown(arg0 any) *MockPoolInterfaceShutdownCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Shutdown", reflect.TypeOf((*MockPoolInterface)(nil).Shutdown), arg0)
+	return &MockPoolInterfaceShutdownCall{Call: call}
+}
+
+// MockPoolInterfaceShutdownCall wrap *gomock.Call
+type MockPoolInterfaceShutdownCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockPoolInterfaceShutdownCall) Return() *MockPoolInterfaceShutdownCall {
+	c.Call = c.Call.Return()
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockPoolInterfaceShutdownCall) Do(f func(time.Duration)) *MockPoolInterfaceShutdownCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockPoolInterfaceShutdownCall) DoAndReturn(f func(time.Duration)) *MockPoolInterfaceShutdownCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

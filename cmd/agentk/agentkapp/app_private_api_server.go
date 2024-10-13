@@ -2,7 +2,6 @@ package agentkapp
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -50,7 +49,7 @@ type privateAPIServer struct {
 	inMemServer     *grpc.Server
 	inMemListener   net.Listener
 	agentkPool      grpctool.PoolInterface
-	agentkPoolClose func() error
+	agentkPoolClose func()
 	auxCancel       context.CancelFunc
 }
 
@@ -104,7 +103,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		inMemServer:     inMemServer,
 		inMemListener:   listener,
 		agentkPool:      agentkPool,
-		agentkPoolClose: sync.OnceValue(agentkPool.Close),
+		agentkPoolClose: sync.OnceFunc(func() { agentkPool.Shutdown(30 * time.Second) }),
 		auxCancel:       auxCancel,
 	}, nil
 }
@@ -117,10 +116,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		},
 		func() {
 			<-stopInMem
-			err := s.agentkPoolClose()
-			if err != nil {
-				s.log.Error("Failed to close agentk connection pool", logz.Error(err))
-			}
+			s.agentkPoolClose()
 		},
 		func() {},
 	)
@@ -153,10 +149,8 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 }
 
 func (s *privateAPIServer) Close() error {
-	return errors.Join(
-		s.agentkPoolClose(),     // first close the client (if not closed already)
-		s.inMemListener.Close(), // then close the listener (if not closed already)
-	)
+	s.agentkPoolClose()            // first close the client (if not closed already)
+	return s.inMemListener.Close() // then close the listener (if not closed already)
 }
 
 func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools,
@@ -271,7 +265,7 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	}
 	tlsCreds.ServerName = ownPrivateAPIHost
 	agentkPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
-	return grpctool.NewPoolSelf(agentkPool, ownPrivateAPIURL, inMemConn), nil
+	return grpctool.NewPoolSelf(log, errRep, agentkPool, ownPrivateAPIURL, inMemConn), nil
 }
 
 func urlSchemeAndPort(urlStr string) (string /* scheme */, string /* port */, error) {
