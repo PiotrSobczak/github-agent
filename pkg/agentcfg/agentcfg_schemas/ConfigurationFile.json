@@ -562,6 +562,12 @@
                 },
                 "default_runtime_class": {
                     "type": "string"
+                },
+                "max_active_hours_before_stop": {
+                    "type": "integer"
+                },
+                "max_stopped_hours_before_termination": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,
