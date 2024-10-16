@@ -1,3 +1,34 @@
+## 17.5.0 (2024-10-16)
+
+### Added (6 changes)
+
+- [Per-listener connection sets to track dropped connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be99a8d66ee2d2c6749ec6429b6c7e817ff4b390) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1882))
+- [Validate agent meta using validator](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9638f77a6e7a1fd79febee5f20fa0ef3d6296593) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1849))
+- [Log program startup errors using the logger](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/8967a64f5a21dd4ca5bffe61e362efb07ed9f290) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1849))
+- [Send OTEL errors to Sentry](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9deadd3041a6271933a683067885196418f7c04e) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1849))
+- [Listener accepted/closed metrics](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/c50b8c9f6c853a999bcf6e6ddc940ea5e4f3bd1e) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1835))
+- [Enabled HTTP/2 for Kubernetes proxy when in TLS mode](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17604f7b04f4fc9e07efe4e549dba8ba93a1019d) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1835))
+
+### Fixed (5 changes)
+
+- [Unblock outbound client if hijacked connection breaks](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/2ae0678789b53cba2337d7d63a8da151e34fc70a) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1840))
+- [Use a single root context for all watches](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/81c41201e3de00aa67af32e6846a82e27104d4e0) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1839))
+- [Track and shut down hijacked connections in Kubernetes proxy](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/f6f85b56f868c7304bf48b6902259ac588348919) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1824))
+- [Close pooled connection to self](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/ac083f02b2291677f38d5e3caf4ef70eb2c9a27f) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1820))
+- [Close connection pool only once](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/0ed6e8f90107f894486801dd2b03f2f786668c1a) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1820))
+
+### Changed (1 change)
+
+- [Simplify error handling in proxy code](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/4c113a4c7ea15cda7e1a2331b9ef96afb0dcb2ec) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1840))
+
+### Performance (5 changes)
+
+- [Preallocate counter add options](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/50a0d035486aa33fd97c134b777c30808260d574) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1882))
+- [Manually read all from the reader and reuse buffer](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/bb985f21f6626c52e171c8cacdf33ba81b201e74) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1836))
+- [Replace io.ReadAll() with a custom version that pools memory](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/34ef23ee2df9a0edd48a7d43c37eaaf2718c2a5c) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1833))
+- [Use gRPC's buffer pooling instead of our own](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b96048d57eb4086683bb9adb4ffe3c147ca912a1) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1799))
+- [Use gRPC's buffer pooling in codecs](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/d4d275e68deef990265d0d062e8175745f64fc3c) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1799))
+
 ## 17.4.2 (2024-10-09)
 
 No changes.
