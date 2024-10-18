@@ -11,7 +11,7 @@ type Factory struct{}
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	rpc.RegisterServerInfoServer(config.APIServer, &server{
 		info: &server_info.ServerInfo{
-			Version: config.Version,
+			Version: config.Version.String(),
 			GitRef:  config.GitRef,
 		},
 	})

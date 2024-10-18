@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -81,7 +82,7 @@ type Config struct {
 	// KASName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
 	KASName string
 	// Version is the KAS version.
-	Version string
+	Version version.Version
 	// GitRef is the Git reference of the KAS build.
 	GitRef string
 	// ProbeRegistry is for registering liveness probes and readiness probes.
