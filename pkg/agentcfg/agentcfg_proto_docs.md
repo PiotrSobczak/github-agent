@@ -427,6 +427,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 RemoteDevelopmentCF represents configurations for Workspaces for agentk.
 Only the `enabled` field is used by the agentk.
 Remaining fields are used in Rails to drive the workspace behaviour.
+Note that we use integers instead of duration fields for time values, to match types stored in Rails.
 
 
 | Field | Type | Label | Description |
