@@ -7,7 +7,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
@@ -25,14 +24,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	serverVersion, err := version.NewVersion(config.Version)
-	if err != nil {
-		return nil, err
-	}
-
 	rpc.RegisterAgentTrackerServer(config.APIServer, &server{
 		agentQuerier:       f.AgentQuerier,
-		serverVersion:      serverVersion,
+		serverVersion:      config.Version,
 		gitlabReleasesList: config.GitLabReleasesList,
 	})
 

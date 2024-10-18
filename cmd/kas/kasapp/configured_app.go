@@ -66,6 +66,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -306,6 +307,11 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 		ClientPool: gitalyClientPool,
 	}
 
+	v, err := version.NewVersion(cmd.Version)
+	if err != nil {
+		return err
+	}
+
 	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
@@ -330,10 +336,10 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			UnaryClientProm:    ot.unaryClientProm,
 			RedisClient:        redisClient,
 			KASName:            kasName,
-			Version:            cmd.Version,
+			Version:            v,
 			GitRef:             cmd.GitRef,
 			ProbeRegistry:      ot.probeRegistry,
-			GitLabReleasesList: cmd.GitLabReleasesList,
+			GitLabReleasesList: GitLabReleasesList,
 			Validator:          a.Validator,
 			HTTPServerTracing:  ot.httpServerTracing,
 			HTTPClientTracing:  ot.httpClientTracing,

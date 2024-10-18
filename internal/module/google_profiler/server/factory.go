@@ -29,5 +29,5 @@ func (f *Factory) Name() string {
 }
 
 func constructVersion(config *modserver.Config) string {
-	return config.Version + "+" + config.GitRef[:min(gitRefChars, len(config.GitRef))]
+	return config.Version.String() + "+" + config.GitRef[:min(gitRefChars, len(config.GitRef))]
 }
