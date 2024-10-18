@@ -1,14 +1,11 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
-load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "cmd",
     srcs = [
         "build_info.go",
-        "releases_info.go",
         "utils.go",
     ],
-    embedsrcs = ["vendored/releases_info.txt"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd",
     visibility = [
         "//cmd:__subpackages__",
@@ -16,18 +13,5 @@ go_library(
     deps = [
         "//internal/tool/logz",
         "@com_github_spf13_cobra//:cobra",
-    ],
-)
-
-go_custom_test(
-    name = "cmd_test",
-    srcs = ["releases_info_test.go"],
-    data = ["//:VERSION"],
-    embed = [":cmd"],
-    rundir = ".",
-    deps = [
-        "//internal/tool/version",
-        "@com_github_stretchr_testify//assert",
-        "@com_github_stretchr_testify//require",
     ],
 )

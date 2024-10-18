@@ -339,7 +339,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 			Version:            v,
 			GitRef:             cmd.GitRef,
 			ProbeRegistry:      ot.probeRegistry,
-			GitLabReleasesList: cmd.GitLabReleasesList,
+			GitLabReleasesList: GitLabReleasesList,
 			Validator:          a.Validator,
 			HTTPServerTracing:  ot.httpServerTracing,
 			HTTPClientTracing:  ot.httpClientTracing,

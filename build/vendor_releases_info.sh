@@ -11,7 +11,7 @@ set -o pipefail
 
 releases_yaml_url='https://gitlab.com/gitlab-com/www-gitlab-com/-/raw/master/data/releases.yml'
 
-vendored_dir="$(dirname "$0")/../cmd/vendored"
+vendored_dir="$(dirname "$0")/../cmd/kas/kasapp/vendored"
 mkdir -p "$vendored_dir"
 vendored_releases_info_path="$vendored_dir/releases_info.txt"
 

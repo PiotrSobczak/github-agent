@@ -1,4 +1,4 @@
-package cmd
+package kasapp
 
 import (
 	"bytes"
@@ -86,7 +86,7 @@ func currentVersion(t *testing.T) string {
 	t.Helper()
 
 	_, filename, _, _ := runtime.Caller(0)
-	versionFilePath := filepath.Join(filepath.Dir(filename), "..", "VERSION")
+	versionFilePath := filepath.Join(filepath.Dir(filename), "..", "..", "..", "VERSION")
 	b, err := os.ReadFile(versionFilePath)
 	require.NoError(t, err)
 	return string(bytes.Trim(b, " \n"))

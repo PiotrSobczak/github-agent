@@ -1,4 +1,4 @@
-package cmd
+package kasapp
 
 import (
 	_ "embed"
