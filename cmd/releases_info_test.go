@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 )
 
 // NOTE: the tests in this file ensure the contract between
@@ -59,7 +59,7 @@ func TestReleasesInfo_IsSortedDescending(t *testing.T) {
 func TestReleasesInfo_HasAtLeastSurroundingReleases(t *testing.T) {
 	// NOTE: during tests the Version variable is not injected from the VERSION file,
 	// thus we just read that file here.
-	v, err := semver.NewVersion(currentVersion(t))
+	v, err := version.NewVersion(currentVersion(t))
 	require.NoError(t, err)
 
 	idx := slices.Index(GitLabReleasesList, v.MajorMinor)

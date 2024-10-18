@@ -26,7 +26,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/semver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_event_tracker"
@@ -36,6 +35,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
 	"go.opentelemetry.io/otel/propagation"
@@ -1718,96 +1718,17 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 	}
 }
 
-func TestProxy_AgentOutdatedWarning(t *testing.T) {
-	tests := []struct {
-		name          string
-		serverVersion semver.Version
-		agentVersion  semver.Version
-		warning       string
-	}{
-		{
-			name:          "exact same server and agent version",
-			serverVersion: mustParseVersion(t, "v17.1.0"),
-			agentVersion:  mustParseVersion(t, "v17.1.0"),
-		},
-		{
-			name:          "agent older than server, patch doesn't matter",
-			serverVersion: mustParseVersion(t, "v17.1.9"),
-			agentVersion:  mustParseVersion(t, "v17.1.0"),
-		},
-		{
-			name:          "agent older than server, but in ok range",
-			serverVersion: mustParseVersion(t, "v17.5.0"),
-			agentVersion:  mustParseVersion(t, "v17.1.0"),
-		},
-		{
-			name:          "agent older than server, is outdated",
-			serverVersion: mustParseVersion(t, "v17.5.0"),
-			agentVersion:  mustParseVersion(t, "v17.0.0"),
-			warning:       "The agent for Kubernetes (agentk) is outdated by more than four minor releases and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk.",
-		},
-		{
-			name:          "agent older than server, major doesn't match but in range",
-			serverVersion: mustParseVersion(t, "v17.2.0"),
-			agentVersion:  mustParseVersion(t, "v16.10.0"),
-			warning:       "",
-		},
-		{
-			name:          "agent older than server, major doesn't match and outdated",
-			serverVersion: mustParseVersion(t, "v17.2.0"),
-			agentVersion:  mustParseVersion(t, "v16.9.0"),
-			warning:       "The agent for Kubernetes (agentk) is outdated by more than four minor releases, including a major release, and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk.",
-		},
-		{
-			name:          "agent newer than server, patch doesn't matter",
-			serverVersion: mustParseVersion(t, "v17.1.0"),
-			agentVersion:  mustParseVersion(t, "v17.1.9"),
-		},
-		{
-			name:          "agent newer than server, but in ok range",
-			serverVersion: mustParseVersion(t, "v17.1.0"),
-			agentVersion:  mustParseVersion(t, "v17.5.0"),
-		},
-		{
-			name:          "agent newer than server, is too new",
-			serverVersion: mustParseVersion(t, "v17.0.0"),
-			agentVersion:  mustParseVersion(t, "v17.5.0"),
-			warning:       "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS). You should downgrade agentk to match KAS.",
-		},
-		{
-			name:          "agent newer than server, major doesn't match but in range",
-			serverVersion: mustParseVersion(t, "v16.10.0"),
-			agentVersion:  mustParseVersion(t, "v17.2.0"),
-			warning:       "",
-		},
-		{
-			name:          "agent newer than server, major doesn't match and too new",
-			serverVersion: mustParseVersion(t, "v16.9.0"),
-			agentVersion:  mustParseVersion(t, "v17.2.0"),
-			warning:       "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS), including a major release. You should downgrade agentk to match KAS.",
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			warning := warningIfOutdatedAgent(tc.serverVersion, tc.agentVersion, fakeGitLabReleasesList)
-
-			require.Equal(t, tc.warning, warning)
-		})
-	}
-}
-
 func TestProxy_WarningHeaderForOutdatedAgents(t *testing.T) {
 	tests := []struct {
 		name               string
-		serverVersion      semver.Version
-		agentVersion       semver.Version
+		serverVersion      version.Version
+		agentVersion       version.Version
 		warningHeaderValue string
 	}{
 		{
 			name:               "agent version header is not set",
 			serverVersion:      mustParseVersion(t, "v17.1.0"),
-			agentVersion:       semver.Version{},
+			agentVersion:       version.Version{},
 			warningHeaderValue: "",
 		},
 		{
@@ -1829,7 +1750,7 @@ func TestProxy_WarningHeaderForOutdatedAgents(t *testing.T) {
 			// GIVEN
 			proxy := &kubernetesAPIProxy{serverVersion: tc.serverVersion, gitlabReleasesList: fakeGitLabReleasesList}
 			outbound := http.Header{}
-			if (semver.Version{}) != tc.agentVersion {
+			if (version.Version{}) != tc.agentVersion {
 				outbound.Set(httpz.GitlabAgentVersionHeader, tc.agentVersion.String())
 			}
 			inbound := http.Header{}
@@ -1856,10 +1777,10 @@ func TestProxy_WarningHeaderForOutdatedAgents_InvalidAgentVersion(t *testing.T) 
 	assert.Equal(t, "", inbound.Get(httpz.WarningHeader))
 }
 
-func mustParseVersion(t *testing.T, v string) semver.Version {
+func mustParseVersion(t *testing.T, v string) version.Version {
 	t.Helper()
 
-	version, err := semver.NewVersion(v)
+	version, err := version.NewVersion(v)
 	require.NoError(t, err)
 	return version
 }

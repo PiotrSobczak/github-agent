@@ -1,4 +1,4 @@
-package semver
+package version
 
 import (
 	"testing"
@@ -14,6 +14,7 @@ func TestVersion_NewVersion(t *testing.T) {
 		expectedMajor uint64
 		expectedMinor uint64
 		expectedPatch uint64
+		expectedIsPre bool
 	}{
 		{
 			name:          "valid version",
@@ -21,6 +22,7 @@ func TestVersion_NewVersion(t *testing.T) {
 			expectedMajor: 1,
 			expectedMinor: 2,
 			expectedPatch: 3,
+			expectedIsPre: false,
 		},
 		{
 			name:          "valid version without leading v",
@@ -28,13 +30,31 @@ func TestVersion_NewVersion(t *testing.T) {
 			expectedMajor: 1,
 			expectedMinor: 2,
 			expectedPatch: 3,
+			expectedIsPre: false,
 		},
 		{
-			name:          "valid version with extensions (currently not parsed)",
+			name:          "valid version with pre component",
+			version:       "v1.2.3-rc1",
+			expectedMajor: 1,
+			expectedMinor: 2,
+			expectedPatch: 3,
+			expectedIsPre: true,
+		},
+		{
+			name:          "valid version with post component (currently not parsed)",
+			version:       "v1.2.3+builddata",
+			expectedMajor: 1,
+			expectedMinor: 2,
+			expectedPatch: 3,
+			expectedIsPre: false,
+		},
+		{
+			name:          "valid version with extensions",
 			version:       "v1.2.3-rc1+builddata",
 			expectedMajor: 1,
 			expectedMinor: 2,
 			expectedPatch: 3,
+			expectedIsPre: true,
 		},
 	}
 
@@ -46,6 +66,7 @@ func TestVersion_NewVersion(t *testing.T) {
 			assert.Equal(t, tc.expectedMajor, actualVersion.Major)
 			assert.Equal(t, tc.expectedMinor, actualVersion.Minor)
 			assert.Equal(t, tc.expectedPatch, actualVersion.Patch)
+			assert.Equal(t, tc.expectedIsPre, actualVersion.IsPre)
 		})
 	}
 }

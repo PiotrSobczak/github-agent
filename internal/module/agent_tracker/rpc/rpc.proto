@@ -6,7 +6,9 @@ package gitlab.agent.agent_tracker.rpc;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc";
 
-import "internal/module/agent_tracker/agent_tracker.proto";
+import "google/protobuf/timestamp.proto";
+import "pkg/entity/entity.proto";
+import "buf/validate/validate.proto";
 
 message GetConnectedAgentsByProjectIDsRequest {
   repeated int64 project_ids = 1;
@@ -17,11 +19,11 @@ message GetConnectedAgentsByAgentIDsRequest {
 }
 
 message GetConnectedAgentsByProjectIDsResponse {
-  repeated agent_tracker.ConnectedAgentInfo agents = 1 [json_name = "agents"];
+  repeated ConnectedAgent agents = 1 [json_name = "agents"];
 }
 
 message GetConnectedAgentsByAgentIDsResponse {
-  repeated agent_tracker.ConnectedAgentInfo agents = 1 [json_name = "agents"];
+  repeated ConnectedAgent agents = 1 [json_name = "agents"];
 }
 
 message CountAgentsByAgentVersionsRequest {
@@ -29,6 +31,35 @@ message CountAgentsByAgentVersionsRequest {
 
 message CountAgentsByAgentVersionsResponse {
   map<string, int64> agent_versions = 1;
+}
+
+// ConnectedAgent contains information about a connected agentk.
+message ConnectedAgent {
+  // Information about the agent sent by the agent.
+  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
+  // When the connection was established.
+  google.protobuf.Timestamp connected_at = 2 [json_name = "connected_at", (buf.validate.field).timestamp.gt = {}];
+  // Uniquely identifies a particular agentk->kas connection.
+  // Randomly generated when an agent connects.
+  int64 connection_id = 3 [json_name = "connection_id"];
+  // GitLab-wide unique id of the agent.
+  int64 agent_id = 4 [json_name = "agent_id"];
+  // Id of the configuration project.
+  int64 project_id = 5 [json_name = "project_id"];
+  // Warnings for this agent
+  repeated AgentWarning warnings = 6 [json_name = "warnings"];
+}
+
+message AgentWarning {
+  oneof warning {
+    option (buf.validate.oneof).required = true;
+
+    AgentWarningVersion version = 1 [json_name = "version"];
+  }
+}
+
+message AgentWarningVersion {
+  string message = 1 [json_name = "message", (buf.validate.field).string.min_bytes = 1];
 }
 
 service AgentTracker {
