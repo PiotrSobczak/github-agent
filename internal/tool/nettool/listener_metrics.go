@@ -11,6 +11,12 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
+)
+
+const (
+	// gcPeriodJitterPercentage is the percentage of the configured GC period that's added as jitter.
+	gcPeriodJitterPercentage = 5
 )
 
 var (
@@ -42,7 +48,8 @@ type ListenerMetrics struct {
 }
 
 func (m *ListenerMetrics) RunGC(ctx context.Context) {
-	ticker := time.NewTicker(m.GCPeriod)
+	gcPeriodWithJitter := mathz.DurationWithPositiveJitter(m.GCPeriod, gcPeriodJitterPercentage)
+	ticker := time.NewTicker(gcPeriodWithJitter)
 	defer ticker.Stop()
 	done := ctx.Done()
 	for {

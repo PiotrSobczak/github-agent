@@ -12,6 +12,7 @@ import (
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -28,6 +29,8 @@ const (
 	// agentVersionKey is not actually used as a key. See `agentVersionsHashKey` function.
 	agentVersionKey                   int64 = 0
 	connectionsByAgentVersionHashName       = "connections_by_agent_version"
+	// gcPeriodJitterPercentage is the percentage of the configured GC period that's added as jitter.
+	gcPeriodJitterPercentage = 5
 )
 
 type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
@@ -112,7 +115,8 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v prototool.Vali
 }
 
 func (t *RedisTracker) Run(ctx context.Context) error {
-	gcTicker := time.NewTicker(t.gcPeriod)
+	gcPeriodWithJitter := mathz.DurationWithPositiveJitter(t.gcPeriod, gcPeriodJitterPercentage)
+	gcTicker := time.NewTicker(gcPeriodWithJitter)
 	defer gcTicker.Stop()
 	done := ctx.Done()
 	for {

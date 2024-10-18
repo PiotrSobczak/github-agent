@@ -23,6 +23,7 @@ go_library(
     deps = [
         "//internal/tool/errz",
         "//internal/tool/logz",
+        "//internal/tool/mathz",
         "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//pkg/entity",
