@@ -23,6 +23,7 @@ type MockMeter struct {
 	embedded.Meter
 	ctrl     *gomock.Controller
 	recorder *MockMeterMockRecorder
+	isgomock struct{}
 }
 
 // MockMeterMockRecorder is the mock recorder for MockMeter.
@@ -43,10 +44,10 @@ func (m *MockMeter) EXPECT() *MockMeterMockRecorder {
 }
 
 // Float64Counter mocks base method.
-func (m *MockMeter) Float64Counter(arg0 string, arg1 ...metric.Float64CounterOption) (metric.Float64Counter, error) {
+func (m *MockMeter) Float64Counter(name string, options ...metric.Float64CounterOption) (metric.Float64Counter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64Counter", varargs...)
@@ -56,9 +57,9 @@ func (m *MockMeter) Float64Counter(arg0 string, arg1 ...metric.Float64CounterOpt
 }
 
 // Float64Counter indicates an expected call of Float64Counter.
-func (mr *MockMeterMockRecorder) Float64Counter(arg0 any, arg1 ...any) *MockMeterFloat64CounterCall {
+func (mr *MockMeterMockRecorder) Float64Counter(name any, options ...any) *MockMeterFloat64CounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Counter", reflect.TypeOf((*MockMeter)(nil).Float64Counter), varargs...)
 	return &MockMeterFloat64CounterCall{Call: call}
 }
@@ -87,10 +88,10 @@ func (c *MockMeterFloat64CounterCall) DoAndReturn(f func(string, ...metric.Float
 }
 
 // Float64Gauge mocks base method.
-func (m *MockMeter) Float64Gauge(arg0 string, arg1 ...metric.Float64GaugeOption) (metric.Float64Gauge, error) {
+func (m *MockMeter) Float64Gauge(name string, options ...metric.Float64GaugeOption) (metric.Float64Gauge, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64Gauge", varargs...)
@@ -100,9 +101,9 @@ func (m *MockMeter) Float64Gauge(arg0 string, arg1 ...metric.Float64GaugeOption)
 }
 
 // Float64Gauge indicates an expected call of Float64Gauge.
-func (mr *MockMeterMockRecorder) Float64Gauge(arg0 any, arg1 ...any) *MockMeterFloat64GaugeCall {
+func (mr *MockMeterMockRecorder) Float64Gauge(name any, options ...any) *MockMeterFloat64GaugeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Gauge", reflect.TypeOf((*MockMeter)(nil).Float64Gauge), varargs...)
 	return &MockMeterFloat64GaugeCall{Call: call}
 }
@@ -131,10 +132,10 @@ func (c *MockMeterFloat64GaugeCall) DoAndReturn(f func(string, ...metric.Float64
 }
 
 // Float64Histogram mocks base method.
-func (m *MockMeter) Float64Histogram(arg0 string, arg1 ...metric.Float64HistogramOption) (metric.Float64Histogram, error) {
+func (m *MockMeter) Float64Histogram(name string, options ...metric.Float64HistogramOption) (metric.Float64Histogram, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64Histogram", varargs...)
@@ -144,9 +145,9 @@ func (m *MockMeter) Float64Histogram(arg0 string, arg1 ...metric.Float64Histogra
 }
 
 // Float64Histogram indicates an expected call of Float64Histogram.
-func (mr *MockMeterMockRecorder) Float64Histogram(arg0 any, arg1 ...any) *MockMeterFloat64HistogramCall {
+func (mr *MockMeterMockRecorder) Float64Histogram(name any, options ...any) *MockMeterFloat64HistogramCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64Histogram", reflect.TypeOf((*MockMeter)(nil).Float64Histogram), varargs...)
 	return &MockMeterFloat64HistogramCall{Call: call}
 }
@@ -175,10 +176,10 @@ func (c *MockMeterFloat64HistogramCall) DoAndReturn(f func(string, ...metric.Flo
 }
 
 // Float64ObservableCounter mocks base method.
-func (m *MockMeter) Float64ObservableCounter(arg0 string, arg1 ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error) {
+func (m *MockMeter) Float64ObservableCounter(name string, options ...metric.Float64ObservableCounterOption) (metric.Float64ObservableCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64ObservableCounter", varargs...)
@@ -188,9 +189,9 @@ func (m *MockMeter) Float64ObservableCounter(arg0 string, arg1 ...metric.Float64
 }
 
 // Float64ObservableCounter indicates an expected call of Float64ObservableCounter.
-func (mr *MockMeterMockRecorder) Float64ObservableCounter(arg0 any, arg1 ...any) *MockMeterFloat64ObservableCounterCall {
+func (mr *MockMeterMockRecorder) Float64ObservableCounter(name any, options ...any) *MockMeterFloat64ObservableCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableCounter", reflect.TypeOf((*MockMeter)(nil).Float64ObservableCounter), varargs...)
 	return &MockMeterFloat64ObservableCounterCall{Call: call}
 }
@@ -219,10 +220,10 @@ func (c *MockMeterFloat64ObservableCounterCall) DoAndReturn(f func(string, ...me
 }
 
 // Float64ObservableGauge mocks base method.
-func (m *MockMeter) Float64ObservableGauge(arg0 string, arg1 ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error) {
+func (m *MockMeter) Float64ObservableGauge(name string, options ...metric.Float64ObservableGaugeOption) (metric.Float64ObservableGauge, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64ObservableGauge", varargs...)
@@ -232,9 +233,9 @@ func (m *MockMeter) Float64ObservableGauge(arg0 string, arg1 ...metric.Float64Ob
 }
 
 // Float64ObservableGauge indicates an expected call of Float64ObservableGauge.
-func (mr *MockMeterMockRecorder) Float64ObservableGauge(arg0 any, arg1 ...any) *MockMeterFloat64ObservableGaugeCall {
+func (mr *MockMeterMockRecorder) Float64ObservableGauge(name any, options ...any) *MockMeterFloat64ObservableGaugeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableGauge", reflect.TypeOf((*MockMeter)(nil).Float64ObservableGauge), varargs...)
 	return &MockMeterFloat64ObservableGaugeCall{Call: call}
 }
@@ -263,10 +264,10 @@ func (c *MockMeterFloat64ObservableGaugeCall) DoAndReturn(f func(string, ...metr
 }
 
 // Float64ObservableUpDownCounter mocks base method.
-func (m *MockMeter) Float64ObservableUpDownCounter(arg0 string, arg1 ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error) {
+func (m *MockMeter) Float64ObservableUpDownCounter(name string, options ...metric.Float64ObservableUpDownCounterOption) (metric.Float64ObservableUpDownCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64ObservableUpDownCounter", varargs...)
@@ -276,9 +277,9 @@ func (m *MockMeter) Float64ObservableUpDownCounter(arg0 string, arg1 ...metric.F
 }
 
 // Float64ObservableUpDownCounter indicates an expected call of Float64ObservableUpDownCounter.
-func (mr *MockMeterMockRecorder) Float64ObservableUpDownCounter(arg0 any, arg1 ...any) *MockMeterFloat64ObservableUpDownCounterCall {
+func (mr *MockMeterMockRecorder) Float64ObservableUpDownCounter(name any, options ...any) *MockMeterFloat64ObservableUpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64ObservableUpDownCounter", reflect.TypeOf((*MockMeter)(nil).Float64ObservableUpDownCounter), varargs...)
 	return &MockMeterFloat64ObservableUpDownCounterCall{Call: call}
 }
@@ -307,10 +308,10 @@ func (c *MockMeterFloat64ObservableUpDownCounterCall) DoAndReturn(f func(string,
 }
 
 // Float64UpDownCounter mocks base method.
-func (m *MockMeter) Float64UpDownCounter(arg0 string, arg1 ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error) {
+func (m *MockMeter) Float64UpDownCounter(name string, options ...metric.Float64UpDownCounterOption) (metric.Float64UpDownCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Float64UpDownCounter", varargs...)
@@ -320,9 +321,9 @@ func (m *MockMeter) Float64UpDownCounter(arg0 string, arg1 ...metric.Float64UpDo
 }
 
 // Float64UpDownCounter indicates an expected call of Float64UpDownCounter.
-func (mr *MockMeterMockRecorder) Float64UpDownCounter(arg0 any, arg1 ...any) *MockMeterFloat64UpDownCounterCall {
+func (mr *MockMeterMockRecorder) Float64UpDownCounter(name any, options ...any) *MockMeterFloat64UpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Float64UpDownCounter", reflect.TypeOf((*MockMeter)(nil).Float64UpDownCounter), varargs...)
 	return &MockMeterFloat64UpDownCounterCall{Call: call}
 }
@@ -351,10 +352,10 @@ func (c *MockMeterFloat64UpDownCounterCall) DoAndReturn(f func(string, ...metric
 }
 
 // Int64Counter mocks base method.
-func (m *MockMeter) Int64Counter(arg0 string, arg1 ...metric.Int64CounterOption) (metric.Int64Counter, error) {
+func (m *MockMeter) Int64Counter(name string, options ...metric.Int64CounterOption) (metric.Int64Counter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64Counter", varargs...)
@@ -364,9 +365,9 @@ func (m *MockMeter) Int64Counter(arg0 string, arg1 ...metric.Int64CounterOption)
 }
 
 // Int64Counter indicates an expected call of Int64Counter.
-func (mr *MockMeterMockRecorder) Int64Counter(arg0 any, arg1 ...any) *MockMeterInt64CounterCall {
+func (mr *MockMeterMockRecorder) Int64Counter(name any, options ...any) *MockMeterInt64CounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Counter", reflect.TypeOf((*MockMeter)(nil).Int64Counter), varargs...)
 	return &MockMeterInt64CounterCall{Call: call}
 }
@@ -395,10 +396,10 @@ func (c *MockMeterInt64CounterCall) DoAndReturn(f func(string, ...metric.Int64Co
 }
 
 // Int64Gauge mocks base method.
-func (m *MockMeter) Int64Gauge(arg0 string, arg1 ...metric.Int64GaugeOption) (metric.Int64Gauge, error) {
+func (m *MockMeter) Int64Gauge(name string, options ...metric.Int64GaugeOption) (metric.Int64Gauge, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64Gauge", varargs...)
@@ -408,9 +409,9 @@ func (m *MockMeter) Int64Gauge(arg0 string, arg1 ...metric.Int64GaugeOption) (me
 }
 
 // Int64Gauge indicates an expected call of Int64Gauge.
-func (mr *MockMeterMockRecorder) Int64Gauge(arg0 any, arg1 ...any) *MockMeterInt64GaugeCall {
+func (mr *MockMeterMockRecorder) Int64Gauge(name any, options ...any) *MockMeterInt64GaugeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Gauge", reflect.TypeOf((*MockMeter)(nil).Int64Gauge), varargs...)
 	return &MockMeterInt64GaugeCall{Call: call}
 }
@@ -439,10 +440,10 @@ func (c *MockMeterInt64GaugeCall) DoAndReturn(f func(string, ...metric.Int64Gaug
 }
 
 // Int64Histogram mocks base method.
-func (m *MockMeter) Int64Histogram(arg0 string, arg1 ...metric.Int64HistogramOption) (metric.Int64Histogram, error) {
+func (m *MockMeter) Int64Histogram(name string, options ...metric.Int64HistogramOption) (metric.Int64Histogram, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64Histogram", varargs...)
@@ -452,9 +453,9 @@ func (m *MockMeter) Int64Histogram(arg0 string, arg1 ...metric.Int64HistogramOpt
 }
 
 // Int64Histogram indicates an expected call of Int64Histogram.
-func (mr *MockMeterMockRecorder) Int64Histogram(arg0 any, arg1 ...any) *MockMeterInt64HistogramCall {
+func (mr *MockMeterMockRecorder) Int64Histogram(name any, options ...any) *MockMeterInt64HistogramCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64Histogram", reflect.TypeOf((*MockMeter)(nil).Int64Histogram), varargs...)
 	return &MockMeterInt64HistogramCall{Call: call}
 }
@@ -483,10 +484,10 @@ func (c *MockMeterInt64HistogramCall) DoAndReturn(f func(string, ...metric.Int64
 }
 
 // Int64ObservableCounter mocks base method.
-func (m *MockMeter) Int64ObservableCounter(arg0 string, arg1 ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error) {
+func (m *MockMeter) Int64ObservableCounter(name string, options ...metric.Int64ObservableCounterOption) (metric.Int64ObservableCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64ObservableCounter", varargs...)
@@ -496,9 +497,9 @@ func (m *MockMeter) Int64ObservableCounter(arg0 string, arg1 ...metric.Int64Obse
 }
 
 // Int64ObservableCounter indicates an expected call of Int64ObservableCounter.
-func (mr *MockMeterMockRecorder) Int64ObservableCounter(arg0 any, arg1 ...any) *MockMeterInt64ObservableCounterCall {
+func (mr *MockMeterMockRecorder) Int64ObservableCounter(name any, options ...any) *MockMeterInt64ObservableCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableCounter", reflect.TypeOf((*MockMeter)(nil).Int64ObservableCounter), varargs...)
 	return &MockMeterInt64ObservableCounterCall{Call: call}
 }
@@ -527,10 +528,10 @@ func (c *MockMeterInt64ObservableCounterCall) DoAndReturn(f func(string, ...metr
 }
 
 // Int64ObservableGauge mocks base method.
-func (m *MockMeter) Int64ObservableGauge(arg0 string, arg1 ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error) {
+func (m *MockMeter) Int64ObservableGauge(name string, options ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64ObservableGauge", varargs...)
@@ -540,9 +541,9 @@ func (m *MockMeter) Int64ObservableGauge(arg0 string, arg1 ...metric.Int64Observ
 }
 
 // Int64ObservableGauge indicates an expected call of Int64ObservableGauge.
-func (mr *MockMeterMockRecorder) Int64ObservableGauge(arg0 any, arg1 ...any) *MockMeterInt64ObservableGaugeCall {
+func (mr *MockMeterMockRecorder) Int64ObservableGauge(name any, options ...any) *MockMeterInt64ObservableGaugeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableGauge", reflect.TypeOf((*MockMeter)(nil).Int64ObservableGauge), varargs...)
 	return &MockMeterInt64ObservableGaugeCall{Call: call}
 }
@@ -571,10 +572,10 @@ func (c *MockMeterInt64ObservableGaugeCall) DoAndReturn(f func(string, ...metric
 }
 
 // Int64ObservableUpDownCounter mocks base method.
-func (m *MockMeter) Int64ObservableUpDownCounter(arg0 string, arg1 ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error) {
+func (m *MockMeter) Int64ObservableUpDownCounter(name string, options ...metric.Int64ObservableUpDownCounterOption) (metric.Int64ObservableUpDownCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64ObservableUpDownCounter", varargs...)
@@ -584,9 +585,9 @@ func (m *MockMeter) Int64ObservableUpDownCounter(arg0 string, arg1 ...metric.Int
 }
 
 // Int64ObservableUpDownCounter indicates an expected call of Int64ObservableUpDownCounter.
-func (mr *MockMeterMockRecorder) Int64ObservableUpDownCounter(arg0 any, arg1 ...any) *MockMeterInt64ObservableUpDownCounterCall {
+func (mr *MockMeterMockRecorder) Int64ObservableUpDownCounter(name any, options ...any) *MockMeterInt64ObservableUpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64ObservableUpDownCounter", reflect.TypeOf((*MockMeter)(nil).Int64ObservableUpDownCounter), varargs...)
 	return &MockMeterInt64ObservableUpDownCounterCall{Call: call}
 }
@@ -615,10 +616,10 @@ func (c *MockMeterInt64ObservableUpDownCounterCall) DoAndReturn(f func(string, .
 }
 
 // Int64UpDownCounter mocks base method.
-func (m *MockMeter) Int64UpDownCounter(arg0 string, arg1 ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error) {
+func (m *MockMeter) Int64UpDownCounter(name string, options ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{name}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Int64UpDownCounter", varargs...)
@@ -628,9 +629,9 @@ func (m *MockMeter) Int64UpDownCounter(arg0 string, arg1 ...metric.Int64UpDownCo
 }
 
 // Int64UpDownCounter indicates an expected call of Int64UpDownCounter.
-func (mr *MockMeterMockRecorder) Int64UpDownCounter(arg0 any, arg1 ...any) *MockMeterInt64UpDownCounterCall {
+func (mr *MockMeterMockRecorder) Int64UpDownCounter(name any, options ...any) *MockMeterInt64UpDownCounterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{name}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Int64UpDownCounter", reflect.TypeOf((*MockMeter)(nil).Int64UpDownCounter), varargs...)
 	return &MockMeterInt64UpDownCounterCall{Call: call}
 }
@@ -659,10 +660,10 @@ func (c *MockMeterInt64UpDownCounterCall) DoAndReturn(f func(string, ...metric.I
 }
 
 // RegisterCallback mocks base method.
-func (m *MockMeter) RegisterCallback(arg0 metric.Callback, arg1 ...metric.Observable) (metric.Registration, error) {
+func (m *MockMeter) RegisterCallback(f metric.Callback, instruments ...metric.Observable) (metric.Registration, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{f}
+	for _, a := range instruments {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "RegisterCallback", varargs...)
@@ -672,9 +673,9 @@ func (m *MockMeter) RegisterCallback(arg0 metric.Callback, arg1 ...metric.Observ
 }
 
 // RegisterCallback indicates an expected call of RegisterCallback.
-func (mr *MockMeterMockRecorder) RegisterCallback(arg0 any, arg1 ...any) *MockMeterRegisterCallbackCall {
+func (mr *MockMeterMockRecorder) RegisterCallback(f any, instruments ...any) *MockMeterRegisterCallbackCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{f}, instruments...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterCallback", reflect.TypeOf((*MockMeter)(nil).RegisterCallback), varargs...)
 	return &MockMeterRegisterCallbackCall{Call: call}
 }
@@ -743,6 +744,7 @@ type MockInt64UpDownCounter struct {
 	embedded.Int64UpDownCounter
 	ctrl     *gomock.Controller
 	recorder *MockInt64UpDownCounterMockRecorder
+	isgomock struct{}
 }
 
 // MockInt64UpDownCounterMockRecorder is the mock recorder for MockInt64UpDownCounter.
@@ -763,19 +765,19 @@ func (m *MockInt64UpDownCounter) EXPECT() *MockInt64UpDownCounterMockRecorder {
 }
 
 // Add mocks base method.
-func (m *MockInt64UpDownCounter) Add(arg0 context.Context, arg1 int64, arg2 ...metric.AddOption) {
+func (m *MockInt64UpDownCounter) Add(ctx context.Context, incr int64, options ...metric.AddOption) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
+	varargs := []any{ctx, incr}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Add", varargs...)
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockInt64UpDownCounterMockRecorder) Add(arg0, arg1 any, arg2 ...any) *MockInt64UpDownCounterAddCall {
+func (mr *MockInt64UpDownCounterMockRecorder) Add(ctx, incr any, options ...any) *MockInt64UpDownCounterAddCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
+	varargs := append([]any{ctx, incr}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockInt64UpDownCounter)(nil).Add), varargs...)
 	return &MockInt64UpDownCounterAddCall{Call: call}
 }
@@ -844,6 +846,7 @@ type MockInt64Counter struct {
 	embedded.Int64Counter
 	ctrl     *gomock.Controller
 	recorder *MockInt64CounterMockRecorder
+	isgomock struct{}
 }
 
 // MockInt64CounterMockRecorder is the mock recorder for MockInt64Counter.
@@ -864,19 +867,19 @@ func (m *MockInt64Counter) EXPECT() *MockInt64CounterMockRecorder {
 }
 
 // Add mocks base method.
-func (m *MockInt64Counter) Add(arg0 context.Context, arg1 int64, arg2 ...metric.AddOption) {
+func (m *MockInt64Counter) Add(ctx context.Context, incr int64, options ...metric.AddOption) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
+	varargs := []any{ctx, incr}
+	for _, a := range options {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Add", varargs...)
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockInt64CounterMockRecorder) Add(arg0, arg1 any, arg2 ...any) *MockInt64CounterAddCall {
+func (mr *MockInt64CounterMockRecorder) Add(ctx, incr any, options ...any) *MockInt64CounterAddCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
+	varargs := append([]any{ctx, incr}, options...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockInt64Counter)(nil).Add), varargs...)
 	return &MockInt64CounterAddCall{Call: call}
 }

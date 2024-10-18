@@ -21,6 +21,7 @@ import (
 type MockreconciliationRunner struct {
 	ctrl     *gomock.Controller
 	recorder *MockreconciliationRunnerMockRecorder
+	isgomock struct{}
 }
 
 // MockreconciliationRunnerMockRecorder is the mock recorder for MockreconciliationRunner.

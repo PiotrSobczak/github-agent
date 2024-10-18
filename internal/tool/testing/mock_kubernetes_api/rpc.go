@@ -22,6 +22,7 @@ import (
 type MockKubernetesApiClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockKubernetesApiClientMockRecorder
+	isgomock struct{}
 }
 
 // MockKubernetesApiClientMockRecorder is the mock recorder for MockKubernetesApiClient.
@@ -89,6 +90,7 @@ func (c *MockKubernetesApiClientMakeRequestCall) DoAndReturn(f func(context.Cont
 type MockKubernetesApiServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockKubernetesApiServerMockRecorder
+	isgomock struct{}
 }
 
 // MockKubernetesApiServerMockRecorder is the mock recorder for MockKubernetesApiServer.
@@ -186,6 +188,7 @@ func (c *MockKubernetesApiServermustEmbedUnimplementedKubernetesApiServerCall) D
 type MockUnsafeKubernetesApiServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeKubernetesApiServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeKubernetesApiServerMockRecorder is the mock recorder for MockUnsafeKubernetesApiServer.

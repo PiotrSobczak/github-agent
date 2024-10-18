@@ -25,6 +25,7 @@ import (
 type MockDataCallback struct {
 	ctrl     *gomock.Controller
 	recorder *MockDataCallbackMockRecorder
+	isgomock struct{}
 }
 
 // MockDataCallbackMockRecorder is the mock recorder for MockDataCallback.
@@ -200,6 +201,7 @@ func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.H
 type MockTunnel struct {
 	ctrl     *gomock.Controller
 	recorder *MockTunnelMockRecorder
+	isgomock struct{}
 }
 
 // MockTunnelMockRecorder is the mock recorder for MockTunnel.
@@ -220,15 +222,15 @@ func (m *MockTunnel) EXPECT() *MockTunnelMockRecorder {
 }
 
 // Done mocks base method.
-func (m *MockTunnel) Done(arg0 context.Context) {
+func (m *MockTunnel) Done(ctx context.Context) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Done", arg0)
+	m.ctrl.Call(m, "Done", ctx)
 }
 
 // Done indicates an expected call of Done.
-func (mr *MockTunnelMockRecorder) Done(arg0 any) *MockTunnelDoneCall {
+func (mr *MockTunnelMockRecorder) Done(ctx any) *MockTunnelDoneCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockTunnel)(nil).Done), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockTunnel)(nil).Done), ctx)
 	return &MockTunnelDoneCall{Call: call}
 }
 
@@ -256,17 +258,17 @@ func (c *MockTunnelDoneCall) DoAndReturn(f func(context.Context)) *MockTunnelDon
 }
 
 // ForwardStream mocks base method.
-func (m *MockTunnel) ForwardStream(arg0 *slog.Logger, arg1 modshared.RPCAPI, arg2 grpc.ServerStream, arg3 DataCallback) error {
+func (m *MockTunnel) ForwardStream(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ForwardStream", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "ForwardStream", log, rpcAPI, incomingStream, cb)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // ForwardStream indicates an expected call of ForwardStream.
-func (mr *MockTunnelMockRecorder) ForwardStream(arg0, arg1, arg2, arg3 any) *MockTunnelForwardStreamCall {
+func (mr *MockTunnelMockRecorder) ForwardStream(log, rpcAPI, incomingStream, cb any) *MockTunnelForwardStreamCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ForwardStream", reflect.TypeOf((*MockTunnel)(nil).ForwardStream), arg0, arg1, arg2, arg3)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ForwardStream", reflect.TypeOf((*MockTunnel)(nil).ForwardStream), log, rpcAPI, incomingStream, cb)
 	return &MockTunnelForwardStreamCall{Call: call}
 }
 
@@ -297,6 +299,7 @@ func (c *MockTunnelForwardStreamCall) DoAndReturn(f func(*slog.Logger, modshared
 type MockFindHandle struct {
 	ctrl     *gomock.Controller
 	recorder *MockFindHandleMockRecorder
+	isgomock struct{}
 }
 
 // MockFindHandleMockRecorder is the mock recorder for MockFindHandle.
@@ -317,15 +320,15 @@ func (m *MockFindHandle) EXPECT() *MockFindHandleMockRecorder {
 }
 
 // Done mocks base method.
-func (m *MockFindHandle) Done(arg0 context.Context) {
+func (m *MockFindHandle) Done(ctx context.Context) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Done", arg0)
+	m.ctrl.Call(m, "Done", ctx)
 }
 
 // Done indicates an expected call of Done.
-func (mr *MockFindHandleMockRecorder) Done(arg0 any) *MockFindHandleDoneCall {
+func (mr *MockFindHandleMockRecorder) Done(ctx any) *MockFindHandleDoneCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockFindHandle)(nil).Done), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockFindHandle)(nil).Done), ctx)
 	return &MockFindHandleDoneCall{Call: call}
 }
 
@@ -353,18 +356,18 @@ func (c *MockFindHandleDoneCall) DoAndReturn(f func(context.Context)) *MockFindH
 }
 
 // Get mocks base method.
-func (m *MockFindHandle) Get(arg0 context.Context) (Tunnel, error) {
+func (m *MockFindHandle) Get(ctx context.Context) (Tunnel, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", arg0)
+	ret := m.ctrl.Call(m, "Get", ctx)
 	ret0, _ := ret[0].(Tunnel)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockFindHandleMockRecorder) Get(arg0 any) *MockFindHandleGetCall {
+func (mr *MockFindHandleMockRecorder) Get(ctx any) *MockFindHandleGetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockFindHandle)(nil).Get), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockFindHandle)(nil).Get), ctx)
 	return &MockFindHandleGetCall{Call: call}
 }
 
@@ -395,6 +398,7 @@ func (c *MockFindHandleGetCall) DoAndReturn(f func(context.Context) (Tunnel, err
 type MockPollingGatewayURLQuerier struct {
 	ctrl     *gomock.Controller
 	recorder *MockPollingGatewayURLQuerierMockRecorder
+	isgomock struct{}
 }
 
 // MockPollingGatewayURLQuerierMockRecorder is the mock recorder for MockPollingGatewayURLQuerier.
@@ -415,17 +419,17 @@ func (m *MockPollingGatewayURLQuerier) EXPECT() *MockPollingGatewayURLQuerierMoc
 }
 
 // CachedGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier) CachedGatewayURLs(arg0 int64) []string {
+func (m *MockPollingGatewayURLQuerier) CachedGatewayURLs(agentID int64) []string {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CachedGatewayURLs", arg0)
+	ret := m.ctrl.Call(m, "CachedGatewayURLs", agentID)
 	ret0, _ := ret[0].([]string)
 	return ret0
 }
 
 // CachedGatewayURLs indicates an expected call of CachedGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder) CachedGatewayURLs(arg0 any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
+func (mr *MockPollingGatewayURLQuerierMockRecorder) CachedGatewayURLs(agentID any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).CachedGatewayURLs), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).CachedGatewayURLs), agentID)
 	return &MockPollingGatewayURLQuerierCachedGatewayURLsCall{Call: call}
 }
 
@@ -453,15 +457,15 @@ func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall) DoAndReturn(f func(i
 }
 
 // PollGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier) PollGatewayURLs(arg0 context.Context, arg1 int64, arg2 PollGatewayURLsCallback) {
+func (m *MockPollingGatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "PollGatewayURLs", arg0, arg1, arg2)
+	m.ctrl.Call(m, "PollGatewayURLs", ctx, agentID, cb)
 }
 
 // PollGatewayURLs indicates an expected call of PollGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder) PollGatewayURLs(arg0, arg1, arg2 any) *MockPollingGatewayURLQuerierPollGatewayURLsCall {
+func (mr *MockPollingGatewayURLQuerierMockRecorder) PollGatewayURLs(ctx, agentID, cb any) *MockPollingGatewayURLQuerierPollGatewayURLsCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).PollGatewayURLs), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).PollGatewayURLs), ctx, agentID, cb)
 	return &MockPollingGatewayURLQuerierPollGatewayURLsCall{Call: call}
 }
 
@@ -492,6 +496,7 @@ func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall) DoAndReturn(f func(con
 type MockRouterPlugin struct {
 	ctrl     *gomock.Controller
 	recorder *MockRouterPluginMockRecorder
+	isgomock struct{}
 }
 
 // MockRouterPluginMockRecorder is the mock recorder for MockRouterPlugin.
@@ -512,9 +517,9 @@ func (m *MockRouterPlugin) EXPECT() *MockRouterPluginMockRecorder {
 }
 
 // FindReadyGateway mocks base method.
-func (m *MockRouterPlugin) FindReadyGateway(arg0 context.Context, arg1 *slog.Logger, arg2 string) (ReadyGateway, *slog.Logger, int64, error) {
+func (m *MockRouterPlugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FindReadyGateway", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "FindReadyGateway", ctx, log, method)
 	ret0, _ := ret[0].(ReadyGateway)
 	ret1, _ := ret[1].(*slog.Logger)
 	ret2, _ := ret[2].(int64)
@@ -523,9 +528,9 @@ func (m *MockRouterPlugin) FindReadyGateway(arg0 context.Context, arg1 *slog.Log
 }
 
 // FindReadyGateway indicates an expected call of FindReadyGateway.
-func (mr *MockRouterPluginMockRecorder) FindReadyGateway(arg0, arg1, arg2 any) *MockRouterPluginFindReadyGatewayCall {
+func (mr *MockRouterPluginMockRecorder) FindReadyGateway(ctx, log, method any) *MockRouterPluginFindReadyGatewayCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindReadyGateway", reflect.TypeOf((*MockRouterPlugin)(nil).FindReadyGateway), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindReadyGateway", reflect.TypeOf((*MockRouterPlugin)(nil).FindReadyGateway), ctx, log, method)
 	return &MockRouterPluginFindReadyGatewayCall{Call: call}
 }
 
@@ -594,18 +599,18 @@ func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, m
 }
 
 // PrepareStreamForForwarding mocks base method.
-func (m *MockRouterPlugin) PrepareStreamForForwarding(arg0 grpc.ServerStream) (grpc.ServerStream, error) {
+func (m *MockRouterPlugin) PrepareStreamForForwarding(stream grpc.ServerStream) (grpc.ServerStream, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PrepareStreamForForwarding", arg0)
+	ret := m.ctrl.Call(m, "PrepareStreamForForwarding", stream)
 	ret0, _ := ret[0].(grpc.ServerStream)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // PrepareStreamForForwarding indicates an expected call of PrepareStreamForForwarding.
-func (mr *MockRouterPluginMockRecorder) PrepareStreamForForwarding(arg0 any) *MockRouterPluginPrepareStreamForForwardingCall {
+func (mr *MockRouterPluginMockRecorder) PrepareStreamForForwarding(stream any) *MockRouterPluginPrepareStreamForForwardingCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareStreamForForwarding", reflect.TypeOf((*MockRouterPlugin)(nil).PrepareStreamForForwarding), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareStreamForForwarding", reflect.TypeOf((*MockRouterPlugin)(nil).PrepareStreamForForwarding), stream)
 	return &MockRouterPluginPrepareStreamForForwardingCall{Call: call}
 }
 

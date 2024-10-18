@@ -22,6 +22,7 @@ import (
 type MockServerStream struct {
 	ctrl     *gomock.Controller
 	recorder *MockServerStreamMockRecorder
+	isgomock struct{}
 }
 
 // MockServerStreamMockRecorder is the mock recorder for MockServerStream.
@@ -80,17 +81,17 @@ func (c *MockServerStreamContextCall) DoAndReturn(f func() context.Context) *Moc
 }
 
 // RecvMsg mocks base method.
-func (m *MockServerStream) RecvMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecvMsg", arg0)
+func (m_2 *MockServerStream) RecvMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "RecvMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockServerStreamMockRecorder) RecvMsg(arg0 any) *MockServerStreamRecvMsgCall {
+func (mr *MockServerStreamMockRecorder) RecvMsg(m any) *MockServerStreamRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockServerStream)(nil).RecvMsg), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockServerStream)(nil).RecvMsg), m)
 	return &MockServerStreamRecvMsgCall{Call: call}
 }
 
@@ -156,17 +157,17 @@ func (c *MockServerStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) 
 }
 
 // SendMsg mocks base method.
-func (m *MockServerStream) SendMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SendMsg", arg0)
+func (m_2 *MockServerStream) SendMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "SendMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockServerStreamMockRecorder) SendMsg(arg0 any) *MockServerStreamSendMsgCall {
+func (mr *MockServerStreamMockRecorder) SendMsg(m any) *MockServerStreamSendMsgCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockServerStream)(nil).SendMsg), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockServerStream)(nil).SendMsg), m)
 	return &MockServerStreamSendMsgCall{Call: call}
 }
 
@@ -271,6 +272,7 @@ func (c *MockServerStreamSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockS
 type MockClientStream struct {
 	ctrl     *gomock.Controller
 	recorder *MockClientStreamMockRecorder
+	isgomock struct{}
 }
 
 // MockClientStreamMockRecorder is the mock recorder for MockClientStream.
@@ -406,17 +408,17 @@ func (c *MockClientStreamHeaderCall) DoAndReturn(f func() (metadata.MD, error)) 
 }
 
 // RecvMsg mocks base method.
-func (m *MockClientStream) RecvMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecvMsg", arg0)
+func (m_2 *MockClientStream) RecvMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "RecvMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockClientStreamMockRecorder) RecvMsg(arg0 any) *MockClientStreamRecvMsgCall {
+func (mr *MockClientStreamMockRecorder) RecvMsg(m any) *MockClientStreamRecvMsgCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockClientStream)(nil).RecvMsg), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockClientStream)(nil).RecvMsg), m)
 	return &MockClientStreamRecvMsgCall{Call: call}
 }
 
@@ -444,17 +446,17 @@ func (c *MockClientStreamRecvMsgCall) DoAndReturn(f func(any) error) *MockClient
 }
 
 // SendMsg mocks base method.
-func (m *MockClientStream) SendMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SendMsg", arg0)
+func (m_2 *MockClientStream) SendMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "SendMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockClientStreamMockRecorder) SendMsg(arg0 any) *MockClientStreamSendMsgCall {
+func (mr *MockClientStreamMockRecorder) SendMsg(m any) *MockClientStreamSendMsgCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockClientStream)(nil).SendMsg), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockClientStream)(nil).SendMsg), m)
 	return &MockClientStreamSendMsgCall{Call: call}
 }
 
@@ -523,6 +525,7 @@ func (c *MockClientStreamTrailerCall) DoAndReturn(f func() metadata.MD) *MockCli
 type MockClientConnInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockClientConnInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockClientConnInterfaceMockRecorder is the mock recorder for MockClientConnInterface.
@@ -543,10 +546,10 @@ func (m *MockClientConnInterface) EXPECT() *MockClientConnInterfaceMockRecorder 
 }
 
 // Invoke mocks base method.
-func (m *MockClientConnInterface) Invoke(arg0 context.Context, arg1 string, arg2, arg3 any, arg4 ...grpc.CallOption) error {
+func (m *MockClientConnInterface) Invoke(ctx context.Context, method string, args, reply any, opts ...grpc.CallOption) error {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2, arg3}
-	for _, a := range arg4 {
+	varargs := []any{ctx, method, args, reply}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Invoke", varargs...)
@@ -555,9 +558,9 @@ func (m *MockClientConnInterface) Invoke(arg0 context.Context, arg1 string, arg2
 }
 
 // Invoke indicates an expected call of Invoke.
-func (mr *MockClientConnInterfaceMockRecorder) Invoke(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockClientConnInterfaceInvokeCall {
+func (mr *MockClientConnInterfaceMockRecorder) Invoke(ctx, method, args, reply any, opts ...any) *MockClientConnInterfaceInvokeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
+	varargs := append([]any{ctx, method, args, reply}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Invoke", reflect.TypeOf((*MockClientConnInterface)(nil).Invoke), varargs...)
 	return &MockClientConnInterfaceInvokeCall{Call: call}
 }
@@ -586,10 +589,10 @@ func (c *MockClientConnInterfaceInvokeCall) DoAndReturn(f func(context.Context, 
 }
 
 // NewStream mocks base method.
-func (m *MockClientConnInterface) NewStream(arg0 context.Context, arg1 *grpc.StreamDesc, arg2 string, arg3 ...grpc.CallOption) (grpc.ClientStream, error) {
+func (m *MockClientConnInterface) NewStream(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2}
-	for _, a := range arg3 {
+	varargs := []any{ctx, desc, method}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "NewStream", varargs...)
@@ -599,9 +602,9 @@ func (m *MockClientConnInterface) NewStream(arg0 context.Context, arg1 *grpc.Str
 }
 
 // NewStream indicates an expected call of NewStream.
-func (mr *MockClientConnInterfaceMockRecorder) NewStream(arg0, arg1, arg2 any, arg3 ...any) *MockClientConnInterfaceNewStreamCall {
+func (mr *MockClientConnInterfaceMockRecorder) NewStream(ctx, desc, method any, opts ...any) *MockClientConnInterfaceNewStreamCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2}, arg3...)
+	varargs := append([]any{ctx, desc, method}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NewStream", reflect.TypeOf((*MockClientConnInterface)(nil).NewStream), varargs...)
 	return &MockClientConnInterfaceNewStreamCall{Call: call}
 }
@@ -633,6 +636,7 @@ func (c *MockClientConnInterfaceNewStreamCall) DoAndReturn(f func(context.Contex
 type MockServerTransportStream struct {
 	ctrl     *gomock.Controller
 	recorder *MockServerTransportStreamMockRecorder
+	isgomock struct{}
 }
 
 // MockServerTransportStreamMockRecorder is the mock recorder for MockServerTransportStream.
@@ -691,17 +695,17 @@ func (c *MockServerTransportStreamMethodCall) DoAndReturn(f func() string) *Mock
 }
 
 // SendHeader mocks base method.
-func (m *MockServerTransportStream) SendHeader(arg0 metadata.MD) error {
+func (m *MockServerTransportStream) SendHeader(md metadata.MD) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SendHeader", arg0)
+	ret := m.ctrl.Call(m, "SendHeader", md)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockServerTransportStreamMockRecorder) SendHeader(arg0 any) *MockServerTransportStreamSendHeaderCall {
+func (mr *MockServerTransportStreamMockRecorder) SendHeader(md any) *MockServerTransportStreamSendHeaderCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SendHeader), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SendHeader), md)
 	return &MockServerTransportStreamSendHeaderCall{Call: call}
 }
 
@@ -729,17 +733,17 @@ func (c *MockServerTransportStreamSendHeaderCall) DoAndReturn(f func(metadata.MD
 }
 
 // SetHeader mocks base method.
-func (m *MockServerTransportStream) SetHeader(arg0 metadata.MD) error {
+func (m *MockServerTransportStream) SetHeader(md metadata.MD) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SetHeader", arg0)
+	ret := m.ctrl.Call(m, "SetHeader", md)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockServerTransportStreamMockRecorder) SetHeader(arg0 any) *MockServerTransportStreamSetHeaderCall {
+func (mr *MockServerTransportStreamMockRecorder) SetHeader(md any) *MockServerTransportStreamSetHeaderCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SetHeader), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockServerTransportStream)(nil).SetHeader), md)
 	return &MockServerTransportStreamSetHeaderCall{Call: call}
 }
 
@@ -767,17 +771,17 @@ func (c *MockServerTransportStreamSetHeaderCall) DoAndReturn(f func(metadata.MD)
 }
 
 // SetTrailer mocks base method.
-func (m *MockServerTransportStream) SetTrailer(arg0 metadata.MD) error {
+func (m *MockServerTransportStream) SetTrailer(md metadata.MD) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SetTrailer", arg0)
+	ret := m.ctrl.Call(m, "SetTrailer", md)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockServerTransportStreamMockRecorder) SetTrailer(arg0 any) *MockServerTransportStreamSetTrailerCall {
+func (mr *MockServerTransportStreamMockRecorder) SetTrailer(md any) *MockServerTransportStreamSetTrailerCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockServerTransportStream)(nil).SetTrailer), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockServerTransportStream)(nil).SetTrailer), md)
 	return &MockServerTransportStreamSetTrailerCall{Call: call}
 }
 

@@ -23,6 +23,7 @@ import (
 type MockRPCAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockRPCAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockRPCAPIMockRecorder is the mock recorder for MockRPCAPI.
@@ -43,17 +44,17 @@ func (m *MockRPCAPI) EXPECT() *MockRPCAPIMockRecorder {
 }
 
 // HandleIOError mocks base method.
-func (m *MockRPCAPI) HandleIOError(arg0 *slog.Logger, arg1 string, arg2 error) error {
+func (m *MockRPCAPI) HandleIOError(log *slog.Logger, msg string, err error) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "HandleIOError", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "HandleIOError", log, msg, err)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // HandleIOError indicates an expected call of HandleIOError.
-func (mr *MockRPCAPIMockRecorder) HandleIOError(arg0, arg1, arg2 any) *MockRPCAPIHandleIOErrorCall {
+func (mr *MockRPCAPIMockRecorder) HandleIOError(log, msg, err any) *MockRPCAPIHandleIOErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIOError", reflect.TypeOf((*MockRPCAPI)(nil).HandleIOError), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIOError", reflect.TypeOf((*MockRPCAPI)(nil).HandleIOError), log, msg, err)
 	return &MockRPCAPIHandleIOErrorCall{Call: call}
 }
 
@@ -81,19 +82,19 @@ func (c *MockRPCAPIHandleIOErrorCall) DoAndReturn(f func(*slog.Logger, string, e
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockRPCAPI) HandleProcessingError(arg0 *slog.Logger, arg1 string, arg2 error, arg3 ...fieldz.Field) {
+func (m *MockRPCAPI) HandleProcessingError(log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2}
-	for _, a := range arg3 {
+	varargs := []any{log, msg, err}
+	for _, a := range fields {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockRPCAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2 any, arg3 ...any) *MockRPCAPIHandleProcessingErrorCall {
+func (mr *MockRPCAPIMockRecorder) HandleProcessingError(log, msg, err any, fields ...any) *MockRPCAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2}, arg3...)
+	varargs := append([]any{log, msg, err}, fields...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockRPCAPI)(nil).HandleProcessingError), varargs...)
 	return &MockRPCAPIHandleProcessingErrorCall{Call: call}
 }
@@ -160,17 +161,17 @@ func (c *MockRPCAPILogCall) DoAndReturn(f func() *slog.Logger) *MockRPCAPILogCal
 }
 
 // PollWithBackoff mocks base method.
-func (m *MockRPCAPI) PollWithBackoff(arg0 retry.PollConfig, arg1 retry.PollWithBackoffFunc) error {
+func (m *MockRPCAPI) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PollWithBackoff", arg0, arg1)
+	ret := m.ctrl.Call(m, "PollWithBackoff", cfg, f)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // PollWithBackoff indicates an expected call of PollWithBackoff.
-func (mr *MockRPCAPIMockRecorder) PollWithBackoff(arg0, arg1 any) *MockRPCAPIPollWithBackoffCall {
+func (mr *MockRPCAPIMockRecorder) PollWithBackoff(cfg, f any) *MockRPCAPIPollWithBackoffCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollWithBackoff", reflect.TypeOf((*MockRPCAPI)(nil).PollWithBackoff), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollWithBackoff", reflect.TypeOf((*MockRPCAPI)(nil).PollWithBackoff), cfg, f)
 	return &MockRPCAPIPollWithBackoffCall{Call: call}
 }
 
@@ -201,6 +202,7 @@ func (c *MockRPCAPIPollWithBackoffCall) DoAndReturn(f func(retry.PollConfig, ret
 type MockAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockAPIMockRecorder is the mock recorder for MockAPI.
@@ -221,19 +223,19 @@ func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAPI) HandleProcessingError(arg0 context.Context, arg1 *slog.Logger, arg2 string, arg3 error, arg4 ...fieldz.Field) {
+func (m *MockAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2, arg3}
-	for _, a := range arg4 {
+	varargs := []any{ctx, log, msg, err}
+	for _, a := range fields {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockAPIHandleProcessingErrorCall {
+func (mr *MockAPIMockRecorder) HandleProcessingError(ctx, log, msg, err any, fields ...any) *MockAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
+	varargs := append([]any{ctx, log, msg, err}, fields...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAPI)(nil).HandleProcessingError), varargs...)
 	return &MockAPIHandleProcessingErrorCall{Call: call}
 }

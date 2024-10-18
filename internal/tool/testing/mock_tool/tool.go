@@ -22,6 +22,7 @@ import (
 type MockErrReporter struct {
 	ctrl     *gomock.Controller
 	recorder *MockErrReporterMockRecorder
+	isgomock struct{}
 }
 
 // MockErrReporterMockRecorder is the mock recorder for MockErrReporter.
@@ -42,19 +43,19 @@ func (m *MockErrReporter) EXPECT() *MockErrReporterMockRecorder {
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockErrReporter) HandleProcessingError(arg0 context.Context, arg1 *slog.Logger, arg2 string, arg3 error, arg4 ...fieldz.Field) {
+func (m *MockErrReporter) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2, arg3}
-	for _, a := range arg4 {
+	varargs := []any{ctx, log, msg, err}
+	for _, a := range fields {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockErrReporterMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockErrReporterHandleProcessingErrorCall {
+func (mr *MockErrReporterMockRecorder) HandleProcessingError(ctx, log, msg, err any, fields ...any) *MockErrReporterHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
+	varargs := append([]any{ctx, log, msg, err}, fields...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockErrReporter)(nil).HandleProcessingError), varargs...)
 	return &MockErrReporterHandleProcessingErrorCall{Call: call}
 }

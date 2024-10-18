@@ -22,6 +22,7 @@ import (
 type MockKubernetesApi_MakeRequestClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockKubernetesApi_MakeRequestClientMockRecorder
+	isgomock struct{}
 }
 
 // MockKubernetesApi_MakeRequestClientMockRecorder is the mock recorder for MockKubernetesApi_MakeRequestClient.

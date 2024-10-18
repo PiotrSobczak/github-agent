@@ -22,6 +22,7 @@ import (
 type MockIOBuilder[K1 any, K2 any] struct {
 	ctrl     *gomock.Controller
 	recorder *MockIOBuilderMockRecorder[K1, K2]
+	isgomock struct{}
 }
 
 // MockIOBuilderMockRecorder is the mock recorder for MockIOBuilder.

@@ -22,6 +22,7 @@ import (
 type MockAgentConfiguration_GetConfigurationServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentConfiguration_GetConfigurationServerMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentConfiguration_GetConfigurationServerMockRecorder is the mock recorder for MockAgentConfiguration_GetConfigurationServer.
@@ -309,6 +310,7 @@ func (c *MockAgentConfiguration_GetConfigurationServerSetTrailerCall) DoAndRetur
 type MockAgentConfiguration_GetConfigurationClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentConfiguration_GetConfigurationClientMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentConfiguration_GetConfigurationClientMockRecorder is the mock recorder for MockAgentConfiguration_GetConfigurationClient.

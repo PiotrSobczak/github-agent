@@ -21,6 +21,7 @@ import (
 type MockTracker struct {
 	ctrl     *gomock.Controller
 	recorder *MockTrackerMockRecorder
+	isgomock struct{}
 }
 
 // MockTrackerMockRecorder is the mock recorder for MockTracker.
@@ -41,18 +42,18 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 }
 
 // CountAgentsByAgentVersions mocks base method.
-func (m *MockTracker) CountAgentsByAgentVersions(arg0 context.Context) (map[string]int64, error) {
+func (m *MockTracker) CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CountAgentsByAgentVersions", arg0)
+	ret := m.ctrl.Call(m, "CountAgentsByAgentVersions", ctx)
 	ret0, _ := ret[0].(map[string]int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // CountAgentsByAgentVersions indicates an expected call of CountAgentsByAgentVersions.
-func (mr *MockTrackerMockRecorder) CountAgentsByAgentVersions(arg0 any) *MockTrackerCountAgentsByAgentVersionsCall {
+func (mr *MockTrackerMockRecorder) CountAgentsByAgentVersions(ctx any) *MockTrackerCountAgentsByAgentVersionsCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountAgentsByAgentVersions", reflect.TypeOf((*MockTracker)(nil).CountAgentsByAgentVersions), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountAgentsByAgentVersions", reflect.TypeOf((*MockTracker)(nil).CountAgentsByAgentVersions), ctx)
 	return &MockTrackerCountAgentsByAgentVersionsCall{Call: call}
 }
 
@@ -80,18 +81,18 @@ func (c *MockTrackerCountAgentsByAgentVersionsCall) DoAndReturn(f func(context.C
 }
 
 // GetConnectedAgentsCount mocks base method.
-func (m *MockTracker) GetConnectedAgentsCount(arg0 context.Context) (int64, error) {
+func (m *MockTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectedAgentsCount", arg0)
+	ret := m.ctrl.Call(m, "GetConnectedAgentsCount", ctx)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetConnectedAgentsCount indicates an expected call of GetConnectedAgentsCount.
-func (mr *MockTrackerMockRecorder) GetConnectedAgentsCount(arg0 any) *MockTrackerGetConnectedAgentsCountCall {
+func (mr *MockTrackerMockRecorder) GetConnectedAgentsCount(ctx any) *MockTrackerGetConnectedAgentsCountCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectedAgentsCount", reflect.TypeOf((*MockTracker)(nil).GetConnectedAgentsCount), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectedAgentsCount", reflect.TypeOf((*MockTracker)(nil).GetConnectedAgentsCount), ctx)
 	return &MockTrackerGetConnectedAgentsCountCall{Call: call}
 }
 
@@ -119,17 +120,17 @@ func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Cont
 }
 
 // GetConnectionsByAgentID mocks base method.
-func (m *MockTracker) GetConnectionsByAgentID(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentID, cb)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // GetConnectionsByAgentID indicates an expected call of GetConnectionsByAgentID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(arg0, arg1, arg2 any) *MockTrackerGetConnectionsByAgentIDCall {
+func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(ctx, agentID, cb any) *MockTrackerGetConnectionsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), ctx, agentID, cb)
 	return &MockTrackerGetConnectionsByAgentIDCall{Call: call}
 }
 
@@ -157,17 +158,17 @@ func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Cont
 }
 
 // GetConnectionsByProjectID mocks base method.
-func (m *MockTracker) GetConnectionsByProjectID(arg0 context.Context, arg1 int64, arg2 agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByProjectID", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "GetConnectionsByProjectID", ctx, projectID, cb)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // GetConnectionsByProjectID indicates an expected call of GetConnectionsByProjectID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByProjectID(arg0, arg1, arg2 any) *MockTrackerGetConnectionsByProjectIDCall {
+func (mr *MockTrackerMockRecorder) GetConnectionsByProjectID(ctx, projectID, cb any) *MockTrackerGetConnectionsByProjectIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByProjectID), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByProjectID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByProjectID), ctx, projectID, cb)
 	return &MockTrackerGetConnectionsByProjectIDCall{Call: call}
 }
 
@@ -195,17 +196,17 @@ func (c *MockTrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Co
 }
 
 // RegisterExpiring mocks base method.
-func (m *MockTracker) RegisterExpiring(arg0 context.Context, arg1 *agent_tracker.ConnectedAgentInfo) error {
+func (m *MockTracker) RegisterExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentInfo) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterExpiring", arg0, arg1)
+	ret := m.ctrl.Call(m, "RegisterExpiring", ctx, info)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // RegisterExpiring indicates an expected call of RegisterExpiring.
-func (mr *MockTrackerMockRecorder) RegisterExpiring(arg0, arg1 any) *MockTrackerRegisterExpiringCall {
+func (mr *MockTrackerMockRecorder) RegisterExpiring(ctx, info any) *MockTrackerRegisterExpiringCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterExpiring", reflect.TypeOf((*MockTracker)(nil).RegisterExpiring), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterExpiring", reflect.TypeOf((*MockTracker)(nil).RegisterExpiring), ctx, info)
 	return &MockTrackerRegisterExpiringCall{Call: call}
 }
 
@@ -233,17 +234,17 @@ func (c *MockTrackerRegisterExpiringCall) DoAndReturn(f func(context.Context, *a
 }
 
 // Run mocks base method.
-func (m *MockTracker) Run(arg0 context.Context) error {
+func (m *MockTracker) Run(ctx context.Context) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Run", arg0)
+	ret := m.ctrl.Call(m, "Run", ctx)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockTrackerMockRecorder) Run(arg0 any) *MockTrackerRunCall {
+func (mr *MockTrackerMockRecorder) Run(ctx any) *MockTrackerRunCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockTracker)(nil).Run), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockTracker)(nil).Run), ctx)
 	return &MockTrackerRunCall{Call: call}
 }
 
@@ -271,17 +272,17 @@ func (c *MockTrackerRunCall) DoAndReturn(f func(context.Context) error) *MockTra
 }
 
 // Unregister mocks base method.
-func (m *MockTracker) Unregister(arg0 context.Context, arg1 *agent_tracker.DisconnectAgentInfo) error {
+func (m *MockTracker) Unregister(ctx context.Context, info *agent_tracker.DisconnectAgentInfo) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Unregister", arg0, arg1)
+	ret := m.ctrl.Call(m, "Unregister", ctx, info)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Unregister indicates an expected call of Unregister.
-func (mr *MockTrackerMockRecorder) Unregister(arg0, arg1 any) *MockTrackerUnregisterCall {
+func (mr *MockTrackerMockRecorder) Unregister(ctx, info any) *MockTrackerUnregisterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockTracker)(nil).Unregister), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockTracker)(nil).Unregister), ctx, info)
 	return &MockTrackerUnregisterCall{Call: call}
 }
 

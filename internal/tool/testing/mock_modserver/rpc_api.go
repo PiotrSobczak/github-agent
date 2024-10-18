@@ -24,6 +24,7 @@ import (
 type MockAgentRPCAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentRPCAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentRPCAPIMockRecorder is the mock recorder for MockAgentRPCAPI.
@@ -44,18 +45,18 @@ func (m *MockAgentRPCAPI) EXPECT() *MockAgentRPCAPIMockRecorder {
 }
 
 // AgentInfo mocks base method.
-func (m *MockAgentRPCAPI) AgentInfo(arg0 context.Context, arg1 *slog.Logger) (*api.AgentInfo, error) {
+func (m *MockAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AgentInfo", arg0, arg1)
+	ret := m.ctrl.Call(m, "AgentInfo", ctx, log)
 	ret0, _ := ret[0].(*api.AgentInfo)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // AgentInfo indicates an expected call of AgentInfo.
-func (mr *MockAgentRPCAPIMockRecorder) AgentInfo(arg0, arg1 any) *MockAgentRPCAPIAgentInfoCall {
+func (mr *MockAgentRPCAPIMockRecorder) AgentInfo(ctx, log any) *MockAgentRPCAPIAgentInfoCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentInfo", reflect.TypeOf((*MockAgentRPCAPI)(nil).AgentInfo), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentInfo", reflect.TypeOf((*MockAgentRPCAPI)(nil).AgentInfo), ctx, log)
 	return &MockAgentRPCAPIAgentInfoCall{Call: call}
 }
 
@@ -121,17 +122,17 @@ func (c *MockAgentRPCAPIAgentTokenCall) DoAndReturn(f func() api.AgentToken) *Mo
 }
 
 // HandleIOError mocks base method.
-func (m *MockAgentRPCAPI) HandleIOError(arg0 *slog.Logger, arg1 string, arg2 error) error {
+func (m *MockAgentRPCAPI) HandleIOError(log *slog.Logger, msg string, err error) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "HandleIOError", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "HandleIOError", log, msg, err)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // HandleIOError indicates an expected call of HandleIOError.
-func (mr *MockAgentRPCAPIMockRecorder) HandleIOError(arg0, arg1, arg2 any) *MockAgentRPCAPIHandleIOErrorCall {
+func (mr *MockAgentRPCAPIMockRecorder) HandleIOError(log, msg, err any) *MockAgentRPCAPIHandleIOErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIOError", reflect.TypeOf((*MockAgentRPCAPI)(nil).HandleIOError), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleIOError", reflect.TypeOf((*MockAgentRPCAPI)(nil).HandleIOError), log, msg, err)
 	return &MockAgentRPCAPIHandleIOErrorCall{Call: call}
 }
 
@@ -159,19 +160,19 @@ func (c *MockAgentRPCAPIHandleIOErrorCall) DoAndReturn(f func(*slog.Logger, stri
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAgentRPCAPI) HandleProcessingError(arg0 *slog.Logger, arg1 string, arg2 error, arg3 ...fieldz.Field) {
+func (m *MockAgentRPCAPI) HandleProcessingError(log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2}
-	for _, a := range arg3 {
+	varargs := []any{log, msg, err}
+	for _, a := range fields {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockAgentRPCAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2 any, arg3 ...any) *MockAgentRPCAPIHandleProcessingErrorCall {
+func (mr *MockAgentRPCAPIMockRecorder) HandleProcessingError(log, msg, err any, fields ...any) *MockAgentRPCAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2}, arg3...)
+	varargs := append([]any{log, msg, err}, fields...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAgentRPCAPI)(nil).HandleProcessingError), varargs...)
 	return &MockAgentRPCAPIHandleProcessingErrorCall{Call: call}
 }
@@ -238,17 +239,17 @@ func (c *MockAgentRPCAPILogCall) DoAndReturn(f func() *slog.Logger) *MockAgentRP
 }
 
 // PollWithBackoff mocks base method.
-func (m *MockAgentRPCAPI) PollWithBackoff(arg0 retry.PollConfig, arg1 retry.PollWithBackoffFunc) error {
+func (m *MockAgentRPCAPI) PollWithBackoff(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PollWithBackoff", arg0, arg1)
+	ret := m.ctrl.Call(m, "PollWithBackoff", cfg, f)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // PollWithBackoff indicates an expected call of PollWithBackoff.
-func (mr *MockAgentRPCAPIMockRecorder) PollWithBackoff(arg0, arg1 any) *MockAgentRPCAPIPollWithBackoffCall {
+func (mr *MockAgentRPCAPIMockRecorder) PollWithBackoff(cfg, f any) *MockAgentRPCAPIPollWithBackoffCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollWithBackoff", reflect.TypeOf((*MockAgentRPCAPI)(nil).PollWithBackoff), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollWithBackoff", reflect.TypeOf((*MockAgentRPCAPI)(nil).PollWithBackoff), cfg, f)
 	return &MockAgentRPCAPIPollWithBackoffCall{Call: call}
 }
 

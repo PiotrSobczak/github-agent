@@ -22,6 +22,7 @@ import (
 type MockIndexer struct {
 	ctrl     *gomock.Controller
 	recorder *MockIndexerMockRecorder
+	isgomock struct{}
 }
 
 // MockIndexerMockRecorder is the mock recorder for MockIndexer.
@@ -42,17 +43,17 @@ func (m *MockIndexer) EXPECT() *MockIndexerMockRecorder {
 }
 
 // Add mocks base method.
-func (m *MockIndexer) Add(arg0 any) error {
+func (m *MockIndexer) Add(obj any) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Add", arg0)
+	ret := m.ctrl.Call(m, "Add", obj)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockIndexerMockRecorder) Add(arg0 any) *MockIndexerAddCall {
+func (mr *MockIndexerMockRecorder) Add(obj any) *MockIndexerAddCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockIndexer)(nil).Add), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockIndexer)(nil).Add), obj)
 	return &MockIndexerAddCall{Call: call}
 }
 
@@ -80,17 +81,17 @@ func (c *MockIndexerAddCall) DoAndReturn(f func(any) error) *MockIndexerAddCall 
 }
 
 // AddIndexers mocks base method.
-func (m *MockIndexer) AddIndexers(arg0 cache.Indexers) error {
+func (m *MockIndexer) AddIndexers(newIndexers cache.Indexers) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AddIndexers", arg0)
+	ret := m.ctrl.Call(m, "AddIndexers", newIndexers)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // AddIndexers indicates an expected call of AddIndexers.
-func (mr *MockIndexerMockRecorder) AddIndexers(arg0 any) *MockIndexerAddIndexersCall {
+func (mr *MockIndexerMockRecorder) AddIndexers(newIndexers any) *MockIndexerAddIndexersCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddIndexers", reflect.TypeOf((*MockIndexer)(nil).AddIndexers), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddIndexers", reflect.TypeOf((*MockIndexer)(nil).AddIndexers), newIndexers)
 	return &MockIndexerAddIndexersCall{Call: call}
 }
 
@@ -118,18 +119,18 @@ func (c *MockIndexerAddIndexersCall) DoAndReturn(f func(cache.Indexers) error) *
 }
 
 // ByIndex mocks base method.
-func (m *MockIndexer) ByIndex(arg0, arg1 string) ([]any, error) {
+func (m *MockIndexer) ByIndex(indexName, indexedValue string) ([]any, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ByIndex", arg0, arg1)
+	ret := m.ctrl.Call(m, "ByIndex", indexName, indexedValue)
 	ret0, _ := ret[0].([]any)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ByIndex indicates an expected call of ByIndex.
-func (mr *MockIndexerMockRecorder) ByIndex(arg0, arg1 any) *MockIndexerByIndexCall {
+func (mr *MockIndexerMockRecorder) ByIndex(indexName, indexedValue any) *MockIndexerByIndexCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ByIndex", reflect.TypeOf((*MockIndexer)(nil).ByIndex), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ByIndex", reflect.TypeOf((*MockIndexer)(nil).ByIndex), indexName, indexedValue)
 	return &MockIndexerByIndexCall{Call: call}
 }
 
@@ -157,17 +158,17 @@ func (c *MockIndexerByIndexCall) DoAndReturn(f func(string, string) ([]any, erro
 }
 
 // Delete mocks base method.
-func (m *MockIndexer) Delete(arg0 any) error {
+func (m *MockIndexer) Delete(obj any) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Delete", arg0)
+	ret := m.ctrl.Call(m, "Delete", obj)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockIndexerMockRecorder) Delete(arg0 any) *MockIndexerDeleteCall {
+func (mr *MockIndexerMockRecorder) Delete(obj any) *MockIndexerDeleteCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockIndexer)(nil).Delete), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockIndexer)(nil).Delete), obj)
 	return &MockIndexerDeleteCall{Call: call}
 }
 
@@ -195,9 +196,9 @@ func (c *MockIndexerDeleteCall) DoAndReturn(f func(any) error) *MockIndexerDelet
 }
 
 // Get mocks base method.
-func (m *MockIndexer) Get(arg0 any) (any, bool, error) {
+func (m *MockIndexer) Get(obj any) (any, bool, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", arg0)
+	ret := m.ctrl.Call(m, "Get", obj)
 	ret0, _ := ret[0].(any)
 	ret1, _ := ret[1].(bool)
 	ret2, _ := ret[2].(error)
@@ -205,9 +206,9 @@ func (m *MockIndexer) Get(arg0 any) (any, bool, error) {
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockIndexerMockRecorder) Get(arg0 any) *MockIndexerGetCall {
+func (mr *MockIndexerMockRecorder) Get(obj any) *MockIndexerGetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockIndexer)(nil).Get), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockIndexer)(nil).Get), obj)
 	return &MockIndexerGetCall{Call: call}
 }
 
@@ -217,8 +218,8 @@ type MockIndexerGetCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockIndexerGetCall) Return(arg0 any, arg1 bool, arg2 error) *MockIndexerGetCall {
-	c.Call = c.Call.Return(arg0, arg1, arg2)
+func (c *MockIndexerGetCall) Return(item any, exists bool, err error) *MockIndexerGetCall {
+	c.Call = c.Call.Return(item, exists, err)
 	return c
 }
 
@@ -235,9 +236,9 @@ func (c *MockIndexerGetCall) DoAndReturn(f func(any) (any, bool, error)) *MockIn
 }
 
 // GetByKey mocks base method.
-func (m *MockIndexer) GetByKey(arg0 string) (any, bool, error) {
+func (m *MockIndexer) GetByKey(key string) (any, bool, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetByKey", arg0)
+	ret := m.ctrl.Call(m, "GetByKey", key)
 	ret0, _ := ret[0].(any)
 	ret1, _ := ret[1].(bool)
 	ret2, _ := ret[2].(error)
@@ -245,9 +246,9 @@ func (m *MockIndexer) GetByKey(arg0 string) (any, bool, error) {
 }
 
 // GetByKey indicates an expected call of GetByKey.
-func (mr *MockIndexerMockRecorder) GetByKey(arg0 any) *MockIndexerGetByKeyCall {
+func (mr *MockIndexerMockRecorder) GetByKey(key any) *MockIndexerGetByKeyCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByKey", reflect.TypeOf((*MockIndexer)(nil).GetByKey), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetByKey", reflect.TypeOf((*MockIndexer)(nil).GetByKey), key)
 	return &MockIndexerGetByKeyCall{Call: call}
 }
 
@@ -257,8 +258,8 @@ type MockIndexerGetByKeyCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockIndexerGetByKeyCall) Return(arg0 any, arg1 bool, arg2 error) *MockIndexerGetByKeyCall {
-	c.Call = c.Call.Return(arg0, arg1, arg2)
+func (c *MockIndexerGetByKeyCall) Return(item any, exists bool, err error) *MockIndexerGetByKeyCall {
+	c.Call = c.Call.Return(item, exists, err)
 	return c
 }
 
@@ -313,18 +314,18 @@ func (c *MockIndexerGetIndexersCall) DoAndReturn(f func() cache.Indexers) *MockI
 }
 
 // Index mocks base method.
-func (m *MockIndexer) Index(arg0 string, arg1 any) ([]any, error) {
+func (m *MockIndexer) Index(indexName string, obj any) ([]any, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Index", arg0, arg1)
+	ret := m.ctrl.Call(m, "Index", indexName, obj)
 	ret0, _ := ret[0].([]any)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Index indicates an expected call of Index.
-func (mr *MockIndexerMockRecorder) Index(arg0, arg1 any) *MockIndexerIndexCall {
+func (mr *MockIndexerMockRecorder) Index(indexName, obj any) *MockIndexerIndexCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Index", reflect.TypeOf((*MockIndexer)(nil).Index), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Index", reflect.TypeOf((*MockIndexer)(nil).Index), indexName, obj)
 	return &MockIndexerIndexCall{Call: call}
 }
 
@@ -352,18 +353,18 @@ func (c *MockIndexerIndexCall) DoAndReturn(f func(string, any) ([]any, error)) *
 }
 
 // IndexKeys mocks base method.
-func (m *MockIndexer) IndexKeys(arg0, arg1 string) ([]string, error) {
+func (m *MockIndexer) IndexKeys(indexName, indexedValue string) ([]string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "IndexKeys", arg0, arg1)
+	ret := m.ctrl.Call(m, "IndexKeys", indexName, indexedValue)
 	ret0, _ := ret[0].([]string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // IndexKeys indicates an expected call of IndexKeys.
-func (mr *MockIndexerMockRecorder) IndexKeys(arg0, arg1 any) *MockIndexerIndexKeysCall {
+func (mr *MockIndexerMockRecorder) IndexKeys(indexName, indexedValue any) *MockIndexerIndexKeysCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IndexKeys", reflect.TypeOf((*MockIndexer)(nil).IndexKeys), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IndexKeys", reflect.TypeOf((*MockIndexer)(nil).IndexKeys), indexName, indexedValue)
 	return &MockIndexerIndexKeysCall{Call: call}
 }
 
@@ -429,17 +430,17 @@ func (c *MockIndexerListCall) DoAndReturn(f func() []any) *MockIndexerListCall {
 }
 
 // ListIndexFuncValues mocks base method.
-func (m *MockIndexer) ListIndexFuncValues(arg0 string) []string {
+func (m *MockIndexer) ListIndexFuncValues(indexName string) []string {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListIndexFuncValues", arg0)
+	ret := m.ctrl.Call(m, "ListIndexFuncValues", indexName)
 	ret0, _ := ret[0].([]string)
 	return ret0
 }
 
 // ListIndexFuncValues indicates an expected call of ListIndexFuncValues.
-func (mr *MockIndexerMockRecorder) ListIndexFuncValues(arg0 any) *MockIndexerListIndexFuncValuesCall {
+func (mr *MockIndexerMockRecorder) ListIndexFuncValues(indexName any) *MockIndexerListIndexFuncValuesCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIndexFuncValues", reflect.TypeOf((*MockIndexer)(nil).ListIndexFuncValues), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIndexFuncValues", reflect.TypeOf((*MockIndexer)(nil).ListIndexFuncValues), indexName)
 	return &MockIndexerListIndexFuncValuesCall{Call: call}
 }
 
@@ -581,17 +582,17 @@ func (c *MockIndexerResyncCall) DoAndReturn(f func() error) *MockIndexerResyncCa
 }
 
 // Update mocks base method.
-func (m *MockIndexer) Update(arg0 any) error {
+func (m *MockIndexer) Update(obj any) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Update", arg0)
+	ret := m.ctrl.Call(m, "Update", obj)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Update indicates an expected call of Update.
-func (mr *MockIndexerMockRecorder) Update(arg0 any) *MockIndexerUpdateCall {
+func (mr *MockIndexerMockRecorder) Update(obj any) *MockIndexerUpdateCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockIndexer)(nil).Update), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockIndexer)(nil).Update), obj)
 	return &MockIndexerUpdateCall{Call: call}
 }
 
@@ -622,6 +623,7 @@ func (c *MockIndexerUpdateCall) DoAndReturn(f func(any) error) *MockIndexerUpdat
 type MockGenericLister struct {
 	ctrl     *gomock.Controller
 	recorder *MockGenericListerMockRecorder
+	isgomock struct{}
 }
 
 // MockGenericListerMockRecorder is the mock recorder for MockGenericLister.
@@ -642,17 +644,17 @@ func (m *MockGenericLister) EXPECT() *MockGenericListerMockRecorder {
 }
 
 // ByNamespace mocks base method.
-func (m *MockGenericLister) ByNamespace(arg0 string) cache.GenericNamespaceLister {
+func (m *MockGenericLister) ByNamespace(namespace string) cache.GenericNamespaceLister {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ByNamespace", arg0)
+	ret := m.ctrl.Call(m, "ByNamespace", namespace)
 	ret0, _ := ret[0].(cache.GenericNamespaceLister)
 	return ret0
 }
 
 // ByNamespace indicates an expected call of ByNamespace.
-func (mr *MockGenericListerMockRecorder) ByNamespace(arg0 any) *MockGenericListerByNamespaceCall {
+func (mr *MockGenericListerMockRecorder) ByNamespace(namespace any) *MockGenericListerByNamespaceCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ByNamespace", reflect.TypeOf((*MockGenericLister)(nil).ByNamespace), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ByNamespace", reflect.TypeOf((*MockGenericLister)(nil).ByNamespace), namespace)
 	return &MockGenericListerByNamespaceCall{Call: call}
 }
 
@@ -680,18 +682,18 @@ func (c *MockGenericListerByNamespaceCall) DoAndReturn(f func(string) cache.Gene
 }
 
 // Get mocks base method.
-func (m *MockGenericLister) Get(arg0 string) (runtime.Object, error) {
+func (m *MockGenericLister) Get(name string) (runtime.Object, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", arg0)
+	ret := m.ctrl.Call(m, "Get", name)
 	ret0, _ := ret[0].(runtime.Object)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockGenericListerMockRecorder) Get(arg0 any) *MockGenericListerGetCall {
+func (mr *MockGenericListerMockRecorder) Get(name any) *MockGenericListerGetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockGenericLister)(nil).Get), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockGenericLister)(nil).Get), name)
 	return &MockGenericListerGetCall{Call: call}
 }
 
@@ -719,18 +721,18 @@ func (c *MockGenericListerGetCall) DoAndReturn(f func(string) (runtime.Object, e
 }
 
 // List mocks base method.
-func (m *MockGenericLister) List(arg0 labels.Selector) ([]runtime.Object, error) {
+func (m *MockGenericLister) List(selector labels.Selector) ([]runtime.Object, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", arg0)
+	ret := m.ctrl.Call(m, "List", selector)
 	ret0, _ := ret[0].([]runtime.Object)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockGenericListerMockRecorder) List(arg0 any) *MockGenericListerListCall {
+func (mr *MockGenericListerMockRecorder) List(selector any) *MockGenericListerListCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockGenericLister)(nil).List), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockGenericLister)(nil).List), selector)
 	return &MockGenericListerListCall{Call: call}
 }
 
@@ -740,8 +742,8 @@ type MockGenericListerListCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockGenericListerListCall) Return(arg0 []runtime.Object, arg1 error) *MockGenericListerListCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockGenericListerListCall) Return(ret []runtime.Object, err error) *MockGenericListerListCall {
+	c.Call = c.Call.Return(ret, err)
 	return c
 }
 
@@ -761,6 +763,7 @@ func (c *MockGenericListerListCall) DoAndReturn(f func(labels.Selector) ([]runti
 type MockGenericNamespaceLister struct {
 	ctrl     *gomock.Controller
 	recorder *MockGenericNamespaceListerMockRecorder
+	isgomock struct{}
 }
 
 // MockGenericNamespaceListerMockRecorder is the mock recorder for MockGenericNamespaceLister.
@@ -781,18 +784,18 @@ func (m *MockGenericNamespaceLister) EXPECT() *MockGenericNamespaceListerMockRec
 }
 
 // Get mocks base method.
-func (m *MockGenericNamespaceLister) Get(arg0 string) (runtime.Object, error) {
+func (m *MockGenericNamespaceLister) Get(name string) (runtime.Object, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", arg0)
+	ret := m.ctrl.Call(m, "Get", name)
 	ret0, _ := ret[0].(runtime.Object)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockGenericNamespaceListerMockRecorder) Get(arg0 any) *MockGenericNamespaceListerGetCall {
+func (mr *MockGenericNamespaceListerMockRecorder) Get(name any) *MockGenericNamespaceListerGetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockGenericNamespaceLister)(nil).Get), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockGenericNamespaceLister)(nil).Get), name)
 	return &MockGenericNamespaceListerGetCall{Call: call}
 }
 
@@ -820,18 +823,18 @@ func (c *MockGenericNamespaceListerGetCall) DoAndReturn(f func(string) (runtime.
 }
 
 // List mocks base method.
-func (m *MockGenericNamespaceLister) List(arg0 labels.Selector) ([]runtime.Object, error) {
+func (m *MockGenericNamespaceLister) List(selector labels.Selector) ([]runtime.Object, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", arg0)
+	ret := m.ctrl.Call(m, "List", selector)
 	ret0, _ := ret[0].([]runtime.Object)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockGenericNamespaceListerMockRecorder) List(arg0 any) *MockGenericNamespaceListerListCall {
+func (mr *MockGenericNamespaceListerMockRecorder) List(selector any) *MockGenericNamespaceListerListCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockGenericNamespaceLister)(nil).List), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockGenericNamespaceLister)(nil).List), selector)
 	return &MockGenericNamespaceListerListCall{Call: call}
 }
 
@@ -841,8 +844,8 @@ type MockGenericNamespaceListerListCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockGenericNamespaceListerListCall) Return(arg0 []runtime.Object, arg1 error) *MockGenericNamespaceListerListCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockGenericNamespaceListerListCall) Return(ret []runtime.Object, err error) *MockGenericNamespaceListerListCall {
+	c.Call = c.Call.Return(ret, err)
 	return c
 }
 

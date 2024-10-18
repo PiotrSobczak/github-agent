@@ -22,6 +22,7 @@ import (
 type MockCommitServiceClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockCommitServiceClientMockRecorder
+	isgomock struct{}
 }
 
 // MockCommitServiceClientMockRecorder is the mock recorder for MockCommitServiceClient.
@@ -1057,6 +1058,7 @@ func (c *MockCommitServiceClientTreeEntryCall) DoAndReturn(f func(context.Contex
 type MockCommitServiceServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockCommitServiceServerMockRecorder
+	isgomock struct{}
 }
 
 // MockCommitServiceServerMockRecorder is the mock recorder for MockCommitServiceServer.
@@ -1997,6 +1999,7 @@ func (c *MockCommitServiceServermustEmbedUnimplementedCommitServiceServerCall) D
 type MockUnsafeCommitServiceServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeCommitServiceServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeCommitServiceServerMockRecorder is the mock recorder for MockUnsafeCommitServiceServer.

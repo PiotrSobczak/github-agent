@@ -21,6 +21,7 @@ import (
 type MockErrCacher[K any] struct {
 	ctrl     *gomock.Controller
 	recorder *MockErrCacherMockRecorder[K]
+	isgomock struct{}
 }
 
 // MockErrCacherMockRecorder is the mock recorder for MockErrCacher.

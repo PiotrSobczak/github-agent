@@ -22,6 +22,7 @@ import (
 type MockGitlabAccess_MakeRequestClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitlabAccess_MakeRequestClientMockRecorder
+	isgomock struct{}
 }
 
 // MockGitlabAccess_MakeRequestClientMockRecorder is the mock recorder for MockGitlabAccess_MakeRequestClient.

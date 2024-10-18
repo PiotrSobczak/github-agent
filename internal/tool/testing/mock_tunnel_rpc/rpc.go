@@ -22,6 +22,7 @@ import (
 type MockReverseTunnelClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockReverseTunnelClientMockRecorder
+	isgomock struct{}
 }
 
 // MockReverseTunnelClientMockRecorder is the mock recorder for MockReverseTunnelClient.
@@ -89,6 +90,7 @@ func (c *MockReverseTunnelClientConnectCall) DoAndReturn(f func(context.Context,
 type MockReverseTunnelServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockReverseTunnelServerMockRecorder
+	isgomock struct{}
 }
 
 // MockReverseTunnelServerMockRecorder is the mock recorder for MockReverseTunnelServer.
@@ -186,6 +188,7 @@ func (c *MockReverseTunnelServermustEmbedUnimplementedReverseTunnelServerCall) D
 type MockUnsafeReverseTunnelServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeReverseTunnelServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeReverseTunnelServerMockRecorder is the mock recorder for MockUnsafeReverseTunnelServer.

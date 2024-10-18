@@ -20,6 +20,7 @@ import (
 type MockUsageTrackerInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockUsageTrackerInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockUsageTrackerInterfaceMockRecorder is the mock recorder for MockUsageTrackerInterface.
@@ -78,17 +79,17 @@ func (c *MockUsageTrackerInterfaceCloneUsageDataCall) DoAndReturn(f func() *usag
 }
 
 // RegisterCounter mocks base method.
-func (m *MockUsageTrackerInterface) RegisterCounter(arg0 string) usage_metrics.Counter {
+func (m *MockUsageTrackerInterface) RegisterCounter(name string) usage_metrics.Counter {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterCounter", arg0)
+	ret := m.ctrl.Call(m, "RegisterCounter", name)
 	ret0, _ := ret[0].(usage_metrics.Counter)
 	return ret0
 }
 
 // RegisterCounter indicates an expected call of RegisterCounter.
-func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterCounter(arg0 any) *MockUsageTrackerInterfaceRegisterCounterCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterCounter(name any) *MockUsageTrackerInterfaceRegisterCounterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterCounter), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterCounter), name)
 	return &MockUsageTrackerInterfaceRegisterCounterCall{Call: call}
 }
 
@@ -116,17 +117,17 @@ func (c *MockUsageTrackerInterfaceRegisterCounterCall) DoAndReturn(f func(string
 }
 
 // RegisterUniqueCounter mocks base method.
-func (m *MockUsageTrackerInterface) RegisterUniqueCounter(arg0 string) usage_metrics.UniqueCounter {
+func (m *MockUsageTrackerInterface) RegisterUniqueCounter(name string) usage_metrics.UniqueCounter {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterUniqueCounter", arg0)
+	ret := m.ctrl.Call(m, "RegisterUniqueCounter", name)
 	ret0, _ := ret[0].(usage_metrics.UniqueCounter)
 	return ret0
 }
 
 // RegisterUniqueCounter indicates an expected call of RegisterUniqueCounter.
-func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterUniqueCounter(arg0 any) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) RegisterUniqueCounter(name any) *MockUsageTrackerInterfaceRegisterUniqueCounterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUniqueCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterUniqueCounter), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterUniqueCounter", reflect.TypeOf((*MockUsageTrackerInterface)(nil).RegisterUniqueCounter), name)
 	return &MockUsageTrackerInterfaceRegisterUniqueCounterCall{Call: call}
 }
 
@@ -154,15 +155,15 @@ func (c *MockUsageTrackerInterfaceRegisterUniqueCounterCall) DoAndReturn(f func(
 }
 
 // Subtract mocks base method.
-func (m *MockUsageTrackerInterface) Subtract(arg0 *usage_metrics.UsageData) {
+func (m *MockUsageTrackerInterface) Subtract(data *usage_metrics.UsageData) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Subtract", arg0)
+	m.ctrl.Call(m, "Subtract", data)
 }
 
 // Subtract indicates an expected call of Subtract.
-func (mr *MockUsageTrackerInterfaceMockRecorder) Subtract(arg0 any) *MockUsageTrackerInterfaceSubtractCall {
+func (mr *MockUsageTrackerInterfaceMockRecorder) Subtract(data any) *MockUsageTrackerInterfaceSubtractCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Subtract", reflect.TypeOf((*MockUsageTrackerInterface)(nil).Subtract), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Subtract", reflect.TypeOf((*MockUsageTrackerInterface)(nil).Subtract), data)
 	return &MockUsageTrackerInterfaceSubtractCall{Call: call}
 }
 
@@ -193,6 +194,7 @@ func (c *MockUsageTrackerInterfaceSubtractCall) DoAndReturn(f func(*usage_metric
 type MockCounter struct {
 	ctrl     *gomock.Controller
 	recorder *MockCounterMockRecorder
+	isgomock struct{}
 }
 
 // MockCounterMockRecorder is the mock recorder for MockCounter.
@@ -252,6 +254,7 @@ func (c *MockCounterIncCall) DoAndReturn(f func()) *MockCounterIncCall {
 type MockUniqueCounter struct {
 	ctrl     *gomock.Controller
 	recorder *MockUniqueCounterMockRecorder
+	isgomock struct{}
 }
 
 // MockUniqueCounterMockRecorder is the mock recorder for MockUniqueCounter.

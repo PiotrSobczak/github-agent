@@ -22,6 +22,7 @@ import (
 type MockResponseWriterFlusher struct {
 	ctrl     *gomock.Controller
 	recorder *MockResponseWriterFlusherMockRecorder
+	isgomock struct{}
 }
 
 // MockResponseWriterFlusherMockRecorder is the mock recorder for MockResponseWriterFlusher.
@@ -195,15 +196,15 @@ func (c *MockResponseWriterFlusherWriteCall) DoAndReturn(f func([]byte) (int, er
 }
 
 // WriteHeader mocks base method.
-func (m *MockResponseWriterFlusher) WriteHeader(arg0 int) {
+func (m *MockResponseWriterFlusher) WriteHeader(statusCode int) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "WriteHeader", arg0)
+	m.ctrl.Call(m, "WriteHeader", statusCode)
 }
 
 // WriteHeader indicates an expected call of WriteHeader.
-func (mr *MockResponseWriterFlusherMockRecorder) WriteHeader(arg0 any) *MockResponseWriterFlusherWriteHeaderCall {
+func (mr *MockResponseWriterFlusherMockRecorder) WriteHeader(statusCode any) *MockResponseWriterFlusherWriteHeaderCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WriteHeader", reflect.TypeOf((*MockResponseWriterFlusher)(nil).WriteHeader), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WriteHeader", reflect.TypeOf((*MockResponseWriterFlusher)(nil).WriteHeader), statusCode)
 	return &MockResponseWriterFlusherWriteHeaderCall{Call: call}
 }
 

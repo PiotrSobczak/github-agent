@@ -21,6 +21,7 @@ import (
 type MockResettableRESTMapper struct {
 	ctrl     *gomock.Controller
 	recorder *MockResettableRESTMapperMockRecorder
+	isgomock struct{}
 }
 
 // MockResettableRESTMapperMockRecorder is the mock recorder for MockResettableRESTMapper.
@@ -41,18 +42,18 @@ func (m *MockResettableRESTMapper) EXPECT() *MockResettableRESTMapperMockRecorde
 }
 
 // KindFor mocks base method.
-func (m *MockResettableRESTMapper) KindFor(arg0 schema.GroupVersionResource) (schema.GroupVersionKind, error) {
+func (m *MockResettableRESTMapper) KindFor(resource schema.GroupVersionResource) (schema.GroupVersionKind, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KindFor", arg0)
+	ret := m.ctrl.Call(m, "KindFor", resource)
 	ret0, _ := ret[0].(schema.GroupVersionKind)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // KindFor indicates an expected call of KindFor.
-func (mr *MockResettableRESTMapperMockRecorder) KindFor(arg0 any) *MockResettableRESTMapperKindForCall {
+func (mr *MockResettableRESTMapperMockRecorder) KindFor(resource any) *MockResettableRESTMapperKindForCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindFor), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindFor), resource)
 	return &MockResettableRESTMapperKindForCall{Call: call}
 }
 
@@ -80,18 +81,18 @@ func (c *MockResettableRESTMapperKindForCall) DoAndReturn(f func(schema.GroupVer
 }
 
 // KindsFor mocks base method.
-func (m *MockResettableRESTMapper) KindsFor(arg0 schema.GroupVersionResource) ([]schema.GroupVersionKind, error) {
+func (m *MockResettableRESTMapper) KindsFor(resource schema.GroupVersionResource) ([]schema.GroupVersionKind, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KindsFor", arg0)
+	ret := m.ctrl.Call(m, "KindsFor", resource)
 	ret0, _ := ret[0].([]schema.GroupVersionKind)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // KindsFor indicates an expected call of KindsFor.
-func (mr *MockResettableRESTMapperMockRecorder) KindsFor(arg0 any) *MockResettableRESTMapperKindsForCall {
+func (mr *MockResettableRESTMapperMockRecorder) KindsFor(resource any) *MockResettableRESTMapperKindsForCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindsFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindsFor), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KindsFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).KindsFor), resource)
 	return &MockResettableRESTMapperKindsForCall{Call: call}
 }
 
@@ -119,10 +120,10 @@ func (c *MockResettableRESTMapperKindsForCall) DoAndReturn(f func(schema.GroupVe
 }
 
 // RESTMapping mocks base method.
-func (m *MockResettableRESTMapper) RESTMapping(arg0 schema.GroupKind, arg1 ...string) (*meta.RESTMapping, error) {
+func (m *MockResettableRESTMapper) RESTMapping(gk schema.GroupKind, versions ...string) (*meta.RESTMapping, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{gk}
+	for _, a := range versions {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "RESTMapping", varargs...)
@@ -132,9 +133,9 @@ func (m *MockResettableRESTMapper) RESTMapping(arg0 schema.GroupKind, arg1 ...st
 }
 
 // RESTMapping indicates an expected call of RESTMapping.
-func (mr *MockResettableRESTMapperMockRecorder) RESTMapping(arg0 any, arg1 ...any) *MockResettableRESTMapperRESTMappingCall {
+func (mr *MockResettableRESTMapperMockRecorder) RESTMapping(gk any, versions ...any) *MockResettableRESTMapperRESTMappingCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{gk}, versions...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTMapping", reflect.TypeOf((*MockResettableRESTMapper)(nil).RESTMapping), varargs...)
 	return &MockResettableRESTMapperRESTMappingCall{Call: call}
 }
@@ -163,10 +164,10 @@ func (c *MockResettableRESTMapperRESTMappingCall) DoAndReturn(f func(schema.Grou
 }
 
 // RESTMappings mocks base method.
-func (m *MockResettableRESTMapper) RESTMappings(arg0 schema.GroupKind, arg1 ...string) ([]*meta.RESTMapping, error) {
+func (m *MockResettableRESTMapper) RESTMappings(gk schema.GroupKind, versions ...string) ([]*meta.RESTMapping, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{gk}
+	for _, a := range versions {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "RESTMappings", varargs...)
@@ -176,9 +177,9 @@ func (m *MockResettableRESTMapper) RESTMappings(arg0 schema.GroupKind, arg1 ...s
 }
 
 // RESTMappings indicates an expected call of RESTMappings.
-func (mr *MockResettableRESTMapperMockRecorder) RESTMappings(arg0 any, arg1 ...any) *MockResettableRESTMapperRESTMappingsCall {
+func (mr *MockResettableRESTMapperMockRecorder) RESTMappings(gk any, versions ...any) *MockResettableRESTMapperRESTMappingsCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{gk}, versions...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RESTMappings", reflect.TypeOf((*MockResettableRESTMapper)(nil).RESTMappings), varargs...)
 	return &MockResettableRESTMapperRESTMappingsCall{Call: call}
 }
@@ -243,18 +244,18 @@ func (c *MockResettableRESTMapperResetCall) DoAndReturn(f func()) *MockResettabl
 }
 
 // ResourceFor mocks base method.
-func (m *MockResettableRESTMapper) ResourceFor(arg0 schema.GroupVersionResource) (schema.GroupVersionResource, error) {
+func (m *MockResettableRESTMapper) ResourceFor(input schema.GroupVersionResource) (schema.GroupVersionResource, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ResourceFor", arg0)
+	ret := m.ctrl.Call(m, "ResourceFor", input)
 	ret0, _ := ret[0].(schema.GroupVersionResource)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ResourceFor indicates an expected call of ResourceFor.
-func (mr *MockResettableRESTMapperMockRecorder) ResourceFor(arg0 any) *MockResettableRESTMapperResourceForCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourceFor(input any) *MockResettableRESTMapperResourceForCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceFor), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceFor), input)
 	return &MockResettableRESTMapperResourceForCall{Call: call}
 }
 
@@ -282,18 +283,18 @@ func (c *MockResettableRESTMapperResourceForCall) DoAndReturn(f func(schema.Grou
 }
 
 // ResourceSingularizer mocks base method.
-func (m *MockResettableRESTMapper) ResourceSingularizer(arg0 string) (string, error) {
+func (m *MockResettableRESTMapper) ResourceSingularizer(resource string) (string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ResourceSingularizer", arg0)
+	ret := m.ctrl.Call(m, "ResourceSingularizer", resource)
 	ret0, _ := ret[0].(string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ResourceSingularizer indicates an expected call of ResourceSingularizer.
-func (mr *MockResettableRESTMapperMockRecorder) ResourceSingularizer(arg0 any) *MockResettableRESTMapperResourceSingularizerCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourceSingularizer(resource any) *MockResettableRESTMapperResourceSingularizerCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceSingularizer", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceSingularizer), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourceSingularizer", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourceSingularizer), resource)
 	return &MockResettableRESTMapperResourceSingularizerCall{Call: call}
 }
 
@@ -303,8 +304,8 @@ type MockResettableRESTMapperResourceSingularizerCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockResettableRESTMapperResourceSingularizerCall) Return(arg0 string, arg1 error) *MockResettableRESTMapperResourceSingularizerCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockResettableRESTMapperResourceSingularizerCall) Return(singular string, err error) *MockResettableRESTMapperResourceSingularizerCall {
+	c.Call = c.Call.Return(singular, err)
 	return c
 }
 
@@ -321,18 +322,18 @@ func (c *MockResettableRESTMapperResourceSingularizerCall) DoAndReturn(f func(st
 }
 
 // ResourcesFor mocks base method.
-func (m *MockResettableRESTMapper) ResourcesFor(arg0 schema.GroupVersionResource) ([]schema.GroupVersionResource, error) {
+func (m *MockResettableRESTMapper) ResourcesFor(input schema.GroupVersionResource) ([]schema.GroupVersionResource, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ResourcesFor", arg0)
+	ret := m.ctrl.Call(m, "ResourcesFor", input)
 	ret0, _ := ret[0].([]schema.GroupVersionResource)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ResourcesFor indicates an expected call of ResourcesFor.
-func (mr *MockResettableRESTMapperMockRecorder) ResourcesFor(arg0 any) *MockResettableRESTMapperResourcesForCall {
+func (mr *MockResettableRESTMapperMockRecorder) ResourcesFor(input any) *MockResettableRESTMapperResourcesForCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourcesFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourcesFor), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResourcesFor", reflect.TypeOf((*MockResettableRESTMapper)(nil).ResourcesFor), input)
 	return &MockResettableRESTMapperResourcesForCall{Call: call}
 }
 

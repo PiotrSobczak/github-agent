@@ -23,6 +23,7 @@ import (
 type MockEventHandlerContext struct {
 	ctrl     *gomock.Controller
 	recorder *MockEventHandlerContextMockRecorder
+	isgomock struct{}
 }
 
 // MockEventHandlerContextMockRecorder is the mock recorder for MockEventHandlerContext.

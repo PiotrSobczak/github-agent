@@ -22,6 +22,7 @@ import (
 type MockAgentRegistrarClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentRegistrarClientMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentRegistrarClientMockRecorder is the mock recorder for MockAgentRegistrarClient.
@@ -42,10 +43,10 @@ func (m *MockAgentRegistrarClient) EXPECT() *MockAgentRegistrarClientMockRecorde
 }
 
 // Register mocks base method.
-func (m *MockAgentRegistrarClient) Register(arg0 context.Context, arg1 *rpc.RegisterRequest, arg2 ...grpc.CallOption) (*rpc.RegisterResponse, error) {
+func (m *MockAgentRegistrarClient) Register(ctx context.Context, in *rpc.RegisterRequest, opts ...grpc.CallOption) (*rpc.RegisterResponse, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
+	varargs := []any{ctx, in}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Register", varargs...)
@@ -55,9 +56,9 @@ func (m *MockAgentRegistrarClient) Register(arg0 context.Context, arg1 *rpc.Regi
 }
 
 // Register indicates an expected call of Register.
-func (mr *MockAgentRegistrarClientMockRecorder) Register(arg0, arg1 any, arg2 ...any) *MockAgentRegistrarClientRegisterCall {
+func (mr *MockAgentRegistrarClientMockRecorder) Register(ctx, in any, opts ...any) *MockAgentRegistrarClientRegisterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
+	varargs := append([]any{ctx, in}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Register", reflect.TypeOf((*MockAgentRegistrarClient)(nil).Register), varargs...)
 	return &MockAgentRegistrarClientRegisterCall{Call: call}
 }
@@ -86,10 +87,10 @@ func (c *MockAgentRegistrarClientRegisterCall) DoAndReturn(f func(context.Contex
 }
 
 // Unregister mocks base method.
-func (m *MockAgentRegistrarClient) Unregister(arg0 context.Context, arg1 *rpc.UnregisterRequest, arg2 ...grpc.CallOption) (*rpc.UnregisterResponse, error) {
+func (m *MockAgentRegistrarClient) Unregister(ctx context.Context, in *rpc.UnregisterRequest, opts ...grpc.CallOption) (*rpc.UnregisterResponse, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
+	varargs := []any{ctx, in}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Unregister", varargs...)
@@ -99,9 +100,9 @@ func (m *MockAgentRegistrarClient) Unregister(arg0 context.Context, arg1 *rpc.Un
 }
 
 // Unregister indicates an expected call of Unregister.
-func (mr *MockAgentRegistrarClientMockRecorder) Unregister(arg0, arg1 any, arg2 ...any) *MockAgentRegistrarClientUnregisterCall {
+func (mr *MockAgentRegistrarClientMockRecorder) Unregister(ctx, in any, opts ...any) *MockAgentRegistrarClientUnregisterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
+	varargs := append([]any{ctx, in}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockAgentRegistrarClient)(nil).Unregister), varargs...)
 	return &MockAgentRegistrarClientUnregisterCall{Call: call}
 }

@@ -22,6 +22,7 @@ import (
 type MockExpiringHash[K1 any, K2 any] struct {
 	ctrl     *gomock.Controller
 	recorder *MockExpiringHashMockRecorder[K1, K2]
+	isgomock struct{}
 }
 
 // MockExpiringHashMockRecorder is the mock recorder for MockExpiringHash.

@@ -19,6 +19,7 @@ import (
 type MockWorkerFactory[ID comparable, C any] struct {
 	ctrl     *gomock.Controller
 	recorder *MockWorkerFactoryMockRecorder[ID, C]
+	isgomock struct{}
 }
 
 // MockWorkerFactoryMockRecorder is the mock recorder for MockWorkerFactory.

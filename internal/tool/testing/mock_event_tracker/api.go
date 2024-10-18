@@ -20,6 +20,7 @@ import (
 type MockEventTrackerInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockEventTrackerInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockEventTrackerInterfaceMockRecorder is the mock recorder for MockEventTrackerInterface.
@@ -154,17 +155,17 @@ func (c *MockEventTrackerInterfaceGetEventSizeLimitCall) DoAndReturn(f func() <-
 }
 
 // RegisterEvent mocks base method.
-func (m *MockEventTrackerInterface) RegisterEvent(arg0 string) event_tracker.EventsInterface {
+func (m *MockEventTrackerInterface) RegisterEvent(name string) event_tracker.EventsInterface {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterEvent", arg0)
+	ret := m.ctrl.Call(m, "RegisterEvent", name)
 	ret0, _ := ret[0].(event_tracker.EventsInterface)
 	return ret0
 }
 
 // RegisterEvent indicates an expected call of RegisterEvent.
-func (mr *MockEventTrackerInterfaceMockRecorder) RegisterEvent(arg0 any) *MockEventTrackerInterfaceRegisterEventCall {
+func (mr *MockEventTrackerInterfaceMockRecorder) RegisterEvent(name any) *MockEventTrackerInterfaceRegisterEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterEvent", reflect.TypeOf((*MockEventTrackerInterface)(nil).RegisterEvent), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterEvent", reflect.TypeOf((*MockEventTrackerInterface)(nil).RegisterEvent), name)
 	return &MockEventTrackerInterfaceRegisterEventCall{Call: call}
 }
 
@@ -231,6 +232,7 @@ func (c *MockEventTrackerInterfaceSubtractCall) DoAndReturn(f func(*event_tracke
 type MockEventsInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockEventsInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockEventsInterfaceMockRecorder is the mock recorder for MockEventsInterface.
@@ -251,15 +253,15 @@ func (m *MockEventsInterface) EXPECT() *MockEventsInterfaceMockRecorder {
 }
 
 // EmitEvent mocks base method.
-func (m *MockEventsInterface) EmitEvent(arg0 event_tracker.Event) {
+func (m *MockEventsInterface) EmitEvent(event event_tracker.Event) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "EmitEvent", arg0)
+	m.ctrl.Call(m, "EmitEvent", event)
 }
 
 // EmitEvent indicates an expected call of EmitEvent.
-func (mr *MockEventsInterfaceMockRecorder) EmitEvent(arg0 any) *MockEventsInterfaceEmitEventCall {
+func (mr *MockEventsInterfaceMockRecorder) EmitEvent(event any) *MockEventsInterfaceEmitEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EmitEvent", reflect.TypeOf((*MockEventsInterface)(nil).EmitEvent), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "EmitEvent", reflect.TypeOf((*MockEventsInterface)(nil).EmitEvent), event)
 	return &MockEventsInterfaceEmitEventCall{Call: call}
 }
 

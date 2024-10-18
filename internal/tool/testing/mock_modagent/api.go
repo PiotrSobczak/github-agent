@@ -25,6 +25,7 @@ import (
 type MockAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockAPIMockRecorder is the mock recorder for MockAPI.
@@ -45,18 +46,18 @@ func (m *MockAPI) EXPECT() *MockAPIMockRecorder {
 }
 
 // GetAgentID mocks base method.
-func (m *MockAPI) GetAgentID(arg0 context.Context) (int64, error) {
+func (m *MockAPI) GetAgentID(ctx context.Context) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetAgentID", arg0)
+	ret := m.ctrl.Call(m, "GetAgentID", ctx)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetAgentID indicates an expected call of GetAgentID.
-func (mr *MockAPIMockRecorder) GetAgentID(arg0 any) *MockAPIGetAgentIDCall {
+func (mr *MockAPIMockRecorder) GetAgentID(ctx any) *MockAPIGetAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentID", reflect.TypeOf((*MockAPI)(nil).GetAgentID), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentID", reflect.TypeOf((*MockAPI)(nil).GetAgentID), ctx)
 	return &MockAPIGetAgentIDCall{Call: call}
 }
 
@@ -84,18 +85,18 @@ func (c *MockAPIGetAgentIDCall) DoAndReturn(f func(context.Context) (int64, erro
 }
 
 // GetGitLabExternalURL mocks base method.
-func (m *MockAPI) GetGitLabExternalURL(arg0 context.Context) (url.URL, error) {
+func (m *MockAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetGitLabExternalURL", arg0)
+	ret := m.ctrl.Call(m, "GetGitLabExternalURL", ctx)
 	ret0, _ := ret[0].(url.URL)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GetGitLabExternalURL indicates an expected call of GetGitLabExternalURL.
-func (mr *MockAPIMockRecorder) GetGitLabExternalURL(arg0 any) *MockAPIGetGitLabExternalURLCall {
+func (mr *MockAPIMockRecorder) GetGitLabExternalURL(ctx any) *MockAPIGetGitLabExternalURLCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalURL", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalURL), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetGitLabExternalURL", reflect.TypeOf((*MockAPI)(nil).GetGitLabExternalURL), ctx)
 	return &MockAPIGetGitLabExternalURLCall{Call: call}
 }
 
@@ -123,19 +124,19 @@ func (c *MockAPIGetGitLabExternalURLCall) DoAndReturn(f func(context.Context) (u
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockAPI) HandleProcessingError(arg0 context.Context, arg1 *slog.Logger, arg2 string, arg3 error, arg4 ...fieldz.Field) {
+func (m *MockAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2, arg3}
-	for _, a := range arg4 {
+	varargs := []any{ctx, log, msg, err}
+	for _, a := range fields {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "HandleProcessingError", varargs...)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockAPIMockRecorder) HandleProcessingError(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockAPIHandleProcessingErrorCall {
+func (mr *MockAPIMockRecorder) HandleProcessingError(ctx, log, msg, err any, fields ...any) *MockAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
+	varargs := append([]any{ctx, log, msg, err}, fields...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockAPI)(nil).HandleProcessingError), varargs...)
 	return &MockAPIHandleProcessingErrorCall{Call: call}
 }
@@ -164,10 +165,10 @@ func (c *MockAPIHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *
 }
 
 // MakeGitLabRequest mocks base method.
-func (m *MockAPI) MakeGitLabRequest(arg0 context.Context, arg1 string, arg2 ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
+func (m *MockAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1}
-	for _, a := range arg2 {
+	varargs := []any{ctx, path}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "MakeGitLabRequest", varargs...)
@@ -177,9 +178,9 @@ func (m *MockAPI) MakeGitLabRequest(arg0 context.Context, arg1 string, arg2 ...m
 }
 
 // MakeGitLabRequest indicates an expected call of MakeGitLabRequest.
-func (mr *MockAPIMockRecorder) MakeGitLabRequest(arg0, arg1 any, arg2 ...any) *MockAPIMakeGitLabRequestCall {
+func (mr *MockAPIMockRecorder) MakeGitLabRequest(ctx, path any, opts ...any) *MockAPIMakeGitLabRequestCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1}, arg2...)
+	varargs := append([]any{ctx, path}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MakeGitLabRequest", reflect.TypeOf((*MockAPI)(nil).MakeGitLabRequest), varargs...)
 	return &MockAPIMakeGitLabRequestCall{Call: call}
 }
@@ -250,6 +251,7 @@ func (c *MockAPITryGetAgentIDCall) DoAndReturn(f func() (int64, bool)) *MockAPIT
 type MockFactory struct {
 	ctrl     *gomock.Controller
 	recorder *MockFactoryMockRecorder
+	isgomock struct{}
 }
 
 // MockFactoryMockRecorder is the mock recorder for MockFactory.
@@ -388,6 +390,7 @@ func (c *MockFactoryNewCall) DoAndReturn(f func(*modagent.Config) (modagent.Modu
 type MockModule struct {
 	ctrl     *gomock.Controller
 	recorder *MockModuleMockRecorder
+	isgomock struct{}
 }
 
 // MockModuleMockRecorder is the mock recorder for MockModule.
@@ -408,17 +411,17 @@ func (m *MockModule) EXPECT() *MockModuleMockRecorder {
 }
 
 // DefaultAndValidateConfiguration mocks base method.
-func (m *MockModule) DefaultAndValidateConfiguration(arg0 *agentcfg.AgentConfiguration) error {
+func (m *MockModule) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DefaultAndValidateConfiguration", arg0)
+	ret := m.ctrl.Call(m, "DefaultAndValidateConfiguration", cfg)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DefaultAndValidateConfiguration indicates an expected call of DefaultAndValidateConfiguration.
-func (mr *MockModuleMockRecorder) DefaultAndValidateConfiguration(arg0 any) *MockModuleDefaultAndValidateConfigurationCall {
+func (mr *MockModuleMockRecorder) DefaultAndValidateConfiguration(cfg any) *MockModuleDefaultAndValidateConfigurationCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DefaultAndValidateConfiguration", reflect.TypeOf((*MockModule)(nil).DefaultAndValidateConfiguration), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DefaultAndValidateConfiguration", reflect.TypeOf((*MockModule)(nil).DefaultAndValidateConfiguration), cfg)
 	return &MockModuleDefaultAndValidateConfigurationCall{Call: call}
 }
 
@@ -484,17 +487,17 @@ func (c *MockModuleNameCall) DoAndReturn(f func() string) *MockModuleNameCall {
 }
 
 // Run mocks base method.
-func (m *MockModule) Run(arg0 context.Context, arg1 <-chan *agentcfg.AgentConfiguration) error {
+func (m *MockModule) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Run", arg0, arg1)
+	ret := m.ctrl.Call(m, "Run", ctx, cfg)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockModuleMockRecorder) Run(arg0, arg1 any) *MockModuleRunCall {
+func (mr *MockModuleMockRecorder) Run(ctx, cfg any) *MockModuleRunCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockModule)(nil).Run), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockModule)(nil).Run), ctx, cfg)
 	return &MockModuleRunCall{Call: call}
 }
 

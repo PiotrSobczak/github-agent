@@ -19,6 +19,7 @@ import (
 type MockReader struct {
 	ctrl     *gomock.Controller
 	recorder *MockReaderMockRecorder
+	isgomock struct{}
 }
 
 // MockReaderMockRecorder is the mock recorder for MockReader.
@@ -39,18 +40,18 @@ func (m *MockReader) EXPECT() *MockReaderMockRecorder {
 }
 
 // Read mocks base method.
-func (m *MockReader) Read(arg0 []byte) (int, error) {
+func (m *MockReader) Read(p []byte) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Read", arg0)
+	ret := m.ctrl.Call(m, "Read", p)
 	ret0, _ := ret[0].(int)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Read indicates an expected call of Read.
-func (mr *MockReaderMockRecorder) Read(arg0 any) *MockReaderReadCall {
+func (mr *MockReaderMockRecorder) Read(p any) *MockReaderReadCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Read", reflect.TypeOf((*MockReader)(nil).Read), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Read", reflect.TypeOf((*MockReader)(nil).Read), p)
 	return &MockReaderReadCall{Call: call}
 }
 
@@ -60,8 +61,8 @@ type MockReaderReadCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockReaderReadCall) Return(arg0 int, arg1 error) *MockReaderReadCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockReaderReadCall) Return(n int, err error) *MockReaderReadCall {
+	c.Call = c.Call.Return(n, err)
 	return c
 }
 
@@ -81,6 +82,7 @@ func (c *MockReaderReadCall) DoAndReturn(f func([]byte) (int, error)) *MockReade
 type MockWriteCloser struct {
 	ctrl     *gomock.Controller
 	recorder *MockWriteCloserMockRecorder
+	isgomock struct{}
 }
 
 // MockWriteCloserMockRecorder is the mock recorder for MockWriteCloser.
@@ -139,18 +141,18 @@ func (c *MockWriteCloserCloseCall) DoAndReturn(f func() error) *MockWriteCloserC
 }
 
 // Write mocks base method.
-func (m *MockWriteCloser) Write(arg0 []byte) (int, error) {
+func (m *MockWriteCloser) Write(p []byte) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Write", arg0)
+	ret := m.ctrl.Call(m, "Write", p)
 	ret0, _ := ret[0].(int)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Write indicates an expected call of Write.
-func (mr *MockWriteCloserMockRecorder) Write(arg0 any) *MockWriteCloserWriteCall {
+func (mr *MockWriteCloserMockRecorder) Write(p any) *MockWriteCloserWriteCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Write", reflect.TypeOf((*MockWriteCloser)(nil).Write), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Write", reflect.TypeOf((*MockWriteCloser)(nil).Write), p)
 	return &MockWriteCloserWriteCall{Call: call}
 }
 
@@ -160,8 +162,8 @@ type MockWriteCloserWriteCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockWriteCloserWriteCall) Return(arg0 int, arg1 error) *MockWriteCloserWriteCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockWriteCloserWriteCall) Return(n int, err error) *MockWriteCloserWriteCall {
+	c.Call = c.Call.Return(n, err)
 	return c
 }
 

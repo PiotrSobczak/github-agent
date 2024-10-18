@@ -22,6 +22,7 @@ import (
 type MockCommitService_GetTreeEntriesClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockCommitService_GetTreeEntriesClientMockRecorder
+	isgomock struct{}
 }
 
 // MockCommitService_GetTreeEntriesClientMockRecorder is the mock recorder for MockCommitService_GetTreeEntriesClient.
@@ -313,6 +314,7 @@ func (c *MockCommitService_GetTreeEntriesClientTrailerCall) DoAndReturn(f func()
 type MockCommitService_TreeEntryClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockCommitService_TreeEntryClientMockRecorder
+	isgomock struct{}
 }
 
 // MockCommitService_TreeEntryClientMockRecorder is the mock recorder for MockCommitService_TreeEntryClient.
