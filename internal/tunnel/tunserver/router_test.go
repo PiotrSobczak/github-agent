@@ -292,7 +292,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		credentials.NewTLS(tlstool.ClientConfig()),
 	)
 	defer func() {
-		kasPool.Shutdown(0)
+		kasPool.Shutdown(time.Minute)
 	}()
 	rp := NewMockRouterPlugin(ctrl)
 	rp.EXPECT().
