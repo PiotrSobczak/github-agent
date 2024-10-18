@@ -13,6 +13,7 @@ go_library(
     name = "prototool",
     srcs = [
         "codec.go",
+        "converters.go",
         "defaulting.go",
         "err_marshaler.go",
         "prototool.extra_methods.go",

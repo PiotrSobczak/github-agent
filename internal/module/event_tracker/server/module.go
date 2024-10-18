@@ -111,7 +111,7 @@ func (m *module) Name() string {
 }
 
 func convertEvents(ed *event_tracker.EventData) gapi.EventData {
-	em := tool.TransformMap[string, []event_tracker.Event, []gapi.Event, map[string][]event_tracker.Event, map[string][]gapi.Event](
+	em := tool.TransformMap[string, gapi.Event, []event_tracker.Event, []gapi.Event, map[string][]event_tracker.Event, map[string][]gapi.Event](
 		ed.Events,
 		func(events []event_tracker.Event) int {
 			return len(events)

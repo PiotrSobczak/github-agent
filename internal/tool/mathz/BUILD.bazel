@@ -1,8 +1,16 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "mathz",
     srcs = ["rand.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz",
     visibility = ["//:__subpackages__"],
+)
+
+go_custom_test(
+    name = "mathz_test",
+    srcs = ["rand_test.go"],
+    embed = [":mathz"],
+    deps = ["@com_github_stretchr_testify//assert"],
 )

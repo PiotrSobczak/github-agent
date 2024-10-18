@@ -111,7 +111,7 @@ func IsStatusError(err error) bool {
 }
 
 func MetaToValuesMap(meta metadata.MD) map[string]*prototool.HeaderValues {
-	return tool.TransformMap[string, []string, *prototool.HeaderValues, metadata.MD, map[string]*prototool.HeaderValues](
+	return tool.TransformMap[string, string, []string, *prototool.HeaderValues, metadata.MD, map[string]*prototool.HeaderValues](
 		meta,
 		func(vals []string) int {
 			return len(vals)
@@ -128,7 +128,7 @@ func MetaToValuesMap(meta metadata.MD) map[string]*prototool.HeaderValues {
 }
 
 func ValuesMapToMeta(vals map[string]*prototool.HeaderValues) metadata.MD {
-	return tool.TransformMap[string, *prototool.HeaderValues, []string, map[string]*prototool.HeaderValues, metadata.MD](
+	return tool.TransformMap[string, string, *prototool.HeaderValues, []string, map[string]*prototool.HeaderValues, metadata.MD](
 		vals,
 		func(v *prototool.HeaderValues) int {
 			return len(v.Value)
