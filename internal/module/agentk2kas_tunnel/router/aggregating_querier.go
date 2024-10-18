@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
@@ -57,7 +58,8 @@ func NewAggregatingQuerier(log *slog.Logger, delegate Querier, api modshared.API
 
 func (q *AggregatingQuerier) Run(ctx context.Context) error {
 	done := ctx.Done()
-	t := time.NewTicker(q.gcPeriod)
+	gcPeriodWithJitter := mathz.DurationWithPositiveJitter(q.gcPeriod, gcPeriodJitterPercentage)
+	t := time.NewTicker(gcPeriodWithJitter)
 	defer t.Stop()
 	for {
 		select {

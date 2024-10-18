@@ -12,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
@@ -27,6 +28,8 @@ const (
 	traceTunnelFoundAttr    attribute.Key = "found"
 	traceStoppedTunnelsAttr attribute.Key = "stoppedTunnels"
 	traceAbortedFTRAttr     attribute.Key = "abortedFTR"
+	// gcPeriodJitterPercentage is the percentage of the configured GC period that's added as jitter.
+	gcPeriodJitterPercentage = 5
 )
 
 type Handler interface {
@@ -329,7 +332,8 @@ func (r *Registry) Run(ctx context.Context) error {
 	defer r.stopInternal(ctx)
 	refreshTicker := time.NewTicker(r.refreshPeriod)
 	defer refreshTicker.Stop()
-	gcTicker := time.NewTicker(r.gcPeriod)
+	gcPeriodWithJitter := mathz.DurationWithPositiveJitter(r.gcPeriod, gcPeriodJitterPercentage)
+	gcTicker := time.NewTicker(gcPeriodWithJitter)
 	defer gcTicker.Stop()
 	done := ctx.Done()
 	for {
