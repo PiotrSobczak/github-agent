@@ -3,8 +3,23 @@
 kas reacts to `SIGTERM` by starting a graceful shutdown process.
 The shutdown process should satisfy these requirements:
 
+## Requirements
+
 1. Do not disrupt any in-flight processing to the maximum extent possible.
 2. Shutdown as quickly as possible without violating the first requirement.
+
+## TL;DR
+
+kas shuts down as fast as it can.
+There are no agentk -> kas connections that block shutdown.
+What blocks the shutdown process are the user's requests that are being proxied.
+It'd be very unfortunate to immediately drop them as that is bad UX.
+
+We cannot tell people to "just retry" because that's a
+["pretty horrible" UX](https://gitlab.com/gitlab-com/gl-infra/gitlab-dedicated/team/-/issues/671#note_924882799) (user quote).
+The linked issue was caused by a bug, not unexpected shutdown, but the outcome/UX is identical from the user's perspective.
+
+## Implementation details
 
 kas is a modular monolith.
 Conceptually it consists of a base layer, a modules framework, and [modules](modules.md).
@@ -24,7 +39,7 @@ This approach is followed throughout the whole application.
 A module may expose a gRPC API on the existing servers and/or a new API endpoint, like an HTTP server.
 As of this writing, we have two modules that expose HTTP servers: Kubernetes API proxy and Observability (metrics, etc).
 
-## Maximum connection age
+### Maximum connection age
 
 kas is usually not exposed to the agents directly on the network.
 There likely are reverse proxies, load balancers, and other "network boxes" in front of kas that handle the incoming traffic.
@@ -62,7 +77,7 @@ that are not shutting down.
 Max connection age is configurable per listener and, as of this writing, defaults to 2 hours.
 On GitLab.com, HAProxy is configured appropriately too.
 
-## gRPC servers shutdown
+### gRPC servers shutdown
 
 gRPC servers react to the shutdown signal the following way:
 
@@ -82,7 +97,7 @@ gRPC servers react to the shutdown signal the following way:
 Once all RPCs finish, the stage where the server was running finishes too.
 All dependant stages can shut down now.
 
-## Kubernetes API proxy shutdown
+### Kubernetes API proxy shutdown
 
 1. Sleep for 5 seconds (configurable). Same as for gRPC servers, this is to work correctly when deployed to Kubernetes.
 2. Close the listener to stop accepting new connections.
@@ -93,6 +108,9 @@ At the moment only the [aggregated watch API](watch-aggregator-api.md) respects 
 All other requests block server shutdown.
 This is because proxy is not aware of the semantics of the request being handled - there is no safe moment to abort an in-flight request.
 One exception is watch requests.
-They are safe to abort at any moment because clients are designed and equipped to correctly and efficiently re-establish a watch.
+~~They are safe to abort at any moment because clients are designed and equipped to correctly and efficiently re-establish a watch.
 We could abort the watch requests to speed up kas shutdown to aid goal 2.
-This is tracked in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/262+.
+This is tracked in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/262.~~
+
+It turned out even `kubectl` is not (always) robust enough to restore broken watch connections.
+We've decided to strive to provide better UX than Kubernetes that drops watch requests immediately on shutdown.
