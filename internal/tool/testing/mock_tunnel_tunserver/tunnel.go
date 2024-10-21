@@ -23,6 +23,7 @@ import (
 type MockDataCallback struct {
 	ctrl     *gomock.Controller
 	recorder *MockDataCallbackMockRecorder
+	isgomock struct{}
 }
 
 // MockDataCallbackMockRecorder is the mock recorder for MockDataCallback.
@@ -198,6 +199,7 @@ func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.H
 type MockGatewayFinder struct {
 	ctrl     *gomock.Controller
 	recorder *MockGatewayFinderMockRecorder
+	isgomock struct{}
 }
 
 // MockGatewayFinderMockRecorder is the mock recorder for MockGatewayFinder.
@@ -218,18 +220,18 @@ func (m *MockGatewayFinder) EXPECT() *MockGatewayFinderMockRecorder {
 }
 
 // Find mocks base method.
-func (m *MockGatewayFinder) Find(arg0 context.Context) (tunserver.ReadyGateway, error) {
+func (m *MockGatewayFinder) Find(ctx context.Context) (tunserver.ReadyGateway, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Find", arg0)
+	ret := m.ctrl.Call(m, "Find", ctx)
 	ret0, _ := ret[0].(tunserver.ReadyGateway)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Find indicates an expected call of Find.
-func (mr *MockGatewayFinderMockRecorder) Find(arg0 any) *MockGatewayFinderFindCall {
+func (mr *MockGatewayFinderMockRecorder) Find(ctx any) *MockGatewayFinderFindCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockGatewayFinder)(nil).Find), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockGatewayFinder)(nil).Find), ctx)
 	return &MockGatewayFinderFindCall{Call: call}
 }
 

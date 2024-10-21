@@ -20,6 +20,7 @@ import (
 type MockBuiltins struct {
 	ctrl     *gomock.Controller
 	recorder *MockBuiltinsMockRecorder
+	isgomock struct{}
 }
 
 // MockBuiltinsMockRecorder is the mock recorder for MockBuiltins.

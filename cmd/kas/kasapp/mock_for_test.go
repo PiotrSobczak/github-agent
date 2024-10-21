@@ -20,6 +20,7 @@ import (
 type MockSentryHub struct {
 	ctrl     *gomock.Controller
 	recorder *MockSentryHubMockRecorder
+	isgomock struct{}
 }
 
 // MockSentryHubMockRecorder is the mock recorder for MockSentryHub.
@@ -40,17 +41,17 @@ func (m *MockSentryHub) EXPECT() *MockSentryHubMockRecorder {
 }
 
 // CaptureEvent mocks base method.
-func (m *MockSentryHub) CaptureEvent(arg0 *sentry.Event) *sentry.EventID {
+func (m *MockSentryHub) CaptureEvent(event *sentry.Event) *sentry.EventID {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CaptureEvent", arg0)
+	ret := m.ctrl.Call(m, "CaptureEvent", event)
 	ret0, _ := ret[0].(*sentry.EventID)
 	return ret0
 }
 
 // CaptureEvent indicates an expected call of CaptureEvent.
-func (mr *MockSentryHubMockRecorder) CaptureEvent(arg0 any) *MockSentryHubCaptureEventCall {
+func (mr *MockSentryHubMockRecorder) CaptureEvent(event any) *MockSentryHubCaptureEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CaptureEvent", reflect.TypeOf((*MockSentryHub)(nil).CaptureEvent), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CaptureEvent", reflect.TypeOf((*MockSentryHub)(nil).CaptureEvent), event)
 	return &MockSentryHubCaptureEventCall{Call: call}
 }
 

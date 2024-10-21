@@ -22,6 +22,7 @@ import (
 type MockGitlabAccessClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitlabAccessClientMockRecorder
+	isgomock struct{}
 }
 
 // MockGitlabAccessClientMockRecorder is the mock recorder for MockGitlabAccessClient.
@@ -89,6 +90,7 @@ func (c *MockGitlabAccessClientMakeRequestCall) DoAndReturn(f func(context.Conte
 type MockGitlabAccessServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitlabAccessServerMockRecorder
+	isgomock struct{}
 }
 
 // MockGitlabAccessServerMockRecorder is the mock recorder for MockGitlabAccessServer.
@@ -186,6 +188,7 @@ func (c *MockGitlabAccessServermustEmbedUnimplementedGitlabAccessServerCall) DoA
 type MockUnsafeGitlabAccessServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeGitlabAccessServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeGitlabAccessServerMockRecorder is the mock recorder for MockUnsafeGitlabAccessServer.

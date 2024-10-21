@@ -20,6 +20,7 @@ import (
 type MockprofilerRunner struct {
 	ctrl     *gomock.Controller
 	recorder *MockprofilerRunnerMockRecorder
+	isgomock struct{}
 }
 
 // MockprofilerRunnerMockRecorder is the mock recorder for MockprofilerRunner.

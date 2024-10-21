@@ -22,6 +22,7 @@ import (
 type MockAgentFinder struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentFinderMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentFinderMockRecorder is the mock recorder for MockAgentFinder.
@@ -42,18 +43,18 @@ func (m *MockAgentFinder) EXPECT() *MockAgentFinderMockRecorder {
 }
 
 // AgentLastConnected mocks base method.
-func (m *MockAgentFinder) AgentLastConnected(arg0 context.Context, arg1 int64) (time.Time, error) {
+func (m *MockAgentFinder) AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AgentLastConnected", arg0, arg1)
+	ret := m.ctrl.Call(m, "AgentLastConnected", ctx, agentID)
 	ret0, _ := ret[0].(time.Time)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // AgentLastConnected indicates an expected call of AgentLastConnected.
-func (mr *MockAgentFinderMockRecorder) AgentLastConnected(arg0, arg1 any) *MockAgentFinderAgentLastConnectedCall {
+func (mr *MockAgentFinderMockRecorder) AgentLastConnected(ctx, agentID any) *MockAgentFinderAgentLastConnectedCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentLastConnected", reflect.TypeOf((*MockAgentFinder)(nil).AgentLastConnected), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentLastConnected", reflect.TypeOf((*MockAgentFinder)(nil).AgentLastConnected), ctx, agentID)
 	return &MockAgentFinderAgentLastConnectedCall{Call: call}
 }
 
@@ -84,6 +85,7 @@ func (c *MockAgentFinderAgentLastConnectedCall) DoAndReturn(f func(context.Conte
 type MockTunnelFinder struct {
 	ctrl     *gomock.Controller
 	recorder *MockTunnelFinderMockRecorder
+	isgomock struct{}
 }
 
 // MockTunnelFinderMockRecorder is the mock recorder for MockTunnelFinder.
@@ -104,18 +106,18 @@ func (m *MockTunnelFinder) EXPECT() *MockTunnelFinderMockRecorder {
 }
 
 // FindTunnel mocks base method.
-func (m *MockTunnelFinder) FindTunnel(arg0 context.Context, arg1 int64, arg2, arg3 string) (bool, tunserver.FindHandle) {
+func (m *MockTunnelFinder) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FindTunnel", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "FindTunnel", ctx, agentID, service, method)
 	ret0, _ := ret[0].(bool)
 	ret1, _ := ret[1].(tunserver.FindHandle)
 	return ret0, ret1
 }
 
 // FindTunnel indicates an expected call of FindTunnel.
-func (mr *MockTunnelFinderMockRecorder) FindTunnel(arg0, arg1, arg2, arg3 any) *MockTunnelFinderFindTunnelCall {
+func (mr *MockTunnelFinderMockRecorder) FindTunnel(ctx, agentID, service, method any) *MockTunnelFinderFindTunnelCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindTunnel", reflect.TypeOf((*MockTunnelFinder)(nil).FindTunnel), arg0, arg1, arg2, arg3)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindTunnel", reflect.TypeOf((*MockTunnelFinder)(nil).FindTunnel), ctx, agentID, service, method)
 	return &MockTunnelFinderFindTunnelCall{Call: call}
 }
 
@@ -146,6 +148,7 @@ func (c *MockTunnelFinderFindTunnelCall) DoAndReturn(f func(context.Context, int
 type MockTracker struct {
 	ctrl     *gomock.Controller
 	recorder *MockTrackerMockRecorder
+	isgomock struct{}
 }
 
 // MockTrackerMockRecorder is the mock recorder for MockTracker.
@@ -166,18 +169,18 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 }
 
 // GC mocks base method.
-func (m *MockTracker) GC(arg0 context.Context, arg1 []int64) (int, error) {
+func (m *MockTracker) GC(ctx context.Context, agentIDs []int64) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GC", arg0, arg1)
+	ret := m.ctrl.Call(m, "GC", ctx, agentIDs)
 	ret0, _ := ret[0].(int)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GC indicates an expected call of GC.
-func (mr *MockTrackerMockRecorder) GC(arg0, arg1 any) *MockTrackerGCCall {
+func (mr *MockTrackerMockRecorder) GC(ctx, agentIDs any) *MockTrackerGCCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockTracker)(nil).GC), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockTracker)(nil).GC), ctx, agentIDs)
 	return &MockTrackerGCCall{Call: call}
 }
 
@@ -205,18 +208,18 @@ func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []int64) (int, e
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockTracker) KASURLsByAgentID(arg0 context.Context, arg1 int64) ([]string, error) {
+func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KASURLsByAgentID", arg0, arg1)
+	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
 	ret0, _ := ret[0].([]string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
-func (mr *MockTrackerMockRecorder) KASURLsByAgentID(arg0, arg1 any) *MockTrackerKASURLsByAgentIDCall {
+func (mr *MockTrackerMockRecorder) KASURLsByAgentID(ctx, agentID any) *MockTrackerKASURLsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockTracker)(nil).KASURLsByAgentID), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockTracker)(nil).KASURLsByAgentID), ctx, agentID)
 	return &MockTrackerKASURLsByAgentIDCall{Call: call}
 }
 
@@ -285,6 +288,7 @@ func (c *MockTrackerRegistrationBuilderCall) DoAndReturn(f func() RegistrationBu
 type MockRegistrationBuilder struct {
 	ctrl     *gomock.Controller
 	recorder *MockRegistrationBuilderMockRecorder
+	isgomock struct{}
 }
 
 // MockRegistrationBuilderMockRecorder is the mock recorder for MockRegistrationBuilder.
@@ -343,19 +347,19 @@ func (c *MockRegistrationBuilderDoCall) DoAndReturn(f func(context.Context) erro
 }
 
 // Refresh mocks base method.
-func (m *MockRegistrationBuilder) Refresh(arg0 time.Duration, arg1 ...int64) {
+func (m *MockRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...int64) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{ttl}
+	for _, a := range agentIDs {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Refresh", varargs...)
 }
 
 // Refresh indicates an expected call of Refresh.
-func (mr *MockRegistrationBuilderMockRecorder) Refresh(arg0 any, arg1 ...any) *MockRegistrationBuilderRefreshCall {
+func (mr *MockRegistrationBuilderMockRecorder) Refresh(ttl any, agentIDs ...any) *MockRegistrationBuilderRefreshCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{ttl}, agentIDs...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockRegistrationBuilder)(nil).Refresh), varargs...)
 	return &MockRegistrationBuilderRefreshCall{Call: call}
 }
@@ -384,19 +388,19 @@ func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, .
 }
 
 // Register mocks base method.
-func (m *MockRegistrationBuilder) Register(arg0 time.Duration, arg1 ...int64) {
+func (m *MockRegistrationBuilder) Register(ttl time.Duration, agentIDs ...int64) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0}
-	for _, a := range arg1 {
+	varargs := []any{ttl}
+	for _, a := range agentIDs {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Register", varargs...)
 }
 
 // Register indicates an expected call of Register.
-func (mr *MockRegistrationBuilderMockRecorder) Register(arg0 any, arg1 ...any) *MockRegistrationBuilderRegisterCall {
+func (mr *MockRegistrationBuilderMockRecorder) Register(ttl any, agentIDs ...any) *MockRegistrationBuilderRegisterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0}, arg1...)
+	varargs := append([]any{ttl}, agentIDs...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Register", reflect.TypeOf((*MockRegistrationBuilder)(nil).Register), varargs...)
 	return &MockRegistrationBuilderRegisterCall{Call: call}
 }
@@ -425,19 +429,19 @@ func (c *MockRegistrationBuilderRegisterCall) DoAndReturn(f func(time.Duration, 
 }
 
 // Unregister mocks base method.
-func (m *MockRegistrationBuilder) Unregister(arg0 ...int64) {
+func (m *MockRegistrationBuilder) Unregister(agentIDs ...int64) {
 	m.ctrl.T.Helper()
 	varargs := []any{}
-	for _, a := range arg0 {
+	for _, a := range agentIDs {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Unregister", varargs...)
 }
 
 // Unregister indicates an expected call of Unregister.
-func (mr *MockRegistrationBuilderMockRecorder) Unregister(arg0 ...any) *MockRegistrationBuilderUnregisterCall {
+func (mr *MockRegistrationBuilderMockRecorder) Unregister(agentIDs ...any) *MockRegistrationBuilderUnregisterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockRegistrationBuilder)(nil).Unregister), arg0...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockRegistrationBuilder)(nil).Unregister), agentIDs...)
 	return &MockRegistrationBuilderUnregisterCall{Call: call}
 }
 
@@ -468,6 +472,7 @@ func (c *MockRegistrationBuilderUnregisterCall) DoAndReturn(f func(...int64)) *M
 type MockQuerier struct {
 	ctrl     *gomock.Controller
 	recorder *MockQuerierMockRecorder
+	isgomock struct{}
 }
 
 // MockQuerierMockRecorder is the mock recorder for MockQuerier.
@@ -488,18 +493,18 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockQuerier) KASURLsByAgentID(arg0 context.Context, arg1 int64) ([]string, error) {
+func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KASURLsByAgentID", arg0, arg1)
+	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
 	ret0, _ := ret[0].([]string)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
-func (mr *MockQuerierMockRecorder) KASURLsByAgentID(arg0, arg1 any) *MockQuerierKASURLsByAgentIDCall {
+func (mr *MockQuerierMockRecorder) KASURLsByAgentID(ctx, agentID any) *MockQuerierKASURLsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockQuerier)(nil).KASURLsByAgentID), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockQuerier)(nil).KASURLsByAgentID), ctx, agentID)
 	return &MockQuerierKASURLsByAgentIDCall{Call: call}
 }
 

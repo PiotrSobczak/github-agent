@@ -22,6 +22,7 @@ import (
 type MockRESTClientGetter struct {
 	ctrl     *gomock.Controller
 	recorder *MockRESTClientGetterMockRecorder
+	isgomock struct{}
 }
 
 // MockRESTClientGetterMockRecorder is the mock recorder for MockRESTClientGetter.

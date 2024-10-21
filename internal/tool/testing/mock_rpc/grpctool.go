@@ -21,30 +21,31 @@ import (
 )
 
 // MockInboundGRPCToOutboundHTTPStream is a mock of InboundGRPCToOutboundHTTPStream interface.
-type MockInboundGRPCToOutboundHTTPStream struct {
+type MockInboundGRPCToOutboundHTTPStream[Res any] struct {
 	ctrl     *gomock.Controller
-	recorder *MockInboundGRPCToOutboundHTTPStreamMockRecorder
+	recorder *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]
+	isgomock struct{}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamMockRecorder is the mock recorder for MockInboundGRPCToOutboundHTTPStream.
-type MockInboundGRPCToOutboundHTTPStreamMockRecorder struct {
-	mock *MockInboundGRPCToOutboundHTTPStream
+type MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res any] struct {
+	mock *MockInboundGRPCToOutboundHTTPStream[Res]
 }
 
 // NewMockInboundGRPCToOutboundHTTPStream creates a new mock instance.
-func NewMockInboundGRPCToOutboundHTTPStream(ctrl *gomock.Controller) *MockInboundGRPCToOutboundHTTPStream {
-	mock := &MockInboundGRPCToOutboundHTTPStream{ctrl: ctrl}
-	mock.recorder = &MockInboundGRPCToOutboundHTTPStreamMockRecorder{mock}
+func NewMockInboundGRPCToOutboundHTTPStream[Res any](ctrl *gomock.Controller) *MockInboundGRPCToOutboundHTTPStream[Res] {
+	mock := &MockInboundGRPCToOutboundHTTPStream[Res]{ctrl: ctrl}
+	mock.recorder = &MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockInboundGRPCToOutboundHTTPStream) EXPECT() *MockInboundGRPCToOutboundHTTPStreamMockRecorder {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) EXPECT() *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res] {
 	return m.recorder
 }
 
 // Context mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) Context() context.Context {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) Context() context.Context {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Context")
 	ret0, _ := ret[0].(context.Context)
@@ -52,75 +53,75 @@ func (m *MockInboundGRPCToOutboundHTTPStream) Context() context.Context {
 }
 
 // Context indicates an expected call of Context.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) Context() *MockInboundGRPCToOutboundHTTPStreamContextCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) Context() *MockInboundGRPCToOutboundHTTPStreamContextCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).Context))
-	return &MockInboundGRPCToOutboundHTTPStreamContextCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Context", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).Context))
+	return &MockInboundGRPCToOutboundHTTPStreamContextCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamContextCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamContextCall struct {
+type MockInboundGRPCToOutboundHTTPStreamContextCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamContextCall) Return(arg0 context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamContextCall[Res]) Return(arg0 context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamContextCall) Do(f func() context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamContextCall[Res]) Do(f func() context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamContextCall) DoAndReturn(f func() context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamContextCall[Res]) DoAndReturn(f func() context.Context) *MockInboundGRPCToOutboundHTTPStreamContextCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // RecvMsg mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) RecvMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecvMsg", arg0)
+func (m_2 *MockInboundGRPCToOutboundHTTPStream[Res]) RecvMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "RecvMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // RecvMsg indicates an expected call of RecvMsg.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) RecvMsg(arg0 any) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) RecvMsg(m any) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).RecvMsg), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamRecvMsgCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecvMsg", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).RecvMsg), m)
+	return &MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamRecvMsgCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamRecvMsgCall struct {
+type MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res]) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall) Do(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res]) Do(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall) DoAndReturn(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res]) DoAndReturn(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamRecvMsgCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Send mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) Send(arg0 *grpctool.HttpResponse) error {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) Send(arg0 *grpctool.HttpResponse) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Send", arg0)
 	ret0, _ := ret[0].(error)
@@ -128,37 +129,37 @@ func (m *MockInboundGRPCToOutboundHTTPStream) Send(arg0 *grpctool.HttpResponse) 
 }
 
 // Send indicates an expected call of Send.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) Send(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSendCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) Send(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSendCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).Send), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamSendCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Send", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).Send), arg0)
+	return &MockInboundGRPCToOutboundHTTPStreamSendCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamSendCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamSendCall struct {
+type MockInboundGRPCToOutboundHTTPStreamSendCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamSendCall) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendCall[Res]) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamSendCall) Do(f func(*grpctool.HttpResponse) error) *MockInboundGRPCToOutboundHTTPStreamSendCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendCall[Res]) Do(f func(*grpctool.HttpResponse) error) *MockInboundGRPCToOutboundHTTPStreamSendCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamSendCall) DoAndReturn(f func(*grpctool.HttpResponse) error) *MockInboundGRPCToOutboundHTTPStreamSendCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendCall[Res]) DoAndReturn(f func(*grpctool.HttpResponse) error) *MockInboundGRPCToOutboundHTTPStreamSendCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // SendHeader mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) SendHeader(arg0 metadata.MD) error {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) SendHeader(arg0 metadata.MD) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SendHeader", arg0)
 	ret0, _ := ret[0].(error)
@@ -166,75 +167,75 @@ func (m *MockInboundGRPCToOutboundHTTPStream) SendHeader(arg0 metadata.MD) error
 }
 
 // SendHeader indicates an expected call of SendHeader.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) SendHeader(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) SendHeader(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).SendHeader), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamSendHeaderCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendHeader", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).SendHeader), arg0)
+	return &MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamSendHeaderCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamSendHeaderCall struct {
+type MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res]) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall) Do(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res]) Do(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res]) DoAndReturn(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSendHeaderCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // SendMsg mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) SendMsg(arg0 any) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SendMsg", arg0)
+func (m_2 *MockInboundGRPCToOutboundHTTPStream[Res]) SendMsg(m any) error {
+	m_2.ctrl.T.Helper()
+	ret := m_2.ctrl.Call(m_2, "SendMsg", m)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // SendMsg indicates an expected call of SendMsg.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) SendMsg(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) SendMsg(m any) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).SendMsg), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamSendMsgCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendMsg", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).SendMsg), m)
+	return &MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamSendMsgCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamSendMsgCall struct {
+type MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res]) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall) Do(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res]) Do(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall) DoAndReturn(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res]) DoAndReturn(f func(any) error) *MockInboundGRPCToOutboundHTTPStreamSendMsgCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // SetHeader mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) SetHeader(arg0 metadata.MD) error {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) SetHeader(arg0 metadata.MD) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SetHeader", arg0)
 	ret0, _ := ret[0].(error)
@@ -242,67 +243,67 @@ func (m *MockInboundGRPCToOutboundHTTPStream) SetHeader(arg0 metadata.MD) error 
 }
 
 // SetHeader indicates an expected call of SetHeader.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) SetHeader(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) SetHeader(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).SetHeader), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamSetHeaderCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetHeader", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).SetHeader), arg0)
+	return &MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamSetHeaderCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamSetHeaderCall struct {
+type MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res]) Return(arg0 error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall) Do(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res]) Do(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall) DoAndReturn(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res]) DoAndReturn(f func(metadata.MD) error) *MockInboundGRPCToOutboundHTTPStreamSetHeaderCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // SetTrailer mocks base method.
-func (m *MockInboundGRPCToOutboundHTTPStream) SetTrailer(arg0 metadata.MD) {
+func (m *MockInboundGRPCToOutboundHTTPStream[Res]) SetTrailer(arg0 metadata.MD) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "SetTrailer", arg0)
 }
 
 // SetTrailer indicates an expected call of SetTrailer.
-func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder) SetTrailer(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall {
+func (mr *MockInboundGRPCToOutboundHTTPStreamMockRecorder[Res]) SetTrailer(arg0 any) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream)(nil).SetTrailer), arg0)
-	return &MockInboundGRPCToOutboundHTTPStreamSetTrailerCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetTrailer", reflect.TypeOf((*MockInboundGRPCToOutboundHTTPStream[Res])(nil).SetTrailer), arg0)
+	return &MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res]{Call: call}
 }
 
 // MockInboundGRPCToOutboundHTTPStreamSetTrailerCall wrap *gomock.Call
-type MockInboundGRPCToOutboundHTTPStreamSetTrailerCall struct {
+type MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall) Return() *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res]) Return() *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall) Do(f func(metadata.MD)) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res]) Do(f func(metadata.MD)) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall) DoAndReturn(f func(metadata.MD)) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall {
+func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res]) DoAndReturn(f func(metadata.MD)) *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall[Res] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -311,6 +312,7 @@ func (c *MockInboundGRPCToOutboundHTTPStreamSetTrailerCall) DoAndReturn(f func(m
 type MockPoolConn struct {
 	ctrl     *gomock.Controller
 	recorder *MockPoolConnMockRecorder
+	isgomock struct{}
 }
 
 // MockPoolConnMockRecorder is the mock recorder for MockPoolConn.
@@ -367,10 +369,10 @@ func (c *MockPoolConnDoneCall) DoAndReturn(f func()) *MockPoolConnDoneCall {
 }
 
 // Invoke mocks base method.
-func (m *MockPoolConn) Invoke(arg0 context.Context, arg1 string, arg2, arg3 any, arg4 ...grpc.CallOption) error {
+func (m *MockPoolConn) Invoke(ctx context.Context, method string, args, reply any, opts ...grpc.CallOption) error {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2, arg3}
-	for _, a := range arg4 {
+	varargs := []any{ctx, method, args, reply}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "Invoke", varargs...)
@@ -379,9 +381,9 @@ func (m *MockPoolConn) Invoke(arg0 context.Context, arg1 string, arg2, arg3 any,
 }
 
 // Invoke indicates an expected call of Invoke.
-func (mr *MockPoolConnMockRecorder) Invoke(arg0, arg1, arg2, arg3 any, arg4 ...any) *MockPoolConnInvokeCall {
+func (mr *MockPoolConnMockRecorder) Invoke(ctx, method, args, reply any, opts ...any) *MockPoolConnInvokeCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2, arg3}, arg4...)
+	varargs := append([]any{ctx, method, args, reply}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Invoke", reflect.TypeOf((*MockPoolConn)(nil).Invoke), varargs...)
 	return &MockPoolConnInvokeCall{Call: call}
 }
@@ -410,10 +412,10 @@ func (c *MockPoolConnInvokeCall) DoAndReturn(f func(context.Context, string, any
 }
 
 // NewStream mocks base method.
-func (m *MockPoolConn) NewStream(arg0 context.Context, arg1 *grpc.StreamDesc, arg2 string, arg3 ...grpc.CallOption) (grpc.ClientStream, error) {
+func (m *MockPoolConn) NewStream(ctx context.Context, desc *grpc.StreamDesc, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 	m.ctrl.T.Helper()
-	varargs := []any{arg0, arg1, arg2}
-	for _, a := range arg3 {
+	varargs := []any{ctx, desc, method}
+	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
 	ret := m.ctrl.Call(m, "NewStream", varargs...)
@@ -423,9 +425,9 @@ func (m *MockPoolConn) NewStream(arg0 context.Context, arg1 *grpc.StreamDesc, ar
 }
 
 // NewStream indicates an expected call of NewStream.
-func (mr *MockPoolConnMockRecorder) NewStream(arg0, arg1, arg2 any, arg3 ...any) *MockPoolConnNewStreamCall {
+func (mr *MockPoolConnMockRecorder) NewStream(ctx, desc, method any, opts ...any) *MockPoolConnNewStreamCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{arg0, arg1, arg2}, arg3...)
+	varargs := append([]any{ctx, desc, method}, opts...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NewStream", reflect.TypeOf((*MockPoolConn)(nil).NewStream), varargs...)
 	return &MockPoolConnNewStreamCall{Call: call}
 }
@@ -457,6 +459,7 @@ func (c *MockPoolConnNewStreamCall) DoAndReturn(f func(context.Context, *grpc.St
 type MockPoolInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockPoolInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockPoolInterfaceMockRecorder is the mock recorder for MockPoolInterface.
@@ -477,18 +480,18 @@ func (m *MockPoolInterface) EXPECT() *MockPoolInterfaceMockRecorder {
 }
 
 // Dial mocks base method.
-func (m *MockPoolInterface) Dial(arg0 context.Context, arg1 string) (grpctool.PoolConn, error) {
+func (m *MockPoolInterface) Dial(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Dial", arg0, arg1)
+	ret := m.ctrl.Call(m, "Dial", ctx, targetURL)
 	ret0, _ := ret[0].(grpctool.PoolConn)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Dial indicates an expected call of Dial.
-func (mr *MockPoolInterfaceMockRecorder) Dial(arg0, arg1 any) *MockPoolInterfaceDialCall {
+func (mr *MockPoolInterfaceMockRecorder) Dial(ctx, targetURL any) *MockPoolInterfaceDialCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface)(nil).Dial), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface)(nil).Dial), ctx, targetURL)
 	return &MockPoolInterfaceDialCall{Call: call}
 }
 
@@ -516,15 +519,15 @@ func (c *MockPoolInterfaceDialCall) DoAndReturn(f func(context.Context, string) 
 }
 
 // Shutdown mocks base method.
-func (m *MockPoolInterface) Shutdown(arg0 time.Duration) {
+func (m *MockPoolInterface) Shutdown(deadline time.Duration) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Shutdown", arg0)
+	m.ctrl.Call(m, "Shutdown", deadline)
 }
 
 // Shutdown indicates an expected call of Shutdown.
-func (mr *MockPoolInterfaceMockRecorder) Shutdown(arg0 any) *MockPoolInterfaceShutdownCall {
+func (mr *MockPoolInterfaceMockRecorder) Shutdown(deadline any) *MockPoolInterfaceShutdownCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Shutdown", reflect.TypeOf((*MockPoolInterface)(nil).Shutdown), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Shutdown", reflect.TypeOf((*MockPoolInterface)(nil).Shutdown), deadline)
 	return &MockPoolInterfaceShutdownCall{Call: call}
 }
 
@@ -555,6 +558,7 @@ func (c *MockPoolInterfaceShutdownCall) DoAndReturn(f func(time.Duration)) *Mock
 type MockServerErrorReporter struct {
 	ctrl     *gomock.Controller
 	recorder *MockServerErrorReporterMockRecorder
+	isgomock struct{}
 }
 
 // MockServerErrorReporterMockRecorder is the mock recorder for MockServerErrorReporter.
@@ -575,15 +579,15 @@ func (m *MockServerErrorReporter) EXPECT() *MockServerErrorReporterMockRecorder 
 }
 
 // Report mocks base method.
-func (m *MockServerErrorReporter) Report(arg0 context.Context, arg1 string, arg2 error) {
+func (m *MockServerErrorReporter) Report(ctx context.Context, fullMethod string, err error) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Report", arg0, arg1, arg2)
+	m.ctrl.Call(m, "Report", ctx, fullMethod, err)
 }
 
 // Report indicates an expected call of Report.
-func (mr *MockServerErrorReporterMockRecorder) Report(arg0, arg1, arg2 any) *MockServerErrorReporterReportCall {
+func (mr *MockServerErrorReporterMockRecorder) Report(ctx, fullMethod, err any) *MockServerErrorReporterReportCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Report", reflect.TypeOf((*MockServerErrorReporter)(nil).Report), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Report", reflect.TypeOf((*MockServerErrorReporter)(nil).Report), ctx, fullMethod, err)
 	return &MockServerErrorReporterReportCall{Call: call}
 }
 

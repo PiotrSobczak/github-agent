@@ -22,6 +22,7 @@ import (
 type MockWebSocketInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockWebSocketInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockWebSocketInterfaceMockRecorder is the mock recorder for MockWebSocketInterface.

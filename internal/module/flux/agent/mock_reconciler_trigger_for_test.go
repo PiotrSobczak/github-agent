@@ -20,6 +20,7 @@ import (
 type MockreconcileTrigger struct {
 	ctrl     *gomock.Controller
 	recorder *MockreconcileTriggerMockRecorder
+	isgomock struct{}
 }
 
 // MockreconcileTriggerMockRecorder is the mock recorder for MockreconcileTrigger.

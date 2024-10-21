@@ -20,6 +20,7 @@ import (
 type MockRPCAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockRPCAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockRPCAPIMockRecorder is the mock recorder for MockRPCAPI.
@@ -40,15 +41,15 @@ func (m *MockRPCAPI) EXPECT() *MockRPCAPIMockRecorder {
 }
 
 // HandleProcessingError mocks base method.
-func (m *MockRPCAPI) HandleProcessingError(arg0 string, arg1 error) {
+func (m *MockRPCAPI) HandleProcessingError(msg string, err error) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "HandleProcessingError", arg0, arg1)
+	m.ctrl.Call(m, "HandleProcessingError", msg, err)
 }
 
 // HandleProcessingError indicates an expected call of HandleProcessingError.
-func (mr *MockRPCAPIMockRecorder) HandleProcessingError(arg0, arg1 any) *MockRPCAPIHandleProcessingErrorCall {
+func (mr *MockRPCAPIMockRecorder) HandleProcessingError(msg, err any) *MockRPCAPIHandleProcessingErrorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockRPCAPI)(nil).HandleProcessingError), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HandleProcessingError", reflect.TypeOf((*MockRPCAPI)(nil).HandleProcessingError), msg, err)
 	return &MockRPCAPIHandleProcessingErrorCall{Call: call}
 }
 

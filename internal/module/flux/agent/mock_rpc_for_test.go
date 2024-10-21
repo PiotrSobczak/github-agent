@@ -22,6 +22,7 @@ import (
 type MockGitLabFluxClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitLabFluxClientMockRecorder
+	isgomock struct{}
 }
 
 // MockGitLabFluxClientMockRecorder is the mock recorder for MockGitLabFluxClient.
@@ -89,6 +90,7 @@ func (c *MockGitLabFluxClientReconcileProjectsCall) DoAndReturn(f func(context.C
 type MockGitLabFluxServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitLabFluxServerMockRecorder
+	isgomock struct{}
 }
 
 // MockGitLabFluxServerMockRecorder is the mock recorder for MockGitLabFluxServer.
@@ -186,6 +188,7 @@ func (c *MockGitLabFluxServermustEmbedUnimplementedGitLabFluxServerCall) DoAndRe
 type MockUnsafeGitLabFluxServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeGitLabFluxServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeGitLabFluxServerMockRecorder is the mock recorder for MockUnsafeGitLabFluxServer.

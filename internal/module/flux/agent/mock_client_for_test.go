@@ -20,6 +20,7 @@ import (
 type MockprojectReconciler struct {
 	ctrl     *gomock.Controller
 	recorder *MockprojectReconcilerMockRecorder
+	isgomock struct{}
 }
 
 // MockprojectReconcilerMockRecorder is the mock recorder for MockprojectReconciler.

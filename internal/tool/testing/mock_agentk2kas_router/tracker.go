@@ -22,6 +22,7 @@ import (
 type MockQuerier struct {
 	ctrl     *gomock.Controller
 	recorder *MockQuerierMockRecorder
+	isgomock struct{}
 }
 
 // MockQuerierMockRecorder is the mock recorder for MockQuerier.
@@ -84,6 +85,7 @@ func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, in
 type MockRegistrationBuilder struct {
 	ctrl     *gomock.Controller
 	recorder *MockRegistrationBuilderMockRecorder
+	isgomock struct{}
 }
 
 // MockRegistrationBuilderMockRecorder is the mock recorder for MockRegistrationBuilder.
@@ -267,6 +269,7 @@ func (c *MockRegistrationBuilderUnregisterCall) DoAndReturn(f func(...int64)) *M
 type MockRegisterer struct {
 	ctrl     *gomock.Controller
 	recorder *MockRegistererMockRecorder
+	isgomock struct{}
 }
 
 // MockRegistererMockRecorder is the mock recorder for MockRegisterer.
@@ -367,6 +370,7 @@ func (c *MockRegistererRegistrationBuilderCall) DoAndReturn(f func() router.Regi
 type MockTracker struct {
 	ctrl     *gomock.Controller
 	recorder *MockTrackerMockRecorder
+	isgomock struct{}
 }
 
 // MockTrackerMockRecorder is the mock recorder for MockTracker.

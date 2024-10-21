@@ -22,6 +22,7 @@ import (
 type MockGitLabFlux_ReconcileProjectsClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockGitLabFlux_ReconcileProjectsClientMockRecorder
+	isgomock struct{}
 }
 
 // MockGitLabFlux_ReconcileProjectsClientMockRecorder is the mock recorder for MockGitLabFlux_ReconcileProjectsClient.

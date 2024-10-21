@@ -20,6 +20,7 @@ import (
 type MockRateLimitingWorkqueue struct {
 	ctrl     *gomock.Controller
 	recorder *MockRateLimitingWorkqueueMockRecorder
+	isgomock struct{}
 }
 
 // MockRateLimitingWorkqueueMockRecorder is the mock recorder for MockRateLimitingWorkqueue.
@@ -40,15 +41,15 @@ func (m *MockRateLimitingWorkqueue) EXPECT() *MockRateLimitingWorkqueueMockRecor
 }
 
 // Add mocks base method.
-func (m *MockRateLimitingWorkqueue) Add(arg0 any) {
+func (m *MockRateLimitingWorkqueue) Add(item any) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Add", arg0)
+	m.ctrl.Call(m, "Add", item)
 }
 
 // Add indicates an expected call of Add.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Add(arg0 any) *MockRateLimitingWorkqueueAddCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Add(item any) *MockRateLimitingWorkqueueAddCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Add), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Add", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Add), item)
 	return &MockRateLimitingWorkqueueAddCall{Call: call}
 }
 
@@ -76,15 +77,15 @@ func (c *MockRateLimitingWorkqueueAddCall) DoAndReturn(f func(any)) *MockRateLim
 }
 
 // AddAfter mocks base method.
-func (m *MockRateLimitingWorkqueue) AddAfter(arg0 any, arg1 time.Duration) {
+func (m *MockRateLimitingWorkqueue) AddAfter(item any, duration time.Duration) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "AddAfter", arg0, arg1)
+	m.ctrl.Call(m, "AddAfter", item, duration)
 }
 
 // AddAfter indicates an expected call of AddAfter.
-func (mr *MockRateLimitingWorkqueueMockRecorder) AddAfter(arg0, arg1 any) *MockRateLimitingWorkqueueAddAfterCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) AddAfter(item, duration any) *MockRateLimitingWorkqueueAddAfterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddAfter", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddAfter), arg0, arg1)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddAfter", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddAfter), item, duration)
 	return &MockRateLimitingWorkqueueAddAfterCall{Call: call}
 }
 
@@ -112,15 +113,15 @@ func (c *MockRateLimitingWorkqueueAddAfterCall) DoAndReturn(f func(any, time.Dur
 }
 
 // AddRateLimited mocks base method.
-func (m *MockRateLimitingWorkqueue) AddRateLimited(arg0 any) {
+func (m *MockRateLimitingWorkqueue) AddRateLimited(item any) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "AddRateLimited", arg0)
+	m.ctrl.Call(m, "AddRateLimited", item)
 }
 
 // AddRateLimited indicates an expected call of AddRateLimited.
-func (mr *MockRateLimitingWorkqueueMockRecorder) AddRateLimited(arg0 any) *MockRateLimitingWorkqueueAddRateLimitedCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) AddRateLimited(item any) *MockRateLimitingWorkqueueAddRateLimitedCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddRateLimited", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddRateLimited), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddRateLimited", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).AddRateLimited), item)
 	return &MockRateLimitingWorkqueueAddRateLimitedCall{Call: call}
 }
 
@@ -148,15 +149,15 @@ func (c *MockRateLimitingWorkqueueAddRateLimitedCall) DoAndReturn(f func(any)) *
 }
 
 // Done mocks base method.
-func (m *MockRateLimitingWorkqueue) Done(arg0 any) {
+func (m *MockRateLimitingWorkqueue) Done(item any) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Done", arg0)
+	m.ctrl.Call(m, "Done", item)
 }
 
 // Done indicates an expected call of Done.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Done(arg0 any) *MockRateLimitingWorkqueueDoneCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Done(item any) *MockRateLimitingWorkqueueDoneCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Done), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Done", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Done), item)
 	return &MockRateLimitingWorkqueueDoneCall{Call: call}
 }
 
@@ -184,15 +185,15 @@ func (c *MockRateLimitingWorkqueueDoneCall) DoAndReturn(f func(any)) *MockRateLi
 }
 
 // Forget mocks base method.
-func (m *MockRateLimitingWorkqueue) Forget(arg0 any) {
+func (m *MockRateLimitingWorkqueue) Forget(item any) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Forget", arg0)
+	m.ctrl.Call(m, "Forget", item)
 }
 
 // Forget indicates an expected call of Forget.
-func (mr *MockRateLimitingWorkqueueMockRecorder) Forget(arg0 any) *MockRateLimitingWorkqueueForgetCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) Forget(item any) *MockRateLimitingWorkqueueForgetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Forget", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Forget), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Forget", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).Forget), item)
 	return &MockRateLimitingWorkqueueForgetCall{Call: call}
 }
 
@@ -241,8 +242,8 @@ type MockRateLimitingWorkqueueGetCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRateLimitingWorkqueueGetCall) Return(arg0 any, arg1 bool) *MockRateLimitingWorkqueueGetCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockRateLimitingWorkqueueGetCall) Return(item any, shutdown bool) *MockRateLimitingWorkqueueGetCall {
+	c.Call = c.Call.Return(item, shutdown)
 	return c
 }
 
@@ -297,17 +298,17 @@ func (c *MockRateLimitingWorkqueueLenCall) DoAndReturn(f func() int) *MockRateLi
 }
 
 // NumRequeues mocks base method.
-func (m *MockRateLimitingWorkqueue) NumRequeues(arg0 any) int {
+func (m *MockRateLimitingWorkqueue) NumRequeues(item any) int {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "NumRequeues", arg0)
+	ret := m.ctrl.Call(m, "NumRequeues", item)
 	ret0, _ := ret[0].(int)
 	return ret0
 }
 
 // NumRequeues indicates an expected call of NumRequeues.
-func (mr *MockRateLimitingWorkqueueMockRecorder) NumRequeues(arg0 any) *MockRateLimitingWorkqueueNumRequeuesCall {
+func (mr *MockRateLimitingWorkqueueMockRecorder) NumRequeues(item any) *MockRateLimitingWorkqueueNumRequeuesCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NumRequeues", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).NumRequeues), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NumRequeues", reflect.TypeOf((*MockRateLimitingWorkqueue)(nil).NumRequeues), item)
 	return &MockRateLimitingWorkqueueNumRequeuesCall{Call: call}
 }
 

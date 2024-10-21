@@ -22,6 +22,7 @@ import (
 type MockwatchFactory struct {
 	ctrl     *gomock.Controller
 	recorder *MockwatchFactoryMockRecorder
+	isgomock struct{}
 }
 
 // MockwatchFactoryMockRecorder is the mock recorder for MockwatchFactory.
@@ -84,6 +85,7 @@ func (c *MockwatchFactorynewCall) DoAndReturn(f func(context.Context, *slog.Logg
 type MockwatchResponseSender struct {
 	ctrl     *gomock.Controller
 	recorder *MockwatchResponseSenderMockRecorder
+	isgomock struct{}
 }
 
 // MockwatchResponseSenderMockRecorder is the mock recorder for MockwatchResponseSender.
@@ -215,6 +217,7 @@ func (c *MockwatchResponseSendersendStopCall) DoAndReturn(f func(string)) *Mockw
 type MockwatchInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockwatchInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockwatchInterfaceMockRecorder is the mock recorder for MockwatchInterface.

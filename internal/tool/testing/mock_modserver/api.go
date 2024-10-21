@@ -25,6 +25,7 @@ import (
 type MockAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockAPIMockRecorder is the mock recorder for MockAPI.
@@ -125,6 +126,7 @@ func (c *MockAPIOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.Ev
 type MockAgentInfoResolver struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentInfoResolverMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentInfoResolverMockRecorder is the mock recorder for MockAgentInfoResolver.
@@ -187,6 +189,7 @@ func (c *MockAgentInfoResolverGetCall) DoAndReturn(f func(context.Context, int64
 type MockFactory struct {
 	ctrl     *gomock.Controller
 	recorder *MockFactoryMockRecorder
+	isgomock struct{}
 }
 
 // MockFactoryMockRecorder is the mock recorder for MockFactory.
@@ -287,6 +290,7 @@ func (c *MockFactoryNewCall) DoAndReturn(f func(*modserver.Config) (modserver.Mo
 type MockModule struct {
 	ctrl     *gomock.Controller
 	recorder *MockModuleMockRecorder
+	isgomock struct{}
 }
 
 // MockModuleMockRecorder is the mock recorder for MockModule.

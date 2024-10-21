@@ -21,6 +21,7 @@ import (
 type MockConfigurationWatcherInterface struct {
 	ctrl     *gomock.Controller
 	recorder *MockConfigurationWatcherInterfaceMockRecorder
+	isgomock struct{}
 }
 
 // MockConfigurationWatcherInterfaceMockRecorder is the mock recorder for MockConfigurationWatcherInterface.

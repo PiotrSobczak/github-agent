@@ -20,6 +20,7 @@ import (
 type MockRunner struct {
 	ctrl     *gomock.Controller
 	recorder *MockRunnerMockRecorder
+	isgomock struct{}
 }
 
 // MockRunnerMockRecorder is the mock recorder for MockRunner.
@@ -40,18 +41,18 @@ func (m *MockRunner) EXPECT() *MockRunnerMockRecorder {
 }
 
 // RunWhenLeader mocks base method.
-func (m *MockRunner) RunWhenLeader(arg0 context.Context, arg1 ModuleStartFunc, arg2 ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
+func (m *MockRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFunc, stopFunc ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RunWhenLeader", arg0, arg1, arg2)
+	ret := m.ctrl.Call(m, "RunWhenLeader", ctx, startFn, stopFunc)
 	ret0, _ := ret[0].(CancelRunWhenLeaderFunc)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // RunWhenLeader indicates an expected call of RunWhenLeader.
-func (mr *MockRunnerMockRecorder) RunWhenLeader(arg0, arg1, arg2 any) *MockRunnerRunWhenLeaderCall {
+func (mr *MockRunnerMockRecorder) RunWhenLeader(ctx, startFn, stopFunc any) *MockRunnerRunWhenLeaderCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunWhenLeader", reflect.TypeOf((*MockRunner)(nil).RunWhenLeader), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunWhenLeader", reflect.TypeOf((*MockRunner)(nil).RunWhenLeader), ctx, startFn, stopFunc)
 	return &MockRunnerRunWhenLeaderCall{Call: call}
 }
 
@@ -82,6 +83,7 @@ func (c *MockRunnerRunWhenLeaderCall) DoAndReturn(f func(context.Context, Module
 type MockLeaderElector struct {
 	ctrl     *gomock.Controller
 	recorder *MockLeaderElectorMockRecorder
+	isgomock struct{}
 }
 
 // MockLeaderElectorMockRecorder is the mock recorder for MockLeaderElector.
@@ -102,15 +104,15 @@ func (m *MockLeaderElector) EXPECT() *MockLeaderElectorMockRecorder {
 }
 
 // Run mocks base method.
-func (m *MockLeaderElector) Run(arg0 context.Context, arg1, arg2 func()) {
+func (m *MockLeaderElector) Run(ctx context.Context, onStartedLeading, onStoppedLeading func()) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "Run", arg0, arg1, arg2)
+	m.ctrl.Call(m, "Run", ctx, onStartedLeading, onStoppedLeading)
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockLeaderElectorMockRecorder) Run(arg0, arg1, arg2 any) *MockLeaderElectorRunCall {
+func (mr *MockLeaderElectorMockRecorder) Run(ctx, onStartedLeading, onStoppedLeading any) *MockLeaderElectorRunCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockLeaderElector)(nil).Run), arg0, arg1, arg2)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockLeaderElector)(nil).Run), ctx, onStartedLeading, onStoppedLeading)
 	return &MockLeaderElectorRunCall{Call: call}
 }
 

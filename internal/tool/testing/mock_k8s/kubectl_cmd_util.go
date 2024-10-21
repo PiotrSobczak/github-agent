@@ -29,6 +29,7 @@ import (
 type MockFactory struct {
 	ctrl     *gomock.Controller
 	recorder *MockFactoryMockRecorder
+	isgomock struct{}
 }
 
 // MockFactoryMockRecorder is the mock recorder for MockFactory.
@@ -49,18 +50,18 @@ func (m *MockFactory) EXPECT() *MockFactoryMockRecorder {
 }
 
 // ClientForMapping mocks base method.
-func (m *MockFactory) ClientForMapping(arg0 *meta.RESTMapping) (resource.RESTClient, error) {
+func (m *MockFactory) ClientForMapping(mapping *meta.RESTMapping) (resource.RESTClient, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ClientForMapping", arg0)
+	ret := m.ctrl.Call(m, "ClientForMapping", mapping)
 	ret0, _ := ret[0].(resource.RESTClient)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // ClientForMapping indicates an expected call of ClientForMapping.
-func (mr *MockFactoryMockRecorder) ClientForMapping(arg0 any) *MockFactoryClientForMappingCall {
+func (mr *MockFactoryMockRecorder) ClientForMapping(mapping any) *MockFactoryClientForMappingCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientForMapping", reflect.TypeOf((*MockFactory)(nil).ClientForMapping), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientForMapping", reflect.TypeOf((*MockFactory)(nil).ClientForMapping), mapping)
 	return &MockFactoryClientForMappingCall{Call: call}
 }
 
@@ -476,18 +477,18 @@ func (c *MockFactoryToRawKubeConfigLoaderCall) DoAndReturn(f func() clientcmd.Cl
 }
 
 // UnstructuredClientForMapping mocks base method.
-func (m *MockFactory) UnstructuredClientForMapping(arg0 *meta.RESTMapping) (resource.RESTClient, error) {
+func (m *MockFactory) UnstructuredClientForMapping(mapping *meta.RESTMapping) (resource.RESTClient, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UnstructuredClientForMapping", arg0)
+	ret := m.ctrl.Call(m, "UnstructuredClientForMapping", mapping)
 	ret0, _ := ret[0].(resource.RESTClient)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // UnstructuredClientForMapping indicates an expected call of UnstructuredClientForMapping.
-func (mr *MockFactoryMockRecorder) UnstructuredClientForMapping(arg0 any) *MockFactoryUnstructuredClientForMappingCall {
+func (mr *MockFactoryMockRecorder) UnstructuredClientForMapping(mapping any) *MockFactoryUnstructuredClientForMappingCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnstructuredClientForMapping", reflect.TypeOf((*MockFactory)(nil).UnstructuredClientForMapping), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnstructuredClientForMapping", reflect.TypeOf((*MockFactory)(nil).UnstructuredClientForMapping), mapping)
 	return &MockFactoryUnstructuredClientForMappingCall{Call: call}
 }
 
@@ -515,18 +516,18 @@ func (c *MockFactoryUnstructuredClientForMappingCall) DoAndReturn(f func(*meta.R
 }
 
 // Validator mocks base method.
-func (m *MockFactory) Validator(arg0 string) (validation.Schema, error) {
+func (m *MockFactory) Validator(validationDirective string) (validation.Schema, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Validator", arg0)
+	ret := m.ctrl.Call(m, "Validator", validationDirective)
 	ret0, _ := ret[0].(validation.Schema)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Validator indicates an expected call of Validator.
-func (mr *MockFactoryMockRecorder) Validator(arg0 any) *MockFactoryValidatorCall {
+func (mr *MockFactoryMockRecorder) Validator(validationDirective any) *MockFactoryValidatorCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Validator", reflect.TypeOf((*MockFactory)(nil).Validator), arg0)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Validator", reflect.TypeOf((*MockFactory)(nil).Validator), validationDirective)
 	return &MockFactoryValidatorCall{Call: call}
 }
 

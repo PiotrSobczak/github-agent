@@ -22,6 +22,7 @@ import (
 type MockReverseTunnel_ConnectServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockReverseTunnel_ConnectServerMockRecorder
+	isgomock struct{}
 }
 
 // MockReverseTunnel_ConnectServerMockRecorder is the mock recorder for MockReverseTunnel_ConnectServer.
@@ -348,6 +349,7 @@ func (c *MockReverseTunnel_ConnectServerSetTrailerCall) DoAndReturn(f func(metad
 type MockReverseTunnel_ConnectClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockReverseTunnel_ConnectClientMockRecorder
+	isgomock struct{}
 }
 
 // MockReverseTunnel_ConnectClientMockRecorder is the mock recorder for MockReverseTunnel_ConnectClient.

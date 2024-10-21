@@ -44,7 +44,7 @@ require (
 	go.temporal.io/api v1.39.0
 	go.temporal.io/sdk v1.29.1
 	// Make sure to update build/mockgen.sh when updating
-	go.uber.org/mock v0.4.0
+	go.uber.org/mock v0.5.0
 	golang.org/x/sync v0.8.0
 	golang.org/x/time v0.7.0
 	google.golang.org/api v0.200.0

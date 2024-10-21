@@ -22,6 +22,7 @@ import (
 type MockAgentConfigurationClient struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentConfigurationClientMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentConfigurationClientMockRecorder is the mock recorder for MockAgentConfigurationClient.
@@ -89,6 +90,7 @@ func (c *MockAgentConfigurationClientGetConfigurationCall) DoAndReturn(f func(co
 type MockAgentConfigurationServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockAgentConfigurationServerMockRecorder
+	isgomock struct{}
 }
 
 // MockAgentConfigurationServerMockRecorder is the mock recorder for MockAgentConfigurationServer.
@@ -186,6 +188,7 @@ func (c *MockAgentConfigurationServermustEmbedUnimplementedAgentConfigurationSer
 type MockUnsafeAgentConfigurationServer struct {
 	ctrl     *gomock.Controller
 	recorder *MockUnsafeAgentConfigurationServerMockRecorder
+	isgomock struct{}
 }
 
 // MockUnsafeAgentConfigurationServerMockRecorder is the mock recorder for MockUnsafeAgentConfigurationServer.

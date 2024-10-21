@@ -34,7 +34,7 @@ const (
 func TestMakeRequest(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
-	server := mock_rpc.NewMockGitlabAccess_MakeRequestServer(ctrl)
+	server := mock_rpc.NewMockGitlabAccess_MakeRequestServer[grpctool.HttpRequest, grpctool.HttpResponse](ctrl)
 	server.EXPECT().
 		Context().
 		Return(mock_modserver.IncomingAgentCtx(t, mockRPCAPI)).
@@ -137,7 +137,7 @@ func TestMakeRequest(t *testing.T) {
 	require.NoError(t, s.MakeRequest(server))
 }
 
-func mockRecvStream(server *mock_rpc.MockGitlabAccess_MakeRequestServer, eof bool, msgs ...proto.Message) []any {
+func mockRecvStream(server *mock_rpc.MockGitlabAccess_MakeRequestServer[grpctool.HttpRequest, grpctool.HttpResponse], eof bool, msgs ...proto.Message) []any {
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := server.EXPECT().
@@ -154,7 +154,7 @@ func mockRecvStream(server *mock_rpc.MockGitlabAccess_MakeRequestServer, eof boo
 	return res
 }
 
-func mockSendStream(t *testing.T, server *mock_rpc.MockGitlabAccess_MakeRequestServer, msgs ...*grpctool.HttpResponse) []any {
+func mockSendStream(t *testing.T, server *mock_rpc.MockGitlabAccess_MakeRequestServer[grpctool.HttpRequest, grpctool.HttpResponse], msgs ...*grpctool.HttpResponse) []any {
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
