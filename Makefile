@@ -158,6 +158,10 @@ quick-test:
 release-latest:
 	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_VERSION)'
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 # Build and push all docker images tagged as "stable".
 # This only works on a linux machine
@@ -166,6 +170,10 @@ release-latest:
 release-stable:
 	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_STABLE_VERSION)'
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 # Build and push all FIPS docker images tagged with the tag on the current commit and as "stable".
 # This only works on a linux machine
@@ -177,6 +185,10 @@ release-tag-and-stable-fips:
 	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
 	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
 	docker push '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)')"; \
+	cosign sign "$$IMAGE_DIGEST"
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 .PHONY: release-tag-and-stable-fips-manifest
 release-tag-and-stable-fips-manifest:
@@ -196,6 +208,10 @@ release-tag-and-stable-fips-manifest:
 release-tag:
 	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_VERSION)'
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_DEBUG_VERSION)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_DEBUG_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 # Build and push all FIPS docker images tagged with the tag on the current commit.
 # This only works on a linux machine
@@ -206,6 +222,8 @@ release-tag:
 release-tag-fips:
 	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' .
 	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 .PHONY: release-tag-fips-manifest
 release-tag-fips-manifest:
@@ -220,6 +238,10 @@ release-tag-fips-manifest:
 release-commit:
 	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_VERSION)'
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)'
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
+	IMAGE_DIGEST="$(shell crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)')"; \
+	cosign sign "$$IMAGE_DIGEST"
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 .PHONY: gdk-install

@@ -87,9 +87,21 @@ sanity-check-version-file:
     }
     EOF
 
+
+# Job template to support image signing
+# see https://docs.gitlab.com/ee/ci/yaml/signing_examples.html
+.cosign:setup:
+  variables:
+    COSIGN_YES: "true"  # Used by Cosign to skip confirmation prompts for non-destructive operations
+  id_tokens:
+    SIGSTORE_ID_TOKEN:
+      aud: sigstore
+
 test:
   stage: test
-  extends: .bazel_build
+  extends:
+    - .bazel_build
+    - .cosign:setup
   services:
     - redis
   tags:
@@ -174,7 +186,9 @@ gem:smoke-test:
 
 push_image_tag:
   stage: deploy
-  extends: .bazel_build
+  extends:
+    - .bazel_build
+    - .cosign:setup
   rules:
     - if: $CI_COMMIT_TAG
   tags:
@@ -199,6 +213,8 @@ verify:temporal:determinism:
   script: $(go env GOPATH)/bin/workflowcheck ./...
 
 push_image_tag_fips:
+  extends:
+    - .cosign:setup
   stage: deploy
   image:
     name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
@@ -267,7 +283,9 @@ push_image_tag_fips_manifest:
 
 push_image_manual:
   stage: deploy
-  extends: .bazel_build
+  extends:
+    - .bazel_build
+    - .cosign:setup
   rules:
     # Allow creating releases manually for any branch or tag.
     - when: manual
