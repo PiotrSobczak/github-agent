@@ -12,9 +12,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
@@ -352,8 +352,8 @@ type streamingCallback struct {
 	incomingStream grpc.ServerStream
 }
 
-func (c streamingCallback) Header(md map[string]*prototool.HeaderValues) error {
-	return c.incomingStream.SetHeader(grpctool.ValuesMapToMeta(md))
+func (c streamingCallback) Header(md []*rpc.MetadataKV) error {
+	return c.incomingStream.SetHeader(rpc.MetadataKVToMeta(md))
 }
 
 func (c streamingCallback) Message(data []byte) error {
@@ -362,8 +362,8 @@ func (c streamingCallback) Message(data []byte) error {
 	})
 }
 
-func (c streamingCallback) Trailer(md map[string]*prototool.HeaderValues) error {
-	c.incomingStream.SetTrailer(grpctool.ValuesMapToMeta(md))
+func (c streamingCallback) Trailer(md []*rpc.MetadataKV) error {
+	c.incomingStream.SetTrailer(rpc.MetadataKVToMeta(md))
 	return nil
 }
 

@@ -7,7 +7,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
@@ -45,9 +44,9 @@ const (
 )
 
 type DataCallback interface {
-	Header(map[string]*prototool.HeaderValues) error
+	Header([]*rpc.MetadataKV) error
 	Message([]byte) error
-	Trailer(map[string]*prototool.HeaderValues) error
+	Trailer([]*rpc.MetadataKV) error
 	Error(*statuspb.Status) error
 }
 
@@ -107,7 +106,7 @@ func (t *TunnelImpl) forwardStream(log *slog.Logger, rpcAPI modshared.RPCAPI, in
 			Msg: &rpc.ConnectResponse_RequestInfo{
 				RequestInfo: &rpc.RequestInfo{
 					MethodName: grpc.ServerTransportStreamFromContext(incomingCtx).Method(),
-					Meta:       grpctool.MetaToValuesMap(md),
+					Meta:       rpc.MetaToMetadataKV(md),
 				},
 			},
 		})

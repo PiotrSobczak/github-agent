@@ -1,26 +1,25 @@
 package rpc
 
 import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"google.golang.org/grpc/metadata"
 )
 
 func (x *RequestInfo) Metadata() metadata.MD {
-	return grpctool.ValuesMapToMeta(x.Meta)
+	return MetadataKVToMeta(x.Meta)
 }
 
 func (x *Header) Metadata() metadata.MD {
-	return grpctool.ValuesMapToMeta(x.Meta)
+	return MetadataKVToMeta(x.Meta)
 }
 
 func (x *Trailer) Metadata() metadata.MD {
-	return grpctool.ValuesMapToMeta(x.Meta)
+	return MetadataKVToMeta(x.Meta)
 }
 
 func (x *GatewayResponse_Header) Metadata() metadata.MD {
-	return grpctool.ValuesMapToMeta(x.Meta)
+	return MetadataKVToMeta(x.Meta)
 }
 
 func (x *GatewayResponse_Trailer) Metadata() metadata.MD {
-	return grpctool.ValuesMapToMeta(x.Meta)
+	return MetadataKVToMeta(x.Meta)
 }

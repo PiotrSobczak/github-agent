@@ -7,13 +7,17 @@ go_library(
         "doc.go",
         "mock.go",
         "rpc.go",
+        "testing_helpers.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tunnel/rpc",
+        "@com_github_google_go_cmp//cmp",
+        "@com_github_google_go_cmp//cmp/cmpopts",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//metadata",
+        "@org_golang_google_protobuf//testing/protocmp",
         "@org_uber_go_mock//gomock",
     ],
 )

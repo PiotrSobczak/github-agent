@@ -7,13 +7,36 @@ package gitlab.agent.reverse_tunnel.rpc;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc";
 
 import "internal/tool/grpctool/automata/automata.proto";
-import "internal/tool/prototool/prototool.proto";
 import "internal/tunnel/info/info.proto";
 import "buf/validate/validate.proto";
 // https://github.com/googleapis/googleapis/blob/master/google/rpc/status.proto
 import "google/rpc/status.proto";
 
 message StartStreaming {
+}
+
+message MetadataValues {
+  // At least one item, but it can be empty.
+  repeated bytes value = 1 [(buf.validate.field).repeated.min_items = 1];
+}
+
+// This is a map<> key-value entry as a message.
+// We don't use map<> because we want bytes as key, which is not allowed in map<>.
+// See https://protobuf.dev/programming-guides/proto3/#backwards
+message MetadataKV {
+  // No validation is performed when the data is binary in headers with name ending with -bin.
+  // See https://grpc.io/docs/what-is-grpc/core-concepts/#metadata.
+  // See https://github.com/grpc/grpc-go/blob/v1.67.1/internal/metadata/metadata.go#L100-L132.
+  // TODO: once `matches()` works on the `bytes` type, remove the `string()` cast. See https://github.com/bufbuild/protovalidate/issues/268.
+  option (buf.validate.message).cel = {
+    id: "valid_metadata"
+    expression:
+      "this.key.endsWith(bytes('-bin')) ? ''"
+        ": this.value.value.all(v, string(v).matches('^[\\x20-\\x7E]*$')) ? ''"
+        ": 'invalid metadata value'"
+  };
+  bytes key = 1 [(buf.validate.field).bytes.pattern = "^:?[a-z0-9._-]+$"];
+  MetadataValues value = 2 [(buf.validate.field).required = true];
 }
 
 message GatewayResponse {
@@ -27,7 +50,7 @@ message GatewayResponse {
 
   // Headers is a gRPC metadata.
   message Header {
-    map<string, prototool.HeaderValues> meta = 1;
+    repeated MetadataKV meta = 1;
   }
 
   // Message is a gRPC message data.
@@ -37,7 +60,7 @@ message GatewayResponse {
 
   // Trailer is a gRPC trailer metadata.
   message Trailer {
-    map<string, prototool.HeaderValues> meta = 1;
+    repeated MetadataKV meta = 1;
   }
 
   // Error represents a gRPC error that should be returned.
@@ -84,7 +107,7 @@ message Descriptor {
 
 // Header is a gRPC metadata.
 message Header {
-  map<string, prototool.HeaderValues> meta = 1;
+  repeated MetadataKV meta = 1;
 }
 
 // Message is a gRPC message data.
@@ -94,7 +117,7 @@ message Message {
 
 // Trailer is a gRPC trailer metadata.
 message Trailer {
-  map<string, prototool.HeaderValues> meta = 1;
+  repeated MetadataKV meta = 1;
 }
 
 // Error represents a gRPC error that should be returned.
@@ -134,7 +157,7 @@ message ConnectRequest {
 
 message RequestInfo {
   string method_name = 1 [(buf.validate.field).string.min_bytes = 1];
-  map<string, prototool.HeaderValues> meta = 2;
+  repeated MetadataKV meta = 2;
 }
 
 message CloseSend {

@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
@@ -783,12 +782,12 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 				Msg: &rpc.ConnectResponse_RequestInfo{
 					RequestInfo: &rpc.RequestInfo{
 						MethodName: fullMethodName,
-						Meta: map[string]*prototool.HeaderValues{
-							"cba": {Value: []string{"3", "4"}},
+						Meta: []*rpc.MetadataKV{
+							mock_tunnel_rpc.NewMetadataKV("cba", "3", "4"),
 						},
 					},
 				},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		incomingStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&frame)),
@@ -816,16 +815,16 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			Do(testhelpers.RecvMsg(&rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{
 					Header: &rpc.Header{
-						Meta: map[string]*prototool.HeaderValues{
-							"resp": {Value: []string{"1", "2"}},
+						Meta: []*rpc.MetadataKV{
+							mock_tunnel_rpc.NewMetadataKV("resp", "1", "2"),
 						},
 					},
 				},
 			})),
 		cb.EXPECT().
-			Header(map[string]*prototool.HeaderValues{
-				"resp": {Value: []string{"1", "2"}},
-			}),
+			Header(matcher.ProtoEq(t, []*rpc.MetadataKV{
+				mock_tunnel_rpc.NewMetadataKV("resp", "1", "2"),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		connectServer.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectRequest{
@@ -842,16 +841,16 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			Do(testhelpers.RecvMsg(&rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.HeaderValues{
-							"trailer": {Value: []string{"8", "9"}},
+						Meta: []*rpc.MetadataKV{
+							mock_tunnel_rpc.NewMetadataKV("trailer", "8", "9"),
 						},
 					},
 				},
 			})),
 		cb.EXPECT().
-			Trailer(map[string]*prototool.HeaderValues{
-				"trailer": {Value: []string{"8", "9"}},
-			}),
+			Trailer(matcher.ProtoEq(t, []*rpc.MetadataKV{
+				mock_tunnel_rpc.NewMetadataKV("trailer", "8", "9"),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		connectServer.EXPECT().
 			RecvMsg(gomock.Any()).
 			Return(io.EOF),

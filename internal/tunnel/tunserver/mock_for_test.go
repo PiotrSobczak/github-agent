@@ -15,7 +15,7 @@ import (
 	reflect "reflect"
 
 	modshared "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	gomock "go.uber.org/mock/gomock"
 	status "google.golang.org/genproto/googleapis/rpc/status"
 	grpc "google.golang.org/grpc"
@@ -84,7 +84,7 @@ func (c *MockDataCallbackErrorCall) DoAndReturn(f func(*status.Status) error) *M
 }
 
 // Header mocks base method.
-func (m *MockDataCallback) Header(arg0 map[string]*prototool.HeaderValues) error {
+func (m *MockDataCallback) Header(arg0 []*rpc.MetadataKV) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Header", arg0)
 	ret0, _ := ret[0].(error)
@@ -110,13 +110,13 @@ func (c *MockDataCallbackHeaderCall) Return(arg0 error) *MockDataCallbackHeaderC
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockDataCallbackHeaderCall) Do(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) Do(f func([]*rpc.MetadataKV) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockDataCallbackHeaderCall) DoAndReturn(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackHeaderCall {
+func (c *MockDataCallbackHeaderCall) DoAndReturn(f func([]*rpc.MetadataKV) error) *MockDataCallbackHeaderCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -160,7 +160,7 @@ func (c *MockDataCallbackMessageCall) DoAndReturn(f func([]byte) error) *MockDat
 }
 
 // Trailer mocks base method.
-func (m *MockDataCallback) Trailer(arg0 map[string]*prototool.HeaderValues) error {
+func (m *MockDataCallback) Trailer(arg0 []*rpc.MetadataKV) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Trailer", arg0)
 	ret0, _ := ret[0].(error)
@@ -186,13 +186,13 @@ func (c *MockDataCallbackTrailerCall) Return(arg0 error) *MockDataCallbackTraile
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockDataCallbackTrailerCall) Do(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) Do(f func([]*rpc.MetadataKV) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockDataCallbackTrailerCall) DoAndReturn(f func(map[string]*prototool.HeaderValues) error) *MockDataCallbackTrailerCall {
+func (c *MockDataCallbackTrailerCall) DoAndReturn(f func([]*rpc.MetadataKV) error) *MockDataCallbackTrailerCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

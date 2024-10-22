@@ -10,7 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/tool/prototool",
+        "//internal/tunnel/rpc",
         "//internal/tunnel/tunserver",
         "@org_golang_google_genproto_googleapis_rpc//status",
         "@org_uber_go_mock//gomock",

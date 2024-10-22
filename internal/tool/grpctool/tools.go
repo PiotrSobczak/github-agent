@@ -8,13 +8,10 @@ import (
 	"strings"
 
 	"github.com/ash2k/stager"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -108,38 +105,6 @@ func IsStatusError(err error) bool {
 		GRPCStatus() *status.Status
 	})
 	return ok
-}
-
-func MetaToValuesMap(meta metadata.MD) map[string]*prototool.HeaderValues {
-	return tool.TransformMap[string, string, []string, *prototool.HeaderValues, metadata.MD, map[string]*prototool.HeaderValues](
-		meta,
-		func(vals []string) int {
-			return len(vals)
-		},
-		func(vals []string, sink []string) []string {
-			return append(sink, vals...)
-		},
-		func(value []string) *prototool.HeaderValues {
-			return &prototool.HeaderValues{
-				Value: value,
-			}
-		},
-	)
-}
-
-func ValuesMapToMeta(vals map[string]*prototool.HeaderValues) metadata.MD {
-	return tool.TransformMap[string, string, *prototool.HeaderValues, []string, map[string]*prototool.HeaderValues, metadata.MD](
-		vals,
-		func(v *prototool.HeaderValues) int {
-			return len(v.Value)
-		},
-		func(value *prototool.HeaderValues, sink []string) []string {
-			return append(sink, value.Value...)
-		},
-		func(v []string) []string {
-			return v
-		},
-	)
 }
 
 func SplitGRPCMethod(fullMethodName string) (string /* service */, string /* method */) {

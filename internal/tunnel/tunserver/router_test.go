@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -91,8 +92,8 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
-			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
-			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
+			assert.NoError(t, cb.Header(rpc.MetaToMetadataKV(responseMD)))
+			assert.NoError(t, cb.Trailer(rpc.MetaToMetadataKV(trailersMD)))
 			return statusWithDetails.Err()
 		})
 	runRouterTest(t, tun, func(client test.TestingClient) {
@@ -169,8 +170,8 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
-			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
-			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
+			assert.NoError(t, cb.Header(rpc.MetaToMetadataKV(responseMD)))
+			assert.NoError(t, cb.Trailer(rpc.MetaToMetadataKV(trailersMD)))
 			return statusWithDetails.Err()
 		})
 	runRouterTest(t, tun, func(client test.TestingClient) {
@@ -198,8 +199,8 @@ func TestRouter_StreamVisitorErrorAfterErrorMessage(t *testing.T) {
 		ForwardStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
 		DoAndReturn(func(log *slog.Logger, rpcAPI modshared.RPCAPI, incomingStream grpc.ServerStream, cb DataCallback) error {
 			verifyMeta(t, incomingStream, payloadMD)
-			assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
-			assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
+			assert.NoError(t, cb.Header(rpc.MetaToMetadataKV(responseMD)))
+			assert.NoError(t, cb.Trailer(rpc.MetaToMetadataKV(trailersMD)))
 			assert.NoError(t, cb.Error(statusWithDetails.Proto()))
 			return status.Error(codes.Unavailable, "expected return error")
 		})
@@ -238,9 +239,9 @@ func forwardStream(t *testing.T, payloadMD metadata.MD, payloadReq *test.Request
 		assert.Empty(t, cmp.Diff(payloadReq, &req, protocmp.Transform()))
 		data, err := proto.Marshal(response)
 		assert.NoError(t, err)
-		assert.NoError(t, cb.Header(grpctool.MetaToValuesMap(responseMD)))
+		assert.NoError(t, cb.Header(rpc.MetaToMetadataKV(responseMD)))
 		assert.NoError(t, cb.Message(data))
-		assert.NoError(t, cb.Trailer(grpctool.MetaToValuesMap(trailersMD)))
+		assert.NoError(t, cb.Trailer(rpc.MetaToMetadataKV(trailersMD)))
 		return nil
 	}
 }
