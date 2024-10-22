@@ -7,7 +7,6 @@ import (
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	statuspb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
@@ -110,7 +109,7 @@ func newWrappingCallback(log *slog.Logger, rpcAPI modshared.RPCAPI, stream grpc.
 	}
 }
 
-func (c *wrappingCallback) Header(md map[string]*prototool.HeaderValues) error {
+func (c *wrappingCallback) Header(md []*rpc.MetadataKV) error {
 	return c.sendMsg("SendMsg(GatewayResponse_Header) failed", &rpc.GatewayResponse{
 		Msg: &rpc.GatewayResponse_Header_{
 			Header: &rpc.GatewayResponse_Header{
@@ -130,7 +129,7 @@ func (c *wrappingCallback) Message(data []byte) error {
 	})
 }
 
-func (c *wrappingCallback) Trailer(md map[string]*prototool.HeaderValues) error {
+func (c *wrappingCallback) Trailer(md []*rpc.MetadataKV) error {
 	return c.sendMsg("SendMsg(GatewayResponse_Trailer) failed", &rpc.GatewayResponse{
 		Msg: &rpc.GatewayResponse_Trailer_{
 			Trailer: &rpc.GatewayResponse_Trailer{

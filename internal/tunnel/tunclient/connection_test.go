@@ -9,7 +9,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
@@ -76,7 +75,7 @@ func TestConnectUnblocksIfNotStartedStreaming(t *testing.T) {
 
 // Visitor can get io.EOF after getting rpc.RequestInfo if client sent an rpc.Error, which was forwarded to the tunnel
 // and then the tunnel closed the stream.
-func TestNoErrorOnEofAfterRequestInfo(t *testing.T) {
+func TestNoErrorOnEOFAfterRequestInfo(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -116,7 +115,7 @@ func TestNoErrorOnEofAfterRequestInfo(t *testing.T) {
 
 // Visitor can get io.EOF after getting rpc.Message if client sent an rpc.Error, which was forwarded to the tunnel
 // and then the tunnel closed the stream.
-func TestNoErrorOnEofAfterMessage(t *testing.T) {
+func TestNoErrorOnEOFAfterMessage(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -234,7 +233,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 		tunnel.EXPECT().
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{Header: &rpc.Header{}},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		clientStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			Return(io.EOF),
@@ -245,12 +244,12 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.HeaderValues{
-							"abc": {Value: []string{"a", "b"}},
+						Meta: []*rpc.MetadataKV{
+							mock_tunnel_rpc.NewMetadataKV("abc", "a", "b"),
 						},
 					},
 				},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		tunnel.EXPECT().
 			CloseSend().
 			Do(func() error {
@@ -301,7 +300,7 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 		tunnel.EXPECT().
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{Header: &rpc.Header{}},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		clientStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			Return(recvErr),
@@ -312,12 +311,12 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: map[string]*prototool.HeaderValues{
-							"abc": {Value: []string{"a", "b"}},
+						Meta: []*rpc.MetadataKV{
+							mock_tunnel_rpc.NewMetadataKV("abc", "a", "b"),
 						},
 					},
 				},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		tunnel.EXPECT().
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Error{
@@ -491,7 +490,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 		tunnel.EXPECT().
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{Header: &rpc.Header{}},
-			})),
+			}, mock_tunnel_rpc.EquateMetadataKV())),
 		clientStream.EXPECT().
 			RecvMsg(gomock.Any()).
 			DoAndReturn(func(m any) error {
@@ -539,7 +538,7 @@ func TestAttemptIsUnblockedOnTunnelHeaderSendError(t *testing.T) {
 		tunnel.EXPECT().
 			Send(matcher.ProtoEq(nil, &rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Header{Header: &rpc.Header{}},
-			})).
+			}, mock_tunnel_rpc.EquateMetadataKV())).
 			Return(io.EOF),
 	)
 

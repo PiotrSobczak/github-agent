@@ -153,7 +153,7 @@ func pipeClientIntoTunnel(tunnel grpc.BidiStreamingClient[rpc.ConnectRequest, rp
 	err = tunnel.Send(&rpc.ConnectRequest{
 		Msg: &rpc.ConnectRequest_Header{
 			Header: &rpc.Header{
-				Meta: grpctool.MetaToValuesMap(header),
+				Meta: rpc.MetaToMetadataKV(header),
 			},
 		},
 	})
@@ -171,7 +171,7 @@ func pipeClientIntoTunnel(tunnel grpc.BidiStreamingClient[rpc.ConnectRequest, rp
 			err = tunnel.Send(&rpc.ConnectRequest{
 				Msg: &rpc.ConnectRequest_Trailer{
 					Trailer: &rpc.Trailer{
-						Meta: grpctool.MetaToValuesMap(clientStream.Trailer()),
+						Meta: rpc.MetaToMetadataKV(clientStream.Trailer()),
 					},
 				},
 			})

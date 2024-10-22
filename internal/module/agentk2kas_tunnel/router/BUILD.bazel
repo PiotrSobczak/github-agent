@@ -55,7 +55,6 @@ go_custom_test(
     deps = [
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",
-        "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_modshared",

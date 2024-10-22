@@ -10,13 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -119,7 +116,7 @@ func TestRequestTimedOut(t *testing.T) {
 	})
 }
 
-func TestHandleIoError(t *testing.T) {
+func TestHandleIOError(t *testing.T) {
 	tests := []struct {
 		in       error
 		expected error
@@ -184,95 +181,6 @@ func TestStatusErrorFromContext(t *testing.T) {
 			assert.EqualError(t, err, tc.expectedMsg)
 		})
 	}
-}
-
-func TestValuesMapToMeta(t *testing.T) {
-	tests := []struct {
-		input          map[string]*prototool.HeaderValues
-		expectedOutput metadata.MD
-	}{
-		{
-			input:          nil,
-			expectedOutput: nil,
-		},
-		{
-			input:          map[string]*prototool.HeaderValues{},
-			expectedOutput: nil,
-		},
-		{
-			input: map[string]*prototool.HeaderValues{
-				"key1": {
-					Value: []string{"s1", "s2"},
-				},
-				"key2": {
-					Value: []string{},
-				},
-				"key3": {
-					Value: []string{"s3", "s4"},
-				},
-			},
-			expectedOutput: metadata.MD{
-				"key1": []string{"s1", "s2"},
-				"key2": []string{},
-				"key3": []string{"s3", "s4"},
-			},
-		},
-	}
-	for i, tc := range tests {
-		t.Run(strconv.Itoa(i), func(t *testing.T) {
-			meta := grpctool.ValuesMapToMeta(tc.input)
-			assert.Empty(t, cmp.Diff(tc.expectedOutput, meta))
-		})
-	}
-}
-
-func BenchmarkMetaToValuesMap(b *testing.B) {
-	md := metadata.MD{
-		"key1": []string{"s1", "s2"},
-		"key2": []string{},
-		"key3": []string{"s3", "s4"},
-		"key4": []string{"s3", "s4"},
-		"key5": []string{"s3", "s4"},
-		"key6": []string{"s3", "s4"},
-	}
-	var sink map[string]*prototool.HeaderValues
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		sink = grpctool.MetaToValuesMap(md)
-	}
-	_ = sink
-}
-
-func BenchmarkValuesMapToMeta(b *testing.B) {
-	input := map[string]*prototool.HeaderValues{
-		"key1": {
-			Value: []string{"s1", "s2"},
-		},
-		"key2": {
-			Value: []string{},
-		},
-		"key3": {
-			Value: []string{"s3", "s4"},
-		},
-		"key4": {
-			Value: []string{"s3", "s4"},
-		},
-		"key5": {
-			Value: []string{"s3", "s4"},
-		},
-		"key6": {
-			Value: []string{"s3", "s4"},
-		},
-	}
-	var sink metadata.MD
-
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		sink = grpctool.ValuesMapToMeta(input)
-	}
-	_ = sink
 }
 
 func TestGRPCHostWithPort(t *testing.T) {

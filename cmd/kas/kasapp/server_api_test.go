@@ -14,8 +14,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
@@ -130,8 +130,8 @@ func TestRemoveRandomPort(t *testing.T) {
 
 func TestRedisMarshalAndUnmarshal(t *testing.T) {
 	mIn := &rpc.GatewayResponse_Header{
-		Meta: map[string]*prototool.HeaderValues{
-			"key": {Value: []string{"1", "2"}},
+		Meta: []*rpc.MetadataKV{
+			mock_tunnel_rpc.NewMetadataKV("key", "1", "2"),
 		},
 	}
 	msg, err := redisProtoMarshal(mIn)
