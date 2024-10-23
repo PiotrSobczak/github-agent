@@ -49,7 +49,7 @@ Fields:
     - **version**: the version of the Kubernetes resource.
     - **resource**: the name of the Kubernetes resource.
     - **resourceVersion**: see [upstream API reference for `resourceVersion`](https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#resourceVersion).
-    - **allowWatchBooksmarks**: see [upstream API reference for `allowWatchBookmarks`](https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#allowWatchBookmarks).
+    - **allowWatchBookmarks**: see [upstream API reference for `allowWatchBookmarks`](https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#allowWatchBookmarks).
     - **sendInitialEvents**: see [upstream API reference for `sendInitialEvents`](https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#sendInitialEvents).
     - **fieldSelector**: see [upstream documentation for `fieldSelector`](https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/)
     - **labelSelector**: see [upstream documentation for `labelSelector`](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#list-and-watch-filtering)
@@ -106,7 +106,7 @@ watch events when they happen. A watch event has the following format:
 
 ```json
 {
-  "type": "event"
+  "type": "event",
   "watchId": "<watch-id>",
   "event": { ... },
 }
@@ -122,7 +122,7 @@ Example
 
 ```json
 {
-  "type": "event":
+  "type": "event",
   "watchId": "all-pods",
   "event": {
     "type": "ADDED",
