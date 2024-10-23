@@ -22,7 +22,7 @@ const (
 	reconcileProjectsMaxBackoff    = 5 * time.Minute
 	reconcileProjectsResetDuration = 10 * time.Minute
 	reconcileProjectsBackoffFactor = 2.0
-	reconcileProjectsJitter        = 1.0
+	reconcileProjectsJitter        = 5.0
 	projectAccessCacheTTL          = 5 * time.Minute
 	projectAccessCacheErrTTL       = 1 * time.Minute
 
@@ -56,7 +56,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		notifiedProjectsCounter: config.UsageTracker.RegisterUniqueCounter(fluxNotifiedProjectsCounterMetricName),
 		droppedCounter:          promDroppedCounter,
 		pollCfgFactory: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
-			reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter)),
+			reconcileProjectsInitBackoff,
+			reconcileProjectsMaxBackoff,
+			reconcileProjectsResetDuration,
+			reconcileProjectsBackoffFactor,
+			reconcileProjectsJitter,
+		)),
 		projectAccessClient: &projectAccessClient{
 			gitLabClient: config.GitLabClient,
 			projectAccessCache: cache.NewWithError[projectAccessCacheKey, bool](

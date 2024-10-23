@@ -45,7 +45,7 @@ const (
 	redisMaxBackoff      = 10 * time.Second
 	redisResetDuration   = 20 * time.Second
 	redisBackoffFactor   = 2.0
-	redisJitter          = 1.0
+	redisJitter          = 5.0
 
 	eventsRedisChannel = "kas_events"
 )

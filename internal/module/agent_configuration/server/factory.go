@@ -14,7 +14,7 @@ const (
 	getConfigurationMaxBackoff    = time.Minute
 	getConfigurationResetDuration = 2 * time.Minute
 	getConfigurationBackoffFactor = 2.0
-	getConfigurationJitter        = 1.0
+	getConfigurationJitter        = 5.0
 )
 
 type Factory struct {

@@ -172,5 +172,5 @@ func SetValue(target, value any) {
 }
 
 func NewPollConfig(interval time.Duration) retry.PollConfigFactory {
-	return retry.NewPollConfigFactory(interval, retry.NewExponentialBackoffFactory(time.Minute, time.Minute, time.Minute, 2, 1))
+	return retry.NewPollConfigFactory(interval, retry.NewExponentialBackoffFactory(time.Minute, time.Minute, time.Minute, 2, 5.0))
 }

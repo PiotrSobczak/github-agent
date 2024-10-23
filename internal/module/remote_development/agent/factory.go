@@ -22,7 +22,7 @@ const (
 	maxBackoff    = time.Minute
 	resetDuration = 2 * time.Minute
 	backoffFactor = 2.0
-	jitter        = 1.0
+	jitter        = 5.0
 
 	agentIDLabelSelector = "agent.gitlab.com/id"
 	reReconcileDuration  = 5 * time.Minute
