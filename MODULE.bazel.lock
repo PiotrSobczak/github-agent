@@ -3112,7 +3112,7 @@
     },
     "@@rules_rust~//rust:extensions.bzl%rust": {
       "general": {
-        "bzlTransitiveDigest": "lRLzLdaWGwvBiC5AIGKi8hCc3fetRQK3bdMohvXS+oo=",
+        "bzlTransitiveDigest": "pw/AI1e0OO3g2RTlFiDKHw1KqOubSAxNxeA69OzNz5g=",
         "usagesDigest": "NdRlK3VAWziNngvGI/L5ZlYt0dQKHyo20r++0i/MOwM=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},

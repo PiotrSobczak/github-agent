@@ -13,11 +13,11 @@ import (
 )
 
 type stacktraceCollector struct {
-	log          *slog.Logger
-	hub          *sentry.Hub
-	interval     time.Duration
-	start        time.Time
-	k8sProxyPath []byte
+	log               *slog.Logger
+	hub               *sentry.Hub
+	interval          time.Duration
+	start             time.Time
+	excludeWithFrames [][]byte
 }
 
 func startStacktraceCollector(log *slog.Logger, hub *sentry.Hub, interval time.Duration) {
@@ -28,14 +28,18 @@ func startStacktraceCollector(log *slog.Logger, hub *sentry.Hub, interval time.D
 		// should be unique enough already.
 		gomodPath = buildInfo.Main.Path
 	}
-	k8sProxyPath := path.Join(gomodPath, "internal/module/kubernetes_api/server.(*kubernetesAPIProxy).proxy")
-
 	s := &stacktraceCollector{
-		log:          log,
-		hub:          hub,
-		interval:     interval,
-		start:        time.Now().UTC(),
-		k8sProxyPath: []byte(k8sProxyPath),
+		log:      log,
+		hub:      hub,
+		interval: interval,
+		start:    time.Now().UTC(),
+		excludeWithFrames: [][]byte{
+			// Kubernetes API server proxying a request
+			[]byte(path.Join(gomodPath, "internal/module/kubernetes_api/server.(*kubernetesAPIProxy).proxy")),
+			// Private API server proxying a request. This may be a request coming from another kas instance, so
+			// the "Kubernetes API server proxying a request" frame may not be present.
+			[]byte(path.Join(gomodPath, "internal/tunnel/tunserver.(*TunnelImpl).forwardStream")),
+		},
 	}
 	s.Start()
 }
@@ -51,13 +55,19 @@ func (s *stacktraceCollector) capture() {
 	_ = pprof.Lookup("goroutine").WriteTo(&b, 1)
 	goroutines := b.Bytes()
 
-	if bytes.Contains(goroutines, s.k8sProxyPath) {
-		s.log.Debug("Captured goroutines that contained frames of the Kubernetes API proxy module which are expected. Not sending goroutines to Sentry")
-		return
+	for _, frame := range s.excludeWithFrames {
+		if bytes.Contains(goroutines, frame) {
+			s.log.Debug("Captured goroutines that contain an excluded frame. Not sending goroutines to Sentry",
+				slog.String("frame", string(frame)))
+			return
+		}
 	}
 
 	delayedBySec := time.Since(s.start) / time.Second
-	s.log.Warn("Capturing goroutines because of delayed shutdown", slog.Time("start", s.start), slog.Int64("delayed_by_sec", int64(delayedBySec)))
+	s.log.Warn("Capturing goroutines because of delayed shutdown",
+		slog.Time("start", s.start),
+		slog.Int64("delayed_by_sec", int64(delayedBySec)),
+	)
 
 	e := sentry.NewEvent()
 	e.Level = sentry.LevelWarning
