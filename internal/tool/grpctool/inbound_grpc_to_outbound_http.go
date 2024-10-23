@@ -252,7 +252,7 @@ func (x *InboundGRPCToOutboundHTTP) sendResponseHeaderAndBody(inbound InboundGRP
 				Response: &prototool.HttpResponse{
 					StatusCode: int32(resp.StatusCode), //nolint: gosec
 					Status:     resp.Status,
-					Header:     prototool.HTTPHeaderToValuesMap(resp.Header),
+					Header:     prototool.HTTPHeaderToHeaderKV(resp.Header),
 				},
 			},
 		},

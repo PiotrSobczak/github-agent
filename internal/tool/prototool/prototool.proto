@@ -7,8 +7,34 @@ package gitlab.agent.prototool;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool";
 import "buf/validate/validate.proto";
 
+// NOTE: HeaderValues and HeaderKV use bytes for values because HTTP
+// allows binary values in header values.
+// See https://www.rfc-editor.org/rfc/rfc9110.html#name-field-values.
+// keys are bytes too because we don't need to pay the price of "is UTF-8?" validation, we run manual
+// and more strict validation instead.
+
 message HeaderValues {
-  repeated string value = 1 [(buf.validate.field).repeated.items.string.min_bytes = 1];
+  // At least one item, but it can be empty.
+  repeated bytes value = 1 [
+    (buf.validate.field).repeated.min_items = 1
+
+    // TODO add validation here once the bytes.matches works as required. See https://github.com/bufbuild/protovalidate/issues/268.
+    // This is not an issue because stdlib's HTTP server drops headers with invalid names and filters out invalid
+    // bytes from header values.
+
+    // See https://github.com/golang/go/blob/go1.23.2/src/net/http/header.go#L198-L204
+    // See https://github.com/golang/go/blob/go1.23.2/src/net/http/header.go#L206-L207.
+
+//    (buf.validate.field).repeated.items.bytes.pattern = "^[^\\x00-\\x08\\x0A-\\x1F\\x7F]*$"
+  ];
+}
+
+// This is a map<> key-value entry as a message.
+// We don't use map<> because we want key as bytes, which is not allowed in map<>.
+// See https://protobuf.dev/programming-guides/proto3/#backwards
+message HeaderKV {
+  bytes key = 1 [(buf.validate.field).bytes.pattern = "^:?[0-9a-zA-Z!#$%&'*+-.^_|~`]+$"];
+  HeaderValues value = 2 [(buf.validate.field).required = true];
 }
 
 // Query parameters.
@@ -20,7 +46,7 @@ message HttpRequest {
   // HTTP method.
   string method = 1 [(buf.validate.field).string.min_bytes = 1];
   // HTTP header.
-  map<string, HeaderValues> header = 2;
+  repeated HeaderKV header = 2;
   // URL path. Should start with a slash.
   string url_path = 3 [(buf.validate.field).string.min_bytes = 1];
   // query is the URL query part without the leading question mark.
@@ -33,5 +59,5 @@ message HttpResponse {
   // HTTP status message.
   string status = 2;
   // HTTP header.
-  map<string, HeaderValues> header = 3;
+  repeated HeaderKV header = 3;
 }

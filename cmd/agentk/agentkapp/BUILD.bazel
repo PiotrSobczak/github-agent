@@ -119,6 +119,7 @@ go_custom_test(
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_gitlab_access",
         "//internal/tool/testing/mock_modagent",
+        "//internal/tool/testing/mock_prototool",
         "//internal/tool/testing/mock_rpc",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",

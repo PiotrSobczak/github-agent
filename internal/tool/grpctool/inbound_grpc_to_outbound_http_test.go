@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -77,11 +78,7 @@ func TestGRPC2HTTP_HappyPath(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "OK!",
-						Header: map[string]*prototool.HeaderValues{
-							"x1": {
-								Value: []string{"a1", "a2"},
-							},
-						},
+						Header:     respHeaderKV(),
 					},
 				},
 			},
@@ -110,10 +107,8 @@ func TestGRPC2HTTP_HappyPath(t *testing.T) {
 			Resp: &http.Response{
 				Status:     "OK!",
 				StatusCode: http.StatusOK,
-				Header: http.Header{
-					"x1": []string{"a1", "a2"},
-				},
-				Body: io.NopCloser(strings.NewReader(responseBodyData)),
+				Header:     respHTTPHeader(),
+				Body:       io.NopCloser(strings.NewReader(responseBodyData)),
 			},
 		}, nil
 	})
@@ -150,11 +145,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "OK!",
-						Header: map[string]*prototool.HeaderValues{
-							"x1": {
-								Value: []string{"a1", "a2"},
-							},
-						},
+						Header:     respHeaderKV(),
 					},
 				},
 			},
@@ -167,7 +158,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
+		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform(), mock_prototool.EquateHeaderKV()))
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err
@@ -177,10 +168,8 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 			Resp: &http.Response{
 				Status:     "OK!",
 				StatusCode: http.StatusOK,
-				Header: http.Header{
-					"x1": []string{"a1", "a2"},
-				},
-				Body: io.NopCloser(bytes.NewReader(nil)),
+				Header:     respHTTPHeader(),
+				Body:       io.NopCloser(bytes.NewReader(nil)),
 			},
 		}, nil
 	})
@@ -249,11 +238,7 @@ func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusSwitchingProtocols,
 						Status:     "OK!",
-						Header: map[string]*prototool.HeaderValues{
-							"x1": {
-								Value: []string{"a1", "a2"},
-							},
-						},
+						Header:     respHeaderKV(),
 					},
 				},
 			},
@@ -289,10 +274,8 @@ func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 			Resp: &http.Response{
 				Status:     "OK!",
 				StatusCode: http.StatusSwitchingProtocols,
-				Header: http.Header{
-					"x1": []string{"a1", "a2"},
-				},
-				Body: io.NopCloser(strings.NewReader(responseBodyData)),
+				Header:     respHTTPHeader(),
+				Body:       io.NopCloser(strings.NewReader(responseBodyData)),
 			},
 			UpgradeConn: conn,
 			ConnReader:  bufio.NewReader(strings.NewReader(responseUpgradeBodyData)),
@@ -333,11 +316,7 @@ func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusSwitchingProtocols,
 						Status:     "OK!",
-						Header: map[string]*prototool.HeaderValues{
-							"x1": {
-								Value: []string{"a1", "a2"},
-							},
-						},
+						Header:     respHeaderKV(),
 					},
 				},
 			},
@@ -360,10 +339,8 @@ func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 			Resp: &http.Response{
 				Status:     "OK!",
 				StatusCode: http.StatusSwitchingProtocols,
-				Header: http.Header{
-					"x1": []string{"a1", "a2"},
-				},
-				Body: io.NopCloser(bytes.NewReader(nil)),
+				Header:     respHTTPHeader(),
+				Body:       io.NopCloser(bytes.NewReader(nil)),
 			},
 			UpgradeConn: conn,
 			ConnReader:  bufio.NewReader(bytes.NewReader(nil)),
@@ -709,10 +686,10 @@ func sendHeader() *grpctool.HttpRequest_Header {
 	return &grpctool.HttpRequest_Header{
 		Request: &prototool.HttpRequest{
 			Method: "BOOM",
-			Header: map[string]*prototool.HeaderValues{
-				"cxv": {
-					Value: []string{"xx"},
-				},
+			Header: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("Req-Normal", "value"),
+				mock_prototool.NewHeaderKV("Req-Empty", ""),
+				mock_prototool.NewHeaderKV("Req-Binary", "\xFF"),
 			},
 			UrlPath: "/asd/asd/asd",
 			Query: map[string]*prototool.QueryValues{
@@ -730,13 +707,27 @@ func sendHeader() *grpctool.HttpRequest_Header {
 
 func sendUpgradeHeader() *grpctool.HttpRequest_Header {
 	sh := sendHeader()
-	sh.Request.Header[httpz.UpgradeHeader] = &prototool.HeaderValues{
-		Value: []string{"a"},
-	}
-	sh.Request.Header[httpz.ConnectionHeader] = &prototool.HeaderValues{
-		Value: []string{"upgrade"},
-	}
+	sh.Request.Header = append(sh.Request.Header,
+		mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "a"),
+		mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
+	)
 	return sh
+}
+
+func respHeaderKV() []*prototool.HeaderKV {
+	return []*prototool.HeaderKV{
+		mock_prototool.NewHeaderKV("Resp-Normal", "a1", "a2"),
+		mock_prototool.NewHeaderKV("Resp-Empty", ""),
+		mock_prototool.NewHeaderKV("Resp-Binary", "\xFF"),
+	}
+}
+
+func respHTTPHeader() http.Header {
+	return http.Header{
+		"Resp-Normal": []string{"a1", "a2"},
+		"Resp-Empty":  []string{""},
+		"Resp-Binary": []string{"\xFF"},
+	}
 }
 
 func mockRecvStream(server *mock_rpc.MockInboundGRPCToOutboundHTTPStream[grpctool.HttpResponse], eof bool, msgs ...proto.Message) []any {
@@ -760,7 +751,7 @@ func mockSendStream(t *testing.T, server *mock_rpc.MockInboundGRPCToOutboundHTTP
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
-			Send(matcher.ProtoEq(t, msg))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
 		res = append(res, call)
 	}
 	return res
