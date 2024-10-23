@@ -21,6 +21,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab_access"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
@@ -56,13 +57,9 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodPost,
-						Header: map[string]*prototool.HeaderValues{
-							"Req-Header": {
-								Value: []string{"x1", "x2"},
-							},
-							"Content-Type": {
-								Value: []string{"text/plain"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("Req-Header", "x1", "x2"),
+							mock_prototool.NewHeaderKV("Content-Type", "text/plain"),
 						},
 						UrlPath: urlPath,
 						Query: map[string]*prototool.QueryValues{
@@ -95,10 +92,8 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Header: map[string]*prototool.HeaderValues{
-							"Resp-Header": {
-								Value: []string{"a1", "a2"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("Resp-Header", "a1", "a2"),
 						},
 					},
 				},
@@ -285,7 +280,7 @@ func mockSendStream(t *testing.T, client *mock_gitlab_access.MockGitlabAccess_Ma
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
 		res = append(res, call)
 	}
 	streamDone := make(chan struct{})

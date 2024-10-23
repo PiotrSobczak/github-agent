@@ -8,7 +8,7 @@ import (
 )
 
 func (x *HttpRequest) HTTPHeader() http.Header {
-	return ValuesMapToHTTPHeader(x.Header)
+	return HeaderKVToHTTPHeader(x.Header)
 }
 
 func (x *HttpRequest) URLQuery() url.Values {
@@ -16,9 +16,15 @@ func (x *HttpRequest) URLQuery() url.Values {
 }
 
 func (x *HttpRequest) IsUpgrade() bool {
-	return x.Header[httpz.UpgradeHeader] != nil
+	for _, kv := range x.Header {
+		// According to bytes.Equal(), this doesn't allocate.
+		if string(kv.Key) == httpz.UpgradeHeader {
+			return true
+		}
+	}
+	return false
 }
 
 func (x *HttpResponse) HTTPHeader() http.Header {
-	return ValuesMapToHTTPHeader(x.Header)
+	return HeaderKVToHTTPHeader(x.Header)
 }

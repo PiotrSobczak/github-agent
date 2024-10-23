@@ -32,6 +32,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
@@ -746,22 +747,12 @@ func TestProxy_StatusResponses(t *testing.T) {
 
 	req := &prototool.HttpRequest{
 		Method: http.MethodPost,
-		Header: map[string]*prototool.HeaderValues{
-			"Accept-Encoding": { // added by the Go client
-				Value: []string{"gzip"},
-			},
-			httpz.UserAgentHeader: {
-				Value: []string{"test-agent"},
-			},
-			"Content-Length": { // added by the Go client
-				Value: []string{strconv.Itoa(len(requestPayload))},
-			},
-			httpz.ViaHeader: {
-				Value: []string{"gRPC/1.0 sv1"},
-			},
-			httpz.OriginHeader: {
-				Value: []string{"kas.gitlab.example.com"},
-			},
+		Header: []*prototool.HeaderKV{
+			mock_prototool.NewHeaderKV("Accept-Encoding", "gzip"), // added by the Go client
+			mock_prototool.NewHeaderKV(httpz.UserAgentHeader, "test-agent"),
+			mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
+			mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
+			mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
 		},
 		UrlPath: requestPath,
 		Query: map[string]*prototool.QueryValues{
@@ -792,13 +783,9 @@ func TestProxy_StatusResponses(t *testing.T) {
 			response: &prototool.HttpResponse{
 				StatusCode: int32(status),
 				Status:     http.StatusText(status),
-				Header: map[string]*prototool.HeaderValues{
-					"Date": {
-						Value: []string{"NOW!"},
-					},
-					"Location": {
-						Value: []string{"https://example.com/"},
-					},
+				Header: []*prototool.HeaderKV{
+					mock_prototool.NewHeaderKV("Date", "NOW!"),
+					mock_prototool.NewHeaderKV("Location", "https://example.com/"),
 				},
 			},
 			expectedErr: "redirects are not allowed",
@@ -832,13 +819,9 @@ func TestProxy_StatusResponses(t *testing.T) {
 			response: &prototool.HttpResponse{
 				StatusCode: http.StatusOK,
 				Status:     http.StatusText(http.StatusOK),
-				Header: map[string]*prototool.HeaderValues{
-					"Date": {
-						Value: []string{"NOW!"},
-					},
-					httpz.ContentTypeHeader: {
-						Value: contentType,
-					},
+				Header: []*prototool.HeaderKV{
+					mock_prototool.NewHeaderKV("Date", "NOW!"),
+					mock_prototool.NewHeaderKV(httpz.ContentTypeHeader, contentType...),
 				},
 			},
 			expectedErr: errMsg,
@@ -1129,25 +1112,13 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodPost,
-						Header: map[string]*prototool.HeaderValues{
-							"Req-Header": {
-								Value: []string{"x1", "x2"},
-							},
-							"Accept-Encoding": { // added by the Go client
-								Value: []string{"gzip"},
-							},
-							httpz.UserAgentHeader: {
-								Value: []string{"test-agent"},
-							},
-							"Content-Length": { // added by the Go client
-								Value: []string{strconv.Itoa(len(requestPayload))},
-							},
-							httpz.ViaHeader: {
-								Value: []string{"gRPC/1.0 sv1"},
-							},
-							httpz.OriginHeader: {
-								Value: []string{"kas.gitlab.example.com"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("Req-Header", "x1", "x2"),
+							mock_prototool.NewHeaderKV("Accept-Encoding", "gzip"), // added by the Go client
+							mock_prototool.NewHeaderKV(httpz.UserAgentHeader, "test-agent"),
+							mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
+							mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
+							mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
 						},
 						UrlPath: requestPath,
 						Query: map[string]*prototool.QueryValues{
@@ -1181,23 +1152,13 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Header: map[string]*prototool.HeaderValues{
-							"Resp-Header": {
-								Value: []string{"a1", "a2"},
-							},
-							"Content-Type": {
-								Value: []string{"application/json; encoding=utf-8"},
-							},
-							"Date": {
-								Value: []string{"NOW!"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("Resp-Header", "a1", "a2"),
+							mock_prototool.NewHeaderKV("Content-Type", "application/json; encoding=utf-8"),
+							mock_prototool.NewHeaderKV("Date", "NOW!"),
 							// These headers are CORS headers and are being removed by the proxy
-							httpz.AccessControlMaxAgeHeader: {
-								Value: []string{"42"},
-							},
-							httpz.SetCookieHeader: {
-								Value: []string{"key=val"},
-							},
+							mock_prototool.NewHeaderKV(httpz.AccessControlMaxAgeHeader, "42"),
+							mock_prototool.NewHeaderKV(httpz.SetCookieHeader, "key=val"),
 						},
 					},
 				},
@@ -1447,7 +1408,7 @@ func mockSendStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
 		res = append(res, call)
 	}
 	res = append(res, client.EXPECT().CloseSend())

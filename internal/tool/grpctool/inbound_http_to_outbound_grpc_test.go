@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_kubernetes_api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
@@ -45,11 +46,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.HeaderValues{
-								"Resp-Header": {
-									Value: []string{"x1", "x2"},
-								},
-							},
+							Header:     respHeaderKV(),
 						},
 					},
 				},
@@ -61,9 +58,7 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 			WriteHeader(http.StatusOK).
 			Do(func(status int) {
 				// when WriteHeader is called, headers should have been set already
-				assert.Equal(t, http.Header{
-					"Resp-Header": []string{"x1", "x2"},
-				}, wh)
+				assert.Equal(t, respHTTPHeader(), wh)
 			}),
 		w.EXPECT().
 			Flush(),
@@ -116,17 +111,11 @@ func TestHTTP2GRPC_Upgrade_HappyPath(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusSwitchingProtocols,
 							Status:     http.StatusText(http.StatusSwitchingProtocols),
-							Header: map[string]*prototool.HeaderValues{
-								"Resp-Header": {
-									Value: []string{"x1", "x2"},
-								},
-								httpz.UpgradeHeader: {
-									Value: []string{"http/x"},
-								},
-								httpz.ConnectionHeader: {
-									Value: []string{"upgrade"},
-								},
-							},
+							Header: append(
+								respHeaderKV(),
+								mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "http/x"),
+								mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
+							),
 						},
 					},
 				},
@@ -138,11 +127,10 @@ func TestHTTP2GRPC_Upgrade_HappyPath(t *testing.T) {
 			WriteHeader(http.StatusSwitchingProtocols).
 			Do(func(status int) {
 				// when WriteHeader is called, headers should have been set already
-				assert.Equal(t, http.Header{
-					"Resp-Header":          []string{"x1", "x2"},
-					httpz.UpgradeHeader:    []string{"http/x"},
-					httpz.ConnectionHeader: []string{"upgrade"},
-				}, wh)
+				expected := respHTTPHeader()
+				expected[httpz.UpgradeHeader] = []string{"http/x"}
+				expected[httpz.ConnectionHeader] = []string{"upgrade"}
+				assert.Equal(t, expected, wh)
 			}),
 		mrClient.EXPECT().
 			RecvMsg(gomock.Any()).
@@ -271,13 +259,9 @@ func TestHTTP2GRPC_Upgrade_InboundConnectionBreak(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusSwitchingProtocols,
 							Status:     http.StatusText(http.StatusSwitchingProtocols),
-							Header: map[string]*prototool.HeaderValues{
-								httpz.UpgradeHeader: {
-									Value: []string{"http/x"},
-								},
-								httpz.ConnectionHeader: {
-									Value: []string{"upgrade"},
-								},
+							Header: []*prototool.HeaderKV{
+								mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "http/x"),
+								mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
 							},
 						},
 					},
@@ -355,16 +339,10 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method: http.MethodGet,
-						Header: map[string]*prototool.HeaderValues{
-							"A": {
-								Value: []string{"a1", "a2"},
-							},
-							httpz.UpgradeHeader: {
-								Value: []string{"http/x"},
-							},
-							httpz.ConnectionHeader: {
-								Value: []string{"upgrade"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("A", "a1", "a2"),
+							mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "http/x"),
+							mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
 						},
 						UrlPath: requestPath,
 						Query: map[string]*prototool.QueryValues{
@@ -400,11 +378,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.HeaderValues{
-								"Resp-Header": {
-									Value: []string{"x1", "x2"},
-								},
-							},
+							Header:     respHeaderKV(),
 						},
 					},
 				},
@@ -416,9 +390,7 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 			WriteHeader(http.StatusOK).
 			Do(func(status int) {
 				// when WriteHeader is called, headers should have been set already
-				assert.Equal(t, http.Header{
-					"Resp-Header": []string{"x1", "x2"},
-				}, wh)
+				assert.Equal(t, respHTTPHeader(), wh)
 			}),
 		w.EXPECT().
 			Flush(),
@@ -475,11 +447,7 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.HeaderValues{
-								"Resp-Header": {
-									Value: []string{"x1", "x2"},
-								},
-							},
+							Header:     respHeaderKV(),
 						},
 					},
 				},
@@ -491,9 +459,7 @@ func TestHTTP2GRPC_ErrorAfterHeaderWritten(t *testing.T) {
 			WriteHeader(http.StatusOK).
 			Do(func(status int) {
 				// when WriteHeader is called, headers should have been set already
-				assert.Equal(t, http.Header{
-					"Resp-Header": []string{"x1", "x2"},
-				}, wh)
+				assert.Equal(t, respHTTPHeader(), wh)
 			}),
 		w.EXPECT().
 			Flush(),
@@ -523,11 +489,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 						Response: &prototool.HttpResponse{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Header: map[string]*prototool.HeaderValues{
-								"Resp-Header": {
-									Value: []string{"x1", "x2"},
-								},
-							},
+							Header:     respHeaderKV(),
 						},
 					},
 				},
@@ -539,9 +501,7 @@ func TestHTTP2GRPC_ErrorAfterBodyWritten(t *testing.T) {
 			WriteHeader(http.StatusOK).
 			Do(func(status int) {
 				// when WriteHeader is called, headers should have been set already
-				assert.Equal(t, http.Header{
-					"Resp-Header": []string{"x1", "x2"},
-				}, wh)
+				assert.Equal(t, respHTTPHeader(), wh)
 			}),
 		w.EXPECT().
 			Flush(),
@@ -621,18 +581,14 @@ func mergeHeaders(outboundResponse, inboundResponse http.Header) {
 func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, headerExtra proto.Message, isUpgrade bool) []any {
 	extra, err := anypb.New(headerExtra)
 	require.NoError(t, err)
-	header := map[string]*prototool.HeaderValues{
-		"A": {
-			Value: []string{"a1", "a2"},
-		},
+	header := []*prototool.HeaderKV{
+		mock_prototool.NewHeaderKV("A", "a1", "a2"),
 	}
 	if isUpgrade {
-		header[httpz.UpgradeHeader] = &prototool.HeaderValues{
-			Value: []string{"http/x"},
-		}
-		header[httpz.ConnectionHeader] = &prototool.HeaderValues{
-			Value: []string{"upgrade"},
-		}
+		header = append(header,
+			mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "http/x"),
+			mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
+		)
 	}
 	contentLength := int64(len(requestBodyData))
 	return mockSendHTTP2GRPCStream(t, mrClient, !isUpgrade,
@@ -673,7 +629,7 @@ func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKuber
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
 		res = append(res, call)
 	}
 	if close {

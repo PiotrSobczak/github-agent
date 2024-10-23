@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
@@ -55,7 +56,7 @@ func TestMakeRequest(t *testing.T) {
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
 						Method:  httpMethod,
-						Header:  prototool.HTTPHeaderToValuesMap(header),
+						Header:  prototool.HTTPHeaderToHeaderKV(header),
 						UrlPath: urlPath,
 						Query:   prototool.URLValuesToValuesMap(query),
 					},
@@ -91,19 +92,11 @@ func TestMakeRequest(t *testing.T) {
 					Response: &prototool.HttpResponse{
 						StatusCode: http.StatusOK,
 						Status:     "200 OK",
-						Header: map[string]*prototool.HeaderValues{
-							"Content-Length": {
-								Value: []string{"13"},
-							},
-							"Content-Type": {
-								Value: []string{"text/plain; charset=utf-8"},
-							},
-							"Date": {
-								Value: []string{"no date"},
-							},
-							"Resp": {
-								Value: []string{"r1", "r2"},
-							},
+						Header: []*prototool.HeaderKV{
+							mock_prototool.NewHeaderKV("Content-Length", "13"),
+							mock_prototool.NewHeaderKV("Content-Type", "text/plain; charset=utf-8"),
+							mock_prototool.NewHeaderKV("Date", "no date"),
+							mock_prototool.NewHeaderKV("Resp", "r1", "r2"),
 						},
 					},
 				},
@@ -158,7 +151,7 @@ func mockSendStream(t *testing.T, server *mock_rpc.MockGitlabAccess_MakeRequestS
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
-			Send(matcher.ProtoEq(t, msg))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
 		res = append(res, call)
 	}
 	return res
