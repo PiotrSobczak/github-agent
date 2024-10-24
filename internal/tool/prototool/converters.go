@@ -20,7 +20,7 @@ func URLValuesToQueryKV(from url.Values) map[string]*QueryValues {
 	return res
 }
 
-func ValuesMapToURLValues(from map[string]*QueryValues) url.Values {
+func QueryKVToURLValues(from map[string]*QueryValues) url.Values {
 	query := make(url.Values, len(from))
 	for key, val := range from {
 		query[key] = val.Value
