@@ -158,7 +158,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform(), mock_prototool.EquateHeaderKV()))
+		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform(), mock_prototool.Equate()))
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err
@@ -751,7 +751,7 @@ func mockSendStream(t *testing.T, server *mock_rpc.MockInboundGRPCToOutboundHTTP
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
 		res = append(res, call)
 	}
 	return res

@@ -280,7 +280,7 @@ func mockSendStream(t *testing.T, client *mock_gitlab_access.MockGitlabAccess_Ma
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
 		res = append(res, call)
 	}
 	streamDone := make(chan struct{})
