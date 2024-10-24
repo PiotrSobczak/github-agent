@@ -4,11 +4,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"reflect"
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -154,17 +156,20 @@ func AgentInfoObj() *api.AgentInfo {
 }
 
 func RecvMsg(value any) func(any) error {
+	validateProto(value)
 	return func(msg any) error {
 		SetValue(msg, value)
 		return nil
 	}
 }
 
-// SetValue sets target to value.
+// SetValue sets target to value with special handling for proto.Message.
 // target must be a pointer. i.e. *blaProtoMsgType
 // value must be of the same type as target.
 func SetValue(target, value any) {
 	if targetMsg, ok := target.(proto.Message); ok {
+		validateProto(value)
+		proto.Reset(targetMsg)                        // Emulate proto.Unmarshal() - it resets the message before assigning fields.
 		proto.Merge(targetMsg, value.(proto.Message)) // proto messages cannot be just copied
 	} else {
 		reflect.ValueOf(target).Elem().Set(reflect.ValueOf(value).Elem())
@@ -173,4 +178,19 @@ func SetValue(target, value any) {
 
 func NewPollConfig(interval time.Duration) retry.PollConfigFactory {
 	return retry.NewPollConfigFactory(interval, retry.NewExponentialBackoffFactory(time.Minute, time.Minute, time.Minute, 2, 5.0))
+}
+
+func validateProto(value any) {
+	targetMsg, ok := value.(proto.Message)
+	if !ok {
+		return
+	}
+	err := protovalidate.Validate(targetMsg)
+	if err != nil {
+		panic(fmt.Sprintf("validation failed for message %T: %v", targetMsg, err))
+	}
+	_, err = proto.Marshal(targetMsg)
+	if err != nil {
+		panic(fmt.Sprintf("proto.Marshal failed for message %T: %v", targetMsg, err))
+	}
 }

@@ -6,9 +6,12 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
 )
 
@@ -24,6 +27,7 @@ var (
 // - are v2 protobuf messages (i.e. implement "google.golang.org/protobuf/proto".Message).
 // - have fields of the above types.
 // See https://blog.golang.org/protobuf-apiv2 for v1 vs v2 details.
+// t may be nil
 func ProtoEq(t *testing.T, msg any, opts ...cmp.Option) gomock.Matcher {
 	o := []cmp.Option{protocmp.Transform()}
 	o = append(o, opts...)
@@ -42,13 +46,9 @@ func ErrorIs(expectedError error) gomock.Matcher {
 	}
 }
 
-//func K8sObjectEq(t *testing.T, obj any, opts ...cmp.Option) gomock.Matcher {
-//	o := []cmp.Option{kube_testing.TransformToUnstructured(), cmpopts.EquateEmpty()}
-//	o = append(o, opts...)
-//	return Cmp(t, obj, o...)
-//}
-
+// t may be nil
 func Cmp(t *testing.T, expected any, opts ...cmp.Option) gomock.Matcher {
+	validateProto(t, expected)
 	return &cmpMatcher{
 		t:        t,
 		expected: expected,
@@ -57,17 +57,17 @@ func Cmp(t *testing.T, expected any, opts ...cmp.Option) gomock.Matcher {
 }
 
 type cmpMatcher struct {
-	t        *testing.T
+	t        *testing.T // may be nil
 	expected any
 	options  []cmp.Option
 }
 
 func (e cmpMatcher) Matches(x any) bool {
-	equal := cmp.Equal(e.expected, x, e.options...)
-	if !equal && e.t != nil {
-		e.t.Log(cmp.Diff(e.expected, x, e.options...))
+	diff := cmp.Diff(e.expected, x, e.options...)
+	if diff != "" && e.t != nil {
+		e.t.Log(diff)
 	}
-	return equal
+	return diff == ""
 }
 
 func (e cmpMatcher) String() string {
@@ -180,4 +180,28 @@ func (o *doMatch[V]) Matches(x any) bool {
 // String describes what matcher matches.
 func (o *doMatch[V]) String() string {
 	return fmt.Sprintf("is matched to %v", o.x)
+}
+
+// t may be nil
+func validateProto(t *testing.T, value any) {
+	targetMsg, ok := value.(proto.Message)
+	if !ok {
+		return
+	}
+	err := protovalidate.Validate(targetMsg)
+	if err != nil {
+		if t != nil {
+			require.NoErrorf(t, err, "validation failed for message: %T", targetMsg)
+		} else {
+			panic(err)
+		}
+	}
+	_, err = proto.Marshal(targetMsg)
+	if err != nil {
+		if t != nil {
+			require.NoErrorf(t, err, "proto.Marshal failed for message: %T", targetMsg)
+		} else {
+			panic(err)
+		}
+	}
 }
