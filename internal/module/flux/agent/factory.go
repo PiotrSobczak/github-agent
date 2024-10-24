@@ -36,7 +36,7 @@ const (
 	reconcileProjectsMaxBackoff    = 5 * time.Minute
 	reconcileProjectsResetDuration = 10 * time.Minute
 	reconcileProjectsBackoffFactor = 2.0
-	reconcileProjectsJitter        = 1.0
+	reconcileProjectsJitter        = 5.0
 )
 
 var (
@@ -121,8 +121,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 					agentID,
 					rpc.NewGitLabFluxClient(config.KASConn),
 					retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
-						reconcileProjectsInitBackoff, reconcileProjectsMaxBackoff, reconcileProjectsResetDuration, reconcileProjectsBackoffFactor, reconcileProjectsJitter),
-					),
+						reconcileProjectsInitBackoff,
+						reconcileProjectsMaxBackoff,
+						reconcileProjectsResetDuration,
+						reconcileProjectsBackoffFactor,
+						reconcileProjectsJitter,
+					)),
 					receiverIndexer,
 					rt,
 				)

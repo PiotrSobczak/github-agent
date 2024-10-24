@@ -25,7 +25,7 @@ const (
 	connectionMaxBackoff    = 20 * time.Second
 	connectionResetDuration = 25 * time.Second
 	connectionBackoffFactor = 1.6
-	connectionJitter        = 0.2
+	connectionJitter        = 5.0
 )
 
 type Factory struct {

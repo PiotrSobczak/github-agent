@@ -94,7 +94,7 @@ const (
 	routingMaxBackoff        = 1 * time.Second
 	routingResetDuration     = 10 * time.Second
 	routingBackoffFactor     = 2.0
-	routingJitter            = 1.0
+	routingJitter            = 5.0
 	routingTunnelFindTimeout = 20 * time.Second
 	routingCachePeriod       = 5 * time.Minute
 	routingTryNewKASInterval = 10 * time.Millisecond

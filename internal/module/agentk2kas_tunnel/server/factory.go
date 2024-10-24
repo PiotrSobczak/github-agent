@@ -15,7 +15,7 @@ const (
 	getAgentInfoMaxBackoff    = 5 * time.Minute
 	getAgentInfoResetDuration = 10 * time.Minute
 	getAgentInfoBackoffFactor = 2.0
-	getAgentInfoJitter        = 1.0
+	getAgentInfoJitter        = 5.0
 )
 
 type Factory struct {

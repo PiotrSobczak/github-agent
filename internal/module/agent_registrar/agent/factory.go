@@ -15,7 +15,7 @@ const (
 	registerMaxBackoff    = 5 * time.Minute
 	registerResetDuration = 10 * time.Minute
 	registerBackoffFactor = 2.0
-	registerJitter        = 1.0
+	registerJitter        = 5.0
 )
 
 type Factory struct {

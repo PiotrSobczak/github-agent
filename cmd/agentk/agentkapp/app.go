@@ -101,14 +101,14 @@ const (
 	getConfigurationMaxBackoff    = 5 * time.Minute
 	getConfigurationResetDuration = 10 * time.Minute
 	getConfigurationBackoffFactor = 2.0
-	getConfigurationJitter        = 1.0
+	getConfigurationJitter        = 5.0
 
 	routingAttemptInterval      = 50 * time.Millisecond
 	routingInitBackoff          = 100 * time.Millisecond
 	routingMaxBackoff           = 1 * time.Second
 	routingResetDuration        = 10 * time.Second
 	routingBackoffFactor        = 2.0
-	routingJitter               = 1.0
+	routingJitter               = 5.0
 	routingTunnelFindTimeout    = 20 * time.Second
 	routingTryNewAgentkInterval = 10 * time.Millisecond
 )
