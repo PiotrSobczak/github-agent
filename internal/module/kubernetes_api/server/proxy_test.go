@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -59,8 +60,6 @@ const (
 	requestPath         = "/api/bla"
 	requestPayload      = "asdfndaskjfadsbfjsadhvfjhavfjasvf"
 	responsePayload     = `{"key":"value"}`
-	queryParamValue     = "query-param-value with a space"
-	queryParamName      = "q with a space"
 )
 
 var (
@@ -69,7 +68,20 @@ var (
 		"17.11", "17.10", "17.9", "17.8", "17.7", "17.6", "17.5", "17.4", "17.3", "17.2", "17.1", "17.0",
 		"16.11", "16.10", "16.9", "16.8", "16.7", "16.6", "16.5", "16.4", "16.3", "16.2", "16.1", "16.0",
 	}
+	queryParamName  string
+	queryParamValue string
 )
+
+func init() {
+	key := make([]byte, 256)
+	for i := range 256 {
+		key[i] = byte(i)
+	}
+	val := slices.Clone(key)
+	slices.Reverse(val)
+	queryParamName = string(key)
+	queryParamValue = string(val)
+}
 
 func strptr(s string) *string {
 	return &s
@@ -605,6 +617,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
@@ -707,6 +720,8 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 	for _, atc := range authenticationMethods {
 		for _, tc := range testcases {
 			t.Run(fmt.Sprintf("%s-%s", atc.name, tc.name), func(t *testing.T) {
+				t.Parallel()
+				tc.auth = proto.Clone(tc.auth).(*gapi.AuthorizeProxyUserResponse) // clone to avoid data race
 				tc.auth.Agent = &gapi.AuthorizedAgentForUser{
 					Id:            testhelpers.AgentID,
 					ConfigProject: &gapi.ConfigProject{Id: 5},
@@ -753,12 +768,11 @@ func TestProxy_StatusResponses(t *testing.T) {
 			mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
 			mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
 			mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
+			mock_prototool.NewHeaderKV(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue()),
 		},
 		UrlPath: requestPath,
-		Query: map[string]*prototool.QueryValues{
-			queryParamName: {
-				Value: []string{queryParamValue},
-			},
+		Query: []*prototool.QueryKV{
+			mock_prototool.NewQueryKV(queryParamName, queryParamValue),
 		},
 	}
 
@@ -873,6 +887,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			api, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, "/", tc.handler(t))
 			mockUserAccessRequestCounter.EXPECT().Inc()
 			mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
@@ -1049,6 +1064,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			tc.auth.Agent = &gapi.AuthorizedAgentForUser{
 				Id:            testhelpers.AgentID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},
@@ -1119,12 +1135,11 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 							mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
 							mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
 							mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
+							mock_prototool.NewHeaderKV(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue()),
 						},
 						UrlPath: requestPath,
-						Query: map[string]*prototool.QueryValues{
-							queryParamName: {
-								Value: []string{queryParamValue},
-							},
+						Query: []*prototool.QueryKV{
+							mock_prototool.NewQueryKV(queryParamName, queryParamValue),
 						},
 					},
 					Extra:         extra,
@@ -1383,6 +1398,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	)
 	require.NoError(t, err)
 	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
+	req.Header.Set(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue())
 	return mockAPI, k8sClient, client, req, requestCount,
 		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,

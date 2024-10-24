@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -211,12 +212,7 @@ func TestHTTP2GRPC_Upgrade_InboundConnectionBreak(t *testing.T) {
 	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
 	r := &http.Request{
 		Method: http.MethodGet,
-		URL: &url.URL{
-			Scheme:   "http",
-			Host:     "example.com",
-			Path:     requestPath,
-			RawQuery: "x=1",
-		},
+		URL:    reqURL(),
 		Header: http.Header{
 			"A":                    []string{"a1", "a2"},
 			httpz.ConnectionHeader: []string{"upgrade"},
@@ -345,10 +341,8 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 							mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
 						},
 						UrlPath: requestPath,
-						Query: map[string]*prototool.QueryValues{
-							"x": {
-								Value: []string{"1"},
-							},
+						Query: []*prototool.QueryKV{
+							mock_prototool.NewQueryKV(binKey(), binVal()),
 						},
 					},
 					Extra:         extra,
@@ -536,12 +530,7 @@ func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
 	r := &http.Request{
 		Method: http.MethodGet,
-		URL: &url.URL{
-			Scheme:   "http",
-			Host:     "example.com",
-			Path:     requestPath,
-			RawQuery: "x=1",
-		},
+		URL:    reqURL(),
 		Header: http.Header{
 			"A": []string{"a1", "a2"},
 		},
@@ -599,10 +588,8 @@ func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi
 						Method:  http.MethodGet,
 						Header:  header,
 						UrlPath: requestPath,
-						Query: map[string]*prototool.QueryValues{
-							"x": {
-								Value: []string{"1"},
-							},
+						Query: []*prototool.QueryKV{
+							mock_prototool.NewQueryKV(binKey(), binVal()),
 						},
 					},
 					Extra:         extra,
@@ -636,4 +623,29 @@ func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKuber
 		res = append(res, client.EXPECT().CloseSend())
 	}
 	return res
+}
+
+func binKey() string {
+	key := make([]byte, 256)
+	for i := range 256 {
+		key[i] = byte(i)
+	}
+	return string(key)
+}
+
+func binVal() string {
+	val := slices.Clone([]byte(binKey()))
+	slices.Reverse(val)
+	return string(val)
+}
+
+func reqURL() *url.URL {
+	return &url.URL{
+		Scheme: "http",
+		Host:   "example.com",
+		Path:   requestPath,
+		RawQuery: url.Values{
+			binKey(): []string{binVal()},
+		}.Encode(),
+	}
 }

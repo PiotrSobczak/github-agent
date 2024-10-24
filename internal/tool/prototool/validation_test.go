@@ -4,10 +4,15 @@ import (
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 )
 
 func TestValidation_Valid(t *testing.T) {
+	bin := make([]byte, 256)
+	for i := range 256 {
+		bin[i] = byte(i)
+	}
 	tests := []testhelpers.ValidTestcase{
 		{
 			Name: "HeaderValues one empty",
@@ -20,7 +25,7 @@ func TestValidation_Valid(t *testing.T) {
 		{
 			Name: "HeaderKV special key chars with :",
 			Valid: &prototool.HeaderKV{
-				Key: []byte(":abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&'*+-.^_|~`"),
+				Key: []byte(":" + mock_prototool.ValidHeaderName()),
 				Value: &prototool.HeaderValues{
 					Value: [][]byte{
 						{},
@@ -31,7 +36,7 @@ func TestValidation_Valid(t *testing.T) {
 		{
 			Name: "HeaderKV special key chars",
 			Valid: &prototool.HeaderKV{
-				Key: []byte("abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&'*+-.^_|~`"),
+				Key: []byte(mock_prototool.ValidHeaderName()),
 				Value: &prototool.HeaderValues{
 					Value: [][]byte{
 						{},
@@ -46,33 +51,34 @@ func TestValidation_Valid(t *testing.T) {
 		{
 			Name: "QueryValues with empty element",
 			Valid: &prototool.QueryValues{
-				Value: []string{""},
+				Value: [][]byte{
+					{},
+				},
 			},
 		},
 		{
 			Name: "QueryValues with non-empty element",
 			Valid: &prototool.QueryValues{
-				Value: []string{"a=b"},
+				Value: [][]byte{
+					bin,
+				},
 			},
 		},
-	}
-	addByte := func(b byte) {
-		tests = append(tests, testhelpers.ValidTestcase{
+		{
+			Name: "QueryKV",
+			Valid: &prototool.QueryKV{
+				Key:   bin,
+				Value: &prototool.QueryValues{},
+			},
+		},
+		{
 			Name: "HeaderValues special chars",
 			Valid: &prototool.HeaderValues{
 				Value: [][]byte{
-					{b},
+					[]byte(mock_prototool.ValidHeaderValue()),
 				},
 			},
-		})
-	}
-	// ^\\x00-\\x08\\x0A-\\x1F\\x7F
-	addByte(0x09)
-	for b := 0x20; b <= 0x7E; b++ {
-		addByte(byte(b))
-	}
-	for b := 0x80; b <= 0xFF; b++ {
-		addByte(byte(b))
+		},
 	}
 	testhelpers.AssertValid(t, tests)
 }
@@ -98,6 +104,10 @@ func TestValidation_Invalid(t *testing.T) {
 		{
 			ErrString: "validation error:\n - method: value length must be at least 1 bytes [string.min_bytes]\n - url_path: value length must be at least 1 bytes [string.min_bytes]",
 			Invalid:   &prototool.HttpRequest{},
+		},
+		{
+			ErrString: "validation error:\n - key: value length must be at least 1 bytes [bytes.min_len]\n - value: value is required [required]",
+			Invalid:   &prototool.QueryKV{},
 		},
 	}
 

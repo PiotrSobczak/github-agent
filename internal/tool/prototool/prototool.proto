@@ -39,7 +39,15 @@ message HeaderKV {
 
 // Query parameters.
 message QueryValues {
-  repeated string value = 1; // Items may be empty strings.
+  repeated bytes value = 1; // Items may be empty and there may be no items.
+}
+
+// This is a map<> key-value entry as a message.
+// We don't use map<> because we want key as bytes, which is not allowed in map<>.
+// See https://protobuf.dev/programming-guides/proto3/#backwards
+message QueryKV {
+  bytes key = 1 [(buf.validate.field).bytes.min_len = 1];
+  QueryValues value = 2 [(buf.validate.field).required = true];
 }
 
 message HttpRequest {
@@ -49,8 +57,8 @@ message HttpRequest {
   repeated HeaderKV header = 2;
   // URL path. Should start with a slash.
   string url_path = 3 [(buf.validate.field).string.min_bytes = 1];
-  // query is the URL query part without the leading question mark.
-  map<string, QueryValues> query = 4;
+  // query is the URL query part.
+  repeated QueryKV query = 4;
 }
 
 message HttpResponse {

@@ -62,10 +62,8 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 							mock_prototool.NewHeaderKV("Content-Type", "text/plain"),
 						},
 						UrlPath: urlPath,
-						Query: map[string]*prototool.QueryValues{
-							queryParamName: {
-								Value: []string{queryParamValue},
-							},
+						Query: []*prototool.QueryKV{
+							mock_prototool.NewQueryKV(queryParamName, queryParamValue),
 						},
 					},
 					Extra: extra,

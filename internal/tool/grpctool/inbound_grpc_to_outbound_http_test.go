@@ -692,10 +692,8 @@ func sendHeader() *grpctool.HttpRequest_Header {
 				mock_prototool.NewHeaderKV("Req-Binary", "\xFF"),
 			},
 			UrlPath: "/asd/asd/asd",
-			Query: map[string]*prototool.QueryValues{
-				"adasd": {
-					Value: []string{"a"},
-				},
+			Query: []*prototool.QueryKV{
+				mock_prototool.NewQueryKV("adasd", "a"),
 			},
 		},
 		Extra: &anypb.Any{
