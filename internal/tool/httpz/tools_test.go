@@ -52,7 +52,7 @@ func TestMergeURLPathAndQuery(t *testing.T) {
 		{
 			baseURL:   "/ok",
 			extraPath: "/abc",
-			query: map[string][]string{
+			query: url.Values{
 				"c": {"d", "e"},
 			},
 			expected: "/ok/abc?c=d&c=e",
@@ -60,7 +60,7 @@ func TestMergeURLPathAndQuery(t *testing.T) {
 		{
 			baseURL:   "/ok?a=b",
 			extraPath: "/abc",
-			query: map[string][]string{
+			query: url.Values{
 				"c": {"d", "e"},
 			},
 			expected: "/ok/abc?a=b&c=d&c=e",
@@ -68,7 +68,7 @@ func TestMergeURLPathAndQuery(t *testing.T) {
 		{
 			baseURL:   "/ok?a=b",
 			extraPath: "/abc",
-			query: map[string][]string{
+			query: url.Values{
 				"a": {"d", "e"},
 			},
 			expected: "/ok/abc?a=d&a=e", // override values, don't merge

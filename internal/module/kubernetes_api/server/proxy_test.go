@@ -1194,7 +1194,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
 	assert.Equal(t, responsePayload, string(readAll(t, resp.Body)))
 	delete(resp.Header, "Date")
-	expectedHeader := map[string][]string{
+	expectedHeader := http.Header{
 		"Resp-Header":                      {"a1", "a2"},
 		"Content-Type":                     {"application/json; encoding=utf-8"},
 		"Via":                              {"gRPC/1.0 sv1"},
@@ -1205,7 +1205,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	if expectSetCookie {
 		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
 	}
-	assert.Empty(t, cmp.Diff(expectedHeader, (map[string][]string)(resp.Header)))
+	assert.Empty(t, cmp.Diff(expectedHeader, resp.Header))
 }
 
 func TestFormatStatusMessage(t *testing.T) {
@@ -1541,7 +1541,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 		{
 			name: "invalid agent id in header",
 			givenRequest: &http.Request{
-				Header: map[string][]string{
+				Header: http.Header{
 					httpz.GitlabAgentIDHeader: {"foobar"},
 				},
 			},
@@ -1561,7 +1561,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 		{
 			name: "multiple agent ids in headers",
 			givenRequest: &http.Request{
-				Header: map[string][]string{
+				Header: http.Header{
 					httpz.GitlabAgentIDHeader: {"1", "2"},
 				},
 			},
@@ -1581,7 +1581,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 		{
 			name: "valid agent id in header",
 			givenRequest: &http.Request{
-				Header: map[string][]string{
+				Header: http.Header{
 					httpz.GitlabAgentIDHeader: {"1"},
 				},
 			},
@@ -1629,7 +1629,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 		{
 			name: "multiple CSRF tokens in headers",
 			givenRequest: &http.Request{
-				Header: map[string][]string{
+				Header: http.Header{
 					httpz.CSRFTokenHeader: {"csrf-token-1", "csrf-token-2"},
 				},
 			},
@@ -1649,7 +1649,7 @@ func TestGetCSRFTokenForSessionCookieRequest(t *testing.T) {
 		{
 			name: "CSRF token in header",
 			givenRequest: &http.Request{
-				Header: map[string][]string{
+				Header: http.Header{
 					httpz.CSRFTokenHeader: {"csrf-token"},
 				},
 			},
