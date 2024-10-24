@@ -24,27 +24,8 @@ func MetadataKVToMeta(from []*MetadataKV) metadata.MD {
 }
 
 func MetaToMetadataKV(from metadata.MD) []*MetadataKV {
-	totalBytes := 0
-	var bytesPool []byte // slice to back all slices
-	return tool.MapToSlice[string, []byte, []string, *MetadataKV, metadata.MD, []*MetadataKV](
+	return tool.StringMapToSliceWithBytes[*MetadataKV, metadata.MD, []*MetadataKV](
 		from,
-		func(vals []string) int {
-			for _, v := range vals {
-				totalBytes += len(v)
-			}
-			return len(vals)
-		},
-		func(vals []string, sink [][]byte) [][]byte {
-			if bytesPool == nil {
-				bytesPool = make([]byte, 0, totalBytes)
-			}
-			for _, val := range vals {
-				bytesPool = append(bytesPool, []byte(val)...)                  // turn string into []byte and copy into the pooled storage slice
-				sink = append(sink, bytesPool[:len(bytesPool):len(bytesPool)]) // add the copied slice to the sink
-				bytesPool = bytesPool[len(bytesPool):]                         // remove used space from the pooled storage slice
-			}
-			return sink
-		},
 		func(key string, elem [][]byte) *MetadataKV {
 			return &MetadataKV{
 				Key: []byte(key),

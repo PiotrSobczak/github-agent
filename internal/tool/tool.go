@@ -79,6 +79,33 @@ func MapToSlice[K comparable, E, V1, V2 any, IN ~map[K]V1, OUT ~[]V2](
 	return result
 }
 
+func StringMapToSliceWithBytes[V2 any, IN ~map[string][]string, OUT ~[]V2](
+	from IN,
+	elemToV2 func(string, [][]byte) V2,
+) OUT {
+	a := Accumulator[byte, string]{
+		Append: func(v string, sink []byte) []byte {
+			return append(sink, v...)
+		},
+	}
+	return MapToSlice[string, []byte, []string, V2, IN, OUT](
+		from,
+		func(vals []string) int {
+			for _, v := range vals {
+				a.Grow(len(v))
+			}
+			return len(vals)
+		},
+		func(vals []string, sink [][]byte) [][]byte {
+			for _, val := range vals {
+				sink = append(sink, a.Clone(val)) // add the copied slice to the sink
+			}
+			return sink
+		},
+		elemToV2,
+	)
+}
+
 // Accumulator allows to reduce the number of allocations by packing multiple slices into a single big slice.
 type Accumulator[E, V any] struct {
 	Append func(V, []E) []E
