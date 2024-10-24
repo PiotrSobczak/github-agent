@@ -58,7 +58,7 @@ func TestMakeRequest(t *testing.T) {
 						Method:  httpMethod,
 						Header:  prototool.HTTPHeaderToHeaderKV(header),
 						UrlPath: urlPath,
-						Query:   prototool.URLValuesToValuesMap(query),
+						Query:   prototool.URLValuesToQueryKV(query),
 					},
 					Extra: extra,
 				},

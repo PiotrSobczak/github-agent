@@ -7,7 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
 )
 
-func URLValuesToValuesMap(from url.Values) map[string]*QueryValues {
+func URLValuesToQueryKV(from url.Values) map[string]*QueryValues {
 	if len(from) == 0 {
 		return nil
 	}

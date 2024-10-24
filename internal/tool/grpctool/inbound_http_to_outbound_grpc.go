@@ -241,7 +241,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutbound(outboundClient HTTPReq
 					Method:  r.Method,
 					Header:  headerFromHTTPRequestHeader(r.Header),
 					UrlPath: r.URL.Path,
-					Query:   prototool.URLValuesToValuesMap(r.URL.Query()),
+					Query:   prototool.URLValuesToQueryKV(r.URL.Query()),
 				},
 				Extra:         extra,
 				ContentLength: &r.ContentLength,

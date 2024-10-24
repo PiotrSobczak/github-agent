@@ -141,7 +141,7 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 					Method:  config.Method,
 					Header:  prototool.HTTPHeaderToHeaderKV(config.Header),
 					UrlPath: path,
-					Query:   prototool.URLValuesToValuesMap(config.Query),
+					Query:   prototool.URLValuesToQueryKV(config.Query),
 				},
 				Extra: extra,
 			},
