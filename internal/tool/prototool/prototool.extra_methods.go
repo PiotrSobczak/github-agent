@@ -12,7 +12,7 @@ func (x *HttpRequest) HTTPHeader() http.Header {
 }
 
 func (x *HttpRequest) URLQuery() url.Values {
-	return ValuesMapToURLValues(x.Query)
+	return QueryKVToURLValues(x.Query)
 }
 
 func (x *HttpRequest) IsUpgrade() bool {

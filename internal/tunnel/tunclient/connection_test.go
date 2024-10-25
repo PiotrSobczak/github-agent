@@ -99,7 +99,7 @@ func TestNoErrorOnEOFAfterRequestInfo(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -139,7 +139,7 @@ func TestNoErrorOnEOFAfterMessage(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -201,7 +201,7 @@ func TestNoTrailerAfterHeaderError(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -267,7 +267,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -342,7 +342,7 @@ func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -416,7 +416,7 @@ func TestContextIgnoredIfStartedStreaming(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -472,7 +472,7 @@ func TestAttemptIsUnblockedOnTunnelRecvMessageError(t *testing.T) {
 		tunnel.EXPECT().
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
-				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: &rpc.RequestInfo{}},
+				Msg: &rpc.ConnectResponse_RequestInfo{RequestInfo: reqInfo()},
 			})),
 		conn.EXPECT().
 			NewStream(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
@@ -522,7 +522,7 @@ func TestAttemptIsUnblockedOnTunnelHeaderSendError(t *testing.T) {
 			RecvMsg(gomock.Any()).
 			Do(testhelpers.RecvMsg(&rpc.ConnectResponse{
 				Msg: &rpc.ConnectResponse_RequestInfo{
-					RequestInfo: &rpc.RequestInfo{},
+					RequestInfo: reqInfo(),
 				},
 			})),
 		conn.EXPECT().
@@ -576,5 +576,11 @@ func descriptor() *info.APIDescriptor {
 				},
 			},
 		},
+	}
+}
+
+func reqInfo() *rpc.RequestInfo {
+	return &rpc.RequestInfo{
+		MethodName: "/service/method",
 	}
 }

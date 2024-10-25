@@ -14,18 +14,16 @@ func TransformMap[K comparable, E, V1, V2 any, IN ~map[K]V1, OUT ~map[K]V2](
 		return nil
 	}
 
-	result := make(OUT, len(in))
-	valsLen := 0
-	for _, v := range in {
-		valsLen += v1Len(v)
+	a := Accumulator[E, V1]{
+		Append: appendV1ToSlice,
 	}
-	vals := make([]E, 0, valsLen) // allocate backing array for all elements in one go
+
+	result := make(OUT, len(in))
+	for _, v := range in {
+		a.Grow(v1Len(v))
+	}
 	for k, v := range in {
-		vals = appendV1ToSlice(v, vals)
-		// set capacity to length to protect against potential append overwriting next value
-		lk := len(vals)
-		result[k] = elemToV2(vals[:lk:lk])
-		vals = vals[lk:]
+		result[k] = elemToV2(a.Clone(v))
 	}
 	return result
 }
@@ -41,19 +39,17 @@ func SliceToMap[K comparable, E, V1, V2 any, IN ~[]V1, OUT ~map[K]V2](
 		return nil
 	}
 
-	result := make(OUT, len(in))
-	valsLen := 0
-	for _, v := range in {
-		valsLen += v1Len(v)
+	a := Accumulator[E, V1]{
+		Append: appendV1ToSlice,
 	}
-	vals := make([]E, 0, valsLen) // allocate backing array for all elements in one go
+
+	result := make(OUT, len(in))
+	for _, v := range in {
+		a.Grow(v1Len(v))
+	}
 	for _, v1 := range in {
-		vals = appendV1ToSlice(v1, vals)
-		// set capacity to length to protect against potential append overwriting next value
-		lk := len(vals)
-		key, v2 := elemToV2(v1, vals[:lk:lk])
+		key, v2 := elemToV2(v1, a.Clone(v1))
 		result[key] = v2
-		vals = vals[lk:]
 	}
 	return result
 }
@@ -69,18 +65,70 @@ func MapToSlice[K comparable, E, V1, V2 any, IN ~map[K]V1, OUT ~[]V2](
 		return nil
 	}
 
+	a := Accumulator[E, V1]{
+		Append: appendV1ToSlice,
+	}
+
 	result := make(OUT, 0, len(in))
-	valsLen := 0
 	for _, v := range in {
-		valsLen += v1Len(v)
+		a.Grow(v1Len(v))
 	}
-	vals := make([]E, 0, valsLen) // allocate backing array for all elements in one go
 	for k, v1 := range in {
-		vals = appendV1ToSlice(v1, vals)
-		// set capacity to length to protect against potential append overwriting next value
-		lk := len(vals)
-		result = append(result, elemToV2(k, vals[:lk:lk]))
-		vals = vals[lk:]
+		result = append(result, elemToV2(k, a.Clone(v1)))
 	}
+	return result
+}
+
+func StringMapToSliceWithBytes[V2 any, IN ~map[string][]string, OUT ~[]V2](
+	from IN,
+	elemToV2 func(string, [][]byte) V2,
+) OUT {
+	a := Accumulator[byte, string]{
+		Append: func(v string, sink []byte) []byte {
+			return append(sink, v...)
+		},
+	}
+	return MapToSlice[string, []byte, []string, V2, IN, OUT](
+		from,
+		func(vals []string) int {
+			for _, v := range vals {
+				a.Grow(len(v))
+			}
+			return len(vals)
+		},
+		func(vals []string, sink [][]byte) [][]byte {
+			for _, val := range vals {
+				sink = append(sink, a.Clone(val)) // add the copied slice to the sink
+			}
+			return sink
+		},
+		elemToV2,
+	)
+}
+
+// Accumulator allows to reduce the number of allocations by packing multiple slices into a single big slice.
+type Accumulator[E, V any] struct {
+	Append func(V, []E) []E
+	data   []E
+	size   int
+}
+
+func (a *Accumulator[E, V]) Grow(size int) {
+	if a.data != nil {
+		panic("Grow called after Clone")
+	}
+	a.size += size
+}
+
+func (a *Accumulator[E, V]) Clone(v V) []E {
+	if a.data == nil {
+		// Allocate backing array for all elements in one go on first use.
+		a.data = make([]E, 0, a.size)
+	}
+	a.data = a.Append(v, a.data)
+	ld := len(a.data)
+	result := a.data[:ld:ld] // Set capacity to length to protect against potential append overwriting the next value
+	a.data = a.data[ld:]
+
 	return result
 }

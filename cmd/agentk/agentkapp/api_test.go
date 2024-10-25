@@ -62,10 +62,8 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 							mock_prototool.NewHeaderKV("Content-Type", "text/plain"),
 						},
 						UrlPath: urlPath,
-						Query: map[string]*prototool.QueryValues{
-							queryParamName: {
-								Value: []string{queryParamValue},
-							},
+						Query: []*prototool.QueryKV{
+							mock_prototool.NewQueryKV(queryParamName, queryParamValue),
 						},
 					},
 					Extra: extra,
@@ -280,7 +278,7 @@ func mockSendStream(t *testing.T, client *mock_gitlab_access.MockGitlabAccess_Ma
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
 		res = append(res, call)
 	}
 	streamDone := make(chan struct{})

@@ -58,7 +58,7 @@ func TestMakeRequest(t *testing.T) {
 						Method:  httpMethod,
 						Header:  prototool.HTTPHeaderToHeaderKV(header),
 						UrlPath: urlPath,
-						Query:   prototool.URLValuesToValuesMap(query),
+						Query:   prototool.URLValuesToQueryKV(query),
 					},
 					Extra: extra,
 				},
@@ -151,7 +151,7 @@ func mockSendStream(t *testing.T, server *mock_rpc.MockGitlabAccess_MakeRequestS
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.EquateHeaderKV()))
+			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
 		res = append(res, call)
 	}
 	return res

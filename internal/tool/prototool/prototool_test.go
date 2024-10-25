@@ -12,7 +12,7 @@ import (
 	"google.golang.org/protobuf/testing/protocmp"
 )
 
-func TestEquateHeaderKV(t *testing.T) {
+func TestEquate(t *testing.T) {
 	v1 := []*prototool.HeaderKV{
 		mock_prototool.NewHeaderKV("k1", "v1", "v2"),
 		mock_prototool.NewHeaderKV("k2", "v3", "v4"),
@@ -24,7 +24,7 @@ func TestEquateHeaderKV(t *testing.T) {
 		nil,
 	}
 	t.Run("slice", func(t *testing.T) {
-		eq := cmp.Equal(v1, v2, protocmp.Transform(), mock_prototool.EquateHeaderKV())
+		eq := cmp.Equal(v1, v2, protocmp.Transform(), mock_prototool.Equate())
 		assert.True(t, eq)
 	})
 	t.Run("nested", func(t *testing.T) {
@@ -38,7 +38,7 @@ func TestEquateHeaderKV(t *testing.T) {
 			Status:     "OK",
 			Header:     v2,
 		}
-		eq := cmp.Equal(m1, m2, protocmp.Transform(), mock_prototool.EquateHeaderKV())
+		eq := cmp.Equal(m1, m2, protocmp.Transform(), mock_prototool.Equate())
 		assert.True(t, eq)
 	})
 }

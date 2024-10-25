@@ -19,7 +19,7 @@ func TestDefaultErrorHandlerWithReason_DiscardUnknownFields(t *testing.T) {
 	resp := &http.Response{
 		Request:    &http.Request{URL: u},
 		StatusCode: http.StatusUnauthorized,
-		Header:     map[string][]string{httpz.ContentTypeHeader: {"application/json"}},
+		Header:     http.Header{httpz.ContentTypeHeader: {"application/json"}},
 		Body:       io.NopCloser(strings.NewReader(`{"message": "anything", "ignored": "ignored"}`)),
 	}
 
