@@ -42,7 +42,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.31.0
 	go.starlark.net v0.0.0-20240925182052-1207426daebd
 	go.temporal.io/api v1.40.0
-	go.temporal.io/sdk v1.29.1
+	go.temporal.io/sdk v1.30.0
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.0
 	golang.org/x/sync v0.8.0
@@ -130,7 +130,7 @@ require (
 	github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f // indirect
-	github.com/nexus-rpc/sdk-go v0.0.10 // indirect
+	github.com/nexus-rpc/sdk-go v0.0.11 // indirect
 	github.com/pborman/uuid v1.2.1 // indirect
 	github.com/peterbourgon/diskv v2.0.1+incompatible // indirect
 	github.com/pkg/errors v0.9.1 // indirect
