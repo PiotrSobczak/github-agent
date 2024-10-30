@@ -221,7 +221,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		// can differentiate from an *unauthorized* response from GitLab
 		// and from an *authorized* response from the proxied K8s cluster.
 		if eResp.StatusCode == http.StatusUnauthorized {
-			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
+			header[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
 		p.writeErrorResponse(log, agentID)(w, r, eResp)
 		return
