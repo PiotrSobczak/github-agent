@@ -94,8 +94,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 	config.RegisterKASAPI(&rpc.GitLabFlux_ServiceDesc)
 	return &module{
-		log:             config.Log,
-		k8sExtAPIClient: extAPIClient,
+		log: config.Log,
 		runner: &fluxReconciliationRunner{
 			informersFactory: func() (informers.GenericInformer, informers.GenericInformer, cache.Indexer) {
 				informerFactory := dynamicinformer.NewDynamicSharedInformerFactory(dynamicClient, resyncDuration)
