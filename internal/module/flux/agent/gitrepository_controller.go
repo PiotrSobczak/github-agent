@@ -62,7 +62,7 @@ type gitRepositoryController struct {
 	projectReconciler                   projectReconciler
 	receiverAPIClient                   dynamic.NamespaceableResourceInterface
 	corev1APIClient                     v1.CoreV1Interface
-	workqueue                           workqueue.RateLimitingInterface
+	workqueue                           workqueue.TypedRateLimitingInterface[string]
 }
 
 func newGitRepositoryController(
@@ -76,7 +76,6 @@ func newGitRepositoryController(
 	projectReconciler projectReconciler,
 	receiverAPIClient dynamic.NamespaceableResourceInterface,
 	corev1APIClient v1.CoreV1Interface) (*gitRepositoryController, error) {
-	queue := workqueue.NewNamedRateLimitingQueue(workqueue.DefaultControllerRateLimiter(), "GitRepositories")
 
 	gitRepositorySharedInformer := gitRepositoryInformer.Informer()
 	receiverSharedInformer := receiverInformer.Informer()
@@ -92,7 +91,12 @@ func newGitRepositoryController(
 		projectReconciler:                   projectReconciler,
 		receiverAPIClient:                   receiverAPIClient,
 		corev1APIClient:                     corev1APIClient,
-		workqueue:                           queue,
+		workqueue: workqueue.NewTypedRateLimitingQueueWithConfig(
+			workqueue.DefaultTypedControllerRateLimiter[string](),
+			workqueue.TypedRateLimitingQueueConfig[string]{
+				Name: "GitRepositories",
+			},
+		),
 	}
 
 	// register for GitRepository informer events
@@ -219,43 +223,34 @@ func (c *gitRepositoryController) Run(ctx context.Context) {
 // It returns false when the work queue was shutdown otherwise true (even for errors so that the loop continues)
 func (c *gitRepositoryController) processNextItem(ctx context.Context) bool {
 	// get next item to process
-	obj, shutdown := c.workqueue.Get()
+	key, shutdown := c.workqueue.Get()
 	if shutdown {
 		return false
 	}
 
-	err := c.processItem(ctx, obj)
+	err := c.processItem(ctx, key)
 	if err != nil {
-		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(obj)), "Failed to reconcile GitRepository", err, fieldz.AgentID(c.agentID))
+		c.api.HandleProcessingError(ctx, c.log.With(logz.ObjectKey(key)), "Failed to reconcile GitRepository", err, fieldz.AgentID(c.agentID))
 	}
 	return true
 }
 
 // processItem processes a single given item.
-func (c *gitRepositoryController) processItem(ctx context.Context, obj any) error {
-	defer c.workqueue.Done(obj)
-	var key string
-	var ok bool
-	// The keys should be strings in the form of `namespace/name`
-	if key, ok = obj.(string); !ok {
-		// We have to forget the item, because it is actually invalid
-		// and there is no chance for it to become valid.
-		c.workqueue.Forget(obj)
-		return fmt.Errorf("expected string in workqueue but got %#v", obj)
-	}
+func (c *gitRepositoryController) processItem(ctx context.Context, key string) error {
+	defer c.workqueue.Done(key)
 
 	result := c.reconcile(ctx, key)
 	switch result.status {
 	case RetryRateLimited:
 		// put back to work queue to handle transient errors
-		c.workqueue.AddRateLimited(obj)
+		c.workqueue.AddRateLimited(key)
 		return result.error
 	case Error:
-		c.workqueue.Forget(obj)
+		c.workqueue.Forget(key)
 		return result.error
 	case Success:
-		c.log.Debug("Successfully reconciled GitRepository", logz.NamespacedName(key))
-		c.workqueue.Forget(obj)
+		c.log.Debug("Successfully reconciled GitRepository", logz.ObjectKey(key))
+		c.workqueue.Forget(key)
 	}
 	return nil
 }

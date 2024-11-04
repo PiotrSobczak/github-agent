@@ -10,16 +10,14 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	apiextensionsv1client "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/tools/cache"
 )
 
 type module struct {
-	log             *slog.Logger
-	k8sExtAPIClient apiextensionsv1client.ApiextensionsV1Interface
-	runner          reconciliationRunner
+	log    *slog.Logger
+	runner reconciliationRunner
 }
 
 type reconciliationRunner interface {

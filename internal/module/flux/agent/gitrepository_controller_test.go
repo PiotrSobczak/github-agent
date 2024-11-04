@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	v1 "k8s.io/api/core/v1"
@@ -64,29 +63,6 @@ func TestGitRepositoryController_getProjectPathFromRepositoryUrl(t *testing.T) {
 			assert.Equal(t, tc.expectedFullPath, actualFullPath)
 		})
 	}
-}
-
-func TestGitRepositoryController_ProcessNextItemWithInvalidObject(t *testing.T) {
-	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockAgentAPI := mock_modagent.NewMockAPI(ctrl)
-	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
-	c := &gitRepositoryController{
-		log:       testlogger.New(t),
-		api:       mockAgentAPI,
-		workqueue: mockWorkqueue,
-	}
-
-	notAString := 42
-
-	// setup mock expectations
-	mockWorkqueue.EXPECT().Get().Return(notAString, false)
-	mockWorkqueue.EXPECT().Forget(notAString)
-	mockWorkqueue.EXPECT().Done(notAString)
-	mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any())
-
-	// WHEN
-	_ = c.processNextItem(context.Background())
 }
 
 func TestGitRepositoryController_ReconcileWithInvalidKeyError(t *testing.T) {
@@ -367,7 +343,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockProjectReconciler := NewMockprojectReconciler(ctrl)
-	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
+	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue[string](ctrl)
 	c := &gitRepositoryController{
 		log:                 testlogger.New(t),
 		gitRepositoryLister: mockGitRepositoryLister,
@@ -393,7 +369,7 @@ func TestGitRepositoryController_ReceiverObjUpdateChangeTriggersProjectReconcili
 	mockGitRepositoryLister := mock_k8s.NewMockGenericLister(ctrl)
 	mockNamespaceLister := mock_k8s.NewMockGenericNamespaceLister(ctrl)
 	mockProjectReconciler := NewMockprojectReconciler(ctrl)
-	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue(ctrl)
+	mockWorkqueue := mock_k8s.NewMockRateLimitingWorkqueue[string](ctrl)
 	c := &gitRepositoryController{
 		log:                 testlogger.New(t),
 		gitRepositoryLister: mockGitRepositoryLister,
