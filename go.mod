@@ -11,9 +11,9 @@ require (
 	github.com/chrusty/protoc-gen-jsonschema v0.0.0-20240212064413-73d5723042b8
 	github.com/coder/websocket v1.8.12
 	github.com/envoyproxy/protoc-gen-validate v1.1.0
-	github.com/fluxcd/notification-controller/api v1.3.0
-	github.com/fluxcd/pkg/apis/meta v1.5.0
-	github.com/fluxcd/source-controller/api v1.3.0
+	github.com/fluxcd/notification-controller/api v1.4.0
+	github.com/fluxcd/pkg/apis/meta v1.6.1
+	github.com/fluxcd/source-controller/api v1.4.1
 	github.com/getsentry/sentry-go v0.29.1
 	github.com/go-logr/logr v1.4.2
 	github.com/golang-jwt/jwt/v5 v5.2.1
