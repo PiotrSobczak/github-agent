@@ -190,12 +190,8 @@ func GitRepositoryURL(url string) slog.Attr {
 	return slog.String("gitrepository_url", url)
 }
 
-func ObjectKey(obj any) slog.Attr {
-	k, ok := obj.(string)
-	if !ok {
-		k = fmt.Sprintf("unable to log object key as string, because got %[1]T: %[1]v", obj)
-	}
-	return slog.String("object_key", k)
+func ObjectKey(objKey string) slog.Attr {
+	return slog.String("object_key", objKey)
 }
 
 func K8sGroup(groupName string) slog.Attr {
