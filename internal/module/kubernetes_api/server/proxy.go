@@ -83,6 +83,7 @@ var (
 		runtime.ContentTypeJSON,
 		runtime.ContentTypeYAML,
 		runtime.ContentTypeProtobuf,
+		runtime.ContentTypeCBOR,
 		"text/plain",
 	}
 )
@@ -221,7 +222,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		// can differentiate from an *unauthorized* response from GitLab
 		// and from an *authorized* response from the proxied K8s cluster.
 		if eResp.StatusCode == http.StatusUnauthorized {
-			w.Header()[httpz.GitlabUnauthorizedHeader] = []string{"true"}
+			header[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
 		p.writeErrorResponse(log, agentID)(w, r, eResp)
 		return
@@ -832,7 +833,7 @@ func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, acc
 	case *gapi.AccessAsProxyAuthorization_User:
 		return &rpc.ImpersonationConfig{
 			Username: fmt.Sprintf("gitlab:user:%s", auth.User.Username),
-			Groups:   impUserGroups(auth),
+			Groups:   impUserGroups(imp.User),
 			Extra:    impUserExtra(auth, accessType),
 		}, nil
 	default:
@@ -919,14 +920,14 @@ func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgen
 	return extra
 }
 
-func impUserGroups(auth *gapi.AuthorizeProxyUserResponse) []string {
+func impUserGroups(user *gapi.AccessAsUserAuthorization) []string {
 	groups := []string{"gitlab:user"}
-	for _, accessCF := range auth.AccessAs.GetUser().Projects {
+	for _, accessCF := range user.Projects {
 		for _, role := range accessCF.Roles {
 			groups = append(groups, fmt.Sprintf("gitlab:project_role:%d:%s", accessCF.Id, role))
 		}
 	}
-	for _, accessCF := range auth.AccessAs.GetUser().Groups {
+	for _, accessCF := range user.Groups {
 		for _, role := range accessCF.Roles {
 			groups = append(groups, fmt.Sprintf("gitlab:group_role:%d:%s", accessCF.Id, role))
 		}
