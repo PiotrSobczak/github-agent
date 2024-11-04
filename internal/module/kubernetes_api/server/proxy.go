@@ -83,6 +83,7 @@ var (
 		runtime.ContentTypeJSON,
 		runtime.ContentTypeYAML,
 		runtime.ContentTypeProtobuf,
+		runtime.ContentTypeCBOR,
 		"text/plain",
 	}
 )
