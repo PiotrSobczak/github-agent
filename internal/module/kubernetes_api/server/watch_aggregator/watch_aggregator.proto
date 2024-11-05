@@ -9,9 +9,19 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 import "buf/validate/validate.proto";
 
 message WatchRequest {
+  option (buf.validate.message).cel = {
+    id: "watch_params_required_for_watch",
+    message: "watch_params is required for type == watch",
+    expression: "!(this.type == 'watch' && !has(this.watch_params))"
+  };
+
   string watch_id = 1 [json_name = "watchId", (buf.validate.field).string.min_bytes = 1];
-  string type = 2 [json_name = "type", (buf.validate.field).string.min_bytes = 1];
-  optional WatchParams watch_params = 3 [json_name = "watchParams"];
+  string type = 2 [
+    json_name = "type",
+    (buf.validate.field).string.in = "watch",
+    (buf.validate.field).string.in = "unwatch"
+  ];
+  WatchParams watch_params = 3 [json_name = "watchParams"];
 }
 
 message WatchParams {

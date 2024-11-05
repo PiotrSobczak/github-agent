@@ -6,32 +6,32 @@ import (
 )
 
 var (
-	_ http.ResponseWriter = (*httpResponseWriterToWebsocketWriter)(nil)
-	_ http.Flusher        = (*httpResponseWriterToWebsocketWriter)(nil)
+	_ http.ResponseWriter = (*httpResponseWriterToWebSocketWriter)(nil)
+	_ http.Flusher        = (*httpResponseWriterToWebSocketWriter)(nil)
 )
 
-// httpResponseWriterToWebsocketWriter represents an object to bridge
+// httpResponseWriterToWebSocketWriter represents an object to bridge
 // the proxy function with the event stream decoder.
-type httpResponseWriterToWebsocketWriter struct {
+type httpResponseWriterToWebSocketWriter struct {
 	writer      io.Writer
 	writeHeader func(int, http.Header)
 	header      http.Header
 }
 
-func newHTTPResponseWriterToWebsocketWriter(w io.Writer, writeHeader func(int, http.Header)) *httpResponseWriterToWebsocketWriter {
-	return &httpResponseWriterToWebsocketWriter{writer: w, writeHeader: writeHeader, header: http.Header{}}
+func newHTTPResponseWriterToWebSocketWriter(w io.Writer, writeHeader func(int, http.Header)) *httpResponseWriterToWebSocketWriter {
+	return &httpResponseWriterToWebSocketWriter{writer: w, writeHeader: writeHeader, header: http.Header{}}
 }
 
-func (w *httpResponseWriterToWebsocketWriter) Header() http.Header {
+func (w *httpResponseWriterToWebSocketWriter) Header() http.Header {
 	return w.header
 }
 
-func (w *httpResponseWriterToWebsocketWriter) Write(r []byte) (int, error) {
+func (w *httpResponseWriterToWebSocketWriter) Write(r []byte) (int, error) {
 	return w.writer.Write(r)
 }
 
-func (w *httpResponseWriterToWebsocketWriter) WriteHeader(statusCode int) {
+func (w *httpResponseWriterToWebSocketWriter) WriteHeader(statusCode int) {
 	w.writeHeader(statusCode, w.header)
 }
 
-func (w *httpResponseWriterToWebsocketWriter) Flush() {}
+func (w *httpResponseWriterToWebSocketWriter) Flush() {}

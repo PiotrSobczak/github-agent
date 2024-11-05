@@ -60,10 +60,6 @@ type writtenHeader struct {
 // - an in-memory pipe to connect the proxy response writer with the event frame decoder.
 // A watch can only be started a single time. Don't restart it.
 func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (*watch, error) {
-	if watchRequest.WatchParams == nil {
-		return nil, errors.New("missing watch params definition in watch event")
-	}
-
 	r, err := newWatchRequest(ctx, watchRequest.WatchParams)
 	if err != nil {
 		return nil, err
@@ -91,7 +87,7 @@ func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, 
 			}
 		},
 		proxyFunc: func() {
-			w := newHTTPResponseWriterToWebsocketWriter(pw, func(statusCode int, header http.Header) {
+			w := newHTTPResponseWriterToWebSocketWriter(pw, func(statusCode int, header http.Header) {
 				select {
 				case <-ctx.Done():
 					close(headerCh)
