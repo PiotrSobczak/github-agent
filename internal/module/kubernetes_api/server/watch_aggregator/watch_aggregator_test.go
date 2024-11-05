@@ -24,6 +24,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"k8s.io/apimachinery/pkg/util/wait"
+	k8swatch "k8s.io/apimachinery/pkg/watch"
 )
 
 func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
@@ -212,7 +213,7 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 					WatchID: "any",
 					Type:    "event",
 					Event: &k8sWatchEvent{
-						Type:   "ADDED",
+						Type:   k8swatch.Added,
 						Object: nil,
 					},
 				}
@@ -236,7 +237,7 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 		mockWatch := NewMockwatchInterface(ctrl)
 		mockWatch.EXPECT().handle().Do(func() {
 			wrs.sendEvent("any", &k8sWatchEvent{
-				Type:   "ADDED",
+				Type:   k8swatch.Added,
 				Object: nil,
 			})
 			<-ctx.Done()

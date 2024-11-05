@@ -13,6 +13,7 @@ import (
 	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	k8swatch "k8s.io/apimachinery/pkg/watch"
 )
 
 func TestWatch_SendsWatchEvent(t *testing.T) {
@@ -23,7 +24,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 	defer cancel()
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
-	event := k8sWatchEvent{Type: "ADDED", Object: &corev1.Pod{TypeMeta: metav1.TypeMeta{Kind: "pod", APIVersion: "v1"}}}
+	event := k8sWatchEvent{Type: k8swatch.Added, Object: &corev1.Pod{TypeMeta: metav1.TypeMeta{Kind: "pod", APIVersion: "v1"}}}
 	proxyRequest := func(w http.ResponseWriter, r *http.Request) bool {
 		w.Header().Add(httpz.ContentTypeHeader, acceptedContentType)
 		w.WriteHeader(http.StatusOK)

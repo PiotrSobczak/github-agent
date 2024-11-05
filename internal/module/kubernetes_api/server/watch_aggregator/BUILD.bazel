@@ -37,6 +37,7 @@ go_library(
         "@io_k8s_apimachinery//pkg/runtime/serializer/json",
         "@io_k8s_apimachinery//pkg/runtime/serializer/streaming",
         "@io_k8s_apimachinery//pkg/util/wait",
+        "@io_k8s_apimachinery//pkg/watch",
         "@io_k8s_client_go//rest/watch",
         "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//reflect/protoreflect",
@@ -68,6 +69,7 @@ go_custom_test(
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
         "@io_k8s_apimachinery//pkg/runtime",
         "@io_k8s_apimachinery//pkg/util/wait",
+        "@io_k8s_apimachinery//pkg/watch",
         "@org_uber_go_mock//gomock",
     ],
 )
