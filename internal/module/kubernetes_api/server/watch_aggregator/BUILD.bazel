@@ -49,6 +49,7 @@ go_custom_test(
     srcs = [
         "mock_watch_aggregator_for_test.go",
         "mock_websocket_for_test.go",
+        "validation_test.go",
         "watch_aggregator_test.go",
         "watch_test.go",
     ],
@@ -57,6 +58,7 @@ go_custom_test(
         "//internal/tool/httpz",
         "//internal/tool/testing/mock_modshared",
         "//internal/tool/testing/mock_stdlib",
+        "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",
         "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_coder_websocket//:websocket",
