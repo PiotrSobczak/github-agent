@@ -91,7 +91,7 @@ func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, 
 			}
 		},
 		proxyFunc: func() {
-			w := newHTTPResponseWriterToWebsocketWriter(pw, func(statusCode int, header http.Header) {
+			w := newHTTPResponseWriterToWebSocketWriter(pw, func(statusCode int, header http.Header) {
 				select {
 				case <-ctx.Done():
 					close(headerCh)
