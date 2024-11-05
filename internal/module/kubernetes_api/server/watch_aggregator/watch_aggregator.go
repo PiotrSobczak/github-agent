@@ -232,9 +232,13 @@ func (a *WatchAggregator) write(ctx context.Context, event *watchEvent) (success
 }
 
 func (a *WatchAggregator) read(ctx context.Context) (*WatchRequest, error) {
-	_, r, err := a.ws.Reader(ctx)
+	mt, r, err := a.ws.Reader(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	if mt != websocket.MessageText {
+		return nil, fmt.Errorf("expected message type 'text', got %d", mt)
 	}
 
 	defer a.readBuffer.Reset()
