@@ -18,7 +18,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
+	corev1 "k8s.io/api/core/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type MessageType string
@@ -43,13 +45,15 @@ const (
 // reconciler is equipped to and responsible for carrying
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
-	log          *slog.Logger
-	agentID      int64
-	api          modagent.API
-	pollConfig   retry.PollConfigFactory
-	stateTracker *persistedStateTracker
-	informer     informer
-	k8sClient    k8s.Client
+	log                    *slog.Logger
+	agentID                string
+	api                    modagent.API
+	pollConfig             retry.PollConfigFactory
+	stateTracker           *persistedStateTracker
+	deploymentInformer     informer
+	secretInformer         informer
+	k8sClient              k8s.Client
+	imagePullSecretHandler imagePullSecretsHandler
 
 	// This is used to determine whether the reconciliation cycle corresponds to
 	// a full or partial reconciliation. When a reconciler runs for the first time, this will be false
@@ -99,13 +103,19 @@ type RequestPayload struct {
 	WorkspaceAgentInfos []WorkspaceAgentInfo `json:"workspace_agent_infos"`
 }
 
+type ImagePullSecret struct {
+	Name      string `json:"name"`
+	Namespace string `json:"namespace"`
+}
+
 type WorkspaceRailsInfo struct {
-	Name                      string `json:"name"`
-	Namespace                 string `json:"namespace"`
-	DeploymentResourceVersion string `json:"deployment_resource_version,omitempty"`
-	ActualState               string `json:"actual_state,omitempty"`
-	DesiredState              string `json:"desired_state,omitempty"`
-	ConfigToApply             string `json:"config_to_apply,omitempty"`
+	Name                      string            `json:"name"`
+	Namespace                 string            `json:"namespace"`
+	DeploymentResourceVersion string            `json:"deployment_resource_version,omitempty"`
+	ActualState               string            `json:"actual_state,omitempty"`
+	DesiredState              string            `json:"desired_state,omitempty"`
+	ConfigToApply             string            `json:"config_to_apply,omitempty"`
+	ImagePullSecrets          []ImagePullSecret `json:"image_pull_secrets,omitempty"`
 }
 
 type ResponsePayload struct {
@@ -129,10 +139,9 @@ func (r *reconciler) Run(ctx context.Context) (WorkerSettings, error) {
 
 	errDetailsSnapshot := r.errDetailsTracker.createSnapshot()
 
-	// Load and the info on the workspaces from the informer. Skip it if the persisted state in
+	// Load and the info on the workspaces from the deploymentInformer. Skip it if the persisted state in
 	// rails is already up-to-date for the workspace
 	workspaceAgentInfos := r.generateWorkspaceAgentInfos(errDetailsSnapshot)
-
 	updateType := WorkspaceUpdateTypePartial
 	if !r.hasFullReconciliationRunBefore {
 		updateType = WorkspaceUpdateTypeFull
@@ -187,20 +196,27 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 		return rdutil.ToAsync[*ErrorDetails](nil)
 	}
 
-	// Desired state is not Terminated, so continue to handle workspace creation and config apply if needed
-	namespaceExists, err := r.k8sClient.NamespaceExists(ctx, namespace)
+	_, err := r.k8sClient.UpdateOrCreate(ctx, namespaceGVR, "", &corev1.Namespace{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: namespace,
+			Labels: map[string]string{
+				agentIDLabelSelector: r.agentID,
+			},
+		},
+		TypeMeta: metav1.TypeMeta{
+			APIVersion: "v1",
+			Kind:       "Namespace",
+		},
+	}, true)
+
 	if err != nil {
-		errMsg := fmt.Sprintf("error when checking if namespace %s exists: %s", namespace, err.Error())
+		errMsg := fmt.Sprintf("failed to create/update namespace %s: %s", namespace, err.Error())
 		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
 	}
 
-	// Create namespace if it doesn't exist already
-	if !namespaceExists {
-		err = r.k8sClient.CreateNamespace(ctx, namespace)
-		if err != nil && !k8serrors.IsAlreadyExists(err) {
-			errMsg := fmt.Sprintf("failed to create a namespace %s: %s", namespace, err.Error())
-			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
-		}
+	err = r.imagePullSecretHandler(ctx, r.agentID, namespace, name, workspaceRailsInfo.ImagePullSecrets)
+	if err != nil {
+		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, err.Error()))
 	}
 
 	// Apply workspace config if one was provided in the workspaceRailsInfo
@@ -233,16 +249,24 @@ func (r *reconciler) evictReportedErrors(name string, namespace string, errorDet
 }
 
 func (r *reconciler) generateWorkspaceAgentInfos(errorDetailsSnapshot map[errorTrackerKey]operationState) []WorkspaceAgentInfo {
-	parsedWorkspaces := r.informer.List()
 
-	// unterminatedWorkspaces is a set of all workspaces in the cluster returned by the informer
+	// unterminatedWorkspaces is a set of all workspaces in the cluster returned by the deploymentInformer
 	// it is compared with the workspaces in the terminationTracker (considered "Terminating") to determine
 	// which ones have been removed from the cluster and can be deemed "Terminated"
 	unterminatedWorkspaces := make(map[string]struct{})
-	for _, workspace := range parsedWorkspaces {
-		// any workspace returned by the informer is deemed as having not been terminated irrespective of its status
+	deployments := r.deploymentInformer.ListAll()
+	parsedWorkspaces := make([]*parsedWorkspace, 0, len(deployments))
+	for _, rawWorkspace := range deployments {
+		parsedWorkspaces = append(parsedWorkspaces, &parsedWorkspace{
+			Name:              rawWorkspace.GetName(),
+			Namespace:         rawWorkspace.GetNamespace(),
+			ResourceVersion:   rawWorkspace.GetResourceVersion(),
+			K8sDeploymentInfo: rawWorkspace.Object,
+		})
+
+		// any workspace returned by the deploymentInformer is deemed as having not been terminated irrespective of its status
 		// workspaces that have been terminated completely will be absent from this set
-		unterminatedWorkspaces[workspace.Name] = struct{}{}
+		unterminatedWorkspaces[rawWorkspace.GetName()] = struct{}{}
 	}
 
 	workspaceInfos := r.collectInfoForUnpersistedWorkspaces(parsedWorkspaces)
@@ -435,8 +459,13 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 		return nil
 	}
 
-	namespaceExists, err := r.k8sClient.NamespaceExists(ctx, namespace)
-	if err != nil {
+	namespaceExists := true
+	_, err := r.k8sClient.Get(ctx, namespaceGVR, "", namespace)
+	switch {
+	case err == nil:
+	case k8serrors.IsNotFound(err):
+		namespaceExists = false
+	default:
 		return fmt.Errorf("failed to check if namespace exists: %w", err)
 	}
 
@@ -470,9 +499,9 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 	// and a corresponding entry will be set in the terminationTracker
 	r.log.Debug("Namespace for terminated workspace exists, so deleting the namespace", logz.WorkspaceNamespace(namespace))
 
-	// DeleteNamespace may be called while a delete operation is ongoing for the same workspace
+	// Delete may be called while a delete operation is ongoing for the same workspace
 	// This may occur in cases where a partial reconciliation cycle (with termination request) is followed by a full reconciliation
-	err = r.k8sClient.DeleteNamespace(ctx, namespace)
+	err = r.k8sClient.Delete(ctx, namespaceGVR, "", namespace)
 	if err != nil {
 		return fmt.Errorf("failed to terminate workspace by deleting namespace: %w", err)
 	}
@@ -487,10 +516,11 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name st
 }
 
 func (r *reconciler) Stop() {
-	// this will be invoked at the end of each full cycle with the outgoing reconciler and its informer being stopped
+	// this will be invoked at the end of each full cycle with the outgoing reconciler and its informers being stopped
 	// and new reconcilers (with new informers) created from scratch. The underlying principle is to prevent a re-use of
 	// reconciler state when a full reconciliation occurs to prevent issues due to corruption of internal state
 	// However, this decision can be revisited in the future in of any issues
 	// issue: https://gitlab.com/gitlab-org/gitlab/-/issues/404748
-	r.informer.Stop()
+	r.deploymentInformer.Stop()
+	r.secretInformer.Stop()
 }

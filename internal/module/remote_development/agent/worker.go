@@ -86,7 +86,7 @@ func (w *worker) Run(ctx context.Context) error {
 			}
 			workerSettings, execError := activeReconciler.Run(ctx)
 			if execError != nil {
-				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - full reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
+				w.api.HandleProcessingError(ctx, w.log, "Remote Development - full reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
 			} else {
 				w.setFullReconciliationInterval(workerSettings.FullReconciliationInterval)
 
@@ -103,10 +103,10 @@ func (w *worker) Run(ctx context.Context) error {
 
 			w.log.Debug("finishing full reconciliation", logz.FullReconciliationInterval(w.currentFullReconciliationInterval), logz.PartialReconciliationInterval(w.currentPartialReconciliationInterval))
 		case <-w.partialReconciliationTimer.C:
-			w.log.Info("starting partial update")
+			w.log.Info("starting partial reconciliation")
 			workerSettings, execError := activeReconciler.Run(ctx)
 			if execError != nil {
-				w.api.HandleProcessingError(ctx, w.log, "Remote Dev - partial reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
+				w.api.HandleProcessingError(ctx, w.log, "Remote Development - partial reconciliation cycle ended with error", execError, fieldz.AgentID(agentID))
 			} else {
 				if w.setFullReconciliationInterval(workerSettings.FullReconciliationInterval) {
 					w.resetTimer(w.fullReconciliationTimer, w.currentFullReconciliationInterval)

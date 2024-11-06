@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -17,15 +18,19 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
+	corev1 "k8s.io/api/core/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
 type ReconcilerTestSuite struct {
 	suite.Suite
 
-	runner        reconciler
-	mockAPI       *mock_modagent.MockAPI
-	mockInformer  *mockInformer
-	mockK8sClient *MockClient
+	runner                 reconciler
+	mockAPI                *mock_modagent.MockAPI
+	mockDeploymentInformer *mockInformer
+	mockSecretInformer     *mockInformer
+	mockK8sClient          *MockClient
 }
 
 func TestRemoteDevModuleReconciler(t *testing.T) {
@@ -37,27 +42,32 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	defer cancel()
 
 	existingWorkspaceA := r.newMockWorkspaceInAgent("workspaceA")
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, existingWorkspaceA.Namespace, &corev1.Namespace{
+		ObjectMeta: v1.ObjectMeta{
+			Name: existingWorkspaceA.Namespace,
+		},
+	}, true)
+	r.NoError(err)
+
 	trackerKeyForWorkspace := terminationTrackerKey{
 		name:      existingWorkspaceA.Name,
 		namespace: existingWorkspaceA.Namespace,
 	}
 
-	r.mockInformer.Resources = map[string]*parsedWorkspace{
-		existingWorkspaceA.Name: existingWorkspaceA,
-	}
+	r.mockDeploymentInformer.AddResource(existingWorkspaceA)
 
 	// test assumes an existing running workspace that rails intends to terminate
-	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	_, err := r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
 	// simulate "Terminating" state for workspace i.e. create workspace if it doesn't already exist
-	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 
 	// In the next partial reconciliation, agent will report its termination progress to be Terminating
 	// info with termination progress as Terminating
@@ -74,7 +84,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 
 	// In the next partial reconciliation, let's assume that the workspace is still terminating. However,
 	// agent will no longer report its termination progress to Rails as it has been already reported
-	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial),
@@ -106,7 +116,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
-	r.False(r.mockK8sClient.NamespaceExists(ctx, existingWorkspaceA.Namespace))
+	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Namespace, existingWorkspaceA.Name)
+	r.Nil(namespace)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDuringReporting() {
@@ -119,17 +130,21 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 		namespace: existingWorkspaceA.Namespace,
 	}
 
-	r.mockInformer.Resources = map[string]*parsedWorkspace{
-		existingWorkspaceA.Name: existingWorkspaceA,
-	}
+	r.mockDeploymentInformer.AddResource(existingWorkspaceA)
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, existingWorkspaceA.Namespace, &corev1.Namespace{
+		ObjectMeta: v1.ObjectMeta{
+			Name: existingWorkspaceA.Namespace,
+		},
+	}, true)
+	r.NoError(err)
 
 	// test assumes an existing running workspace that rails intends to terminate
-	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, r.mockK8sClient, existingWorkspaceA)
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 
 	// in the first cycle, rails shares intent terminate the running workspace
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	_, err := r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
@@ -157,6 +172,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	r.NoError(err)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
+	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Namespace, existingWorkspaceA.Name)
+	r.Nil(namespace)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
@@ -170,15 +187,30 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 		namespace: currentWorkspaceState.Namespace,
 	}
 
+	// Make image pull secret available for happy path.
+	imagePullSecret := ImagePullSecret{Name: "secret", Namespace: "secret-namespace"}
+	secret := toUnstructuredSecret(r.T(), &corev1.Secret{
+		ObjectMeta: v1.ObjectMeta{
+			Name:      imagePullSecret.Name,
+			Namespace: imagePullSecret.Namespace,
+		},
+	})
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, secretGVR, imagePullSecret.Namespace, secret, true)
+	r.NoError(err)
+
 	// step1: expect nothing in rails req, get creation req in rails resp => expect changes to be applied
-	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace)))
-	_, err := r.runner.Run(ctx)
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull),
+		r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace, []ImagePullSecret{imagePullSecret})),
+	)
+
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
+	r.True(r.imagePullSecretInClient(ctx, imagePullSecret.Name, currentWorkspaceState.Namespace))
 
-	// step2: simulate transition to "Starting" step (modify resource version in informer), expect rails req to contain update
-	r.updateMockWorkspaceStateInInformer(r.mockInformer, currentWorkspaceState)
+	// step2: simulate transition to "Starting" step (modify resource version in deploymentInformer), expect rails req to contain update
+	r.updateMockWorkspaceStateInInformer(r.mockDeploymentInformer, currentWorkspaceState)
 
 	// ensure rails acks the latest persisted version
 	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspace, "Running", "Starting")
@@ -194,8 +226,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
 
-	// step3: simulate transition to "Running" step(modify resource version in informer), expect rails req to contain update
-	r.updateMockWorkspaceStateInInformer(r.mockInformer, currentWorkspaceState)
+	// step3: simulate transition to "Running" step(modify resource version in deploymentInformer), expect rails req to contain update
+	r.updateMockWorkspaceStateInInformer(r.mockDeploymentInformer, currentWorkspaceState)
 	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(workspace, "Running", "Running")
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
@@ -273,33 +305,81 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	})
 }
 
+func (r *ReconcilerTestSuite) TestUnsuccessfulCreationOfWorkspaceWhenImagePullSecretsCreationFail() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+	defer cancel()
+
+	workspace := "workspaceA"
+
+	existingImagePullSecret := ImagePullSecret{Name: "secret", Namespace: "secret-namespace"}
+	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull),
+		r.generateRailsResponse(r.generateInfoForNewWorkspace(workspace, []ImagePullSecret{existingImagePullSecret})),
+	)
+
+	imagePullSecret := ImagePullSecret{Name: "secret", Namespace: "secret-namespace"}
+	secret := toUnstructuredSecret(r.T(), &corev1.Secret{
+		ObjectMeta: v1.ObjectMeta{
+			Name:      imagePullSecret.Name,
+			Namespace: imagePullSecret.Namespace,
+		},
+	})
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, secretGVR, imagePullSecret.Namespace, secret, true)
+	r.NoError(err)
+	r.mockK8sClient.MockErrorClient = errors.New("could not create secret")
+
+	r.runner.Run(ctx)
+
+	// Assert no config was applied due to secret creation failure
+	r.Empty(r.mockK8sClient.ApplyRecorder)
+}
+
 func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 
-	terminatedWorkspace := &parsedWorkspace{
-		Name:      "terminated-workspace",
-		Namespace: "terminated-workspace-namespace",
-	}
+	workspaceToTerminate := r.newMockWorkspaceInAgent("workspace-to-terminate")
 	trackerKey := terminationTrackerKey{
-		name:      terminatedWorkspace.Name,
-		namespace: terminatedWorkspace.Namespace,
+		name:      workspaceToTerminate.Name,
+		namespace: workspaceToTerminate.Namespace,
 	}
+
+	r.mockDeploymentInformer.AddResource(workspaceToTerminate)
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, workspaceToTerminate.Namespace, &corev1.Namespace{
+		ObjectMeta: v1.ObjectMeta{
+			Name: workspaceToTerminate.Namespace,
+		},
+	}, true)
+	r.NoError(err)
+
+	// test assumes an existing running workspace that rails intends to terminate
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, workspaceToTerminate)
 
 	// In the first cycle, the terminated workspace will be tracked by terminationTracker
-	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, "Running")
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspaceToTerminate.Name, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
 
-	_, err := r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(terminatedWorkspace.Name, terminatedWorkspace.Namespace, TerminationProgressTerminated, false)
+	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate.Name, workspaceToTerminate.Namespace, TerminationProgressTerminating, false)
+
+	// In this cycle, agent will discover that the namespace has been deleted
+	r.ensureWorkspaceIsDeletedInCluster(ctx, workspaceToTerminate)
+	r.expectRequestAndReturnError(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(workspaceToTerminate, TerminationProgressTerminated)),
+	)
+
+	_, err = r.runner.Run(ctx)
+	r.Error(err)
+	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate.Name, workspaceToTerminate.Namespace, TerminationProgressTerminated, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, workspaceToTerminate.Name)
 
 	// In the next partial reconciliation, agent is expected to not find the workspace in the cluster and consequently
 	// inform Rails that the workspace has already been deleted
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
-		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(terminatedWorkspace, TerminationProgressTerminated)),
-		r.generateRailsResponse(r.generateInfoForWorkspaceChanges(terminatedWorkspace.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)),
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(workspaceToTerminate, TerminationProgressTerminated)),
+		r.generateRailsResponse(r.generateInfoForWorkspaceChanges(workspaceToTerminate.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)),
 	)
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
@@ -444,16 +524,22 @@ func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespa
 }
 
 func (r *ReconcilerTestSuite) ensureK8sClientReturnsApplierError(err error) {
-	r.mockK8sClient.MockError = err
+	r.mockK8sClient.MockErrorApplier = err
 }
 
 func (r *ReconcilerTestSuite) updateMockWorkspaceStateInInformer(mockInformer *mockInformer, workspace *parsedWorkspace) {
 	workspace.ResourceVersion = workspace.ResourceVersion + "1"
-
-	mockInformer.Resources[workspace.Name] = workspace
+	workspace.K8sDeploymentInfo = map[string]any{
+		"metadata": map[string]any{
+			"name":            workspace.Name,
+			"namespace":       workspace.Namespace,
+			"resourceVersion": workspace.ResourceVersion,
+		},
+	}
+	mockInformer.AddResource(workspace)
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTracker *persistedStateTracker, mockK8sClient *MockClient, existingWorkspaceA *parsedWorkspace) {
+func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTracker *persistedStateTracker, existingWorkspaceA *parsedWorkspace) {
 	if _, ok := stateTracker.persistedVersion[existingWorkspaceA.Name]; !ok {
 		stateTracker.recordVersion(&WorkspaceRailsInfo{
 			Name:                      existingWorkspaceA.Name,
@@ -462,21 +548,17 @@ func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTr
 		})
 	}
 
-	namespaceExists, err := mockK8sClient.NamespaceExists(ctx, existingWorkspaceA.Namespace)
+	_, err := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Name, existingWorkspaceA.Namespace)
 	r.NoError(err)
-	if !namespaceExists {
-		_ = mockK8sClient.CreateNamespace(ctx, existingWorkspaceA.Namespace)
-	}
 }
 
 func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace) {
-	delete(r.mockInformer.Resources, workspace.Name)
+	delete(r.mockDeploymentInformer.Resources[workspace.Namespace], workspace.Name)
 
-	exists, err := r.mockK8sClient.NamespaceExists(ctx, workspace.Namespace)
-	r.NoError(err)
+	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, workspace.Namespace, workspace.Name)
 
-	if exists {
-		err = r.mockK8sClient.DeleteNamespace(ctx, workspace.Namespace)
+	if namespace != nil {
+		err := r.mockK8sClient.Delete(ctx, namespaceGVR, workspace.Namespace, workspace.Name)
 		r.NoError(err)
 	}
 }
@@ -484,6 +566,14 @@ func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Cont
 func (r *ReconcilerTestSuite) generateRailsResponse(infos ...*WorkspaceRailsInfo) ResponsePayload {
 	settings := newDefaultSettings()
 	return ResponsePayload{WorkspaceRailsInfos: infos, Settings: settings}
+}
+
+func (r *ReconcilerTestSuite) imagePullSecretInClient(ctx context.Context, secretName string, secretNamespace string) bool {
+	secret, err := r.mockK8sClient.Get(ctx, secretGVR, secretNamespace, secretName)
+	if secret == nil || err != nil {
+		return false
+	}
+	return true
 }
 
 func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockAPI *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
@@ -551,7 +641,7 @@ func (r *ReconcilerTestSuite) expectRequestAndReturnError(mockAPI *mock_modagent
 		})
 }
 
-func (r *ReconcilerTestSuite) generateInfoForNewWorkspace(name string) *WorkspaceRailsInfo {
+func (r *ReconcilerTestSuite) generateInfoForNewWorkspace(name string, imagePullSecrets []ImagePullSecret) *WorkspaceRailsInfo {
 	return &WorkspaceRailsInfo{
 		Name:                      name,
 		Namespace:                 name + "-namespace",
@@ -559,6 +649,7 @@ func (r *ReconcilerTestSuite) generateInfoForNewWorkspace(name string) *Workspac
 		ActualState:               "Creating",
 		DesiredState:              "Running",
 		ConfigToApply:             "",
+		ImagePullSecrets:          imagePullSecrets,
 	}
 }
 
@@ -598,8 +689,9 @@ func (r *ReconcilerTestSuite) generateRailsRequest(updateType WorkspaceUpdateTyp
 
 func (r *ReconcilerTestSuite) agentInfoForNonTerminatedWorkspace(workspace *parsedWorkspace) WorkspaceAgentInfo {
 	return WorkspaceAgentInfo{
-		Name:      workspace.Name,
-		Namespace: workspace.Namespace,
+		Name:                    workspace.Name,
+		Namespace:               workspace.Namespace,
+		LatestK8sDeploymentInfo: workspace.K8sDeploymentInfo,
 	}
 }
 
@@ -634,12 +726,20 @@ func (r *ReconcilerTestSuite) agentInfoWithTerminationProgress(workspace *parsed
 }
 
 func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(name string) *parsedWorkspace {
+
 	return &parsedWorkspace{
-		Name:              name,
-		Namespace:         name + "-namespace",
-		ResourceVersion:   "1",
-		K8sDeploymentInfo: nil,
+		Name:            name,
+		Namespace:       name + "-namespace",
+		ResourceVersion: "1",
+		K8sDeploymentInfo: map[string]any{
+			"metadata": map[string]any{
+				"name":            name,
+				"namespace":       name + "-namespace",
+				"resourceVersion": "1",
+			},
+		},
 	}
+
 }
 
 func (r *ReconcilerTestSuite) SetupTest() {
@@ -647,7 +747,47 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	r.mockAPI = mock_modagent.NewMockAPI(ctrl)
 
 	r.mockK8sClient = NewMockClient()
-	r.mockInformer = newMockInformer()
+	r.mockDeploymentInformer = newMockInformer(func(i any) {
+		ws, ok := i.(*parsedWorkspace)
+		if !ok {
+			r.T().Fatal("cannot add non parsedWorkspace to deployment informer")
+		}
+		_, exist := r.mockDeploymentInformer.Resources[ws.Namespace]
+		if !exist {
+			r.mockDeploymentInformer.Resources[ws.Namespace] = make(map[string]*unstructured.Unstructured)
+		}
+
+		r.mockDeploymentInformer.Resources[ws.Namespace][ws.Name] = &unstructured.Unstructured{
+			Object: map[string]any{
+				"metadata": map[string]any{
+					"name":            ws.Name,
+					"namespace":       ws.Namespace,
+					"resourceVersion": ws.ResourceVersion,
+				},
+			},
+		}
+	})
+
+	r.mockSecretInformer = newMockInformer(func(i any) {
+		secret, ok := i.(*corev1.Secret)
+		if !ok {
+			r.T().Fatal("cannot add non secret to secret informer")
+		}
+		_, exist := r.mockSecretInformer.Resources[secret.Namespace]
+		if !exist {
+			r.mockSecretInformer.Resources[secret.Namespace] = make(map[string]*unstructured.Unstructured)
+		}
+		r.mockSecretInformer.Resources[secret.Namespace][secret.Name] = &unstructured.Unstructured{
+			Object: map[string]any{
+				"metadata": map[string]any{
+					"name":            secret.Name,
+					"namespace":       secret.Namespace,
+					"resourceVersion": secret.ResourceVersion,
+				},
+			},
+		}
+
+	})
 
 	// this should ideally be called once per run
 	//  however, since each test may have multiple runs, this is just put here for simplicity
@@ -657,14 +797,15 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
 	r.runner = reconciler{
-		log:                testlogger.New(r.T()),
-		agentID:            testhelpers.AgentID,
-		api:                r.mockAPI,
-		pollConfig:         testhelpers.NewPollConfig(time.Second),
-		stateTracker:       newPersistedStateTracker(),
-		informer:           r.mockInformer,
-		k8sClient:          r.mockK8sClient,
-		terminationTracker: newTerminationTracker(),
-		errDetailsTracker:  newErrorDetailsTracker(),
+		log:                    testlogger.New(r.T()),
+		agentID:                strconv.FormatInt(testhelpers.AgentID, 10),
+		api:                    r.mockAPI,
+		pollConfig:             testhelpers.NewPollConfig(time.Second),
+		stateTracker:           newPersistedStateTracker(),
+		deploymentInformer:     r.mockDeploymentInformer,
+		k8sClient:              r.mockK8sClient,
+		imagePullSecretHandler: newImagePullSecretsHandler(testlogger.New(r.T()), r.mockK8sClient, r.mockSecretInformer, newImagePullSecretTracker()),
+		terminationTracker:     newTerminationTracker(),
+		errDetailsTracker:      newErrorDetailsTracker(),
 	}
 }

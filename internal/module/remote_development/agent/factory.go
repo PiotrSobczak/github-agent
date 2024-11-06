@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
@@ -11,6 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/dynamic/dynamicinformer"
@@ -24,8 +26,8 @@ const (
 	backoffFactor = 2.0
 	jitter        = 5.0
 
-	agentIDLabelSelector = "agent.gitlab.com/id"
-	reReconcileDuration  = 5 * time.Minute
+	agentIDLabelSelector   = "agent.gitlab.com/id"
+	informerResyncDuration = 5 * time.Minute
 )
 
 var (
@@ -33,6 +35,16 @@ var (
 		Group:    "apps",
 		Version:  "v1",
 		Resource: "deployments",
+	}
+	secretGVR = schema.GroupVersionResource{
+		Group:    "",
+		Version:  "v1",
+		Resource: "secrets",
+	}
+	namespaceGVR = schema.GroupVersionResource{
+		Group:    "",
+		Version:  "v1",
+		Resource: "namespaces",
 	}
 )
 
@@ -76,27 +88,85 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
-			factory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(client, reReconcileDuration, corev1.NamespaceAll, func(opts *metav1.ListOptions) {
-				opts.LabelSelector = fmt.Sprintf("%s=%d", agentIDLabelSelector, agentID)
-			})
-			inf, err := newK8sInformer(config.Log, factory.ForResource(deploymentGVR).Informer())
+			deploymentLabelSelector := fmt.Sprintf("%s=%d", agentIDLabelSelector, agentID)
+			deploymentInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
+				client,
+				informerResyncDuration,
+				corev1.NamespaceAll,
+				func(opts *metav1.ListOptions) {
+					opts.LabelSelector = deploymentLabelSelector
+				},
+			).ForResource(deploymentGVR)
+
+			deploymentInformer := newK8sInformer(
+				config.Log,
+				deploymentInformerFactory.Informer(),
+				deploymentInformerFactory.Lister(),
+			)
+			_, err = deploymentInformer.informer.AddEventHandler(deploymentEventHandler(config.Log))
+			if err != nil {
+				return nil, err
+			}
+
+			// Filter out all kubernetes secret types https://kubernetes.io/docs/concepts/configuration/secret/#secret-types,
+			// leaving access only to types kubernetes.io/dockercfg and kubernetes.io/dockerconfigjson.
+			secretFieldSelector := fields.AndSelectors(
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeOpaque)),
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeServiceAccountToken)),
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeBasicAuth)),
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeSSHAuth)),
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeTLS)),
+				fields.OneTermNotEqualSelector("type", string(corev1.SecretTypeBootstrapToken)),
+			).String()
+
+			imagePullSecretsTracker := newImagePullSecretTracker()
+			secretInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
+				client,
+				informerResyncDuration,
+				corev1.NamespaceAll,
+				func(opts *metav1.ListOptions) {
+					opts.FieldSelector = secretFieldSelector
+				},
+			).ForResource(secretGVR)
+
+			secretInformer := newK8sInformer(
+				config.Log,
+				secretInformerFactory.Informer(),
+				secretInformerFactory.Lister(),
+			)
+			_, err = secretInformer.informer.AddEventHandler(
+				secretEventHandler(
+					config.Log,
+					ctx,
+					imagePullSecretsTracker,
+					k8sClient,
+					strconv.FormatInt(agentID, 10),
+				),
+			)
 			if err != nil {
 				return nil, err
 			}
 
 			r := &reconciler{
-				log:                config.Log,
-				agentID:            agentID,
-				api:                config.API,
-				pollConfig:         pollFactory,
-				stateTracker:       newPersistedStateTracker(),
-				terminationTracker: newTerminationTracker(),
-				informer:           inf,
-				k8sClient:          k8sClient,
-				errDetailsTracker:  newErrorDetailsTracker(),
+				log:                    config.Log,
+				agentID:                strconv.FormatInt(agentID, 10),
+				api:                    config.API,
+				pollConfig:             pollFactory,
+				stateTracker:           newPersistedStateTracker(),
+				terminationTracker:     newTerminationTracker(),
+				deploymentInformer:     deploymentInformer,
+				secretInformer:         secretInformer,
+				k8sClient:              k8sClient,
+				imagePullSecretHandler: newImagePullSecretsHandler(config.Log, k8sClient, secretInformer, imagePullSecretsTracker),
+				errDetailsTracker:      newErrorDetailsTracker(),
 			}
 
-			err = r.informer.Start(ctx)
+			err = r.deploymentInformer.Start(ctx)
+			if err != nil {
+				return nil, err
+			}
+
+			err = r.secretInformer.Start(ctx)
 			if err != nil {
 				return nil, err
 			}

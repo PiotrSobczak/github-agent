@@ -1,10 +1,15 @@
 package agent
 
-import "context"
+import (
+	"context"
+
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+)
 
 type informer interface {
 	Start(ctx context.Context) error
-	List() []*parsedWorkspace
+	Get(namespace, name string) (*unstructured.Unstructured, error)
+	ListAll() []*unstructured.Unstructured
 	Stop()
 }
 

@@ -5,8 +5,6 @@ import (
 	"errors"
 	"log/slog"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/tools/cache"
 )
@@ -15,49 +13,16 @@ import (
 
 type k8sInformer struct {
 	informer       cache.SharedIndexInformer
+	lister         cache.GenericLister
 	log            *slog.Logger
 	backgroundTask stoppableTask
 }
 
-func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer) (*k8sInformer, error) {
-	_, err := informer.AddEventHandler(cache.ResourceEventHandlerFuncs{
-		AddFunc: func(obj any) {
-			// Handler logic
-			u := obj.(*unstructured.Unstructured)
-			log.Debug("Received add event", extractEventFields(u)...)
-		},
-		UpdateFunc: func(oldObj, newObj any) {
-			// Handler logic
-			newU := newObj.(*unstructured.Unstructured)
-			oldU := oldObj.(*unstructured.Unstructured)
-			if equality.Semantic.DeepEqual(oldU, newU) {
-				return
-			}
-			log.Debug("Received update event", extractEventFields(newU)...)
-		},
-		DeleteFunc: func(obj any) {
-			// Handler logic
-			switch u := obj.(type) {
-			case *unstructured.Unstructured:
-				log.Debug("Received delete event", extractEventFields(u)...)
-			default:
-				log.Debug("Received unknown delete event")
-			}
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
+func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer, lister cache.GenericLister) *k8sInformer {
 	return &k8sInformer{
 		informer: informer,
+		lister:   lister,
 		log:      log,
-	}, nil
-}
-
-func extractEventFields(event *unstructured.Unstructured) []any {
-	return []any{
-		logz.WorkspaceNamespace(event.GetNamespace()),
-		logz.WorkspaceName(event.GetName()),
 	}
 }
 
@@ -75,24 +40,21 @@ func (i *k8sInformer) Start(ctx context.Context) error {
 	return nil
 }
 
-func (i *k8sInformer) List() []*parsedWorkspace {
-	list := i.informer.GetIndexer().List()
-	result := make([]*parsedWorkspace, 0, len(list))
-
-	for _, raw := range list {
-		result = append(result, i.parseUnstructuredToWorkspace(raw.(*unstructured.Unstructured)))
+func (i *k8sInformer) ListAll() []*unstructured.Unstructured {
+	items := i.informer.GetIndexer().List()
+	data := make([]*unstructured.Unstructured, 0, len(items))
+	for _, item := range items {
+		data = append(data, item.(*unstructured.Unstructured))
 	}
-
-	return result
+	return data
 }
 
-func (i *k8sInformer) parseUnstructuredToWorkspace(rawWorkspace *unstructured.Unstructured) *parsedWorkspace {
-	return &parsedWorkspace{
-		Name:              rawWorkspace.GetName(),
-		Namespace:         rawWorkspace.GetNamespace(),
-		ResourceVersion:   rawWorkspace.GetResourceVersion(),
-		K8sDeploymentInfo: rawWorkspace.Object,
+func (i *k8sInformer) Get(namespace, name string) (*unstructured.Unstructured, error) {
+	obj, err := i.lister.ByNamespace(namespace).Get(name)
+	if err != nil {
+		return nil, err
 	}
+	return obj.(*unstructured.Unstructured), nil
 }
 
 func (i *k8sInformer) Stop() {
