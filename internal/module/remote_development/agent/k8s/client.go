@@ -10,12 +10,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	corev1 "k8s.io/api/core/v1"
-	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/cli-runtime/pkg/resource"
-	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/kubectl/pkg/cmd/util"
 	"sigs.k8s.io/cli-utils/pkg/apply"
 	"sigs.k8s.io/cli-utils/pkg/apply/event"
@@ -31,10 +31,10 @@ var (
 )
 
 type K8sClient struct {
-	log       *slog.Logger
-	clientset kubernetes.Interface
-	applier   *apply.Applier
-	factory   util.Factory
+	log           *slog.Logger
+	dynamicClient dynamic.Interface
+	applier       *apply.Applier
+	factory       util.Factory
 }
 
 // verify interface compliance for K8sClient
@@ -48,7 +48,7 @@ type applierInfo struct {
 }
 
 func New(log *slog.Logger, factory util.Factory) (*K8sClient, error) {
-	clientset, err := factory.KubernetesClientSet()
+	dynamicClient, err := factory.DynamicClient()
 	if err != nil {
 		return nil, err
 	}
@@ -69,42 +69,42 @@ func New(log *slog.Logger, factory util.Factory) (*K8sClient, error) {
 	}
 
 	return &K8sClient{
-		log:       log,
-		clientset: clientset,
-		applier:   applier,
-		factory:   factory,
+		log:           log,
+		dynamicClient: dynamicClient,
+		applier:       applier,
+		factory:       factory,
 	}, nil
 }
 
-func (k *K8sClient) NamespaceExists(ctx context.Context, name string) (bool, error) {
-	client := k.clientset.CoreV1().Namespaces()
-	_, err := client.Get(ctx, name, metav1.GetOptions{})
-	if err == nil {
-		return true, nil
+func (k *K8sClient) convertToUnstructured(obj runtime.Object) (*unstructured.Unstructured, error) {
+	objMap, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
+	if err != nil {
+		return nil, err
 	}
-
-	if k8serrors.IsNotFound(err) {
-		return false, nil
-	}
-
-	return false, err
+	return &unstructured.Unstructured{
+		Object: objMap,
+	}, nil
 }
 
-func (k *K8sClient) CreateNamespace(ctx context.Context, name string) error {
-	client := k.clientset.CoreV1().Namespaces()
-	nsSpec := &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
-	}
-
-	_, err := client.Create(ctx, nsSpec, metav1.CreateOptions{})
-	return err
+func (k *K8sClient) Get(ctx context.Context, gvr schema.GroupVersionResource, namespace, name string) (*unstructured.Unstructured, error) {
+	return k.dynamicClient.Resource(gvr).Namespace(namespace).Get(ctx, name, metav1.GetOptions{})
 }
 
-func (k *K8sClient) DeleteNamespace(ctx context.Context, name string) error {
-	client := k.clientset.CoreV1().Namespaces()
-	return client.Delete(ctx, name, metav1.DeleteOptions{})
+func (k *K8sClient) UpdateOrCreate(ctx context.Context, gvr schema.GroupVersionResource, namespace string, obj runtime.Object, force bool) (*unstructured.Unstructured, error) {
+	unstructuredObj, err := k.convertToUnstructured(obj)
+	if err != nil {
+		return nil, err
+	}
+	options := metav1.ApplyOptions{
+		FieldManager: modagent.FieldManager,
+		Force:        force,
+	}
+
+	return k.dynamicClient.Resource(gvr).Namespace(namespace).Apply(ctx, unstructuredObj.GetName(), unstructuredObj, options)
+}
+
+func (k *K8sClient) Delete(ctx context.Context, gvr schema.GroupVersionResource, namespace, name string) error {
+	return k.dynamicClient.Resource(gvr).Namespace(namespace).Delete(ctx, name, metav1.DeleteOptions{})
 }
 
 func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {

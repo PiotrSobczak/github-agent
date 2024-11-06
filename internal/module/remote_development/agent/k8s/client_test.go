@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
@@ -26,9 +27,7 @@ func setupK8sClient(t *testing.T) *K8sClient {
 	mockFactory.EXPECT().ToRESTConfig().AnyTimes()
 	logger := testlogger.New(t)
 	k8sClient, err := New(logger, mockFactory)
-	if err != nil {
-		t.Fatalf("Error during setup: %v", err)
-	}
+	require.NoError(t, err, "Error during setup")
 
 	return k8sClient
 }
@@ -137,9 +136,8 @@ func getMockInventory(t *testing.T, name string) *unstructured.Unstructured {
 		},
 	}
 	obj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(&cm)
-	if err != nil {
-		t.Fatalf("unable to type cast inventory configmap: %v", err)
-	}
+	require.NoError(t, err, "unable to type cast inventory configmap")
+
 	return &unstructured.Unstructured{Object: obj}
 }
 
@@ -159,9 +157,7 @@ func getMockSecret(t *testing.T, name, owningInventory string) *unstructured.Uns
 		secret.Annotations[inventory.OwningInventoryKey] = owningInventory
 	}
 	obj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(&secret)
-	if err != nil {
-		t.Fatalf("unable to type cast secret: %v", err)
-	}
+	require.NoError(t, err, "unable to type cast secret")
 
 	return &unstructured.Unstructured{Object: obj}
 }

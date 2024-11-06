@@ -214,6 +214,10 @@ func K8sObjectName(name string) slog.Attr {
 	return slog.String("object_name", name)
 }
 
+func K8sObjectNamespace(name string) slog.Attr {
+	return slog.String("object_namespace", name)
+}
+
 func TunnelsByAgent(numTunnels int) slog.Attr {
 	return slog.Int("tunnels_by_agent", numTunnels)
 }
