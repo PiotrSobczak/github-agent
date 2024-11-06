@@ -226,6 +226,11 @@
                 },
                 "persist_ocs_status": {
                     "type": "boolean"
+                },
+                "scanner_timeout": {
+                    "pattern": "^([0-9]+\\.?[0-9]*|\\.[0-9]+)s$",
+                    "type": "string",
+                    "format": "regex"
                 }
             },
             "additionalProperties": false,
