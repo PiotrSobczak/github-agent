@@ -158,7 +158,7 @@ func (w *watch) receiveWatchEvents() {
 			return
 		}
 
-		w.sender.sendEvent(w.id, &k8sWatchEvent{Type: string(action), Object: obj})
+		w.sender.sendEvent(w.id, &k8sWatchEvent{Type: action, Object: obj})
 	}
 }
 

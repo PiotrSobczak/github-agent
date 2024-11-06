@@ -17,6 +17,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/wait"
+	k8swatch "k8s.io/apimachinery/pkg/watch"
 )
 
 const (
@@ -78,8 +79,8 @@ type watchEvent struct {
 // We can get rid of this once at least
 // https://github.com/uber-go/mock/issues/166 is fixed.
 type k8sWatchEvent struct {
-	Type   string         `json:"type"`
-	Object runtime.Object `json:"object"`
+	Type   k8swatch.EventType `json:"type"`
+	Object runtime.Object     `json:"object"`
 }
 
 type watchError struct {
@@ -231,9 +232,13 @@ func (a *WatchAggregator) write(ctx context.Context, event *watchEvent) (success
 }
 
 func (a *WatchAggregator) read(ctx context.Context) (*WatchRequest, error) {
-	_, r, err := a.ws.Reader(ctx)
+	mt, r, err := a.ws.Reader(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	if mt != websocket.MessageText {
+		return nil, fmt.Errorf("expected message type 'text', got %d", mt)
 	}
 
 	defer a.readBuffer.Reset()
