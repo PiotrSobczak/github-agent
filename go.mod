@@ -46,7 +46,7 @@ require (
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.0
 	golang.org/x/sync v0.8.0
-	golang.org/x/time v0.7.0
+	golang.org/x/time v0.8.0
 	google.golang.org/api v0.204.0
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20241021214115-324edc3d5d38
 	google.golang.org/grpc v1.67.1
