@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -52,6 +53,8 @@ const (
 	tokenSeparator                  = ":"
 	tokenTypeCI                     = "ci"
 	tokenTypePat                    = "pat"
+
+	webSocketTokenSubProtocolPrefix = "websocket-token.kas.gitlab.com."
 
 	watchAPIPath = "/watch"
 )
@@ -104,6 +107,10 @@ func (e K8sAPIProxyRequestsEvent) DeduplicateKey() string {
 	return fmt.Sprintf("%d-%d", e.UserID, e.ProjectID)
 }
 
+type webSocketTokenResponse struct {
+	Token string `json:"token"`
+}
+
 type kubernetesAPIProxy struct {
 	log                      *slog.Logger
 	api                      modserver.API
@@ -137,6 +144,7 @@ type kubernetesAPIProxy struct {
 	shutdownGracePeriod time.Duration
 	gitlabReleasesList  []string
 	httpServerTracing   bool
+	webSocketToken      *webSocketToken
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -228,6 +236,40 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		return
 	}
 
+	// check for WebSocket token requests
+	if _, ok := creds.(sessionCookieAuthn); ok && r.URL.Query().Has(webSocketTokenRequestParamName) {
+		// NOTE: the Origin header may be empty in case the `kas-websocket-token-request` request
+		// was issued from the same-origin and with a `GET` or `HEAD` method.
+		// In this case we should actually "know" the origin because it must be the only one we allow.
+		origin := requestedOrigin
+		if origin == "" {
+			origin = p.allowedOriginURLs[0]
+		}
+		url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
+		token, err := p.webSocketToken.generate(url, origin, agentID, impConfig)
+		if err != nil {
+			p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err) //nolint:contextcheck
+			p.writeErrorResponse(log, agentID)(w, r, &grpctool.ErrResp{
+				StatusCode: http.StatusInternalServerError,
+				Msg:        "Failed to generate WebSocket token",
+			})
+			return
+		}
+
+		header[httpz.ContentTypeHeader] = []string{"application/json"}
+		b, err := json.Marshal(webSocketTokenResponse{Token: token})
+		if err != nil {
+			p.writeErrorResponse(log, agentID)(w, r, &grpctool.ErrResp{
+				StatusCode: http.StatusInternalServerError,
+				Msg:        "Failed to marshal WebSocket token response",
+				Err:        err,
+			})
+			return
+		}
+		_, _ = w.Write(b) // IO errors
+		return
+	}
+
 	// prepare request for proxying
 
 	// urlPathPrefix is guaranteed to end with / by defaulting. That means / will be removed here.
@@ -239,6 +281,12 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	delete(r.Header, httpz.CookieHeader)
 	delete(r.Header, httpz.GitlabAgentIDHeader)
 	delete(r.Header, httpz.CSRFTokenHeader)
+	// remove websocket token auth information
+	httpz.RemoveHeaderValue(
+		r.Header,
+		httpz.SecWebSocketProtocolHeader,
+		func(s string) bool { return strings.HasPrefix(s, webSocketTokenSubProtocolPrefix) },
+	)
 	// remove GitLab authorization query parameters
 	query := r.URL.Query()
 	delete(query, httpz.GitlabAgentIDQueryParam)
@@ -282,7 +330,7 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 		WriteErrorResponse: p.writeErrorResponse(log, agentID),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
 		CheckHeader: func(statusCode int32, header http.Header) error {
-			if !isCookieAuthn(creds) {
+			if !isBrowserAuthn(creds) {
 				// The below checks only apply to requests that authenticate using a cookie.
 				return nil
 			}
@@ -336,7 +384,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 }
 
 func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */ /* userID */, *rpc.ImpersonationConfig, any, *grpctool.ErrResp) {
-	agentID, creds, err := getAuthorizationInfoFromRequest(r)
+	agentID, creds, err := p.getAuthorizationInfoFromRequest(r)
 	if err != nil {
 		msg := "Unauthorized"
 		log.Debug(msg, logz.Error(err))
@@ -429,6 +477,10 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.patAccessRequestCounter.Inc()
 		p.patAccessAgentsCounter.Add(agentID)
 		p.patAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+	case webSocketTokenAuthn:
+		impConfig = c.impConfig
+
+		// not going to update any metrics because it was already done via the token request
 	default: // This should never happen
 		msg := "Invalid authorization type"
 		p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentID(agentID))
@@ -592,9 +644,20 @@ func isHTTPRedirectStatusCode(statusCode int32) bool {
 	return statusCode >= 300 && statusCode < 400
 }
 
-func isCookieAuthn(creds any) bool {
-	_, ok := creds.(sessionCookieAuthn)
-	return ok
+// isBrowserAuthn checks if the used creds are browser based.
+// browser based:
+// - session cookie authentication.
+// - websocket token authentication.
+// the websocket token authentication is considered a browser based
+// authentication because it was ended out by providing
+// a valid session cookie which is browser based.
+func isBrowserAuthn(creds any) bool {
+	switch creds.(type) {
+	case sessionCookieAuthn, webSocketTokenAuthn:
+		return true
+	default:
+		return false
+	}
 }
 
 func checkContentType(h http.Header, allowed ...string) error {
@@ -657,7 +720,35 @@ type sessionCookieAuthn struct {
 	csrfToken                string
 }
 
-func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any, error) {
+type webSocketTokenAuthn struct {
+	impConfig *rpc.ImpersonationConfig
+}
+
+func isWebSocketRequest(r *http.Request) bool {
+	return httpz.HasHeaderValue(r.Header, httpz.ConnectionHeader, "upgrade") && httpz.HasHeaderValue(r.Header, httpz.UpgradeHeader, "websocket")
+}
+
+func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any, error) {
+	// NOTE: we intentionally have multiple disconnected ifs in this method to support authentication fallbacks.
+	// For example, we may want to authenticate via session cookie with KAS but still send an Authorization header
+	// to the Kubernetes API.
+	if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
+		for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
+			if !strings.HasPrefix(protocol, webSocketTokenSubProtocolPrefix) {
+				continue
+			}
+
+			webSocketToken := strings.TrimPrefix(protocol, webSocketTokenSubProtocolPrefix)
+			url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
+			agentID, impConfig, err := p.webSocketToken.verify(webSocketToken, url, r.Header.Get(httpz.OriginHeader))
+			if err != nil {
+				return 0, nil, err
+			}
+
+			return agentID, webSocketTokenAuthn{impConfig: impConfig}, nil
+		}
+	}
+
 	if authzHeader := r.Header[httpz.AuthorizationHeader]; len(authzHeader) >= 1 {
 		if len(authzHeader) > 1 {
 			return 0, nil, fmt.Errorf("%s header: expecting a single header, got %d", httpz.AuthorizationHeader, len(authzHeader))
@@ -677,6 +768,7 @@ func getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any,
 			}, nil
 		}
 	}
+
 	if cookie, err := r.Cookie(gitLabKASCookieName); err == nil {
 		agentID, encryptedPublicSessionID, csrfToken, err := getSessionCookieParams(cookie, r)
 		if err != nil {

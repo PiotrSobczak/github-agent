@@ -1,6 +1,7 @@
 package httpz
 
 import (
+	"iter"
 	"mime"
 	"net/http"
 	"net/textproto"
@@ -44,7 +45,8 @@ const (
 	VaryHeader                          = "Vary"                             // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Vary
 	OriginHeader                        = "Origin"                           // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin
 	RequestIDHeader                     = "X-Request-Id"
-	WarningHeader                       = "Warning" // https://datatracker.ietf.org/doc/html/rfc2068#section-14.45
+	WarningHeader                       = "Warning"                // https://datatracker.ietf.org/doc/html/rfc2068#section-14.45
+	SecWebSocketProtocolHeader          = "Sec-Websocket-Protocol" // https://datatracker.ietf.org/doc/html/rfc6455#section-11.3.4
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"
@@ -58,11 +60,53 @@ const (
 // RemoveConnectionHeaders removes hop-by-hop headers listed in the "Connection" header of h.
 // See https://datatracker.ietf.org/doc/html/rfc7230#section-6.1
 func RemoveConnectionHeaders(h http.Header) {
-	for _, f := range h[ConnectionHeader] {
-		for _, sf := range strings.Split(f, ",") {
-			if sf = textproto.TrimString(sf); sf != "" {
-				// must use .Del() because connection options are case-insensitive and are likely in lower case, not in canonical case
-				h.Del(sf)
+	for v := range IterHeaderValues(h, ConnectionHeader) {
+		// must use .Del() because connection options are case-insensitive and are likely in lower case, not in canonical case
+		h.Del(v)
+	}
+}
+
+// RemoveHeaderValue removes all values in for given header key.
+// If no values are left for that key, the key is removed entirely.
+// All values for the given key will be merged into a single appearance of key in h.
+func RemoveHeaderValue(h http.Header, key string, f func(s string) bool) {
+	var keep []string
+	for v := range IterHeaderValues(h, key) {
+		if !f(v) {
+			keep = append(keep, v)
+		}
+	}
+
+	switch {
+	case len(keep) > 0:
+		h[key] = keep
+	default:
+		delete(h, key)
+	}
+}
+
+func HasHeaderValue(h http.Header, key string, value string) bool {
+	for v := range IterHeaderValues(h, key) {
+		if strings.EqualFold(v, value) {
+			return true
+		}
+	}
+	return false
+}
+
+// IterHeaderValues returns an iterator to iterate all values for the given header key.
+// The key must be in canonical format.
+func IterHeaderValues(h http.Header, key string) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, values := range h[key] {
+			for _, v := range strings.Split(values, ",") {
+				v = textproto.TrimString(v)
+				if v == "" {
+					continue
+				}
+				if !yield(v) {
+					return
+				}
 			}
 		}
 	}

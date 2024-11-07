@@ -18,6 +18,11 @@ const (
 	hmacSHA256MinKeySize = sha256.Size
 	// hmacSHA256MaxKeySize is the maximum HMAC SHA256 key size that is not hashed into 32 bytes.
 	hmacSHA256MaxKeySize = sha256.BlockSize
+	// hmacSHA3_512MinKeySize is the minimum HMAC SHA3 512 key size that is considered secure.
+	// See https://www.rfc-editor.org/rfc/rfc2104#section-3 and https://en.wikipedia.org/wiki/HMAC.
+	hmacSHA3_512MinKeySize = 64
+	// hmacSHA3_512MaxKeySize is the maximum HMAC SHA3 512 key size that is not hashed into 64 bytes.
+	hmacSHA3_512MaxKeySize = 72
 
 	readAllBufSize = 32 * 1024
 )
@@ -35,6 +40,10 @@ func DiscardData(r io.Reader) error {
 
 func LoadSHA256Base64Secret(log *slog.Logger, filename string) ([]byte, error) {
 	return LoadBase64Secret(log, filename, hmacSHA256MinKeySize, hmacSHA256MaxKeySize)
+}
+
+func LoadSHA3_512Base64Secret(log *slog.Logger, filename string) ([]byte, error) {
+	return LoadBase64Secret(log, filename, hmacSHA3_512MinKeySize, hmacSHA3_512MaxKeySize)
 }
 
 func LoadEd25519Base64PublicKey(log *slog.Logger, filename string) ([]byte, error) {

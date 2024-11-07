@@ -26,6 +26,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_cache"
@@ -60,6 +61,7 @@ const (
 	requestPath         = "/api/bla"
 	requestPayload      = "asdfndaskjfadsbfjsadhvfjhavfjasvf"
 	responsePayload     = `{"key":"value"}`
+	testHost            = "any-host-will-do.local"
 )
 
 var (
@@ -68,8 +70,10 @@ var (
 		"17.11", "17.10", "17.9", "17.8", "17.7", "17.6", "17.5", "17.4", "17.3", "17.2", "17.1", "17.0",
 		"16.11", "16.10", "16.9", "16.8", "16.7", "16.6", "16.5", "16.4", "16.3", "16.2", "16.1", "16.0",
 	}
-	queryParamName  string
-	queryParamValue string
+	queryParamName              string
+	queryParamValue             string
+	validWebSocketTokenSecret   = []byte("test-secret")
+	invalidWebSocketTokenSecret = []byte("invalid-test-secret")
 )
 
 func init() {
@@ -144,6 +148,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		cookie          *string
 		agentIDHeader   []string
 		csrfTokenHeader []string
+		webSocketToken  *string
 		message         string
 	}{
 		{
@@ -225,6 +230,26 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			auth:    []string{"Bearer pat:1:"},
 			message: "GitLab Agent Server: Unauthorized: Authorization header: empty token",
 		},
+		{
+			name:           "websocket token: empty token",
+			webSocketToken: strptr(encodeTokenWithPrefix("")),
+			message:        "GitLab Agent Server: Unauthorized: token is malformed: token contains an invalid number of segments",
+		},
+		{
+			name:           "websocket token: invalid token",
+			webSocketToken: strptr(encodeTokenWithPrefix(generateInvalidTestWebSocketToken(t, "/", "kas.gitlab.example.com"))),
+			message:        "GitLab Agent Server: Unauthorized: token signature is invalid: signature is invalid",
+		},
+		{
+			name:           "websocket token: URL (subject) mismatch",
+			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", "kas.gitlab.example.com", nil))),
+			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid subject",
+		},
+		{
+			name:           "websocket token: origin (audience) mismatch",
+			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", "another.gitlab.example.com", nil))),
+			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid audience",
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -242,6 +267,11 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			}
 			if len(tc.csrfTokenHeader) > 0 {
 				req.Header[httpz.CSRFTokenHeader] = tc.csrfTokenHeader
+			}
+			if tc.webSocketToken != nil {
+				req.Header[httpz.ConnectionHeader] = []string{"Upgrade"}
+				req.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
+				req.Header[httpz.SecWebSocketProtocolHeader] = []string{*tc.webSocketToken}
 			}
 			resp, err := client.Do(req)
 			require.NoError(t, err)
@@ -622,7 +652,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount, true)
+			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount, true, false)
 		})
 	}
 }
@@ -642,7 +672,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount, true)
+	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount, true, false)
 }
 
 func TestProxy_UserAccessHappyPath(t *testing.T) {
@@ -734,7 +764,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				mockUserAccessRequestCounter.EXPECT().Inc()
 				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 				mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount, false)
+				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount, false, false)
 			})
 		}
 	}
@@ -900,7 +930,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 				MakeRequest(gomock.Any()).
 				Return(mrClient, nil)
 			contentLength := int64(len(requestPayload))
-			send := mockSendStream(t, mrClient,
+			send := mockSendStream(t, mrClient, false,
 				&grpctool.HttpRequest{
 					Message: &grpctool.HttpRequest_Header_{
 						Header: &grpctool.HttpRequest_Header{
@@ -1077,7 +1107,65 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 			mockPatAccessRequestCounter.EXPECT().Inc()
 			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockPatAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount, true)
+			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount, true, false)
+		})
+	}
+}
+
+func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
+	testcases := []struct {
+		name      string
+		impConfig *rpc.ImpersonationConfig
+	}{
+		{
+			name: "impersonate agent",
+		},
+		{
+			name: "impersonate user",
+			impConfig: &rpc.ImpersonationConfig{
+				Username: "gitlab:user:testuser",
+				Groups: []string{
+					"gitlab:user",
+					"gitlab:project_role:1234:guest",
+					"gitlab:project_role:1234:developer",
+				},
+				Extra: []*rpc.ExtraKeyVal{
+					{
+						Key: "agent.gitlab.com/id",
+						Val: []string{"123"},
+					},
+					{
+						Key: "agent.gitlab.com/username",
+						Val: []string{"testuser"},
+					},
+					{
+						Key: "agent.gitlab.com/access_type",
+						Val: []string{"personal_access_token"},
+					},
+					{
+						Key: "agent.gitlab.com/config_project_id",
+						Val: []string{"5"},
+					},
+				},
+			},
+		},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			_, k8sClient, client, req, requestCount, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
+				t.Fatal("not expecting any GitLab API calls")
+			})
+			var expectedExtra *rpc.HeaderExtra
+			if tc.impConfig != nil {
+				expectedExtra = &rpc.HeaderExtra{ImpConfig: tc.impConfig}
+			}
+			testProxyHappyPath(t, func(r *http.Request) {
+				et := encodeTokenWithPrefix(generateValidTestWebSocketToken(t, testHost+requestPath, "kas.gitlab.example.com", tc.impConfig))
+				r.Header[httpz.ConnectionHeader] = []string{"Upgrade"}
+				r.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
+				r.Header[httpz.SecWebSocketProtocolHeader] = []string{et}
+			}, expectedExtra, k8sClient, client, req, requestCount, false, true)
 		})
 	}
 }
@@ -1108,7 +1196,7 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 		assert.Empty(t, auth.CsrfToken)
 }
 
-func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter, expectSetCookie bool) {
+func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter, expectSetCookie bool, expectWebSocketHeaders bool) {
 	prepareRequest(req)
 	requestCount.EXPECT().Inc()
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
@@ -1122,21 +1210,26 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		require.NoError(t, err)
 	}
 	contentLength := int64(len(requestPayload))
-	send := mockSendStream(t, mrClient,
+	sendMockHeaders := []*prototool.HeaderKV{
+		mock_prototool.NewHeaderKV("Req-Header", "x1", "x2"),
+		mock_prototool.NewHeaderKV("Accept-Encoding", "gzip"), // added by the Go client
+		mock_prototool.NewHeaderKV(httpz.UserAgentHeader, "test-agent"),
+		mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
+		mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
+		mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
+		mock_prototool.NewHeaderKV(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue()),
+	}
+	if expectWebSocketHeaders {
+		sendMockHeaders = append(sendMockHeaders, mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"))
+		sendMockHeaders = append(sendMockHeaders, mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "WebSocket"))
+	}
+	send := mockSendStream(t, mrClient, expectWebSocketHeaders,
 		&grpctool.HttpRequest{
 			Message: &grpctool.HttpRequest_Header_{
 				Header: &grpctool.HttpRequest_Header{
 					Request: &prototool.HttpRequest{
-						Method: http.MethodPost,
-						Header: []*prototool.HeaderKV{
-							mock_prototool.NewHeaderKV("Req-Header", "x1", "x2"),
-							mock_prototool.NewHeaderKV("Accept-Encoding", "gzip"), // added by the Go client
-							mock_prototool.NewHeaderKV(httpz.UserAgentHeader, "test-agent"),
-							mock_prototool.NewHeaderKV("Content-Length", strconv.Itoa(len(requestPayload))), // added by the Go client
-							mock_prototool.NewHeaderKV(httpz.ViaHeader, "gRPC/1.0 sv1"),
-							mock_prototool.NewHeaderKV(httpz.OriginHeader, "kas.gitlab.example.com"),
-							mock_prototool.NewHeaderKV(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue()),
-						},
+						Method:  http.MethodPost,
+						Header:  sendMockHeaders,
 						UrlPath: requestPath,
 						Query: []*prototool.QueryKV{
 							mock_prototool.NewQueryKV(queryParamName, queryParamValue),
@@ -1160,7 +1253,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 			},
 		},
 	)
-	recv := mockRecvStream(mrClient,
+	recv := mockRecvStream(mrClient, expectWebSocketHeaders,
 		&grpctool.HttpResponse{
 			Message: &grpctool.HttpResponse_Header_{
 				Header: &grpctool.HttpResponse_Header{
@@ -1371,6 +1464,11 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		serverVia:                "gRPC/1.0 sv1",
 		urlPathPrefix:            urlPathPrefix,
 		httpServerTracing:        true,
+		webSocketToken: &webSocketToken{
+			validator:        v,
+			jwtSigningMethod: jwttool.SigningMethodHS3_512,
+			jwtSecret:        []byte(validWebSocketTokenSecret),
+		},
 	}
 	listener := grpctool.NewDialListener()
 	var wg wait.Group
@@ -1393,7 +1491,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	req, err := http.NewRequestWithContext(
 		ctx,
 		http.MethodPost,
-		"http://any_host_will_do.local"+path.Join(urlPathPrefix, requestPath)+"?"+url.QueryEscape(queryParamName)+"="+url.QueryEscape(queryParamValue),
+		"http://"+testHost+path.Join(urlPathPrefix, requestPath)+"?"+url.QueryEscape(queryParamName)+"="+url.QueryEscape(queryParamValue),
 		strings.NewReader(requestPayload),
 	)
 	require.NoError(t, err)
@@ -1405,7 +1503,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker
 }
 
-func mockRecvStream(server *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, msgs ...proto.Message) []any {
+func mockRecvStream(server *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, isUpgrade bool, msgs ...proto.Message) []any {
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := server.EXPECT().
@@ -1413,21 +1511,28 @@ func mockRecvStream(server *mock_kubernetes_api.MockKubernetesApi_MakeRequestCli
 			Do(testhelpers.RecvMsg(msg))
 		res = append(res, call)
 	}
-	call := server.EXPECT().
-		RecvMsg(gomock.Any()).
-		Return(io.EOF)
-	res = append(res, call)
+	if isUpgrade {
+		res = append(
+			res,
+			server.EXPECT().CloseSend(),
+			server.EXPECT().RecvMsg(gomock.Any()).Return(io.EOF),
+		)
+	} else {
+		res = append(res, server.EXPECT().RecvMsg(gomock.Any()).Return(io.EOF))
+	}
 	return res
 }
 
-func mockSendStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, msgs ...*grpctool.HttpRequest) []any {
+func mockSendStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, isUpgrade bool, msgs ...*grpctool.HttpRequest) []any {
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
 			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
 		res = append(res, call)
 	}
-	res = append(res, client.EXPECT().CloseSend())
+	if !isUpgrade {
+		res = append(res, client.EXPECT().CloseSend())
+	}
 	return res
 }
 
@@ -1760,4 +1865,28 @@ func mustParseVersion(t *testing.T, v string) version.Version {
 	version, err := version.NewVersion(v)
 	require.NoError(t, err)
 	return version
+}
+
+func generateValidTestWebSocketToken(t *testing.T, path, origin string, impConfig *rpc.ImpersonationConfig) string {
+	wt := &webSocketToken{
+		jwtSigningMethod: jwttool.SigningMethodHS3_512,
+		jwtSecret:        []byte(validWebSocketTokenSecret),
+	}
+	token, err := wt.generate(path, origin, 42, impConfig)
+	require.NoError(t, err)
+	return token
+}
+
+func generateInvalidTestWebSocketToken(t *testing.T, path, origin string) string {
+	wt := &webSocketToken{
+		jwtSigningMethod: jwttool.SigningMethodHS3_512,
+		jwtSecret:        []byte(invalidWebSocketTokenSecret),
+	}
+	token, err := wt.generate(path, origin, 42, nil)
+	require.NoError(t, err)
+	return token
+}
+
+func encodeTokenWithPrefix(token string) string {
+	return webSocketTokenSubProtocolPrefix + token
 }

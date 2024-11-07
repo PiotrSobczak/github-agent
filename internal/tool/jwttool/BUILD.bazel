@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "jwttool",
+    srcs = ["sha3_512_signing_method.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "@com_github_golang_jwt_jwt_v5//:jwt",
+        "@org_golang_x_crypto//sha3",
+    ],
+)
