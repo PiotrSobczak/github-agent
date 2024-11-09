@@ -14,18 +14,21 @@ import (
 )
 
 type JWTAuther struct {
-	issuer            string // may be empty to disable validation
-	audience          string // may be empty to disable validation
-	validMethods      []string
+	parser            *jwt.Parser
 	loggerFromContext func(context.Context) *slog.Logger
 	keyFunc           jwt.Keyfunc
 }
 
+// NewHMACJWTAuther
+// issuer may be empty to disable validation
+// audience may be empty to disable validation
 func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {
 	return &JWTAuther{
-		issuer:            issuer,
-		audience:          audience,
-		validMethods:      []string{"HS256", "HS384", "HS512"},
+		parser: jwt.NewParser(
+			jwt.WithAudience(audience),
+			jwt.WithIssuer(issuer),
+			jwt.WithValidMethods([]string{"HS256", "HS384", "HS512"}),
+		),
 		loggerFromContext: loggerFromContext,
 		keyFunc: func(token *jwt.Token) (any, error) {
 			return secret, nil
@@ -33,11 +36,16 @@ func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext 
 	}
 }
 
+// NewEdDSAJWTAuther
+// issuer may be empty to disable validation
+// audience may be empty to disable validation
 func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {
 	return &JWTAuther{
-		issuer:            issuer,
-		audience:          audience,
-		validMethods:      []string{"EdDSA"},
+		parser: jwt.NewParser(
+			jwt.WithAudience(audience),
+			jwt.WithIssuer(issuer),
+			jwt.WithValidMethods([]string{"EdDSA"}),
+		),
 		loggerFromContext: loggerFromContext,
 		keyFunc: func(token *jwt.Token) (any, error) {
 			return publicKey, nil
@@ -66,13 +74,7 @@ func (a *JWTAuther) doAuth(ctx context.Context) error {
 	if err != nil {
 		return err // returns gRPC status error
 	}
-	_, err = jwt.Parse(
-		token,
-		a.keyFunc,
-		jwt.WithAudience(a.audience),
-		jwt.WithIssuer(a.issuer),
-		jwt.WithValidMethods(a.validMethods),
-	)
+	_, err = a.parser.Parse(token, a.keyFunc)
 	if err != nil {
 		a.loggerFromContext(ctx).Debug("JWT validation failed", logz.Error(err))
 		return status.Error(codes.Unauthenticated, "JWT validation failed")
