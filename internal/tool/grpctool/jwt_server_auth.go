@@ -27,7 +27,7 @@ func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext 
 		parser: jwt.NewParser(
 			jwt.WithAudience(audience),
 			jwt.WithIssuer(issuer),
-			jwt.WithValidMethods([]string{"HS256", "HS384", "HS512"}),
+			jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name, jwt.SigningMethodHS384.Name, jwt.SigningMethodHS512.Name}),
 		),
 		loggerFromContext: loggerFromContext,
 		keyFunc: func(token *jwt.Token) (any, error) {
@@ -44,7 +44,7 @@ func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, log
 		parser: jwt.NewParser(
 			jwt.WithAudience(audience),
 			jwt.WithIssuer(issuer),
-			jwt.WithValidMethods([]string{"EdDSA"}),
+			jwt.WithValidMethods([]string{jwt.SigningMethodEdDSA.Alg()}),
 		),
 		loggerFromContext: loggerFromContext,
 		keyFunc: func(token *jwt.Token) (any, error) {
