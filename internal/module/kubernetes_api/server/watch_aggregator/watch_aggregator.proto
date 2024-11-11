@@ -15,13 +15,13 @@ message WatchRequest {
     expression: "!(this.type == 'watch' && !has(this.watch_params))"
   };
 
-  string watch_id = 1 [json_name = "watchId", (buf.validate.field).string.min_bytes = 1];
+  string watch_id = 1 [json_name = "watch_id", (buf.validate.field).string.min_bytes = 1];
   string type = 2 [
     json_name = "type",
     (buf.validate.field).string.in = "watch",
     (buf.validate.field).string.in = "unwatch"
   ];
-  WatchParams watch_params = 3 [json_name = "watchParams"];
+  WatchParams watch_params = 3 [json_name = "watch_params"];
 }
 
 message WatchParams {
@@ -30,13 +30,13 @@ message WatchParams {
   string resource = 3 [json_name = "resource", (buf.validate.field).string.min_bytes = 1];
   string namespace = 4 [json_name = "namespace"];
   // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#resourceVersion
-  optional string resource_version = 5 [json_name = "resourceVersion"];
+  optional string resource_version = 5 [json_name = "resource_version"];
   // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#allowWatchBookmarks
-  optional bool allow_watch_bookmarks = 6 [json_name = "allowWatchBookmarks"];
+  optional bool allow_watch_bookmarks = 6 [json_name = "allow_watch_bookmarks"];
   // see https://kubernetes.io/docs/reference/kubernetes-api/common-parameters/common-parameters/#sendInitialEvents
-  optional bool send_initial_events = 7 [json_name = "sendInitialEvents"];
+  optional bool send_initial_events = 7 [json_name = "send_initial_events"];
   // see https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/
-  optional string field_selector = 8 [json_name = "fieldSelector"];
+  optional string field_selector = 8 [json_name = "field_selector"];
   // see https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#list-and-watch-filtering
-  optional string label_selector = 9 [json_name = "labelSelector"];
+  optional string label_selector = 9 [json_name = "label_selector"];
 }

@@ -138,7 +138,7 @@ func TestWatchAggregator_StartSingleWatch(t *testing.T) {
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "watch", "watchId": "any", "watchParams": {"version": "v1", "resource": "pods"}}`)
+				d := []byte(`{"type": "watch", "watch_id": "any", "watch_params": {"version": "v1", "resource": "pods"}}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
@@ -189,7 +189,7 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "watch", "watchId": "any", "watchParams": {"version": "v1", "resource": "pods"}}`)
+				d := []byte(`{"type": "watch", "watch_id": "any", "watch_params": {"version": "v1", "resource": "pods"}}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
@@ -272,7 +272,7 @@ func TestWatchAggregator_Unwatch(t *testing.T) {
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "watch", "watchId": "any", "watchParams": {"version": "v1", "resource": "pods"}}`)
+				d := []byte(`{"type": "watch", "watch_id": "any", "watch_params": {"version": "v1", "resource": "pods"}}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
@@ -283,7 +283,7 @@ func TestWatchAggregator_Unwatch(t *testing.T) {
 			<-waitUnwatch
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "unwatch", "watchId": "any"}`)
+				d := []byte(`{"type": "unwatch", "watch_id": "any"}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
@@ -356,7 +356,7 @@ func TestWatchAggregator_ErrorInvalidWatchType(t *testing.T) {
 	mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 		mockReader := mock_stdlib.NewMockReader(ctrl)
 		mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-			d := []byte(`{"type": "invalid", "watchId": "any"}`)
+			d := []byte(`{"type": "invalid", "watch_id": "any"}`)
 			copy(b, d)
 			return len(d), io.EOF
 		})
@@ -419,7 +419,7 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "watch", "watchId": "any", "watchParams": {"version": "v1", "resource": "pods"}}`)
+				d := []byte(`{"type": "watch", "watch_id": "any", "watch_params": {"version": "v1", "resource": "pods"}}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
@@ -429,7 +429,7 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 		mockWebSocket.EXPECT().Reader(gomock.Any()).DoAndReturn(func(ctx context.Context) (websocket.MessageType, io.Reader, error) {
 			mockReader := mock_stdlib.NewMockReader(ctrl)
 			mockReader.EXPECT().Read(gomock.Any()).DoAndReturn(func(b []byte) (int, error) {
-				d := []byte(`{"type": "watch", "watchId": "any", "watchParams": {"version": "v1", "resource": "deployments"}}`)
+				d := []byte(`{"type": "watch", "watch_id": "any", "watch_params": {"version": "v1", "resource": "deployments"}}`)
 				copy(b, d)
 				return len(d), io.EOF
 			})
