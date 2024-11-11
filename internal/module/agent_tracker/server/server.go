@@ -96,18 +96,20 @@ func (s *server) getAgentsWarnings(info *agent_tracker.ConnectedAgentInfo) []*rp
 		return nil
 	}
 
-	versionWarning := version.WarningIfOutdatedAgent(s.serverVersion, agentVersion, s.gitlabReleasesList)
-	if versionWarning == "" {
+	versionWarningType, versionWarning := version.WarningIfOutdatedAgent(s.serverVersion, agentVersion, s.gitlabReleasesList)
+	switch versionWarningType { //nolint:exhaustive
+	case version.AgentVersionNoWarning:
 		return nil
-	}
-
-	return []*rpc.AgentWarning{
-		{
-			Warning: &rpc.AgentWarning_Version{
-				Version: &rpc.AgentWarningVersion{
-					Message: versionWarning,
+	default:
+		return []*rpc.AgentWarning{
+			{
+				Warning: &rpc.AgentWarning_Version{
+					Version: &rpc.AgentWarningVersion{
+						Type:    string(versionWarningType),
+						Message: versionWarning,
+					},
 				},
 			},
-		},
+		}
 	}
 }

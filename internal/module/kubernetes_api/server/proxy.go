@@ -542,12 +542,13 @@ func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound h
 		return
 	}
 
-	warning := version.WarningIfOutdatedAgent(p.serverVersion, agentVersion, p.gitlabReleasesList)
-	if warning == "" {
+	typ, warning := version.WarningIfOutdatedAgent(p.serverVersion, agentVersion, p.gitlabReleasesList)
+	switch typ { //nolint:exhaustive
+	case version.AgentVersionNoWarning:
 		return
+	default:
+		inbound[httpz.WarningHeader] = []string{fmt.Sprintf(`299 - "%s"`, warning)}
 	}
-
-	inbound[httpz.WarningHeader] = []string{fmt.Sprintf(`299 - "%s"`, warning)}
 }
 
 func (p *kubernetesAPIProxy) writeErrorResponse(log *slog.Logger, agentID int64) grpctool.WriteErrorResponse {
