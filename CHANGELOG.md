@@ -1,3 +1,9 @@
+## 17.5.2 (2024-11-12)
+
+### Fixed (1 change)
+
+- [Support passing binary HTTP query keys and values](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/a0e7dca43a894fd17703768af973f500b826adee)
+
 ## 17.5.1 (2024-10-22)
 
 No changes.
