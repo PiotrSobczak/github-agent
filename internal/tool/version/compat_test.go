@@ -3,6 +3,7 @@ package version
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,81 +20,95 @@ func TestSemver_AgentOutdatedWarning(t *testing.T) {
 		name          string
 		serverVersion Version
 		agentVersion  Version
+		typ           AgentVersionWarningType
 		warning       string
 	}{
 		{
 			name:          "exact same server and agent version",
 			serverVersion: mustParseVersion(t, "v17.1.0"),
 			agentVersion:  mustParseVersion(t, "v17.1.0"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent older than server, patch doesn't matter",
 			serverVersion: mustParseVersion(t, "v17.1.9"),
 			agentVersion:  mustParseVersion(t, "v17.1.0"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent older than server, but in ok range",
 			serverVersion: mustParseVersion(t, "v17.5.0"),
 			agentVersion:  mustParseVersion(t, "v17.1.0"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent older than server, is outdated",
 			serverVersion: mustParseVersion(t, "v17.5.0"),
 			agentVersion:  mustParseVersion(t, "v17.0.0"),
+			typ:           AgentVersionOutdated,
 			warning:       "The agent for Kubernetes (agentk) is outdated by more than four minor releases and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk.",
 		},
 		{
 			name:          "agent older than server in pre-release, okay",
 			serverVersion: mustParseVersion(t, "v17.5.0-rc1"),
 			agentVersion:  mustParseVersion(t, "v17.0.0"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent older than server, major doesn't match but in range",
 			serverVersion: mustParseVersion(t, "v17.2.0"),
 			agentVersion:  mustParseVersion(t, "v16.10.0"),
+			typ:           AgentVersionNoWarning,
 			warning:       "",
 		},
 		{
 			name:          "agent older than server, major doesn't match and outdated",
 			serverVersion: mustParseVersion(t, "v17.2.0"),
 			agentVersion:  mustParseVersion(t, "v16.9.0"),
+			typ:           AgentVersionOutdated,
 			warning:       "The agent for Kubernetes (agentk) is outdated by more than four minor releases, including a major release, and might not be compatible with the agent server for Kubernetes (KAS). You should upgrade agentk.",
 		},
 		{
 			name:          "agent newer than server, patch doesn't matter",
 			serverVersion: mustParseVersion(t, "v17.1.0"),
 			agentVersion:  mustParseVersion(t, "v17.1.9"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent newer than server, but in ok range",
 			serverVersion: mustParseVersion(t, "v17.1.0"),
 			agentVersion:  mustParseVersion(t, "v17.5.0"),
+			typ:           AgentVersionNoWarning,
 		},
 		{
 			name:          "agent newer than server, is too new",
 			serverVersion: mustParseVersion(t, "v17.0.0"),
 			agentVersion:  mustParseVersion(t, "v17.5.0"),
+			typ:           AgentVersionTooNew,
 			warning:       "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS). You should downgrade agentk to match KAS.",
 		},
 		{
 			name:          "agent newer than server, major doesn't match but in range",
 			serverVersion: mustParseVersion(t, "v16.10.0"),
 			agentVersion:  mustParseVersion(t, "v17.2.0"),
+			typ:           AgentVersionNoWarning,
 			warning:       "",
 		},
 		{
 			name:          "agent newer than server, major doesn't match and too new",
 			serverVersion: mustParseVersion(t, "v16.9.0"),
 			agentVersion:  mustParseVersion(t, "v17.2.0"),
+			typ:           AgentVersionTooNew,
 			warning:       "The agent for Kubernetes (agentk) is more than four minor releases ahead of the agent server for Kubernetes (KAS), including a major release. You should downgrade agentk to match KAS.",
 		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			warning := WarningIfOutdatedAgent(tc.serverVersion, tc.agentVersion, fakeGitLabReleasesList)
+			typ, warning := WarningIfOutdatedAgent(tc.serverVersion, tc.agentVersion, fakeGitLabReleasesList)
 
-			require.Equal(t, tc.warning, warning)
+			assert.Equal(t, tc.typ, typ)
+			assert.Equal(t, tc.warning, warning)
 		})
 	}
 }

@@ -60,6 +60,12 @@ message AgentWarning {
 
 message AgentWarningVersion {
   string message = 1 [json_name = "message", (buf.validate.field).string.min_bytes = 1];
+  string type = 2 [
+    json_name = "type",
+    (buf.validate.field).string.in = "UNKNOWN",
+    (buf.validate.field).string.in = "OUTDATED",
+    (buf.validate.field).string.in = "TOO_NEW"
+  ];
 }
 
 service AgentTracker {
