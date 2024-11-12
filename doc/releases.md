@@ -11,10 +11,26 @@ Managed Versioning was introduced in the context of https://gitlab.com/gitlab-co
 
 ## Releasing a pre-release (alpha, beta and release candidates)
 
-The `gitlab-agent` maintainers are responsible to release and deliver pre-releases using the following process:
+The pre-release process is automated by [Release Tools](https://handbook.gitlab.com/handbook/engineering/infrastructure/release-tools/).
 
-1. Bump the version in the [`/VERSION`](./VERSION) file to the version you want to release
-1. Create, go through the review process and eventually merge a Merge Request with that version bump.
+The automated task runs every hour and checks if a new version is available in the Gitlab Agent project.
+The task will create the MR if the new version is available.
+The MR will be auto-merged if the pipeline is green.
+
+The automated task runs as follows:
+1. Check if the current version in GitLab Rails is the same as the latest successful git ref in the GitLab Agent project.
+1. If the versions are the same, the task will end the process.
+1. If the versions are different, the task will check if the merge request exists already.
+1. If the merge request does not exist, the task will create a new merge request and set it to auto-merge.
+
+For more details, see the [`UpdateKas`](https://gitlab.com/gitlab-org/release-tools/-/blob/master/lib/release_tools/tasks/components/update_kas.rb) task.
+
+### Releasing a pre-release manually for updating Ruby gems
+
+The `gitlab-agent` maintainers are responsible to release a pre-release manually when we need to update Ruby gems.
+
+1. Bump the version in the [`/VERSION`](./VERSION) file to the version you want to release.
+1. Create a Merge Request, and go through the review process and eventually merge the Merge Request with that version bump.
 1. Create an **annotated** tag with the format `v<VERSION>` (where `VERSION` is what is in the `./VERSION` file)
    in the canonical [`gitlab-org/cluster-integration/gitlab-agent`](httsp://gitlab.com/gitlab-org/cluster-integration/gitlab-agent) project.
    (it's very important that the Git tag is annotated, because our build system relies on tag creation date
@@ -23,8 +39,6 @@ The `gitlab-agent` maintainers are responsible to release and deliver pre-releas
    *(the Merge Request is automatically assigned to the [KAS Version Maintainers](https://gitlab.com/groups/gitlab-org/maintainers/kas-version-maintainers/-/group_members?with_inherited_permissions=exclude) and labeled with `~KAS`)*
 1. [Release the GitLab Agent Helm Chart](#release-the-gitlab-agent-helm-chart).
 
-The issue https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20132 addresses the continuous release of KAS to production.
-
 ### GitLab Agent release from a (MR) pipeline
 
 The GitLab Agent can be "released" for testing purposes from any (MR) pipeline
@@ -32,14 +46,29 @@ by manually triggering the `push_image_manual` job.
 
 ## Releasing a monthly releases (for self-managed for each milestone)
 
-The release managers of the monthly release are responsible to release milestone releases of KAS.
+The monthly release process is automated by release-tools.
+The automated task runs as follows:
+1. Create a stable branch.
+1. Update the `VERSION` file to the new version and commit the change in the stable branch.
+1. Compile the changelog.
+1. Create a tag.
+1. Notify Slack in `#announcements` channel.
 
-We are currently missing integration of the agentk and GitLab Agent Helm Chart releases.
-This should be addressed in the context of https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20168.
+For more details, see the [KasRelease](https://gitlab.com/gitlab-org/release-tools/-/blob/master/lib/release_tools/public_release/kas_release.rb) class.
 
-The release managers will create a release branch in the format of `MAJOR-MINOR-stable` on the revision
-of the latest release candidate tag. The latest commit on that release branch will be tagged with
-the monthly release tag.
+We plan to automate the monthly release for GitLab Agent Helm Chart.
+It is tracked in https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20169.
+
+### Updating the `VERSION` file after the monthly release
+
+We need to update the `VERSION` file on the default branch _manually_ right after the monthly release was made.
+Create a merge request and update the `VERSION` file to `<NEW_VERSION>-rcN` in this project.
+
+This is necessary because the release tools don't update the `VERSION` file in the default branch during the monthly releases.
+As a result, the `VERSION` file will remain at the old version (`<OLD_VERSION>-rcN`),
+which is not correct because the release was already made.
+We plan to automate the `VERSION` file update.
+It is tracked in https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/20664.
 
 ## Releasing a patch release (includes all security releases)
 
