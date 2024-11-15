@@ -191,44 +191,59 @@ func (s *integrationSuite) containerToTerminate(c testcontainers.Container) {
 }
 
 func (s *integrationSuite) startK3s(ctx context.Context) func() error {
+	const k3sLog = false
 	return func() error {
 		var err error
 		s.k3sC, err = k3s.Run(ctx, imageK3s,
 			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
-			//testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
-			//	req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
-			//		Consumers: []testcontainers.LogConsumer{
-			//			&testLogConsumer{t: s.T(), prefix: "k3sC:"},
-			//		},
-			//	}
-			//	return nil
-			//}),
+			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
+				if k3sLog {
+					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
+						Consumers: []testcontainers.LogConsumer{
+							&testLogConsumer{t: s.T(), prefix: "k3sC:"},
+						},
+					}
+				}
+				return nil
+			}),
 		)
 		return err
 	}
 }
 
 func (s *integrationSuite) startRedis(ctx context.Context) func() error {
+	const redisLog = false
 	return func() error {
 		var err error
 		s.redisC, err = redis.Run(ctx, imageRedis,
 			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
-			//testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
-			//	req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
-			//		Consumers: []testcontainers.LogConsumer{
-			//			&testLogConsumer{t: s.T(), prefix: "redisC:"},
-			//		},
-			//	}
-			//	return nil
-			//}),
+			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
+				if redisLog {
+					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
+						Consumers: []testcontainers.LogConsumer{
+							&testLogConsumer{t: s.T(), prefix: "redisC:"},
+						},
+					}
+				}
+				return nil
+			}),
 		)
 		return err
 	}
 }
 
 func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
+	const buildLog = false
 	return func() error {
 		var err error
+		var logCfg *testcontainers.LogConsumerConfig
+		if buildLog {
+			logCfg = &testcontainers.LogConsumerConfig{
+				Consumers: []testcontainers.LogConsumer{
+					&testLogConsumer{t: s.T(), prefix: "buildAgentC:"},
+				},
+			}
+		}
 		s.agentC, err = testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 			ContainerRequest: testcontainers.ContainerRequest{
 				FromDockerfile: testcontainers.FromDockerfile{
@@ -244,12 +259,8 @@ func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
 					PrintBuildLog: true,
 					KeepImage:     true,
 				},
-				Name: "kas_and_agentk",
-				//LogConsumerCfg: &testcontainers.LogConsumerConfig{
-				//	Consumers: []testcontainers.LogConsumer{
-				//		&testLogConsumer{t: s.T(), prefix: "buildAgentC:"},
-				//	},
-				//},
+				Name:           "kas_and_agentk",
+				LogConsumerCfg: logCfg,
 			},
 			Started: false,
 			Logger:  testcontainers.TestLogger(s.T()),
