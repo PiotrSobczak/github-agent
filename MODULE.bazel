@@ -1,17 +1,17 @@
 module(name = "gitlab_k8s_agent")
 
-rules_proto_grpc_ver = "5.0.0"
+rules_proto_grpc_ver = "5.0.1"
 
 bazel_dep(name = "rules_go", version = "0.50.1", repo_name = "io_bazel_rules_go")
-bazel_dep(name = "gazelle", version = "0.39.1", repo_name = "bazel_gazelle")
-bazel_dep(name = "aspect_bazel_lib", version = "2.9.1")
+bazel_dep(name = "gazelle", version = "0.40.0", repo_name = "bazel_gazelle")
+bazel_dep(name = "aspect_bazel_lib", version = "2.9.4")
 bazel_dep(name = "bazel_skylib", version = "1.7.1")
 bazel_dep(name = "rules_proto", version = "6.0.2")
-bazel_dep(name = "rules_oci", version = "2.0.0")
+bazel_dep(name = "rules_oci", version = "2.0.1")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
-bazel_dep(name = "protobuf", version = "28.2")
+bazel_dep(name = "protobuf", version = "28.3")
 bazel_dep(name = "googleapis", version = "0.0.0-20240819-fe8ba054a")
-bazel_dep(name = "grpc", version = "1.66.0.bcr.2")
+bazel_dep(name = "grpc", version = "1.66.0.bcr.3")
 
 bazel_dep(name = "rules_proto_grpc", version = rules_proto_grpc_ver, dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_go", version = rules_proto_grpc_ver, dev_dependency = True)
@@ -103,7 +103,7 @@ oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
 # nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian12
 oci.pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:3a03fc0826340c7deb82d4755ca391bef5adcedb8892e58412e1a6008199fa91",
+    digest = "sha256:d71f4b239be2d412017b798a0a401c44c3049a3ca454838473a4c32ed076bfea",
     image = "gcr.io/distroless/static-debian12",
     platforms = [
         "linux/amd64",
@@ -115,7 +115,7 @@ oci.pull(
 # debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian12
 oci.pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:2d0f47e5034542a240f52dd4007891c44e5fd0a13db33e1ae26ee83892d8a1e3",
+    digest = "sha256:2f827a4140eff1ee61dfbab4c6bf8b998980c875b7a7902d3c1c3d915cb12ffa",
     image = "gcr.io/distroless/base-debian12",
     platforms = [
         "linux/amd64",
