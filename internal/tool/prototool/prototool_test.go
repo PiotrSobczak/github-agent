@@ -86,7 +86,7 @@ func TestHeaderKVToHTTPHeader(t *testing.T) {
 				mock_prototool.NewHeaderKV("NEL"),
 			},
 			expectedOutput: http.Header{
-				httpz.NEL: []string{},
+				httpz.NELHeader: []string{},
 			},
 		},
 		{
@@ -94,7 +94,7 @@ func TestHeaderKVToHTTPHeader(t *testing.T) {
 				mock_prototool.NewHeaderKV("Nel"),
 			},
 			expectedOutput: http.Header{
-				httpz.NEL: []string{},
+				httpz.NELHeader: []string{},
 			},
 		},
 		{
@@ -102,7 +102,7 @@ func TestHeaderKVToHTTPHeader(t *testing.T) {
 				mock_prototool.NewHeaderKV("nel"),
 			},
 			expectedOutput: http.Header{
-				httpz.NEL: []string{},
+				httpz.NELHeader: []string{},
 			},
 		},
 		{
@@ -110,7 +110,7 @@ func TestHeaderKVToHTTPHeader(t *testing.T) {
 				mock_prototool.NewHeaderKV("NeL"),
 			},
 			expectedOutput: http.Header{
-				httpz.NEL: []string{},
+				httpz.NELHeader: []string{},
 			},
 		},
 	}

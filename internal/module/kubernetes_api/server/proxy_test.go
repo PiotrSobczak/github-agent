@@ -1309,6 +1309,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		"Access-Control-Allow-Credentials": {"true"},
 		"Access-Control-Allow-Origin":      {"kas.gitlab.example.com"},
 		"Vary":                             {"Origin"},
+		"Nel":                              {`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 	}
 	if expectSetCookie {
 		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
@@ -1566,6 +1567,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			inboundHeaders:  http.Header{},
 			expectedInboundHeaders: http.Header{
 				"Via": []string{"test-via"},
+				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 			},
 		},
 		{
@@ -1576,6 +1578,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
 				"Via":                            []string{"test-via"},
+				"Nel":                            []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"x-kubernetes-pf-flowschema-uid": []string{"c6536774-bf9c-4a73-8d90-39503e311cd3"},
 			},
 		},
@@ -1591,6 +1594,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
 				"Via": []string{"test-via"},
+				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 			},
 		},
 		{
@@ -1603,6 +1607,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			expectedInboundHeaders: http.Header{
 				"Via":        []string{"test-via"},
+				"Nel":        []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"Any-Header": []string{"expected-to-see-this"},
 			},
 		},
@@ -1614,6 +1619,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
 				"Via": []string{"any-via", "test-via"},
+				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 			},
 		},
 		{
@@ -1626,7 +1632,40 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			expectedInboundHeaders: http.Header{
 				"Via":  []string{"test-via"},
+				"Nel":  []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"Vary": []string{"Origin", "any-vary"},
+			},
+		},
+		{
+			name:            "always send NEL policy remove payload",
+			outboundHeaders: http.Header{},
+			inboundHeaders:  http.Header{},
+			expectedInboundHeaders: http.Header{
+				"Nel": []string{`{"max_age": 0}`},
+				"Via": []string{"test-via"},
+			},
+		},
+		{
+			name: "clear existing NEL headers from outbound requests and send NEL policy remove payload",
+			outboundHeaders: http.Header{
+				"Nel": []string{`{"max_age": 42}`},
+			},
+			inboundHeaders: http.Header{},
+			expectedInboundHeaders: http.Header{
+				"Nel": []string{`{"max_age": 0}`},
+				"Via": []string{"test-via"},
+			},
+		},
+		{
+			name: "clear existing Report-To headers from outbound requests and send NEL policy remove payload",
+			outboundHeaders: http.Header{
+				"Nel":       []string{`{"max_age": 42}`},
+				"Report-To": []string{`{}`},
+			},
+			inboundHeaders: http.Header{},
+			expectedInboundHeaders: http.Header{
+				"Nel": []string{`{"max_age": 0}`},
+				"Via": []string{"test-via"},
 			},
 		},
 	}

@@ -57,6 +57,9 @@ const (
 	webSocketTokenSubProtocolPrefix = "websocket-token.kas.gitlab.com."
 
 	watchAPIPath = "/watch"
+
+	// See https://w3c.github.io/network-error-logging/#example-2
+	nelRemovePoliciesPayload = `{"max_age": 0}`
 )
 
 var (
@@ -567,6 +570,8 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	delete(outbound, httpz.AccessControlAllowCredentialsHeader)
 	delete(outbound, httpz.AccessControlAllowMethodsHeader)
 	delete(outbound, httpz.AccessControlMaxAgeHeader)
+	delete(outbound, httpz.NELHeader)
+	delete(outbound, httpz.ReportToHeader)
 
 	// set headers from proxied response without overwriting the ones already set (e.g. CORS headers)
 	for k, vals := range outbound {
@@ -580,6 +585,11 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 		inbound[httpz.VaryHeader] = v
 	}
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
+
+	// Set Nel header max-age to 0 to remove any previous NEL configuration
+	// see https://w3c.github.io/network-error-logging/#the-max_age-member
+	// see https://w3c.github.io/network-error-logging/#example-2 (for example on how to remove existing NEL policies)
+	inbound[httpz.NELHeader] = []string{nelRemovePoliciesPayload}
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
 }
