@@ -1,11 +1,25 @@
 package httpz
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"net/textproto"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+)
+
+const (
+	// definedHeadersFilePath defines the filename where the `*Header` constants are defined.
+	definedHeadersFilePath = "tools.go"
+	// expectedNumberOfDefinedHeaders defines the number of all expected `*Header` constants in tools.go
+	// This is used in the TestHeaderConstantsCanonicalKeys unit test to make sure we are checking the
+	// right amount of header names.
+	expectedNumberOfDefinedHeaders = 32
 )
 
 func TestMergeURLPathAndQuery(t *testing.T) {
@@ -89,4 +103,65 @@ func TestMergeURLPathAndQuery(t *testing.T) {
 			assert.Equal(t, "example.com"+tc.expected, actual)
 		})
 	}
+}
+
+func TestHeaderConstantsCanonicalKeys(t *testing.T) {
+	// GIVEN
+	definedHeaderConstants := retrieveDefinedHeaderConstants(t)
+
+	// THEN
+	assert.Lenf(
+		t, definedHeaderConstants, expectedNumberOfDefinedHeaders,
+		"Expected different amount of defined header constants: want %d, got %d", expectedNumberOfDefinedHeaders, len(definedHeaderConstants),
+	)
+
+	for name, actualHeaderValue := range definedHeaderConstants {
+		expectedHeaderValue := textproto.CanonicalMIMEHeaderKey(actualHeaderValue)
+		assert.Equalf(
+			t,
+			expectedHeaderValue,
+			actualHeaderValue,
+			"Constant %s has non-canonical header key: want %q, got %q", name, expectedHeaderValue, actualHeaderValue,
+		)
+	}
+}
+
+// retrieveDefinedHeaderConstants retrieves all the `*Header` constants from the definedHeadersFilePath file
+// and returns a map[<header constant name>]<header constant value>.
+func retrieveDefinedHeaderConstants(t *testing.T) map[string]string {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, definedHeadersFilePath, nil, parser.AllErrors)
+	require.NoError(t, err)
+
+	headers := make(map[string]string, expectedNumberOfDefinedHeaders)
+
+	ast.Inspect(file, func(n ast.Node) bool {
+		genDecl, ok := n.(*ast.GenDecl)
+		if !ok || genDecl.Tok != token.CONST {
+			return true
+		}
+
+		for _, spec := range genDecl.Specs {
+			valueSpec, ok := spec.(*ast.ValueSpec)
+			if !ok {
+				continue
+			}
+
+			for i, name := range valueSpec.Names {
+				if !name.IsExported() || !strings.HasSuffix(name.Name, "Header") {
+					continue
+				}
+
+				basicLit, ok := valueSpec.Values[i].(*ast.BasicLit)
+				require.True(t, ok && basicLit.Kind == token.STRING, "Constant %q is not of the right kind: want %q, got %q", token.STRING, basicLit.Kind)
+
+				// trim the quotes
+				actualHeaderValue := basicLit.Value[1 : len(basicLit.Value)-1]
+				headers[name.Name] = actualHeaderValue
+			}
+		}
+		return false
+	})
+
+	return headers
 }
