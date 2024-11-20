@@ -1,3 +1,10 @@
+## 17.6.0 (2024-11-20)
+
+### Fixed (2 changes)
+
+- [Support passing binary HTTP query keys and values](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/de9232bec432df032f960d8594be2901d5cfebe8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1942))
+- [Support passing empty and binary HTTP header values](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/12576e8634774d2ddc2f8ba9b9efab8ec3f53bb2) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1932))
+
 ## 17.5.2 (2024-11-12)
 
 ### Fixed (1 change)
