@@ -25,6 +25,7 @@ go_custom_test(
         "roundtripper_test.go",
         "tools_test.go",
     ],
+    data = ["tools.go"],
     embed = [":httpz"],
     deps = [
         "//internal/tool/testing/mock_stdlib",

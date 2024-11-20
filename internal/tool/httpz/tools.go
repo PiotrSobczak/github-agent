@@ -9,6 +9,7 @@ import (
 )
 
 // These headers must be in their canonical form. Only add headers used in production code, don't bother with tests.
+// Make sure to update the expectedNumberOfDefinedHeaders constant in the test file when adding or removing a header constant.
 const (
 	ConnectionHeader                    = "Connection" // https://datatracker.ietf.org/doc/html/rfc9110#section-7.6.1
 	ProxyConnectionHeader               = "Proxy-Connection"
