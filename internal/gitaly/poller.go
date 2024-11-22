@@ -34,7 +34,7 @@ type PollerInterface interface {
 	// revision can be a branch name or a tag.
 	// Poll returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
 	// Poll returns *Error when an error occurs.
-	Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName string) (*PollInfo, error)
+	Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName, filepath string) (*PollInfo, error)
 }
 
 type Poller struct {
@@ -54,18 +54,19 @@ type PollInfo struct {
 // * `refs/heads/*` => for branches
 // * `refs/tags/*` => for tags
 // * `HEAD` => for the repository's default branch
-func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, fullRefName string) (*PollInfo, error) {
+func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, fullRefName, filepath string) (*PollInfo, error) {
 	ctx = appendFeatureFlagsToContext(ctx, p.Features)
-	commit, err := p.Client.FindCommit(ctx, &gitalypb.FindCommitRequest{
+	commit, err := p.Client.LastCommitForPath(ctx, &gitalypb.LastCommitForPathRequest{
 		Repository: repo,
 		Revision:   []byte(fullRefName),
+		Path:       []byte(filepath),
 	}, grpc.ForceCodecV2(pollingCodec{}))
 	if err != nil {
 		switch status.Code(err) { //nolint:exhaustive
 		case codes.NotFound:
-			return nil, NewNotFoundError("FindCommit", fullRefName)
+			return nil, NewNotFoundError("LastCommitForPath", fullRefName)
 		default:
-			return nil, NewRPCError(err, "FindCommit", fullRefName)
+			return nil, NewRPCError(err, "LastCommitForPath", fullRefName)
 		}
 	}
 	if commit.Commit == nil {
@@ -79,7 +80,7 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 	}, nil
 }
 
-// pollingCodec avoids unmarshaling fields of the FindCommitResponse message that are not needed.
+// pollingCodec avoids unmarshaling fields of the LastCommitForPathResponse message that are not needed.
 // This reduces CPU usage and generates much less garbage on the heap.
 type pollingCodec struct {
 }
@@ -89,11 +90,11 @@ func (c pollingCodec) Marshal(v any) (mem.BufferSlice, error) {
 }
 
 func (c pollingCodec) Unmarshal(data mem.BufferSlice, v any) error {
-	typedV, ok := v.(*gitalypb.FindCommitResponse)
+	typedV, ok := v.(*gitalypb.LastCommitForPathResponse)
 	if !ok {
 		return fmt.Errorf("unexpected message type: %T", v)
 	}
-	var pollingV FindCommitResponseForPolling
+	var pollingV LastCommitForPathResponseForPolling
 	opts := proto.UnmarshalOptions{
 		DiscardUnknown: true, // don't care about other fields, that's the point of this codec!
 	}

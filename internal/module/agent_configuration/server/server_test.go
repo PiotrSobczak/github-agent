@@ -232,7 +232,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
 				CommitID:        revision,
 				UpdateAvailable: true,
@@ -251,12 +251,13 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 func TestGetConfiguration_ResumeConnection(t *testing.T) {
 	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
+	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), revision, branchPrefix+agentInfo.DefaultBranch).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), revision, branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
 				CommitID:        revision,
 				UpdateAvailable: false,
@@ -271,12 +272,13 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 func TestGetConfiguration_RefNotFound(t *testing.T) {
 	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
+	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(nil, gitaly.NewNotFoundError("Bla", "some/ref")),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
@@ -302,7 +304,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
 				CommitID:        revision,
 				UpdateAvailable: true,
@@ -321,12 +323,13 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 func TestGetConfiguration_EmptyRepository(t *testing.T) {
 	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
+	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
 				RefNotFound: true,
 			}, nil),
@@ -351,7 +354,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 					Return(p, nil),
 				p.EXPECT().
-					Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch).
+					Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
 					Return(&gitaly.PollInfo{
 						CommitID:        revision,
 						UpdateAvailable: true,

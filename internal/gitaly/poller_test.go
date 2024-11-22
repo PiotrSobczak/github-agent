@@ -13,8 +13,9 @@ import (
 )
 
 const (
-	revision1 = "507ebc6de9bcac25628aa7afd52802a91a0685d8"
-	revision2 = "28aa7afd52802a91a0685d8507ebc6de9bcac256"
+	revision1                  = "507ebc6de9bcac25628aa7afd52802a91a0685d8"
+	revision2                  = "28aa7afd52802a91a0685d8507ebc6de9bcac256"
+	agentConfigurationFilePath = ".gitlab/agents/any-agent/config.yaml"
 )
 
 var (
@@ -56,11 +57,12 @@ func TestPoller_HappyPath(t *testing.T) {
 				"f1": "true",
 			}
 			client.EXPECT().
-				FindCommit(matcher.GRPCOutgoingCtx(features), matcher.ProtoEq(nil, &gitalypb.FindCommitRequest{
+				LastCommitForPath(matcher.GRPCOutgoingCtx(features), matcher.ProtoEq(nil, &gitalypb.LastCommitForPathRequest{
 					Repository: r,
 					Revision:   []byte(DefaultBranch),
+					Path:       []byte(agentConfigurationFilePath),
 				}), gomock.Any()).
-				Return(&gitalypb.FindCommitResponse{
+				Return(&gitalypb.LastCommitForPathResponse{
 					Commit: &gitalypb.GitCommit{
 						Id: revision1,
 					},
@@ -69,7 +71,7 @@ func TestPoller_HappyPath(t *testing.T) {
 				Client:   client,
 				Features: features,
 			}
-			pollInfo, err := p.Poll(context.Background(), r, tc.lastProcessedCommit, DefaultBranch)
+			pollInfo, err := p.Poll(context.Background(), r, tc.lastProcessedCommit, DefaultBranch, agentConfigurationFilePath)
 			require.NoError(t, err)
 			assert.Equal(t, tc.expectedInfoUpdate, pollInfo.UpdateAvailable)
 			assert.Equal(t, tc.expectedInfoCommit, pollInfo.CommitID)
@@ -82,15 +84,16 @@ func TestPoller_RefNotFound(t *testing.T) {
 	r := repo()
 	client := mock_gitaly.NewMockCommitServiceClient(ctrl)
 	client.EXPECT().
-		FindCommit(gomock.Any(), matcher.ProtoEq(nil, &gitalypb.FindCommitRequest{
+		LastCommitForPath(gomock.Any(), matcher.ProtoEq(nil, &gitalypb.LastCommitForPathRequest{
 			Repository: r,
 			Revision:   []byte(DefaultBranch),
+			Path:       []byte(agentConfigurationFilePath),
 		}), gomock.Any()).
-		Return(&gitalypb.FindCommitResponse{}, nil)
+		Return(&gitalypb.LastCommitForPathResponse{}, nil)
 	p := Poller{
 		Client: client,
 	}
-	pollInfo, err := p.Poll(context.Background(), r, "", DefaultBranch)
+	pollInfo, err := p.Poll(context.Background(), r, "", DefaultBranch, agentConfigurationFilePath)
 	require.NoError(t, err)
 	assert.True(t, pollInfo.RefNotFound)
 }

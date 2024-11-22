@@ -135,7 +135,8 @@ func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcess
 	if err != nil {
 		return nil, err
 	}
-	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch)
+	agentConfigurationFilePath := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
+	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch, agentConfigurationFilePath)
 }
 
 func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.ConfigurationResponse],
