@@ -1,0 +1,313 @@
+package it
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"reflect"
+	"runtime"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/docker/docker/api/types"
+	"github.com/stretchr/testify/suite"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/modules/k3s"
+	"github.com/testcontainers/testcontainers-go/modules/redis"
+	"go.uber.org/mock/gomock"
+	"golang.org/x/sync/errgroup"
+	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/tools/clientcmd"
+)
+
+const (
+	// https://hub.docker.com/r/rancher/k3s/tags
+	imageK3s = "docker.io/rancher/k3s:v1.31.2-k3s1"
+	// https://hub.docker.com/_/redis
+	imageRedis = "docker.io/redis:7-alpine"
+
+	agentkAndKASImageRepo = "repo.local/agentk_and_kas"
+	agentkAndKASImageTag  = "latest"
+	agentkAndKASImage     = agentkAndKASImageRepo + ":" + agentkAndKASImageTag
+)
+
+type integrationSuite struct {
+	suite.Suite
+
+	// START suite-wide state
+
+	suiteCancel   context.CancelFunc
+	k3sC          *k3s.K3sContainer
+	redisC        *redis.RedisContainer
+	agentC        testcontainers.Container
+	agentCInspect *types.ContainerJSON
+	k8s           kubernetes.Interface
+
+	// END suite-wide state
+
+	// START test-specific state
+
+	ctx       context.Context
+	ctxCancel context.CancelFunc
+	// kas->GitLab secret used to sign JWT tokens for authn.
+	gitLabAccessSecret []byte
+	// GitLab->kas secret used to sign JWT tokens for authn.
+	kasAPIServerSecret  []byte
+	kasPrivateAPISecret []byte
+	// Containers that were started during the test.
+	startedContainers []testcontainers.Container
+
+	mu           sync.Mutex
+	cleanupFuncs []func()
+	// Kubernetes namespace
+	ns string
+	wg wait.Group
+
+	// mocks
+
+	ctrl    *gomock.Controller
+	gitLabM *MockGitLabAPI
+	gitalyM *MockGitalyAPI
+
+	// END test-specific state
+}
+
+func (s *integrationSuite) SetupSuite() {
+	s.T().Log("SetupSuite() start")
+	suiteCtx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+	s.suiteCancel = cancel
+
+	success := false
+	defer func() {
+		if success {
+			return
+		}
+		cancel()
+		s.TearDownSuite() // tear everything down if setup failed.
+	}()
+
+	var err error
+	var g errgroup.Group
+	g.Go(s.startK3s(suiteCtx))
+	g.Go(s.startRedis(suiteCtx))
+	g.Go(s.buildAgentC(suiteCtx))
+	err = g.Wait()
+	s.Require().NoError(err)
+
+	s.agentCInspect, err = s.agentC.Inspect(suiteCtx)
+	s.Require().NoError(err)
+
+	err = s.k3sC.LoadImages(suiteCtx, agentkAndKASImage) // load agent+kas image into the K3s node
+	s.Require().NoError(err)
+
+	kubeConfigYaml, err := s.k3sC.GetKubeConfig(suiteCtx)
+	s.Require().NoError(err)
+
+	restcfg, err := clientcmd.RESTConfigFromKubeConfig(kubeConfigYaml)
+	s.Require().NoError(err)
+
+	s.k8s, err = kubernetes.NewForConfig(restcfg)
+	s.Require().NoError(err)
+	success = true
+	s.T().Log("SetupSuite() done")
+}
+
+func (s *integrationSuite) SetupTest() {
+	s.T().Log("SetupTest() start")
+	s.ctx, s.ctxCancel = context.WithTimeout(context.Background(), 5*time.Minute)
+
+	s.gitLabAccessSecret = make([]byte, 32)
+	_, err := rand.Read(s.gitLabAccessSecret)
+	s.Require().NoError(err)
+
+	s.kasAPIServerSecret = make([]byte, 64)
+	_, err = rand.Read(s.kasAPIServerSecret)
+	s.Require().NoError(err)
+
+	s.kasPrivateAPISecret = make([]byte, 64)
+	_, err = rand.Read(s.kasPrivateAPISecret)
+	s.Require().NoError(err)
+
+	s.ctrl = gomock.NewController(s.T())
+	s.gitLabM = NewMockGitLabAPI(s.ctrl)
+	s.gitalyM = NewMockGitalyAPI(s.ctrl)
+
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-label-names
+	s.ns = s.T().Name()
+	s.ns = strings.NewReplacer("/", "-", "_", "-").Replace(s.ns)
+	s.ns = strings.ToLower(s.ns)
+	if len(s.ns) > 63 {
+		s.ns = s.ns[:63] // max namespace length
+	}
+
+	s.createNS(s.ns)
+	s.wg.Start(func() {
+		s.logNamespaceEvents(s.ns)
+	})
+
+	s.T().Log("SetupTest() done")
+}
+
+func (s *integrationSuite) TearDownSuite() {
+	s.T().Log("TearDownSuite() start")
+	cnt := []testcontainers.Container{s.k3sC, s.agentC, s.redisC} // order is important
+	for _, c := range cnt {
+		if c == nil || reflect.ValueOf(c).IsNil() { // handle typed nils
+			continue
+		}
+		s.terminateContainer(c)
+	}
+	s.suiteCancel()
+	s.T().Log("TearDownSuite() done")
+}
+
+func (s *integrationSuite) TearDownTest() {
+	s.T().Log("TearDownTest() start")
+	for _, c := range s.startedContainers {
+		s.terminateContainer(c)
+	}
+	s.startedContainers = nil
+	s.ctxCancel()
+	s.doCleanup()
+	s.wg.Wait()
+	s.deleteNS(s.ns)
+	s.T().Log("TearDownTest() done")
+}
+
+func (s *integrationSuite) terminateContainer(c testcontainers.Container) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	err := c.Stop(ctx, nil)
+	s.NoError(err)
+	err = c.Terminate(ctx)
+	s.NoError(err)
+}
+
+func (s *integrationSuite) containerToTerminate(c testcontainers.Container) {
+	s.startedContainers = append(s.startedContainers, c)
+}
+
+func (s *integrationSuite) startK3s(ctx context.Context) func() error {
+	const k3sLog = false
+	return func() error {
+		var err error
+		s.k3sC, err = k3s.Run(ctx, imageK3s,
+			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
+			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
+				if k3sLog {
+					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
+						Consumers: []testcontainers.LogConsumer{
+							&testLogConsumer{t: s.T(), prefix: "k3sC:"},
+						},
+					}
+				}
+				return nil
+			}),
+		)
+		return err
+	}
+}
+
+func (s *integrationSuite) startRedis(ctx context.Context) func() error {
+	const redisLog = false
+	return func() error {
+		var err error
+		s.redisC, err = redis.Run(ctx, imageRedis,
+			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
+			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
+				if redisLog {
+					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
+						Consumers: []testcontainers.LogConsumer{
+							&testLogConsumer{t: s.T(), prefix: "redisC:"},
+						},
+					}
+				}
+				return nil
+			}),
+		)
+		return err
+	}
+}
+
+func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
+	const buildLog = false
+	return func() error {
+		var err error
+		var logCfg *testcontainers.LogConsumerConfig
+		if buildLog {
+			logCfg = &testcontainers.LogConsumerConfig{
+				Consumers: []testcontainers.LogConsumer{
+					&testLogConsumer{t: s.T(), prefix: "buildAgentC:"},
+				},
+			}
+		}
+		s.agentC, err = testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
+			ContainerRequest: testcontainers.ContainerRequest{
+				FromDockerfile: testcontainers.FromDockerfile{
+					Context:    "..",
+					Dockerfile: "it/Dockerfile",
+					Repo:       agentkAndKASImageRepo,
+					Tag:        agentkAndKASImageTag,
+					BuildArgs: map[string]*string{
+						"TARGETPLATFORM": ptr("linux/" + runtime.GOARCH),
+						"TARGETARCH":     ptr(runtime.GOARCH),
+						"GO_VERSION":     ptr(strings.TrimPrefix(runtime.Version(), "go")),
+					},
+					PrintBuildLog: true,
+					KeepImage:     true,
+				},
+				Name:           "kas_and_agentk",
+				LogConsumerCfg: logCfg,
+			},
+			Started: false,
+			Logger:  testcontainers.TestLogger(s.T()),
+			Reuse:   true,
+		})
+		return err
+	}
+}
+
+// cleanup registers a func to be called after test context has been canceled.
+// Functions are called in LIFO order.
+func (s *integrationSuite) cleanup(f func()) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cleanupFuncs = append(s.cleanupFuncs, f)
+}
+
+// doCleanup calls cleanup functions in LIFO order.
+func (s *integrationSuite) doCleanup() {
+	for {
+		var funcs []func()
+		func() {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			funcs = make([]func(), len(s.cleanupFuncs))
+			copy(funcs, s.cleanupFuncs)
+			s.cleanupFuncs = nil
+		}()
+		l := len(funcs)
+		if l == 0 {
+			return
+		}
+		for i := l - 1; i >= 0; i-- {
+			funcs[i]()
+		}
+	}
+}
+
+func ptr[T any](v T) *T {
+	return &v
+}
+
+type testLogConsumer struct {
+	t      *testing.T
+	prefix string
+}
+
+func (c *testLogConsumer) Accept(log testcontainers.Log) {
+	c.t.Log(c.prefix, string(bytes.TrimRight(log.Content, "\r\n")))
+}

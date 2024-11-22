@@ -112,6 +112,27 @@ test:
     - *registry_creds
     - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
 
+# FAILS IN CI, SO DISABLED FOR NOW
+#integration-test:
+#  stage: test
+#  image:
+#    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
+#    entrypoint: [""]
+#  services:
+#    - "docker:${DOCKER_VERSION}-dind"
+#  tags:
+#    - saas-linux-large-amd64
+#  variables:
+#    # Docker vars are documented here https://docs.docker.com/engine/reference/commandline/cli/
+#    # Vars below mimic logic from https://github.com/docker-library/docker/blob/master/20.10/cli/docker-entrypoint.sh
+#    # Daemon logic: https://github.com/docker-library/docker/blob/master/20.10/dind/dockerd-entrypoint.sh
+#    DOCKER_HOST: "tcp://docker:2376"
+#    DOCKER_TLS_VERIFY: "1"
+#    DOCKER_CERT_PATH: "${DOCKER_TLS_CERTDIR}/client"
+#    RACE_MODE: "1"
+#  script:
+#    - make test-it
+
 test-fips:
   image:
     name: "$BUILD_IMAGE_NAME:$FIPS_BUILD_IMAGE_SHA"

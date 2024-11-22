@@ -12,6 +12,8 @@ load("@bazel_gazelle//:def.bzl", "gazelle")
 # gazelle:resolve proto proto google/rpc/status.proto @googleapis//google/rpc:status_proto
 # gazelle:resolve proto go google/rpc/status.proto  @org_golang_google_genproto//googleapis/rpc/status
 
+# gazelle:exclude it/**
+
 gazelle(name = "gazelle")
 
 gazelle(

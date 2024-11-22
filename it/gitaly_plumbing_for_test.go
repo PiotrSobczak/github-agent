@@ -1,0 +1,94 @@
+package it
+
+import (
+	"context"
+	"net"
+	"strconv"
+
+	"github.com/testcontainers/testcontainers-go"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+type gitalyOptions struct {
+}
+
+type gitalyHolder struct {
+	server  *grpc.Server
+	address string
+	port    int
+}
+
+func (s *integrationSuite) startGitaly(opts gitalyOptions) *gitalyHolder {
+	l, err := net.Listen("tcp", ":0")
+	s.Require().NoError(err)
+	server := grpc.NewServer(
+		grpc.UnknownServiceHandler(func(srv any, stream grpc.ServerStream) error {
+			sts := grpc.ServerTransportStreamFromContext(stream.Context())
+			s.Fail("Unimplemented Gitaly service", sts.Method())
+			return status.Error(codes.Unimplemented, "unimplemented service")
+		}),
+	)
+	gitalypb.RegisterCommitServiceServer(server, &commitServiceServer{
+		mock: s.gitalyM,
+	})
+	s.wg.Start(func() {
+		s.NoError(server.Serve(l))
+	})
+	s.cleanup(server.GracefulStop)
+	_, port, err := net.SplitHostPort(l.Addr().String())
+	s.Require().NoError(err)
+	portInt, err := strconv.ParseUint(port, 10, 16)
+	s.Require().NoError(err)
+	return &gitalyHolder{
+		server: server,
+		// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
+		address: "dns:" + net.JoinHostPort(testcontainers.HostInternal, port),
+		port:    int(portInt),
+	}
+}
+
+func (s *integrationSuite) setupGitalyMocksForAgentConfig(cfg *agentcfg.ConfigurationFile) {
+	cfgBytes, err := protojson.Marshal(cfg)
+	s.Require().NoError(err)
+
+	s.gitalyM.EXPECT().
+		FindCommit(gomock.Any(), gomock.Any()).
+		Return(&gitalypb.FindCommitResponse{
+			Commit: &gitalypb.GitCommit{
+				Id: "rev1",
+			},
+		}, nil).
+		AnyTimes()
+	s.gitalyM.EXPECT().
+		TreeEntry(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(req *gitalypb.TreeEntryRequest, server gitalypb.CommitService_TreeEntryServer) error {
+			return server.Send(&gitalypb.TreeEntryResponse{
+				Type: gitalypb.TreeEntryResponse_BLOB,
+				Data: cfgBytes,
+			})
+		}).
+		AnyTimes()
+}
+
+type commitServiceServer struct {
+	gitalypb.UnimplementedCommitServiceServer
+	mock GitalyAPI
+}
+
+func (s *commitServiceServer) GetTreeEntries(req *gitalypb.GetTreeEntriesRequest, srv gitalypb.CommitService_GetTreeEntriesServer) error {
+	return s.mock.GetTreeEntries(req, srv)
+}
+
+func (s *commitServiceServer) FindCommit(ctx context.Context, req *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error) {
+	return s.mock.FindCommit(ctx, req)
+}
+
+func (s *commitServiceServer) TreeEntry(req *gitalypb.TreeEntryRequest, server gitalypb.CommitService_TreeEntryServer) error {
+	return s.mock.TreeEntry(req, server)
+}

@@ -35,6 +35,10 @@ ifeq ($(FIPS_MODE), 1)
 	GO_BUILD_FLAGS += -tags fips
 endif
 
+ifeq ($(RACE_MODE), 1)
+	GO_BUILD_FLAGS += -race
+endif
+
 CI_REGISTRY ?= registry.gitlab.com
 CI_PROJECT_PATH ?= gitlab-org/cluster-integration/gitlab-agent
 OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
@@ -110,7 +114,8 @@ internal-regenerate-mocks:
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/it"
 
 .PHONY: regenerate-mocks
 regenerate-mocks: internal-regenerate-mocks fmt update-bazel
@@ -125,7 +130,7 @@ update-bazel: gazelle
 
 .PHONY: fmt
 fmt:
-	go run github.com/daixiang0/gci@$(GCI_VERSION) write cmd internal pkg -s standard -s default
+	go run github.com/daixiang0/gci@$(GCI_VERSION) write cmd internal it pkg -s standard -s default
 
 .PHONY: test
 test: fmt update-bazel
@@ -135,12 +140,16 @@ test: fmt update-bazel
 test-ci:
 	bazel test -- //... //cmd/agentk:push //cmd/agentk:push_debug //cmd/kas:push //cmd/kas:push_debug
 
+.PHONY: test-it
+test-it:
+	go test $(GO_BUILD_FLAGS) -v ./it/...
+
 .PHONY: test-ci-fips
 test-ci-fips:
 	# No -race because it doesn't work on arm64: https://github.com/golang/go/issues/29948
 	# FATAL: ThreadSanitizer: unsupported VMA range
 	# FATAL: Found 39 - Supported 48
-	go test $(GO_BUILD_FLAGS) -v ./...
+	go test $(GO_BUILD_FLAGS) -v ./cmd/... ./internal/... ./pkg/...
 
 .PHONY: verify-ci
 verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt update-bazel update-repos
