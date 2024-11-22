@@ -39,6 +39,8 @@ CI_REGISTRY ?= registry.gitlab.com
 CI_PROJECT_PATH ?= gitlab-org/cluster-integration/gitlab-agent
 OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
 
+GCI_VERSION := v0.13.5
+
 # Convenience target to print versions
 .PHONY: version
 version:
@@ -123,7 +125,7 @@ update-bazel: gazelle
 
 .PHONY: fmt
 fmt:
-	go run github.com/daixiang0/gci@v0.13.5 write cmd internal pkg -s standard -s default
+	go run github.com/daixiang0/gci@$(GCI_VERSION) write cmd internal pkg -s standard -s default
 
 .PHONY: test
 test: fmt update-bazel
