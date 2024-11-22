@@ -13,15 +13,16 @@ const (
 )
 
 func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, agentID int64,
-	config *agentcfg.ConfigurationFile, opts ...gitlab.DoOption) error {
+	config *agentcfg.ConfigurationFile, configCommitID string, opts ...gitlab.DoOption) error {
 	return client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(AgentConfigurationAPIPath),
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJSONRequestBody(&AgentConfigurationRequest{
-				AgentId:     agentID,
-				AgentConfig: config,
+				AgentId:             agentID,
+				AgentConfig:         config,
+				AgentConfigCommitId: configCommitID,
 			}),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 		)...,

@@ -133,6 +133,7 @@ message GroupAccessCF {
 message AgentConfigurationRequest {
   int64 agent_id = 1 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
   agentcfg.ConfigurationFile agent_config = 2 [json_name = "agent_config", (buf.validate.field).required = true];
+  string agent_config_commit_id = 3 [json_name = "agent_config_commit_id", (buf.validate.field).required = true];
 }
 
 message ReceptiveAgent {

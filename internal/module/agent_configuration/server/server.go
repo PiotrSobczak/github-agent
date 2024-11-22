@@ -107,7 +107,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 		var wg wait.Group
 		defer wg.Wait()
 		wg.Start(func() {
-			err := gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile) //nolint:govet
+			err := gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID) //nolint:govet
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
