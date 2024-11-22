@@ -123,7 +123,7 @@ update-bazel: gazelle
 
 .PHONY: fmt
 fmt:
-	go run github.com/daixiang0/gci@v0.13.4 write cmd internal pkg -s standard -s default
+	go run github.com/daixiang0/gci@v0.13.5 write cmd internal pkg -s standard -s default
 
 .PHONY: test
 test: fmt update-bazel
