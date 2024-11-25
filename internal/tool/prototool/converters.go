@@ -1,11 +1,31 @@
 package prototool
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+	"sigs.k8s.io/yaml"
 )
+
+func ParseYAMLToProto[M proto.Message](rawYAML []byte, msg M) error {
+	rawJSON, err := yaml.YAMLToJSON(rawYAML)
+	if err != nil {
+		return fmt.Errorf("YAMLToJSON: %w", err)
+	}
+	if string(rawJSON) == "null" { // doesn't allocate
+		// Empty YAML
+		return nil
+	}
+	err = protojson.Unmarshal(rawJSON, msg)
+	if err != nil {
+		return fmt.Errorf("protojson.Unmarshal: %w", err)
+	}
+	return nil
+}
 
 func URLValuesToQueryKV(from url.Values) []*QueryKV {
 	return tool.StringMapToSliceWithBytes[*QueryKV, url.Values, []*QueryKV](

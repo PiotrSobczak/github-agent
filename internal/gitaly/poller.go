@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/git"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/grpc"
@@ -17,7 +18,7 @@ import (
 )
 
 const (
-	DefaultBranch = "HEAD"
+	DefaultBranch = git.RefHEAD
 )
 
 var (

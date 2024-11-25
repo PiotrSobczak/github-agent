@@ -21,6 +21,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",
+        "//internal/tool/git",
         "//internal/tool/grpctool",
         "//internal/tool/prototool",
         "//pkg/entity",
