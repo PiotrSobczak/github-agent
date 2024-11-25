@@ -731,10 +731,11 @@ func isWebSocketRequest(r *http.Request) bool {
 }
 
 func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (int64 /* agentID */, any, error) {
+	// NOTE: we intentionally have multiple disconnected ifs in this method to support authentication fallbacks.
+	// For example, we may want to authenticate via session cookie with KAS but still send an Authorization header
+	// to the Kubernetes API.
+
 	if p.webSocketToken != nil {
-		// NOTE: we intentionally have multiple disconnected ifs in this method to support authentication fallbacks.
-		// For example, we may want to authenticate via session cookie with KAS but still send an Authorization header
-		// to the Kubernetes API.
 		if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
 			for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
 				if !strings.HasPrefix(protocol, webSocketTokenSubProtocolPrefix) {
