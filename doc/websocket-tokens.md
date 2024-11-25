@@ -94,7 +94,21 @@ ws = new WebSocket(
 
 ### Implementation Details
 
-### Token Request Response
+#### Same-origin requests
+
+This authentication method is NOT allowed for same-origin request.
+The check is based on the presence of the `Origin` header
+which is not sent by user agents for same-origin requests and
+the `GET` method which must be used to retrieve a WebSocket token.
+
+#### Token Request
+
+- Must send the `kas-websocket-token-request` URI query parameter. It doesn't require a value.
+- Must use the `GET` method.
+- Must be a cross-origin or cross-site request.
+- Must send [session cookie authentication](/doc/kubernetes_user_access.md) parameters.
+
+#### Token Request Response
 
 When requesting the token with the `kas-websocket-token-request` query parameter a
 success response will be a JSON object with a single `token` field containing the JWT.
@@ -105,7 +119,7 @@ success response will be a JSON object with a single `token` field containing th
 }
 ```
 
-### JWT
+#### JWT
 
 The JWT must use the `HS3-512` (**H**MAC **S**HA**3** **512**) signing method.
 
@@ -185,7 +199,7 @@ An example JWT content may look like this:
 }
 ```
 
-### Feature Flag
+#### Feature Flag
 
 The current implementation
 (see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1967)

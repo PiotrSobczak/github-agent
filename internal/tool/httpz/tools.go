@@ -85,7 +85,12 @@ func RemoveHeaderValue(h http.Header, key string, f func(s string) bool) {
 	}
 }
 
-func HasHeaderValue(h http.Header, key string, value string) bool {
+func HasHeader(h http.Header, key string) bool {
+	_, found := h[key]
+	return found
+}
+
+func HasHeaderValue(h http.Header, key, value string) bool {
 	for v := range IterHeaderValues(h, key) {
 		if strings.EqualFold(v, value) {
 			return true

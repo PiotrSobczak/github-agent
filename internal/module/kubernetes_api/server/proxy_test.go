@@ -143,13 +143,14 @@ func assertCORSPreflightHeaders(t *testing.T, header http.Header) {
 
 func TestProxy_AuthorizationErrors(t *testing.T) {
 	tests := []struct {
-		name            string
-		auth            []string
-		cookie          *string
-		agentIDHeader   []string
-		csrfTokenHeader []string
-		webSocketToken  *string
-		message         string
+		name              string
+		auth              []string
+		cookie            *string
+		agentIDHeader     []string
+		csrfTokenHeader   []string
+		webSocketToken    *string
+		message           string
+		sameOriginRequest bool
 	}{
 		{
 			name:    "missing credentials",
@@ -250,6 +251,12 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", "another.gitlab.example.com", nil))),
 			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid audience",
 		},
+		{
+			name:              "websocket token: same-origin request",
+			webSocketToken:    strptr("any-value-because-never-decoded"),
+			sameOriginRequest: true,
+			message:           "GitLab Agent Server: Unauthorized: Forbidden to authenticate with WebSocket Token on same-origin requests. Use session cookie authentication instead",
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -273,6 +280,9 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				req.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
 				req.Header[httpz.SecWebSocketProtocolHeader] = []string{*tc.webSocketToken}
 			}
+			if tc.sameOriginRequest {
+				delete(req.Header, httpz.OriginHeader) // the Origin header is set in the setup function
+			}
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
@@ -287,7 +297,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 				Code:   http.StatusUnauthorized,
 			}
 			actualStatus := readStatus(t, resp)
-			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.message))
+			assert.Truef(t, strings.HasPrefix(actualStatus.Message, tc.message), "Message %q does not have prefix %q", actualStatus.Message, tc.message)
 			assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 		})
 	}
@@ -1292,7 +1302,6 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 
 	req.Header.Set("Req-Header", "x1")
 	req.Header.Add("Req-Header", "x2")
-	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	req.Header.Set(httpz.UserAgentHeader, "test-agent") // added manually to override what is added by the Go client
 	resp, err := client.Do(req)
 	require.NoError(t, err)
