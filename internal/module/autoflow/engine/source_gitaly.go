@@ -11,6 +11,7 @@ import (
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/git"
 	"go.starlark.net/starlark"
 )
 
@@ -83,7 +84,7 @@ func (s *gitalySource) LoadFile(ctx context.Context, thread *starlark.Thread, re
 		return nil, err
 	}
 	if fetchRef == "" || fetchRef == gitaly.DefaultBranch {
-		fetchRef = resolveBranchRef(info.DefaultBranch)
+		fetchRef = git.ExplicitRefOrHead(info.DefaultBranch)
 	}
 	return fetcher.FetchFile(ctx, info.Repository, []byte(fetchRef), []byte(ref.File), s.maxFileSize)
 }
@@ -93,13 +94,4 @@ func (s *gitalySource) getRepoInfo(ctx context.Context, projectID string) (*api.
 	return s.repoInfoCache.GetItem(ctx, key, func() (*api.ProjectInfo, error) {
 		return gapi.GetRepositoryInfo(ctx, s.gitLabClient, projectID, gitlab.WithoutRetries())
 	})
-}
-
-func resolveBranchRef(branch string) string {
-	switch branch {
-	case gitaly.DefaultBranch, "":
-		return gitaly.DefaultBranch
-	default:
-		return "refs/heads/" + branch
-	}
 }

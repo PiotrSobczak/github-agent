@@ -4,11 +4,15 @@ import (
 	"strings"
 )
 
+const (
+	branchRefPrefix = "refs/heads/"
+	RefHEAD         = "HEAD"
+)
+
 func ExplicitRefOrHead(refName string) string {
 	if refName == "" {
-		return "HEAD"
+		return RefHEAD
 	}
-	branchRefPrefix := "refs/heads/"
 	if strings.HasPrefix(refName, branchRefPrefix) {
 		return refName
 	}
