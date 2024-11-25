@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net"
+	"os"
 
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
@@ -14,6 +15,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
@@ -40,9 +43,12 @@ const (
 	k8sAPIProxyRequestsUniqueUsersViaPatAccessEventName  = "k8s_api_proxy_requests_unique_users_via_pat_access"
 
 	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
+
+	webSocketTokenFeatureFlagEnvVarName = "KAS_FF_WEBSOCKET_TOKEN_ENABLED" //nolint:gosec
 )
 
 type Factory struct {
+	WebSocketTokenJWTSecretFile string
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -93,6 +99,20 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		otelmetric.WithDescription("Number of currently running aggregated watch proxy requests"))
 	if err != nil {
 		return nil, err
+	}
+
+	var wst *webSocketToken
+	if os.Getenv(webSocketTokenFeatureFlagEnvVarName) == "true" {
+		// Kubernetes API proxy secret
+		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, f.WebSocketTokenJWTSecretFile)
+		if err != nil {
+			return nil, err
+		}
+		wst = &webSocketToken{
+			validator:        config.Validator,
+			jwtSigningMethod: jwttool.SigningMethodHS3_512,
+			jwtSecret:        webSocketTokenJWTSecret,
+		}
 	}
 
 	m := &module{
@@ -162,6 +182,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
 			gitlabReleasesList:       config.GitLabReleasesList,
 			httpServerTracing:        config.HTTPServerTracing,
+			webSocketToken:           wst,
 		},
 		listener: listener,
 	}

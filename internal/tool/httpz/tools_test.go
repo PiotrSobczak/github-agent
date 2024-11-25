@@ -4,8 +4,10 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"net/http"
 	"net/textproto"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,7 +21,7 @@ const (
 	// expectedNumberOfDefinedHeaders defines the number of all expected `*Header` constants in tools.go
 	// This is used in the TestHeaderConstantsCanonicalKeys unit test to make sure we are checking the
 	// right amount of header names.
-	expectedNumberOfDefinedHeaders = 32
+	expectedNumberOfDefinedHeaders = 33
 )
 
 func TestMergeURLPathAndQuery(t *testing.T) {
@@ -123,6 +125,170 @@ func TestHeaderConstantsCanonicalKeys(t *testing.T) {
 			actualHeaderValue,
 			"Constant %s has non-canonical header key: want %q, got %q", name, expectedHeaderValue, actualHeaderValue,
 		)
+	}
+}
+
+func TestIterHeaderValues(t *testing.T) {
+	// GIVEN
+	tests := []struct {
+		name   string
+		input  http.Header
+		output []string
+	}{
+		{
+			name:   "empty",
+			input:  http.Header{},
+			output: nil,
+		},
+		{
+			name:   "no values",
+			input:  http.Header{"Test": []string{}},
+			output: nil,
+		},
+		{
+			name:   "two elements, one field each",
+			input:  http.Header{"Test": []string{"foo", "bar"}},
+			output: []string{"foo", "bar"},
+		},
+		{
+			name:   "one element, two values",
+			input:  http.Header{"Test": []string{"foo, bar"}},
+			output: []string{"foo", "bar"},
+		},
+		{
+			name:   "one element with two values, one element with one value",
+			input:  http.Header{"Test": []string{"foo, bar", "baz"}},
+			output: []string{"foo", "bar", "baz"},
+		},
+		{
+			name:   "mixed",
+			input:  http.Header{"Test": []string{"foo, bar", "baz", "foobar, barbaz"}},
+			output: []string{"foo", "bar", "baz", "foobar", "barbaz"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			actualOutput := slices.Collect(IterHeaderValues(tc.input, "Test"))
+
+			assert.Equal(t, tc.output, actualOutput)
+		})
+	}
+}
+
+func TestHasHeaderValue(t *testing.T) {
+	// GIVEN
+	tests := []struct {
+		name      string
+		input     http.Header
+		expectHas bool
+	}{
+		{
+			name:      "empty",
+			input:     http.Header{},
+			expectHas: false,
+		},
+		{
+			name:      "no values",
+			input:     http.Header{"Haystack": []string{}},
+			expectHas: false,
+		},
+		{
+			name:      "first item",
+			input:     http.Header{"Haystack": []string{"needle", "bar"}},
+			expectHas: true,
+		},
+		{
+			name:      "second item",
+			input:     http.Header{"Haystack": []string{"bar", "needle"}},
+			expectHas: true,
+		},
+		{
+			name:      "first item with comma",
+			input:     http.Header{"Haystack": []string{"needle, bar"}},
+			expectHas: true,
+		},
+		{
+			name:      "second item with comma",
+			input:     http.Header{"Haystack": []string{"bar, needle"}},
+			expectHas: true,
+		},
+		{
+			name:      "second item in second comma list",
+			input:     http.Header{"Haystack": []string{"foo, bar", "baz, needle"}},
+			expectHas: true,
+		},
+		{
+			name:      "not found",
+			input:     http.Header{"Haystack": []string{"foo, bar", "baz", "foobar, barbaz"}},
+			expectHas: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			actualHas := HasHeaderValue(tc.input, "Haystack", "needle")
+
+			assert.Equal(t, tc.expectHas, actualHas)
+		})
+	}
+}
+
+func TestRemoveHeaderValue(t *testing.T) {
+	// GIVEN
+	tests := []struct {
+		name   string
+		input  http.Header
+		output http.Header
+	}{
+		{
+			name:   "empty",
+			input:  http.Header{},
+			output: http.Header{},
+		},
+		{
+			name:   "no values",
+			input:  http.Header{"Haystack": []string{}},
+			output: http.Header{},
+		},
+		{
+			name:   "first item",
+			input:  http.Header{"Haystack": []string{"needle", "bar"}},
+			output: http.Header{"Haystack": []string{"bar"}},
+		},
+		{
+			name:   "second item",
+			input:  http.Header{"Haystack": []string{"bar", "needle"}},
+			output: http.Header{"Haystack": []string{"bar"}},
+		},
+		{
+			name:   "first item with comma",
+			input:  http.Header{"Haystack": []string{"needle, bar"}},
+			output: http.Header{"Haystack": []string{"bar"}},
+		},
+		{
+			name:   "second item with comma",
+			input:  http.Header{"Haystack": []string{"bar, needle"}},
+			output: http.Header{"Haystack": []string{"bar"}},
+		},
+		{
+			name:   "second item in second comma list",
+			input:  http.Header{"Haystack": []string{"foo, bar", "baz, needle"}},
+			output: http.Header{"Haystack": []string{"foo", "bar", "baz"}},
+		},
+		{
+			name:   "not found",
+			input:  http.Header{"Haystack": []string{"foo, bar", "baz", "foobar, barbaz"}},
+			output: http.Header{"Haystack": []string{"foo", "bar", "baz", "foobar", "barbaz"}},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			RemoveHeaderValue(tc.input, "Haystack", func(s string) bool { return s == "needle" })
+
+			assert.Equal(t, tc.output, tc.input)
+		})
 	}
 }
 

@@ -424,7 +424,12 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 				// - private API server for kas <- agentk tunnels.
 				// - kas2agentk_tunnel_server module for kas -> agentk tunnels.
 				// Hence, must stop before those two.
-				&kubernetes_api_server.Factory{},
+				// FIXME: not sure if we really want to piggyback on the private API like that.
+				// Maybe it makes sense to use a dedicated secret or at least a dedicated configuration in kascfg,
+				// and use the PrivateApi secret as default - maybe from within the Helm Chart.
+				&kubernetes_api_server.Factory{
+					WebSocketTokenJWTSecretFile: a.Configuration.PrivateApi.Listen.AuthenticationSecretFile,
+				},
 			},
 		},
 		&syncz.LogWhenDoneLayer{
