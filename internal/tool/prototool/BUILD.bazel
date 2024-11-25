@@ -26,7 +26,9 @@ go_library(
         "//internal/tool",
         "//internal/tool/httpz",
         "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
+        "@io_k8s_sigs_yaml//:yaml",
         "@org_golang_google_grpc//mem",
+        "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
@@ -38,6 +40,7 @@ go_library(
 go_custom_test(
     name = "prototool_test",
     srcs = [
+        "converters_test.go",
         "defaulting_test.go",
         "prototool_test.go",
         "validation_test.go",
@@ -46,8 +49,12 @@ go_custom_test(
     deps = [
         "//internal/tool/testing/mock_prototool",
         "//internal/tool/testing/testhelpers",
+        "//pkg/agentcfg",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@io_k8s_sigs_yaml//:yaml",
+        "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//testing/protocmp",
         "@org_golang_google_protobuf//types/known/durationpb",
     ],

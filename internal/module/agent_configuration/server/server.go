@@ -1,7 +1,6 @@
 package server
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -25,9 +24,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/encoding/protojson"
 	"k8s.io/apimachinery/pkg/util/wait"
-	"sigs.k8s.io/yaml"
 )
 
 type server struct {
@@ -177,30 +174,14 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 			return nil, fmt.Errorf("fetch agent configuration: %w", err) // wrap
 		}
 	}
-	configFile, err := parseYAMLToConfiguration(configYAML)
+	configFile := &agentcfg.ConfigurationFile{}
+	err = prototool.ParseYAMLToProto(configYAML, configFile)
 	if err != nil {
 		return nil, errz.NewUserErrorWithCause(err, "failed to parse agent configuration")
 	}
 	err = s.validator.Validate(configFile)
 	if err != nil {
 		return nil, errz.NewUserErrorWithCause(err, "invalid agent configuration")
-	}
-	return configFile, nil
-}
-
-func parseYAMLToConfiguration(configYAML []byte) (*agentcfg.ConfigurationFile, error) {
-	configJSON, err := yaml.YAMLToJSON(configYAML)
-	if err != nil {
-		return nil, fmt.Errorf("YAMLToJSON: %w", err)
-	}
-	configFile := &agentcfg.ConfigurationFile{}
-	if bytes.Equal(configJSON, []byte("null")) {
-		// Empty config
-		return configFile, nil
-	}
-	err = protojson.Unmarshal(configJSON, configFile)
-	if err != nil {
-		return nil, fmt.Errorf("protojson.Unmarshal: %w", err)
 	}
 	return configFile, nil
 }
