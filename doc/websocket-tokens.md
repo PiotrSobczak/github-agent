@@ -94,18 +94,10 @@ ws = new WebSocket(
 
 ### Implementation Details
 
-#### Same-origin requests
-
-This authentication method is NOT allowed for same-origin request.
-The check is based on the presence of the `Origin` header
-which is not sent by user agents for same-origin requests and
-the `GET` method which must be used to retrieve a WebSocket token.
-
 #### Token Request
 
 - Must send the `kas-websocket-token-request` URI query parameter. It doesn't require a value.
 - Must use the `GET` method.
-- Must be a cross-origin or cross-site request.
 - Must send [session cookie authentication](/doc/kubernetes_user_access.md) parameters.
 
 #### Token Request Response

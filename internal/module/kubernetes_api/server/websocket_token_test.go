@@ -10,9 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
 )
 
-const (
-	anyUserID = 84
-)
+const anyUserID = 84
 
 func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	// GIVEN

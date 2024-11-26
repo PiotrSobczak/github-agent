@@ -241,14 +241,6 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	if p.webSocketToken != nil {
 		// check for WebSocket token requests
 		if r.Method == http.MethodGet && isSessionCookieAuthn(creds) && query.Has(webSocketTokenRequestParamName) {
-			if requestedOrigin == "" {
-				p.writeErrorResponse(log, agentID)(w, r, &grpctool.ErrResp{
-					StatusCode: http.StatusForbidden,
-					Msg:        "Forbidden to request WebSocket Token on same-origin requests. Use session cookie authentication instead",
-				})
-				return
-			}
-
 			url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
 			token, err := p.webSocketToken.generate(url, agentID, userID, impConfig)
 			if err != nil {
@@ -745,9 +737,6 @@ func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (i
 
 	if p.webSocketToken != nil {
 		if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
-			if !httpz.HasHeader(r.Header, httpz.OriginHeader) {
-				return 0, nil, errors.New("Forbidden to authenticate with WebSocket Token on same-origin requests. Use session cookie authentication instead")
-			}
 			for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
 				webSocketToken, found := strings.CutPrefix(protocol, webSocketTokenSubProtocolPrefix)
 				if !found {
