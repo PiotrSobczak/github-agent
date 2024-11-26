@@ -11,8 +11,8 @@ message GitCommitForPolling {
   // Rest of the fields are not needed, so have been removed to avoid unmarshaling them.
 }
 
-// Modified copy of FindCommitResponse from Gitaly's commit.proto.
-message FindCommitResponseForPolling {
+// Modified copy of LastCommitForPathResponse from Gitaly's commit.proto.
+message LastCommitForPathResponseForPolling {
   // commit is nil when the commit was not found
   GitCommitForPolling commit = 1;
 }
