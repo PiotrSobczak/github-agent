@@ -42,12 +42,13 @@ func TestPostAgentConfiguration(t *testing.T) {
 			return
 		}
 		expected := &AgentConfigurationRequest{
-			AgentId:     testhelpers.AgentID,
-			AgentConfig: config,
+			AgentId:             testhelpers.AgentID,
+			AgentConfig:         config,
+			AgentConfigCommitId: "any-commit-id",
 		}
 		assert.Empty(t, cmp.Diff(expected, actual, protocmp.Transform()))
 		w.WriteHeader(http.StatusNoContent)
 	})
-	err := PostAgentConfiguration(ctx, c, testhelpers.AgentID, config)
+	err := PostAgentConfiguration(ctx, c, testhelpers.AgentID, config, "any-commit-id")
 	require.NoError(t, err)
 }
