@@ -238,18 +238,13 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		},
 		{
 			name:           "websocket token: invalid token",
-			webSocketToken: strptr(encodeTokenWithPrefix(generateInvalidTestWebSocketToken(t, "/", "kas.gitlab.example.com"))),
+			webSocketToken: strptr(encodeTokenWithPrefix(generateInvalidTestWebSocketToken(t, "/"))),
 			message:        "GitLab Agent Server: Unauthorized: token signature is invalid: signature is invalid",
 		},
 		{
-			name:           "websocket token: URL (subject) mismatch",
-			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", "kas.gitlab.example.com", nil))),
-			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid subject",
-		},
-		{
-			name:           "websocket token: origin (audience) mismatch",
-			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", "another.gitlab.example.com", nil))),
-			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid audience",
+			name:           "websocket token: URL (endpoint) mismatch",
+			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", nil))),
+			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid endpoint",
 		},
 		{
 			name:              "websocket token: same-origin request",
@@ -1171,7 +1166,7 @@ func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 				expectedExtra = &rpc.HeaderExtra{ImpConfig: tc.impConfig}
 			}
 			testProxyHappyPath(t, func(r *http.Request) {
-				et := encodeTokenWithPrefix(generateValidTestWebSocketToken(t, testHost+requestPath, "kas.gitlab.example.com", tc.impConfig))
+				et := encodeTokenWithPrefix(generateValidTestWebSocketToken(t, testHost+requestPath, tc.impConfig))
 				r.Header[httpz.ConnectionHeader] = []string{"Upgrade"}
 				r.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
 				r.Header[httpz.SecWebSocketProtocolHeader] = []string{et}
@@ -1876,22 +1871,22 @@ func mustParseVersion(t *testing.T, v string) version.Version {
 	return version
 }
 
-func generateValidTestWebSocketToken(t *testing.T, path, origin string, impConfig *rpc.ImpersonationConfig) string {
+func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *rpc.ImpersonationConfig) string {
 	wt := &webSocketToken{
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(validWebSocketTokenSecret),
 	}
-	token, err := wt.generate(path, origin, 42, impConfig)
+	token, err := wt.generate(path, 42, 84, impConfig)
 	require.NoError(t, err)
 	return token
 }
 
-func generateInvalidTestWebSocketToken(t *testing.T, path, origin string) string {
+func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 	wt := &webSocketToken{
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(invalidWebSocketTokenSecret),
 	}
-	token, err := wt.generate(path, origin, 42, nil)
+	token, err := wt.generate(path, 42, 84, nil)
 	require.NoError(t, err)
 	return token
 }

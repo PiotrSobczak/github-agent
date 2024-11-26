@@ -1,6 +1,7 @@
 package rpc
 
 import (
+	"errors"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -63,9 +64,18 @@ func (c *WebSocketTokenClaims) UnmarshalJSON(b []byte) error {
 type ValidatingWebSocketTokenClaims struct {
 	WebSocketTokenClaims
 
-	Validator prototool.Validator
+	Validator        prototool.Validator
+	ValidForEndpoint string
 }
 
 func (v *ValidatingWebSocketTokenClaims) Validate() error {
-	return v.Validator.Validate(&v.WebSocketTokenClaims)
+	err := v.Validator.Validate(&v.WebSocketTokenClaims)
+	if err != nil {
+		return err
+	}
+
+	if e := v.GetEndpoint(); e != v.ValidForEndpoint {
+		return errors.New("token has invalid endpoint")
+	}
+	return nil
 }

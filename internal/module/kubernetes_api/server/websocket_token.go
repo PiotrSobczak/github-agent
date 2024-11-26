@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -11,6 +12,7 @@ import (
 
 const (
 	webSocketTokenRequestParamName = "kas-websocket-token-request" //nolint:gosec
+	userIDSubjectPrefix            = "user-id"
 )
 
 type webSocketToken struct {
@@ -19,18 +21,19 @@ type webSocketToken struct {
 	jwtSecret        []byte
 }
 
-func (t *webSocketToken) generate(url string, origin string, agentID int64, impConfig *rpc.ImpersonationConfig) (string, error) {
+func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *rpc.ImpersonationConfig) (string, error) {
 	now := time.Now()
 	claims := &rpc.WebSocketTokenClaims{
 		// Registered Claims
 		RegisteredClaimIssuer:    api.JWTKAS,
-		RegisteredClaimSubject:   url,
-		RegisteredClaimAudience:  []string{origin},
+		RegisteredClaimSubject:   fmt.Sprintf("%s:%d", userIDSubjectPrefix, userID),
+		RegisteredClaimAudience:  []string{api.JWTKAS},
 		RegisteredClaimExpiresAt: now.Add(5 * time.Second).Unix(),
 		RegisteredClaimNotBefore: now.Add(-5 * time.Second).Unix(),
 		RegisteredClaimIssuedAt:  now.Unix(),
 
-		// Private Claims
+		// Custom Private Claims
+		Endpoint:            url,
 		AgentId:             agentID,
 		ImpersonationConfig: impConfig,
 	}
@@ -41,8 +44,8 @@ func (t *webSocketToken) generate(url string, origin string, agentID int64, impC
 	return token, nil
 }
 
-func (t *webSocketToken) verify(token string, url string, origin string) (int64 /* agent id */, *rpc.ImpersonationConfig, error) {
-	claims := &rpc.ValidatingWebSocketTokenClaims{Validator: t.validator}
+func (t *webSocketToken) verify(token string, url string) (int64 /* agent id */, *rpc.ImpersonationConfig, error) {
+	claims := &rpc.ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
 	_, err := jwt.ParseWithClaims(
 		token,
 		claims,
@@ -51,8 +54,7 @@ func (t *webSocketToken) verify(token string, url string, origin string) (int64 
 		},
 		jwt.WithValidMethods([]string{t.jwtSigningMethod.Alg()}),
 		jwt.WithIssuer(api.JWTKAS),
-		jwt.WithSubject(url),
-		jwt.WithAudience(origin),
+		jwt.WithAudience(api.JWTKAS),
 	)
 
 	if err != nil {

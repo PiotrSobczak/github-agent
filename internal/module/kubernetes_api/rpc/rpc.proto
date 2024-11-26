@@ -54,6 +54,7 @@ message WebSocketTokenClaims {
 
 
   // These are custom private claims:
-  int64 agent_id = 7 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
-  ImpersonationConfig impersonation_config = 8 [json_name = "impersonation_config"];
+  string endpoint = 7 [json_name = "endpoint", (buf.validate.field).string.min_bytes = 1];
+  int64 agent_id = 8 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
+  ImpersonationConfig impersonation_config = 9 [json_name = "impersonation_config"];
 }

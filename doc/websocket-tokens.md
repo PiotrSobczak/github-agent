@@ -123,21 +123,20 @@ success response will be a JSON object with a single `token` field containing th
 
 The JWT must use the `HS3-512` (**H**MAC **S**HA**3** **512**) signing method.
 
-The JWT must contain claims for:
-
-- Agent ID
-- Impersonation Config
-
-Additionally, we provide the following registered claims:
+The JWT has the following registered claims:
 
 - Issuer: `gitlab-kas`
-- Subject: the URL (`<host>/<path>`) of the request that was used to request the token. For example `gitlab.example.com/-/k8s-proxy/watch`
-- Audience: the value of the `Origin` header of the request that was used to request the token. For example `kas.gitlab.example.com`.
-  If the `kas-websocket-token-request` request was a `same-origin` `GET` or `HEAD` request no `Origin` header is sent
-  by the user agent and such we just use the configured external GitLab URL for the origin.
+- Audience: `gitlab-kas`
+- Subject: the user ID that requested the token
 - ExpiresAt: `<now>+5s`
 - NotBefore: `<now>-5s`
 - IssuedAt:  `<now>`
+
+The JWT must contain claims for:
+
+- Endpoint (`endpoint`): the URL (`<host>/<path>`) of the request that was used to request the token. For example `gitlab.example.com/-/k8s-proxy/watch`
+- Agent ID (`agent_id`)
+- Impersonation Config (`impersonation_config`)
 
 An example JWT content may look like this:
 
@@ -151,13 +150,14 @@ An example JWT content may look like this:
 // payload
 {
   "iss": "gitlab-kas",
-  "sub": "gdk.test:8080/-/k8s-proxy/watch",
+  "sub": "user-id:42",
   "aud": [
-    "gdk.test:8080"
+    "gitlab-kas"
   ],
   "exp": 1731062878,
   "nbf": 1731062868,
   "iat": 1731062873,
+  "endpoint": "gdk.test:8080/-/k8s-proxy/watch",
   "agent_id": 1,
   "impersonation_config": {
     "username": "gitlab:user:root",
