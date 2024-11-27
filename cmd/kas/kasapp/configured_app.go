@@ -146,35 +146,6 @@ type ConfiguredApp struct {
 	Configuration *kascfg.ConfigurationFile
 }
 
-var _ tracesdk.SpanExporter = (*TraceDualWriter)(nil)
-
-type TraceDualWriter struct {
-	legacyExporter tracesdk.SpanExporter
-	mainExporter   tracesdk.SpanExporter
-}
-
-func (tdw *TraceDualWriter) ExportSpans(ctx context.Context, spans []tracesdk.ReadOnlySpan) error {
-	var err1 error
-
-	if tdw.legacyExporter != nil {
-		err1 = tdw.legacyExporter.ExportSpans(ctx, spans)
-	}
-	err2 := tdw.mainExporter.ExportSpans(ctx, spans)
-
-	return errors.Join(err1, err2)
-}
-
-func (tdw *TraceDualWriter) Shutdown(ctx context.Context) error {
-	var err1 error
-
-	if tdw.legacyExporter != nil {
-		err1 = tdw.legacyExporter.Shutdown(ctx)
-	}
-	err2 := tdw.mainExporter.Shutdown(ctx)
-
-	return errors.Join(err1, err2)
-}
-
 func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	a.Log.Info("Running KAS", kasServerNameField())
 	defer a.Log.Info("KAS shutdown done, exiting")
@@ -742,7 +713,7 @@ func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resour
 
 	// Exporter must be constructed right before TracerProvider as it's started implicitly so needs to be stopped,
 	// which TracerProvider does in its Shutdown() method.
-	mainExporter, err := constructTracingExporter(
+	exporter, err := constructTracingExporter(
 		ctx,
 		a.Configuration.Observability.Tracing.GetOtlpEndpoint(),
 		a.Configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
@@ -750,31 +721,6 @@ func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resour
 	)
 	if err != nil {
 		return nil, nil, nil, err
-	}
-
-	var exporter tracesdk.SpanExporter
-
-	if a.Configuration.Observability.Tracing.GetOtlpLegacyEndpoint() == "" {
-		exporter = mainExporter
-	} else {
-		// NOTE(prozlach): This is only a temporary measure to enable smooth
-		// migration from the old observability stack to the new one.
-		// The idea is to dual-write traces to both old and new stack. Once the
-		// new stack is mature enough, we remove dual-tracing.
-		legacyExporter, err := constructTracingExporter(
-			ctx,
-			a.Configuration.Observability.Tracing.GetOtlpLegacyEndpoint(),
-			a.Configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
-			a.Configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
-		)
-		if err != nil {
-			return nil, nil, nil, err
-		}
-
-		exporter = &TraceDualWriter{
-			mainExporter:   mainExporter,
-			legacyExporter: legacyExporter,
-		}
 	}
 
 	tp := tracesdk.NewTracerProvider(
