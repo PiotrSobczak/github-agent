@@ -228,6 +228,7 @@ ConfigurationFile represents user-facing configuration file.
 | trivy_k8s_wrapper_image | [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage) |  |  |
 | persist_ocs_status | [bool](#bool) | optional |  |
 | scanner_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
+| report_max_size | [uint64](#uint64) |  | The maximum size of the generated Trivy Report, in bytes |
 
 
 

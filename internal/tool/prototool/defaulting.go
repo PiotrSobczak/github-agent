@@ -48,6 +48,12 @@ func Uint32(d *uint32, defaultValue uint32) {
 	}
 }
 
+func Uint64(d *uint64, defaultValue uint64) {
+	if *d == 0 {
+		*d = defaultValue
+	}
+}
+
 func BoolPtr(b **bool, defaultValue bool) {
 	if *b == nil {
 		*b = &defaultValue
