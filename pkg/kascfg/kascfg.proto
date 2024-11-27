@@ -176,6 +176,10 @@ message KubernetesApiCF {
   // TTL for failed allowed agent lookups.
   // /api/v4/job/allowed_agents
   google.protobuf.Duration allowed_agent_cache_error_ttl = 4 [json_name = "allowed_agent_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
+  // Path to file containing the secret to sign and verify WebSocket tokens.
+  // NOTE: this is currently optional, until 18.0 where it should be required.
+  // This allows for the different distributions like the GitLab Helm Chart and Omnibus to support it.
+  optional string websocket_token_secret_file = 5 [json_name = "websocket_token_secret_file"];
 }
 
 message AgentCF {
