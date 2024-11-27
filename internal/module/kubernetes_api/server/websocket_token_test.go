@@ -10,6 +10,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
 )
 
+const anyUserID = 84
+
 func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
@@ -21,9 +23,9 @@ func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	}
 
 	// WHEN
-	token, err := wt.generate("any-url", "any-origin", testAgentID, testImpConfig)
+	token, err := wt.generate("any-url", testAgentID, anyUserID, testImpConfig)
 	require.NoError(t, err)
-	agentID, impConfig, err := wt.verify(token, "any-url", "any-origin")
+	agentID, impConfig, err := wt.verify(token, "any-url")
 	require.NoError(t, err)
 
 	// THEN
@@ -31,57 +33,23 @@ func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	assert.EqualExportedValues(t, testImpConfig, impConfig)
 }
 
-func TestWebSocketToken_InvalidToken(t *testing.T) {
+func TestWebSocketToken_InvalidEndpoint(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
 
-	tests := []struct {
-		name            string
-		generateURL     string
-		generateOrigin  string
-		generateAgentID int64
-		verifyURL       string
-		verifyOrigin    string
-		expectedError   string
-	}{
-		{
-			name:            "wrong url (used as subject)",
-			generateURL:     "some-url",
-			generateAgentID: 42,
-			verifyURL:       "another-url",
-			expectedError:   "token has invalid claims: token has invalid subject",
-		},
-		{
-			name:            "wrong origin (used as audience)",
-			generateOrigin:  "some-origin",
-			generateAgentID: 42,
-			verifyOrigin:    "another-origin",
-			expectedError:   "token has invalid claims: token has invalid audience",
-		},
-		{
-			name:            "invalid agent id",
-			generateAgentID: 0,
-			expectedError:   "token has invalid claims: validation error:\n - agent_id: value must be greater than 0 [int64.gt]",
-		},
+	testImpConfig := &rpc.ImpersonationConfig{
+		Username: "any-username",
+		Groups:   []string{"any-group"},
+		Uid:      "any-uid",
 	}
+	token, err := wt.generate("some-url", 42, anyUserID, testImpConfig)
+	require.NoError(t, err)
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			testImpConfig := &rpc.ImpersonationConfig{
-				Username: "any-username",
-				Groups:   []string{"any-group"},
-				Uid:      "any-uid",
-			}
+	// WHEN
+	_, _, err = wt.verify(token, "another-url")
 
-			// WHEN
-			token, err := wt.generate(tt.generateURL, tt.generateOrigin, tt.generateAgentID, testImpConfig)
-			require.NoError(t, err)
-			_, _, err = wt.verify(token, tt.verifyURL, tt.verifyOrigin)
-
-			// THEN
-			assert.EqualError(t, err, tt.expectedError)
-		})
-	}
+	// THEN
+	assert.EqualError(t, err, "token has invalid claims: token has invalid endpoint")
 }
 
 func TestWebSocketToken_InvalidSignature(t *testing.T) {
@@ -90,9 +58,9 @@ func TestWebSocketToken_InvalidSignature(t *testing.T) {
 	wtVerify := setup(t, "another-secret")
 
 	// WHEN
-	token, err := wtGenerate.generate("any-url", "any-origin", 42, nil)
+	token, err := wtGenerate.generate("any-url", 42, anyUserID, nil)
 	require.NoError(t, err)
-	_, _, err = wtVerify.verify(token, "any-url", "any-origin")
+	_, _, err = wtVerify.verify(token, "any-url")
 
 	// THEN
 	assert.EqualError(t, err, "token signature is invalid: signature is invalid")
@@ -103,7 +71,7 @@ func TestWebSocketToken_InvalidEmptyToken(t *testing.T) {
 	wt := setup(t, "any-secret")
 
 	// WHEN
-	_, _, err := wt.verify("", "any-url", "any-origin")
+	_, _, err := wt.verify("", "any-url")
 
 	// THEN
 	assert.EqualError(t, err, "token is malformed: token contains an invalid number of segments")
