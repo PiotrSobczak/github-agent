@@ -143,3 +143,21 @@ use_repo(
     "distroless_static_nonroot_linux_arm64_v8",
     "distroless_static_nonroot_linux_arm_v7",
 )
+
+protofile = use_extension("//build:proto_file.bzl", "protofile")
+protofile.fetch(
+    name = "protovalidate",
+    file_name = "buf/validate/validate.proto",
+    integrity = "sha256-9jk2xk2QnR4+y4Z3GbwDI7J58aksYw9+/j4rqrSvPQ8=",
+    tags = ["manual"],
+    urls = ["https://raw.githubusercontent.com/bufbuild/protovalidate/41573d95c71f9d0edc23311f4d3615a7010e8b05/proto/protovalidate/buf/validate/validate.proto"],
+    deps = [
+        "@protobuf//:descriptor_proto",
+        "@protobuf//:duration_proto",
+        "@protobuf//:timestamp_proto",
+    ],
+)
+use_repo(
+    protofile,
+    "protovalidate",
+)

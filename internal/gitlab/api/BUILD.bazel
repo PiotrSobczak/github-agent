@@ -7,7 +7,7 @@ go_proto_generate(
     deps = [
         "//pkg/agentcfg:proto",
         "//pkg/entity:proto",
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
+        "@protovalidate//:proto",
     ],
 )
 

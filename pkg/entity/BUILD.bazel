@@ -4,7 +4,7 @@ load("//build:proto.bzl", "go_proto_generate")
 go_proto_generate(
     src = "entity.proto",
     deps = [
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
+        "@protovalidate//:proto",
     ],
 )
 

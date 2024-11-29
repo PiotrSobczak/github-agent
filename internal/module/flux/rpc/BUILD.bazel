@@ -4,7 +4,7 @@ load("//build:proto.bzl", "go_grpc_generate")
 go_grpc_generate(
     src = "rpc.proto",
     deps = [
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
+        "@protovalidate//:proto",
     ],
 )
 
