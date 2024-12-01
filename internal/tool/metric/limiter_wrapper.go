@@ -19,9 +19,10 @@ const (
 )
 
 type LimiterWrapper struct {
-	nameAttr attribute.KeyValue
-	tr       trace.Tracer
-	hist     otelmetric.Float64Histogram
+	tr          trace.Tracer
+	hist        otelmetric.Float64Histogram
+	allowedOpts []otelmetric.RecordOption
+	deniedOpts  []otelmetric.RecordOption
 }
 
 func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m otelmetric.Meter, tr trace.Tracer) (*LimiterWrapper, error) {
@@ -44,9 +45,20 @@ func NewLimiterWrapper(limiterName string, limit float64, limitUnit string, m ot
 		return nil, err
 	}
 	return &LimiterWrapper{
-		nameAttr: nameAttr,
-		tr:       tr,
-		hist:     hist,
+		tr:   tr,
+		hist: hist,
+		allowedOpts: []otelmetric.RecordOption{
+			otelmetric.WithAttributeSet(attribute.NewSet(
+				nameAttr,
+				allowedAttr.Bool(true),
+			)),
+		}, // allocate slice once
+		deniedOpts: []otelmetric.RecordOption{
+			otelmetric.WithAttributeSet(attribute.NewSet(
+				nameAttr,
+				allowedAttr.Bool(false),
+			)),
+		}, // allocate slice once
 	}, nil
 }
 
@@ -55,11 +67,12 @@ func (w *LimiterWrapper) Start(ctx context.Context) (context.Context, func(allow
 	ctx, span := w.tr.Start(ctx, "limiter", trace.WithSpanKind(trace.SpanKindInternal)) //nolint:spancheck
 	return ctx, func(allowed bool) {                                                    //nolint:spancheck
 		duration := float64(time.Since(start)) / float64(time.Second)
+		opts := w.allowedOpts
+		if !allowed {
+			opts = w.deniedOpts
+		}
 		// Pass background context because we always want to record the duration.
-		w.hist.Record(context.Background(), duration, otelmetric.WithAttributeSet(attribute.NewSet(
-			allowedAttr.Bool(allowed),
-			w.nameAttr,
-		)))
+		w.hist.Record(context.Background(), duration, opts...)
 		code := codes.Ok
 		if !allowed {
 			code = codes.Error
