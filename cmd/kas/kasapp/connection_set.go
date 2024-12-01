@@ -8,11 +8,15 @@ import (
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
+	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
 const (
-	setUnsetTimeout = 5 * time.Second
+	setUnsetTimeout                             = 5 * time.Second
+	acceptedConnectionsMetricName               = "accepted_connections"
+	closedConnectionsMetricName                 = "closed_connections"
+	nameAttr                      attribute.Key = "name"
 )
 
 var (
@@ -35,14 +39,35 @@ func (f *connectionSetFactory) connID2RedisKey(connID int64) string {
 }
 
 func (f *connectionSetFactory) newConnectionSet(name string, ttl time.Duration) (nettool.ConnectionSet, error) {
+	acceptedCounter, err := f.m.Int64Counter(
+		acceptedConnectionsMetricName,
+		otelmetric.WithDescription("Number of accepted connections"),
+	)
+	if err != nil {
+		return nil, err
+	}
+	closedCounter, err := f.m.Int64Counter(
+		closedConnectionsMetricName,
+		otelmetric.WithDescription("Number of closed connections"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	// We always use the same key because we only use a single key. Precompute it once.
 	key := f.keyPrefix + ":listener_conns:" + name
 	cs := &connectionSet{
+		acceptedCounter: acceptedCounter,
+		closedCounter:   closedCounter,
+		counterAddOpts: []otelmetric.AddOption{
+			otelmetric.WithAttributeSet(attribute.NewSet(
+				nameAttr.String(name),
+			)),
+		}, // allocate slice once
 		key:  key,
 		keys: []string{key}, // allocate slice once
 		ttl:  ttl,
 	}
-	var err error
 	cs.set, err = redistool.NewRedisExpiringHash(
 		"listener_conns_"+name,
 		f.redis,
@@ -59,19 +84,24 @@ func (f *connectionSetFactory) newConnectionSet(name string, ttl time.Duration) 
 }
 
 type connectionSet struct {
-	set  redistool.ExpiringHash[string, int64]
-	key  string
-	keys []string
-	ttl  time.Duration
+	set             redistool.ExpiringHash[string, int64]
+	acceptedCounter otelmetric.Int64Counter
+	closedCounter   otelmetric.Int64Counter
+	counterAddOpts  []otelmetric.AddOption
+	key             string
+	keys            []string
+	ttl             time.Duration
 }
 
 func (c *connectionSet) Set(connID int64) error {
+	c.acceptedCounter.Add(context.Background(), 1, c.counterAddOpts...)
 	ctx, cancel := context.WithTimeout(context.Background(), setUnsetTimeout)
 	defer cancel()
 	return c.set.SetEX(ctx, "" /*unused*/, connID, nil, time.Now().Add(c.ttl))
 }
 
 func (c *connectionSet) Unset(connID int64) error {
+	c.closedCounter.Add(context.Background(), 1, c.counterAddOpts...)
 	ctx, cancel := context.WithTimeout(context.Background(), setUnsetTimeout)
 	defer cancel()
 	return c.set.DelEX(ctx, "" /*unused*/, connID)
