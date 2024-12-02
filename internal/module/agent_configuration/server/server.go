@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
@@ -103,8 +104,13 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			}
 			return nil, retry.Backoff
 		}
-		defer func() {
-			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID) //nolint:govet
+		defer func() { //nolint:contextcheck
+			// separate context to:
+			// - set a timeout
+			// - ignore RPC context - we've fetched the config, let's wait until GitLab gets it too even if agent disconnects.
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID)
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
