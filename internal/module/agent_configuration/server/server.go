@@ -24,7 +24,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 type server struct {
@@ -104,10 +103,8 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			}
 			return nil, retry.Backoff
 		}
-		var wg wait.Group
-		defer wg.Wait()
-		wg.Start(func() {
-			err := gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID) //nolint:govet
+		defer func() {
+			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID) //nolint:govet
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
@@ -117,7 +114,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			default:
 				rpcAPI.HandleProcessingError(log, "Failed to notify GitLab of new agent configuration", err, fieldz.AgentID(agentInfo.ID))
 			}
-		})
+		}()
 		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)
 		if err != nil {
 			return rpcAPI.HandleIOError(log, "config: failed to send config", err), retry.Done
