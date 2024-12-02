@@ -75,34 +75,48 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
-		info, err := s.poll(ctx, agentInfo, lastProcessedCommitID)
+		foundCommitID := ""
+		info, err := s.poll(ctx, agentInfo)
 		if err != nil {
 			switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
-			case gitaly.NotFound: // ref not found
-				return status.Errorf(codes.NotFound, "config: repository poll failed: %v", err), retry.Done
+			case gitaly.NotFound: // repo/ref not found
+				log.Debug("Config: repository poll failed", logz.Error(err))
+				foundCommitID = agent_configuration.RefNotFoundCommitID
+				// We don't want to return an error here.
+				// We want to:
+				// - return an empty config to the agent so that it potentially stops using an old config.
+				// - send an empty config to rails so that it erases potentially outdated info in the DB.
 			default:
 				rpcAPI.HandleProcessingError(log, "config: repository poll failed", err, fieldz.AgentID(agentInfo.ID))
 				return nil, retry.Backoff
 			}
-		}
-		if info.RefNotFound {
-			log.Debug("Config: ref not found")
-			return nil, retry.Continue
-		}
-		if !info.UpdateAvailable {
-			log.Debug("Config: no updates", logz.CommitID(lastProcessedCommitID))
-			return nil, retry.Continue
-		}
-		log.Info("Config: new commit", logz.CommitID(info.CommitID))
-		configFile, err := s.fetchConfiguration(ctx, agentInfo, info.CommitID)
-		if err != nil {
-			rpcAPI.HandleProcessingError(log, "Config: failed to fetch", err, fieldz.AgentID(agentInfo.ID))
-			var ue errz.UserError
-			if errors.As(err, &ue) {
-				// return the error to the client because it's a user error
-				return status.Errorf(codes.FailedPrecondition, "config: %v", err), retry.Done
+		} else {
+			if info.CommitID == "" {
+				foundCommitID = agent_configuration.RefNotFoundCommitID
+			} else {
+				foundCommitID = info.CommitID
 			}
-			return nil, retry.Backoff
+		}
+		if lastProcessedCommitID == foundCommitID {
+			log.Debug("Config: no updates", logz.CommitID(foundCommitID))
+			return nil, retry.Continue
+		}
+		var configFile *agentcfg.ConfigurationFile
+		if foundCommitID == agent_configuration.RefNotFoundCommitID {
+			log.Info("Config: ref or repository not found")
+			configFile = &agentcfg.ConfigurationFile{}
+		} else {
+			log.Info("Config: new commit", logz.CommitID(foundCommitID))
+			configFile, err = s.fetchConfiguration(ctx, agentInfo, foundCommitID)
+			if err != nil {
+				rpcAPI.HandleProcessingError(log, "Config: failed to fetch", err, fieldz.AgentID(agentInfo.ID))
+				var ue errz.UserError
+				if errors.As(err, &ue) {
+					// return the error to the client because it's a user error
+					return status.Errorf(codes.FailedPrecondition, "config: %v", err), retry.Done
+				}
+				return nil, retry.Backoff
+			}
 		}
 		defer func() { //nolint:contextcheck
 			// separate context to:
@@ -110,7 +124,11 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			// - ignore RPC context - we've fetched the config, let's wait until GitLab gets it too even if agent disconnects.
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, info.CommitID)
+			sendCommitID := foundCommitID
+			if sendCommitID == agent_configuration.RefNotFoundCommitID {
+				sendCommitID = ""
+			}
+			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, sendCommitID)
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
@@ -121,22 +139,22 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 				rpcAPI.HandleProcessingError(log, "Failed to notify GitLab of new agent configuration", err, fieldz.AgentID(agentInfo.ID))
 			}
 		}()
-		err = s.sendConfigResponse(server, agentInfo, configFile, info.CommitID)
+		err = s.sendConfigResponse(server, agentInfo, configFile, foundCommitID)
 		if err != nil {
 			return rpcAPI.HandleIOError(log, "config: failed to send config", err), retry.Done
 		}
-		lastProcessedCommitID = info.CommitID
+		lastProcessedCommitID = foundCommitID
 		return nil, retry.Continue
 	})
 }
 
-func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo, lastProcessedCommitID string) (*gitaly.PollInfo, error) {
+func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo) (*gitaly.PollInfo, error) {
 	p, err := s.gitaly.Poller(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, err
 	}
 	agentConfigurationFilePath := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
-	return p.Poll(ctx, agentInfo.Repository, lastProcessedCommitID, "refs/heads/"+agentInfo.DefaultBranch, agentConfigurationFilePath)
+	return p.Poll(ctx, agentInfo.Repository, "refs/heads/"+agentInfo.DefaultBranch, agentConfigurationFilePath)
 }
 
 func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.ConfigurationResponse],

@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/bufbuild/protovalidate-go"
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
@@ -30,11 +32,13 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/testing/protocmp"
 	"sigs.k8s.io/yaml"
 )
 
 const (
-	revision     = "507ebc6de9bcac25628aa7afd52802a91a0685d8"
+	revision1    = "507ebc6de9bcac25628aa7afd52802a91a0685d8"
+	revision2    = "e9bcac25628aa7afd528507ebc6d02a91a0685d8"
 	branchPrefix = "refs/heads/"
 
 	maxConfigurationFileSize = 128 * 1024
@@ -47,22 +51,36 @@ var (
 )
 
 func TestGetConfiguration_HappyPath(t *testing.T) {
-	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
-	configFile := sampleConfig()
-	resp.EXPECT().
-		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
-			Configuration: &agentcfg.AgentConfiguration{
-				Observability: &agentcfg.ObservabilityCF{
-					Logging: &agentcfg.LoggingCF{
-						Level: agentcfg.LogLevelEnum_info,
-					},
-				},
-				AgentId:     agentInfo.ID,
-				ProjectId:   agentInfo.ProjectID,
-				ProjectPath: agentInfo.Repository.GlProjectPath,
+	agentInfo := testhelpers.AgentInfoObj()
+	cf := &agentcfg.ConfigurationFile{
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
 			},
-			CommitId: revision,
-		}))
+		},
+	}
+	cfg1Req := &gapi.AgentConfigurationRequest{
+		AgentId:             agentInfo.ID,
+		AgentConfig:         cf,
+		AgentConfigCommitId: revision1,
+	}
+	cfg2Req := &gapi.AgentConfigurationRequest{
+		AgentId:             agentInfo.ID,
+		AgentConfig:         cf,
+		AgentConfigCommitId: revision2,
+	}
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 2, cfg1Req, cfg2Req)
+	configFile := sampleConfig()
+	cfg1 := &agentcfg.AgentConfiguration{
+		Observability: &agentcfg.ObservabilityCF{
+			Logging: &agentcfg.LoggingCF{
+				Level: agentcfg.LogLevelEnum_info,
+			},
+		},
+		AgentId:     agentInfo.ID,
+		ProjectId:   agentInfo.ProjectID,
+		ProjectPath: agentInfo.Repository.GlProjectPath,
+	}
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
 	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
@@ -71,24 +89,48 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
-				CommitID:        revision,
-				UpdateAvailable: true,
+				CommitID: revision1,
 			}, nil),
 		gitalyPool.EXPECT().
 			PathFetcher(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(pf, nil),
 		pf.EXPECT().
-			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
+			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision1), []byte(configFileName), int64(maxConfigurationFileSize)).
 			Return(configToBytes(t, configFile), nil),
+		resp.EXPECT().
+			Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
+				Configuration: cfg1,
+				CommitId:      revision1,
+			})),
+		gitalyPool.EXPECT().
+			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
+			Return(p, nil),
+		p.EXPECT().
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Return(&gitaly.PollInfo{
+				CommitID: revision2,
+			}, nil),
+		gitalyPool.EXPECT().
+			PathFetcher(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
+			Return(pf, nil),
+		pf.EXPECT().
+			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision2), []byte(configFileName), int64(maxConfigurationFileSize)).
+			Return(configToBytes(t, configFile), nil),
+		resp.EXPECT().
+			Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
+				Configuration: cfg1,
+				CommitId:      revision2,
+			})),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.NoError(t, err)
 }
 
 func TestGetConfiguration_ResumeConnection(t *testing.T) {
-	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
+	agentInfo := testhelpers.AgentInfoObj()
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
 	gomock.InOrder(
@@ -96,36 +138,46 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), revision, branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
-				CommitID:        revision,
-				UpdateAvailable: false,
+				CommitID: revision1,
 			}, nil),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{
-		CommitId: revision, // same commit id
+		CommitId: revision1, // same commit id
+	}, resp)
+	require.NoError(t, err)
+}
+
+func TestGetConfiguration_ResumeConnectionFromRefNotFound(t *testing.T) {
+	agentInfo := testhelpers.AgentInfoObj()
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
+	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
+	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	gomock.InOrder(
+		gitalyPool.EXPECT().
+			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
+			Return(p, nil),
+		p.EXPECT().
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Return(&gitaly.PollInfo{
+				CommitID: "",
+			}, nil),
+	)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{
+		CommitId: agent_configuration.RefNotFoundCommitID, // same ref not found commit id
 	}, resp)
 	require.NoError(t, err)
 }
 
 func TestGetConfiguration_RefNotFound(t *testing.T) {
-	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
-	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
-	gomock.InOrder(
-		gitalyPool.EXPECT().
-			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
-			Return(p, nil),
-		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
-			Return(nil, gitaly.NewNotFoundError("Bla", "some/ref")),
-	)
-	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
-	require.EqualError(t, err, "rpc error: code = NotFound desc = config: repository poll failed: NotFound: Bla: file/directory/ref not found: some/ref")
-}
-
-func TestGetConfiguration_ConfigNotFound(t *testing.T) {
-	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
+	agentInfo := testhelpers.AgentInfoObj()
+	cfg1Req := &gapi.AgentConfigurationRequest{
+		AgentId:             agentInfo.ID,
+		AgentConfig:         &agentcfg.ConfigurationFile{},
+		AgentConfigCommitId: "", // empty commit ID for ref not found
+	}
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1, cfg1Req)
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
@@ -133,7 +185,38 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
-			CommitId: revision,
+			CommitId: agent_configuration.RefNotFoundCommitID,
+		}))
+	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
+	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	gomock.InOrder(
+		gitalyPool.EXPECT().
+			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
+			Return(p, nil),
+		p.EXPECT().
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Return(nil, gitaly.NewNotFoundError("Bla", "some/ref")),
+	)
+	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
+	require.NoError(t, err)
+}
+
+func TestGetConfiguration_ConfigNotFound(t *testing.T) {
+	agentInfo := testhelpers.AgentInfoObj()
+	cfg1Req := &gapi.AgentConfigurationRequest{
+		AgentId:             agentInfo.ID,
+		AgentConfig:         &agentcfg.ConfigurationFile{},
+		AgentConfigCommitId: revision1,
+	}
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1, cfg1Req)
+	resp.EXPECT().
+		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
+			Configuration: &agentcfg.AgentConfiguration{
+				AgentId:     agentInfo.ID,
+				ProjectId:   agentInfo.ProjectID,
+				ProjectPath: agentInfo.Repository.GlProjectPath,
+			},
+			CommitId: revision1,
 		}))
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
@@ -143,16 +226,15 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
 			Return(&gitaly.PollInfo{
-				CommitID:        revision,
-				UpdateAvailable: true,
+				CommitID: revision1,
 			}, nil),
 		gitalyPool.EXPECT().
 			PathFetcher(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(pf, nil),
 		pf.EXPECT().
-			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
+			FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision1), []byte(configFileName), int64(maxConfigurationFileSize)).
 			Return(nil, gitaly.NewNotFoundError("Bla", "some/file")),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
@@ -160,7 +242,22 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 }
 
 func TestGetConfiguration_EmptyRepository(t *testing.T) {
-	s, agentInfo, ctrl, gitalyPool, resp, _ := setupServer(t)
+	agentInfo := testhelpers.AgentInfoObj()
+	cfg1Req := &gapi.AgentConfigurationRequest{
+		AgentId:             agentInfo.ID,
+		AgentConfig:         &agentcfg.ConfigurationFile{},
+		AgentConfigCommitId: "", // empty commit ID for an empty repo
+	}
+	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1, cfg1Req)
+	resp.EXPECT().
+		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
+			Configuration: &agentcfg.AgentConfiguration{
+				AgentId:     agentInfo.ID,
+				ProjectId:   agentInfo.ProjectID,
+				ProjectPath: agentInfo.Repository.GlProjectPath,
+			},
+			CommitId: agent_configuration.RefNotFoundCommitID,
+		}))
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
 	gomock.InOrder(
@@ -168,10 +265,8 @@ func TestGetConfiguration_EmptyRepository(t *testing.T) {
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 			Return(p, nil),
 		p.EXPECT().
-			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
-			Return(&gitaly.PollInfo{
-				RefNotFound: true,
-			}, nil),
+			Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
+			Return(&gitaly.PollInfo{}, nil),
 	)
 	err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 	require.NoError(t, err)
@@ -184,7 +279,8 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 	}
 	for _, gitalyErr := range gitalyErrs {
 		t.Run(gitalyErr.(*gitaly.Error).Code.String(), func(t *testing.T) { //nolint: errorlint
-			s, agentInfo, ctrl, gitalyPool, resp, mockRPCAPI := setupServer(t)
+			agentInfo := testhelpers.AgentInfoObj()
+			s, ctrl, gitalyPool, resp, mockRPCAPI := setupServer(t, agentInfo, 1)
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
 			configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
@@ -193,16 +289,15 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 					Return(p, nil),
 				p.EXPECT().
-					Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), "", branchPrefix+agentInfo.DefaultBranch, configFileName).
+					Poll(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), branchPrefix+agentInfo.DefaultBranch, configFileName).
 					Return(&gitaly.PollInfo{
-						CommitID:        revision,
-						UpdateAvailable: true,
+						CommitID: revision1,
 					}, nil),
 				gitalyPool.EXPECT().
 					PathFetcher(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
 					Return(pf, nil),
 				pf.EXPECT().
-					FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision), []byte(configFileName), int64(maxConfigurationFileSize)).
+					FetchFile(gomock.Any(), matcher.ProtoEq(nil, agentInfo.Repository), []byte(revision1), []byte(configFileName), int64(maxConfigurationFileSize)).
 					Return(nil, gitalyErr),
 				mockRPCAPI.EXPECT().
 					HandleProcessingError(gomock.Any(), "Config: failed to fetch", matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr)),
@@ -238,11 +333,30 @@ func TestGetConfiguration_GetAgentInfo_RetriableError(t *testing.T) {
 }
 
 func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI) {
+	return setupServerWithConfigCallback(t, pollTimes, func(r *gapi.AgentConfigurationRequest) bool {
+		return true
+	})
+}
+
+func setupServerWithConfigCallback(t *testing.T, pollTimes int, cb func(*gapi.AgentConfigurationRequest) bool) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI, *mock_modserver.MockAPI) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, pollTimes)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
 	gitalyPool := mock_internalgitaly.NewMockPoolInterface(ctrl)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
+		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
+		testhelpers.AssertJWTSignature(t, r)
+
+		cfg := &gapi.AgentConfigurationRequest{}
+		if !testhelpers.ReadProtoJSONRequest(t, r, cfg) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		assert.Equal(t, testhelpers.AgentID, cfg.AgentId)
+		if !cb(cfg) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusNoContent)
 	})
 	v, err := protovalidate.New()
@@ -264,20 +378,32 @@ func setupServerBare(t *testing.T, pollTimes int) (*server, *gomock.Controller, 
 	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI
 }
 
-func setupServer(t *testing.T) (*server, *api.AgentInfo, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
-	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI := setupServerBare(t, 1)
-	agentInfo := testhelpers.AgentInfoObj()
-	gomock.InOrder(
-		mockRPCAPI.EXPECT().
-			AgentInfo(gomock.Any(), gomock.Any()).
-			Return(agentInfo, nil),
-	)
+func setupServer(t *testing.T, agentInfo *api.AgentInfo, pollTimes int, expectedCfgs ...*gapi.AgentConfigurationRequest) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
+	var mu sync.Mutex
+	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI := setupServerWithConfigCallback(t, pollTimes, func(r *gapi.AgentConfigurationRequest) bool {
+		mu.Lock()
+		defer mu.Unlock()
+		if !assert.NotEmpty(t, expectedCfgs, "Got config", protojson.Format(r)) {
+			return false
+		}
+		expcfg := expectedCfgs[0]
+		expectedCfgs = expectedCfgs[1:]
+
+		if !assert.Empty(t, cmp.Diff(expcfg, r, protocmp.Transform())) {
+			return false
+		}
+		return true
+	})
+	mockRPCAPI.EXPECT().
+		AgentInfo(gomock.Any(), gomock.Any()).
+		Return(agentInfo, nil).
+		Times(pollTimes)
 	mockAPI.EXPECT().
 		OnGitPushEvent(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
 			<-ctx.Done()
 		})
-	return s, agentInfo, ctrl, gitalyPool, resp, mockRPCAPI
+	return s, ctrl, gitalyPool, resp, mockRPCAPI
 }
 
 func configToBytes(t *testing.T, configFile *agentcfg.ConfigurationFile) []byte {

@@ -588,18 +588,18 @@ func (m *MockPollerInterface) EXPECT() *MockPollerInterfaceMockRecorder {
 }
 
 // Poll mocks base method.
-func (m *MockPollerInterface) Poll(ctx context.Context, repo *gitalypb.Repository, lastProcessedCommitID, refName, filepath string) (*gitaly.PollInfo, error) {
+func (m *MockPollerInterface) Poll(ctx context.Context, repo *gitalypb.Repository, refName, filepath string) (*gitaly.PollInfo, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Poll", ctx, repo, lastProcessedCommitID, refName, filepath)
+	ret := m.ctrl.Call(m, "Poll", ctx, repo, refName, filepath)
 	ret0, _ := ret[0].(*gitaly.PollInfo)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Poll indicates an expected call of Poll.
-func (mr *MockPollerInterfaceMockRecorder) Poll(ctx, repo, lastProcessedCommitID, refName, filepath any) *MockPollerInterfacePollCall {
+func (mr *MockPollerInterfaceMockRecorder) Poll(ctx, repo, refName, filepath any) *MockPollerInterfacePollCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Poll", reflect.TypeOf((*MockPollerInterface)(nil).Poll), ctx, repo, lastProcessedCommitID, refName, filepath)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Poll", reflect.TypeOf((*MockPollerInterface)(nil).Poll), ctx, repo, refName, filepath)
 	return &MockPollerInterfacePollCall{Call: call}
 }
 
@@ -615,13 +615,13 @@ func (c *MockPollerInterfacePollCall) Return(arg0 *gitaly.PollInfo, arg1 error) 
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollerInterfacePollCall) Do(f func(context.Context, *gitalypb.Repository, string, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
+func (c *MockPollerInterfacePollCall) Do(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollerInterfacePollCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, string, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
+func (c *MockPollerInterfacePollCall) DoAndReturn(f func(context.Context, *gitalypb.Repository, string, string) (*gitaly.PollInfo, error)) *MockPollerInterfacePollCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
