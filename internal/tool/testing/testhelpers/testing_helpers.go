@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"reflect"
 	"testing"
@@ -75,8 +76,8 @@ func AssertRequestAcceptJSON(t *testing.T, r *http.Request) {
 	AssertRequestAccept(t, r, "application/json")
 }
 
-func AssertRequestContentTypeJSON(t *testing.T, r *http.Request) {
-	assert.Equal(t, "application/json", r.Header.Get(httpz.ContentTypeHeader))
+func AssertRequestContentTypeJSON(t *testing.T, r *http.Request) bool {
+	return assert.Equal(t, "application/json", r.Header.Get(httpz.ContentTypeHeader))
 }
 
 func AssertGetJSONRequest(t *testing.T, r *http.Request) {
@@ -111,6 +112,25 @@ func AssertJWTSignature(t *testing.T, r *http.Request) {
 		return []byte(AuthSecretKey), nil
 	}, jwt.WithAudience(jwtGitLabAudience), jwt.WithIssuer(api.JWTKAS), jwt.WithValidMethods([]string{"HS256"}))
 	assert.NoError(t, err)
+}
+
+func ReadProtoJSONRequest(t *testing.T, r *http.Request, m proto.Message) bool {
+	if !AssertRequestContentTypeJSON(t, r) {
+		return false
+	}
+	req, err := io.ReadAll(r.Body)
+	if !assert.NoError(t, err) {
+		return false
+	}
+	err = protojson.Unmarshal(req, m)
+	if !assert.NoError(t, err) {
+		return false
+	}
+	err = protovalidate.Validate(m)
+	if !assert.NoError(t, err) {
+		return false
+	}
+	return true
 }
 
 func CtxWithSpanContext(t *testing.T) (context.Context, trace.TraceID) {
