@@ -58,9 +58,10 @@ func TestPoller_HappyPath(t *testing.T) {
 			}
 			client.EXPECT().
 				LastCommitForPath(matcher.GRPCOutgoingCtx(features), matcher.ProtoEq(nil, &gitalypb.LastCommitForPathRequest{
-					Repository: r,
-					Revision:   []byte(DefaultBranch),
-					Path:       []byte(agentConfigurationFilePath),
+					Repository:      r,
+					Revision:        []byte(DefaultBranch),
+					Path:            []byte(agentConfigurationFilePath),
+					LiteralPathspec: true,
 				}), gomock.Any()).
 				Return(&gitalypb.LastCommitForPathResponse{
 					Commit: &gitalypb.GitCommit{
@@ -85,9 +86,10 @@ func TestPoller_RefNotFound(t *testing.T) {
 	client := mock_gitaly.NewMockCommitServiceClient(ctrl)
 	client.EXPECT().
 		LastCommitForPath(gomock.Any(), matcher.ProtoEq(nil, &gitalypb.LastCommitForPathRequest{
-			Repository: r,
-			Revision:   []byte(DefaultBranch),
-			Path:       []byte(agentConfigurationFilePath),
+			Repository:      r,
+			Revision:        []byte(DefaultBranch),
+			Path:            []byte(agentConfigurationFilePath),
+			LiteralPathspec: true,
 		}), gomock.Any()).
 		Return(&gitalypb.LastCommitForPathResponse{}, nil)
 	p := Poller{

@@ -61,6 +61,9 @@ func (p *Poller) Poll(ctx context.Context, repo *gitalypb.Repository, lastProces
 		Repository: repo,
 		Revision:   []byte(fullRefName),
 		Path:       []byte(filepath),
+		// See https://git-scm.com/docs/git#Documentation/git.txt---literal-pathspecs
+		// See https://git-scm.com/docs/git#Documentation/git.txt-codeGITLITERALPATHSPECScode
+		LiteralPathspec: true, // no globbing!
 	}, grpc.ForceCodecV2(pollingCodec{}))
 	if err != nil {
 		switch status.Code(err) { //nolint:exhaustive
