@@ -11,7 +11,7 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
-func ParseYAMLToProto[M proto.Message](rawYAML []byte, msg M) error {
+func ParseYAMLToProto(rawYAML []byte, msg proto.Message) error {
 	rawJSON, err := yaml.YAMLToJSON(rawYAML)
 	if err != nil {
 		return fmt.Errorf("YAMLToJSON: %w", err)
