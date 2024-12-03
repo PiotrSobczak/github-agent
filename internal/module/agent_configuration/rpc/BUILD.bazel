@@ -6,7 +6,7 @@ go_grpc_generate(
     src = "rpc.proto",
     deps = [
         "//pkg/agentcfg:proto",
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
+        "@protovalidate//:proto",
     ],
 )
 

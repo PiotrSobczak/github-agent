@@ -6,8 +6,8 @@ go_grpc_generate(
     deps = [
         "//internal/module/agent_tracker:proto",
         "//pkg/entity:proto",
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
         "@protobuf//:timestamp_proto",
+        "@protovalidate//:proto",
     ],
 )
 

@@ -5,7 +5,7 @@ load("//build:proto.bzl", "go_proto_generate")
 go_proto_generate(
     src = "watch_aggregator.proto",
     deps = [
-        "@com_github_bufbuild_protovalidate//proto/protovalidate/buf/validate:validate_proto",
+        "@protovalidate//:proto",
     ],
 )
 
