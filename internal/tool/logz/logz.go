@@ -253,3 +253,19 @@ func ListenerName(name string) slog.Attr {
 func Attempt(attempt int) slog.Attr {
 	return slog.Int("attempt", attempt)
 }
+
+func FlowScript(path string) slog.Attr {
+	return slog.String("flow_script", path)
+}
+
+func EventType(typ string) slog.Attr {
+	return slog.String("event_type", typ)
+}
+
+func EventHandler(name string) slog.Attr {
+	return slog.String("event_handler", name)
+}
+
+func NumberOfEventHandlers(n int) slog.Attr {
+	return slog.Int("number_of_event_handlers", n)
+}
