@@ -65,29 +65,38 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 }
 
 func (a *activityState) HTTPDoActivity(ctx context.Context, input *HttpDoActivityInput) (output *HttpDoActivityOutput, retErr error) {
-	var body io.Reader
-	if len(input.Body) > 0 {
-		body = bytes.NewReader(input.Body)
-	}
-	// TODO protect against server-side request forgery.
-	req, err := http.NewRequestWithContext(ctx, input.Method, input.Url, body)
-	if err != nil {
-		return nil, err
-	}
-	req.Header = valuesMapToHTTPHeader(input.Header)
-	resp, err := a.httpRT.RoundTrip(req) //nolint:bodyclose
-	if err != nil {
-		return nil, err
-	}
-	defer errz.SafeClose(resp.Body, &retErr)
-	data, err := io.ReadAll(resp.Body)
+	header := valuesMapToHTTPHeader(input.Header)
+	statusCode, status, header, data, err := HTTPDo(ctx, a.httpRT, input.Url, input.Method, input.Body, header)
 	if err != nil {
 		return nil, err
 	}
 	return &HttpDoActivityOutput{
-		StatusCode: uint32(resp.StatusCode), //nolint: gosec
-		Status:     resp.Status,
-		Header:     httpHeaderToValuesMap(resp.Header),
+		StatusCode: uint32(statusCode), //nolint:gosec
+		Status:     status,
+		Header:     httpHeaderToValuesMap(header),
 		Body:       data,
 	}, nil
+}
+
+func HTTPDo(ctx context.Context, rt http.RoundTripper, url, method string, body []byte, header http.Header) (statusCode int, status string, respHeader http.Header, respBody []byte, retErr error) {
+	var bodyReader io.Reader
+	if len(body) > 0 {
+		bodyReader = bytes.NewReader(body)
+	}
+	// TODO protect against server-side request forgery.
+	req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	req.Header = header
+	resp, err := rt.RoundTrip(req) //nolint:bodyclose
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	defer errz.SafeClose(resp.Body, &retErr)
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	return resp.StatusCode, resp.Status, resp.Header, data, nil
 }
