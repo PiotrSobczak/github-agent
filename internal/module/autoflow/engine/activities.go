@@ -43,7 +43,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 		return nil, fmt.Errorf("failed to load flow: %w", err)
 	}
 
-	eventDict, err := eventToDict(input.Event)
+	eventDict, err := EventToDict(input.Event)
 	if err != nil {
 		return nil, err
 	}
