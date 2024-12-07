@@ -19,14 +19,13 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/otel"
 	"google.golang.org/grpc/grpclog"
-	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"k8s.io/klog/v2"
-	"sigs.k8s.io/yaml"
 )
 
 const (
@@ -100,7 +99,8 @@ func LoadConfigurationFile(ctx context.Context, configFile string) (*kascfg.Conf
 	if err != nil {
 		return nil, fmt.Errorf("configuration file: %w", err)
 	}
-	cfg, err := yamlToConfig(configYAML)
+	cfg := &kascfg.ConfigurationFile{}
+	err = prototool.ParseYAMLToProto(configYAML, cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -166,18 +166,10 @@ func runConfigCommand(ctx context.Context, cf *kascfg.ConfigCF) (*kascfg.Configu
 	if err != nil {
 		return nil, err
 	}
-	return yamlToConfig(genConfigYAML)
-}
-
-func yamlToConfig(configYAML []byte) (*kascfg.ConfigurationFile, error) {
-	configJSON, err := yaml.YAMLToJSON(configYAML)
-	if err != nil {
-		return nil, fmt.Errorf("YAMLToJSON: %w", err)
-	}
 	cfg := &kascfg.ConfigurationFile{}
-	err = protojson.Unmarshal(configJSON, cfg)
+	err = prototool.ParseYAMLToProto(genConfigYAML, cfg)
 	if err != nil {
-		return nil, fmt.Errorf("protojson.Unmarshal: %w", err)
+		return nil, err
 	}
 	return cfg, nil
 }
