@@ -8,11 +8,18 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/
 
 import "pkg/event/event.proto";
 
+message HandleEventRequest {
+  event.CloudEvent event = 1;
+  event.Project flow_project = 2;
+  map<string, string> variables = 3;
+}
+
 // Worklow Messages
 message HandleEventWorkflowInput {
   event.CloudEvent event = 1;
   event.Project flow_project = 2;
   string entrypoint = 3;
+  map<string, string> variables = 4;
 }
 
 message HandleEventWorkflowOutput {}
@@ -24,6 +31,7 @@ message RunEventHandlerWorkflowInput {
   repeated ModuleSource modules = 4;
   uint32 handler = 5;
   string workflow_id_prefix = 6;
+  map<string, string> variables = 7;
 }
 
 message RunEventHandlerWorkflowOutput {}

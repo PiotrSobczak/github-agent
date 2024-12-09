@@ -8,7 +8,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"go.starlark.net/starlark"
 	tclient "go.temporal.io/sdk/client"
@@ -107,13 +106,14 @@ func (e *Engine) Run(ctx context.Context) error {
 	return nil
 }
 
-func (e *Engine) Event(ctx context.Context, req *rpc.CloudEventRequest) error {
+func (e *Engine) HandleEvent(ctx context.Context, req *HandleEventRequest) error {
 	wopts := tclient.StartWorkflowOptions{
 		TaskQueue: e.taskQueue,
 	}
 	_, err := e.tc.ExecuteWorkflow(ctx, wopts, e.ws.HandleEventWorkflow, &HandleEventWorkflowInput{
 		Event:       req.Event,
 		FlowProject: req.FlowProject,
+		Variables:   req.Variables,
 		Entrypoint:  defaultEntrypoint,
 	})
 	if err != nil {
