@@ -251,12 +251,12 @@ func (f *localFlowContext) SignalChannel(signalName string) (flow.ReceiveChannel
 	return nil, errors.New("the run-local runtime does not implement the signal channel feature yet")
 }
 
-func (f *localFlowContext) Sleep(duration time.Duration) (starlark.Value, error) {
+func (f *localFlowContext) Sleep(duration time.Duration) error {
 	select {
 	case <-f.ctx.Done():
-		return nil, fmt.Errorf("aborted sleep: %w", f.ctx.Err())
+		return fmt.Errorf("aborted sleep: %w", f.ctx.Err())
 	case <-time.After(duration):
-		return starlark.None, nil
+		return nil
 	}
 }
 

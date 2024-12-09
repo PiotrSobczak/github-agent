@@ -200,12 +200,11 @@ func (c *MockEventHandlerContextSignalChannelCall) DoAndReturn(f func(string) (R
 }
 
 // Sleep mocks base method.
-func (m *MockEventHandlerContext) Sleep(duration time.Duration) (starlark.Value, error) {
+func (m *MockEventHandlerContext) Sleep(duration time.Duration) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Sleep", duration)
-	ret0, _ := ret[0].(starlark.Value)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	ret0, _ := ret[0].(error)
+	return ret0
 }
 
 // Sleep indicates an expected call of Sleep.
@@ -221,19 +220,19 @@ type MockEventHandlerContextSleepCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockEventHandlerContextSleepCall) Return(arg0 starlark.Value, arg1 error) *MockEventHandlerContextSleepCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockEventHandlerContextSleepCall) Return(arg0 error) *MockEventHandlerContextSleepCall {
+	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventHandlerContextSleepCall) Do(f func(time.Duration) (starlark.Value, error)) *MockEventHandlerContextSleepCall {
+func (c *MockEventHandlerContextSleepCall) Do(f func(time.Duration) error) *MockEventHandlerContextSleepCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventHandlerContextSleepCall) DoAndReturn(f func(time.Duration) (starlark.Value, error)) *MockEventHandlerContextSleepCall {
+func (c *MockEventHandlerContextSleepCall) DoAndReturn(f func(time.Duration) error) *MockEventHandlerContextSleepCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

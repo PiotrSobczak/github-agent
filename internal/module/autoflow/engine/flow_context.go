@@ -136,12 +136,12 @@ func (c *receiveChannel) Unwrap() any {
 	return c.c
 }
 
-func (f *flowContext) Sleep(duration time.Duration) (starlark.Value, error) {
+func (f *flowContext) Sleep(duration time.Duration) error {
 	err := workflow.Sleep(f.ctx, duration)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return starlark.None, nil
+	return nil
 }
 
 func (f *flowContext) Timer(duration time.Duration) flow.Future {
