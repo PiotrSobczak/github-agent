@@ -122,7 +122,7 @@ func (c *MockEventHandlerContextSelectCall) DoAndReturn(f func(*starlark.Dict, s
 }
 
 // Signal mocks base method.
-func (m *MockEventHandlerContext) Signal(workflowID, signalName string, payloadJSON starlark.Value, runID string) (starlark.Value, error) {
+func (m *MockEventHandlerContext) Signal(workflowID, signalName, payloadJSON, runID string) (starlark.Value, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Signal", workflowID, signalName, payloadJSON, runID)
 	ret0, _ := ret[0].(starlark.Value)
@@ -149,13 +149,13 @@ func (c *MockEventHandlerContextSignalCall) Return(arg0 starlark.Value, arg1 err
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventHandlerContextSignalCall) Do(f func(string, string, starlark.Value, string) (starlark.Value, error)) *MockEventHandlerContextSignalCall {
+func (c *MockEventHandlerContextSignalCall) Do(f func(string, string, string, string) (starlark.Value, error)) *MockEventHandlerContextSignalCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventHandlerContextSignalCall) DoAndReturn(f func(string, string, starlark.Value, string) (starlark.Value, error)) *MockEventHandlerContextSignalCall {
+func (c *MockEventHandlerContextSignalCall) DoAndReturn(f func(string, string, string, string) (starlark.Value, error)) *MockEventHandlerContextSignalCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
