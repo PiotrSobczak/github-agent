@@ -9,7 +9,6 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
@@ -51,7 +50,7 @@ func (f *flowContext) HTTPDo(reqURL string, method string, query url.Values, hea
 	return &resp, nil
 }
 
-func (f *flowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout startime.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
+func (f *flowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
 	var selected starlark.Value
 	selector := workflow.NewSelector(f.ctx)
 	for _, kw := range cases.Items() {
@@ -89,7 +88,7 @@ func (f *flowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, t
 	if timeout != 0 {
 		ctx, cancelFunc := workflow.WithCancel(f.ctx)
 		defer cancelFunc()
-		t := workflow.NewTimer(ctx, time.Duration(timeout))
+		t := workflow.NewTimer(ctx, timeout)
 		selector.AddFuture(t, func(f workflow.Future) {
 			selected = timeoutValue
 		})
@@ -137,18 +136,18 @@ func (c *receiveChannel) Unwrap() any {
 	return c.c
 }
 
-func (f *flowContext) Sleep(duration startime.Duration) (starlark.Value, error) {
-	err := workflow.Sleep(f.ctx, time.Duration(duration))
+func (f *flowContext) Sleep(duration time.Duration) (starlark.Value, error) {
+	err := workflow.Sleep(f.ctx, duration)
 	if err != nil {
 		return nil, err
 	}
 	return starlark.None, nil
 }
 
-func (f *flowContext) Timer(duration startime.Duration) flow.Future {
+func (f *flowContext) Timer(duration time.Duration) flow.Future {
 	return &timer{
 		ctx: f.ctx,
-		f:   workflow.NewTimer(f.ctx, time.Duration(duration)),
+		f:   workflow.NewTimer(f.ctx, duration),
 	}
 }
 

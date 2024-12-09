@@ -13,8 +13,8 @@ import (
 	http "net/http"
 	url "net/url"
 	reflect "reflect"
+	time "time"
 
-	time "go.starlark.net/lib/time"
 	starlark "go.starlark.net/starlark"
 	gomock "go.uber.org/mock/gomock"
 )
