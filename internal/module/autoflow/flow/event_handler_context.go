@@ -25,7 +25,7 @@ const (
 type EventHandlerContext interface {
 	HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error)
 	Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error)
-	Signal(workflowID, signalName, payloadJSON, runID string) (starlark.Value, error)
+	Signal(workflowID, signalName, payloadJSON, runID string) (bool /* signaled */, error)
 	SignalChannel(signalName string) (ReceiveChannel, error)
 	Sleep(duration time.Duration) error
 	Timer(duration time.Duration) Future
@@ -174,7 +174,11 @@ func (m *eventHandlerContextModule) signal(thread *starlark.Thread, fn *starlark
 		return nil, errors.New("encoded payload is not a starlark string")
 	}
 
-	return m.ctx.Signal(workflowID, signalName, string(payloadJSONStr), runID)
+	signaled, err := m.ctx.Signal(workflowID, signalName, string(payloadJSONStr), runID)
+	if err != nil {
+		return nil, err
+	}
+	return starlark.Bool(signaled), nil
 }
 
 func (m *eventHandlerContextModule) signalChannel(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {

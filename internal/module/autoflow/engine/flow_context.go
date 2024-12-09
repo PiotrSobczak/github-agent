@@ -97,18 +97,18 @@ func (f *flowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, t
 	return selected, nil
 }
 
-func (f *flowContext) Signal(workflowID, signalName, payloadJSON, runID string) (starlark.Value, error) {
+func (f *flowContext) Signal(workflowID, signalName, payloadJSON, runID string) (bool /* signaled */, error) {
 	err := workflow.SignalExternalWorkflow(f.ctx, f.workflowIDPrefix+workflowID, runID, signalName, &SignalPayload{
 		Payload: payloadJSON,
 	}).Get(f.ctx, nil)
 	switch err.(type) { //nolint:errorlint
 	case nil:
-		return starlark.True, nil
+		return true, nil
 	case *temporal.UnknownExternalWorkflowExecutionError:
-		return starlark.False, nil
+		return false, nil
 	default:
 		// TODO inspect other errors?
-		return nil, err
+		return false, err
 	}
 }
 

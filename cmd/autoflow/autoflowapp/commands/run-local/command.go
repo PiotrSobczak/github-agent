@@ -241,9 +241,9 @@ func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Val
 	return selected, nil
 }
 
-func (f *localFlowContext) Signal(workflowID, signalName, payloadJSON, runID string) (starlark.Value, error) {
+func (f *localFlowContext) Signal(workflowID, signalName, payloadJSON, runID string) (bool /* signaled */, error) {
 	// TODO: support signal
-	return nil, errors.New("the run-local runtime does not implement the signal feature yet")
+	return false, errors.New("the run-local runtime does not implement the signal feature yet")
 }
 
 func (f *localFlowContext) SignalChannel(signalName string) (flow.ReceiveChannel, error) {
