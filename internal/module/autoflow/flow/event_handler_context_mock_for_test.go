@@ -161,11 +161,12 @@ func (c *MockEventHandlerContextSignalCall) DoAndReturn(f func(string, string, s
 }
 
 // SignalChannel mocks base method.
-func (m *MockEventHandlerContext) SignalChannel(signalName string) ReceiveChannel {
+func (m *MockEventHandlerContext) SignalChannel(signalName string) (ReceiveChannel, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SignalChannel", signalName)
 	ret0, _ := ret[0].(ReceiveChannel)
-	return ret0
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
 }
 
 // SignalChannel indicates an expected call of SignalChannel.
@@ -181,19 +182,19 @@ type MockEventHandlerContextSignalChannelCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockEventHandlerContextSignalChannelCall) Return(arg0 ReceiveChannel) *MockEventHandlerContextSignalChannelCall {
-	c.Call = c.Call.Return(arg0)
+func (c *MockEventHandlerContextSignalChannelCall) Return(arg0 ReceiveChannel, arg1 error) *MockEventHandlerContextSignalChannelCall {
+	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockEventHandlerContextSignalChannelCall) Do(f func(string) ReceiveChannel) *MockEventHandlerContextSignalChannelCall {
+func (c *MockEventHandlerContextSignalChannelCall) Do(f func(string) (ReceiveChannel, error)) *MockEventHandlerContextSignalChannelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockEventHandlerContextSignalChannelCall) DoAndReturn(f func(string) ReceiveChannel) *MockEventHandlerContextSignalChannelCall {
+func (c *MockEventHandlerContextSignalChannelCall) DoAndReturn(f func(string) (ReceiveChannel, error)) *MockEventHandlerContextSignalChannelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

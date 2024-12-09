@@ -10,7 +10,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-func TestRuntime_EvaluateHandlerIds_ForSingleEventHandler_AnonymousHandler(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_ForSingleEventHandler_AnonymousHandler(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -33,7 +33,7 @@ on_event(
 	})
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", nil)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", nil)
 	require.NoError(t, err)
 
 	// THEN
@@ -41,7 +41,7 @@ on_event(
 	assert.Equal(t, "", handlers[0])
 }
 
-func TestRuntime_EvaluateHandlerIds_ForSingleEventHandler_StaticNamedHandler(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_ForSingleEventHandler_StaticNamedHandler(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -65,7 +65,7 @@ on_event(
 	})
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", nil)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", nil)
 	require.NoError(t, err)
 
 	// THEN
@@ -73,7 +73,7 @@ on_event(
 	assert.Equal(t, "some-static-name", handlers[0])
 }
 
-func TestRuntime_EvaluateHandlerIds_ForSingleEventHandler_DynamicallyNamedHandler(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_ForSingleEventHandler_DynamicallyNamedHandler(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -99,7 +99,7 @@ on_event(
 	})
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", nil)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", nil)
 	require.NoError(t, err)
 
 	// THEN
@@ -107,7 +107,7 @@ on_event(
 	assert.Equal(t, "some-dynamic-name", handlers[0])
 }
 
-func TestRuntime_EvaluateHandlerIds_ForSingleEventHandler_DynamicallyNamedHandler_BasedOnEvent(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_ForSingleEventHandler_DynamicallyNamedHandler_BasedOnEvent(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -136,7 +136,7 @@ on_event(
 	event.SetKey(starlark.String("event-name"), starlark.String("some-dynamic-name"))
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", event)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", event)
 	require.NoError(t, err)
 
 	// THEN
@@ -144,7 +144,7 @@ on_event(
 	assert.Equal(t, "some-dynamic-name", handlers[0])
 }
 
-func TestRuntime_EvaluateHandlerIds_ForMultipleEventHandlers(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_ForMultipleEventHandlers(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -176,14 +176,14 @@ on_event(
 	})
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", nil)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", nil)
 	require.NoError(t, err)
 
 	// THEN
 	assert.Len(t, handlers, 2)
 }
 
-func TestRuntime_EvaluateHandlerIds_DynamicHandlers(t *testing.T) {
+func TestRuntime_EvaluateHandlerIDs_DynamicHandlers(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	builtins := NewMockBuiltins(ctrl)
@@ -214,7 +214,7 @@ init_handlers()
 	})
 
 	// WHEN
-	handlers, err := runtime.EvaluateEventHandlerIds("com.gitlab.events.test_event", nil)
+	handlers, err := runtime.EvaluateEventHandlerIDs("com.gitlab.events.test_event", nil)
 	require.NoError(t, err)
 
 	// THEN

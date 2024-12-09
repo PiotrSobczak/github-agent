@@ -112,7 +112,7 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		activities:       w.activities,
 		workflowIDPrefix: input.WorkflowIdPrefix,
 	}
-	e, err := eventToDict(input.Event)
+	e, err := EventToDict(input.Event)
 	if err != nil {
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}

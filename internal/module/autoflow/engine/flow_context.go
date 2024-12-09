@@ -113,11 +113,11 @@ func (f *flowContext) Signal(workflowID string, signalName string, payloadJSON s
 	}
 }
 
-func (f *flowContext) SignalChannel(signalName string) flow.ReceiveChannel {
+func (f *flowContext) SignalChannel(signalName string) (flow.ReceiveChannel, error) {
 	return &receiveChannel{
 		ctx: f.ctx,
 		c:   workflow.GetSignalChannel(f.ctx, signalName),
-	}
+	}, nil
 }
 
 var (

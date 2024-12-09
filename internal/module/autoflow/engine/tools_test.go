@@ -54,7 +54,7 @@ func TestEventToDict_GeneralAndProto(t *testing.T) {
 		},
 	}
 
-	val, err := eventToDict(ce)
+	val, err := EventToDict(ce)
 	require.NoError(t, err)
 	t.Log("actual", val)
 
@@ -109,7 +109,7 @@ func TestEventToDict_JSON(t *testing.T) {
 
 	for _, ce := range testcase {
 		t.Run(ce.Id, func(t *testing.T) {
-			val, err := eventToDict(ce)
+			val, err := EventToDict(ce)
 			require.NoError(t, err)
 			t.Log("actual", val)
 

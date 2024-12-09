@@ -28,11 +28,11 @@ func httpHeaderToDict(h http.Header) (*starlark.Dict, error) {
 
 func dictToHTTPHeader(d *starlark.Dict) (http.Header, error) {
 	if d == nil || d.Len() == 0 {
-		return nil, nil
+		return make(http.Header), nil
 	}
 	// TODO Use more efficient iteration if/when available https://github.com/google/starlark-go/issues/518
 	items := d.Items()
-	res := make(map[string][]string, len(items))
+	res := make(http.Header, len(items))
 	for _, item := range items {
 		key, ok := item[0].(starlark.String)
 		if !ok {

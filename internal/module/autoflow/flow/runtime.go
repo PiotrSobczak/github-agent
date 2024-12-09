@@ -128,7 +128,7 @@ func (r *Runtime) LoadedModules() []ModuleSource {
 	return r.state.modules
 }
 
-func (r *Runtime) EvaluateEventHandlerIds(typ string, event *starlark.Dict) ([]string, error) {
+func (r *Runtime) EvaluateEventHandlerIDs(typ string, event *starlark.Dict) ([]string, error) {
 	eh := r.state.eventHandlers[typ]
 	handlers := make([]string, 0, len(eh))
 	for i, h := range eh {

@@ -28,7 +28,7 @@ const (
 	dataContentTypeJSON = "application/json"
 )
 
-func eventToDict(e *event.CloudEvent) (*starlark.Dict, error) {
+func EventToDict(e *event.CloudEvent) (*starlark.Dict, error) {
 	eOuter := proto.Clone(e).(*event.CloudEvent)
 	eOuter.Data = nil
 
