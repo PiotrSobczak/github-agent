@@ -48,7 +48,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 		return nil, err
 	}
 	// FIXME: consider eventDict to be created if needed - that is, inject a callback func
-	eh, err := runtime.EvaluateEventHandlerIds(input.Event.Type, eventDict)
+	eh, err := runtime.EvaluateEventHandlerIDs(input.Event.Type, eventDict)
 	if err != nil {
 		return nil, err
 	}
