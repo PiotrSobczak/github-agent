@@ -24,7 +24,7 @@ type EventHandlerContext interface {
 	HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error)
 	Select(cases *starlark.Dict, defaultCase starlark.Value, timeout startime.Duration, timeoutValue starlark.Value) (starlark.Value, error)
 	Signal(workflowID string, signalName string, payloadJSON starlark.Value, runID string) (starlark.Value, error)
-	SignalChannel(signalName string) ReceiveChannel
+	SignalChannel(signalName string) (ReceiveChannel, error)
 	Sleep(duration startime.Duration) (starlark.Value, error)
 	Timer(duration startime.Duration) Future
 }
@@ -177,7 +177,11 @@ func (m *eventHandlerContextModule) signalChannel(thread *starlark.Thread, fn *s
 		return nil, err
 	}
 
-	return newReceiveChannel(m.ctx.SignalChannel(string(signalName))), nil
+	sc, err := m.ctx.SignalChannel(string(signalName))
+	if err != nil {
+		return nil, err
+	}
+	return newReceiveChannel(sc), nil
 }
 
 func (m *eventHandlerContextModule) sleep(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
