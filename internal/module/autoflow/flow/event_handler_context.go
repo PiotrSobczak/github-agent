@@ -1,9 +1,11 @@
 package flow
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
+	"time"
 
 	starjson "go.starlark.net/lib/json"
 	startime "go.starlark.net/lib/time"
@@ -22,11 +24,11 @@ const (
 // TODO: eventually abstract starlark types away ... maybe?!
 type EventHandlerContext interface {
 	HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error)
-	Select(cases *starlark.Dict, defaultCase starlark.Value, timeout startime.Duration, timeoutValue starlark.Value) (starlark.Value, error)
-	Signal(workflowID string, signalName string, payloadJSON starlark.Value, runID string) (starlark.Value, error)
+	Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error)
+	Signal(workflowID, signalName, payloadJSON, runID string) (bool /* signaled */, error)
 	SignalChannel(signalName string) (ReceiveChannel, error)
-	Sleep(duration startime.Duration) (starlark.Value, error)
-	Timer(duration startime.Duration) Future
+	Sleep(duration time.Duration) error
+	Timer(duration time.Duration) Future
 }
 
 type HTTPResponse struct {
@@ -139,7 +141,7 @@ func (m *eventHandlerContextModule) selectFunc(thread *starlark.Thread, fn *star
 		return nil, err
 	}
 
-	return m.ctx.Select(cases, defaultCase, timeout, timeoutValue)
+	return m.ctx.Select(cases, defaultCase, time.Duration(timeout), timeoutValue)
 }
 
 func (m *eventHandlerContextModule) signal(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -167,7 +169,16 @@ func (m *eventHandlerContextModule) signal(thread *starlark.Thread, fn *starlark
 		return nil, err
 	}
 
-	return m.ctx.Signal(workflowID, signalName, payloadJSON, runID)
+	payloadJSONStr, ok := payloadJSON.(starlark.String)
+	if !ok {
+		return nil, errors.New("encoded payload is not a starlark string")
+	}
+
+	signaled, err := m.ctx.Signal(workflowID, signalName, string(payloadJSONStr), runID)
+	if err != nil {
+		return nil, err
+	}
+	return starlark.Bool(signaled), nil
 }
 
 func (m *eventHandlerContextModule) signalChannel(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -191,7 +202,10 @@ func (m *eventHandlerContextModule) sleep(thread *starlark.Thread, fn *starlark.
 		return nil, err
 	}
 
-	return m.ctx.Sleep(d)
+	if err := m.ctx.Sleep(time.Duration(d)); err != nil {
+		return nil, err
+	}
+	return starlark.None, nil
 }
 
 func (m *eventHandlerContextModule) timer(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -201,5 +215,5 @@ func (m *eventHandlerContextModule) timer(thread *starlark.Thread, fn *starlark.
 		return nil, err
 	}
 
-	return &FutureType{f: m.ctx.Timer(d)}, nil
+	return &FutureType{f: m.ctx.Timer(time.Duration(d))}, nil
 }

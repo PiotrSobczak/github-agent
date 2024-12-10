@@ -18,7 +18,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
-	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -191,7 +190,7 @@ func (f *localFlowContext) HTTPDo(reqURL, method string, query url.Values, heade
 	}, nil
 }
 
-func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout startime.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
+func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
 	selectCases := make([]reflect.SelectCase, 0, cases.Len())
 	lookup := make([]starlark.Value, 0, cases.Len())
 	for _, kw := range cases.Items() {
@@ -242,9 +241,9 @@ func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Val
 	return selected, nil
 }
 
-func (f *localFlowContext) Signal(workflowID string, signalName string, payloadJSON starlark.Value, runID string) (starlark.Value, error) {
+func (f *localFlowContext) Signal(workflowID, signalName, payloadJSON, runID string) (bool /* signaled */, error) {
 	// TODO: support signal
-	return nil, errors.New("the run-local runtime does not implement the signal feature yet")
+	return false, errors.New("the run-local runtime does not implement the signal feature yet")
 }
 
 func (f *localFlowContext) SignalChannel(signalName string) (flow.ReceiveChannel, error) {
@@ -252,19 +251,19 @@ func (f *localFlowContext) SignalChannel(signalName string) (flow.ReceiveChannel
 	return nil, errors.New("the run-local runtime does not implement the signal channel feature yet")
 }
 
-func (f *localFlowContext) Sleep(duration startime.Duration) (starlark.Value, error) {
+func (f *localFlowContext) Sleep(duration time.Duration) error {
 	select {
 	case <-f.ctx.Done():
-		return nil, fmt.Errorf("aborted sleep: %w", f.ctx.Err())
-	case <-time.After(time.Duration(duration)):
-		return starlark.None, nil
+		return fmt.Errorf("aborted sleep: %w", f.ctx.Err())
+	case <-time.After(duration):
+		return nil
 	}
 }
 
-func (f *localFlowContext) Timer(duration startime.Duration) flow.Future {
+func (f *localFlowContext) Timer(duration time.Duration) flow.Future {
 	return &localTimer{
 		ctx: f.ctx,
-		t:   time.NewTimer(time.Duration(duration)),
+		t:   time.NewTimer(duration),
 	}
 }
 
