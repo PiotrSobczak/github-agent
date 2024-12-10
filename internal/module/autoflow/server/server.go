@@ -19,7 +19,11 @@ type server struct {
 }
 
 func (s *server) CloudEvent(ctx context.Context, req *rpc.CloudEventRequest) (*rpc.CloudEventResponse, error) {
-	err := s.flowEng.Event(ctx, req)
+	err := s.flowEng.HandleEvent(ctx, &engine.HandleEventRequest{
+		Event:       req.Event,
+		FlowProject: req.FlowProject,
+		Variables:   req.Variables,
+	})
 	if err != nil {
 		// TODO proper error status
 		s.serverAPI.HandleProcessingError(ctx, s.log, "Error handling event", err)

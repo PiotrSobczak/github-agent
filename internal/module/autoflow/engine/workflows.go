@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"maps"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
@@ -69,6 +70,7 @@ func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleE
 		fut := workflow.ExecuteChildWorkflow(childCtx, w.RunEventHandlerWorkflow, &RunEventHandlerWorkflowInput{
 			Event:            input.Event,
 			FlowProject:      input.FlowProject,
+			Variables:        input.Variables,
 			Entrypoint:       input.Entrypoint,
 			Modules:          output.Modules,
 			Handler:          uint32(handler), //nolint: gosec
@@ -116,10 +118,23 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 	if err != nil {
 		return nil, fmt.Errorf("eventToDict: %w", err)
 	}
+
+	// TODO: split pre-defined variables from event variables.
+	// Maybe we should define some kind of a global object in starlark that contains
+	// those pre-defined "constants" (yes, semantically they are constants).
+	variables := maps.Clone(w.vars) // we are okay with a shallow copy here.
+	// The for-loop below is okay (w.r.t determinism concerns), because downstream won't care about order.
+	//workflowcheck:ignore
+	for k, v := range input.Variables {
+		if _, ok := variables[k]; !ok { // we don't want to overwrite KAS variables
+			variables[k] = starlark.String(v)
+		}
+	}
+
 	// This call to runtime.Execute is "safe" to treat as deterministic,
 	// because that is what Flow / Starlark guarantees us.
 	//workflowcheck:ignore
-	err = runtime.Execute(input.Event.Type, input.Handler, fc, w.vars, e)
+	err = runtime.Execute(input.Event.Type, input.Handler, fc, variables, e)
 	if err != nil {
 		return nil, err
 	}

@@ -13,6 +13,9 @@ import "pkg/event/event.proto";
 message CloudEventRequest {
   event.CloudEvent event = 1 [(buf.validate.field).required = true];
   event.Project flow_project = 2 [(buf.validate.field).required = true];
+  // NOTE: these variables are temporary until we have a better way to "configured" workflow data
+  // including workflow secrets. We can always expand the variables map to messages later if needed.
+  map<string, string> variables = 3;
 }
 
 message CloudEventResponse {
