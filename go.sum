@@ -964,8 +964,8 @@ k8s.io/utils v0.0.0-20241104163129-6fe5fd82f078/go.mod h1:OLgZIPagt7ERELqWJFomSt
 rsc.io/binaryregexp v0.2.0/go.mod h1:qTv7/COck+e2FymRvadv62gMdZztPaShugOCi3I+8D8=
 rsc.io/quote/v3 v3.1.0/go.mod h1:yEA65RcK8LyAZtP9Kv3t0HmxON59tX3rD+tICJqUlj0=
 rsc.io/sampler v1.3.0/go.mod h1:T1hPZKmBbMNahiBKFy5HrXp6adAjACjK9JXDnKaTXpA=
-sigs.k8s.io/cli-utils v0.37.3-0.20241103070528-c241e717654c h1:eKKowlsarR/SpzNTJ/W/XZD2I/HuuSDd8OeY0NvchZk=
-sigs.k8s.io/cli-utils v0.37.3-0.20241103070528-c241e717654c/go.mod h1:MmWjAJkEI5RM0WLVjJFzDhe+4iKf/OyX6qBR/2b7Atk=
+sigs.k8s.io/cli-utils v0.37.3-0.20241209231802-75cd1609453c h1:TaesR5SuRv0BjNoGIewgdKGAtmljf7Id4gw+JC3OrRg=
+sigs.k8s.io/cli-utils v0.37.3-0.20241209231802-75cd1609453c/go.mod h1:MmWjAJkEI5RM0WLVjJFzDhe+4iKf/OyX6qBR/2b7Atk=
 sigs.k8s.io/controller-runtime v0.19.0 h1:nWVM7aq+Il2ABxwiCizrVDSlmDcshi9llbaFbC0ji/Q=
 sigs.k8s.io/controller-runtime v0.19.0/go.mod h1:iRmWllt8IlaLjvTTDLhRBXIEtkCK6hwVBJJsYS9Ajf4=
 sigs.k8s.io/json v0.0.0-20221116044647-bc3834ca7abd h1:EDPBXCAspyGV4jQlpZSudPeMmr1bNJefnuqLsRAsHZo=
