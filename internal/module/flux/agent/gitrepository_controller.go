@@ -14,6 +14,7 @@ import (
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
 	"github.com/fluxcd/pkg/apis/meta"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
@@ -39,12 +40,9 @@ const (
 	// See https://kubernetes.io/docs/reference/labels-annotations-taints/#app-kubernetes-io-managed-by
 	managedByAnnotationKey   = "app.kubernetes.io/managed-by"
 	managedByAnnotationValue = "gitlab"
-	// Annotation key that has a GitLab project full path as its value, e.g. `gitlab-org/gitlab`.
-	projectAnnotationKey   = "agent.gitlab.com/project"
-	agentIDAnnotationKey   = "agent.gitlab.com/id"
-	receiverSecretInterval = 5 * time.Minute
-	maxReceiverNameLength  = 63
-	maxSecretNameLength    = 253
+	receiverSecretInterval   = 5 * time.Minute
+	maxReceiverNameLength    = 63
+	maxSecretNameLength      = 253
 )
 
 var (
@@ -444,7 +442,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 		return
 	}
 
-	if agentID := secret.Annotations[agentIDAnnotationKey]; agentID != strconv.FormatInt(c.agentID, 10) {
+	if agentID := secret.Annotations[api.AgentIDKey]; agentID != strconv.FormatInt(c.agentID, 10) {
 		// we don't manage this object, so let's ignore it.
 		return
 	}
@@ -456,7 +454,7 @@ func (c *gitRepositoryController) deleteDeprecatedReceiverSecret(ctx context.Con
 
 // newWebhookReceiver instantiates a new Receiver object.
 // The name of the Receiver object must adhere to RFC 1123 with a length of max 63 characters.
-func newWebhookReceiver(repository *sourcev1.GitRepository, project string, secretName string) *notificationv1.Receiver {
+func newWebhookReceiver(repository *sourcev1.GitRepository, project, secretName string) *notificationv1.Receiver {
 	return &notificationv1.Receiver{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       notificationv1.ReceiverKind,
@@ -470,7 +468,7 @@ func newWebhookReceiver(repository *sourcev1.GitRepository, project string, secr
 			},
 			Annotations: map[string]string{
 				managedByAnnotationKey: managedByAnnotationValue,
-				projectAnnotationKey:   project,
+				api.ProjectKey:         project,
 			},
 		},
 		Spec: notificationv1.ReceiverSpec{

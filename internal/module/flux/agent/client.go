@@ -9,6 +9,7 @@ import (
 	"time"
 
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
@@ -88,7 +89,7 @@ func addProjectIndex(receiverIndexer cache.Indexer) error {
 				return nil, fmt.Errorf("failed to cast object of type %T into *unstructured.Unstructured", obj)
 			}
 
-			project, ok := u.GetAnnotations()[projectAnnotationKey]
+			project, ok := u.GetAnnotations()[api.ProjectKey]
 			if !ok {
 				// NOTE: this is not an issue at this point, because it may very well be that this
 				// receiver doesn't (yet) have the annotation. This function will eventually
@@ -243,7 +244,7 @@ func (c *client) reconcileProject(ctx context.Context, project string) {
 			continue
 		}
 
-		if p := nr.Annotations[projectAnnotationKey]; project != p || nr.Status.WebhookPath == "" {
+		if p := nr.Annotations[api.ProjectKey]; project != p || nr.Status.WebhookPath == "" {
 			continue
 		}
 

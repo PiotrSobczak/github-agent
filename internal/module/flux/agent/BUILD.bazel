@@ -15,6 +15,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/flux",
         "//internal/module/flux/rpc",
         "//internal/module/modagent",
@@ -70,6 +71,7 @@ go_custom_test(
     ],
     embed = [":agent"],
     deps = [
+        "//internal/api",
         "//internal/module/flux/rpc",
         "//internal/module/modagent",
         "//internal/tool/retry",

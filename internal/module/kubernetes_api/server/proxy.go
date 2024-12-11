@@ -979,38 +979,38 @@ func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
 	extra := []*rpc.ExtraKeyVal{
 		{
-			Key: "agent.gitlab.com/id",
+			Key: api.AgentIDKey,
 			Val: []string{strconv.FormatInt(aa.Id, 10)}, // agent id
 		},
 		{
-			Key: "agent.gitlab.com/config_project_id",
+			Key: api.ConfigProjectIDKey,
 			Val: []string{strconv.FormatInt(aa.ConfigProject.Id, 10)}, // agent's configuration project id
 		},
 		{
-			Key: "agent.gitlab.com/project_id",
+			Key: api.ProjectIDKey,
 			Val: []string{strconv.FormatInt(allowedForJob.Project.Id, 10)}, // CI project id
 		},
 		{
-			Key: "agent.gitlab.com/ci_pipeline_id",
+			Key: api.CIPipelineIDKey,
 			Val: []string{strconv.FormatInt(allowedForJob.Pipeline.Id, 10)}, // CI pipeline id
 		},
 		{
-			Key: "agent.gitlab.com/ci_job_id",
+			Key: api.CIJobIDKey,
 			Val: []string{strconv.FormatInt(allowedForJob.Job.Id, 10)}, // CI job id
 		},
 		{
-			Key: "agent.gitlab.com/username",
+			Key: api.UsernameKey,
 			Val: []string{allowedForJob.User.Username}, // username of the user the CI job is running as
 		},
 	}
 	if allowedForJob.Environment != nil {
 		extra = append(extra,
 			&rpc.ExtraKeyVal{
-				Key: "agent.gitlab.com/environment_slug",
+				Key: api.EnvironmentSlugKey,
 				Val: []string{allowedForJob.Environment.Slug}, // slug of the environment, if set
 			},
 			&rpc.ExtraKeyVal{
-				Key: "agent.gitlab.com/environment_tier",
+				Key: api.EnvironmentTierKey,
 				Val: []string{allowedForJob.Environment.Tier}, // tier of the environment, if set
 			},
 		)
@@ -1036,19 +1036,19 @@ func impUserGroups(user *gapi.AccessAsUserAuthorization) []string {
 func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*rpc.ExtraKeyVal {
 	extra := []*rpc.ExtraKeyVal{
 		{
-			Key: "agent.gitlab.com/id",
+			Key: api.AgentIDKey,
 			Val: []string{strconv.FormatInt(auth.Agent.Id, 10)},
 		},
 		{
-			Key: "agent.gitlab.com/username",
+			Key: api.UsernameKey,
 			Val: []string{auth.User.Username},
 		},
 		{
-			Key: "agent.gitlab.com/access_type",
+			Key: api.AgentKeyPrefix + "/access_type",
 			Val: []string{accessType},
 		},
 		{
-			Key: "agent.gitlab.com/config_project_id",
+			Key: api.ConfigProjectIDKey,
 			Val: []string{strconv.FormatInt(auth.Agent.ConfigProject.Id, 10)},
 		},
 	}

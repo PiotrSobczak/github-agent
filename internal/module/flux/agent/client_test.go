@@ -9,6 +9,7 @@ import (
 
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
@@ -281,7 +282,7 @@ func TestClient_SuccessfullyReconcileProjects(t *testing.T) {
 	c, _, _, mockReceiverIndexer, mockReconcileTrigger := setupClientForProjectReconciliation(t, projects, "foo")
 
 	receiverObjs := []*notificationv1.Receiver{{
-		ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{projectAnnotationKey: "foo"}},
+		ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{api.ProjectKey: "foo"}},
 		Status:     notificationv1.ReceiverStatus{WebhookPath: "/some/webhook/path"},
 	}}
 	mockReceiverIndexer.EXPECT().
@@ -382,7 +383,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	defer cancel()
 
 	receiverObjs := []*notificationv1.Receiver{{
-		ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{projectAnnotationKey: "foo"}},
+		ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{api.ProjectKey: "foo"}},
 		Status:     notificationv1.ReceiverStatus{},
 	}}
 	mockReceiverIndexer.EXPECT().
