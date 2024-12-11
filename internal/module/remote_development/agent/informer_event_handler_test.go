@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/tools/cache"
@@ -57,7 +58,7 @@ func TestUpstreamChangesUpdatesWorkspaceImagePullSecret(t *testing.T) {
 		map[string]string{
 			workspaceImagePullSecretNameLabel:      sourceSecretName,
 			workspaceImagePullSecretNamespaceLabel: sourceSecretNamespace,
-			agentIDLabelSelector:                   agentID,
+			api.AgentIDKey:                         agentID,
 		},
 		map[string][]byte{"data": {0, 1, 1}},
 	)
@@ -90,7 +91,7 @@ func TestCertainUpdatesToImagePullSecretAreIgnored(t *testing.T) {
 			newSecret: toUnstructuredSecret(t, generateImagePullSecret(
 				sourceSecretName,
 				sourceSecretNamespace,
-				map[string]string{agentIDLabelSelector: "1"},
+				map[string]string{api.AgentIDKey: "1"},
 				map[string][]byte{"data": {0, 1, 1}},
 			)),
 		},
@@ -306,7 +307,7 @@ func TestCertainDeletionsOfImagePullSecretAreIgnored(t *testing.T) {
 			secret: toUnstructuredSecret(t, generateImagePullSecret(
 				sourceSecretName,
 				sourceSecretNamespace,
-				map[string]string{agentIDLabelSelector: "1"},
+				map[string]string{api.AgentIDKey: "1"},
 				map[string][]byte{"data": {0, 1, 1}},
 			)),
 		},

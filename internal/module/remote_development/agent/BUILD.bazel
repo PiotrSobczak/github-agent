@@ -23,6 +23,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/modagent",
         "//internal/module/remote_development",
         "//internal/module/remote_development/agent/k8s",
@@ -68,6 +69,7 @@ go_custom_test(
     ],
     embed = [":agent"],
     deps = [
+        "//internal/api",
         "//internal/module/modagent",
         "//internal/module/remote_development/agent/util",
         "//internal/tool/testing/mock_modagent",

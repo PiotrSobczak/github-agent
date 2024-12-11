@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/k8s"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
@@ -200,7 +201,7 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 		ObjectMeta: metav1.ObjectMeta{
 			Name: namespace,
 			Labels: map[string]string{
-				agentIDLabelSelector: r.agentID,
+				api.AgentIDKey: r.agentID,
 			},
 		},
 		TypeMeta: metav1.TypeMeta{

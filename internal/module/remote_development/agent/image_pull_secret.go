@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	corev1 "k8s.io/api/core/v1"
@@ -102,7 +103,7 @@ func generateWorkspaceImagePullSecret(agentID string, targetNamespace string, up
 	}
 	upstreamSecret.Labels[workspaceImagePullSecretNameLabel] = upstreamSecret.Name
 	upstreamSecret.Labels[workspaceImagePullSecretNamespaceLabel] = upstreamSecret.Namespace
-	upstreamSecret.Labels[agentIDLabelSelector] = agentID
+	upstreamSecret.Labels[api.AgentIDKey] = agentID
 
 	// Clean to play well with possible Apply call on the secret resource
 	delete(upstreamSecret.Annotations, "kubectl.kubernetes.io/last-applied-configuration")

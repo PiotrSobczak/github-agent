@@ -15,6 +15,21 @@ const (
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
 
+	// AgentKeyPrefix is the prefix to use for labels and annotations owned by kas/agentk.
+	// See https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/#syntax-and-character-set.
+	// See https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set.
+	AgentKeyPrefix     = "agent.gitlab.com"
+	AgentIDKey         = AgentKeyPrefix + "/id"
+	ConfigProjectIDKey = AgentKeyPrefix + "/config_project_id"
+	ProjectIDKey       = AgentKeyPrefix + "/project_id"
+	// ProjectKey is the annotation/label key that has a GitLab project full path as its value, e.g. `gitlab-org/gitlab`.
+	ProjectKey         = AgentKeyPrefix + "/project"
+	CIPipelineIDKey    = AgentKeyPrefix + "/ci_pipeline_id"
+	CIJobIDKey         = AgentKeyPrefix + "/ci_job_id"
+	UsernameKey        = AgentKeyPrefix + "/username"
+	EnvironmentSlugKey = AgentKeyPrefix + "/environment_slug"
+	EnvironmentTierKey = AgentKeyPrefix + "/environment_tier"
+
 	// WebSocketMaxMessageSize is an arbitrary historical limit we used from the early days.
 	WebSocketMaxMessageSize = 10 * 1024 * 1024
 	// GRPCMaxMessageSize is a limit that is under WebSocketMaxMessageSize.

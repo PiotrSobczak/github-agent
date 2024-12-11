@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	corev1 "k8s.io/api/core/v1"
@@ -30,7 +31,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 			newU := newObj.(*unstructured.Unstructured)
 			oldU := oldObj.(*unstructured.Unstructured)
 
-			if _, exist := newU.GetLabels()[agentIDLabelSelector]; exist {
+			if _, exist := newU.GetLabels()[api.AgentIDKey]; exist {
 				// This is a managed by an agent ignore update
 				return
 			}
@@ -101,7 +102,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 				return
 			}
 
-			if _, exist := u.GetLabels()[agentIDLabelSelector]; exist {
+			if _, exist := u.GetLabels()[api.AgentIDKey]; exist {
 				// This is a managed by an agent ignore update
 				return
 			}

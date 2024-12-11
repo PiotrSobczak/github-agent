@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/k8s"
@@ -26,7 +27,6 @@ const (
 	backoffFactor = 2.0
 	jitter        = 5.0
 
-	agentIDLabelSelector   = "agent.gitlab.com/id"
 	informerResyncDuration = 5 * time.Minute
 )
 
@@ -88,7 +88,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
-			deploymentLabelSelector := fmt.Sprintf("%s=%d", agentIDLabelSelector, agentID)
+			deploymentLabelSelector := fmt.Sprintf("%s=%d", api.AgentIDKey, agentID)
 			deploymentInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
 				client,
 				informerResyncDuration,
