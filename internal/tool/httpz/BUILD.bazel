@@ -8,6 +8,7 @@ go_library(
         "rate_limiter.go",
         "roundtripper.go",
         "run_server.go",
+        "safe_transport.go",
         "tools.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz",
@@ -23,6 +24,7 @@ go_custom_test(
     srcs = [
         "conn_wrappers_test.go",
         "roundtripper_test.go",
+        "safe_transport_test.go",
         "tools_test.go",
     ],
     data = ["tools.go"],
