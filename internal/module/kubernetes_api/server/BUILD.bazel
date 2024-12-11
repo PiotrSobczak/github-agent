@@ -1,5 +1,14 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "server.proto",
+    deps = [
+        "//internal/module/kubernetes_api:proto",
+        "@protovalidate//:proto",
+    ],
+)
 
 go_library(
     name = "server",
@@ -8,6 +17,8 @@ go_library(
         "factory.go",
         "module.go",
         "proxy.go",
+        "server.pb.go",
+        "server_extra.go",
         "websocket_token.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server",
@@ -39,6 +50,7 @@ go_library(
         "//internal/vendored/k8s.io/apiserver/pkg/endpoints/handlers/negotiation",
         "//pkg/agentcfg",
         "//pkg/kascfg",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@com_github_golang_jwt_jwt_v5//:jwt",
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
         "@io_k8s_apimachinery//pkg/runtime",
@@ -48,7 +60,10 @@ go_library(
         "@io_opentelemetry_go_otel_metric//:metric",
         "@io_opentelemetry_go_otel_trace//:trace",
         "@io_opentelemetry_go_otel_trace//noop",
+        "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
     ],
 )
 
@@ -58,6 +73,7 @@ go_custom_test(
         "factory_test.go",
         "module_test.go",
         "proxy_test.go",
+        "server_extra_test.go",
         "websocket_token_test.go",
     ],
     embed = [":server"],
@@ -85,6 +101,7 @@ go_custom_test(
         "//internal/tool/version",
         "//pkg/agentcfg",
         "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
+        "@com_github_golang_jwt_jwt_v5//:jwt",
         "@com_github_google_go_cmp//cmp",
         "@com_github_google_go_cmp//cmp/cmpopts",
         "@com_github_stretchr_testify//assert",

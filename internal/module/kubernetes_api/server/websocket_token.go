@@ -6,7 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 )
 
@@ -21,9 +21,9 @@ type webSocketToken struct {
 	jwtSecret        []byte
 }
 
-func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *rpc.ImpersonationConfig) (string, error) {
+func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
 	now := time.Now()
-	claims := &rpc.WebSocketTokenClaims{
+	claims := &WebSocketTokenClaims{
 		// Registered Claims
 		RegisteredClaimIssuer:    api.JWTKAS,
 		RegisteredClaimSubject:   fmt.Sprintf("%s:%d", userIDSubjectPrefix, userID),
@@ -44,8 +44,8 @@ func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *
 	return token, nil
 }
 
-func (t *webSocketToken) verify(token string, url string) (int64 /* agent id */, *rpc.ImpersonationConfig, error) {
-	claims := &rpc.ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
+func (t *webSocketToken) verify(token string, url string) (int64 /* agent id */, *kubernetes_api.ImpersonationConfig, error) {
+	claims := &ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
 	_, err := jwt.ParseWithClaims(
 		token,
 		claims,

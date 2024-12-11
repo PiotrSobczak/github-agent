@@ -1,12 +1,11 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
-load("//build:build.bzl", "go_custom_test")
 load("//build:proto.bzl", "go_grpc_generate")
 
 go_grpc_generate(
     src = "rpc.proto",
     deps = [
+        "//internal/module/kubernetes_api:proto",
         "//internal/tool/grpctool:proto",
-        "@protovalidate//:proto",
     ],
 )
 
@@ -14,28 +13,17 @@ go_library(
     name = "rpc",
     srcs = [
         "rpc.pb.go",
-        "rpc_extra.go",
         "rpc_grpc.pb.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/module/kubernetes_api",
         "//internal/tool/grpctool",
-        "//internal/tool/prototool",
-        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
-        "@com_github_golang_jwt_jwt_v5//:jwt",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//status",
-        "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
     ],
-)
-
-go_custom_test(
-    name = "rpc_test",
-    srcs = ["rpc_extra_test.go"],
-    embed = [":rpc"],
-    deps = ["@com_github_golang_jwt_jwt_v5//:jwt"],
 )

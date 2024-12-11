@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
@@ -135,7 +136,7 @@ func (s *server) makeRequestNewRequest(ctx context.Context, requestInfo *prototo
 	return req, nil
 }
 
-func restImpersonationConfig(impConfig *rpc.ImpersonationConfig, restConfig *rest.Config, r *http.Request) (*rest.Config, error) {
+func restImpersonationConfig(impConfig *kubernetes_api.ImpersonationConfig, restConfig *rest.Config, r *http.Request) (*rest.Config, error) {
 	restImp := !isEmptyImpersonationConfig(restConfig.Impersonate)
 	cfgImp := !impConfig.IsEmpty()
 	reqImp := hasImpersonationHeaders(r)

@@ -30,7 +30,7 @@ go_custom_test(
     srcs = ["server_test.go"],
     embed = [":agent"],
     deps = [
-        "//internal/module/kubernetes_api/rpc",
+        "//internal/module/kubernetes_api",
         "//internal/module/modagent",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",

@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/transport"
@@ -29,11 +29,11 @@ func TestClientImpersonation(t *testing.T) {
 			"rx": {"rx1", "rx2"},
 		},
 	}
-	impConfig := &rpc.ImpersonationConfig{
+	impConfig := &kubernetes_api.ImpersonationConfig{
 		Username: "iuser1",
 		Groups:   []string{"ig1", "ig2"},
 		Uid:      "iuid",
-		Extra: []*rpc.ExtraKeyVal{
+		Extra: []*kubernetes_api.ExtraKeyVal{
 			{
 				Key: "ix",
 				Val: []string{"ix1", "ix2"},
@@ -51,19 +51,19 @@ func TestClientImpersonation(t *testing.T) {
 	tests := []struct {
 		name                  string
 		restImpConfig         rest.ImpersonationConfig
-		impConfig             *rpc.ImpersonationConfig
+		impConfig             *kubernetes_api.ImpersonationConfig
 		requestHeader         http.Header
 		expectedRequestHeader http.Header
 		expectedErr           string
 	}{
 		{
 			name:      "no impersonation",
-			impConfig: &rpc.ImpersonationConfig{},
+			impConfig: &kubernetes_api.ImpersonationConfig{},
 		},
 		{
 			name:          "rest config",
 			restImpConfig: restImpConfig,
-			impConfig:     &rpc.ImpersonationConfig{},
+			impConfig:     &kubernetes_api.ImpersonationConfig{},
 			expectedRequestHeader: http.Header{
 				transport.ImpersonateUserHeader:                   {"ruser1"},
 				transport.ImpersonateUIDHeader:                    {"ruid1"},
