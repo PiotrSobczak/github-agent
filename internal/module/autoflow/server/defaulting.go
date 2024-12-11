@@ -10,6 +10,7 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 		return
 	}
 	prototool.NotNil(&config.Autoflow.Temporal)
+	prototool.NotNil(&config.Autoflow.HttpClient)
 	//t := config.Automation.Temporal
 	//
 	//prototool.StringPtr(&t.Namespace, "")

@@ -440,6 +440,8 @@ message AutoFlowCF {
   // TTL for failed project info lookups.
   // /api/v4/internal/kubernetes/project_info
   google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
+  // Optional configuration for the HTTP client injected to the Flow script runtime.
+  HTTPClientCF http_client = 4 [json_name = "http_client" ];
 }
 
 message TemporalCF {
@@ -454,6 +456,19 @@ message TemporalCF {
   optional string certificate_file = 5 [json_name = "certificate_file", (buf.validate.field).string.min_bytes = 1];
   // Optional custom X.509 key file for TLS in PEM format.
   optional string key_file = 6 [json_name = "key_file", (buf.validate.field).string.min_bytes = 1];
+}
+
+message HTTPClientCF {
+  // Only allow a set of ports (defaults to [80, 443]).
+  repeated uint32 allowed_ports = 1 [json_name = "allowed_ports", (buf.validate.field).repeated.items.uint32 = {gt: 0, lte: 65535}];
+  // Additionally allow a set of IPs that are otherwise blocked, like a private address.
+  repeated string allowed_ips = 2 [json_name = "allowed_ips"];
+  // Additionally allow a set of IP CIDRs that are otherwise blocked, like a private network.
+  repeated string allowed_ip_cidrs = 3 [json_name = "allowed_ip_cidrs"];
+  // Additionally block a set of IPs that are otherwise allowed, like a private address. (takes precedence over allowed_ips).
+  repeated string blocked_ips = 4 [json_name = "blocked_ips"];
+  // Additionally block a set of IP CIDRs that are otherwise allowed, like a private network. (takes precedence over allowed_ip_cidrs).
+  repeated string blocked_ip_cidrs = 5 [json_name = "blocked_ip_cidrs"];
 }
 
 // ConfigurationFile represents kas configuration file.
