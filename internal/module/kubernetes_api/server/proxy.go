@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server/watch_aggregator"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
@@ -311,7 +312,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 	return false
 }
 
-func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig,
+func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig,
 	creds any, w http.ResponseWriter, r *http.Request) bool {
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
@@ -355,7 +356,7 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 	return http2grpc.Pipe(w, r, extra)
 }
 
-func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *rpc.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) {
+func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) {
 	wa := watch_aggregator.NewWatchAggregator(
 		log,
 		p.api,
@@ -379,7 +380,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 	wa.Handle(auxCtx)
 }
 
-func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */, int64 /* user ID */, *rpc.ImpersonationConfig, any, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */, int64 /* user ID */, *kubernetes_api.ImpersonationConfig, any, *grpctool.ErrResp) {
 	agentID, creds, err := p.getAuthorizationInfoFromRequest(r)
 	if err != nil {
 		msg := "Unauthorized"
@@ -395,7 +396,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 
 	var (
 		userID    int64
-		impConfig *rpc.ImpersonationConfig // can be nil
+		impConfig *kubernetes_api.ImpersonationConfig // can be nil
 	)
 
 	switch c := creds.(type) {
@@ -723,7 +724,7 @@ type sessionCookieAuthn struct {
 }
 
 type webSocketTokenAuthn struct {
-	impConfig *rpc.ImpersonationConfig
+	impConfig *kubernetes_api.ImpersonationConfig
 }
 
 func isWebSocketRequest(r *http.Request) bool {
@@ -899,21 +900,21 @@ func getAgentIDAndTokenFromHeader(header string) (int64, string /* token type */
 	return agentID, tokenType, token, nil
 }
 
-func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) (*rpc.ImpersonationConfig, error) {
+func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) (*kubernetes_api.ImpersonationConfig, error) {
 	as := aa.GetConfiguration().GetAccessAs().GetAs() // all these fields are optional, so handle nils.
 	switch imp := as.(type) {
 	case nil, *agentcfg.CiAccessAsCF_Agent: // nil means default value, which is Agent.
 		return nil, nil
 	case *agentcfg.CiAccessAsCF_Impersonate:
 		i := imp.Impersonate
-		return &rpc.ImpersonationConfig{
+		return &kubernetes_api.ImpersonationConfig{
 			Username: i.Username,
 			Groups:   i.Groups,
 			Uid:      i.Uid,
 			Extra:    impImpersonationExtra(i.Extra),
 		}, nil
 	case *agentcfg.CiAccessAsCF_CiJob:
-		return &rpc.ImpersonationConfig{
+		return &kubernetes_api.ImpersonationConfig{
 			Username: fmt.Sprintf("gitlab:ci_job:%d", allowedForJob.Job.Id),
 			Groups:   impCIJobGroups(allowedForJob),
 			Extra:    impCIJobExtra(allowedForJob, aa),
@@ -924,12 +925,12 @@ func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa
 	}
 }
 
-func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, accessType string) (*rpc.ImpersonationConfig, error) {
+func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, accessType string) (*kubernetes_api.ImpersonationConfig, error) {
 	switch imp := auth.GetAccessAs().AccessAs.(type) {
 	case *gapi.AccessAsProxyAuthorization_Agent:
 		return nil, nil
 	case *gapi.AccessAsProxyAuthorization_User:
-		return &rpc.ImpersonationConfig{
+		return &kubernetes_api.ImpersonationConfig{
 			Username: fmt.Sprintf("gitlab:user:%s", auth.User.Username),
 			Groups:   impUserGroups(imp.User),
 			Extra:    impUserExtra(auth, accessType),
@@ -940,10 +941,10 @@ func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, acc
 	}
 }
 
-func impImpersonationExtra(in []*agentcfg.ExtraKeyValCF) []*rpc.ExtraKeyVal {
-	out := make([]*rpc.ExtraKeyVal, 0, len(in))
+func impImpersonationExtra(in []*agentcfg.ExtraKeyValCF) []*kubernetes_api.ExtraKeyVal {
+	out := make([]*kubernetes_api.ExtraKeyVal, 0, len(in))
 	for _, kv := range in {
-		out = append(out, &rpc.ExtraKeyVal{
+		out = append(out, &kubernetes_api.ExtraKeyVal{
 			Key: kv.Key,
 			Val: kv.Val,
 		})
@@ -976,8 +977,8 @@ func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	return groups
 }
 
-func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*rpc.ExtraKeyVal {
-	extra := []*rpc.ExtraKeyVal{
+func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*kubernetes_api.ExtraKeyVal {
+	extra := []*kubernetes_api.ExtraKeyVal{
 		{
 			Key: api.AgentIDKey,
 			Val: []string{strconv.FormatInt(aa.Id, 10)}, // agent id
@@ -1005,11 +1006,11 @@ func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgen
 	}
 	if allowedForJob.Environment != nil {
 		extra = append(extra,
-			&rpc.ExtraKeyVal{
+			&kubernetes_api.ExtraKeyVal{
 				Key: api.EnvironmentSlugKey,
 				Val: []string{allowedForJob.Environment.Slug}, // slug of the environment, if set
 			},
-			&rpc.ExtraKeyVal{
+			&kubernetes_api.ExtraKeyVal{
 				Key: api.EnvironmentTierKey,
 				Val: []string{allowedForJob.Environment.Tier}, // tier of the environment, if set
 			},
@@ -1033,8 +1034,8 @@ func impUserGroups(user *gapi.AccessAsUserAuthorization) []string {
 	return groups
 }
 
-func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*rpc.ExtraKeyVal {
-	extra := []*rpc.ExtraKeyVal{
+func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*kubernetes_api.ExtraKeyVal {
+	extra := []*kubernetes_api.ExtraKeyVal{
 		{
 			Key: api.AgentIDKey,
 			Val: []string{strconv.FormatInt(auth.Agent.Id, 10)},

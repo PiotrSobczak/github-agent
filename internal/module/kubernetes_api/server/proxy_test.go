@@ -528,11 +528,11 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 				},
 			},
 			expectedExtra: &rpc.HeaderExtra{
-				ImpConfig: &rpc.ImpersonationConfig{
+				ImpConfig: &kubernetes_api.ImpersonationConfig{
 					Username: "user1",
 					Groups:   []string{"g1", "g2"},
 					Uid:      "uid",
-					Extra: []*rpc.ExtraKeyVal{
+					Extra: []*kubernetes_api.ExtraKeyVal{
 						{
 							Key: "k1",
 							Val: []string{"v1", "v2"},
@@ -552,10 +552,10 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 				},
 			},
 			expectedExtra: &rpc.HeaderExtra{
-				ImpConfig: &rpc.ImpersonationConfig{
+				ImpConfig: &kubernetes_api.ImpersonationConfig{
 					Username: "gitlab:ci_job:1",
 					Groups:   []string{"gitlab:ci_job", "gitlab:group:6", "gitlab:project:3"},
-					Extra: []*rpc.ExtraKeyVal{
+					Extra: []*kubernetes_api.ExtraKeyVal{
 						{
 							Key: "agent.gitlab.com/id",
 							Val: []string{"123"},
@@ -599,10 +599,10 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 				Tier: "production",
 			},
 			expectedExtra: &rpc.HeaderExtra{
-				ImpConfig: &rpc.ImpersonationConfig{
+				ImpConfig: &kubernetes_api.ImpersonationConfig{
 					Username: "gitlab:ci_job:1",
 					Groups:   []string{"gitlab:ci_job", "gitlab:group:6", "gitlab:group_env_tier:6:production", "gitlab:project:3", "gitlab:project_env:3:prod", "gitlab:project_env_tier:3:production"},
-					Extra: []*rpc.ExtraKeyVal{
+					Extra: []*kubernetes_api.ExtraKeyVal{
 						{
 							Key: "agent.gitlab.com/id",
 							Val: []string{"123"},
@@ -713,14 +713,14 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				},
 			},
 			expectedExtra: &rpc.HeaderExtra{
-				ImpConfig: &rpc.ImpersonationConfig{
+				ImpConfig: &kubernetes_api.ImpersonationConfig{
 					Username: "gitlab:user:testuser",
 					Groups: []string{
 						"gitlab:user",
 						"gitlab:project_role:1234:guest",
 						"gitlab:project_role:1234:developer",
 					},
-					Extra: []*rpc.ExtraKeyVal{
+					Extra: []*kubernetes_api.ExtraKeyVal{
 						{
 							Key: "agent.gitlab.com/id",
 							Val: []string{"123"},
@@ -1058,14 +1058,14 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 				},
 			},
 			expectedExtra: &rpc.HeaderExtra{
-				ImpConfig: &rpc.ImpersonationConfig{
+				ImpConfig: &kubernetes_api.ImpersonationConfig{
 					Username: "gitlab:user:testuser",
 					Groups: []string{
 						"gitlab:user",
 						"gitlab:project_role:1234:guest",
 						"gitlab:project_role:1234:developer",
 					},
-					Extra: []*rpc.ExtraKeyVal{
+					Extra: []*kubernetes_api.ExtraKeyVal{
 						{
 							Key: "agent.gitlab.com/id",
 							Val: []string{"123"},
@@ -1110,21 +1110,21 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 	testcases := []struct {
 		name      string
-		impConfig *rpc.ImpersonationConfig
+		impConfig *kubernetes_api.ImpersonationConfig
 	}{
 		{
 			name: "impersonate agent",
 		},
 		{
 			name: "impersonate user",
-			impConfig: &rpc.ImpersonationConfig{
+			impConfig: &kubernetes_api.ImpersonationConfig{
 				Username: "gitlab:user:testuser",
 				Groups: []string{
 					"gitlab:user",
 					"gitlab:project_role:1234:guest",
 					"gitlab:project_role:1234:developer",
 				},
-				Extra: []*rpc.ExtraKeyVal{
+				Extra: []*kubernetes_api.ExtraKeyVal{
 					{
 						Key: "agent.gitlab.com/id",
 						Val: []string{"123"},
@@ -1861,7 +1861,7 @@ func mustParseVersion(t *testing.T, v string) version.Version {
 	return version
 }
 
-func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *rpc.ImpersonationConfig) string {
+func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kubernetes_api.ImpersonationConfig) string {
 	wt := &webSocketToken{
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(validWebSocketTokenSecret),

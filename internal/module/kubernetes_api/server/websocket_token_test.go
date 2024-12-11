@@ -6,7 +6,7 @@ import (
 	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
 )
 
@@ -16,7 +16,7 @@ func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
 	testAgentID := int64(42)
-	testImpConfig := &rpc.ImpersonationConfig{
+	testImpConfig := &kubernetes_api.ImpersonationConfig{
 		Username: "any-username",
 		Groups:   []string{"any-group"},
 		Uid:      "any-uid",
@@ -37,7 +37,7 @@ func TestWebSocketToken_InvalidEndpoint(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
 
-	testImpConfig := &rpc.ImpersonationConfig{
+	testImpConfig := &kubernetes_api.ImpersonationConfig{
 		Username: "any-username",
 		Groups:   []string{"any-group"},
 		Uid:      "any-uid",
