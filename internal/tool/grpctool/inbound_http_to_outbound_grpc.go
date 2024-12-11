@@ -45,7 +45,7 @@ var (
 
 type HTTPRequestClient = grpc.BidiStreamingClient[HttpRequest, HttpResponse]
 type MergeHeadersFunc func(outboundResponse, inboundResponse http.Header)
-type WriteErrorResponse func(w http.ResponseWriter, r *http.Request, eResp *ErrResp)
+type WriteErrorResponse func(*ErrResp)
 
 // CheckHeader checks the status code and header of the upstream server's HTTP response.
 // It may return an error or alter the header.
@@ -83,7 +83,7 @@ func (x *InboundHTTPToOutboundGRPC) Pipe(w http.ResponseWriter, r *http.Request,
 			return true
 		}
 
-		x.WriteErrorResponse(w, r, eResp)
+		x.WriteErrorResponse(eResp)
 	}
 	return false
 }
