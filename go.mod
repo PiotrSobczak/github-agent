@@ -50,7 +50,7 @@ require (
 	go.temporal.io/sdk v1.31.0
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.0
-	golang.org/x/crypto v0.30.0
+	golang.org/x/crypto v0.31.0
 	golang.org/x/sync v0.10.0
 	golang.org/x/time v0.8.0
 	google.golang.org/api v0.210.0
