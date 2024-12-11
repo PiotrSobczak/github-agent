@@ -595,7 +595,7 @@ func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound h
 	case version.AgentVersionNoWarning:
 		return
 	default:
-		inbound[httpz.WarningHeader] = []string{fmt.Sprintf(`299 - "%s"`, warning)}
+		inbound[httpz.WarningHeader] = []string{fmt.Sprintf("299 - %q", warning)}
 	}
 }
 
