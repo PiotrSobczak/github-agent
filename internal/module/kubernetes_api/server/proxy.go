@@ -215,7 +215,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
 		log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
-		p.writeErrorResponse(log, modshared.NoAgentID, w, r)(&grpctool.ErrResp{
+		p.writeErrorResponse(log, modshared.NoAgentID, w, r)(&grpctool.ErrResp{ //nolint:contextcheck
 			StatusCode: http.StatusBadRequest,
 			Msg:        msg,
 		})
@@ -232,7 +232,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		if eResp.StatusCode == http.StatusUnauthorized {
 			header[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
-		p.writeErrorResponse(log, agentID, w, r)(eResp)
+		p.writeErrorResponse(log, agentID, w, r)(eResp) //nolint:contextcheck
 		return
 	}
 
@@ -245,7 +245,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 			token, err := p.webSocketToken.generate(url, agentID, userID, impConfig)
 			if err != nil {
 				p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err) //nolint:contextcheck
-				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{
+				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{                      //nolint:contextcheck
 					StatusCode: http.StatusInternalServerError,
 					Msg:        "Failed to generate WebSocket token",
 				})
@@ -255,7 +255,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 			header[httpz.ContentTypeHeader] = []string{"application/json"}
 			b, err := json.Marshal(webSocketTokenResponse{Token: token})
 			if err != nil {
-				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{
+				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{ //nolint:contextcheck
 					StatusCode: http.StatusInternalServerError,
 					Msg:        "Failed to marshal WebSocket token response",
 					Err:        err,

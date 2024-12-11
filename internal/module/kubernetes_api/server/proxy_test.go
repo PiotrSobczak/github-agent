@@ -1294,7 +1294,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		assert.NoError(t, resp.Body.Close())
 	}()
 	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
-	assert.Equal(t, responsePayload, string(readAll(t, resp.Body)))
+	assert.JSONEq(t, responsePayload, string(readAll(t, resp.Body)))
 	delete(resp.Header, "Date")
 	expectedHeader := http.Header{
 		"Resp-Header":                      {"a1", "a2"},

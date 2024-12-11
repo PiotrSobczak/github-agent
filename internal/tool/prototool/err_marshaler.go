@@ -13,7 +13,7 @@ type ProtoErrMarshaler struct {
 func (ProtoErrMarshaler) Marshal(err error) ([]byte, error) {
 	e, ok := err.(proto.Message)
 	if !ok {
-		return nil, fmt.Errorf("expected proto.Message, got %T", err) //nolint:errorlint
+		return nil, fmt.Errorf("expected proto.Message, got %T", err)
 	}
 	return protoMarshal(e)
 }
