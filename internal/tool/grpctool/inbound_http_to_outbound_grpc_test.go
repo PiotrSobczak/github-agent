@@ -232,7 +232,7 @@ func TestHTTP2GRPC_Upgrade_InboundConnectionBreak(t *testing.T) {
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},
-		WriteErrorResponse: func(w http.ResponseWriter, r *http.Request, eResp *grpctool.ErrResp) {
+		WriteErrorResponse: func(eResp *grpctool.ErrResp) {
 			w.WriteHeader(int(eResp.StatusCode))
 		},
 		MergeHeaders: mergeHeaders,
@@ -550,7 +550,7 @@ func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 		HandleProcessingError: func(msg string, err error) {
 			t.Error(msg, err)
 		},
-		WriteErrorResponse: func(w http.ResponseWriter, r *http.Request, eResp *grpctool.ErrResp) {
+		WriteErrorResponse: func(eResp *grpctool.ErrResp) {
 			w.WriteHeader(int(eResp.StatusCode))
 		},
 		MergeHeaders: mergeHeaders,
