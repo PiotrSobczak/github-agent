@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"google.golang.org/protobuf/testing/protocmp"
@@ -63,9 +64,53 @@ func TestHeaderKVToHTTPHeader(t *testing.T) {
 				mock_prototool.NewHeaderKV("key3", "s3", "s4"),
 			},
 			expectedOutput: http.Header{
-				"key1": []string{"s1", "s2"},
-				"key2": []string{},
-				"key3": []string{"s3", "s4"},
+				"Key1": []string{"s1", "s2"},
+				"Key2": []string{},
+				"Key3": []string{"s3", "s4"},
+			},
+		},
+		{
+			input: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("content-type", "v1"),
+				mock_prototool.NewHeaderKV("keep-alive", "1"),
+				mock_prototool.NewHeaderKV("user-agent"),
+			},
+			expectedOutput: http.Header{
+				httpz.ContentTypeHeader: []string{"v1"},
+				httpz.KeepAliveHeader:   []string{"1"},
+				httpz.UserAgentHeader:   []string{},
+			},
+		},
+		{
+			input: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("NEL"),
+			},
+			expectedOutput: http.Header{
+				httpz.NELHeader: []string{},
+			},
+		},
+		{
+			input: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("Nel"),
+			},
+			expectedOutput: http.Header{
+				httpz.NELHeader: []string{},
+			},
+		},
+		{
+			input: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("nel"),
+			},
+			expectedOutput: http.Header{
+				httpz.NELHeader: []string{},
+			},
+		},
+		{
+			input: []*prototool.HeaderKV{
+				mock_prototool.NewHeaderKV("NeL"),
+			},
+			expectedOutput: http.Header{
+				httpz.NELHeader: []string{},
 			},
 		},
 	}

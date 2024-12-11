@@ -47,6 +47,7 @@ go_custom_test(
     ],
     embed = [":prototool"],
     deps = [
+        "//internal/tool/httpz",
         "//internal/tool/testing/mock_prototool",
         "//internal/tool/testing/testhelpers",
         "//pkg/agentcfg",

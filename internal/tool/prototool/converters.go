@@ -3,6 +3,7 @@ package prototool
 import (
 	"fmt"
 	"net/http"
+	"net/textproto"
 	"net/url"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
@@ -59,6 +60,8 @@ func QueryKVToURLValues(from []*QueryKV) url.Values {
 	)
 }
 
+// HeaderKVToHTTPHeader converts the internal []*HeaderKV type to http.Header.
+// The returned http.Header has canonicalized keys.
 func HeaderKVToHTTPHeader(from []*HeaderKV) http.Header {
 	return tool.SliceToMap[string, string, *HeaderKV, []string, []*HeaderKV, http.Header](
 		from,
@@ -72,7 +75,7 @@ func HeaderKVToHTTPHeader(from []*HeaderKV) http.Header {
 			return sink
 		},
 		func(kv *HeaderKV, elem []string) (string, []string) {
-			return string(kv.Key), elem
+			return textproto.CanonicalMIMEHeaderKey(string(kv.Key)), elem
 		},
 	)
 }
