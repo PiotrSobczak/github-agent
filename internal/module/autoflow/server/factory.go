@@ -2,8 +2,10 @@ package server
 
 import (
 	"crypto/tls"
+	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"strings"
 	"time"
 
@@ -15,9 +17,11 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	tclient "go.temporal.io/sdk/client"
@@ -97,6 +101,11 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
+	safeNetDialerControl, err := newSafeNetDialerControlFromConfig(cfg.HttpClient)
+	if err != nil {
+		return nil, err
+	}
+
 	flowEng, err := engine.NewEngine(engine.Options{
 		Log:          config.Log,
 		TC:           tc,
@@ -125,6 +134,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				DialContext: (&net.Dialer{
 					Timeout:   30 * time.Second,
 					KeepAlive: 30 * time.Second,
+					Control:   safeNetDialerControl,
 				}).DialContext,
 				TLSClientConfig:       tlstool.ClientConfig(),
 				MaxIdleConns:          10,
@@ -157,4 +167,61 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 
 func (f *Factory) Name() string {
 	return autoflow.ModuleName
+}
+
+func newSafeNetDialerControlFromConfig(cfg *kascfg.HTTPClientCF) (httpz.ControlFunc, error) {
+	allowedPorts := make([]uint16, len(cfg.AllowedPorts))
+	for i, p := range cfg.AllowedPorts {
+		allowedPorts[i] = uint16(p) //nolint:gosec
+	}
+
+	allowedIPs, err := parseIPs(cfg.AllowedIps)
+	if err != nil {
+		return nil, err
+	}
+	allowedIPCIDRs, err := parseCIDRs(cfg.AllowedIpCidrs)
+	if err != nil {
+		return nil, err
+	}
+
+	blockedIPs, err := parseIPs(cfg.BlockedIps)
+	if err != nil {
+		return nil, err
+	}
+	blockedIPCIDRs, err := parseCIDRs(cfg.BlockedIpCidrs)
+	if err != nil {
+		return nil, err
+	}
+
+	return httpz.NewSafeNetDialerControl(&httpz.SafeNetControlConfig{
+		AllowedPorts:   allowedPorts,
+		AllowedIPs:     allowedIPs,
+		AllowedIPCIDRs: allowedIPCIDRs,
+		BlockedIPs:     blockedIPs,
+		BlockedIPCIDRs: blockedIPCIDRs,
+	}), nil
+}
+
+func parseIPs(ss []string) ([]netip.Addr, error) {
+	ips := make([]netip.Addr, len(ss))
+	for i, s := range ss {
+		ip, err := netip.ParseAddr(s)
+		if err != nil {
+			return nil, fmt.Errorf("configured IP %q in AutoFlow HTTP client config cannot be parsed: %w", s, err)
+		}
+		ips[i] = ip
+	}
+	return ips, nil
+}
+
+func parseCIDRs(ss []string) ([]netip.Prefix, error) {
+	cidrs := make([]netip.Prefix, len(ss))
+	for i, s := range ss {
+		cidr, err := netip.ParsePrefix(s)
+		if err != nil {
+			return nil, fmt.Errorf("configured CIDR %q in AutoFlow HTTP client config cannot be parsed: %w", s, err)
+		}
+		cidrs[i] = cidr
+	}
+	return cidrs, nil
 }

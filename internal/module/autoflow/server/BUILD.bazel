@@ -19,6 +19,7 @@ go_library(
         "//internal/module/modserver",
         "//internal/module/modshared",
         "//internal/tool/cache",
+        "//internal/tool/httpz",
         "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//internal/tool/tlstool",

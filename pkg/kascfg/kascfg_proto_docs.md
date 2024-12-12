@@ -14,6 +14,7 @@
     - [GitalyCF](#gitlab-agent-kascfg-GitalyCF)
     - [GitopsCF](#gitlab-agent-kascfg-GitopsCF)
     - [GoogleProfilerCF](#gitlab-agent-kascfg-GoogleProfilerCF)
+    - [HTTPClientCF](#gitlab-agent-kascfg-HTTPClientCF)
     - [KubernetesApiCF](#gitlab-agent-kascfg-KubernetesApiCF)
     - [ListenAgentCF](#gitlab-agent-kascfg-ListenAgentCF)
     - [ListenApiCF](#gitlab-agent-kascfg-ListenApiCF)
@@ -117,6 +118,7 @@
 | temporal | [TemporalCF](#gitlab-agent-kascfg-TemporalCF) |  | Configuration related to Temporal. |
 | project_info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful project info lookups. /api/v4/internal/kubernetes/project_info Set to zero to disable. |
 | project_info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed project info lookups. /api/v4/internal/kubernetes/project_info |
+| http_client | [HTTPClientCF](#gitlab-agent-kascfg-HTTPClientCF) |  | Optional configuration for the HTTP client injected to the Flow script runtime. |
 
 
 
@@ -231,6 +233,25 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | project_id | [string](#string) |  |  |
 | credentials_file | [string](#string) |  |  |
 | debug_logging | [bool](#bool) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-HTTPClientCF"></a>
+
+### HTTPClientCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| allowed_ports | [uint32](#uint32) | repeated | Only allow a set of ports (defaults to [80, 443]). |
+| allowed_ips | [string](#string) | repeated | Additionally allow a set of IPs that are otherwise blocked, like a private address. |
+| allowed_ip_cidrs | [string](#string) | repeated | Additionally allow a set of IP CIDRs that are otherwise blocked, like a private network. |
+| blocked_ips | [string](#string) | repeated | Additionally block a set of IPs that are otherwise allowed, like a private address. (takes precedence over allowed_ips). |
+| blocked_ip_cidrs | [string](#string) | repeated | Additionally block a set of IP CIDRs that are otherwise allowed, like a private network. (takes precedence over allowed_ip_cidrs). |
 
 
 
