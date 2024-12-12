@@ -10,6 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/server",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/gitaly",
         "//internal/gitaly/vendored/gitalypb",
         "//internal/module/agent_configuration",

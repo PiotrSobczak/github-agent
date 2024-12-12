@@ -7,6 +7,7 @@ package gitlab.agent.gitlab.api;
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api";
 
 import "pkg/agentcfg/agentcfg.proto";
+import "pkg/constraint/constraint.proto";
 import "buf/validate/validate.proto";
 import "pkg/entity/entity.proto";
 
@@ -58,7 +59,7 @@ message Environment {
 message GetAgentInfoResponse {
   int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
   int64 agent_id = 2 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
-  string agent_name = 3 [json_name = "agent_name", (buf.validate.field).string.min_bytes = 1];
+  string agent_name = 3 [json_name = "agent_name", (buf.validate.field).string.(constraint.is_agent_name) = true];
   entity.GitalyInfo gitaly_info = 4 [json_name = "gitaly_info", (buf.validate.field).required = true];
   entity.GitalyRepository gitaly_repository = 5 [json_name = "gitaly_repository", (buf.validate.field).required = true];
   string default_branch = 6 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];

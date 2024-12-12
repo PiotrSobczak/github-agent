@@ -36,6 +36,7 @@ multirun(
         "//internal/tunnel/info:extract_generated",
         "//internal/tunnel/rpc:extract_generated",
         "//pkg/agentcfg:extract_generated",
+        "//pkg/constraint:extract_generated",
         "//pkg/entity:extract_generated",
         "//pkg/event:extract_generated",
         "//pkg/kascfg:extract_generated",

@@ -16,12 +16,19 @@ import (
 )
 
 func HandleIOError(msg string, err error) error {
-	if IsStatusError(err) {
-		s := status.Convert(err).Proto()
+	return AugmentErrorMessage(codes.Canceled, msg, err)
+}
+
+func AugmentErrorMessage(defaultCode codes.Code, msg string, err error) error {
+	statusGetter, ok := err.(interface {
+		GRPCStatus() *status.Status
+	})
+	if ok {
+		s := statusGetter.GRPCStatus().Proto()
 		s.Message = fmt.Sprintf("%s: %s", msg, s.Message)
 		err = status.ErrorProto(s)
 	} else {
-		err = status.Errorf(codes.Canceled, "%s: %v", msg, err)
+		err = status.Errorf(defaultCode, "%s: %v", msg, err)
 	}
 	return err
 }
