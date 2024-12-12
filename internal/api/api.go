@@ -15,6 +15,10 @@ const (
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
 
+	// AgentNameRegex
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/identity_and_auth.md#agent-identity-and-name
+	AgentNameRegex = `[a-z0-9](?:[-a-z0-9]*[a-z0-9])?`
+
 	// AgentKeyPrefix is the prefix to use for labels and annotations owned by kas/agentk.
 	// See https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/#syntax-and-character-set.
 	// See https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set.

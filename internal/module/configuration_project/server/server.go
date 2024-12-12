@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
@@ -16,15 +17,10 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-const (
-	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/identity_and_auth.md#agent-identity-and-name
-	agentNameRegex = `[a-z0-9](?:[-a-z0-9]*[a-z0-9])?`
-)
-
 var (
 	agentConfigFileRegex = regexp.MustCompile(fmt.Sprintf("^%s/(%s)/%s$",
 		regexp.QuoteMeta(agent_configuration.Directory),
-		agentNameRegex,
+		api.AgentNameRegex,
 		regexp.QuoteMeta(agent_configuration.FileName),
 	))
 )
