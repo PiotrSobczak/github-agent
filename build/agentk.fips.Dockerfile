@@ -32,7 +32,7 @@ RUN microdnf ${DNF_OPTS_ROOT} upgrade --nodocs --best --assumeyes --setopt=insta
 FROM ${UBI_IMAGE}
 
 # copy from packages, now updated and including packages required
-COPY --from=packages /install-root/* /
+COPY --from=packages /install-root/ /
 
 LABEL source="https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent" \
       name="GitLab Agent for Kubernetes" \
