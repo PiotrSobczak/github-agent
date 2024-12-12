@@ -5,6 +5,8 @@ syntax = "proto3";
 package gitlab.agent.configuration_project.rpc;
 
 option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/rpc";
+
+import "pkg/constraint/constraint.proto";
 import "buf/validate/validate.proto";
 import "pkg/entity/entity.proto";
 
@@ -20,7 +22,7 @@ message ListAgentConfigFilesResponse {
 
 message AgentConfigFile {
   string name = 1 [json_name = "name"];
-  string agent_name = 2 [json_name = "agent_name"];
+  string agent_name = 2 [json_name = "agent_name", (buf.validate.field).string.(constraint.is_agent_name) = true];
 }
 
 service ConfigurationProject {

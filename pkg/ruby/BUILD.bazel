@@ -5,6 +5,7 @@ load("//build:proto_def.bzl", "ruby_grpc_compile", "ruby_proto_compile")
 PROTO = [
     "internal/module/agent_tracker",
     "internal/module/server_info",
+    "pkg/constraint",
     "pkg/entity",
     "pkg/event",
 ]
