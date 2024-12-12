@@ -25,6 +25,9 @@ const (
 	hmacSHA3_512MinKeySize = 64
 	// hmacSHA3_512MaxKeySize is the maximum HMAC SHA3 512 key size that is not hashed into 64 bytes.
 	hmacSHA3_512MaxKeySize = 72
+	// aes256KeyLength is the expected key length for the Workflow data encryption.
+	// crypto/aes forces a 32 key int AES-265.
+	aes256KeyLength = 32
 )
 
 // DiscardData discards up to 8KiB of data from r.
@@ -84,6 +87,19 @@ func ReadAllFunc(r io.Reader, f func([]byte) error) error {
 	bs.Free()
 	defer data.Free()
 	return f(data.ReadOnlyData())
+}
+
+func ReadSecretAES256Key(path string) ([]byte, error) {
+	k, err := os.ReadFile(path) //nolint: gosec
+	if err != nil {
+		return nil, fmt.Errorf("unable to read key file: %w", err)
+	}
+
+	if len(k) != aes256KeyLength {
+		return nil, fmt.Errorf("secret is %d bytes but want %d", len(k), aes256KeyLength)
+	}
+
+	return k, nil
 }
 
 type CancelingReadCloser struct {

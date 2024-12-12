@@ -754,6 +754,10 @@
                 },
                 "key_file": {
                     "type": "string"
+                },
+                "workflow_data_encryption": {
+                    "$ref": "#/definitions/gitlab.agent.kascfg.WorkflowDataEncryptionCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
@@ -799,6 +803,15 @@
                 },
                 "redis_enabled": {
                     "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.kascfg.WorkflowDataEncryptionCF": {
+            "properties": {
+                "secret_key_file": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

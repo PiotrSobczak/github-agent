@@ -37,6 +37,7 @@
     - [TemporalCF](#gitlab-agent-kascfg-TemporalCF)
     - [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF)
     - [TracingCF](#gitlab-agent-kascfg-TracingCF)
+    - [WorkflowDataEncryptionCF](#gitlab-agent-kascfg-WorkflowDataEncryptionCF)
   
     - [log_level_enum](#gitlab-agent-kascfg-log_level_enum)
   
@@ -620,6 +621,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | ca_certificate_file | [string](#string) | optional | Optional X.509 CA certificate for TLS in PEM format. Should be set for self-signed certificates. |
 | certificate_file | [string](#string) | optional | For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither. Optional custom X.509 certificate file for TLS in PEM format. |
 | key_file | [string](#string) | optional | Optional custom X.509 key file for TLS in PEM format. |
+| workflow_data_encryption | [WorkflowDataEncryptionCF](#gitlab-agent-kascfg-WorkflowDataEncryptionCF) |  | Optional Workflow Data encryption configuration. Encryption is enabled if this message is configured. |
 
 
 
@@ -659,6 +661,21 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | grpc_server_enabled | [bool](#bool) |  |  |
 | grpc_client_enabled | [bool](#bool) |  |  |
 | redis_enabled | [bool](#bool) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-WorkflowDataEncryptionCF"></a>
+
+### WorkflowDataEncryptionCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| secret_key_file | [string](#string) |  | Path to secret key to enable Workflow data encryption. |
 
 
 

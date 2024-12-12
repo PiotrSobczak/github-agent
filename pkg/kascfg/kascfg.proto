@@ -456,6 +456,13 @@ message TemporalCF {
   optional string certificate_file = 5 [json_name = "certificate_file", (buf.validate.field).string.min_bytes = 1];
   // Optional custom X.509 key file for TLS in PEM format.
   optional string key_file = 6 [json_name = "key_file", (buf.validate.field).string.min_bytes = 1];
+  // Optional Workflow Data encryption configuration. Encryption is enabled if this message is configured.
+  WorkflowDataEncryptionCF workflow_data_encryption = 7 [json_name = "workflow_data_encryption"];
+}
+
+message WorkflowDataEncryptionCF {
+  // Path to secret key to enable Workflow data encryption.
+  string secret_key_file = 1 [json_name = "secret_key_file"];
 }
 
 message HTTPClientCF {
