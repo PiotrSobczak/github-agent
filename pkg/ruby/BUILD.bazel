@@ -3,16 +3,16 @@ load("@bazel_skylib//lib:paths.bzl", "paths")
 load("//build:proto_def.bzl", "ruby_grpc_compile", "ruby_proto_compile")
 
 PROTO = [
-    "pkg/entity",
-    "pkg/event",
     "internal/module/agent_tracker",
     "internal/module/server_info",
+    "pkg/entity",
+    "pkg/event",
 ]
 
 RPC = [
     "internal/module/agent_tracker",
-    "internal/module/configuration_project",
     "internal/module/autoflow",
+    "internal/module/configuration_project",
     "internal/module/notifications",
     "internal/module/server_info",
 ]
