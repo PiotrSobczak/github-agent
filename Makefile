@@ -22,6 +22,8 @@ AGENTK_FIPS_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_VERS
 AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
 AGENTK_FIPS_STABLE_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
 AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
+AGENTK_FIPS_IMAGE_TAG_COMMIT = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)
+AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)-$(ARCH)
 
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(BUILD_VERSION)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef=$(BUILD_GIT_REF)"
@@ -242,6 +244,19 @@ release-commit:
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)'
 	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)' | xargs cosign sign
 	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)' | xargs cosign sign
+
+.PHONY: release-fips-commit
+release-fips-commit:
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' .
+	docker push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)'
+	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' | xargs cosign sign
+
+.PHONY: release-fips-commit-manifest
+release-fips-commit-manifest:
+	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-amd64' \
+		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-arm64'
+	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)'
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 .PHONY: gdk-install
