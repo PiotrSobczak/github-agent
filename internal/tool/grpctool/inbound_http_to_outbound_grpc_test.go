@@ -224,21 +224,23 @@ func TestHTTP2GRPC_Upgrade_InboundConnectionBreak(t *testing.T) {
 
 	var mrClientCtx context.Context
 	x := grpctool.InboundHTTPToOutboundGRPC{
-		Log: testlogger.New(t),
+		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
+			Log: testlogger.New(t),
+			HandleProcessingErrorFunc: func(msg string, err error) {
+				t.Error(msg, err)
+			},
+			CheckHeader: func(statusCode int32, header http.Header) error {
+				return nil
+			},
+		},
 		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
 			mrClientCtx = ctx //nolint:fatcontext
 			return mrClient, nil
-		},
-		HandleProcessingError: func(msg string, err error) {
-			t.Error(msg, err)
 		},
 		WriteErrorResponse: func(eResp *grpctool.ErrResp) {
 			w.WriteHeader(int(eResp.StatusCode))
 		},
 		MergeHeaders: mergeHeaders,
-		CheckHeader: func(statusCode int32, header http.Header) error {
-			return nil
-		},
 	}
 	conn := mock_stdlib.NewMockConn(ctrl)
 	headerExtra := &test.Request{}
@@ -543,20 +545,22 @@ func setupHTTP2GRPC(t *testing.T, isUpgrade bool) (*mock_kubernetes_api.MockKube
 	}
 
 	x := grpctool.InboundHTTPToOutboundGRPC{
-		Log: testlogger.New(t),
+		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
+			Log: testlogger.New(t),
+			HandleProcessingErrorFunc: func(msg string, err error) {
+				t.Error(msg, err)
+			},
+			CheckHeader: func(statusCode int32, header http.Header) error {
+				return nil
+			},
+		},
 		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
 			return mrClient, nil
-		},
-		HandleProcessingError: func(msg string, err error) {
-			t.Error(msg, err)
 		},
 		WriteErrorResponse: func(eResp *grpctool.ErrResp) {
 			w.WriteHeader(int(eResp.StatusCode))
 		},
 		MergeHeaders: mergeHeaders,
-		CheckHeader: func(statusCode int32, header http.Header) error {
-			return nil
-		},
 	}
 	return mrClient, w, r, x
 }

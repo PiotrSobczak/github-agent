@@ -320,35 +320,37 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 	p.requestCounter.Inc() // Count only authenticated and authorized requests
 
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
-		Log: log,
+		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
+			Log: log,
+			HandleProcessingErrorFunc: func(msg string, err error) {
+				p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
+			},
+			CheckHeader: func(statusCode int32, header http.Header) error {
+				if !isBrowserAuthn(creds) {
+					// The below checks only apply to requests that authenticate using a cookie.
+					return nil
+				}
+				if isHTTPRedirectStatusCode(statusCode) {
+					// Do not proxy redirects for requests with Cookie + CSRF token authentication.
+					return errors.New("redirects are not allowed")
+				}
+				err := checkContentType(header, allowedResponseContentTypes...)
+				if err != nil {
+					return err
+				}
+
+				if len(header[httpz.SetCookieHeader]) > 0 {
+					delete(header, httpz.SetCookieHeader)
+					log.Debug("Deleted Set-Cookie from the server's response")
+				}
+				return nil
+			},
+		},
 		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
 			return p.agentConnPool(agentID).MakeRequest(ctx)
 		},
-		HandleProcessingError: func(msg string, err error) {
-			p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
-		},
 		WriteErrorResponse: p.writeErrorResponse(log, agentID, w, r),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
-		CheckHeader: func(statusCode int32, header http.Header) error {
-			if !isBrowserAuthn(creds) {
-				// The below checks only apply to requests that authenticate using a cookie.
-				return nil
-			}
-			if isHTTPRedirectStatusCode(statusCode) {
-				// Do not proxy redirects for requests with Cookie + CSRF token authentication.
-				return errors.New("redirects are not allowed")
-			}
-			err := checkContentType(header, allowedResponseContentTypes...)
-			if err != nil {
-				return err
-			}
-
-			if len(header[httpz.SetCookieHeader]) > 0 {
-				delete(header, httpz.SetCookieHeader)
-				log.Debug("Deleted Set-Cookie from the server's response")
-			}
-			return nil
-		},
 	}
 	var extra proto.Message // don't use a concrete type here or extra will be passed as a typed nil.
 	if impConfig != nil {

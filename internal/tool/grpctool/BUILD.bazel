@@ -23,6 +23,7 @@ go_library(
         "grpctool_extra.go",
         "header_metadata.go",
         "http_stream_vititors.go",
+        "http_to_outbound_grpc.go",
         "inbound_grpc_to_outbound_http.go",
         "inbound_http_to_outbound_grpc.go",
         "inbound_stream_to_outbound_stream.go",
