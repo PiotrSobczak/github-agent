@@ -34,25 +34,21 @@ stages:
   - deploy
   - release
 
-# Job that makes sure that when running a pipeline on a version tag (for a release)
-# the version in that tag matches the contents of the `VERSION` file.
-sanity-check-version-file:
-  stage: .pre
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /v.*/'
-  image: alpine:3.19
-  script:
-    - version_from_tag=$(echo "$CI_COMMIT_TAG" | sed 's/^v//')
-    - version_from_file=$(cat ./VERSION)
-    - |
-      if [ "$version_from_tag" = "$version_from_file" ]; then
-          echo "Version in file matches version in Git tag"
-      else
-          echo "Version in file ('$version_from_file') doesn't match version in Git tag ('$version_from_tag')"
-          exit 1
-      fi
+.configure-registry-access: &configure_registry_access
+  - mkdir -p "$HOME/.docker"
+  - |
+    credentials=$(echo -n "$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" | base64 -w0)
+    cat << EOF > "$HOME/.docker/config.json"
+    {
+      "auths": {
+          "$CI_REGISTRY": {
+            "auth": "$credentials"
+          }
+      }
+    }
+    EOF
 
-.bazel_build:
+.bazel:base:
   image:
     name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
     entrypoint: [""]
@@ -73,20 +69,34 @@ sanity-check-version-file:
     - echo "common --test_arg=-test.v" >> .bazelrc
     # - echo "common --sandbox_base=/dev/shm" >> .bazelrc # disabled because it's not big enough
 
-.registry_creds: &registry_creds
-  - mkdir -p "$HOME/.docker"
-  - |
-    credentials=$(echo -n "$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" | base64 -w0)
-    cat << EOF > "$HOME/.docker/config.json"
-    {
-      "auths": {
-          "$CI_REGISTRY": {
-            "auth": "$credentials"
-          }
-      }
-    }
-    EOF
+.fips:base:
+  image:
+    name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
+    entrypoint: [""]
+    docker:
+      user: "ci"
+  services:
+    - "docker:${DOCKER_VERSION}-dind"
+  variables:
+    BUILDER_IMAGE: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
+    # Docker vars are documented here https://docs.docker.com/engine/reference/commandline/cli/
+    # Vars below mimic logic from https://github.com/docker-library/docker/blob/master/20.10/cli/docker-entrypoint.sh
+    # Daemon logic: https://github.com/docker-library/docker/blob/master/20.10/dind/dockerd-entrypoint.sh
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "${DOCKER_TLS_CERTDIR}/client"
+  before_script:
+    - *configure_registry_access
 
+.fips:platform-matrix:
+  parallel:
+    matrix:
+      - ARCH: arm64
+        RUNNER_TAG: saas-linux-medium-arm64
+      - ARCH: amd64
+        RUNNER_TAG: saas-linux-large-amd64
+  tags:
+    - "${RUNNER_TAG}"
 
 # Job template to support image signing
 # see https://docs.gitlab.com/ee/ci/yaml/signing_examples.html
@@ -97,20 +107,84 @@ sanity-check-version-file:
     SIGSTORE_ID_TOKEN:
       aud: sigstore
 
-test:
+# Job that makes sure that when running a pipeline on a version tag (for a release)
+# the version in that tag matches the contents of the `VERSION` file.
+sanity-check-version-file:
+  stage: .pre
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /v.*/'
+  image: alpine:3.19
+  script:
+    - version_from_tag=$(echo "$CI_COMMIT_TAG" | sed 's/^v//')
+    - version_from_file=$(cat ./VERSION)
+    - |
+      if [ "$version_from_tag" = "$version_from_file" ]; then
+          echo "Version in file matches version in Git tag"
+      else
+          echo "Version in file ('$version_from_file') doesn't match version in Git tag ('$version_from_tag')"
+          exit 1
+      fi
+
+lint:
+  image: golangci/golangci-lint:v1.62.2-alpine
+  stage: test
+  tags:
+    - saas-linux-large-amd64
+  script:
+    # Write the code coverage report to gl-code-quality-report.json
+    # and print linting issues to stdout in the format: path/to/file:line description
+    - apk --no-cache add jq
+    - golangci-lint run --out-format code-climate | tee gl-code-quality-report.json | jq -r '.[] | "\(.location.path):\(.location.lines.begin) \(.description)"'
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
+
+verify:
+  stage: test
+  extends: .bazel:base
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - make verify-ci
+
+verify:temporal:determinism:
+  image:
+    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
+    entrypoint: [""]
+    docker:
+      user: "ci"
+  before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
+  script: $(go env GOPATH)/bin/workflowcheck ./...
+
+unit-test:
   stage: test
   extends:
-    - .bazel_build
+    - .bazel:base
     - .cosign:setup
   services:
     - redis
   tags:
     - saas-linux-large-amd64
   script:
+    - *configure_registry_access
     - echo 'common --test_env=REDIS_URL=redis://redis:6379' >> .bazelrc
     - make test-ci
-    - *registry_creds
     - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
+
+unit-test:fips:
+  extends:
+    - .fips:base
+    - .fips:platform-matrix
+  services:
+    - "docker:${DOCKER_VERSION}-dind"
+    - redis
+  stage: test
+  variables:
+    REDIS_URL: 'redis://redis:6379'
+  script:
+    - make test-ci-fips
 
 # FAILS IN CI, SO DISABLED FOR NOW
 #integration-test:
@@ -132,52 +206,6 @@ test:
 #    RACE_MODE: "1"
 #  script:
 #    - make test-it
-
-test-fips:
-  image:
-    name: "$BUILD_IMAGE_NAME:$FIPS_BUILD_IMAGE_SHA"
-    entrypoint: [""]
-    docker:
-      user: "ci"
-  services:
-    - "docker:${DOCKER_VERSION}-dind"
-    - redis
-  stage: test
-  parallel:
-    matrix:
-      - ARCH: arm64
-        RUNNER_TAG: saas-linux-medium-arm64
-      - ARCH: amd64
-        RUNNER_TAG: saas-linux-large-amd64
-  tags:
-    - "${RUNNER_TAG}"
-  script:
-    - export REDIS_URL=redis://redis:6379
-    - make test-ci-fips
-
-verify:
-  stage: test
-  extends: .bazel_build
-  tags:
-    - saas-linux-large-amd64
-  script:
-    - make verify-ci
-
-lint:
-  image: golangci/golangci-lint:v1.62.2-alpine
-  stage: test
-  tags:
-    - saas-linux-large-amd64
-  script:
-    # Write the code coverage report to gl-code-quality-report.json
-    # and print linting issues to stdout in the format: path/to/file:line description
-    - apk --no-cache add jq
-    - golangci-lint run --out-format code-climate | tee gl-code-quality-report.json | jq -r '.[] | "\(.location.path):\(.location.lines.begin) \(.description)"'
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
-    paths:
-      - gl-code-quality-report.json
 
 # You can override the included template(s) by including variable overrides
 # See https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
@@ -205,17 +233,17 @@ gem:smoke-test:
   before_script: gem install pkg/ruby/gitlab-kas-grpc-*.gem
   script: echo 'Gitlab::Agent' | irb -r 'gitlab-kas-grpc'
 
-push_image_tag:
-  stage: deploy
+agentk:image:tag:
   extends:
-    - .bazel_build
+    - .bazel:base
     - .cosign:setup
+  stage: deploy
   rules:
     - if: $CI_COMMIT_TAG
   tags:
     - saas-linux-medium-amd64
   script:
-    - *registry_creds
+    - *configure_registry_access
     - git fetch
     - >
       if [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
@@ -224,47 +252,24 @@ push_image_tag:
          make release-tag
       fi
 
-verify:temporal:determinism:
-  image:
-    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
-    entrypoint: [""]
-    docker:
-      user: "ci"
-  before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
-  script: $(go env GOPATH)/bin/workflowcheck ./...
+agentk:image:commit:
+  stage: deploy
+  extends:
+    - .bazel:base
+    - .cosign:setup
+  rules:
+    - when: manual
+      allow_failure: true
+  script:
+    - *configure_registry_access
+    - make release-commit
 
-.fips:base:
-  image:
-    name: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
-    entrypoint: [""]
-    docker:
-      user: "ci"
-  services:
-    - "docker:${DOCKER_VERSION}-dind"
-  variables:
-    BUILDER_IMAGE: "${BUILD_IMAGE_NAME}:${FIPS_BUILD_IMAGE_SHA}"
-    # Docker vars are documented here https://docs.docker.com/engine/reference/commandline/cli/
-    # Vars below mimic logic from https://github.com/docker-library/docker/blob/master/20.10/cli/docker-entrypoint.sh
-    # Daemon logic: https://github.com/docker-library/docker/blob/master/20.10/dind/dockerd-entrypoint.sh
-    DOCKER_HOST: "tcp://docker:2376"
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_CERT_PATH: "${DOCKER_TLS_CERTDIR}/client"
-  before_script:
-    - *registry_creds
-
-push_image_tag_fips:
+agentk:fips-image:tag:
   extends:
     - .fips:base
+    - .fips:platform-matrix
     - .cosign:setup
   stage: deploy
-  parallel:
-    matrix:
-      - ARCH: arm64
-        RUNNER_TAG: saas-linux-medium-arm64
-      - ARCH: amd64
-        RUNNER_TAG: saas-linux-large-amd64
-  tags:
-    - "${RUNNER_TAG}"
   rules:
     - if: $CI_COMMIT_TAG
   script:
@@ -276,11 +281,11 @@ push_image_tag_fips:
          make release-tag-fips
       fi
 
-push_image_tag_fips_manifest:
+agentk:fips-image:tag:manifest:
   extends:
     - .fips:base
   stage: deploy
-  needs: ["push_image_tag_fips"]
+  needs: ["agentk:fips-image:tag"]
   rules:
     - if: $CI_COMMIT_TAG
   script:
@@ -292,19 +297,12 @@ push_image_tag_fips_manifest:
          make release-tag-fips-manifest
       fi
 
-agentk_fips_image_for_commit:
+agentk:fips-image:commit:
   extends:
     - .fips:base
+    - .fips:platform-matrix
     - .cosign:setup
   stage: deploy
-  parallel:
-    matrix:
-      - ARCH: arm64
-        RUNNER_TAG: saas-linux-medium-arm64
-      - ARCH: amd64
-        RUNNER_TAG: saas-linux-large-amd64
-  tags:
-    - "${RUNNER_TAG}"
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -315,30 +313,17 @@ agentk_fips_image_for_commit:
   script:
     - make release-fips-commit
 
-agentk_fips_image_for_commit:manifest:
+agentk:fips-image:commit:manifest:
   extends:
     - .fips:base
   stage: deploy
-  needs: ["agentk_fips_image_for_commit"]
+  needs: ["agentk:fips-image:commit"]
   rules:
     - if: $CI_COMMIT_TAG
       when: never
     - when: on_success
   script:
     - make release-fips-commit-manifest
-
-push_image_manual:
-  stage: deploy
-  extends:
-    - .bazel_build
-    - .cosign:setup
-  rules:
-    # Allow creating releases manually for any branch or tag.
-    - when: manual
-      allow_failure: true
-  script:
-    - *registry_creds
-    - make release-commit
 
 gem:publish:
   stage: deploy
@@ -347,7 +332,7 @@ gem:publish:
   image: ruby:${RUBY_VERSION}
   script: make publish-gem
 
-create_release:
+release:
   stage: release
   rules:
     - if: $CI_COMMIT_TAG
