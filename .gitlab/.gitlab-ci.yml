@@ -34,6 +34,13 @@ stages:
   - deploy
   - release
 
+.use-ci-image:
+  image:
+    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
+    entrypoint: [""]
+    docker:
+      user: "ci"
+
 .configure-registry-access: &configure_registry_access
   - mkdir -p "$HOME/.docker"
   - |
@@ -49,11 +56,8 @@ stages:
     EOF
 
 .bazel:base:
-  image:
-    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
-    entrypoint: [""]
-    docker:
-      user: "ci"
+  extends:
+    - .use-ci-image
   before_script:
     - echo "common --verbose_failures" >> .bazelrc
     - echo "common --curses=no" >> .bazelrc
@@ -150,11 +154,8 @@ verify:
     - make verify-ci
 
 verify:temporal:determinism:
-  image:
-    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
-    entrypoint: [""]
-    docker:
-      user: "ci"
+  extends:
+    - .use-ci-image
   before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
   script: $(go env GOPATH)/bin/workflowcheck ./...
 
@@ -188,10 +189,9 @@ unit-test:fips:
 
 # FAILS IN CI, SO DISABLED FOR NOW
 #integration-test:
+#  extends:
+#    - .use-ci-image
 #  stage: test
-#  image:
-#    name: "$BUILD_IMAGE_NAME:$BUILD_IMAGE_SHA"
-#    entrypoint: [""]
 #  services:
 #    - "docker:${DOCKER_VERSION}-dind"
 #  tags:
@@ -258,6 +258,11 @@ agentk:image:commit:
     - .bazel:base
     - .cosign:setup
   rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - changes:
+        - .gitlab/.gitlab-ci.yml
+        - Makefile
     - when: manual
       allow_failure: true
   script:
@@ -307,6 +312,8 @@ agentk:fips-image:commit:
     - if: $CI_COMMIT_TAG
       when: never
     - changes:
+        - .gitlab/.gitlab-ci.yml
+        - Makefile
         - build/agentk.fips.Dockerfile
     - when: manual
       allow_failure: true
