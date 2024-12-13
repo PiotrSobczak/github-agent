@@ -23,7 +23,7 @@ import (
 )
 
 var (
-	// See https://httpwg.org/http-core/draft-ietf-httpbis-semantics-latest.html#field.connection
+	// See https://datatracker.ietf.org/doc/html/rfc9110#name-connection
 	// See https://datatracker.ietf.org/doc/html/rfc2616#section-13.5.1
 	// See https://github.com/golang/go/blob/81ea89adf38b90c3c3a8c4eed9e6c093a8634d59/src/net/http/httputil/reverseproxy.go#L169-L184
 	// Must be in canonical form.
