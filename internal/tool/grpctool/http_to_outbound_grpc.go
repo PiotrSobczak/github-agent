@@ -23,7 +23,7 @@ var (
 
 type ResponseWriter interface {
 	io.Writer
-	WriteHeader(statusCode int32, header http.Header) error
+	WriteHeader(statusCode int32, status string, header http.Header) error
 }
 type HTTPRequestClient = grpc.BidiStreamingClient[HttpRequest, HttpResponse]
 
@@ -60,7 +60,7 @@ func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestCli
 				checkHeaderFailed = true
 				return err
 			}
-			err = w.WriteHeader(responseStatusCode, outboundResponse)
+			err = w.WriteHeader(responseStatusCode, header.Response.Status, outboundResponse)
 			headerWritten = true
 			if err != nil {
 				writeFailed = true

@@ -248,7 +248,7 @@ func (r *rw2rw) Write(data []byte) (int, error) {
 	return n, err
 }
 
-func (r *rw2rw) WriteHeader(statusCode int32, header http.Header) error {
+func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header) error {
 	cleanHeader(header)
 	r.mergeHeaders(header, r.w.Header())
 	r.w.WriteHeader(int(statusCode))
