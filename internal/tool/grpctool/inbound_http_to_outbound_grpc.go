@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -177,7 +176,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	p := InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
-			in2outErr := x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			in2outErr := x.HTTP2GRPC.PipeInboundToOutboundUpgraded(outboundClient, r)
 			if in2outErr != nil {
 				// Hijacked connections do not cancel the request context when they break.
 				// See https://github.com/golang/go/blob/go1.23.1/src/net/http/server.go#L203-L205.
@@ -187,70 +186,12 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 			return in2outErr
 		},
 		PipeOutboundToInbound: func() error {
-			return x.pipeOutboundToInboundUpgraded(outboundClient, conn)
+			return x.HTTP2GRPC.PipeOutboundToInboundUpgraded(outboundClient, conn)
 		},
 	}
 	err = p.Pipe()
 	if err != nil {
 		return x.HTTP2GRPC.HandleIOError("failed to pipe upgraded connection streams", err)
-	}
-	return nil
-}
-
-func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Reader) error {
-	bp := memz.Get32k()
-	defer memz.Put32k(bp)
-	buffer := *bp
-	for {
-		n, readErr := inboundStream.Read(buffer)
-		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
-			sendErr := outboundClient.Send(&HttpRequest{
-				Message: &HttpRequest_UpgradeData_{
-					UpgradeData: &HttpRequest_UpgradeData{
-						Data: buffer[:n],
-					},
-				},
-			})
-			if sendErr != nil {
-				if readErr == io.EOF {
-					return nil // the other goroutine will receive the error in RecvMsg()
-				}
-				return fmt.Errorf("Send(HttpRequest_UpgradeData): %w", sendErr)
-			}
-		}
-		if readErr != nil {
-			if readErr == io.EOF {
-				break
-			}
-			// There is likely a connection problem so the client will likely not receive this
-			return fmt.Errorf("read failed: %w", readErr)
-		}
-	}
-	err := outboundClient.CloseSend()
-	if err != nil {
-		return fmt.Errorf("failed to send close frame: %w", err)
-	}
-	return nil
-}
-
-func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Writer) error {
-	var writeFailed bool
-	err := HTTPResponseStreamVisitor().Visit(outboundClient,
-		WithStartState(HTTPResponseTrailerFieldNumber),
-		WithCallback(HTTPResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
-			_, err := inboundStream.Write(data.Data)
-			if err != nil {
-				writeFailed = true
-			}
-			return err
-		}),
-	)
-	if err != nil {
-		if writeFailed {
-			// there is likely a connection problem so the client will likely not receive this
-			return fmt.Errorf("failed to write upgraded HTTP response: %w", err)
-		}
-		return fmt.Errorf("failed to read upgraded gRPC response: %w", err)
 	}
 	return nil
 }

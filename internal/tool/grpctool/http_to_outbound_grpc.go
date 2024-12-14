@@ -2,6 +2,7 @@ package grpctool
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -168,6 +169,64 @@ func (x *HTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestClient, b
 			// There is likely a connection problem so the client will likely not receive this
 			return x.HandleIOError("failed to read request body", readErr)
 		}
+	}
+	return nil
+}
+
+func (x *HTTPToOutboundGRPC) PipeInboundToOutboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Reader) error {
+	bp := memz.Get32k()
+	defer memz.Put32k(bp)
+	buffer := *bp
+	for {
+		n, readErr := inboundStream.Read(buffer)
+		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
+			sendErr := outboundClient.Send(&HttpRequest{
+				Message: &HttpRequest_UpgradeData_{
+					UpgradeData: &HttpRequest_UpgradeData{
+						Data: buffer[:n],
+					},
+				},
+			})
+			if sendErr != nil {
+				if readErr == io.EOF {
+					return nil // the other goroutine will receive the error in RecvMsg()
+				}
+				return fmt.Errorf("Send(HttpRequest_UpgradeData): %w", sendErr)
+			}
+		}
+		if readErr != nil {
+			if readErr == io.EOF {
+				break
+			}
+			// There is likely a connection problem so the client will likely not receive this
+			return fmt.Errorf("read failed: %w", readErr)
+		}
+	}
+	err := outboundClient.CloseSend()
+	if err != nil {
+		return fmt.Errorf("failed to send close frame: %w", err)
+	}
+	return nil
+}
+
+func (x *HTTPToOutboundGRPC) PipeOutboundToInboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Writer) error {
+	var writeFailed bool
+	err := HTTPResponseStreamVisitor().Visit(outboundClient,
+		WithStartState(HTTPResponseTrailerFieldNumber),
+		WithCallback(HTTPResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
+			_, err := inboundStream.Write(data.Data)
+			if err != nil {
+				writeFailed = true
+			}
+			return err
+		}),
+	)
+	if err != nil {
+		if writeFailed {
+			// there is likely a connection problem so the client will likely not receive this
+			return fmt.Errorf("failed to write upgraded HTTP response: %w", err)
+		}
+		return fmt.Errorf("failed to read upgraded gRPC response: %w", err)
 	}
 	return nil
 }
