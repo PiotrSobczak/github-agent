@@ -119,30 +119,15 @@ func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutbound(outboundClient HTTPReq
 	return x.HTTP2GRPC.PipeInboundToOutbound(outboundClient, &rx, headerExtra)
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool /* headerWritten */, int32, *ErrResp) {
 	wr := &rw2rw{
-		w:            w,
-		mergeHeaders: x.MergeHeaders,
+		w:              w,
+		outboundClient: outboundClient,
+		mergeHeaders:   x.MergeHeaders,
+		isUpgrade:      isUpgrade,
 	}
-	return x.HTTP2GRPC.PipeOutboundToInbound(outboundClient, wr, func(statusCode int32, trailer *HttpResponse_Trailer) error {
-		if !isUpgrade { // client didn't request a connection upgrade
-			return nil
-		}
-		if statusCode != http.StatusSwitchingProtocols {
-			// We were trying to upgrade but the server doesn't want to switch protocols.
-			// Hence, we need to close the outbound client stream as we are not going to be sending
-			// any traffic via the upgraded connection.
-			// This would allow server to finish reading from the incoming stream and unblock.
-			// Then the server would return, closing the stream we are reading here - this visitor will unblock.
-			err := outboundClient.CloseSend()
-			if err != nil {
-				return fmt.Errorf("failed to send close frame: %w", err)
-			}
-			return nil
-		}
-		// Successful upgrade.
-		return EarlyExitError
-	})
+	eResp := x.HTTP2GRPC.PipeOutboundToInbound(outboundClient, wr) // keep it on a separate line as we are reading the fields below.
+	return wr.headerWritten, wr.responseStatusCode, eResp
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter,
@@ -233,8 +218,12 @@ var (
 
 // rw2rw is a ResponseWriter -> http.ResponseWriter adapter.
 type rw2rw struct {
-	w            http.ResponseWriter
-	mergeHeaders MergeHeadersFunc
+	w                  http.ResponseWriter
+	outboundClient     HTTPRequestClient
+	mergeHeaders       MergeHeadersFunc
+	responseStatusCode int32
+	isUpgrade          bool
+	headerWritten      bool
 }
 
 func (r *rw2rw) Write(data []byte) (int, error) {
@@ -248,16 +237,38 @@ func (r *rw2rw) Write(data []byte) (int, error) {
 	return n, err
 }
 
-func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header) error {
+func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header) (bool, error) {
+	successfulUpgrade := false
+
+	if r.isUpgrade {
+		if statusCode == http.StatusSwitchingProtocols {
+			successfulUpgrade = true
+		} else {
+			// We were trying to upgrade but the server doesn't want to switch protocols.
+			// Hence, we need to close the outbound client stream as we are not going to be sending
+			// any traffic via the upgraded connection.
+			// This would allow server to finish reading from the incoming stream and unblock.
+			// Then the server would return, closing the stream the caller of this method is reading - that visitor will unblock.
+			err := r.outboundClient.CloseSend()
+			if err != nil {
+				return false, fmt.Errorf("failed to send close frame: %w", err)
+			}
+		}
+	}
+
 	cleanHeader(header)
 	r.mergeHeaders(header, r.w.Header())
 	r.w.WriteHeader(int(statusCode))
+	r.responseStatusCode = statusCode
+	r.headerWritten = true
+
 	// NOTE: the HTTP standard library doesn't no-op for a flush when WriteHeader() was already called with a 1xx status code
 	// and already flushed. This leads to the response being sent twice once with the correct status code and once with `200 OK`.
 	// Thus, we avoid flushing manually for all 1xx responses.
 	// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
+	var err error
 	if statusCode >= 200 {
-		return http.NewResponseController(r.w).Flush() //nolint:bodyclose
+		err = http.NewResponseController(r.w).Flush() //nolint:bodyclose
 	}
-	return nil
+	return successfulUpgrade, err
 }

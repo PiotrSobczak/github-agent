@@ -17,20 +17,19 @@ import (
 )
 
 var (
-	// EarlyExitError is a sentinel error value to make stream visitor exit early.
-	EarlyExitError = errors.New("early exit sentinel error")
+	// earlyExitError is a sentinel error value to make stream visitor exit early.
+	earlyExitError = errors.New("early exit sentinel error")
 )
 
 type ResponseWriter interface {
 	io.Writer
-	WriteHeader(statusCode int32, status string, header http.Header) error
+	WriteHeader(statusCode int32, status string, header http.Header) (successfulUpgrade bool, err error)
 }
 type HTTPRequestClient = grpc.BidiStreamingClient[HttpRequest, HttpResponse]
 
 // CheckHeader checks the status code and header of the upstream server's HTTP response.
 // It may return an error or alter the header.
 type CheckHeader func(statusCode int32, header http.Header) error
-type HandleTrailer func(statusCode int32, trailer *HttpResponse_Trailer) error
 
 type ErrResp struct {
 	StatusCode int32
@@ -45,23 +44,20 @@ type HTTPToOutboundGRPC struct {
 	CheckHeader               CheckHeader
 }
 
-func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestClient, w ResponseWriter, onTrailer HandleTrailer) (bool, int32, *ErrResp) {
+func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestClient, w ResponseWriter) *ErrResp {
 	writeFailed := false
-	trailerFailed := false
 	checkHeaderFailed := false
-	headerWritten := false
-	var responseStatusCode int32
+	successfulUpgrade := false
 	err := HTTPResponseStreamVisitor().Visit(outboundClient,
 		WithCallback(HTTPResponseHeaderFieldNumber, func(header *HttpResponse_Header) error {
-			responseStatusCode = header.Response.StatusCode
+			responseStatusCode := header.Response.StatusCode
 			outboundResponse := header.Response.HTTPHeader()
 			err := x.CheckHeader(responseStatusCode, outboundResponse)
 			if err != nil {
 				checkHeaderFailed = true
 				return err
 			}
-			err = w.WriteHeader(responseStatusCode, header.Response.Status, outboundResponse)
-			headerWritten = true
+			successfulUpgrade, err = w.WriteHeader(responseStatusCode, header.Response.Status, outboundResponse)
 			if err != nil {
 				writeFailed = true
 				return err
@@ -77,10 +73,8 @@ func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestCli
 			return nil
 		}),
 		WithCallback(HTTPResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
-			err := onTrailer(responseStatusCode, trailer)
-			if err != nil {
-				trailerFailed = true
-				return err // don't wrap
+			if successfulUpgrade {
+				return earlyExitError
 			}
 			return nil
 		}),
@@ -90,20 +84,18 @@ func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestCli
 	)
 	if err != nil {
 		switch {
-		case err == EarlyExitError: //nolint: errorlint
+		case err == earlyExitError: //nolint: errorlint
 			// Return no error.
 		case writeFailed:
 			// there is likely a connection problem so the client will likely not receive this
-			return headerWritten, responseStatusCode, x.HandleIOError("failed to write HTTP response", err)
-		case trailerFailed:
-			return headerWritten, responseStatusCode, x.HandleIOError("trailer handler error", err)
+			return x.HandleIOError("failed to write HTTP response", err)
 		case checkHeaderFailed:
-			return headerWritten, responseStatusCode, x.HandleProcessingError(http.StatusBadGateway, "bad server response", err)
+			return x.HandleProcessingError(http.StatusBadGateway, "bad server response", err)
 		default:
-			return headerWritten, responseStatusCode, x.HandleIOError("failed to read gRPC response", err)
+			return x.HandleIOError("failed to read gRPC response", err)
 		}
 	}
-	return headerWritten, responseStatusCode, nil
+	return nil
 }
 
 func (x *HTTPToOutboundGRPC) PipeInboundToOutbound(outboundClient HTTPRequestClient, r *http.Request, headerExtra proto.Message) *ErrResp {

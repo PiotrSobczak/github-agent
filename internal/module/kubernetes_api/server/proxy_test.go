@@ -1191,13 +1191,12 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 		assert.Empty(t, auth.CsrfToken)
 }
 
-func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra, k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request, requestCount *mock_usage_metrics.MockCounter, expectSetCookie bool, expectWebSocketHeaders bool) {
+func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra,
+	k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request,
+	requestCount *mock_usage_metrics.MockCounter, expectSetCookie, expectWebSocketHeaders bool) {
 	prepareRequest(req)
 	requestCount.EXPECT().Inc()
 	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
-	mrCall := k8sClient.EXPECT().
-		MakeRequest(gomock.Any()).
-		Return(mrClient, nil)
 	var extra *anypb.Any
 	if expectedExtra != nil {
 		var err error
@@ -1215,74 +1214,115 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		mock_prototool.NewHeaderKV(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue()),
 	}
 	if expectWebSocketHeaders {
-		sendMockHeaders = append(sendMockHeaders, mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"))
-		sendMockHeaders = append(sendMockHeaders, mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "WebSocket"))
+		sendMockHeaders = append(sendMockHeaders,
+			mock_prototool.NewHeaderKV(httpz.ConnectionHeader, "upgrade"),
+			mock_prototool.NewHeaderKV(httpz.UpgradeHeader, "WebSocket"),
+		)
 	}
-	send := mockSendStream(t, mrClient, expectWebSocketHeaders,
-		&grpctool.HttpRequest{
-			Message: &grpctool.HttpRequest_Header_{
-				Header: &grpctool.HttpRequest_Header{
-					Request: &prototool.HttpRequest{
-						Method:  http.MethodPost,
-						Header:  sendMockHeaders,
-						UrlPath: requestPath,
-						Query: []*prototool.QueryKV{
-							mock_prototool.NewQueryKV(queryParamName, queryParamValue),
-						},
-					},
-					Extra:         extra,
-					ContentLength: &contentLength,
-				},
-			},
-		},
-		&grpctool.HttpRequest{
-			Message: &grpctool.HttpRequest_Data_{
-				Data: &grpctool.HttpRequest_Data{
-					Data: []byte(requestPayload),
-				},
-			},
-		},
-		&grpctool.HttpRequest{
-			Message: &grpctool.HttpRequest_Trailer_{
-				Trailer: &grpctool.HttpRequest_Trailer{},
-			},
-		},
-	)
-	recv := mockRecvStream(mrClient, expectWebSocketHeaders,
-		&grpctool.HttpResponse{
-			Message: &grpctool.HttpResponse_Header_{
-				Header: &grpctool.HttpResponse_Header{
-					Response: &prototool.HttpResponse{
-						StatusCode: http.StatusOK,
-						Status:     http.StatusText(http.StatusOK),
-						Header: []*prototool.HeaderKV{
-							mock_prototool.NewHeaderKV("Resp-Header", "a1", "a2"),
-							mock_prototool.NewHeaderKV("Content-Type", "application/json; encoding=utf-8"),
-							mock_prototool.NewHeaderKV("Date", "NOW!"),
-							// These headers are CORS headers and are being removed by the proxy
-							mock_prototool.NewHeaderKV(httpz.AccessControlMaxAgeHeader, "42"),
-							mock_prototool.NewHeaderKV(httpz.SetCookieHeader, "key=val"),
-						},
+	reqHeader := &grpctool.HttpRequest{
+		Message: &grpctool.HttpRequest_Header_{
+			Header: &grpctool.HttpRequest_Header{
+				Request: &prototool.HttpRequest{
+					Method:  http.MethodPost,
+					Header:  sendMockHeaders,
+					UrlPath: requestPath,
+					Query: []*prototool.QueryKV{
+						mock_prototool.NewQueryKV(queryParamName, queryParamValue),
 					},
 				},
+				Extra:         extra,
+				ContentLength: &contentLength,
 			},
 		},
-		&grpctool.HttpResponse{
-			Message: &grpctool.HttpResponse_Data_{
-				Data: &grpctool.HttpResponse_Data{
-					Data: []byte(responsePayload),
+	}
+	reqData := &grpctool.HttpRequest{
+		Message: &grpctool.HttpRequest_Data_{
+			Data: &grpctool.HttpRequest_Data{
+				Data: []byte(requestPayload),
+			},
+		},
+	}
+	reqTrailer := &grpctool.HttpRequest{
+		Message: &grpctool.HttpRequest_Trailer_{
+			Trailer: &grpctool.HttpRequest_Trailer{},
+		},
+	}
+	calls := []any{
+		k8sClient.EXPECT().
+			MakeRequest(gomock.Any()).
+			Return(mrClient, nil),
+		mrClient.EXPECT().
+			Send(matcher.ProtoEq(t, reqHeader, mock_prototool.Equate())),
+		mrClient.EXPECT().
+			Send(matcher.ProtoEq(t, reqData, mock_prototool.Equate())),
+		mrClient.EXPECT().
+			Send(matcher.ProtoEq(t, reqTrailer, mock_prototool.Equate())),
+	}
+	respHeader := &grpctool.HttpResponse{
+		Message: &grpctool.HttpResponse_Header_{
+			Header: &grpctool.HttpResponse_Header{
+				Response: &prototool.HttpResponse{
+					StatusCode: http.StatusOK, // respond with 200 even for an upgrade request
+					Status:     http.StatusText(http.StatusOK),
+					Header: []*prototool.HeaderKV{
+						mock_prototool.NewHeaderKV("Resp-Header", "a1", "a2"),
+						mock_prototool.NewHeaderKV("Content-Type", "application/json; encoding=utf-8"),
+						mock_prototool.NewHeaderKV("Date", "NOW!"),
+						// These headers are CORS headers and are being removed by the proxy
+						mock_prototool.NewHeaderKV(httpz.AccessControlMaxAgeHeader, "42"),
+						mock_prototool.NewHeaderKV(httpz.SetCookieHeader, "key=val"),
+					},
 				},
 			},
 		},
-		&grpctool.HttpResponse{
-			Message: &grpctool.HttpResponse_Trailer_{
-				Trailer: &grpctool.HttpResponse_Trailer{},
+	}
+	respData := &grpctool.HttpResponse{
+		Message: &grpctool.HttpResponse_Data_{
+			Data: &grpctool.HttpResponse_Data{
+				Data: []byte(responsePayload),
 			},
 		},
-	)
-	calls := []any{mrCall}
-	calls = append(calls, send...)
-	calls = append(calls, recv...)
+	}
+	respTrailer := &grpctool.HttpResponse{
+		Message: &grpctool.HttpResponse_Trailer_{
+			Trailer: &grpctool.HttpResponse_Trailer{},
+		},
+	}
+	if expectWebSocketHeaders {
+		calls = append(calls,
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respHeader)),
+			mrClient.EXPECT().
+				CloseSend(),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respData)),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respTrailer)),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Return(io.EOF),
+		)
+	} else {
+		calls = append(calls,
+			mrClient.EXPECT().
+				CloseSend(),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respHeader)),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respData)),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Do(testhelpers.RecvMsg(respTrailer)),
+			mrClient.EXPECT().
+				RecvMsg(gomock.Any()).
+				Return(io.EOF),
+		)
+	}
 	gomock.InOrder(calls...)
 
 	req.Header.Set("Req-Header", "x1")
@@ -1496,26 +1536,6 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,
 		mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker
-}
-
-func mockRecvStream(server *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, isUpgrade bool, msgs ...proto.Message) []any {
-	res := make([]any, 0, len(msgs)+1)
-	for _, msg := range msgs {
-		call := server.EXPECT().
-			RecvMsg(gomock.Any()).
-			Do(testhelpers.RecvMsg(msg))
-		res = append(res, call)
-	}
-	if isUpgrade {
-		res = append(
-			res,
-			server.EXPECT().CloseSend(),
-			server.EXPECT().RecvMsg(gomock.Any()).Return(io.EOF),
-		)
-	} else {
-		res = append(res, server.EXPECT().RecvMsg(gomock.Any()).Return(io.EOF))
-	}
-	return res
 }
 
 func mockSendStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, isUpgrade bool, msgs ...*grpctool.HttpRequest) []any {

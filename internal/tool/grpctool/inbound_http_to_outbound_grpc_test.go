@@ -379,6 +379,8 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 					},
 				},
 			})),
+		mrClient.EXPECT().
+			CloseSend(),
 		w.EXPECT().
 			Header().
 			Return(wh),
@@ -397,8 +399,6 @@ func TestHTTP2GRPC_ServerRefusesToUpgrade(t *testing.T) {
 					Trailer: &grpctool.HttpResponse_Trailer{},
 				},
 			})),
-		mrClient.EXPECT().
-			CloseSend(),
 		mrClient.EXPECT().
 			RecvMsg(gomock.Any()).
 			Return(io.EOF),
