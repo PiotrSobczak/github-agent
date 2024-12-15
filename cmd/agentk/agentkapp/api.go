@@ -124,7 +124,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, path string, config *modagent.GitLabRequestConfig) (retErr error) {
 	var body io.ReadCloser
 	if config.Body != nil {
-		body = &onceReadCloser{
+		body = &ioz.OnceReadCloser{
 			ReadCloser: config.Body,
 		}
 		defer errz.SafeClose(body, &retErr)
@@ -284,19 +284,4 @@ func (v *valueOrError[T]) Wait() (T, error) {
 		v.locker.Wait()
 	}
 	return v.value, v.err
-}
-
-type onceReadCloser struct {
-	io.ReadCloser
-	once     sync.Once
-	closeErr error
-}
-
-func (oc *onceReadCloser) Close() error {
-	oc.once.Do(oc.close)
-	return oc.closeErr
-}
-
-func (oc *onceReadCloser) close() {
-	oc.closeErr = oc.ReadCloser.Close()
 }

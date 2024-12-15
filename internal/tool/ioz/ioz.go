@@ -9,6 +9,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"sync"
 
 	"google.golang.org/grpc/mem"
 )
@@ -151,4 +152,19 @@ func (c *CancelingReadCloser) Close() error {
 	err := c.ReadCloser.Close()
 	c.Cancel()
 	return err
+}
+
+type OnceReadCloser struct {
+	io.ReadCloser
+	once     sync.Once
+	closeErr error
+}
+
+func (oc *OnceReadCloser) Close() error {
+	oc.once.Do(oc.close)
+	return oc.closeErr
+}
+
+func (oc *OnceReadCloser) close() {
+	oc.closeErr = oc.ReadCloser.Close()
 }
