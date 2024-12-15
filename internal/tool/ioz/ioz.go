@@ -1,6 +1,7 @@
 package ioz
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
@@ -136,4 +137,18 @@ func ReadAllFunc(r io.Reader, f func([]byte) error) error {
 	bs.Free()
 	defer data.Free()
 	return f(data.ReadOnlyData())
+}
+
+type CancelingReadCloser struct {
+	io.ReadCloser
+	Cancel context.CancelFunc
+}
+
+func (c *CancelingReadCloser) Close() error {
+	// First close the pipe, then cancel the context.
+	// Doing it the other way around can result in another goroutine calling CloseWithError() with the
+	// cancellation error (if ReadCloser is a io.Pipe() used across goroutines).
+	err := c.ReadCloser.Close()
+	c.Cancel()
+	return err
 }

@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
@@ -91,9 +92,9 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 					Status:     header.Response.Status,
 					StatusCode: header.Response.StatusCode,
 					Header:     header.Response.HTTPHeader(),
-					Body: cancelingReadCloser{
+					Body: &ioz.CancelingReadCloser{
 						ReadCloser: pr,
-						cancel:     cancel,
+						Cancel:     cancel,
 					},
 				})
 				return nil
@@ -229,20 +230,6 @@ func handleProcessingError(ctx context.Context, log *slog.Logger, msg string, er
 		// don't add logz.TraceIdFromContext(ctx) here as it's been added to the logger already
 		log.Error(msg, slogAttrs...)
 	}
-}
-
-type cancelingReadCloser struct {
-	io.ReadCloser
-	cancel context.CancelFunc
-}
-
-func (c cancelingReadCloser) Close() error {
-	// First close the pipe, then cancel the context.
-	// Doing it the other way around can result in another goroutine calling CloseWithError() with the
-	// cancellation error.
-	err := c.ReadCloser.Close()
-	c.cancel()
-	return err
 }
 
 // valueOrError holds a value or an error. The first value/error is persisted, rest are discarded.
