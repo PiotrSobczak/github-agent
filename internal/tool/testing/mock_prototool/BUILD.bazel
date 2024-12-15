@@ -8,8 +8,10 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/prototool",
+        "//internal/tool/testing/matcher",
         "@com_github_google_go_cmp//cmp",
         "@com_github_google_go_cmp//cmp/cmpopts",
         "@org_golang_google_protobuf//testing/protocmp",
+        "@org_uber_go_mock//gomock",
     ],
 )

@@ -15,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
@@ -749,7 +748,7 @@ func mockSendStream(t *testing.T, server *mock_rpc.MockInboundGRPCToOutboundHTTP
 	res := make([]any, 0, len(msgs))
 	for _, msg := range msgs {
 		call := server.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
+			Send(mock_prototool.ProtoEq(t, msg))
 		res = append(res, call)
 	}
 	return res

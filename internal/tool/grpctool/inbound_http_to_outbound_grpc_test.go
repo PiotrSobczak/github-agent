@@ -620,7 +620,7 @@ func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKuber
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
+			Send(mock_prototool.ProtoEq(t, msg))
 		res = append(res, call)
 	}
 	if close {

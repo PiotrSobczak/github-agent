@@ -1252,11 +1252,11 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 			MakeRequest(gomock.Any()).
 			Return(mrClient, nil),
 		mrClient.EXPECT().
-			Send(matcher.ProtoEq(t, reqHeader, mock_prototool.Equate())),
+			Send(mock_prototool.ProtoEq(t, reqHeader)),
 		mrClient.EXPECT().
-			Send(matcher.ProtoEq(t, reqData, mock_prototool.Equate())),
+			Send(mock_prototool.ProtoEq(t, reqData)),
 		mrClient.EXPECT().
-			Send(matcher.ProtoEq(t, reqTrailer, mock_prototool.Equate())),
+			Send(mock_prototool.ProtoEq(t, reqTrailer)),
 	}
 	respHeader := &grpctool.HttpResponse{
 		Message: &grpctool.HttpResponse_Header_{
@@ -1542,7 +1542,7 @@ func mockSendStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
-			Send(matcher.ProtoEq(t, msg, mock_prototool.Equate()))
+			Send(mock_prototool.ProtoEq(t, msg))
 		res = append(res, call)
 	}
 	if !isUpgrade {
