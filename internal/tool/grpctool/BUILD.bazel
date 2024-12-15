@@ -22,6 +22,7 @@ go_library(
         "grpctool.pb.go",
         "grpctool_extra.go",
         "header_metadata.go",
+        "http_roundtripper_to_outbound_grpc.go",
         "http_stream_vititors.go",
         "http_to_outbound_grpc.go",
         "inbound_grpc_to_outbound_http.go",
