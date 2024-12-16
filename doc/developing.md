@@ -342,3 +342,12 @@ MR: https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_reque
 
 The changelog will be compiled and committed by the
 GitLab [release-tools](https://gitlab.com/gitlab-org/release-tools).
+
+## Making `proto` changes
+
+Making changes to `.proto` files requires regenerating configuration files. To do this, make the necessary changes to the target `.proto` file(s), then run `make regenerate-proto`. This is necessary for the changes to apply.
+
+### Configuration changes (agentcfg)
+
+If you need to make changes to the configuration structure (e.g. adding new configuration options) this requires changing `pkg/agentcfg/agentcfg.proto`.
+Once these changes are made, follow the [making proto changes section](#making-proto-changes).
