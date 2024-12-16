@@ -287,23 +287,6 @@ agentk:image:tag:
          make release-tag
       fi
 
-agentk:image:commit:
-  stage: deploy
-  extends:
-    - .bazel:base
-    - .cosign:setup
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - changes:
-        - .gitlab/.gitlab-ci.yml
-        - Makefile
-    - when: manual
-      allow_failure: true
-  script:
-    - *configure_registry_access
-    - make release-commit
-
 agentk:fips-image:tag:
   extends:
     - .fips:base
@@ -324,36 +307,6 @@ agentk:fips-image:tag:manifest:
     - if: $CI_COMMIT_TAG
   script:
     - make release-tag-fips-manifest
-
-agentk:fips-image:commit:
-  extends:
-    - .fips:base
-    - .fips:platform-matrix
-    - .cosign:setup
-  stage: deploy
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - changes:
-        - .gitlab/.gitlab-ci.yml
-        - Makefile
-        - build/agentk.fips.Dockerfile
-    - when: manual
-      allow_failure: true
-  script:
-    - make release-fips-commit
-
-agentk:fips-image:commit:manifest:
-  extends:
-    - .fips:base
-  stage: deploy
-  needs: ["agentk:fips-image:commit"]
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - when: on_success
-  script:
-    - make release-fips-commit-manifest
 
 gem:publish:
   stage: deploy

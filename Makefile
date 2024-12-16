@@ -234,28 +234,6 @@ release-tag-fips-manifest: ## Release the image manifest file for the agentk FIP
 		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
 	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
 
-# Build and push all docker images tagged with as the current commit.
-# This only works on a linux machine
-.PHONY: release-commit
-release-commit: ## Release the agentk images (regular and debug) for a commit
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)' | xargs cosign sign
-
-.PHONY: release-fips-commit
-release-fips-commit: ## Release the agentk FIPS image for a commit
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' .
-	docker push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)'
-	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' | xargs cosign sign
-
-.PHONY: release-fips-commit-manifest
-release-fips-commit-manifest: ## Release the image manifest file for the agentk FIPS images for a commit
-	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-amd64' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-arm64'
-	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)'
-
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 .PHONY: gdk-install
 gdk-install: ## Install KAS for GDK
