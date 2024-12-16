@@ -15,7 +15,7 @@ import (
 // See https://github.com/uber-go/mock/issues/64.
 type GitalyAPI interface {
 	GetTreeEntries(*gitalypb.GetTreeEntriesRequest, grpc.ServerStreamingServer[gitalypb.GetTreeEntriesResponse]) error
-	FindCommit(context.Context, *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error)
+	LastCommitForPath(context.Context, *gitalypb.LastCommitForPathRequest) (*gitalypb.LastCommitForPathResponse, error)
 	TreeEntry(*gitalypb.TreeEntryRequest, grpc.ServerStreamingServer[gitalypb.TreeEntryResponse]) error
 }
 

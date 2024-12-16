@@ -58,8 +58,8 @@ func (s *integrationSuite) setupGitalyMocksForAgentConfig(cfg *agentcfg.Configur
 	s.Require().NoError(err)
 
 	s.gitalyM.EXPECT().
-		FindCommit(gomock.Any(), gomock.Any()).
-		Return(&gitalypb.FindCommitResponse{
+		LastCommitForPath(gomock.Any(), gomock.Any()).
+		Return(&gitalypb.LastCommitForPathResponse{
 			Commit: &gitalypb.GitCommit{
 				Id: "rev1",
 			},
@@ -85,8 +85,8 @@ func (s *commitServiceServer) GetTreeEntries(req *gitalypb.GetTreeEntriesRequest
 	return s.mock.GetTreeEntries(req, srv)
 }
 
-func (s *commitServiceServer) FindCommit(ctx context.Context, req *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error) {
-	return s.mock.FindCommit(ctx, req)
+func (s *commitServiceServer) LastCommitForPath(ctx context.Context, req *gitalypb.LastCommitForPathRequest) (*gitalypb.LastCommitForPathResponse, error) {
+	return s.mock.LastCommitForPath(ctx, req)
 }
 
 func (s *commitServiceServer) TreeEntry(req *gitalypb.TreeEntryRequest, server gitalypb.CommitService_TreeEntryServer) error {
