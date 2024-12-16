@@ -118,7 +118,7 @@ type webSocketTokenResponse struct {
 type kubernetesAPIProxy struct {
 	log                      *slog.Logger
 	api                      modserver.API
-	agentConnPool            func(agentID int64) rpc.KubernetesApiClient
+	makeRequest              func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
 	gitLabClient             gitlab.ClientInterface
 	allowedOriginURLs        []string
 	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
@@ -347,7 +347,7 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 			},
 		},
 		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
-			return p.agentConnPool(agentID).MakeRequest(ctx)
+			return p.makeRequest(ctx, agentID)
 		},
 		WriteErrorResponse: p.writeErrorResponse(log, agentID, w, r),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,

@@ -1471,8 +1471,8 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	p := kubernetesAPIProxy{
 		log: testlogger.New(t),
 		api: mockAPI,
-		agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
-			return k8sClient
+		makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
+			return k8sClient.MakeRequest(ctx)
 		},
 		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
 		allowedOriginURLs: []string{"kas.gitlab.example.com"},
