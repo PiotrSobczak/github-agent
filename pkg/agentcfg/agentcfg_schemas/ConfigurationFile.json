@@ -588,6 +588,9 @@
                 },
                 "memory": {
                     "type": "string"
+                },
+                "ephemeral_storage": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,

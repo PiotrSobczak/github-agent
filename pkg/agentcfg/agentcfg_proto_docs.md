@@ -500,6 +500,7 @@ Note that we use integers instead of duration fields for time values, to match t
 | ----- | ---- | ----- | ----------- |
 | cpu | [string](#string) |  |  |
 | memory | [string](#string) |  |  |
+| ephemeral_storage | [string](#string) |  |  |
 
 
 

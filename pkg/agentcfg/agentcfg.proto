@@ -235,6 +235,7 @@ message TrivyK8sWrapperImage {
 message Resource {
   string cpu = 1 [json_name = "cpu"];
   string memory = 2 [json_name = "memory"];
+  string ephemeral_storage = 3 [json_name = "ephemeral_storage"];
 }
 
 // ConfigurationFile represents user-facing configuration file.
