@@ -21,8 +21,6 @@ AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)-debug
 AGENTK_FIPS_IMAGE_REPO = $(CI_REGISTRY_IMAGE)/agentk-fips
 AGENTK_FIPS_IMAGE_TAG = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_VERSION)
 AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
-AGENTK_FIPS_STABLE_IMAGE_TAG = $(AGENTK_FIPS_IMAGE_REPO):stable
-AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
 AGENTK_FIPS_IMAGE_TAG_COMMIT = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)
 AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)-$(ARCH)
 
@@ -207,30 +205,6 @@ release-stable: ## Release the agentk images (regular and debug) with the stable
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)'
 	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_VERSION)' | xargs cosign sign
 	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)' | xargs cosign sign
-
-# Build and push all FIPS docker images tagged with the tag on the current commit and as "stable".
-# This only works on a linux machine
-# Set ARCH to the desired CPU architecture.
-# Set CI_REGISTRY_IMAGE to the desired container image name.
-# Set BUILDER_IMAGE to the image to be used for building the agentk binary.
-.PHONY: release-tag-and-stable-fips
-release-tag-and-stable-fips: ## Release the agentk FIPS image with the tag version and as table
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
-	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
-	docker push '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)'
-	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' | xargs cosign sign
-	crane digest --full-ref '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' | xargs cosign sign
-
-.PHONY: release-tag-and-stable-fips-manifest
-release-tag-and-stable-fips-manifest: ## Release the image manifest file for the agentk FIPS images
-	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG)' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-amd64' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
-	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
-	docker manifest create '$(AGENTK_FIPS_STABLE_IMAGE_TAG)' \
-		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-amd64' \
-		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-arm64'
-	docker manifest push '$(AGENTK_FIPS_STABLE_IMAGE_TAG)'
 
 # Build and push all docker images tagged with the tag on the current commit.
 # This only works on a linux machine
