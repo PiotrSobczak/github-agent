@@ -11,8 +11,6 @@ BUILD_GIT_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
 
 AGENTK_IMAGE_TAG_VERSION = $(BUILD_VERSION)
 AGENTK_IMAGE_TAG_DEBUG_VERSION = $(BUILD_VERSION)-debug
-AGENTK_IMAGE_TAG_LATEST_VERSION := latest
-AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION := latest-debug
 AGENTK_IMAGE_TAG_STABLE_VERSION := stable
 AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION := stable-debug
 AGENTK_IMAGE_TAG_COMMIT_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)
@@ -185,16 +183,6 @@ internal-ensure-ci-commit-sha-env-var:
 ifndef CI_COMMIT_SHA
 	$(error CI_COMMIT_SHA is required, please set it)
 endif
-
-# Build and push all docker images tagged as "latest".
-# This only works on a linux machine
-# Flags are for oci_push rule. Docs https://docs.aspect.build/rules/rules_oci/docs/push.
-.PHONY: release-latest
-release-latest: ## Release the agentk images (regular and debug) with the latest tag
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)' | xargs cosign sign
 
 # Build and push all docker images tagged as "stable".
 # This only works on a linux machine
