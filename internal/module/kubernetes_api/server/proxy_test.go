@@ -643,11 +643,11 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
+			_, mrClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configCIAccessGitLabHandler(t, tc.config, tc.env))
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, k8sClient, client, req, requestCount, true, false)
+			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
 		})
 	}
 }
@@ -663,11 +663,11 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 		setExpectedSessionCookieParamsInHeader(req)
 	}
 
-	_, k8sClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
+	_, mrClient, client, req, requestCount, mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, k8sClient, client, req, requestCount, true, false)
+	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, mrClient, client, req, requestCount, true, false)
 }
 
 func TestProxy_UserAccessHappyPath(t *testing.T) {
@@ -755,11 +755,11 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 					Id:       testhelpers.UserID,
 					Username: "testuser",
 				}
-				_, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configUserAccessGitLabHandler(t, tc.auth))
+				_, mrClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, tc.urlPathPrefix, configUserAccessGitLabHandler(t, tc.auth))
 				mockUserAccessRequestCounter.EXPECT().Inc()
 				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 				mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, k8sClient, client, req, requestCount, false, false)
+				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, mrClient, client, req, requestCount, false, false)
 			})
 		}
 	}
@@ -913,17 +913,13 @@ func TestProxy_StatusResponses(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			api, k8sClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, "/", tc.handler(t))
+			api, mrClient, client, req, requestCount, _, _, _, mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker, _, _, _ := setupProxyWithHandler(t, "/", tc.handler(t))
 			mockUserAccessRequestCounter.EXPECT().Inc()
 			mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 			requestCount.EXPECT().Inc()
 			api.EXPECT().
 				HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), matcher.ErrorEq(tc.expectedErr), fieldz.AgentID(testhelpers.AgentID))
-			mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
-			mrCall := k8sClient.EXPECT().
-				MakeRequest(gomock.Any()).
-				Return(mrClient, nil)
 			contentLength := int64(len(requestPayload))
 			send := mockSendStream(t, mrClient, false,
 				&grpctool.HttpRequest{
@@ -956,7 +952,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 						},
 					},
 				}))
-			calls := []any{mrCall}
+			var calls []any
 			calls = append(calls, send...)
 			calls = append(calls, recv)
 			gomock.InOrder(calls...)
@@ -1098,11 +1094,11 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 				Id:       testhelpers.UserID,
 				Username: "testuser",
 			}
-			_, k8sClient, client, req, requestCount, _, _, _, _, _, _, mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker := setupProxyWithHandler(t, tc.urlPathPrefix, configPersonalAccessTokenAccessGitLabHandler(t, tc.auth))
+			_, mrClient, client, req, requestCount, _, _, _, _, _, _, mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker := setupProxyWithHandler(t, tc.urlPathPrefix, configPersonalAccessTokenAccessGitLabHandler(t, tc.auth))
 			mockPatAccessRequestCounter.EXPECT().Inc()
 			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
 			mockPatAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, k8sClient, client, req, requestCount, true, false)
+			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
 		})
 	}
 }
@@ -1148,7 +1144,7 @@ func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			_, k8sClient, client, req, requestCount, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
+			_, mrClient, client, req, requestCount, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
 				t.Fatal("not expecting any GitLab API calls")
 			})
 			var expectedExtra *rpc.HeaderExtra
@@ -1160,7 +1156,7 @@ func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 				r.Header[httpz.ConnectionHeader] = []string{"Upgrade"}
 				r.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
 				r.Header[httpz.SecWebSocketProtocolHeader] = []string{et}
-			}, expectedExtra, k8sClient, client, req, requestCount, false, true)
+			}, expectedExtra, mrClient, client, req, requestCount, false, true)
 		})
 	}
 }
@@ -1192,11 +1188,10 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 }
 
 func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra,
-	k8sClient *mock_kubernetes_api.MockKubernetesApiClient, client *http.Client, req *http.Request,
+	mrClient *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, client *http.Client, req *http.Request,
 	requestCount *mock_usage_metrics.MockCounter, expectSetCookie, expectWebSocketHeaders bool) {
 	prepareRequest(req)
 	requestCount.EXPECT().Inc()
-	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
 	var extra *anypb.Any
 	if expectedExtra != nil {
 		var err error
@@ -1248,9 +1243,6 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		},
 	}
 	calls := []any{
-		k8sClient.EXPECT().
-			MakeRequest(gomock.Any()).
-			Return(mrClient, nil),
 		mrClient.EXPECT().
 			Send(mock_prototool.ProtoEq(t, reqHeader)),
 		mrClient.EXPECT().
@@ -1395,10 +1387,11 @@ func assertToken(t *testing.T, r *http.Request) bool {
 }
 
 func setupProxy(t *testing.T) (
-	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
+	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *http.Client, *http.Request,
+	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface) {
 	return setupProxyWithHandler(t, "/", configCIAccessGitLabHandler(t, nil, nil))
 }
 
@@ -1442,13 +1435,14 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 }
 
 func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http.ResponseWriter, *http.Request)) (
-	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApiClient, *http.Client, *http.Request, *mock_usage_metrics.MockCounter,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface,
-	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter, *mock_event_tracker.MockEventsInterface) {
+	*mock_modserver.MockAPI, *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, *http.Client, *http.Request,
+	*mock_usage_metrics.MockCounter, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface, *mock_usage_metrics.MockCounter, *mock_usage_metrics.MockUniqueCounter,
+	*mock_event_tracker.MockEventsInterface) {
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
-	k8sClient := mock_kubernetes_api.NewMockKubernetesApiClient(ctrl)
+	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(gomock.NewController(t))
 	requestCount := mock_usage_metrics.NewMockCounter(ctrl)
 	mockCIAccessRequestCounter := mock_usage_metrics.NewMockCounter(ctrl)
 	mockCIAccessAgentsCounter := mock_usage_metrics.NewMockUniqueCounter(ctrl)
@@ -1471,8 +1465,8 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	p := kubernetesAPIProxy{
 		log: testlogger.New(t),
 		api: mockAPI,
-		agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
-			return k8sClient
+		makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
+			return mrClient, nil
 		},
 		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
 		allowedOriginURLs: []string{"kas.gitlab.example.com"},
@@ -1532,7 +1526,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	require.NoError(t, err)
 	req.Header.Set(httpz.OriginHeader, "kas.gitlab.example.com")
 	req.Header.Set(mock_prototool.ValidHeaderName(), mock_prototool.ValidHeaderValue())
-	return mockAPI, k8sClient, client, req, requestCount,
+	return mockAPI, mrClient, client, req, requestCount,
 		mockCIAccessRequestCounter, mockCIAccessAgentsCounter, mockCIAccessEventTracker,
 		mockUserAccessRequestCounter, mockUserAccessAgentsCounter, mockUserAccessEventTracker,
 		mockPatAccessRequestCounter, mockPatAccessAgentsCounter, mockPatAccessEventTracker

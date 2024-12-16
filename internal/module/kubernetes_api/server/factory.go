@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
@@ -15,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/jwttool"
@@ -23,6 +25,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	"google.golang.org/grpc"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 )
@@ -124,8 +127,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		proxy: kubernetesAPIProxy{
 			log: config.Log,
 			api: config.API,
-			agentConnPool: func(agentID int64) rpc.KubernetesApiClient {
-				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID))
+			makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
+				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
+					MakeRequest(ctx, grpc.WaitForReady(true))
 			},
 			gitLabClient:      config.GitLabClient,
 			allowedOriginURLs: allowedOriginURLs,
