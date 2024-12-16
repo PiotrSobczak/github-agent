@@ -30,8 +30,10 @@ variables:
   # Agentk image properties
   AGENTK_IMAGE_REPO: $CI_REGISTRY/$CI_PROJECT_PATH
   AGENTK_IMAGE_NAME: agentk
+  AGENTK_FIPS_IMAGE_NAME: agentk-fips
   AGENTK_IMAGE_VERSION_FOR_CI: $CI_COMMIT_SHA
   AGENTK_IMAGE_TAG: $AGENTK_IMAGE_REPO/$AGENTK_IMAGE_NAME:$AGENTK_IMAGE_VERSION_FOR_CI
+  AGENTK_FIPS_IMAGE_TAG: $AGENTK_IMAGE_REPO/$AGENTK_FIPS_IMAGE_NAME:$AGENTK_IMAGE_VERSION_FOR_CI
 
 stages:
   - test
@@ -220,6 +222,21 @@ agentk:image:ci:build:
     - *configure_registry_access
     - make agentk-image-build-push-ci
 
+agentk:fips-image:ci:build:
+  extends:
+    - .fips:base
+    - .fips:platform-matrix
+    - .cosign:setup
+  script:
+    - make agentk-fips-image-build-push-ci
+
+agentk:fips-image:manifest:ci:build:
+  extends:
+    - .fips:base
+  needs: ['agentk:fips-image:ci:build']
+  script:
+    - make agentk-fips-image-manifest-build-push-ci
+
 # You can override the included template(s) by including variable overrides
 # See https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
 # Note that environment variables can be set in several places
@@ -392,7 +409,7 @@ appsec_container_scanning:
   tags:
     - saas-linux-medium-amd64
   script:
-    - images="$AGENTK_IMAGE_TAG,$CI_REGISTRY_IMAGE/agentk-fips:stable"
+    - images="$AGENTK_IMAGE_TAG,$AGENTK_FIPS_IMAGE_NAME"
     - echo "Scanning $images"
     - /run/appsec-container-scan "$images" > gl-container-scanning-report.json
   artifacts:
@@ -402,6 +419,9 @@ appsec_container_scanning:
     # Skip on forks, because external contributors can't run this pipeline
     - if: $CONTAINER_SCAN_PIPELINE_TRIGGER_TOKEN
       allow_failure: true
+  needs:
+    - agentk:image:ci:build
+    - agentk:fips-image:manifest:ci:build
 
 build-package-and-qa:
   stage: test

@@ -18,12 +18,13 @@ AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION := stable-debug
 AGENTK_IMAGE_TAG_COMMIT_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)
 AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)-debug
 
-AGENTK_FIPS_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_VERSION)
+AGENTK_FIPS_IMAGE_REPO = $(CI_REGISTRY_IMAGE)/agentk-fips
+AGENTK_FIPS_IMAGE_TAG = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_VERSION)
 AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
-AGENTK_FIPS_STABLE_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
+AGENTK_FIPS_STABLE_IMAGE_TAG = $(AGENTK_FIPS_IMAGE_REPO):stable
 AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
-AGENTK_FIPS_IMAGE_TAG_COMMIT = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)
-AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)-$(ARCH)
+AGENTK_FIPS_IMAGE_TAG_COMMIT = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)
+AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH = $(AGENTK_FIPS_IMAGE_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)-$(ARCH)
 
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(BUILD_VERSION)"
 LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef=$(BUILD_GIT_REF)"
@@ -167,6 +168,19 @@ agentk-image-build-push-ci: internal-ensure-ci-commit-sha-env-var ## Build and P
 	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(CI_COMMIT_SHA)'
 	crane digest --full-ref '$(OCI_REPO):$(CI_COMMIT_SHA)' | xargs cosign sign
 	crane digest --full-ref '$(OCI_REPO):$(CI_COMMIT_SHA)' | xargs cosign sign
+
+.PHONY: agentk-fips-image-build-push-ci
+agentk-fips-image-build-push-ci: ## Build and Push agentk FIPS image for use during CI (requires CI_COMMIT_SHA variable)
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)-$(ARCH)' .
+	docker push '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)-$(ARCH)'
+	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)-$(ARCH)' | xargs cosign sign
+
+.PHONY: agentk-fips-image-manifest-build-push-ci
+agentk-fips-image-manifest-build-push-ci: ## Build and Push agentk FIPS image for use during CI (requires CI_COMMIT_SHA variable)
+	docker manifest create '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)' \
+		--amend '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)-amd64' \
+		--amend '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)-arm64'
+	docker manifest push '$(AGENTK_FIPS_IMAGE_REPO):$(CI_COMMIT_SHA)'
 
 .PHONY: internal-ensure-ci-commit-sha-env-var
 internal-ensure-ci-commit-sha-env-var:
