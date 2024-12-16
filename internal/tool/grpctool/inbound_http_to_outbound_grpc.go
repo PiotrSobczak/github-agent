@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -120,30 +119,15 @@ func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutbound(outboundClient HTTPReq
 	return x.HTTP2GRPC.PipeInboundToOutbound(outboundClient, &rx, headerExtra)
 }
 
-func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool, int32, *ErrResp) {
+func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPRequestClient, w http.ResponseWriter, isUpgrade bool) (bool /* headerWritten */, int32, *ErrResp) {
 	wr := &rw2rw{
-		w:            w,
-		mergeHeaders: x.MergeHeaders,
+		w:              w,
+		outboundClient: outboundClient,
+		mergeHeaders:   x.MergeHeaders,
+		isUpgrade:      isUpgrade,
 	}
-	return x.HTTP2GRPC.PipeOutboundToInbound(outboundClient, wr, func(statusCode int32, trailer *HttpResponse_Trailer) error {
-		if !isUpgrade { // client didn't request a connection upgrade
-			return nil
-		}
-		if statusCode != http.StatusSwitchingProtocols {
-			// We were trying to upgrade but the server doesn't want to switch protocols.
-			// Hence, we need to close the outbound client stream as we are not going to be sending
-			// any traffic via the upgraded connection.
-			// This would allow server to finish reading from the incoming stream and unblock.
-			// Then the server would return, closing the stream we are reading here - this visitor will unblock.
-			err := outboundClient.CloseSend()
-			if err != nil {
-				return fmt.Errorf("failed to send close frame: %w", err)
-			}
-			return nil
-		}
-		// Successful upgrade.
-		return EarlyExitError
-	})
+	eResp := x.HTTP2GRPC.PipeOutboundToInbound(outboundClient, wr) // keep it on a separate line as we are reading the fields below.
+	return wr.headerWritten, wr.responseStatusCode, eResp
 }
 
 func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter,
@@ -177,7 +161,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 	}
 	p := InboundStreamToOutboundStream{
 		PipeInboundToOutbound: func() error {
-			in2outErr := x.pipeInboundToOutboundUpgraded(outboundClient, r)
+			in2outErr := x.HTTP2GRPC.PipeInboundToOutboundUpgraded(outboundClient, r)
 			if in2outErr != nil {
 				// Hijacked connections do not cancel the request context when they break.
 				// See https://github.com/golang/go/blob/go1.23.1/src/net/http/server.go#L203-L205.
@@ -187,70 +171,12 @@ func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRe
 			return in2outErr
 		},
 		PipeOutboundToInbound: func() error {
-			return x.pipeOutboundToInboundUpgraded(outboundClient, conn)
+			return x.HTTP2GRPC.PipeOutboundToInboundUpgraded(outboundClient, conn)
 		},
 	}
 	err = p.Pipe()
 	if err != nil {
 		return x.HTTP2GRPC.HandleIOError("failed to pipe upgraded connection streams", err)
-	}
-	return nil
-}
-
-func (x *InboundHTTPToOutboundGRPC) pipeInboundToOutboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Reader) error {
-	bp := memz.Get32k()
-	defer memz.Put32k(bp)
-	buffer := *bp
-	for {
-		n, readErr := inboundStream.Read(buffer)
-		if n > 0 { // handle n>0 before readErr != nil to ensure any consumed data gets forwarded
-			sendErr := outboundClient.Send(&HttpRequest{
-				Message: &HttpRequest_UpgradeData_{
-					UpgradeData: &HttpRequest_UpgradeData{
-						Data: buffer[:n],
-					},
-				},
-			})
-			if sendErr != nil {
-				if readErr == io.EOF {
-					return nil // the other goroutine will receive the error in RecvMsg()
-				}
-				return fmt.Errorf("Send(HttpRequest_UpgradeData): %w", sendErr)
-			}
-		}
-		if readErr != nil {
-			if readErr == io.EOF {
-				break
-			}
-			// There is likely a connection problem so the client will likely not receive this
-			return fmt.Errorf("read failed: %w", readErr)
-		}
-	}
-	err := outboundClient.CloseSend()
-	if err != nil {
-		return fmt.Errorf("failed to send close frame: %w", err)
-	}
-	return nil
-}
-
-func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInboundUpgraded(outboundClient HTTPRequestClient, inboundStream io.Writer) error {
-	var writeFailed bool
-	err := HTTPResponseStreamVisitor().Visit(outboundClient,
-		WithStartState(HTTPResponseTrailerFieldNumber),
-		WithCallback(HTTPResponseUpgradeDataFieldNumber, func(data *HttpResponse_UpgradeData) error {
-			_, err := inboundStream.Write(data.Data)
-			if err != nil {
-				writeFailed = true
-			}
-			return err
-		}),
-	)
-	if err != nil {
-		if writeFailed {
-			// there is likely a connection problem so the client will likely not receive this
-			return fmt.Errorf("failed to write upgraded HTTP response: %w", err)
-		}
-		return fmt.Errorf("failed to read upgraded gRPC response: %w", err)
 	}
 	return nil
 }
@@ -292,8 +218,12 @@ var (
 
 // rw2rw is a ResponseWriter -> http.ResponseWriter adapter.
 type rw2rw struct {
-	w            http.ResponseWriter
-	mergeHeaders MergeHeadersFunc
+	w                  http.ResponseWriter
+	outboundClient     HTTPRequestClient
+	mergeHeaders       MergeHeadersFunc
+	responseStatusCode int32
+	isUpgrade          bool
+	headerWritten      bool
 }
 
 func (r *rw2rw) Write(data []byte) (int, error) {
@@ -307,16 +237,38 @@ func (r *rw2rw) Write(data []byte) (int, error) {
 	return n, err
 }
 
-func (r *rw2rw) WriteHeader(statusCode int32, header http.Header) error {
+func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header) (bool, error) {
+	successfulUpgrade := false
+
+	if r.isUpgrade {
+		if statusCode == http.StatusSwitchingProtocols {
+			successfulUpgrade = true
+		} else {
+			// We were trying to upgrade but the server doesn't want to switch protocols.
+			// Hence, we need to close the outbound client stream as we are not going to be sending
+			// any traffic via the upgraded connection.
+			// This would allow server to finish reading from the incoming stream and unblock.
+			// Then the server would return, closing the stream the caller of this method is reading - that visitor will unblock.
+			err := r.outboundClient.CloseSend()
+			if err != nil {
+				return false, fmt.Errorf("failed to send close frame: %w", err)
+			}
+		}
+	}
+
 	cleanHeader(header)
 	r.mergeHeaders(header, r.w.Header())
 	r.w.WriteHeader(int(statusCode))
+	r.responseStatusCode = statusCode
+	r.headerWritten = true
+
 	// NOTE: the HTTP standard library doesn't no-op for a flush when WriteHeader() was already called with a 1xx status code
 	// and already flushed. This leads to the response being sent twice once with the correct status code and once with `200 OK`.
 	// Thus, we avoid flushing manually for all 1xx responses.
 	// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
+	var err error
 	if statusCode >= 200 {
-		return http.NewResponseController(r.w).Flush() //nolint:bodyclose
+		err = http.NewResponseController(r.w).Flush() //nolint:bodyclose
 	}
-	return nil
+	return successfulUpgrade, err
 }

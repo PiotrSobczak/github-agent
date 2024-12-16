@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
@@ -91,9 +92,9 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 					Status:     header.Response.Status,
 					StatusCode: header.Response.StatusCode,
 					Header:     header.Response.HTTPHeader(),
-					Body: cancelingReadCloser{
+					Body: &ioz.CancelingReadCloser{
 						ReadCloser: pr,
-						cancel:     cancel,
+						Cancel:     cancel,
 					},
 				})
 				return nil
@@ -123,7 +124,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, path string, config *modagent.GitLabRequestConfig) (retErr error) {
 	var body io.ReadCloser
 	if config.Body != nil {
-		body = &onceReadCloser{
+		body = &ioz.OnceReadCloser{
 			ReadCloser: config.Body,
 		}
 		defer errz.SafeClose(body, &retErr)
@@ -231,20 +232,6 @@ func handleProcessingError(ctx context.Context, log *slog.Logger, msg string, er
 	}
 }
 
-type cancelingReadCloser struct {
-	io.ReadCloser
-	cancel context.CancelFunc
-}
-
-func (c cancelingReadCloser) Close() error {
-	// First close the pipe, then cancel the context.
-	// Doing it the other way around can result in another goroutine calling CloseWithError() with the
-	// cancellation error.
-	err := c.ReadCloser.Close()
-	c.cancel()
-	return err
-}
-
 // valueOrError holds a value or an error. The first value/error is persisted, rest are discarded.
 // onError is a callback that is called on each SetError() invocation, regardless of whether a value or an error
 // has already been set.
@@ -297,19 +284,4 @@ func (v *valueOrError[T]) Wait() (T, error) {
 		v.locker.Wait()
 	}
 	return v.value, v.err
-}
-
-type onceReadCloser struct {
-	io.ReadCloser
-	once     sync.Once
-	closeErr error
-}
-
-func (oc *onceReadCloser) Close() error {
-	oc.once.Do(oc.close)
-	return oc.closeErr
-}
-
-func (oc *onceReadCloser) close() {
-	oc.closeErr = oc.ReadCloser.Close()
 }

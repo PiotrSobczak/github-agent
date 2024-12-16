@@ -3,10 +3,13 @@ package mock_prototool
 import (
 	"bytes"
 	"net/textproto"
+	"testing"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
+	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/testing/protocmp"
 )
 
@@ -21,6 +24,11 @@ func Equate() cmp.Option {
 		protocmp.SortRepeated(sortQueryKV),  // sort when *prototool.QueryKV is part of a proto message
 		cmpopts.SortSlices(sortQueryKV),     // sort when *prototool.QueryKV is not part of a proto message
 	}
+}
+
+// ProtoEq is like matcher.ProtoEq(..., ..., Equate()).
+func ProtoEq(t *testing.T, msg any, opts ...cmp.Option) gomock.Matcher {
+	return matcher.ProtoEq(t, msg, append(opts, Equate())...)
 }
 
 func sortHeaderKV(x, y *prototool.HeaderKV) bool {

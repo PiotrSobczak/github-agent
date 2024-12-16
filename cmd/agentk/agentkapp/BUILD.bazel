@@ -116,7 +116,6 @@ go_custom_test(
         "//internal/tool/grpctool",
         "//internal/tool/prototool",
         "//internal/tool/syncz",
-        "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_gitlab_access",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/mock_prototool",
