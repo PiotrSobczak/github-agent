@@ -43,45 +43,6 @@ func (m *MockGitalyAPI) EXPECT() *MockGitalyAPIMockRecorder {
 	return m.recorder
 }
 
-// FindCommit mocks base method.
-func (m *MockGitalyAPI) FindCommit(arg0 context.Context, arg1 *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FindCommit", arg0, arg1)
-	ret0, _ := ret[0].(*gitalypb.FindCommitResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// FindCommit indicates an expected call of FindCommit.
-func (mr *MockGitalyAPIMockRecorder) FindCommit(arg0, arg1 any) *MockGitalyAPIFindCommitCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindCommit", reflect.TypeOf((*MockGitalyAPI)(nil).FindCommit), arg0, arg1)
-	return &MockGitalyAPIFindCommitCall{Call: call}
-}
-
-// MockGitalyAPIFindCommitCall wrap *gomock.Call
-type MockGitalyAPIFindCommitCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockGitalyAPIFindCommitCall) Return(arg0 *gitalypb.FindCommitResponse, arg1 error) *MockGitalyAPIFindCommitCall {
-	c.Call = c.Call.Return(arg0, arg1)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockGitalyAPIFindCommitCall) Do(f func(context.Context, *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error)) *MockGitalyAPIFindCommitCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockGitalyAPIFindCommitCall) DoAndReturn(f func(context.Context, *gitalypb.FindCommitRequest) (*gitalypb.FindCommitResponse, error)) *MockGitalyAPIFindCommitCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
 // GetTreeEntries mocks base method.
 func (m *MockGitalyAPI) GetTreeEntries(arg0 *gitalypb.GetTreeEntriesRequest, arg1 grpc.ServerStreamingServer[gitalypb.GetTreeEntriesResponse]) error {
 	m.ctrl.T.Helper()
@@ -116,6 +77,45 @@ func (c *MockGitalyAPIGetTreeEntriesCall) Do(f func(*gitalypb.GetTreeEntriesRequ
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockGitalyAPIGetTreeEntriesCall) DoAndReturn(f func(*gitalypb.GetTreeEntriesRequest, grpc.ServerStreamingServer[gitalypb.GetTreeEntriesResponse]) error) *MockGitalyAPIGetTreeEntriesCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// LastCommitForPath mocks base method.
+func (m *MockGitalyAPI) LastCommitForPath(arg0 context.Context, arg1 *gitalypb.LastCommitForPathRequest) (*gitalypb.LastCommitForPathResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LastCommitForPath", arg0, arg1)
+	ret0, _ := ret[0].(*gitalypb.LastCommitForPathResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// LastCommitForPath indicates an expected call of LastCommitForPath.
+func (mr *MockGitalyAPIMockRecorder) LastCommitForPath(arg0, arg1 any) *MockGitalyAPILastCommitForPathCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LastCommitForPath", reflect.TypeOf((*MockGitalyAPI)(nil).LastCommitForPath), arg0, arg1)
+	return &MockGitalyAPILastCommitForPathCall{Call: call}
+}
+
+// MockGitalyAPILastCommitForPathCall wrap *gomock.Call
+type MockGitalyAPILastCommitForPathCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockGitalyAPILastCommitForPathCall) Return(arg0 *gitalypb.LastCommitForPathResponse, arg1 error) *MockGitalyAPILastCommitForPathCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockGitalyAPILastCommitForPathCall) Do(f func(context.Context, *gitalypb.LastCommitForPathRequest) (*gitalypb.LastCommitForPathResponse, error)) *MockGitalyAPILastCommitForPathCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockGitalyAPILastCommitForPathCall) DoAndReturn(f func(context.Context, *gitalypb.LastCommitForPathRequest) (*gitalypb.LastCommitForPathResponse, error)) *MockGitalyAPILastCommitForPathCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
