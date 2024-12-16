@@ -287,13 +287,28 @@ agentk:image:tag:
     - saas-linux-medium-amd64
   script:
     - *configure_registry_access
+    - make release-tag
+
+# Deprecated: will be removed in 18.0
+# see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/655
+deprecated:agentk:image:tag:stable:
+  extends:
+    - .bazel:base
+    - .cosign:setup
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_TAG
+  tags:
+    - saas-linux-medium-amd64
+  script:
     - git fetch
-    - >
-      if [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
-         make release-tag release-stable
-      else
-         make release-tag
+    - |
+      if ! [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
+        echo "Tag wasn't created from a commit shared with the default branch. We don't tag as stable."
+        exit 0
       fi
+    - *configure_registry_access
+    - make release-stable
 
 agentk:fips-image:tag:
   extends:
