@@ -137,7 +137,7 @@ test: fmt gazelle ## Run unit tests
 
 .PHONY: test-ci
 test-ci: ## Run unit tests in CI
-	bazel test -- //... //cmd/agentk:push //cmd/agentk:push_debug //cmd/kas:push //cmd/kas:push_debug
+	bazel test -- //...
 
 .PHONY: test-it
 test-it: ## Run integration tests
@@ -160,6 +160,19 @@ quick-test: ## Run unit tests but quickly :)
 	bazel test \
 		--build_tests_only \
 		-- //...
+
+.PHONY: agentk-image-build-push-ci
+agentk-image-build-push-ci: internal-ensure-ci-commit-sha-env-var ## Build and Push agentk image for use during CI (requires CI_COMMIT_SHA variable)
+	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(CI_COMMIT_SHA)'
+	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(CI_COMMIT_SHA)'
+	crane digest --full-ref '$(OCI_REPO):$(CI_COMMIT_SHA)' | xargs cosign sign
+	crane digest --full-ref '$(OCI_REPO):$(CI_COMMIT_SHA)' | xargs cosign sign
+
+.PHONY: internal-ensure-ci-commit-sha-env-var
+internal-ensure-ci-commit-sha-env-var:
+ifndef CI_COMMIT_SHA
+	$(error CI_COMMIT_SHA is required, please set it)
+endif
 
 # Build and push all docker images tagged as "latest".
 # This only works on a linux machine

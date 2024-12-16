@@ -27,6 +27,11 @@ variables:
   # https://gitlab.com/gitlab-org/gitlab/-/issues/444658
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
   RUBY_VERSION: '3.2'
+  # Agentk image properties
+  AGENTK_IMAGE_REPO: $CI_REGISTRY/$CI_PROJECT_PATH
+  AGENTK_IMAGE_NAME: agentk
+  AGENTK_IMAGE_VERSION_FOR_CI: $CI_COMMIT_SHA
+  AGENTK_IMAGE_TAG: $AGENTK_IMAGE_REPO/$AGENTK_IMAGE_NAME:$AGENTK_IMAGE_VERSION_FOR_CI
 
 stages:
   - test
@@ -169,10 +174,8 @@ unit-test:
   tags:
     - saas-linux-large-amd64
   script:
-    - *configure_registry_access
     - echo 'common --test_env=REDIS_URL=redis://redis:6379' >> .bazelrc
     - make test-ci
-    - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
 
 unit-test:fips:
   extends:
@@ -206,6 +209,16 @@ unit-test:fips:
 #    RACE_MODE: "1"
 #  script:
 #    - make test-it
+
+agentk:image:ci:build:
+  extends:
+    - .bazel:base
+    - .cosign:setup
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - *configure_registry_access
+    - make agentk-image-build-push-ci
 
 # You can override the included template(s) by including variable overrides
 # See https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
@@ -366,8 +379,8 @@ release:
 container_scanning:
   stage: scan
   variables:
-    CI_APPLICATION_REPOSITORY: "$CI_REGISTRY_IMAGE/agentk"
-    CI_APPLICATION_TAG: latest
+    CI_APPLICATION_REPOSITORY: $AGENTK_IMAGE_REPO/$AGENTK_IMAGE_NAME
+    CI_APPLICATION_TAG: $AGENTK_IMAGE_VERSION_FOR_CI
 
 # enable container scanning with https://gitlab.com/gitlab-com/gl-security/appsec/container-scanners
 appsec_container_scanning:
@@ -379,7 +392,9 @@ appsec_container_scanning:
   tags:
     - saas-linux-medium-amd64
   script:
-    - /run/appsec-container-scan "$CI_REGISTRY_IMAGE/agentk:latest,$CI_REGISTRY_IMAGE/agentk:latest-race,$CI_REGISTRY_IMAGE/agentk-fips:stable" > gl-container-scanning-report.json
+    - images="$AGENTK_IMAGE_TAG,$CI_REGISTRY_IMAGE/agentk-fips:stable"
+    - echo "Scanning $images"
+    - /run/appsec-container-scan "$images" > gl-container-scanning-report.json
   artifacts:
     reports:
       container_scanning: gl-container-scanning-report.json
