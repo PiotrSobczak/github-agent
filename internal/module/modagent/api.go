@@ -44,6 +44,8 @@ type Config struct {
 	RegisterKASAPI func(*grpc.ServiceDesc)
 	// AgentName is a string "gitlab-agent". Can be used as a user agent, server name, service name, etc.
 	AgentName string
+	// AgentName is a string "gitlab-agent/<version>/<git sha>". Can be used as a user agent, server name, service name, etc.
+	AgentNameVersion string
 	// ServiceAccountName is a string defined by default as "gitlab-agent".
 	ServiceAccountName string
 	Validator          prototool.Validator

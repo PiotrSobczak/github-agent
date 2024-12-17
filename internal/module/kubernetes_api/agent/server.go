@@ -18,7 +18,7 @@ type server struct {
 	via        string
 }
 
-func newServer(v prototool.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent string, version string) *server {
+func newServer(v prototool.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent, version string) *server {
 	return &server{
 		validator:  v,
 		restConfig: restConfig,

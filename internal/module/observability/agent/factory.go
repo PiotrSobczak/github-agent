@@ -2,7 +2,6 @@ package agent
 
 import (
 	"crypto/tls"
-	"fmt"
 	"log/slog"
 	"net"
 
@@ -53,7 +52,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		gatherer:            f.Gatherer,
 		registerer:          f.Registerer,
 		listener:            listener,
-		serverName:          fmt.Sprintf("%s/%s/%s", config.AgentName, config.AgentMeta.Version, config.AgentMeta.GitRef),
+		serverName:          config.AgentNameVersion,
 	}, nil
 }
 
