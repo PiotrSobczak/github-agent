@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"fmt"
 	"net"
 	"sync"
 	"time"
@@ -71,7 +70,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			maxConnections:     maxConnections,
 			scaleUpStep:        scaleUpStep,
 			maxIdleTime:        maxIdleTime,
-			userAgent:          fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef),
+			userAgent:          config.KASNameVersion,
 			jwtAudience:        api.JWTAgentk,
 			jwtIssuer:          api.JWTKAS,
 			connectionPollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(

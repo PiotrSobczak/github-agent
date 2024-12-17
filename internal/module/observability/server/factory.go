@@ -2,7 +2,6 @@ package server
 
 import (
 	"crypto/tls"
-	"fmt"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -40,7 +39,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		listener:      listener,
 		gatherer:      f.Gatherer,
 		registerer:    f.Registerer,
-		serverName:    fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef),
+		serverName:    config.KASNameVersion,
 		probeRegistry: config.ProbeRegistry,
 	}, nil
 }
