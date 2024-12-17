@@ -417,6 +417,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			APIServer:          apiServer,
 			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
+			AgentNameVersion:   fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.GitRef),
 			ServiceAccountName: a.ServiceAccountName,
 			Validator:          a.Validator,
 		}

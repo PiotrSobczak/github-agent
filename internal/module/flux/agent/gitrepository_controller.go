@@ -407,7 +407,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, 
 	}
 	u := &unstructured.Unstructured{Object: o}
 
-	if _, err = namespacedReceiverAPIClient.Apply(ctx, receiver.Name, u, metav1.ApplyOptions{FieldManager: modagent.FieldManager, Force: true}); err != nil {
+	if _, err = namespacedReceiverAPIClient.Apply(ctx, receiver.Name, u, metav1.ApplyOptions{FieldManager: api.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
 			c.log.Debug("Unable to apply Receiver, because there is a newer version of it available", logz.NamespacedName(u.GetNamespace()+u.GetName()))
 			return nil
@@ -419,7 +419,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, 
 
 func (c *gitRepositoryController) reconcileWebhookReceiverSecret(ctx context.Context, secret *applycorev1.SecretApplyConfiguration, gitRepositoryName string) error {
 	secrets := c.corev1APIClient.Secrets(*secret.Namespace)
-	if _, err := secrets.Apply(ctx, secret, metav1.ApplyOptions{FieldManager: modagent.FieldManager, Force: true}); err != nil {
+	if _, err := secrets.Apply(ctx, secret, metav1.ApplyOptions{FieldManager: api.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
 			c.log.Debug("Unable to apply Secret, because there is a newer version of it available", logz.NamespacedName(*secret.Namespace+*secret.Name))
 			return nil

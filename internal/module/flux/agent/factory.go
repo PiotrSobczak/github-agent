@@ -58,6 +58,9 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return nil, err
 	}
 
+	restConfig = rest.CopyConfig(restConfig)
+	restConfig.UserAgent = config.AgentNameVersion
+
 	extAPIClient, err := apiextensionsv1client.NewForConfig(restConfig)
 	if err != nil {
 		return nil, err

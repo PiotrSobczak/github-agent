@@ -81,6 +81,8 @@ type Config struct {
 	RedisClient      rueidis.Client
 	// KASName is a string "gitlab-kas". Can be used as a user agent, server name, service name, etc.
 	KASName string
+	// KASName is a string "gitlab-kas/<version>/<git sha>". Can be used as a user agent, server name, service name, etc.
+	KASNameVersion string
 	// Version is the KAS version.
 	Version version.Version
 	// GitRef is the Git reference of the KAS build.

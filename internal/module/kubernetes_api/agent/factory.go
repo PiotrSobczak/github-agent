@@ -1,8 +1,6 @@
 package agent
 
 import (
-	"fmt"
-
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
@@ -21,16 +19,17 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	restConfig = rest.CopyConfig(restConfig)
 	// Clients and the server already do rate limiting. agentk doesn't need to add an extra layer.
 	// See https://kubernetes.io/docs/concepts/cluster-administration/flow-control/
 	restConfig.QPS = -1
+	restConfig.UserAgent = config.AgentNameVersion
 	baseURL, _, err := rest.DefaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err
 	}
-	userAgent := fmt.Sprintf("%s/%s/%s", config.AgentName, config.AgentMeta.Version, config.AgentMeta.GitRef)
-	s := newServer(config.Validator, restConfig, baseURL, userAgent, config.AgentMeta.Version)
+	s := newServer(config.Validator, restConfig, baseURL, config.AgentNameVersion, config.AgentMeta.Version)
 	rpc.RegisterKubernetesApiServer(config.APIServer, s)
 	return nil, nil
 }

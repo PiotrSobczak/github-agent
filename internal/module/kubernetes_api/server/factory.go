@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"net"
 	"os"
 
@@ -89,7 +88,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			return wrappedLis, nil
 		}
 	}
-	serverName := fmt.Sprintf("%s/%s/%s", config.KASName, config.Version, config.GitRef)
 	var allowedOriginURLs []string
 	if u := config.Config.Gitlab.GetExternalUrl(); u != "" {
 		allowedOriginURLs = append(allowedOriginURLs, u)
@@ -182,9 +180,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			meterProvider:            config.MeterProvider,
 			validator:                config.Validator,
 			aggregatedWatchCounter:   aggregatedWatchCounter,
-			serverName:               serverName,
+			serverName:               config.KASNameVersion,
 			serverVersion:            config.Version,
-			serverVia:                "gRPC/1.0 " + serverName,
+			serverVia:                "gRPC/1.0 " + config.KASNameVersion,
 			urlPathPrefix:            k8sAPI.UrlPathPrefix,
 			listenerGracePeriod:      listenCfg.ListenGracePeriod.AsDuration(),
 			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
