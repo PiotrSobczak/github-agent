@@ -18,7 +18,7 @@
     - [KubernetesApiCF](#gitlab-agent-kascfg-KubernetesApiCF)
     - [ListenAgentCF](#gitlab-agent-kascfg-ListenAgentCF)
     - [ListenApiCF](#gitlab-agent-kascfg-ListenApiCF)
-    - [ListenKubernetesApiCF](#gitlab-agent-kascfg-ListenKubernetesApiCF)
+    - [ListenCF](#gitlab-agent-kascfg-ListenCF)
     - [ListenPrivateApiCF](#gitlab-agent-kascfg-ListenPrivateApiCF)
     - [LivenessProbeCF](#gitlab-agent-kascfg-LivenessProbeCF)
     - [LoggingCF](#gitlab-agent-kascfg-LoggingCF)
@@ -266,7 +266,7 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| listen | [ListenKubernetesApiCF](#gitlab-agent-kascfg-ListenKubernetesApiCF) |  | HTTP listener configuration for Kubernetes API connections. |
+| listen | [ListenCF](#gitlab-agent-kascfg-ListenCF) |  | HTTP listener configuration for Kubernetes API connections. |
 | url_path_prefix | [string](#string) |  | URL path prefix to remove from the incoming request URL. Should be `/` if no prefix trimming is needed. |
 | allowed_agent_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful allowed agent lookups. /api/v4/job/allowed_agents Set to zero to disable. |
 | allowed_agent_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed allowed agent lookups. /api/v4/job/allowed_agents |
@@ -320,9 +320,9 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 
-<a name="gitlab-agent-kascfg-ListenKubernetesApiCF"></a>
+<a name="gitlab-agent-kascfg-ListenCF"></a>
 
-### ListenKubernetesApiCF
+### ListenCF
 
 
 

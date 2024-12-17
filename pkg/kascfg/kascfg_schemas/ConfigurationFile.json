@@ -282,7 +282,7 @@
         "gitlab.agent.kascfg.KubernetesApiCF": {
             "properties": {
                 "listen": {
-                    "$ref": "#/definitions/gitlab.agent.kascfg.ListenKubernetesApiCF",
+                    "$ref": "#/definitions/gitlab.agent.kascfg.ListenCF",
                     "additionalProperties": false
                 },
                 "url_path_prefix": {
@@ -370,7 +370,7 @@
             "additionalProperties": false,
             "type": "object"
         },
-        "gitlab.agent.kascfg.ListenKubernetesApiCF": {
+        "gitlab.agent.kascfg.ListenCF": {
             "properties": {
                 "network": {
                     "type": "string"

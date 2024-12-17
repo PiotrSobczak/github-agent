@@ -146,7 +146,7 @@ message SentryCF {
   string environment = 2 [json_name = "environment"];
 }
 
-message ListenKubernetesApiCF {
+message ListenCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
   optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
@@ -165,7 +165,7 @@ message ListenKubernetesApiCF {
 
 message KubernetesApiCF {
   // HTTP listener configuration for Kubernetes API connections.
-  ListenKubernetesApiCF listen = 1 [json_name = "listen"];
+  ListenCF listen = 1 [json_name = "listen"];
   // URL path prefix to remove from the incoming request URL.
   // Should be `/` if no prefix trimming is needed.
   string url_path_prefix = 2 [json_name = "url_path_prefix"];
