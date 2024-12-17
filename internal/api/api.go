@@ -15,6 +15,10 @@ const (
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
 
+	// The field manager name for the ones agentk  or kas own, see
+	// https://kubernetes.io/docs/reference/using-api/server-side-apply/#field-management
+	FieldManager = "agentk"
+
 	// AgentNameRegex
 	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/identity_and_auth.md#agent-identity-and-name
 	AgentNameRegex = `[a-z0-9](?:[-a-z0-9]*[a-z0-9])?`

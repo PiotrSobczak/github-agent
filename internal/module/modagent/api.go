@@ -22,12 +22,6 @@ import (
 	"k8s.io/kubectl/pkg/cmd/util"
 )
 
-const (
-	// The field manager name for the ones agentk owns, see
-	// https://kubernetes.io/docs/reference/using-api/server-side-apply/#field-management
-	FieldManager = "agentk"
-)
-
 // Config holds configuration for a Module.
 type Config struct {
 	// Log can be used for logging from the module.

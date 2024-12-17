@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -96,7 +96,7 @@ func (k *K8sClient) UpdateOrCreate(ctx context.Context, gvr schema.GroupVersionR
 		return nil, err
 	}
 	options := metav1.ApplyOptions{
-		FieldManager: modagent.FieldManager,
+		FieldManager: api.FieldManager,
 		Force:        force,
 	}
 
@@ -129,7 +129,7 @@ func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {
 			ServerSideOptions: common.ServerSideOptions{
 				ServerSideApply: true,
 				ForceConflicts:  true,
-				FieldManager:    modagent.FieldManager,
+				FieldManager:    api.FieldManager,
 			},
 			ReconcileTimeout:         0,
 			EmitStatusEvents:         true,
