@@ -19,10 +19,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	restConfig = rest.CopyConfig(restConfig)
 	// Clients and the server already do rate limiting. agentk doesn't need to add an extra layer.
 	// See https://kubernetes.io/docs/concepts/cluster-administration/flow-control/
 	restConfig.QPS = -1
+	restConfig.UserAgent = config.AgentNameVersion
 	baseURL, _, err := rest.DefaultServerUrlFor(restConfig)
 	if err != nil {
 		return nil, err

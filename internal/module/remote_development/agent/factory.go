@@ -17,6 +17,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/dynamic/dynamicinformer"
+	"k8s.io/client-go/rest"
 )
 
 const (
@@ -60,6 +61,9 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	restConfig = rest.CopyConfig(restConfig)
+	restConfig.UserAgent = config.AgentNameVersion
 
 	client, err := dynamic.NewForConfig(restConfig)
 	if err != nil {
