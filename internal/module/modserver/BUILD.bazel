@@ -15,6 +15,7 @@ go_library(
         "//internal/module/agentk2kas_tunnel/server:__subpackages__",
         "//internal/module/agentk2kas_tunnel/test:__subpackages__",
         "//internal/module/autoflow/server:__subpackages__",
+        "//internal/module/autoflow_codec_server/server:__subpackages__",
         "//internal/module/configuration_project/rpc:__subpackages__",
         "//internal/module/configuration_project/server:__subpackages__",
         "//internal/module/event_tracker/server:__subpackages__",

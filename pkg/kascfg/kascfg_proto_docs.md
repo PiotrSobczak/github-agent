@@ -8,6 +8,7 @@
     - [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF)
     - [ApiCF](#gitlab-agent-kascfg-ApiCF)
     - [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF)
+    - [CodecServerCF](#gitlab-agent-kascfg-CodecServerCF)
     - [ConfigCF](#gitlab-agent-kascfg-ConfigCF)
     - [ConfigurationFile](#gitlab-agent-kascfg-ConfigurationFile)
     - [GitLabCF](#gitlab-agent-kascfg-GitLabCF)
@@ -120,6 +121,24 @@
 | project_info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful project info lookups. /api/v4/internal/kubernetes/project_info Set to zero to disable. |
 | project_info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed project info lookups. /api/v4/internal/kubernetes/project_info |
 | http_client | [HTTPClientCF](#gitlab-agent-kascfg-HTTPClientCF) |  | Optional configuration for the HTTP client injected to the Flow script runtime. |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-CodecServerCF"></a>
+
+### CodecServerCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| listen | [ListenCF](#gitlab-agent-kascfg-ListenCF) |  | Listen configuration for the codec server endpoint. |
+| temporal_web_ui_url | [string](#string) |  | URL of the Temporal Web UI that issues codec server decode requests to allow CORS. |
+| temporal_oidc_url | [string](#string) |  | URL of the Temporal OIDC .well-known/openid-configuration endpoint. It&#39;s used to retrieve the OpenID configuration and discover the JWKS URIs. |
+| authorized_user_emails | [string](#string) | repeated | Set of emails of users that are authorized to decode. NOTE: Temporal doesn&#39;t yet sent the `permissions` claim in the access JWT with Temporal Cloud. They do it for Temporal self-hosted. Therefore, this is a boring solution for minimal authorization of users. An alternative is to configure a Temporal API key and use their Operations API to retrieve namespace RBAC information given the user email from the JWT. To avoid yet another secret (Temporal API key) we use this static set of user emails only. |
 
 
 
@@ -676,6 +695,7 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | secret_key_file | [string](#string) |  | Path to secret key to enable Workflow data encryption. |
+| codec_server | [CodecServerCF](#gitlab-agent-kascfg-CodecServerCF) |  |  |
 
 
 
