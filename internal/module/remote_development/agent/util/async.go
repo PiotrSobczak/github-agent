@@ -35,9 +35,8 @@ func CombineChannels[T any](channels []<-chan T) <-chan T {
 	var wg wait.Group
 
 	for _, ch := range channels {
-		currentCh := ch
 		wg.Start(func() {
-			for value := range currentCh {
+			for value := range ch {
 				outCh <- value
 			}
 		})

@@ -604,6 +604,9 @@ linters-settings:
     force-short-decl-cuddling: false
     strict-append: true
 
+  copyloopvar:
+    check-alias: true
+
   # The custom section can be used to define linter plugins to be loaded at runtime. See README doc
   #  for more info.
 #  custom:
@@ -630,6 +633,7 @@ linters:
     - stylecheck # style preset
     - nolintlint # style preset
     - depguard
+    - copyloopvar
   #  enable-all: true
   disable:
     - godot
