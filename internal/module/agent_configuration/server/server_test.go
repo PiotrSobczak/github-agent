@@ -83,7 +83,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 	}
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -132,7 +132,7 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -153,7 +153,7 @@ func TestGetConfiguration_ResumeConnectionFromRefNotFound(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -188,7 +188,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 			CommitId: agent_configuration.RefNotFoundCommitID,
 		}))
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -220,7 +220,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 		}))
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -259,7 +259,7 @@ func TestGetConfiguration_EmptyRepository(t *testing.T) {
 			CommitId: agent_configuration.RefNotFoundCommitID,
 		}))
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
-	configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 	gomock.InOrder(
 		gitalyPool.EXPECT().
 			Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
@@ -283,7 +283,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 			s, ctrl, gitalyPool, resp, mockRPCAPI := setupServer(t, agentInfo, 1)
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
-			configFileName := agent_configuration.Directory + "/" + agentInfo.Name + "/" + agent_configuration.FileName
+			configFileName := agent_configuration.FileForAgent(agentInfo.Name)
 			gomock.InOrder(
 				gitalyPool.EXPECT().
 					Poller(gomock.Any(), matcher.ProtoEq(nil, agentInfo.GitalyInfo)).
