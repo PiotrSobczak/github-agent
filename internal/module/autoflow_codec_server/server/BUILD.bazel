@@ -1,0 +1,55 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "server.proto",
+    deps = [
+        "//internal/module/kubernetes_api:proto",
+        "@protovalidate//:proto",
+    ],
+)
+
+go_library(
+    name = "server",
+    srcs = [
+        "doc.go",
+        "factory.go",
+        "module.go",
+        "oidc.go",
+        "server.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow_codec_server/server",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/autoflow/encryption",
+        "//internal/module/autoflow_codec_server",
+        "//internal/module/modserver",
+        "//internal/tool/errz",
+        "//internal/tool/httpz",
+        "//internal/tool/ioz",
+        "//internal/tool/logz",
+        "//internal/tool/nettool",
+        "//internal/tool/tlstool",
+        "@com_github_golang_jwt_jwt_v5//:jwt",
+        "@com_github_micahparks_keyfunc_v3//:keyfunc",
+        "@io_temporal_go_sdk//converter",
+    ],
+)
+
+go_custom_test(
+    name = "server_test",
+    srcs = [
+        "keyfunc_mock_test.go",
+        "oidc_test.go",
+    ],
+    embed = [":server"],
+    deps = [
+        "//internal/tool/httpz",
+        "@com_github_golang_jwt_jwt_v5//:jwt",
+        "@com_github_micahparks_jwkset//:jwkset",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@org_uber_go_mock//gomock",
+    ],
+)

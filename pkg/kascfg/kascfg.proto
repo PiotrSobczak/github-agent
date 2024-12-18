@@ -146,7 +146,7 @@ message SentryCF {
   string environment = 2 [json_name = "environment"];
 }
 
-message ListenKubernetesApiCF {
+message ListenCF {
   // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
   optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
   // Address to listen on.
@@ -165,7 +165,7 @@ message ListenKubernetesApiCF {
 
 message KubernetesApiCF {
   // HTTP listener configuration for Kubernetes API connections.
-  ListenKubernetesApiCF listen = 1 [json_name = "listen"];
+  ListenCF listen = 1 [json_name = "listen"];
   // URL path prefix to remove from the incoming request URL.
   // Should be `/` if no prefix trimming is needed.
   string url_path_prefix = 2 [json_name = "url_path_prefix"];
@@ -456,6 +456,29 @@ message TemporalCF {
   optional string certificate_file = 5 [json_name = "certificate_file", (buf.validate.field).string.min_bytes = 1];
   // Optional custom X.509 key file for TLS in PEM format.
   optional string key_file = 6 [json_name = "key_file", (buf.validate.field).string.min_bytes = 1];
+  // Optional Workflow Data encryption configuration. Encryption is enabled if this message is configured.
+  WorkflowDataEncryptionCF workflow_data_encryption = 7 [json_name = "workflow_data_encryption"];
+}
+
+message WorkflowDataEncryptionCF {
+  // Path to secret key to enable Workflow data encryption.
+  string secret_key_file = 1 [json_name = "secret_key_file"];
+  CodecServerCF codec_server = 2 [json_name = "codec_server", (buf.validate.field).required = true];
+}
+
+message CodecServerCF {
+  // Listen configuration for the codec server endpoint.
+  ListenCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
+  // URL of the Temporal Web UI that issues codec server decode requests to allow CORS.
+  string temporal_web_ui_url = 2 [json_name = "temporal_web_ui_url", (buf.validate.field).string.uri = true];
+  // URL of the Temporal OIDC .well-known/openid-configuration endpoint. It's used to retrieve the OpenID configuration and discover the JWKS URIs.
+  string temporal_oidc_url = 3 [json_name = "temporal_oidc_url", (buf.validate.field).string.uri = true];
+  // Set of emails of users that are authorized to decode.
+  // NOTE: Temporal doesn't yet sent the `permissions` claim in the access JWT with Temporal Cloud. They do it for Temporal self-hosted.
+  // Therefore, this is a boring solution for minimal authorization of users. An alternative is to configure a Temporal API key
+  // and use their Operations API to retrieve namespace RBAC information given the user email from the JWT.
+  // To avoid yet another secret (Temporal API key) we use this static set of user emails only.
+  repeated string authorized_user_emails = 4 [json_name = "authorized_user_emails", (buf.validate.field).repeated.items.string.email = true];
 }
 
 message HTTPClientCF {

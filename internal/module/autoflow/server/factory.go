@@ -12,12 +12,14 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/encryption"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engine"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
@@ -25,6 +27,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	tclient "go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/converter"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
 )
@@ -58,13 +61,27 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			return nil, err
 		}
 	}
+
+	dataConverter := converter.GetDefaultDataConverter()
+	if cfg.Temporal.WorkflowDataEncryption != nil {
+		secretKey, err := ioz.ReadSecretAES256Key(cfg.Temporal.WorkflowDataEncryption.SecretKeyFile)
+		if err != nil {
+			return nil, err
+		}
+
+		dataConverter = encryption.NewDataConverter(
+			dataConverter,
+			encryption.DataConverterOptions{SecretKey: secretKey},
+		)
+	}
+
 	tc, err := tclient.Dial(tclient.Options{
 		HostPort:  cfg.Temporal.HostPort,
 		Namespace: cfg.Temporal.GetNamespace(), // empty string means default value, which is "default"
 		Logger:    config.Log,
 		//MetricsHandler: nil,
 		//Identity:           "",
-		//DataConverter:      nil,
+		DataConverter: dataConverter,
 		//FailureConverter:   nil,
 		//ContextPropagators: nil,
 		ConnectionOptions: tclient.ConnectionOptions{

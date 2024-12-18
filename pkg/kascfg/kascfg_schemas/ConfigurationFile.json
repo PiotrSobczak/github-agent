@@ -147,6 +147,28 @@
             "additionalProperties": false,
             "type": "object"
         },
+        "gitlab.agent.kascfg.CodecServerCF": {
+            "properties": {
+                "listen": {
+                    "$ref": "#/definitions/gitlab.agent.kascfg.ListenCF",
+                    "additionalProperties": false
+                },
+                "temporal_web_ui_url": {
+                    "type": "string"
+                },
+                "temporal_oidc_url": {
+                    "type": "string"
+                },
+                "authorized_user_emails": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
         "gitlab.agent.kascfg.ConfigCF": {
             "properties": {
                 "command": {
@@ -282,7 +304,7 @@
         "gitlab.agent.kascfg.KubernetesApiCF": {
             "properties": {
                 "listen": {
-                    "$ref": "#/definitions/gitlab.agent.kascfg.ListenKubernetesApiCF",
+                    "$ref": "#/definitions/gitlab.agent.kascfg.ListenCF",
                     "additionalProperties": false
                 },
                 "url_path_prefix": {
@@ -370,7 +392,7 @@
             "additionalProperties": false,
             "type": "object"
         },
-        "gitlab.agent.kascfg.ListenKubernetesApiCF": {
+        "gitlab.agent.kascfg.ListenCF": {
             "properties": {
                 "network": {
                     "type": "string"
@@ -754,6 +776,10 @@
                 },
                 "key_file": {
                     "type": "string"
+                },
+                "workflow_data_encryption": {
+                    "$ref": "#/definitions/gitlab.agent.kascfg.WorkflowDataEncryptionCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
@@ -799,6 +825,19 @@
                 },
                 "redis_enabled": {
                     "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.kascfg.WorkflowDataEncryptionCF": {
+            "properties": {
+                "secret_key_file": {
+                    "type": "string"
+                },
+                "codec_server": {
+                    "$ref": "#/definitions/gitlab.agent.kascfg.CodecServerCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,

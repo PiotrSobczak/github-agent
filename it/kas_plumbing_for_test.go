@@ -169,7 +169,7 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 				ListenGracePeriod: listenGrace,
 			},
 			KubernetesApi: &kascfg.KubernetesApiCF{
-				Listen: &kascfg.ListenKubernetesApiCF{
+				Listen: &kascfg.ListenCF{
 					Network:           ptr("tcp4"),
 					Address:           ":8154",
 					ListenGracePeriod: listenGrace,

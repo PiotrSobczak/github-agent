@@ -38,6 +38,7 @@ go_library(
         "//internal/module/agentk2kas_tunnel/router",
         "//internal/module/agentk2kas_tunnel/server",
         "//internal/module/autoflow/server",
+        "//internal/module/autoflow_codec_server/server",
         "//internal/module/configuration_project/server",
         "//internal/module/event_tracker",
         "//internal/module/event_tracker/server",
