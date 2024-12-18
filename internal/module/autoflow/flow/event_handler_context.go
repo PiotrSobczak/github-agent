@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	starjson "go.starlark.net/lib/json"
 	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"
@@ -19,6 +20,8 @@ const (
 	signalChannelBuiltin = "signal_channel"
 	sleepBuiltin         = "sleep"
 	timerBuiltin         = "timer"
+	gitlabURLVarName     = "gitlab_url"
+	gitlabTokenVarName   = "gitlab_token"
 )
 
 // TODO: eventually abstract starlark types away ... maybe?!
@@ -47,15 +50,21 @@ func (m *eventHandlerContextModule) toStarlarkModule() *starlarkstruct.Module {
 	w := &starlarkstruct.Module{
 		Name: "eventHandlerContext",
 		Members: starlark.StringDict{
+			"vars": &starlarkstruct.Module{
+				Name:    "vars",
+				Members: m.vars,
+			},
 			"http": &starlarkstruct.Module{
 				Name: "http",
 				Members: starlark.StringDict{
 					"do": starlark.NewBuiltin("http_do", m.httpDo),
 				},
 			},
-			"vars": &starlarkstruct.Module{
-				Name:    "vars",
-				Members: m.vars,
+			"gitlab_client": &starlarkstruct.Module{
+				Name: "gitlab_client",
+				Members: starlark.StringDict{
+					"do": starlark.NewBuiltin("gitlab_client_http_do", m.gitlabClientHTTPDo),
+				},
 			},
 			selectBuiltin:        starlark.NewBuiltin(selectBuiltin, m.selectFunc),
 			signalBuiltin:        starlark.NewBuiltin(signalBuiltin, m.signal),
@@ -117,6 +126,113 @@ func (m *eventHandlerContextModule) httpDo(thread *starlark.Thread, fn *starlark
 			"status":      starlark.String(response.Status),
 			"header":      responseHeaders,
 			"body":        starlark.Bytes(response.Body),
+		},
+	}, err
+}
+
+// gitlabClientHTTPDo performs HTTP request with a prepared GitLab URL and token.
+// NOTE: the lack of abstraction between httpDo and gitlabClientHTTPDo is intentional at this point.
+// We don't really know how it will evolve, e.g. with REST vs. GraphQL or what other "goodies" we
+// can provide from AutoFlow side, like status code handling, content type setting and verification etc.
+// We should also pass the URL and token directly without doing the starlark.Value roundtrip.
+func (m *eventHandlerContextModule) gitlabClientHTTPDo(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	if len(args) > 0 {
+		return nil, fmt.Errorf("%s: unexpected positional arguments", fn.Name())
+	}
+	if !m.vars.Has(gitlabURLVarName) {
+		return nil, fmt.Errorf("%s: unable to use because %q variable is not configured", fn.Name(), gitlabURLVarName)
+	}
+	if !m.vars.Has(gitlabTokenVarName) {
+		return nil, fmt.Errorf("%s: unable to use because %q variable is not configured", fn.Name(), gitlabTokenVarName)
+	}
+	var (
+		reqPath    string
+		method     = http.MethodGet
+		queryDict  *starlark.Dict
+		headerDict *starlark.Dict
+		body       starlark.Bytes
+		json       starlark.Value
+	)
+	err := starlark.UnpackArgs(fn.Name(), nil, kwargs,
+		"path", &reqPath,
+		"method??", &method,
+		"query??", &queryDict,
+		"header??", &headerDict,
+		"body??", &body,
+		"json??", &json,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if body.Truth() && json != nil {
+		return nil, fmt.Errorf("%s: cannot specify body and json in same request", fn.Name())
+	}
+
+	query, err := dictToURLValues(queryDict)
+	if err != nil {
+		return nil, err
+	}
+
+	header, err := dictToHTTPHeader(headerDict)
+	if err != nil {
+		return nil, err
+	}
+
+	if json != nil {
+		payloadJSON, err := starlark.Call(thread, starjson.Module.Members["encode"], starlark.Tuple{json}, nil) //nolint:govet
+		if err != nil {
+			return nil, err
+		}
+
+		payloadJSONStr, ok := payloadJSON.(starlark.String)
+		if !ok {
+			return nil, errors.New("encoded payload is not a starlark string")
+		}
+		body = starlark.Bytes(payloadJSONStr)
+		header[httpz.ContentTypeHeader] = []string{"application/json"}
+	}
+
+	gitlabURL, ok := m.vars[gitlabURLVarName].(starlark.String)
+	if !ok {
+		return nil, fmt.Errorf("%s: failed to use GitLab URL variable as string", fn.Name())
+	}
+
+	gitlabToken, ok := m.vars[gitlabTokenVarName].(starlark.String)
+	if !ok {
+		return nil, fmt.Errorf("%s: failed to use GitLab token variable as string", fn.Name())
+	}
+
+	u, err := url.JoinPath(gitlabURL.GoString(), reqPath)
+	if err != nil {
+		return nil, err
+	}
+
+	header[httpz.AuthorizationHeader] = []string{fmt.Sprintf("Bearer %s", gitlabToken.GoString())}
+
+	response, err := m.ctx.HTTPDo(u, method, query, header, []byte(body))
+	if err != nil {
+		return nil, err
+	}
+
+	responseHeaders, err := httpHeaderToDict(response.Header)
+	if err != nil {
+		return nil, err
+	}
+
+	return &starlarkstruct.Module{
+		Name: "http_response",
+		Members: starlark.StringDict{
+			"status_code": starlark.MakeUint64(uint64(response.StatusCode)),
+			"status":      starlark.String(response.Status),
+			"header":      responseHeaders,
+			"body":        starlark.Bytes(response.Body),
+			"json": starlark.NewBuiltin("json", func(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+				if ct := response.Header.Get(httpz.ContentTypeHeader); !httpz.IsContentType(ct, "application/json") {
+					return nil, fmt.Errorf("response %s must be application/json to decode body as JSON but got %q", httpz.ContentTypeHeader, ct)
+				}
+				return starlark.Call(thread, starjson.Module.Members["decode"], starlark.Tuple{starlark.String(response.Body)}, nil)
+			}),
 		},
 	}, err
 }
