@@ -57,7 +57,7 @@ require (
 	golang.org/x/time v0.8.0
 	google.golang.org/api v0.211.0
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20241209162323-e6fa225c2576
-	google.golang.org/grpc v1.69.0
+	google.golang.org/grpc v1.69.2
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.5.1
 	google.golang.org/protobuf v1.36.0
 	k8s.io/api v0.31.4
