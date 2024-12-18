@@ -5,47 +5,44 @@ WORKSPACE_STATUS := $(shell ./build/print_workspace_status.sh)
 ifeq ($(strip $(WORKSPACE_STATUS)),)
 $(error Error: WORKSPACE_STATUS is empty.)
 endif
-
 BUILD_VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
 BUILD_GIT_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
 
-AGENTK_IMAGE_TAG_VERSION = $(BUILD_VERSION)
-AGENTK_IMAGE_TAG_DEBUG_VERSION = $(BUILD_VERSION)-debug
-AGENTK_IMAGE_TAG_LATEST_VERSION := latest
-AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION := latest-debug
+# OCI Registry Information
+OCI_REGISTRY ?= registry.gitlab.com/gitlab-org/cluster-integration/gitlab-agent
+AGENTK_OCI_REPOSITORY_NAME ?= agentk
+AGENTK_OCI_REPOSITORY_NAME_FIPS ?= agentk-fips
+AGENTK_OCI_REPOSITORY = $(OCI_REGISTRY)/$(AGENTK_OCI_REPOSITORY_NAME)
+AGENTK_OCI_REPOSITORY_FIPS = $(OCI_REGISTRY)/$(AGENTK_OCI_REPOSITORY_NAME_FIPS)
+# Configuration for regular image tags
+AGENTK_IMAGE_TAG_FOR_RELEASE = $(BUILD_VERSION)
+AGENTK_DEBUG_IMAGE_TAG_FOR_RELEASE = $(BUILD_VERSION)-debug
+# Configuration for FIPS image tags
+AGENTK_FIPS_IMAGE_REF_FOR_RELEASE = $(AGENTK_OCI_REPOSITORY_FIPS):$(AGENTK_IMAGE_TAG_FOR_RELEASE)
+AGENTK_FIPS_IMAGE_REF_WITH_ARCH_FOR_RELEASE = $(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)-$(ARCH)
+
+# Deprecated: will be removed in 18.0
+# see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/655
 AGENTK_IMAGE_TAG_STABLE_VERSION := stable
 AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION := stable-debug
-AGENTK_IMAGE_TAG_COMMIT_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)
-AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION = $(BUILD_VERSION)-$(BUILD_GIT_REF)-debug
 
-AGENTK_FIPS_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_VERSION)
-AGENTK_FIPS_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_IMAGE_TAG)-$(ARCH)
-AGENTK_FIPS_STABLE_IMAGE_TAG = $(CI_REGISTRY_IMAGE)/agentk-fips:stable
-AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH = $(AGENTK_FIPS_STABLE_IMAGE_TAG)-$(ARCH)
-AGENTK_FIPS_IMAGE_TAG_COMMIT = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)
-AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH = $(CI_REGISTRY_IMAGE)/agentk-fips:$(AGENTK_IMAGE_TAG_COMMIT_VERSION)-$(ARCH)
-
-LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(BUILD_VERSION)"
-LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef=$(BUILD_GIT_REF)"
-
-GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
-
+# Ruby Gem convenience variables
 GEM_DIR = ./pkg/ruby
 GEM_NAME = gitlab-kas-grpc
 
+# Dependency Versioning
+GCI_VERSION := v0.13.5
+
+# Go compiler configuration
+LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version=$(BUILD_VERSION)"
+LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef=$(BUILD_GIT_REF)"
+GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 ifeq ($(FIPS_MODE), 1)
 	GO_BUILD_FLAGS += -tags fips
 endif
-
 ifeq ($(RACE_MODE), 1)
 	GO_BUILD_FLAGS += -race
 endif
-
-CI_REGISTRY ?= registry.gitlab.com
-CI_PROJECT_PATH ?= gitlab-org/cluster-integration/gitlab-agent
-OCI_REPO = $(CI_REGISTRY)/$(CI_PROJECT_PATH)/agentk
-
-GCI_VERSION := v0.13.5
 
 # Convenience target to print versions
 .PHONY: version
@@ -137,7 +134,7 @@ test: fmt gazelle ## Run unit tests
 
 .PHONY: test-ci
 test-ci: ## Run unit tests in CI
-	bazel test -- //... //cmd/agentk:push //cmd/agentk:push_debug //cmd/kas:push //cmd/kas:push_debug
+	bazel test -- //...
 
 .PHONY: test-it
 test-it: ## Run integration tests
@@ -161,59 +158,51 @@ quick-test: ## Run unit tests but quickly :)
 		--build_tests_only \
 		-- //...
 
-# Build and push all docker images tagged as "latest".
-# This only works on a linux machine
-# Flags are for oci_push rule. Docs https://docs.aspect.build/rules/rules_oci/docs/push.
-.PHONY: release-latest
-release-latest: ## Release the agentk images (regular and debug) with the latest tag
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_LATEST_DEBUG_VERSION)' | xargs cosign sign
+.PHONY: agentk-image-build-push-ci
+agentk-image-build-push-ci: internal-ensure-ci-commit-sha-env-var ## Build and Push agentk image for use during CI (requires CI_COMMIT_SHA variable)
+	bazel run //cmd/agentk:push -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(CI_COMMIT_SHA)'
+	bazel run //cmd/agentk:push_debug -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(CI_COMMIT_SHA)'
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(CI_COMMIT_SHA)' | xargs cosign sign
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(CI_COMMIT_SHA)' | xargs cosign sign
+
+.PHONY: agentk-fips-image-build-push-ci
+agentk-fips-image-build-push-ci: ## Build and Push agentk FIPS image for use during CI (requires CI_COMMIT_SHA variable)
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)-$(ARCH)' .
+	docker push '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)-$(ARCH)'
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)-$(ARCH)' | xargs cosign sign
+
+.PHONY: agentk-fips-image-manifest-build-push-ci
+agentk-fips-image-manifest-build-push-ci: ## Build and Push agentk FIPS image for use during CI (requires CI_COMMIT_SHA variable)
+	docker manifest create '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)' \
+		--amend '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)-amd64' \
+		--amend '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)-arm64'
+	docker manifest push '$(AGENTK_OCI_REPOSITORY_FIPS):$(CI_COMMIT_SHA)'
+
+.PHONY: internal-ensure-ci-commit-sha-env-var
+internal-ensure-ci-commit-sha-env-var:
+ifndef CI_COMMIT_SHA
+	$(error CI_COMMIT_SHA is required, please set it)
+endif
 
 # Build and push all docker images tagged as "stable".
 # This only works on a linux machine
 # Flags are for oci_push rule. Docs https://docs.aspect.build/rules/rules_oci/docs/push.
 .PHONY: release-stable
 release-stable: ## Release the agentk images (regular and debug) with the stable tag
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_STABLE_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)' | xargs cosign sign
-
-# Build and push all FIPS docker images tagged with the tag on the current commit and as "stable".
-# This only works on a linux machine
-# Set ARCH to the desired CPU architecture.
-# Set CI_REGISTRY_IMAGE to the desired container image name.
-# Set BUILDER_IMAGE to the image to be used for building the agentk binary.
-.PHONY: release-tag-and-stable-fips
-release-tag-and-stable-fips: ## Release the agentk FIPS image with the tag version and as table
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' --tag '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' .
-	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
-	docker push '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)'
-	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' | xargs cosign sign
-	crane digest --full-ref '$(AGENTK_FIPS_STABLE_IMAGE_TAG_WITH_ARCH)' | xargs cosign sign
-
-.PHONY: release-tag-and-stable-fips-manifest
-release-tag-and-stable-fips-manifest: ## Release the image manifest file for the agentk FIPS images
-	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG)' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-amd64' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
-	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
-	docker manifest create '$(AGENTK_FIPS_STABLE_IMAGE_TAG)' \
-		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-amd64' \
-		--amend '$(AGENTK_FIPS_STABLE_IMAGE_TAG)-arm64'
-	docker manifest push '$(AGENTK_FIPS_STABLE_IMAGE_TAG)'
+	bazel run //cmd/agentk:push -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(AGENTK_IMAGE_TAG_STABLE_VERSION)'
+	bazel run //cmd/agentk:push_debug -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)'
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(AGENTK_IMAGE_TAG_STABLE_VERSION)' | xargs cosign sign
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(AGENTK_IMAGE_TAG_STABLE_DEBUG_VERSION)' | xargs cosign sign
 
 # Build and push all docker images tagged with the tag on the current commit.
 # This only works on a linux machine
 # Flags are for oci_push rule. Docs https://docs.aspect.build/rules/rules_oci/docs/push.
 .PHONY: release-tag
 release-tag: ## Release the agentk images (regular and debu) with the tag version
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_DEBUG_VERSION)' | xargs cosign sign
+	bazel run //cmd/agentk:push -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(AGENTK_IMAGE_TAG_FOR_RELEASE)'
+	bazel run //cmd/agentk:push_debug -- --repository='$(AGENTK_OCI_REPOSITORY)' --tag='$(AGENTK_DEBUG_IMAGE_TAG_FOR_RELEASE)'
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(AGENTK_IMAGE_TAG_FOR_RELEASE)' | xargs cosign sign
+	crane digest --full-ref '$(AGENTK_OCI_REPOSITORY):$(AGENTK_DEBUG_IMAGE_TAG_FOR_RELEASE)' | xargs cosign sign
 
 # Build and push all FIPS docker images tagged with the tag on the current commit.
 # This only works on a linux machine
@@ -222,38 +211,16 @@ release-tag: ## Release the agentk images (regular and debu) with the tag versio
 # Set BUILDER_IMAGE to the image to be used for building the agentk binary.
 .PHONY: release-tag-fips
 release-tag-fips: ## Release the agentk FIPS image with the tag version
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' .
-	docker push '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)'
-	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_WITH_ARCH)' | xargs cosign sign
+	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_REF_WITH_ARCH_FOR_RELEASE)' .
+	docker push '$(AGENTK_FIPS_IMAGE_REF_WITH_ARCH_FOR_RELEASE)'
+	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_REF_WITH_ARCH_FOR_RELEASE)' | xargs cosign sign
 
 .PHONY: release-tag-fips-manifest
 release-tag-fips-manifest: ## Release the image manifest file for the agentk FIPS images
-	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG)' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-amd64' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG)-arm64'
-	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG)'
-
-# Build and push all docker images tagged with as the current commit.
-# This only works on a linux machine
-.PHONY: release-commit
-release-commit: ## Release the agentk images (regular and debug) for a commit
-	bazel run //cmd/agentk:push -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_VERSION)'
-	bazel run //cmd/agentk:push_debug -- --repository='$(OCI_REPO)' --tag='$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)'
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_VERSION)' | xargs cosign sign
-	crane digest --full-ref '$(OCI_REPO):$(AGENTK_IMAGE_TAG_COMMIT_DEBUG_VERSION)' | xargs cosign sign
-
-.PHONY: release-fips-commit
-release-fips-commit: ## Release the agentk FIPS image for a commit
-	docker buildx build --build-arg 'BUILDER_IMAGE=$(BUILDER_IMAGE)' --platform 'linux/$(ARCH)' --file build/agentk.fips.Dockerfile --tag '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' .
-	docker push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)'
-	crane digest --full-ref '$(AGENTK_FIPS_IMAGE_TAG_COMMIT_WITH_ARCH)' | xargs cosign sign
-
-.PHONY: release-fips-commit-manifest
-release-fips-commit-manifest: ## Release the image manifest file for the agentk FIPS images for a commit
-	docker manifest create '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-amd64' \
-		--amend '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)-arm64'
-	docker manifest push '$(AGENTK_FIPS_IMAGE_TAG_COMMIT)'
+	docker manifest create '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)' \
+		--amend '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)-amd64' \
+		--amend '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)-arm64'
+	docker manifest push '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)'
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 .PHONY: gdk-install
@@ -309,4 +276,3 @@ vendor-releases-info: ## Update the vendored GitLab release information assets
 .PHONY: help
 help: ## Show this help page
 	@grep -h -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
-

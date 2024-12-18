@@ -2,9 +2,12 @@
 include:
   - template: Workflows/MergeRequest-Pipelines.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - component: ${CI_SERVER_FQDN}/components/secret-detection/secret-detection@1.1.2
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - component: ${CI_SERVER_FQDN}/components/container-scanning/container-scanning@4.2.0
+    inputs:
+      stage: scan
+      cs_image: $OCI_REGISTRY/$AGENTK_IMAGE_REPOSITORY:$AGENTK_IMAGE_TAG_FOR_CI
   - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.0.0
     inputs:
       job_allow_failure: true
@@ -14,21 +17,38 @@ default:
     - gitlab-org
 
 variables:
+  # Runner feature flags
+  # https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags
+  # The image we use runs as user "ci" but by default code is cloned as "root".
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/444658
+  FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+
+  # CI image for all KAS and agentk builds
   # Image built using https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent-ci-image
   # and pushed into https://hub.docker.com/repository/docker/gitlab/gitlab-agent-ci-image
   BUILD_IMAGE_NAME: "gitlab/gitlab-agent-ci-image"
   # must use image digest to invalidate cache if image is updated.
   BUILD_IMAGE_SHA: "latest@sha256:0cedd454e35a61e1e8e3798a795f7b42281294de22183033c7914fc325cc2422"
   FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:c4aa8c3717913658e60515bf926eb47cc78ede7ade22c221ea0a6a408bae59d2"
+
+  # DIND configuration
   DOCKER_VERSION: "27.4.0" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
-  # The image we use runs as user "ci" but by default code is cloned as "root".
-  # https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/444658
-  FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
+
+  # Ruby version to use for the `gitlab-kas-grpc` Gem build, tests and deploy.
   RUBY_VERSION: '3.2'
 
+  # Agentk image properties
+  OCI_REGISTRY: $CI_REGISTRY_IMAGE
+  AGENTK_IMAGE_REPOSITORY: agentk
+  AGENTK_FIPS_IMAGE_REPOSITORY: agentk-fips
+  AGENTK_IMAGE_TAG_FOR_CI: $CI_COMMIT_SHA
+  AGENTK_IMAGE_REF: $OCI_REGISTRY/$AGENTK_IMAGE_REPOSITORY:$AGENTK_IMAGE_TAG_FOR_CI
+  AGENTK_FIPS_IMAGE_REF: $OCI_REGISTRY/$AGENTK_FIPS_IMAGE_REPOSITORY:$AGENTK_IMAGE_TAG_FOR_CI
+
 stages:
+  - lint
+  - build
   - test
   - scan
   - deploy
@@ -129,9 +149,10 @@ sanity-check-version-file:
           exit 1
       fi
 
-lint:
+golangci:
+  stage: lint
+  needs: []
   image: golangci/golangci-lint:v1.62.2-alpine
-  stage: test
   tags:
     - saas-linux-large-amd64
   script:
@@ -146,8 +167,10 @@ lint:
       - gl-code-quality-report.json
 
 verify:
-  stage: test
-  extends: .bazel:base
+  extends:
+    - .bazel:base
+  stage: lint
+  needs: []
   tags:
     - saas-linux-large-amd64
   script:
@@ -156,32 +179,33 @@ verify:
 verify:temporal:determinism:
   extends:
     - .use-ci-image
+  stage: lint
   before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
   script: $(go env GOPATH)/bin/workflowcheck ./...
 
 unit-test:
-  stage: test
   extends:
     - .bazel:base
     - .cosign:setup
+  stage: test
+  needs: []
   services:
     - redis
   tags:
     - saas-linux-large-amd64
   script:
-    - *configure_registry_access
     - echo 'common --test_env=REDIS_URL=redis://redis:6379' >> .bazelrc
     - make test-ci
-    - if [[ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]]; then make release-latest; fi
 
 unit-test:fips:
   extends:
     - .fips:base
     - .fips:platform-matrix
+  stage: test
+  needs: []
   services:
     - "docker:${DOCKER_VERSION}-dind"
     - redis
-  stage: test
   variables:
     REDIS_URL: 'redis://redis:6379'
   script:
@@ -207,20 +231,51 @@ unit-test:fips:
 #  script:
 #    - make test-it
 
+agentk:image:ci:
+  extends:
+    - .bazel:base
+    - .cosign:setup
+  stage: build
+  needs: []
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - *configure_registry_access
+    - make agentk-image-build-push-ci
+
+agentk:fips-image:ci:
+  extends:
+    - .fips:base
+    - .fips:platform-matrix
+    - .cosign:setup
+  stage: build
+  needs: []
+  script:
+    - make agentk-fips-image-build-push-ci
+
+agentk:fips-image:manifest:ci:
+  extends:
+    - .fips:base
+  stage: build
+  needs: ['agentk:fips-image:ci']
+  script:
+    - make agentk-fips-image-manifest-build-push-ci
+
 # You can override the included template(s) by including variable overrides
 # See https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#priority-of-environment-variables
 sast:
+  stage: test
   variables:
     # We already run gosec as part of the lint job, no point in running it again here.
     SAST_DEFAULT_ANALYZERS: kubesec
     SCAN_KUBERNETES_MANIFESTS: "true"
-  stage: test
 
 gem:build:
+  stage: build
+  needs: []
   image: ruby:${RUBY_VERSION}
-  stage: test
   script: make build-gem
   artifacts:
     paths:
@@ -244,30 +299,28 @@ agentk:image:tag:
     - saas-linux-medium-amd64
   script:
     - *configure_registry_access
-    - git fetch
-    - >
-      if [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
-         make release-tag release-stable
-      else
-         make release-tag
-      fi
+    - make release-tag
 
-agentk:image:commit:
-  stage: deploy
+# Deprecated: will be removed in 18.0
+# see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/655
+deprecated:agentk:image:tag:stable:
   extends:
     - .bazel:base
     - .cosign:setup
+  stage: deploy
   rules:
     - if: $CI_COMMIT_TAG
-      when: never
-    - changes:
-        - .gitlab/.gitlab-ci.yml
-        - Makefile
-    - when: manual
-      allow_failure: true
+  tags:
+    - saas-linux-medium-amd64
   script:
+    - git fetch
+    - |
+      if ! [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
+        echo "Tag wasn't created from a commit shared with the default branch. We don't tag as stable."
+        exit 0
+      fi
     - *configure_registry_access
-    - make release-commit
+    - make release-stable
 
 agentk:fips-image:tag:
   extends:
@@ -278,13 +331,7 @@ agentk:fips-image:tag:
   rules:
     - if: $CI_COMMIT_TAG
   script:
-    - git fetch
-    - >
-      if [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
-         make release-tag-and-stable-fips
-      else
-         make release-tag-fips
-      fi
+    - make release-tag-fips
 
 agentk:fips-image:tag:manifest:
   extends:
@@ -294,43 +341,7 @@ agentk:fips-image:tag:manifest:
   rules:
     - if: $CI_COMMIT_TAG
   script:
-    - git fetch
-    - >
-      if [[ $(git branch --remotes --contains "tags/${CI_COMMIT_TAG}" | grep "${CI_DEFAULT_BRANCH}") ]]; then
-         make release-tag-and-stable-fips-manifest
-      else
-         make release-tag-fips-manifest
-      fi
-
-agentk:fips-image:commit:
-  extends:
-    - .fips:base
-    - .fips:platform-matrix
-    - .cosign:setup
-  stage: deploy
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - changes:
-        - .gitlab/.gitlab-ci.yml
-        - Makefile
-        - build/agentk.fips.Dockerfile
-    - when: manual
-      allow_failure: true
-  script:
-    - make release-fips-commit
-
-agentk:fips-image:commit:manifest:
-  extends:
-    - .fips:base
-  stage: deploy
-  needs: ["agentk:fips-image:commit"]
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never
-    - when: on_success
-  script:
-    - make release-fips-commit-manifest
+    - make release-tag-fips-manifest
 
 gem:publish:
   stage: deploy
@@ -352,22 +363,10 @@ release:
     ref: "$CI_COMMIT_TAG"
     description: "Release for tag $CI_COMMIT_TAG"
 
-# Broken, disable for now https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/jobs/2308411911
-## see https://docs.gitlab.com/ee/user/project/code_intelligence.html#configuration
-#code_navigation:
-#  image: sourcegraph/lsif-go:v1
-#  allow_failure: true # recommended
-#  script:
-#    - lsif-go
-#  artifacts:
-#    reports:
-#      lsif: dump.lsif
-
 container_scanning:
-  stage: scan
-  variables:
-    CI_APPLICATION_REPOSITORY: "$CI_REGISTRY_IMAGE/agentk"
-    CI_APPLICATION_TAG: latest
+  # NOTE: we cannot configure it via the component inputs.
+  needs:
+    - agentk:image:ci
 
 # enable container scanning with https://gitlab.com/gitlab-com/gl-security/appsec/container-scanners
 appsec_container_scanning:
@@ -379,7 +378,9 @@ appsec_container_scanning:
   tags:
     - saas-linux-medium-amd64
   script:
-    - /run/appsec-container-scan "$CI_REGISTRY_IMAGE/agentk:latest,$CI_REGISTRY_IMAGE/agentk:latest-race,$CI_REGISTRY_IMAGE/agentk-fips:stable" > gl-container-scanning-report.json
+    - images="$AGENTK_IMAGE_REF,$AGENTK_FIPS_IMAGE_REF"
+    - echo "Scanning $images"
+    - /run/appsec-container-scan "$images" > gl-container-scanning-report.json
   artifacts:
     reports:
       container_scanning: gl-container-scanning-report.json
@@ -387,9 +388,12 @@ appsec_container_scanning:
     # Skip on forks, because external contributors can't run this pipeline
     - if: $CONTAINER_SCAN_PIPELINE_TRIGGER_TOKEN
       allow_failure: true
+  needs:
+    - agentk:image:ci
+    - agentk:fips-image:manifest:ci
 
 build-package-and-qa:
-  stage: test
+  stage: build
   trigger:
     project: 'gitlab-org/build/omnibus-gitlab-mirror'
     branch: 'master'
