@@ -1,3 +1,23 @@
+## 17.7.0 (2024-12-18)
+
+### Added (3 changes)
+
+- [Add accepted and closed connection counters](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/54b3ddb0acd93a2d28107fb406387dc002c9b66a) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2030))
+- [kas and agentk integration test](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b75166265322fb31d3ea547f5d97c1f7fea9c454) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1575))
+- [Implement WebSocket Token Request Endpoint and Auth](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/a547df5b4115a2bd1319ab2341954f67266b5f4b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1967))
+
+### Changed (5 changes)
+
+- [Set timeout on sending agent config to GitLab](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/d157a325db345cd6d304531f6ef78d7bdd71721f) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2033))
+- [Send agent config to GitLab synchronously](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/efa3ed080e9c9d4223c19e3d6ed65a1f07efa941) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2033))
+- [Enable literal path spec option](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/1abb28adf3101292bd6b451919f98fd1c8c708f8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2033))
+- [Bump Debian images](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/2147da09c1cd15285eb7eec45b4ff3846b801605) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2032))
+- [Reduce allocations in LimiterWrapper](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/e22e30ed351d20fa92677affdc0df86530626d2b) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2030))
+
+### Security (1 change)
+
+- [Do not forward NEL headers but always send header to clear existing policies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be8fba1ddc734c7af6d0e0e70b0685607e4e42c5)
+
 ## 17.6.2 (2024-12-10)
 
 No changes.
