@@ -33,6 +33,8 @@ const (
 	agentkSecretKeyAPIToken        = "api_token"
 
 	agentkToken1 api.AgentToken = "token1"
+
+	agentName = "agent1"
 )
 
 type agentkHolder struct {

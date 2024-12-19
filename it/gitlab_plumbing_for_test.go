@@ -42,7 +42,7 @@ func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyRecept
 			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetAgentInfoResponse{
 				ProjectId: testhelpers.ProjectID,
 				AgentId:   testhelpers.AgentID,
-				AgentName: "agent1-test",
+				AgentName: agentName,
 				GitalyInfo: &entity.GitalyInfo{
 					Address: gitalySrv.address,
 					Token:   "do not care",

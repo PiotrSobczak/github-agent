@@ -7,6 +7,7 @@ import (
 
 	"github.com/testcontainers/testcontainers-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
@@ -58,7 +59,7 @@ func (s *integrationSuite) setupGitalyMocksForAgentConfig(cfg *agentcfg.Configur
 	s.Require().NoError(err)
 
 	s.gitalyM.EXPECT().
-		LastCommitForPath(gomock.Any(), gomock.Any()).
+		LastCommitForPath(gomock.Any(), lastCommitForConfig(agentName)).
 		Return(&gitalypb.LastCommitForPathResponse{
 			Commit: &gitalypb.GitCommit{
 				Id: "rev1",
@@ -66,7 +67,7 @@ func (s *integrationSuite) setupGitalyMocksForAgentConfig(cfg *agentcfg.Configur
 		}, nil).
 		AnyTimes()
 	s.gitalyM.EXPECT().
-		TreeEntry(gomock.Any(), gomock.Any()).
+		TreeEntry(treeEntryForConfig(agentName), gomock.Any()).
 		DoAndReturn(func(req *gitalypb.TreeEntryRequest, server gitalypb.CommitService_TreeEntryServer) error {
 			return server.Send(&gitalypb.TreeEntryResponse{
 				Type: gitalypb.TreeEntryResponse_BLOB,
@@ -74,6 +75,20 @@ func (s *integrationSuite) setupGitalyMocksForAgentConfig(cfg *agentcfg.Configur
 			})
 		}).
 		AnyTimes()
+}
+
+func lastCommitForConfig(agentName string) gomock.Matcher {
+	expectedPath := agent_configuration.FileForAgent(agentName)
+	return gomock.Cond(func(r *gitalypb.LastCommitForPathRequest) bool {
+		return string(r.Path) == expectedPath
+	})
+}
+
+func treeEntryForConfig(agentName string) gomock.Matcher {
+	expectedPath := agent_configuration.FileForAgent(agentName)
+	return gomock.Cond(func(r *gitalypb.TreeEntryRequest) bool {
+		return string(r.Path) == expectedPath
+	})
 }
 
 type commitServiceServer struct {
