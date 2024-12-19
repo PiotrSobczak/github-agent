@@ -25,7 +25,7 @@ type gitalyHolder struct {
 }
 
 func (s *integrationSuite) startGitaly(opts gitalyOptions) *gitalyHolder {
-	l, err := net.Listen("tcp", ":0")
+	l, err := net.Listen("tcp4", ":0")
 	s.Require().NoError(err)
 	server := grpc.NewServer(
 		grpc.UnknownServiceHandler(func(srv any, stream grpc.ServerStream) error {
