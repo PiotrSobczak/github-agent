@@ -62,7 +62,10 @@ func NewRuntimeFromSource(ctx context.Context, opts RuntimeOptions) (*Runtime, e
 	if err != nil {
 		return nil, err
 	}
-	return &Runtime{opts: opts, state: state}, nil
+	return &Runtime{
+		opts:  opts,
+		state: state,
+	}, nil
 }
 
 func NewRuntimeFromPreloadedSource(ctx context.Context, opts PreloadedRuntimeOptions) (*Runtime, error) {
@@ -157,11 +160,9 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 	}
 
 	thread := &starlark.Thread{
-		Name: fmt.Sprintf("Handler %d", eventHandlerID),
-		Print: func(thread *starlark.Thread, msg string) {
-			r.opts.Builtins.Print(msg)
-		},
-		Load: unexpectedLoad,
+		Name:  fmt.Sprintf("Handler %d", eventHandlerID),
+		Print: r.safePrint,
+		Load:  unexpectedLoad,
 	}
 	startime.SetNow(thread, func() (time.Time, error) {
 		return r.opts.Builtins.Now(), nil
@@ -182,11 +183,9 @@ func (r *Runtime) Execute(eventType string, eventHandlerID uint32, ctx EventHand
 
 func (r *Runtime) evaluateEventHandlerName(eventHandlerID int, f *starlark.Function, args starlark.Tuple) (string, error) {
 	thread := &starlark.Thread{
-		Name: fmt.Sprintf("Construct workflow ID for handler %d", eventHandlerID),
-		Print: func(thread *starlark.Thread, msg string) {
-			r.opts.Builtins.Print(msg)
-		},
-		Load: unexpectedLoad,
+		Name:  fmt.Sprintf("Construct workflow ID for handler %d", eventHandlerID),
+		Print: r.safePrint,
+		Load:  unexpectedLoad,
 	}
 	startime.SetNow(thread, func() (time.Time, error) {
 		return r.opts.Builtins.Now(), nil
@@ -203,6 +202,11 @@ func (r *Runtime) evaluateEventHandlerName(eventHandlerID int, f *starlark.Funct
 	id := string(idStr)
 
 	return id, nil
+}
+
+func (r *Runtime) safePrint(thread *starlark.Thread, msg string) {
+	msg = maskSensitiveGitLabValues(msg)
+	r.opts.Builtins.Print(msg)
 }
 
 func unexpectedLoad(thread *starlark.Thread, module string) (starlark.StringDict, error) {

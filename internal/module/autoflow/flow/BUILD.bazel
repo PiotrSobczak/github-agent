@@ -8,6 +8,7 @@ go_library(
         "doc.go",
         "event_handler_context.go",
         "loader.go",
+        "masking.go",
         "predeclared_on_event.go",
         "predeclared_source.go",
         "runtime.go",
@@ -36,6 +37,7 @@ go_custom_test(
     srcs = [
         "builtins_mock_for_test.go",
         "event_handler_context_mock_for_test.go",
+        "masking_test.go",
         "runtime_test.go",
         "source_test.go",
     ],
