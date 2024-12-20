@@ -18,8 +18,12 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/redis"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/client-go/discovery"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/restmapper"
 	"k8s.io/client-go/tools/clientcmd"
 )
 
@@ -39,12 +43,14 @@ type integrationSuite struct {
 
 	// START suite-wide state
 
-	suiteCancel   context.CancelFunc
-	k3sC          *k3s.K3sContainer
-	redisC        *redis.RedisContainer
-	agentC        testcontainers.Container
-	agentCInspect *types.ContainerJSON
-	k8s           kubernetes.Interface
+	suiteCancel     context.CancelFunc
+	k3sC            *k3s.K3sContainer
+	redisC          *redis.RedisContainer
+	agentC          testcontainers.Container
+	agentCInspect   *types.ContainerJSON
+	k8s             kubernetes.Interface
+	k8sDyn          dynamic.Interface
+	discoveryClient discovery.AggregatedDiscoveryInterface
 
 	// END suite-wide state
 
@@ -111,8 +117,22 @@ func (s *integrationSuite) SetupSuite() {
 
 	s.k8s, err = kubernetes.NewForConfig(restcfg)
 	s.Require().NoError(err)
+
+	s.k8sDyn, err = dynamic.NewForConfig(restcfg)
+	s.Require().NoError(err)
+
+	s.discoveryClient, err = discovery.NewDiscoveryClientForConfig(restcfg)
+	s.Require().NoError(err)
+
 	success = true
 	s.T().Log("SetupSuite() done")
+}
+
+func (s *integrationSuite) RESTMapper() meta.RESTMapper {
+	groupResources, err := restmapper.GetAPIGroupResources(s.discoveryClient)
+	s.Require().NoError(err)
+
+	return restmapper.NewDiscoveryRESTMapper(groupResources)
 }
 
 func (s *integrationSuite) SetupTest() {
