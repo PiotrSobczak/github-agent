@@ -15,7 +15,7 @@ require (
 	github.com/docker/docker v27.3.1+incompatible
 	github.com/envoyproxy/protoc-gen-validate v1.1.0
 	github.com/fluxcd/notification-controller/api v1.4.0
-	github.com/fluxcd/pkg/apis/meta v1.8.0
+	github.com/fluxcd/pkg/apis/meta v1.9.0
 	github.com/fluxcd/source-controller/api v1.4.1
 	github.com/getsentry/sentry-go v0.30.0
 	github.com/go-logr/logr v1.4.2
