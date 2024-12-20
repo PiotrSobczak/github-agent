@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
@@ -153,7 +152,7 @@ func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo) (*gitaly.Po
 	if err != nil {
 		return nil, err
 	}
-	agentConfigurationFilePath := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
+	agentConfigurationFilePath := agent_configuration.FileForAgent(agentInfo.Name)
 	return p.Poll(ctx, agentInfo.Repository, "refs/heads/"+agentInfo.DefaultBranch, agentConfigurationFilePath)
 }
 
@@ -184,7 +183,7 @@ func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInf
 	if err != nil {
 		return nil, fmt.Errorf("PathFetcher: %w", err) // wrap
 	}
-	filename := path.Join(agent_configuration.Directory, agentInfo.Name, agent_configuration.FileName)
+	filename := agent_configuration.FileForAgent(agentInfo.Name)
 	configYAML, err := pf.FetchFile(ctx, agentInfo.Repository, []byte(commitID), []byte(filename), s.maxConfigurationFileSize)
 	if err != nil {
 		switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
