@@ -39,6 +39,7 @@ go_library(
         "//internal/module/kas2agentk_tunnel/server:__subpackages__",
         "//internal/module/kubernetes_api/agent:__subpackages__",
         "//internal/module/kubernetes_api/server:__subpackages__",
+        "//internal/module/managed_resources/server:__subpackages__",
         "//internal/module/modagent:__subpackages__",
         "//internal/module/modserver:__subpackages__",
         "//internal/module/notifications/server:__subpackages__",

@@ -4,6 +4,7 @@ load("//build:proto_def.bzl", "ruby_grpc_compile", "ruby_proto_compile")
 
 PROTO = [
     "internal/module/agent_tracker",
+    "internal/module/managed_resources",
     "internal/module/server_info",
     "pkg/constraint",
     "pkg/entity",
@@ -14,6 +15,7 @@ RPC = [
     "internal/module/agent_tracker",
     "internal/module/autoflow",
     "internal/module/configuration_project",
+    "internal/module/managed_resources",
     "internal/module/notifications",
     "internal/module/server_info",
 ]

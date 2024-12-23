@@ -16,15 +16,18 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
 	"github.com/testcontainers/testcontainers-go/modules/redis"
+	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
 	"k8s.io/apimachinery/pkg/api/meta"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/restmapper"
 	"k8s.io/client-go/tools/clientcmd"
+	"sigs.k8s.io/yaml"
 )
 
 const (
@@ -316,6 +319,22 @@ func (s *integrationSuite) doCleanup() {
 		for i := l - 1; i >= 0; i-- {
 			funcs[i]()
 		}
+	}
+}
+
+func (s *integrationSuite) assertObjectsExist(objs []*managed_resources_rpc.Object) {
+	mapper := s.RESTMapper()
+	for _, obj := range objs {
+		mapping, err := mapper.RESTMapping(obj.GroupKind(), obj.Version)
+		s.Require().NoError(err)
+		objResp, err := s.k8sDyn.
+			Resource(mapping.Resource).
+			Namespace(obj.Namespace).
+			Get(s.ctx, obj.Name, metav1.GetOptions{})
+		s.Require().NoError(err, obj.GroupVersionKind(), obj.Namespace, obj.Name)
+		objBytes, err := yaml.Marshal(objResp.Object)
+		s.Require().NoError(err)
+		s.T().Log("Found Kubernetes object:\n", string(objBytes))
 	}
 }
 

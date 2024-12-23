@@ -47,6 +47,7 @@ go_library(
         "//internal/module/google_profiler/server",
         "//internal/module/kas2agentk_tunnel/server",
         "//internal/module/kubernetes_api/server",
+        "//internal/module/managed_resources/server",
         "//internal/module/modserver",
         "//internal/module/modshared",
         "//internal/module/notifications/server",

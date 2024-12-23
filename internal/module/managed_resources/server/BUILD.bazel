@@ -1,0 +1,57 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "server",
+    srcs = [
+        "factory.go",
+        "object_manager.go",
+        "server.go",
+    ],
+    embedsrcs = ["default_template.yaml"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/server",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/api",
+        "//internal/module/kubernetes_api/rpc",
+        "//internal/module/managed_resources",
+        "//internal/module/managed_resources/rpc",
+        "//internal/module/modserver",
+        "//internal/module/modshared",
+        "//internal/tool/fieldz",
+        "//internal/tool/grpctool",
+        "//internal/tool/logz",
+        "@io_k8s_apimachinery//pkg/api/meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
+        "@io_k8s_apimachinery//pkg/runtime/schema",
+        "@io_k8s_client_go//dynamic",
+        "@io_k8s_client_go//rest",
+        "@io_k8s_sigs_yaml//:yaml",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_custom_test(
+    name = "server_test",
+    srcs = [
+        "default_template_test.go",
+        "object_manager_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":server"],
+    deps = [
+        "//internal/module/managed_resources",
+        "//internal/tool/testing/testhelpers",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@io_k8s_api//core/v1:core",
+        "@io_k8s_api//rbac/v1:rbac",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
+        "@io_k8s_apimachinery//pkg/runtime",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)

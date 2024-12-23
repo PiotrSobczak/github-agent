@@ -1,0 +1,33 @@
+objects:
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      agent.gitlab.com/prod-321-123: '{"environment_name":"Production","environment_slug":"prod","environment_url":"https://prod.example.com/","environment_tier":"production","agent_id":123,"agent_name":"my-agent","agent_url":"https://gitlab.example.com/agents/my-agent","project_id":321,"project_slug":"project1","project_path":"group1/project1","project_url":"https://gitlab.example.com/group1/project1","template_name":"default"}'
+    labels:
+      agent.gitlab.com/environment_slug-prod: ""
+      agent.gitlab.com/id-123: ""
+      agent.gitlab.com/prod-321-123: ""
+      agent.gitlab.com/project_id-321: ""
+    name: prod-321-123
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    annotations:
+      agent.gitlab.com/prod-321-123: '{"environment_name":"Production","environment_slug":"prod","environment_url":"https://prod.example.com/","environment_tier":"production","agent_id":123,"agent_name":"my-agent","agent_url":"https://gitlab.example.com/agents/my-agent","project_id":321,"project_slug":"project1","project_path":"group1/project1","project_url":"https://gitlab.example.com/group1/project1","template_name":"default"}'
+    labels:
+      agent.gitlab.com/environment_slug-prod: ""
+      agent.gitlab.com/id-123: ""
+      agent.gitlab.com/prod-321-123: ""
+      agent.gitlab.com/project_id-321: ""
+    name: bind-ci-job-prod-321-123
+    namespace: prod-321-123
+  roleRef:
+    apiGroup: ""
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - kind: Group
+    name: gitlab:project_env:321:prod
+apply_resources: on_start
+delete_resources: on_stop
