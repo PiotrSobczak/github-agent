@@ -1,0 +1,115 @@
+package server
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"k8s.io/apimachinery/pkg/api/meta"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/client-go/dynamic"
+	"sigs.k8s.io/yaml"
+)
+
+type server struct {
+	rpc.UnsafeProvisionerServer
+	agentClient     func(agentID int64, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
+	defaultTemplate *managed_resources.EnvironmentTemplate
+	mapper          meta.RESTMapper
+	renderer        *managed_resources.Renderer
+	fieldManager    string
+}
+
+func (s *server) GetDefaultEnvironmentTemplate(ctx context.Context, r *rpc.GetDefaultEnvironmentTemplateRequest) (*rpc.GetDefaultEnvironmentTemplateResponse, error) {
+	return &rpc.GetDefaultEnvironmentTemplateResponse{
+		Template: s.defaultTemplate,
+	}, nil
+}
+
+func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnvironmentTemplateRequest) (*rpc.RenderEnvironmentTemplateResponse, error) {
+	rendered, err := s.renderer.RenderEnvironmentTemplate(r.Template, r.Info, s.processObject)
+	if err != nil {
+		var re *managed_resources.RendererError
+		if errors.As(err, &re) {
+			var code codes.Code
+			switch re.Code {
+			case managed_resources.InvalidArgument:
+				code = codes.InvalidArgument
+			case managed_resources.Internal:
+				code = codes.Internal
+			default:
+				return nil, status.Error(codes.Unknown, re.Error()) // use the full error from re to get the code printed properly.
+			}
+			return nil, status.Error(code, re.Msg)
+		}
+		return nil, status.Error(codes.Internal, err.Error()) // this shouldn't normally happen
+	}
+	return &rpc.RenderEnvironmentTemplateResponse{
+		Template: rendered,
+	}, nil
+}
+
+func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironmentRequest) (respRet *rpc.EnsureEnvironmentResponse, errRet error) {
+	var tpl managed_resources.EnvironmentTemplateData[*unstructured.Unstructured]
+	err := yaml.UnmarshalStrict(r.Template.Data, &tpl)
+	if err != nil {
+		return nil, status.Errorf(codes.InvalidArgument, "Invalid template: %v", err)
+	}
+
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	agentID := r.Info.Agent.Id
+	log := rpcAPI.Log().With(logz.AgentID(agentID))
+	dc, err := s.agentClient(agentID, rpcAPI)
+	if err != nil { // shouldn't happen
+		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentID(agentID))
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	m := &objManager{
+		client:       dc,
+		mapper:       s.mapper,
+		fieldManager: s.fieldManager,
+	}
+	objsRet, err := m.Apply(ctx, tpl.Objects)
+	if err != nil {
+		return nil, status.Errorf(codes.Unavailable, "Error applying objects: %v", err)
+	}
+	return &rpc.EnsureEnvironmentResponse{
+		Objects: applied2retObjs(objsRet),
+	}, nil
+}
+
+func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
+	ret := make([]*rpc.Object, 0, len(objs))
+	for _, obj := range objs {
+		// If we ever return the object bodies, make sure to erase the data from the Secret objects!!!!
+		gvk := obj.GetObjectKind().GroupVersionKind()
+		ret = append(ret, &rpc.Object{
+			Group:     gvk.Group,
+			Version:   gvk.Version,
+			Kind:      gvk.Kind,
+			Name:      obj.GetName(),
+			Namespace: obj.GetNamespace(),
+		})
+	}
+	return ret
+}
+
+func (s *server) processObject(u *unstructured.Unstructured) error {
+	gvk := u.GroupVersionKind()
+	_, err := s.mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
+	if err != nil {
+		var unsupported *meta.NoKindMatchError
+		if errors.As(err, &unsupported) {
+			return fmt.Errorf("unsupported object kind %s", gvk)
+		}
+		return fmt.Errorf("mapper: %w", err)
+	}
+	return nil
+}

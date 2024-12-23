@@ -1,0 +1,33 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:proto.bzl", "go_grpc_generate")
+
+go_grpc_generate(
+    src = "rpc.proto",
+    deps = [
+        "//internal/module/managed_resources:proto",
+        "@protobuf//:timestamp_proto",
+        "@protovalidate//:proto",
+    ],
+)
+
+go_library(
+    name = "rpc",
+    srcs = [
+        "rpc.pb.go",
+        "rpc_extra.go",
+        "rpc_grpc.pb.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/managed_resources",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
+        "@io_k8s_apimachinery//pkg/runtime/schema",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)

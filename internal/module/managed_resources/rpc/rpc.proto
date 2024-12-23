@@ -1,0 +1,61 @@
+edition = "2023";
+
+// If you make any changes make sure you run: make regenerate-proto
+
+package gitlab.agent.managed_resources.rpc;
+
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc";
+option features.field_presence = IMPLICIT;
+
+import "buf/validate/validate.proto";
+import "internal/module/managed_resources/managed_resources.proto";
+import "google/protobuf/timestamp.proto";
+
+message Object {
+  string group = 1 [json_name = "group"]; // can be empty for the "core" group
+  string version = 2 [json_name = "apiVersion", (buf.validate.field).string.min_bytes = 1];
+  string kind = 3 [json_name = "kind", (buf.validate.field).string.min_bytes = 1];
+  string name = 4 [json_name = "name", (buf.validate.field).string.min_bytes = 1];
+  string namespace = 5 [json_name = "namespace"]; // can be empty e.g. for Namespace
+  google.protobuf.Timestamp deletion_timestamp = 6 [json_name = "deletion_timestamp"]; // optional
+}
+
+message GetDefaultEnvironmentTemplateRequest {
+}
+
+message GetDefaultEnvironmentTemplateResponse {
+  managed_resources.EnvironmentTemplate template = 1 [json_name = "template", (buf.validate.field).required = true];
+}
+
+message RenderEnvironmentTemplateRequest {
+  managed_resources.EnvironmentTemplate template = 1 [(buf.validate.field).required = true];
+  managed_resources.TemplatingInfo info = 2 [(buf.validate.field).required = true];
+}
+
+message RenderEnvironmentTemplateResponse {
+  managed_resources.RenderedEnvironmentTemplate template = 1 [json_name = "template", (buf.validate.field).required = true];
+}
+
+message EnsureEnvironmentRequest {
+  managed_resources.RenderedEnvironmentTemplate template = 1 [(buf.validate.field).required = true];
+  managed_resources.TemplatingInfo info = 2 [(buf.validate.field).required = true];
+}
+
+message EnsureEnvironmentResponse {
+  repeated Object objects = 1 [json_name = "objects"];
+}
+
+service Provisioner {
+  // Get the default environment template.
+  rpc GetDefaultEnvironmentTemplate (GetDefaultEnvironmentTemplateRequest) returns (GetDefaultEnvironmentTemplateResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Render an environment template.
+  rpc RenderEnvironmentTemplate (RenderEnvironmentTemplateRequest) returns (RenderEnvironmentTemplateResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Ensure environment in the cluster matches the provided rendered template.
+  rpc EnsureEnvironment (EnsureEnvironmentRequest) returns (EnsureEnvironmentResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}

@@ -25,6 +25,7 @@ go_library(
         "//internal/module/google_profiler/server:__subpackages__",
         "//internal/module/kas2agentk_tunnel/server:__subpackages__",
         "//internal/module/kubernetes_api/server:__subpackages__",
+        "//internal/module/managed_resources/server:__subpackages__",
         "//internal/module/notifications/rpc:__subpackages__",
         "//internal/module/notifications/server:__subpackages__",
         "//internal/module/observability/server:__subpackages__",

@@ -46,6 +46,7 @@ import (
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/server"
 	kas2agentk_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/server"
 	kubernetes_api_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server"
+	managed_resources_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	notifications_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/server"
@@ -344,6 +345,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 				&agent_tracker_server.Factory{AgentQuerier: agentTracker},
 				&agentk2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
 				&configuration_project_server.Factory{},
+				&managed_resources_server.Factory{},
 				&event_tracker_server.Factory{EventTracker: eventTracker},
 				&flux_server.Factory{},
 				&gitlab_access_server.Factory{},

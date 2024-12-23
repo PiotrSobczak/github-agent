@@ -25,6 +25,8 @@ multirun(
         "//internal/module/kubernetes_api/server/watch_aggregator:extract_generated",
         "//internal/module/kubernetes_api/server:extract_generated",
         "//internal/module/kubernetes_api:extract_generated",
+        "//internal/module/managed_resources/rpc:extract_generated",
+        "//internal/module/managed_resources:extract_generated",
         "//internal/module/notifications/rpc:extract_generated",
         "//internal/module/server_info/rpc:extract_generated",
         "//internal/module/server_info:extract_generated",
