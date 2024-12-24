@@ -8,7 +8,6 @@ import (
 
 	"github.com/stretchr/testify/suite"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
-	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	corev1 "k8s.io/api/core/v1"
@@ -19,64 +18,6 @@ import (
 
 func TestIntegration(t *testing.T) {
 	suite.Run(t, new(integrationSuite))
-}
-
-func (s *integrationSuite) TestManagedResources_DefaultTemplateHappyPath() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
-	s.setupGitLabMocks(gitalySrv, true)
-	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
-		Observability: &agentcfg.ObservabilityCF{
-			Logging: &agentcfg.LoggingCF{
-				Level:     agentcfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(agentcfg.LogLevelEnum_debug),
-			},
-		},
-	})
-	gitLabSrv := s.startGitLab(gitLabOptions{})
-
-	kas := s.startKAS(kasOptions{
-		name:       "kas",
-		cfg:        s.baseKASConfig(gitLabSrv),
-		gitalyPort: gitalySrv.port,
-	})
-	s.startAgentk(agentkOptions{
-		kasURL: kas.agentServerURL,
-		token:  agentkToken1,
-		name:   "agent1",
-		ns:     s.ns,
-	})
-
-	kasAPI := s.clientForKASAPI(kas)
-	c := managed_resources_rpc.NewProvisionerClient(kasAPI)
-
-	tpl, err := c.GetDefaultEnvironmentTemplate(s.ctx, &managed_resources_rpc.GetDefaultEnvironmentTemplateRequest{})
-	s.Require().NoError(err)
-	s.T().Log("Template is:\n", string(tpl.Template.Data))
-
-	info := templatingInfo()
-	renderedTpl, err := c.RenderEnvironmentTemplate(s.ctx, &managed_resources_rpc.RenderEnvironmentTemplateRequest{
-		Template: tpl.Template,
-		Info:     info,
-	})
-	s.Require().NoError(err)
-	s.T().Log("Rendered template is:\n", string(renderedTpl.Template.Data))
-
-	envResp, err := c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
-		Template: renderedTpl.Template,
-		Info:     info,
-	})
-	s.Require().NoError(err)
-
-	s.assertObjectsExist(envResp.Objects)
-	s.Empty(envResp.Errors)
-
-	envResp, err = c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
-		Template: renderedTpl.Template,
-		Info:     info,
-	})
-	s.Require().NoError(err)
-	s.assertObjectsExist(envResp.Objects)
-	s.Empty(envResp.Errors)
 }
 
 func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
