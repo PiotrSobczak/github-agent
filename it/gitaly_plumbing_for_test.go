@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -106,4 +107,17 @@ func (s *commitServiceServer) LastCommitForPath(ctx context.Context, req *gitaly
 
 func (s *commitServiceServer) TreeEntry(req *gitalypb.TreeEntryRequest, server gitalypb.CommitService_TreeEntryServer) error {
 	return s.mock.TreeEntry(req, server)
+}
+
+func gitalyFields(gitalySrv *gitalyHolder) (*entity.GitalyInfo, *entity.GitalyRepository) {
+	return &entity.GitalyInfo{
+			Address: gitalySrv.address,
+			Token:   "do not care",
+		},
+		&entity.GitalyRepository{
+			StorageName:   "storage1",
+			RelativePath:  "/a/b/c",
+			GlRepository:  "bla/bla",
+			GlProjectPath: "blaaaa",
+		}
 }

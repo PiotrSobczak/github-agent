@@ -7,7 +7,6 @@ import (
 
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
 )
 
@@ -36,24 +35,17 @@ func (s *integrationSuite) startGitLab(opts gitLabOptions) *httptest.Server {
 
 // We don't test any credentials here because we have comprehensive unit tests for that.
 func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyReceptive bool) {
+	gitalyInfo, gitalyRepository := gitalyFields(gitalySrv)
 	s.gitLabM.EXPECT().
 		GetAgentInfo(gomock.Any(), gomock.Any()).
 		Do(func(w http.ResponseWriter, r *http.Request) {
 			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetAgentInfoResponse{
-				ProjectId: testhelpers.ProjectID,
-				AgentId:   testhelpers.AgentID,
-				AgentName: agentName,
-				GitalyInfo: &entity.GitalyInfo{
-					Address: gitalySrv.address,
-					Token:   "do not care",
-				},
-				GitalyRepository: &entity.GitalyRepository{
-					StorageName:   "storage1",
-					RelativePath:  "/a/b/c",
-					GlRepository:  "bla/bla",
-					GlProjectPath: "blaaaa",
-				},
-				DefaultBranch: "main",
+				ProjectId:        testhelpers.ProjectID,
+				AgentId:          testhelpers.AgentID,
+				AgentName:        agentName,
+				GitalyInfo:       gitalyInfo,
+				GitalyRepository: gitalyRepository,
+				DefaultBranch:    "main",
 			})
 		}).
 		MinTimes(1)
