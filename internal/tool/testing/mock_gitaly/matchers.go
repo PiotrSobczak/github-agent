@@ -14,8 +14,17 @@ func LastCommitForPathRequestForAgentConfig(agentName string) gomock.Matcher {
 }
 
 func TreeEntryRequestForAgentConfig(agentName string) gomock.Matcher {
-	expectedPath := agent_configuration.FileForAgent(agentName)
+	return TreeEntryRequestForAFile(agent_configuration.FileForAgent(agentName))
+}
+
+func GetTreeEntriesRequestForAllAgents() gomock.Matcher {
+	return gomock.Cond(func(r *gitalypb.GetTreeEntriesRequest) bool {
+		return string(r.Path) == agent_configuration.Directory
+	})
+}
+
+func TreeEntryRequestForAFile(fileName string) gomock.Matcher {
 	return gomock.Cond(func(r *gitalypb.TreeEntryRequest) bool {
-		return string(r.Path) == expectedPath
+		return string(r.Path) == fileName
 	})
 }
