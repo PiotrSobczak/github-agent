@@ -11,7 +11,6 @@ package watch_aggregator
 
 import (
 	context "context"
-	slog "log/slog"
 	reflect "reflect"
 
 	gomock "go.uber.org/mock/gomock"
@@ -43,18 +42,17 @@ func (m *MockwatchFactory) EXPECT() *MockwatchFactoryMockRecorder {
 }
 
 // new mocks base method.
-func (m *MockwatchFactory) new(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (watchInterface, error) {
+func (m *MockwatchFactory) new(watchRequest *WatchRequest, sender watchResponseSender) watchInterface {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "new", ctx, log, proxyRequest, watchRequest, sender)
+	ret := m.ctrl.Call(m, "new", watchRequest, sender)
 	ret0, _ := ret[0].(watchInterface)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
+	return ret0
 }
 
 // new indicates an expected call of new.
-func (mr *MockwatchFactoryMockRecorder) new(ctx, log, proxyRequest, watchRequest, sender any) *MockwatchFactorynewCall {
+func (mr *MockwatchFactoryMockRecorder) new(watchRequest, sender any) *MockwatchFactorynewCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "new", reflect.TypeOf((*MockwatchFactory)(nil).new), ctx, log, proxyRequest, watchRequest, sender)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "new", reflect.TypeOf((*MockwatchFactory)(nil).new), watchRequest, sender)
 	return &MockwatchFactorynewCall{Call: call}
 }
 
@@ -64,19 +62,19 @@ type MockwatchFactorynewCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockwatchFactorynewCall) Return(arg0 watchInterface, arg1 error) *MockwatchFactorynewCall {
-	c.Call = c.Call.Return(arg0, arg1)
+func (c *MockwatchFactorynewCall) Return(arg0 watchInterface) *MockwatchFactorynewCall {
+	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockwatchFactorynewCall) Do(f func(context.Context, *slog.Logger, ProxyRequest, *WatchRequest, watchResponseSender) (watchInterface, error)) *MockwatchFactorynewCall {
+func (c *MockwatchFactorynewCall) Do(f func(*WatchRequest, watchResponseSender) watchInterface) *MockwatchFactorynewCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockwatchFactorynewCall) DoAndReturn(f func(context.Context, *slog.Logger, ProxyRequest, *WatchRequest, watchResponseSender) (watchInterface, error)) *MockwatchFactorynewCall {
+func (c *MockwatchFactorynewCall) DoAndReturn(f func(*WatchRequest, watchResponseSender) watchInterface) *MockwatchFactorynewCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -238,15 +236,15 @@ func (m *MockwatchInterface) EXPECT() *MockwatchInterfaceMockRecorder {
 }
 
 // handle mocks base method.
-func (m *MockwatchInterface) handle() {
+func (m *MockwatchInterface) handle(arg0 context.Context) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "handle")
+	m.ctrl.Call(m, "handle", arg0)
 }
 
 // handle indicates an expected call of handle.
-func (mr *MockwatchInterfaceMockRecorder) handle() *MockwatchInterfacehandleCall {
+func (mr *MockwatchInterfaceMockRecorder) handle(arg0 any) *MockwatchInterfacehandleCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "handle", reflect.TypeOf((*MockwatchInterface)(nil).handle))
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "handle", reflect.TypeOf((*MockwatchInterface)(nil).handle), arg0)
 	return &MockwatchInterfacehandleCall{Call: call}
 }
 
@@ -262,13 +260,13 @@ func (c *MockwatchInterfacehandleCall) Return() *MockwatchInterfacehandleCall {
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockwatchInterfacehandleCall) Do(f func()) *MockwatchInterfacehandleCall {
+func (c *MockwatchInterfacehandleCall) Do(f func(context.Context)) *MockwatchInterfacehandleCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockwatchInterfacehandleCall) DoAndReturn(f func()) *MockwatchInterfacehandleCall {
+func (c *MockwatchInterfacehandleCall) DoAndReturn(f func(context.Context)) *MockwatchInterfacehandleCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

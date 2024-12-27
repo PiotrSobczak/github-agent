@@ -5,17 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"path"
 	"strconv"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"k8s.io/apimachinery/pkg/util/wait"
-	restclientwatch "k8s.io/client-go/rest/watch"
 )
 
 var (
@@ -28,131 +23,72 @@ const (
 )
 
 type basicWatchFactory struct {
+	rt http.RoundTripper
 }
 
-func (f *basicWatchFactory) new(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (watchInterface, error) {
-	return newWatch(ctx, log, proxyRequest, watchRequest, sender)
+func (f *basicWatchFactory) new(watchRequest *WatchRequest, sender watchResponseSender) watchInterface {
+	return &watch{
+		id:          watchRequest.WatchId,
+		watchParams: watchRequest.WatchParams,
+		sender:      sender,
+		rt:          f.rt,
+	}
 }
 
 type watch struct {
-	id              string
-	sender          watchResponseSender
-	decoder         *restclientwatch.Decoder
-	errorDecoder    *watchErrorDecoder
-	discardResponse func()
-	receiveHeaders  func() (int /* status code */, http.Header, bool)
-	proxyFunc       func()
-}
-
-var errWatchAborted = errors.New("watch proxy request aborted")
-
-type writtenHeader struct {
-	statusCode int
-	header     http.Header
-}
-
-// newWatch constructs a new watch object
-// It sets up the following:
-// - a new watch request from the given watchRequest to proxy to a Kube API server.
-// - a proxy HTTP response writer
-// - a proxy function with the request and the response writer.
-// - a watch event frame decoder to decode the watch HTTP response stream into watch event objects.
-// - an in-memory pipe to connect the proxy response writer with the event frame decoder.
-// A watch can only be started a single time. Don't restart it.
-func newWatch(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (*watch, error) {
-	r, err := newWatchRequest(ctx, watchRequest.WatchParams)
-	if err != nil {
-		return nil, err
-	}
-
-	headerCh := make(chan writtenHeader)
-
-	pr, pw := io.Pipe()
-	w := &watch{
-		id:           watchRequest.WatchId,
-		sender:       sender,
-		decoder:      newWatchDecoder(pr),
-		errorDecoder: newWatchErrorDecoder(pr),
-		receiveHeaders: func() (int /* status code */, http.Header, bool) {
-			h, ok := <-headerCh
-			if !ok {
-				return 0, nil, false // shutdown
-			}
-
-			return h.statusCode, h.header, true
-		},
-		discardResponse: func() {
-			if err := ioz.DiscardData(pr); err != nil {
-				log.Debug("Unable to discard watch response body", logz.WatchID(watchRequest.WatchId), logz.Error(err))
-			}
-		},
-		proxyFunc: func() {
-			w := newHTTPResponseWriterToWebSocketWriter(pw, func(statusCode int, header http.Header) {
-				select {
-				case <-ctx.Done():
-					close(headerCh)
-				case headerCh <- writtenHeader{statusCode: statusCode, header: header}:
-				}
-			})
-			abort := proxyRequest(w, r)
-
-			// If we have an abort, but the watch ctx is canceled it indicates a normal shutdown flow
-			// and we don't want to report an abort error.
-			if abort && ctx.Err() == nil {
-				_ = pw.CloseWithError(errWatchAborted)
-				return
-			}
-			_ = pw.Close()
-		},
-	}
-
-	return w, nil
+	id          string
+	watchParams *WatchParams
+	sender      watchResponseSender
+	rt          http.RoundTripper
 }
 
 // handle the watch
-// Starts a goroutine to receive data from the watch event stream
-// and forward them to the websocket response channel.
-// And starts the proxy request.
-func (w *watch) handle() {
-	var wg wait.Group
-	defer wg.Wait()
+// Receives data from the watch event stream
+// and forwards events to the WebSocket response channel.
+func (w *watch) handle(ctx context.Context) {
+	r, err := newWatchRequest(ctx, w.watchParams)
+	if err != nil {
+		w.sender.sendError(w.id, watchRequestFailedErrorType, fmt.Errorf("unable to construct watch request: %w", err), nil)
+		return
+	}
+	resp, err := w.rt.RoundTrip(r)
+	if err != nil {
+		w.sender.sendError(w.id, watchRequestFailedErrorType, fmt.Errorf("error making watch request: %w", err), nil)
+		return
+	}
+	// at this point we don't care about any errors. Either we're done with the watch or we got a wrong content type or an error.
+	defer resp.Body.Close() // //nolint: errcheck
 
-	wg.Start(func() {
-		statusCode, header, ok := w.receiveHeaders()
-		if !ok {
-			return // shutdown
-		}
+	if ct := resp.Header.Get(httpz.ContentTypeHeader); !httpz.IsContentType(ct, acceptedContentType) {
+		w.sender.sendError(w.id, watchFailedErrorType, fmt.Errorf("got unexpected %q content-type in watch response with status code %d", ct, resp.StatusCode), nil)
+		return
+	}
 
-		if ct := header.Get(httpz.ContentTypeHeader); !httpz.IsContentType(ct, acceptedContentType) {
-			w.sender.sendError(w.id, watchFailedErrorType, fmt.Errorf("got unexpected %q content-type in watch response with status code %d", ct, statusCode), nil)
-			w.discardResponse()
-			return
-		}
-
-		switch statusCode {
-		case http.StatusOK:
-			w.receiveWatchEvents()
-		default:
-			w.receiveErrorResponse()
-		}
-	})
-
-	w.proxyFunc()
+	switch resp.StatusCode {
+	case http.StatusOK:
+		w.receiveWatchEvents(ctx, resp.Body)
+	default:
+		w.receiveErrorResponse(resp.Body)
+	}
 }
 
-func (w *watch) receiveWatchEvents() {
+func (w *watch) receiveWatchEvents(ctx context.Context, body io.ReadCloser) {
+	decoder := newWatchDecoder(body)
 	for {
-		action, obj, err := w.decoder.Decode()
+		action, obj, err := decoder.Decode()
 		if err != nil {
 			switch err {
-			case errWatchAborted: //nolint:errorlint
-				w.sender.sendError(w.id, watchFailedErrorType, err, nil)
-			case io.EOF:
+			case io.EOF: //nolint: errorlint
 				w.sender.sendStop(w.id)
 			case io.ErrUnexpectedEOF:
 				w.sender.sendError(w.id, watchFailedErrorType, fmt.Errorf("unexpected EOF during watch stream event decoding: %w", err), nil)
 			default:
-				w.sender.sendError(w.id, watchFailedErrorType, fmt.Errorf("unable to decode an event from the watch stream: %w", err), nil)
+				if ctx.Err() == nil {
+					w.sender.sendError(w.id, watchFailedErrorType, fmt.Errorf("unable to decode an event from the watch stream: %w", err), nil)
+				} else {
+					// Read aborted due to normal cancellation.
+					w.sender.sendStop(w.id)
+				}
 			}
 
 			return
@@ -162,14 +98,14 @@ func (w *watch) receiveWatchEvents() {
 	}
 }
 
-func (w *watch) receiveErrorResponse() {
-	o, err := w.errorDecoder.decode()
+func (w *watch) receiveErrorResponse(body io.Reader) {
+	o, err := newWatchErrorDecoder(body).decode()
 	if err != nil {
 		w.sender.sendError(w.id, watchRequestFailedErrorType, fmt.Errorf("unable to decode watch error: %w", err), nil)
 		return
 	}
 
-	w.sender.sendError(w.id, watchRequestFailedErrorType, fmt.Errorf("unable to watch"), o)
+	w.sender.sendError(w.id, watchRequestFailedErrorType, errors.New("unable to watch"), o)
 }
 
 func newWatchRequest(ctx context.Context, params *WatchParams) (*http.Request, error) {

@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"testing"
 
@@ -55,7 +54,7 @@ func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
 	// WHEN
 	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, func() (WebSocketInterface, error) {
 		return WebSocketAccept(mockResponseWriter, r, []string{})
-	}, fakeProxyRequest)
+	})
 
 	// THEN
 	assert.Nil(t, wa)
@@ -86,7 +85,7 @@ func TestWatchAggregator_AcceptWebSocket(t *testing.T) {
 	// WHEN
 	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, func() (WebSocketInterface, error) {
 		return WebSocketAccept(mockResponseWriter, r, []string{})
-	}, fakeProxyRequest)
+	})
 
 	// THEN
 	assert.NotNil(t, wa)
@@ -111,7 +110,7 @@ func TestWatchAggregator_ShutdownWithNoWatches(t *testing.T) {
 	)
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -155,17 +154,21 @@ func TestWatchAggregator_StartSingleWatch(t *testing.T) {
 	auxCtx, auxCancel := context.WithCancel(context.Background())
 	defer auxCancel()
 
-	mockWatchFactory.EXPECT().new(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, log *slog.Logger, pr ProxyRequest, wr *WatchRequest, wrs watchResponseSender) (watchInterface, error) {
-		mockWatch := NewMockwatchInterface(ctrl)
-		mockWatch.EXPECT().handle().Do(func() {
-			// we started the watch, so we can trigger the shutdown for the test
-			auxCancel()
+	mockWatchFactory.EXPECT().
+		new(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(wr *WatchRequest, wrs watchResponseSender) watchInterface {
+			mockWatch := NewMockwatchInterface(ctrl)
+			mockWatch.EXPECT().
+				handle(gomock.Any()).
+				Do(func(ctx context.Context) {
+					// we started the watch, so we can trigger the shutdown for the test
+					auxCancel()
+				})
+			return mockWatch
 		})
-		return mockWatch, nil
-	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -233,20 +236,24 @@ func TestWatchAggregator_ForwardWatchEvent(t *testing.T) {
 		mockWebSocket.EXPECT().Close(gomock.Any(), gomock.Any()),
 	)
 
-	mockWatchFactory.EXPECT().new(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, log *slog.Logger, pr ProxyRequest, wr *WatchRequest, wrs watchResponseSender) (watchInterface, error) {
-		mockWatch := NewMockwatchInterface(ctrl)
-		mockWatch.EXPECT().handle().Do(func() {
-			wrs.sendEvent("any", &k8sWatchEvent{
-				Type:   k8swatch.Added,
-				Object: nil,
-			})
-			<-ctx.Done()
+	mockWatchFactory.EXPECT().
+		new(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(wr *WatchRequest, wrs watchResponseSender) watchInterface {
+			mockWatch := NewMockwatchInterface(ctrl)
+			mockWatch.EXPECT().
+				handle(gomock.Any()).
+				Do(func(ctx context.Context) {
+					wrs.sendEvent("any", &k8sWatchEvent{
+						Type:   k8swatch.Added,
+						Object: nil,
+					})
+					<-ctx.Done()
+				})
+			return mockWatch
 		})
-		return mockWatch, nil
-	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -323,18 +330,22 @@ func TestWatchAggregator_Unwatch(t *testing.T) {
 		mockWebSocket.EXPECT().Close(gomock.Any(), gomock.Any()),
 	)
 
-	mockWatchFactory.EXPECT().new(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, log *slog.Logger, pr ProxyRequest, wr *WatchRequest, wrs watchResponseSender) (watchInterface, error) {
-		mockWatch := NewMockwatchInterface(ctrl)
-		mockWatch.EXPECT().handle().Do(func() {
-			close(waitUnwatch)
-			<-ctx.Done()
-			wrs.sendStop("any")
+	mockWatchFactory.EXPECT().
+		new(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(wr *WatchRequest, wrs watchResponseSender) watchInterface {
+			mockWatch := NewMockwatchInterface(ctrl)
+			mockWatch.EXPECT().
+				handle(gomock.Any()).
+				Do(func(ctx context.Context) {
+					close(waitUnwatch)
+					<-ctx.Done()
+					wrs.sendStop("any")
+				})
+			return mockWatch
 		})
-		return mockWatch, nil
-	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -395,7 +406,7 @@ func TestWatchAggregator_ErrorInvalidWatchType(t *testing.T) {
 	)
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
@@ -473,26 +484,26 @@ func TestWatchAggregator_ErrorStartWatchSameID(t *testing.T) {
 		mockWebSocket.EXPECT().Close(gomock.Any(), gomock.Any()),
 	)
 
-	mockWatchFactory.EXPECT().new(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, log *slog.Logger, pr ProxyRequest, wr *WatchRequest, wrs watchResponseSender) (watchInterface, error) {
-		mockWatch := NewMockwatchInterface(ctrl)
-		mockWatch.EXPECT().handle().Do(func() {
-			<-ctx.Done()
+	mockWatchFactory.EXPECT().
+		new(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(wr *WatchRequest, wrs watchResponseSender) watchInterface {
+			mockWatch := NewMockwatchInterface(ctrl)
+			mockWatch.EXPECT().
+				handle(gomock.Any()).
+				Do(func(ctx context.Context) {
+					<-ctx.Done()
+				})
+			return mockWatch
 		})
-		return mockWatch, nil
-	})
 
 	// WHEN
-	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept, fakeProxyRequest)
+	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, accept)
 	require.NotNil(t, wa)
 
 	var wg wait.Group
 	defer wg.Wait()
 
 	wg.StartWithContext(auxCtx, wa.Handle)
-}
-
-func fakeProxyRequest(http.ResponseWriter, *http.Request) bool {
-	return false
 }
 
 func createWatchRequest(t *testing.T, ctx context.Context) *http.Request {

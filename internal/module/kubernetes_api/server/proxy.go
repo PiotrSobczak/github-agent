@@ -295,7 +295,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
 	if r.URL.Path == watchAPIPath {
-		p.proxyAggregatedWatch(auxCtx, log, agentID, impConfig, creds, w, r)
+		p.proxyAggregatedWatch(auxCtx, log, agentID, impConfig, w, r)
 		return
 	}
 
@@ -352,16 +352,10 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 		WriteErrorResponse: p.writeErrorResponse(log, agentID, w, r),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
 	}
-	var extra proto.Message // don't use a concrete type here or extra will be passed as a typed nil.
-	if impConfig != nil {
-		extra = &rpc.HeaderExtra{
-			ImpConfig: impConfig,
-		}
-	}
-	return http2grpc.Pipe(w, r, extra)
+	return http2grpc.Pipe(w, r, impConfig2extra(impConfig))
 }
 
-func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, creds any, w http.ResponseWriter, r *http.Request) {
+func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	wa := watch_aggregator.NewWatchAggregator(
 		log,
 		p.api,
@@ -369,8 +363,20 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 		func() (watch_aggregator.WebSocketInterface, error) {
 			return watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
 		},
-		func(w http.ResponseWriter, r *http.Request) bool { //nolint:contextcheck
-			return p.proxyRequest(log, agentID, impConfig, creds, w, r)
+		&grpctool.HTTPRoundTripperToOutboundGRPC{
+			HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
+				Log: log,
+				HandleProcessingErrorFunc: func(msg string, err error) { //nolint:contextcheck
+					p.api.HandleProcessingError(r.Context(), log, msg, err, fieldz.AgentID(agentID))
+				},
+				CheckHeader: func(statusCode int32, header http.Header) error {
+					return nil
+				},
+			},
+			NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
+				return p.makeRequest(ctx, agentID)
+			},
+			HeaderExtra: impConfig2extra(impConfig),
 		},
 	)
 	if wa == nil {
@@ -383,6 +389,16 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 
 	// handle aggregated watch requests
 	wa.Handle(auxCtx)
+}
+
+// Don't return a concrete type or extra will be passed as a typed nil.
+func impConfig2extra(impConfig *kubernetes_api.ImpersonationConfig) proto.Message {
+	if impConfig == nil {
+		return nil
+	}
+	return &rpc.HeaderExtra{
+		ImpConfig: impConfig,
+	}
 }
 
 func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Context, log *slog.Logger, r *http.Request) (*slog.Logger, int64 /* agentID */, int64 /* user ID */, *kubernetes_api.ImpersonationConfig, any, *grpctool.ErrResp) {

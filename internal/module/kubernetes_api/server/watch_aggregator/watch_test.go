@@ -1,15 +1,17 @@
 package watch_aggregator //nolint:stylecheck
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
 	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -24,20 +26,26 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 	defer cancel()
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
+	mockRoundTripper := mock_stdlib.NewMockRoundTripper(ctrl)
 	event := k8sWatchEvent{Type: k8swatch.Added, Object: &corev1.Pod{TypeMeta: metav1.TypeMeta{Kind: "pod", APIVersion: "v1"}}}
-	proxyRequest := func(w http.ResponseWriter, r *http.Request) bool {
-		w.Header().Add(httpz.ContentTypeHeader, acceptedContentType)
-		w.WriteHeader(http.StatusOK)
-
-		b, err := json.Marshal(&event)
-		require.NoError(t, err) //nolint:testifylint
-		_, err = w.Write(b)
-		require.NoError(t, err) //nolint:testifylint
-
-		return false
-	}
-	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
+	b, err := json.Marshal(&event)
 	require.NoError(t, err)
+
+	mockRoundTripper.EXPECT().
+		RoundTrip(gomock.Any()).
+		Return(&http.Response{
+			StatusCode: http.StatusOK,
+			Header: http.Header{
+				httpz.ContentTypeHeader: []string{acceptedContentType},
+			},
+			Body: io.NopCloser(bytes.NewReader(b)),
+		}, nil)
+	w := &watch{
+		id:          watchID,
+		watchParams: &WatchParams{},
+		sender:      mockSender,
+		rt:          mockRoundTripper,
+	}
 
 	// THEN
 	gomock.InOrder(
@@ -46,7 +54,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 	)
 
 	// WHEN
-	watch.handle()
+	w.handle(ctx)
 }
 
 func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
@@ -57,24 +65,30 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 	defer cancel()
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
+	mockRoundTripper := mock_stdlib.NewMockRoundTripper(ctrl)
 	event := &metav1.Status{TypeMeta: metav1.TypeMeta{Kind: "status", APIVersion: "v1"}, Status: "Failure", Message: "something went wrong"}
-	proxyRequest := func(w http.ResponseWriter, r *http.Request) bool {
-		w.Header().Add(httpz.ContentTypeHeader, acceptedContentType)
-		w.WriteHeader(http.StatusBadRequest)
-
-		b, err := json.Marshal(&event)
-		require.NoError(t, err) //nolint:testifylint
-		_, err = w.Write(b)
-		require.NoError(t, err) //nolint:testifylint
-
-		return false
-	}
-	watch, err := newWatch(ctx, testlogger.New(t), proxyRequest, &WatchRequest{WatchId: watchID, Type: "watch", WatchParams: &WatchParams{}}, mockSender)
+	b, err := json.Marshal(&event)
 	require.NoError(t, err)
+
+	mockRoundTripper.EXPECT().
+		RoundTrip(gomock.Any()).
+		Return(&http.Response{
+			StatusCode: http.StatusBadRequest,
+			Header: http.Header{
+				httpz.ContentTypeHeader: []string{acceptedContentType},
+			},
+			Body: io.NopCloser(bytes.NewReader(b)),
+		}, nil)
+	w := &watch{
+		id:          watchID,
+		watchParams: &WatchParams{},
+		sender:      mockSender,
+		rt:          mockRoundTripper,
+	}
 
 	// THEN
 	mockSender.EXPECT().sendError(watchID, watchRequestFailedErrorType, errors.New("unable to watch"), gomock.Any())
 
 	// WHEN
-	watch.handle()
+	w.handle(ctx)
 }
