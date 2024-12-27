@@ -9,23 +9,22 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s"
 	"go.uber.org/mock/gomock"
-	apiextensionsv1api "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	v1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
 func TestModule_FailedToGetCRD(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(nil, errors.New("expected error during test"))
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(nil, errors.New("expected error during test"))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	assert.ErrorContains(t, err, "unable to get CRD")
@@ -35,15 +34,15 @@ func TestModule_FailedToGetCRD(t *testing.T) {
 func TestModule_CRDNotFound(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(nil, kubeerrors.NewNotFound(testSupportedCRD.GroupResource(), testSupportedCRD.GroupResource().String()))
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(nil, kubeerrors.NewNotFound(testSupportedCRD.GroupResource(), testSupportedCRD.GroupResource().String()))
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -53,37 +52,39 @@ func TestModule_CRDNotFound(t *testing.T) {
 func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).
-		Return(&v1.CustomResourceDefinition{
-			Spec: v1.CustomResourceDefinitionSpec{
-				Versions: []v1.CustomResourceDefinitionVersion{
-					{
-						Name:   "v1beta1",
-						Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   "v1beta1",
+						"served": true,
 					},
-					{
-						Name:   "v1beta2",
-						Served: true,
-					},
-				},
-			},
-			Status: v1.CustomResourceDefinitionStatus{
-				Conditions: []v1.CustomResourceDefinitionCondition{
-					{
-						Type:   apiextensionsv1api.Established,
-						Status: apiextensionsv1api.ConditionTrue,
+					map[string]any{
+						"name":   "v1beta2",
+						"served": true,
 					},
 				},
 			},
-		}, nil)
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   "Established",
+						"status": "True",
+					},
+				},
+			},
+		},
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -93,41 +94,43 @@ func TestModule_CRDMultipleVersionsNoSupport(t *testing.T) {
 func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).
-		Return(&v1.CustomResourceDefinition{
-			Spec: v1.CustomResourceDefinitionSpec{
-				Versions: []v1.CustomResourceDefinitionVersion{
-					{
-						Name:   "v1beta1",
-						Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   "v1beta1",
+						"served": true,
 					},
-					{
-						Name:   "v1beta2",
-						Served: true,
+					map[string]any{
+						"name":   "v1beta2",
+						"served": true,
 					},
-					{
-						Name:   testSupportedCRDVersion,
-						Served: false,
-					},
-				},
-			},
-			Status: v1.CustomResourceDefinitionStatus{
-				Conditions: []v1.CustomResourceDefinitionCondition{
-					{
-						Type:   apiextensionsv1api.Established,
-						Status: apiextensionsv1api.ConditionTrue,
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": false,
 					},
 				},
 			},
-		}, nil)
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   conditionTypeEstablished,
+						"status": conditionStatusTrue,
+					},
+				},
+			},
+		},
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -137,40 +140,43 @@ func TestModule_CRDMultipleVersionsSupportNotServed(t *testing.T) {
 func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
+
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).
-		Return(&v1.CustomResourceDefinition{
-			Spec: v1.CustomResourceDefinitionSpec{
-				Versions: []v1.CustomResourceDefinitionVersion{
-					{
-						Name:   "v1beta1",
-						Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   "v1beta1",
+						"served": true,
 					},
-					{
-						Name:   "v1beta2",
-						Served: true,
+					map[string]any{
+						"name":   "v1beta2",
+						"served": true,
 					},
-					{
-						Name:   testSupportedCRDVersion,
-						Served: true,
-					},
-				},
-			},
-			Status: v1.CustomResourceDefinitionStatus{
-				Conditions: []v1.CustomResourceDefinitionCondition{
-					{
-						Type:   apiextensionsv1api.Established,
-						Status: apiextensionsv1api.ConditionTrue,
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": true,
 					},
 				},
 			},
-		}, nil)
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   conditionTypeEstablished,
+						"status": conditionStatusTrue,
+					},
+				},
+			},
+		},
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -180,24 +186,27 @@ func TestModule_CRDMultipleVersionsSupportedAndServedAndEstablished(t *testing.T
 func TestModule_CRDNotEstablished(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
-		Spec: v1.CustomResourceDefinitionSpec{
-			Versions: []v1.CustomResourceDefinitionVersion{
-				{
-					Name:   testSupportedCRDVersion,
-					Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": true,
+					},
 				},
 			},
 		},
-	}, nil)
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -207,32 +216,35 @@ func TestModule_CRDNotEstablished(t *testing.T) {
 func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
-		Spec: v1.CustomResourceDefinitionSpec{
-			Versions: []v1.CustomResourceDefinitionVersion{
-				{
-					Name:   testSupportedCRDVersion,
-					Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": true,
+					},
+				},
+			},
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   "NamesAccepted",
+						"status": conditionStatusTrue,
+					},
 				},
 			},
 		},
-		Status: v1.CustomResourceDefinitionStatus{
-			Conditions: []v1.CustomResourceDefinitionCondition{
-				{
-					Type:   apiextensionsv1api.NamesAccepted,
-					Status: apiextensionsv1api.ConditionTrue,
-				},
-			},
-		},
-	}, nil)
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -242,32 +254,35 @@ func TestModule_CRDNotEstablishedBecauseOfWrongCondition(t *testing.T) {
 func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
-		Spec: v1.CustomResourceDefinitionSpec{
-			Versions: []v1.CustomResourceDefinitionVersion{
-				{
-					Name:   testSupportedCRDVersion,
-					Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": true,
+					},
+				},
+			},
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   conditionTypeEstablished,
+						"status": "False",
+					},
 				},
 			},
 		},
-		Status: v1.CustomResourceDefinitionStatus{
-			Conditions: []v1.CustomResourceDefinitionCondition{
-				{
-					Type:   apiextensionsv1api.Established,
-					Status: apiextensionsv1api.ConditionFalse,
-				},
-			},
-		},
-	}, nil)
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)
@@ -277,32 +292,35 @@ func TestModule_CRDNotEstablishedBecauseOfWrongConditionStatus(t *testing.T) {
 func TestModule_SuccessfullyEstablishedCRD(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
-	mockAPIExtClient := mock_k8s.NewMockApiextensionsV1Interface(ctrl)
-	mockCRDInterface := mock_k8s.NewMockCustomResourceDefinitionInterface(ctrl)
+	mockDynamicClient := mock_k8s.NewMockInterface(ctrl)
+	mockNamespaceableResourceInterface := mock_k8s.NewMockNamespaceableResourceInterface(ctrl)
 
 	// setup mock expectations
-	mockAPIExtClient.EXPECT().CustomResourceDefinitions().Return(mockCRDInterface)
-	mockCRDInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(&v1.CustomResourceDefinition{
-		Spec: v1.CustomResourceDefinitionSpec{
-			Versions: []v1.CustomResourceDefinitionVersion{
-				{
-					Name:   testSupportedCRDVersion,
-					Served: true,
+	mockDynamicClient.EXPECT().Resource(gomock.Any()).Return(mockNamespaceableResourceInterface)
+	unstructuredObj := &unstructured.Unstructured{
+		Object: map[string]any{
+			"spec": map[string]any{
+				"versions": []any{
+					map[string]any{
+						"name":   testSupportedCRDVersion,
+						"served": true,
+					},
+				},
+			},
+			"status": map[string]any{
+				"conditions": []any{
+					map[string]any{
+						"type":   conditionTypeEstablished,
+						"status": conditionStatusTrue,
+					},
 				},
 			},
 		},
-		Status: v1.CustomResourceDefinitionStatus{
-			Conditions: []v1.CustomResourceDefinitionCondition{
-				{
-					Type:   apiextensionsv1api.Established,
-					Status: apiextensionsv1api.ConditionTrue,
-				},
-			},
-		},
-	}, nil)
+	}
+	mockNamespaceableResourceInterface.EXPECT().Get(gomock.Any(), testSupportedCRDResourceName, gomock.Any()).Return(unstructuredObj, nil)
 
 	// WHEN
-	ok, err := checkCRDExistsAndEstablished(context.Background(), mockAPIExtClient, testSupportedCRD)
+	ok, err := checkCRDExistsAndEstablished(context.Background(), mockDynamicClient, testSupportedCRD)
 
 	// THEN
 	require.NoError(t, err)

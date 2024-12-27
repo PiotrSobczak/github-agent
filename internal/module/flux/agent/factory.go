@@ -14,10 +14,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	apiextensionsv1api "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	apiextensionsv1client "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1"
 	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/dynamic/dynamicinformer"
@@ -37,6 +36,9 @@ const (
 	reconcileProjectsResetDuration = 10 * time.Minute
 	reconcileProjectsBackoffFactor = 2.0
 	reconcileProjectsJitter        = 5.0
+
+	conditionStatusTrue      = "True"
+	conditionTypeEstablished = "Established"
 )
 
 var (
@@ -61,18 +63,14 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	restConfig = rest.CopyConfig(restConfig)
 	restConfig.UserAgent = config.AgentNameVersion
 
-	extAPIClient, err := apiextensionsv1client.NewForConfig(restConfig)
-	if err != nil {
-		return nil, err
-	}
-	if !isFluxInstalled(context.Background(), config.Log, extAPIClient) {
-		config.Log.Info("Flux is not installed, skipping module. A restart is required for this to be checked again")
-		return nil, nil
-	}
-
 	dynamicClient, err := dynamic.NewForConfig(restConfig)
 	if err != nil {
 		return nil, err
+	}
+
+	if !isFluxInstalled(context.Background(), config.Log, dynamicClient) {
+		config.Log.Info("Flux is not installed, skipping module. A restart is required for this to be checked again")
+		return nil, nil
 	}
 
 	clientset, err := kubernetes.NewForConfig(restConfig)
@@ -153,7 +151,7 @@ func (f *Factory) Name() string {
 	return flux.ModuleName
 }
 
-func isFluxInstalled(ctx context.Context, log *slog.Logger, client apiextensionsv1client.ApiextensionsV1Interface) bool {
+func isFluxInstalled(ctx context.Context, log *slog.Logger, client dynamic.Interface) bool {
 	for _, crd := range requiredFluxCRDs {
 		ok, err := checkCRDExistsAndEstablished(ctx, client, crd)
 		if err != nil {
@@ -168,13 +166,18 @@ func isFluxInstalled(ctx context.Context, log *slog.Logger, client apiextensions
 	return true
 }
 
-func checkCRDExistsAndEstablished(ctx context.Context, client apiextensionsv1client.ApiextensionsV1Interface, crd schema.GroupVersionResource) (bool, error) {
-	obj, err := client.CustomResourceDefinitions().Get(ctx, crd.GroupResource().String(), metav1.GetOptions{})
+func checkCRDExistsAndEstablished(ctx context.Context, client dynamic.Interface, crd schema.GroupVersionResource) (bool, error) {
+	crdGVR := schema.GroupVersionResource{
+		Group:    "apiextensions.k8s.io",
+		Version:  "v1",
+		Resource: "customresourcedefinitions",
+	}
+	obj, err := client.Resource(crdGVR).Get(ctx, crd.GroupResource().String(), metav1.GetOptions{})
 	if err != nil {
 		if kubeerrors.IsNotFound(err) {
 			return false, nil
 		}
-		return false, fmt.Errorf("unable to get CRD %s: %w", crd.String(), err)
+		return false, fmt.Errorf("unable to get CRD %q: %w", crd.String(), err)
 	}
 
 	if !isCRDVersionServed(obj, crd.Version) {
@@ -184,27 +187,65 @@ func checkCRDExistsAndEstablished(ctx context.Context, client apiextensionsv1cli
 	return isCRDEstablished(obj), nil
 }
 
-func isCRDVersionServed(obj *apiextensionsv1api.CustomResourceDefinition, version string) bool {
+func isCRDVersionServed(obj *unstructured.Unstructured, version string) bool {
 	// Check if the appropriate API version of the CRD is served.
-	for _, v := range obj.Spec.Versions {
-		if v.Served && v.Name == version {
-			return true
+	versions, ok, err := unstructured.NestedSlice(obj.Object, "spec", "versions")
+	if err != nil {
+		return false
+	}
+	if !ok {
+		return false
+	}
+	for _, v := range versions {
+		v, ok := v.(map[string]any)
+		if !ok {
+			return false
 		}
+		name, ok := v["name"].(string)
+		if !ok {
+			return false
+		}
+		if name != version {
+			continue
+		}
+		served, ok := v["served"].(bool)
+		if !ok {
+			return false
+		}
+		// we don't really care about any other conditions for now, because we don't own this CRD
+		// and expect the owner to make sure it becomes established.
+		return served
 	}
 
 	return false
 }
 
-func isCRDEstablished(obj *apiextensionsv1api.CustomResourceDefinition) bool {
-	for _, cond := range obj.Status.Conditions {
-		switch cond.Type { //nolint:exhaustive
-		case apiextensionsv1api.Established:
-			if cond.Status == apiextensionsv1api.ConditionTrue {
-				return true
-			}
-			// we don't really care about any other conditions for now, because we don't own this CRD
-			// and expect the owner to make sure it becomes established.
-		}
+func isCRDEstablished(obj *unstructured.Unstructured) bool {
+	conditions, ok, err := unstructured.NestedSlice(obj.Object, "status", "conditions")
+	if err != nil {
+		return false
 	}
+	if !ok {
+		return false
+	}
+	for _, c := range conditions {
+		c, ok := c.(map[string]any)
+		if !ok {
+			continue
+		}
+		condType, ok := c["type"].(string)
+		if !ok {
+			continue
+		}
+		if condType != conditionTypeEstablished {
+			continue
+		}
+		condStatus, ok := c["status"].(string)
+		if !ok {
+			return false
+		}
+		return condStatus == conditionStatusTrue
+	}
+
 	return false
 }
