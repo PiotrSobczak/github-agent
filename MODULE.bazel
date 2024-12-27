@@ -70,7 +70,6 @@ use_repo(
     "com_gitlab_gitlab_org_security_products_analyzers_trivy_k8s_wrapper",
     "com_google_cloud_go_profiler",
     "io_k8s_api",
-    "io_k8s_apiextensions_apiserver",
     "io_k8s_apimachinery",
     "io_k8s_cli_runtime",
     "io_k8s_client_go",
