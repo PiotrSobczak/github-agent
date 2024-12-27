@@ -5,14 +5,13 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 func TestPostAgentConfiguration(t *testing.T) {
@@ -46,7 +45,7 @@ func TestPostAgentConfiguration(t *testing.T) {
 			AgentConfig:         config,
 			AgentConfigCommitId: "any-commit-id",
 		}
-		assert.Empty(t, cmp.Diff(expected, actual, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, expected, actual)
 		w.WriteHeader(http.StatusNoContent)
 	})
 	err := PostAgentConfiguration(ctx, c, testhelpers.AgentID, config, "any-commit-id")

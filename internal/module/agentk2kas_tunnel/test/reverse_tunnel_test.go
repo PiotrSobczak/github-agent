@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
@@ -25,7 +25,6 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 const (
@@ -236,7 +235,7 @@ func TestStreamError(t *testing.T) {
 		_, err = stream.Recv()
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 	})
 }
 
@@ -257,7 +256,7 @@ func TestUnaryError(t *testing.T) {
 		})
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 	})
 }
 

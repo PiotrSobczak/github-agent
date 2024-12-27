@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_stdlib"
@@ -24,7 +24,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/testing/protocmp"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 
@@ -96,7 +95,7 @@ func TestGRPC2HTTP_HappyPath(t *testing.T) {
 		},
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, header, sh)
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err
@@ -157,7 +156,7 @@ func TestGRPC2HTTP_HappyPathNoBody(t *testing.T) {
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform(), mock_prototool.Equate()))
+		matcher.AssertProtoEqual(t, header, sh, mock_prototool.Equate())
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err
@@ -263,7 +262,7 @@ func TestGRPC2HTTP_UpgradeHappyPathWithBody(t *testing.T) {
 		},
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, header, sh)
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err
@@ -328,7 +327,7 @@ func TestGRPC2HTTP_UpgradeHappyPathNoBody(t *testing.T) {
 	)...)
 	grpc2http := makeGRPC2HTTP(t, func(ctx context.Context, header *grpctool.HttpRequest_Header, body io.Reader) (grpctool.DoResponse, error) {
 		assert.IsType(t, http.NoBody, body)
-		assert.Empty(t, cmp.Diff(header, sh, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, header, sh)
 		data, err := io.ReadAll(body)
 		if !assert.NoError(t, err) {
 			return grpctool.DoResponse{}, err

@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
@@ -16,7 +15,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 func TestAgentRPCAPIFactory_HappyPath(t *testing.T) {
@@ -37,7 +35,7 @@ func TestAgentRPCAPIFactory_HappyPath(t *testing.T) {
 
 	gotInfo, err := api.AgentInfo(context.Background(), testlogger.New(t))
 	require.NoError(t, err)
-	assert.Empty(t, cmp.Diff(info, gotInfo, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, info, gotInfo)
 }
 
 func TestAgentRPCAPIFactory_DelegateError(t *testing.T) {

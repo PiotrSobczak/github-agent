@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -27,7 +27,6 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/testing/protocmp"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -54,7 +53,7 @@ func TestRouter_UnaryHappyPath(t *testing.T) {
 		// grpc.Header() and grpc.Trailer are ok here because it's a unary RPC.
 		response, err := client.RequestResponse(ctx, payloadReq, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.NoError(t, err)
-		assert.Empty(t, cmp.Diff(response, unaryResponse, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, response, unaryResponse)
 		mdContains(t, responseMD, headerResp)
 		mdContains(t, trailersMD, trailerResp)
 	})
@@ -73,7 +72,7 @@ func TestRouter_UnaryImmediateError(t *testing.T) {
 		_, err = client.RequestResponse(context.Background(), &test.Request{S1: "123"})
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 	})
 }
 
@@ -104,7 +103,7 @@ func TestRouter_UnaryErrorAfterHeader(t *testing.T) {
 		_, err := client.RequestResponse(ctx, &test.Request{S1: "123"}, grpc.Header(&headerResp), grpc.Trailer(&trailerResp)) //nolint: forbidigo
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 		mdContains(t, responseMD, headerResp)
 		mdContains(t, trailersMD, trailerResp)
 	})
@@ -131,7 +130,7 @@ func TestRouter_StreamHappyPath(t *testing.T) {
 		require.NoError(t, err)
 		response, err := stream.Recv()
 		require.NoError(t, err)
-		assert.Empty(t, cmp.Diff(response, streamResponse, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, response, streamResponse)
 		_, err = stream.Recv()
 		assert.Equal(t, io.EOF, err)
 		verifyHeaderAndTrailer(t, stream, responseMD, trailersMD)
@@ -155,7 +154,7 @@ func TestRouter_StreamImmediateError(t *testing.T) {
 		_, err = stream.Recv()
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 	})
 }
 
@@ -183,7 +182,7 @@ func TestRouter_StreamErrorAfterHeader(t *testing.T) {
 		_, err = stream.Recv()
 		require.Error(t, err)
 		receivedStatus := status.Convert(err).Proto()
-		assert.Empty(t, cmp.Diff(receivedStatus, statusWithDetails.Proto(), protocmp.Transform()))
+		matcher.AssertProtoEqual(t, receivedStatus, statusWithDetails.Proto())
 		verifyHeaderAndTrailer(t, stream, responseMD, trailersMD)
 	})
 }
@@ -236,7 +235,7 @@ func forwardStream(t *testing.T, payloadMD metadata.MD, payloadReq *test.Request
 		var req test.Request
 		err := incomingStream.RecvMsg(&req)
 		assert.NoError(t, err)
-		assert.Empty(t, cmp.Diff(payloadReq, &req, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, payloadReq, &req)
 		data, err := proto.Marshal(response)
 		assert.NoError(t, err)
 		assert.NoError(t, cb.Header(rpc.MetaToMetadataKV(responseMD)))

@@ -5,18 +5,17 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 var (
@@ -49,7 +48,7 @@ func TestServer_GitPushEvent_SuccessfulPublish(t *testing.T) {
 
 	// THEN
 	require.NoError(t, err)
-	assert.Empty(t, cmp.Diff(gotEvent, gitPushEvent, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, gotEvent, gitPushEvent)
 }
 
 func TestServer_GitPushEvent_FailedPublish(t *testing.T) {

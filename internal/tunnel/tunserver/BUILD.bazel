@@ -59,7 +59,6 @@ go_custom_test(
         "//internal/tool/testing/testlogger",
         "//internal/tool/tlstool",
         "//internal/tunnel/rpc",
-        "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
@@ -70,7 +69,6 @@ go_custom_test(
         "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//status",
         "@org_golang_google_protobuf//proto",
-        "@org_golang_google_protobuf//testing/protocmp",
         "@org_uber_go_mock//gomock",
     ],
 )

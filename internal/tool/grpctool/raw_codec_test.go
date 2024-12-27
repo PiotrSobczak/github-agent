@@ -3,13 +3,12 @@ package grpctool
 import (
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/test"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"google.golang.org/grpc/encoding"
 	"google.golang.org/grpc/mem"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 var (
@@ -110,7 +109,7 @@ func TestRawCodecWithProtoFallback_RoundtripNonRaw(t *testing.T) {
 	output := &test.Request{}
 	err = RawCodecWithProtoFallback{}.Unmarshal(serialized, output)
 	require.NoError(t, err)
-	assert.Empty(t, cmp.Diff(input, output, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, input, output)
 }
 
 var (

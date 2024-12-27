@@ -5,13 +5,12 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/kas/kasapp"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/testing/protocmp"
 	"sigs.k8s.io/yaml"
 )
 
@@ -27,7 +26,7 @@ func TestExampleConfigHasCorrectDefaults(t *testing.T) {
 
 	cfgFromFile, err := kasapp.LoadConfigurationFile(context.Background(), kasConfigDefaultsFile)
 	if assert.NoError(t, err) {
-		if !assert.Empty(t, cmp.Diff(cfgDefaulted, cfgFromFile, protocmp.Transform())) {
+		if !matcher.AssertProtoEqual(t, cfgDefaulted, cfgFromFile) {
 			printCorrectYAML = true
 		}
 	} else {

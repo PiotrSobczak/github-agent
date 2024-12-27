@@ -3,11 +3,10 @@ package api
 import (
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 func AssertGitalyRepository(t *testing.T, gitalyRepository *entity.GitalyRepository, apiGitalyRepository *gitalypb.Repository) {
@@ -20,5 +19,5 @@ func AssertGitalyRepository(t *testing.T, gitalyRepository *entity.GitalyReposit
 }
 
 func AssertGitalyInfo(t *testing.T, gitalyInfo, apiGitalyInfo *entity.GitalyInfo) {
-	assert.Empty(t, cmp.Diff(gitalyInfo, apiGitalyInfo, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, gitalyInfo, apiGitalyInfo)
 }

@@ -6,17 +6,16 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
-	"google.golang.org/protobuf/testing/protocmp"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -48,10 +47,10 @@ func TestConfigurationIsApplied(t *testing.T) {
 		Do(func(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 			c := <-cfg
 			cancel1()
-			assert.Empty(t, cmp.Diff(c, cfg1, protocmp.Transform()))
+			matcher.AssertProtoEqual(t, c, cfg1)
 			c = <-cfg
 			cancel2()
-			assert.Empty(t, cmp.Diff(c, cfg2, protocmp.Transform()))
+			matcher.AssertProtoEqual(t, c, cfg2)
 			<-ctx.Done()
 			return nil
 		})
@@ -108,7 +107,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 			<-ctx1.Done()
 			c := <-cfg
 			cancel()
-			assert.Empty(t, cmp.Diff(c, cfg2, protocmp.Transform()))
+			matcher.AssertProtoEqual(t, c, cfg2)
 			<-ctx.Done()
 			return nil
 		})
