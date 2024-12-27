@@ -13,7 +13,6 @@ go_library(
     name = "watch_aggregator",
     srcs = [
         "doc.go",
-        "http_response_writer_to_websocket_writer.go",
         "watch.go",
         "watch_aggregator.go",
         "watch_aggregator.pb.go",

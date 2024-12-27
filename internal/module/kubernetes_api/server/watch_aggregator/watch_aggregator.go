@@ -31,10 +31,8 @@ const (
 	watchRequestLimit           = 100
 )
 
-type ProxyRequest func(w http.ResponseWriter, r *http.Request) bool /* abort */
-
 type watchFactory interface {
-	new(ctx context.Context, log *slog.Logger, proxyRequest ProxyRequest, watchRequest *WatchRequest, sender watchResponseSender) (watchInterface, error)
+	new(watchRequest *WatchRequest, sender watchResponseSender) watchInterface
 }
 
 type watchResponseSender interface {
@@ -44,7 +42,7 @@ type watchResponseSender interface {
 }
 
 type watchInterface interface {
-	handle()
+	handle(context.Context)
 }
 
 type WatchAggregator struct {
@@ -52,8 +50,7 @@ type WatchAggregator struct {
 	api       modshared.API
 	validator prototool.Validator
 
-	factory      watchFactory
-	proxyRequest ProxyRequest
+	factory watchFactory
 
 	ws         WebSocketInterface
 	mu         sync.Mutex
@@ -89,12 +86,14 @@ type watchError struct {
 	Object  runtime.Object `json:"object,omitempty"`
 }
 
-func NewWatchAggregator(log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
-	factory := &basicWatchFactory{}
-	return newWatchAggregator(factory, log, api, v, accept, proxyRequest)
+func NewWatchAggregator(log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, rt http.RoundTripper) *WatchAggregator {
+	factory := &basicWatchFactory{
+		rt: rt,
+	}
+	return newWatchAggregator(factory, log, api, v, accept)
 }
 
-func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, proxyRequest ProxyRequest) *WatchAggregator {
+func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc) *WatchAggregator {
 	c, err := accept()
 	if err != nil {
 		log.Debug("Unable to accept aggregated watch WebSocket request", logz.Error(err))
@@ -102,14 +101,13 @@ func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.AP
 	}
 
 	return &WatchAggregator{
-		log:          log,
-		api:          api,
-		validator:    v,
-		factory:      factory,
-		proxyRequest: proxyRequest,
-		ws:           c,
-		watches:      make(map[string]context.CancelFunc),
-		sendCh:       make(chan *watchEvent),
+		log:       log,
+		api:       api,
+		validator: v,
+		factory:   factory,
+		ws:        c,
+		watches:   make(map[string]context.CancelFunc),
+		sendCh:    make(chan *watchEvent),
 	}
 }
 
@@ -146,7 +144,7 @@ readLoop:
 
 		switch wr.Type {
 		case watchTypeWatch:
-			watchesWg.StartWithContext(ctx, func(ctx context.Context) { a.startWatch(ctx, wr) })
+			watchesWg.StartWithContext(ctx, func(ctx context.Context) { a.watch(ctx, wr) })
 		case watchTypeUnwatch:
 			a.stopWatch(wr)
 		default:
@@ -256,9 +254,12 @@ func (a *WatchAggregator) read(ctx context.Context) (*WatchRequest, error) {
 	return &wr, nil
 }
 
-func (a *WatchAggregator) startWatch(ctx context.Context, wr *WatchRequest) {
+func (a *WatchAggregator) watch(ctx context.Context, wr *WatchRequest) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
 	// Creating a registering a new watch
-	watch, err := func() (watchInterface, error) {
+	w, err := func() (watchInterface, error) {
 		a.mu.Lock()
 		defer a.mu.Unlock()
 
@@ -270,15 +271,10 @@ func (a *WatchAggregator) startWatch(ctx context.Context, wr *WatchRequest) {
 			return nil, fmt.Errorf("reached watch request limit of %d watches. Either stop some unused watches or start a new aggregated watch", watchRequestLimit)
 		}
 
-		watchCtx, watchCancel := context.WithCancel(ctx)
-		watch, err := a.factory.new(watchCtx, a.log, a.proxyRequest, wr, a)
-		if err != nil {
-			watchCancel()
-			return nil, fmt.Errorf("unable to setup watch: %w", err)
-		}
+		w := a.factory.new(wr, a)
 
-		a.watches[wr.WatchId] = watchCancel
-		return watch, nil
+		a.watches[wr.WatchId] = cancel
+		return w, nil
 	}()
 
 	if err != nil {
@@ -293,7 +289,7 @@ func (a *WatchAggregator) startWatch(ctx context.Context, wr *WatchRequest) {
 	}()
 
 	// Start handling the actual watch
-	watch.handle()
+	w.handle(ctx)
 }
 
 func (a *WatchAggregator) stopWatch(wr *WatchRequest) {
