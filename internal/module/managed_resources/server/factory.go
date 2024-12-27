@@ -24,37 +24,21 @@ import (
 //go:embed default_template.yaml
 var defaultTemplate []byte
 
+const (
+	maxTemplateFileSize = 32 * 1024
+)
+
 type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	restCfg := &rest.Config{
-		//Host:                "",
-		//APIPath: "",
-		//ContentConfig:       rest.ContentConfig{},
-		//Username:            "",
-		//Password:            "",
-		//BearerToken:         "",
-		//BearerTokenFile:     "",
-		//Impersonate:         rest.ImpersonationConfig{},
-		//AuthProvider:        nil,
-		//AuthConfigPersister: nil,
-		//ExecProvider:        nil,
-		//TLSClientConfig:     rest.TLSClientConfig{},
 		UserAgent: config.KASNameVersion,
-		//DisableCompression: true,
-		//Transport:           nil,
-		//WrapTransport:       nil,
-		QPS: -1,
-		//Burst:               0,
-		//RateLimiter:         nil,
-		//WarningHandler:      nil,
-		//Timeout:             0,
-		//Dial:                nil,
-		//Proxy:               nil,
+		QPS:       -1,
 	}
 	mapper := newMapper()
 	srv := &server{
+		gitaly: config.Gitaly,
 		agentClient: func(agentID int64, rpcAPI modshared.RPCAPI) (dynamic.Interface, error) {
 			log := rpcAPI.Log().With(logz.AgentID(agentID))
 			httpClient := &http.Client{
@@ -87,7 +71,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		renderer: &managed_resources.Renderer{
 			Mapper: mapper,
 		},
-		fieldManager: api.FieldManager,
+		fieldManager:        api.FieldManager,
+		maxTemplateFileSize: maxTemplateFileSize,
 	}
 	rpc.RegisterProvisionerServer(config.APIServer, srv)
 	return nil, nil

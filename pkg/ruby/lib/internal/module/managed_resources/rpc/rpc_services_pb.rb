@@ -18,6 +18,8 @@ module Gitlab
             self.service_name = 'gitlab.agent.managed_resources.rpc.Provisioner'
 
             rpc :GetDefaultEnvironmentTemplate, ::Gitlab::Agent::ManagedResources::Rpc::GetDefaultEnvironmentTemplateRequest, ::Gitlab::Agent::ManagedResources::Rpc::GetDefaultEnvironmentTemplateResponse
+            rpc :ListEnvironmentTemplates, ::Gitlab::Agent::ManagedResources::Rpc::ListEnvironmentTemplatesRequest, ::Gitlab::Agent::ManagedResources::Rpc::ListEnvironmentTemplatesResponse
+            rpc :GetEnvironmentTemplate, ::Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateRequest, ::Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateResponse
             rpc :RenderEnvironmentTemplate, ::Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateRequest, ::Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateResponse
             rpc :EnsureEnvironment, ::Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentRequest, ::Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentResponse
           end

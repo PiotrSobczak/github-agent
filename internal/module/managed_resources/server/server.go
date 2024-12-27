@@ -5,10 +5,13 @@ import (
 	"errors"
 	"fmt"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/git"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,16 +23,89 @@ import (
 
 type server struct {
 	rpc.UnsafeProvisionerServer
-	agentClient     func(agentID int64, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
-	defaultTemplate *managed_resources.EnvironmentTemplate
-	mapper          meta.RESTMapper
-	renderer        *managed_resources.Renderer
-	fieldManager    string
+	gitaly              gitaly.PoolInterface
+	agentClient         func(agentID int64, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
+	defaultTemplate     *managed_resources.EnvironmentTemplate
+	mapper              meta.RESTMapper
+	renderer            *managed_resources.Renderer
+	fieldManager        string
+	maxTemplateFileSize int64
 }
 
 func (s *server) GetDefaultEnvironmentTemplate(ctx context.Context, r *rpc.GetDefaultEnvironmentTemplateRequest) (*rpc.GetDefaultEnvironmentTemplateResponse, error) {
 	return &rpc.GetDefaultEnvironmentTemplateResponse{
 		Template: s.defaultTemplate,
+	}, nil
+}
+
+func (s *server) ListEnvironmentTemplates(ctx context.Context, r *rpc.ListEnvironmentTemplatesRequest) (*rpc.ListEnvironmentTemplatesResponse, error) {
+	pf, err := s.gitaly.PathFetcher(ctx, r.GitalyInfo)
+	if err != nil {
+		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "PathFetcher", err)
+		return nil, status.Errorf(codes.Unavailable, "PathFetcher: %v", err)
+	}
+	var repoPath string
+	if r.AgentName == nil {
+		repoPath = agent_configuration.Directory
+	} else {
+		repoPath = managed_resources.EnvironmentTemplatesDirectoryForAgent(*r.AgentName)
+	}
+	var v templateVisitor
+	err = pf.Visit(
+		ctx,
+		r.GitalyRepository.ToGitalyRepository(),
+		[]byte(git.ExplicitRefOrHead(r.DefaultBranch)),
+		[]byte(repoPath),
+		true,
+		&v,
+	)
+	if err != nil {
+		switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
+		case gitaly.NotFound:
+			return nil, status.Error(codes.NotFound, err.Error())
+		default:
+			rpcAPI := modshared.RPCAPIFromContext(ctx)
+			rpcAPI.HandleProcessingError(rpcAPI.Log(), "Error listing environment templates", err)
+			return nil, status.Errorf(codes.Unavailable, "Error listing environment templates: %v", err)
+		}
+	}
+	return &rpc.ListEnvironmentTemplatesResponse{
+		Infos: v.infos,
+	}, nil
+}
+
+func (s *server) GetEnvironmentTemplate(ctx context.Context, r *rpc.GetEnvironmentTemplateRequest) (*rpc.GetEnvironmentTemplateResponse, error) {
+	pf, err := s.gitaly.PathFetcher(ctx, r.GitalyInfo)
+	if err != nil {
+		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "PathFetcher", err)
+		return nil, status.Errorf(codes.Unavailable, "PathFetcher: %v", err)
+	}
+	templateYAML, err := pf.FetchFile(
+		ctx,
+		r.GitalyRepository.ToGitalyRepository(),
+		[]byte(git.ExplicitRefOrHead(r.DefaultBranch)),
+		[]byte(managed_resources.EnvironmentTemplateFile(r.AgentName, r.TemplateName)),
+		s.maxTemplateFileSize,
+	)
+	if err != nil {
+		switch gitaly.ErrorCodeFromError(err) { //nolint:exhaustive
+		case gitaly.NotFound:
+			return nil, status.Error(codes.NotFound, err.Error())
+		case gitaly.FileTooBig, gitaly.UnexpectedTreeEntryType:
+			return nil, status.Error(codes.FailedPrecondition, err.Error())
+		default:
+			rpcAPI := modshared.RPCAPIFromContext(ctx)
+			rpcAPI.HandleProcessingError(rpcAPI.Log(), "Error fetching environment template file", err)
+			return nil, status.Errorf(codes.Unavailable, "Error fetching environment template file: %v", err)
+		}
+	}
+	return &rpc.GetEnvironmentTemplateResponse{
+		Template: &managed_resources.EnvironmentTemplate{
+			Name: r.TemplateName,
+			Data: templateYAML,
+		},
 	}, nil
 }
 

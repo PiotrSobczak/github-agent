@@ -14,6 +14,7 @@ go_library(
     deps = [
         "//internal/gitaly/vendored/gitalypb",
         "//internal/module/agent_configuration",
+        "//internal/module/managed_resources",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//metadata",
         "@org_uber_go_mock//gomock",
