@@ -3,23 +3,13 @@ package managed_resources //nolint:stylecheck
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"text/template"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/yaml"
-)
-
-var (
-	nsGVK = schema.GroupVersionKind{
-		Group:   "",
-		Version: "v1",
-		Kind:    "Namespace",
-	}
 )
 
 type Renderer struct {
@@ -80,13 +70,7 @@ func renderedObjs2renderedTemplate(name string, renderedObjs []unstructured.Unst
 func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *EnvironmentTemplate, info *TemplatingInfo,
 	processRenderedObj func(*unstructured.Unstructured) error) error {
 
-	// 1. find default namespace. Can be empty.
-	maybeDefaultNS, err := findDefaultNamespace(objs)
-	if err != nil {
-		return err
-	}
-
-	// 2. Prepare labels and annotations
+	// 1. Prepare labels and annotations
 	envInfoAnnValBytes, err := json.Marshal(info.ToEnvironmentInfo(tpl.Name))
 	if err != nil {
 		return err
@@ -108,17 +92,12 @@ func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *Environ
 
 	for i := range objs {
 		obj := &objs[i]
-		// 3. Ensure namespace is set
-		err = r.ensureNamespaceIsSet(obj, maybeDefaultNS)
-		if err != nil {
-			return err
-		}
 
-		// 4. Set environment info annotation and various labels
+		// 2. Set environment info annotation and various labels
 		setEnvInfoAnnotation(obj, envInfoKey, envInfoAnnVal)
 		setEnvInfoLabels(obj, labelKeys)
 
-		// 5. Call caller-provided processor func
+		// 3. Call caller-provided processor func
 		err = processRenderedObj(obj)
 		if err != nil {
 			return err
@@ -145,30 +124,6 @@ func setEnvInfoLabels(obj *unstructured.Unstructured, labelKeys []string) {
 		l[k] = ""
 	}
 	obj.SetLabels(l)
-}
-
-// ensureNamespaceIsSet ensures object (except for the Namespace) has its namespace set:
-// - explicitly by the caller.
-// - a non-empty maybeDefaultNS is provided and is used to set the namespace on the object.
-// An error is returned if maybeDefaultNS is empty and the object doesn't have a namespace set.
-func (r *Renderer) ensureNamespaceIsSet(obj *unstructured.Unstructured, maybeDefaultNS string) error {
-	gvk := obj.GroupVersionKind()
-	mapping, err := r.Mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
-	if err != nil {
-		return err
-	}
-	if mapping.Scope == meta.RESTScopeRoot {
-		return nil
-	}
-	ns := obj.GetNamespace()
-	if ns != "" {
-		return nil
-	}
-	if maybeDefaultNS == "" {
-		return fmt.Errorf("object %s, name=%s must have a namespace", gvk, obj.GetName())
-	}
-	obj.SetNamespace(maybeDefaultNS)
-	return nil
 }
 
 func info2vars(info *TemplatingInfo) map[string]any {
@@ -201,27 +156,6 @@ func info2vars(info *TemplatingInfo) map[string]any {
 			"username": info.User.Username,
 		},
 	}
-}
-
-// findDefaultNamespace finds the name of the single namespace, if exists.
-// Used for other objects when they don't have a namespace set.
-func findDefaultNamespace(objs []unstructured.Unstructured) (string, error) {
-	var namespace string
-	for _, obj := range objs {
-		if obj.GroupVersionKind() != nsGVK {
-			continue
-		}
-		ns := obj.GetName()
-		if ns == "" {
-			return "", errors.New("Namespace object must have a name")
-		}
-		if namespace == "" { // Found the first Namespace
-			namespace = ns
-		} else { // Found a second Namespace
-			return "", nil
-		}
-	}
-	return namespace, nil
 }
 
 func renderObject(src []byte, vars map[string]any) (unstructured.Unstructured, error) {

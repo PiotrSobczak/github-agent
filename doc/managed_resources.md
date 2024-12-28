@@ -141,7 +141,6 @@ Only the following objects (group+version+kind) are supported.
 #### `v1/Namespace`
 
 User can create namespaces.
-If only a single `Namespace` is specified, its name is used as the namespace for all objects where it's not specified explicitly.
 
 #### `v1/ServiceAccount`
 
@@ -180,18 +179,21 @@ objects:
     kind: ServiceAccount
     metadata:
       name: {{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
+      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
     imagePullSecrets:
       - name: pull-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
   - apiVersion: agent.gitlab.com/v1
     kind: DefaultServiceAccount
     metadata:
       name: "" # must be empty or not specified.
+      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
     imagePullSecrets:
       - name: pull-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
   - apiVersion: agent.gitlab.com/v1
     kind: ImagePullSecretGenerator
     metadata:
       name: pull-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
+      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
     type: kubernetes.io/dockerconfigjson # 'kubernetes.io/dockercfg' or 'kubernetes.io/dockerconfigjson' (default)
     scopes:
       - read_registry
@@ -199,6 +201,7 @@ objects:
     kind: CredentialsGenerator
     metadata:
       name: token-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
+      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
     secrets: # generates a Secret with type=Opaque and two tokens in keys token1 and token2
       - key: token1
         scopes:
@@ -211,6 +214,7 @@ objects:
     kind: RoleBinding
     metadata:
       name: bind-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
+      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
     subjects:
       - kind: Group # this is the default value for impersonation == CI job
         apiGroup: rbac.authorization.k8s.io
@@ -247,7 +251,7 @@ Resources belonging to an environment are located by listing all namespaces that
 The same is done within the namespace.
 When the namespace no longer has any environment-related labels (i.e. doesn't belong to any environments anymore),
 it is deleted too.
-Everything in that namespace that the user might have created is deleted since its considered to be part of the environment.
+Everything in that namespace that the user might have created is deleted since it is considered to be part of the environment.
 
 ### User flow - errors
 
@@ -260,7 +264,10 @@ See [`default_template.yaml`](../internal/module/managed_resources/server/defaul
 
 ### Migration from GitLab managed clusters
 
-We need to be able to provide seamless migration from GitLab managed clusters to GitLab managed cluster resources as some of the managed namespaces might serve production traffic. Based on user calls, GitLab managed clusters are used often as a self-service mechanism for long-running (production) environments.
+We need to be able to provide seamless migration from GitLab managed clusters to GitLab managed cluster resources
+as some of the managed namespaces might serve production traffic.
+Based on user calls, GitLab managed clusters are used often as a self-service mechanism for long-running
+(production) environments.
 
 Migrations are supported with the following templates.
 
