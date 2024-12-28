@@ -168,6 +168,10 @@ Monolith sends credentials along with the rendered template when calling to KAS 
 User can specify image pull secrets and other fields for the default `ServiceAccount`.
 This object can be specified at most once.
 
+#### Flux objects
+
+Most Flux objects are supported too.
+
 #### Example template
 
 ```yaml
