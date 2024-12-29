@@ -1,4 +1,4 @@
-package server
+package managed_resources //nolint:stylecheck
 
 import (
 	"context"
@@ -19,13 +19,13 @@ type applyError struct {
 	err       error
 }
 
-type objManager struct {
-	client       dynamic.Interface
-	mapper       meta.RESTMapper
-	fieldManager string
+type ObjectManager struct {
+	Client       dynamic.Interface
+	Mapper       meta.RESTMapper
+	FieldManager string
 }
 
-func (m *objManager) Apply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, error) {
+func (m *ObjectManager) Apply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, error) {
 	clusterScoped, namespaced := splitNamespacedAndClusterScoped(objs)
 
 	// Must dry run and then apply Namespace, etc so that namespaced resources pass their dry run (namespace has to exist)
@@ -42,7 +42,7 @@ func (m *objManager) Apply(ctx context.Context, objs []*unstructured.Unstructure
 	return append(clusterScoped, namespaced...), nil
 }
 
-func (m *objManager) dryApply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, error) {
+func (m *ObjectManager) dryApply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, error) {
 	_, err := m.apply(ctx, objs, true)
 	if err != nil {
 		return nil, fmt.Errorf("dry run: %w", err)
@@ -51,7 +51,7 @@ func (m *objManager) dryApply(ctx context.Context, objs []*unstructured.Unstruct
 	return m.apply(ctx, objs, false)
 }
 
-func (m *objManager) apply(ctx context.Context, objs []*unstructured.Unstructured, dryRun bool) ([]*unstructured.Unstructured, error) {
+func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstructured, dryRun bool) ([]*unstructured.Unstructured, error) {
 	var dryRunObjs []string
 
 	if dryRun {
@@ -66,7 +66,7 @@ func (m *objManager) apply(ctx context.Context, objs []*unstructured.Unstructure
 			gvk := obj.GetObjectKind().GroupVersionKind()
 			ns := obj.GetNamespace()
 			name := obj.GetName()
-			mapping, err := m.mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
+			mapping, err := m.Mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
 			if err != nil {
 				errs <- applyError{
 					gvk:       gvk,
@@ -76,12 +76,12 @@ func (m *objManager) apply(ctx context.Context, objs []*unstructured.Unstructure
 				}
 				return
 			}
-			resp, err := m.client.
+			resp, err := m.Client.
 				Resource(mapping.Resource).
 				Namespace(ns). // it's ok if this is an empty string
 				Apply(ctx, name, obj, metav1.ApplyOptions{
 					Force:        true,
-					FieldManager: m.fieldManager,
+					FieldManager: m.FieldManager,
 					DryRun:       dryRunObjs,
 				})
 			if err != nil {

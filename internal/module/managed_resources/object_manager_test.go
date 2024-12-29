@@ -1,4 +1,4 @@
-package server
+package managed_resources //nolint:stylecheck
 
 import (
 	"testing"

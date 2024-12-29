@@ -71,10 +71,10 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentID(agentID))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
-	m := &objManager{
-		client:       dc,
-		mapper:       s.mapper,
-		fieldManager: s.fieldManager,
+	m := &managed_resources.ObjectManager{
+		Client:       dc,
+		Mapper:       s.mapper,
+		FieldManager: s.fieldManager,
 	}
 	objsRet, err := m.Apply(ctx, tpl.Objects)
 	if err != nil {
