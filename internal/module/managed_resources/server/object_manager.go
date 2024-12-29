@@ -2,13 +2,22 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 )
+
+type applyError struct {
+	gvk       schema.GroupVersionKind
+	namespace string
+	name      string
+	err       error
+}
 
 type objManager struct {
 	client       dynamic.Interface
@@ -49,29 +58,56 @@ func (m *objManager) apply(ctx context.Context, objs []*unstructured.Unstructure
 		dryRunObjs = []string{metav1.DryRunAll}
 	}
 
-	applied := make([]*unstructured.Unstructured, 0, len(objs))
+	applied := make(chan *unstructured.Unstructured)
+	errs := make(chan applyError)
+
 	for _, obj := range objs {
-		gvk := obj.GetObjectKind().GroupVersionKind()
-		mapping, err := m.mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
-		if err != nil {
-			return nil, fmt.Errorf("mapper: %w", err)
-		}
-		ns := obj.GetNamespace()
-		name := obj.GetName()
-		resp, err := m.client.
-			Resource(mapping.Resource).
-			Namespace(ns). // it's ok if this is an empty string
-			Apply(ctx, name, obj, metav1.ApplyOptions{
-				Force:        true,
-				FieldManager: m.fieldManager,
-				DryRun:       dryRunObjs,
-			})
-		if err != nil {
-			return nil, fmt.Errorf("apply gvk=%s, ns=%s, name=%s: %w", gvk, ns, name, err)
-		}
-		applied = append(applied, resp)
+		go func() {
+			gvk := obj.GetObjectKind().GroupVersionKind()
+			ns := obj.GetNamespace()
+			name := obj.GetName()
+			mapping, err := m.mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
+			if err != nil {
+				errs <- applyError{
+					gvk:       gvk,
+					namespace: ns,
+					name:      name,
+					err:       fmt.Errorf("mapper: %w", err),
+				}
+				return
+			}
+			resp, err := m.client.
+				Resource(mapping.Resource).
+				Namespace(ns). // it's ok if this is an empty string
+				Apply(ctx, name, obj, metav1.ApplyOptions{
+					Force:        true,
+					FieldManager: m.fieldManager,
+					DryRun:       dryRunObjs,
+				})
+			if err != nil {
+				errs <- applyError{
+					gvk:       gvk,
+					namespace: ns,
+					name:      name,
+					err:       fmt.Errorf("apply: %w", err),
+				}
+				return
+			}
+			applied <- resp
+		}()
 	}
-	return applied, nil
+
+	var retErrs []error
+	retObjs := make([]*unstructured.Unstructured, 0, len(objs))
+	for len(retObjs)+len(retErrs) < len(objs) {
+		select {
+		case obj := <-applied:
+			retObjs = append(retObjs, obj)
+		case e := <-errs:
+			retErrs = append(retErrs, fmt.Errorf("gvk=%s, ns=%s, name=%s: %w", e.gvk, e.namespace, e.name, e.err))
+		}
+	}
+	return retObjs, errors.Join(retErrs...)
 }
 
 func splitNamespacedAndClusterScoped(objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []*unstructured.Unstructured) {
