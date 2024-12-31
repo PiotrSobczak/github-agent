@@ -20,6 +20,15 @@ message Object {
   google.protobuf.Timestamp deletion_timestamp = 6 [json_name = "deletion_timestamp"]; // optional
 }
 
+message ApplyError {
+  string group = 1 [json_name = "group"]; // can be empty for the "core" group
+  string version = 2 [json_name = "apiVersion", (buf.validate.field).string.min_bytes = 1];
+  string kind = 3 [json_name = "kind", (buf.validate.field).string.min_bytes = 1];
+  string name = 4 [json_name = "name", (buf.validate.field).string.min_bytes = 1];
+  string namespace = 5 [json_name = "namespace"]; // can be empty e.g. for Namespace
+  string error = 6 [json_name = "error", (buf.validate.field).string.min_bytes = 1];
+}
+
 message GetDefaultEnvironmentTemplateRequest {
 }
 
@@ -43,6 +52,7 @@ message EnsureEnvironmentRequest {
 
 message EnsureEnvironmentResponse {
   repeated Object objects = 1 [json_name = "objects"];
+  repeated ApplyError errors = 2 [json_name = "errors"];
 }
 
 service Provisioner {
