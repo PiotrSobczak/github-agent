@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"math/rand/v2"
 	"net"
@@ -680,6 +681,26 @@ func (o *options) constructObservabilityTools() (ot *obsTools, stop func() error
 // agentkName return a string to use as User-Agent or Server HTTP header.
 func (o *options) agentkName() string {
 	return fmt.Sprintf("%s/%s/%s", agentName, o.AgentMeta.Version, o.AgentMeta.GitRef)
+}
+
+func (o *options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
+	l := os.Getenv(envVar)
+	if l == "" {
+		l = levelEnum.String()
+	}
+	levelVar := &slog.LevelVar{}
+	err := levelVar.UnmarshalText([]byte(l))
+	if err != nil {
+		return nil, nil, err
+	}
+
+	handler := &agentIDHandler{
+		delegate: slog.NewJSONHandler(writer, &slog.HandlerOptions{
+			Level: levelVar,
+		}),
+		agentID: o.AgentID,
+	}
+	return handler, levelVar, nil
 }
 
 func NewCommand() *cobra.Command {
