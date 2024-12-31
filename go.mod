@@ -9,7 +9,7 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.3.5
 	github.com/alecthomas/jsonschema v0.0.0-20220216202328-9eeeec9d044b
 	github.com/ash2k/stager v0.4.0
-	github.com/bufbuild/protovalidate-go v0.8.0
+	github.com/bufbuild/protovalidate-go v0.8.2
 	github.com/chrusty/protoc-gen-jsonschema v0.0.0-20240212064413-73d5723042b8
 	github.com/coder/websocket v1.8.12
 	github.com/docker/docker v27.3.1+incompatible
