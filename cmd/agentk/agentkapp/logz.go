@@ -12,7 +12,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 )
 
-func (a *App) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
+func (o *options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
 	l := os.Getenv(envVar)
 	if l == "" {
 		l = levelEnum.String()
@@ -27,7 +27,7 @@ func (a *App) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer 
 		delegate: slog.NewJSONHandler(writer, &slog.HandlerOptions{
 			Level: levelVar,
 		}),
-		agentID: a.AgentID,
+		agentID: o.AgentID,
 	}
 	return handler, levelVar, nil
 }

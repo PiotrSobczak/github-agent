@@ -124,7 +124,7 @@ type obsTools struct {
 	unaryClientProm  grpc.UnaryClientInterceptor
 }
 
-type App struct {
+type options struct {
 	Log                *slog.Logger
 	LogLevel           *slog.LevelVar
 	GRPCLogLevel       *slog.LevelVar
@@ -168,59 +168,59 @@ type App struct {
 	K8sClientGetter genericclioptions.RESTClientGetter
 }
 
-func (a *App) Run(ctx context.Context) error {
+func (o *options) Run(ctx context.Context) error {
 	return cmd.RunAndLog(ctx, func(ctx context.Context) (*slog.Logger, error) {
-		err := a.runGlobals(ctx)
-		return a.Log, err
+		err := o.runGlobals(ctx)
+		return o.Log, err
 	})
 }
 
-func (a *App) runGlobals(ctx context.Context) error {
+func (o *options) runGlobals(ctx context.Context) error {
 	stderr := &logz.LockedWriter{Writer: os.Stderr}
-	handler, logLevel, err := a.logHandler(envVarLogLevel, defaultLogLevel, stderr)
+	handler, logLevel, err := o.logHandler(envVarLogLevel, defaultLogLevel, stderr)
 	if err != nil {
 		return err
 	}
-	a.Log = slog.New(handler)
-	a.LogLevel = logLevel
-	grpcHandler, grpcLogLevel, err := a.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
+	o.Log = slog.New(handler)
+	o.LogLevel = logLevel
+	grpcHandler, grpcLogLevel, err := o.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
 	if err != nil {
 		return err
 	}
-	a.GRPCLogLevel = grpcLogLevel
+	o.GRPCLogLevel = grpcLogLevel
 
-	a.Validator, err = protovalidate.New()
+	o.Validator, err = protovalidate.New()
 	if err != nil {
 		return err
 	}
 
-	err = a.Validator.Validate(a.AgentMeta) // validate the constraints in the proto
+	err = o.Validator.Validate(o.AgentMeta) // validate the constraints in the proto
 	if err != nil {
 		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
 			envVarPodNamespace, envVarPodName, err)
 	}
 	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
 	// Hence, manual validation on the client side in new agents.
-	if a.AgentMeta.PodNamespace == "" {
+	if o.AgentMeta.PodNamespace == "" {
 		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
 	}
-	if a.AgentMeta.PodName == "" {
+	if o.AgentMeta.PodName == "" {
 		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
 	}
 
 	tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
 	switch {
-	case a.TokenFile != "" && ok:
+	case o.TokenFile != "" && ok:
 		return fmt.Errorf("unable to use both token file and %s environment variable to set the agent token", envVarAgentkToken)
-	case a.TokenFile != "":
-		tokenData, err := os.ReadFile(a.TokenFile)
+	case o.TokenFile != "":
+		tokenData, err := os.ReadFile(o.TokenFile)
 		if err != nil {
 			return fmt.Errorf("token file: %w", err)
 		}
 		tokenData = bytes.TrimSuffix(tokenData, []byte{'\n'})
-		a.AgentToken = api.AgentToken(tokenData)
+		o.AgentToken = api.AgentToken(tokenData)
 	case ok:
-		a.AgentToken = api.AgentToken(tokenFromEnv)
+		o.AgentToken = api.AgentToken(tokenFromEnv)
 		err := os.Unsetenv(envVarAgentkToken)
 		if err != nil {
 			return fmt.Errorf("failed to unset env var: %w", err)
@@ -234,20 +234,20 @@ func (a *App) runGlobals(ctx context.Context) error {
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 	klog.SetLogger(logrLogger)
 	otel.SetLogger(logrLogger)
-	otel.SetErrorHandler((*metric.OtelErrorHandler)(a.Log))
+	otel.SetErrorHandler((*metric.OtelErrorHandler)(o.Log))
 
-	return a.run(ctx)
+	return o.run(ctx)
 }
 
-func (a *App) run(ctx context.Context) (retErr error) {
-	ot, stop, err := a.constructObservabilityTools()
+func (o *options) run(ctx context.Context) (retErr error) {
+	ot, stop, err := o.constructObservabilityTools()
 	if err != nil {
 		return err
 	}
 	defer errz.SafeCall(stop, &retErr)
 
 	// Construct Kubernetes tools.
-	k8sFactory := util.NewFactory(a.K8sClientGetter)
+	k8sFactory := util.NewFactory(o.K8sClientGetter)
 	kubeClient, err := k8sFactory.KubernetesClientSet()
 	if err != nil {
 		return err
@@ -259,9 +259,9 @@ func (a *App) run(ctx context.Context) (retErr error) {
 
 	// Construct leader runner
 	lr := newLeaderRunner(&leaseLeaderElector{
-		namespace: a.AgentMeta.PodNamespace,
+		namespace: o.AgentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
-			id, err := a.AgentID.Get(ctx)
+			id, err := o.AgentID.Get(ctx)
 			if err != nil {
 				return "", err
 			}
@@ -270,12 +270,12 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			// with same agent id have the same lock name but with different id have different lock name.
 			return fmt.Sprintf("agent-%d-lock", id), nil
 		},
-		identity:           a.AgentMeta.PodName,
+		identity:           o.AgentMeta.PodName,
 		coordinationClient: kubeClient.CoordinationV1(),
 		eventRecorder:      eventRecorder,
 	})
 
-	rpcAPIFactory := a.newRPCAPIFactory()
+	rpcAPIFactory := o.newRPCAPIFactory()
 
 	// ========= things that depend on the mode of operation of the reverse tunnel: kas->agentk / agentk->kas :: START
 	var kasConn grpc.ClientConnInterface
@@ -286,32 +286,32 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	var tunnelFactory modagent.Factory
 	var runQuerier func(ctx context.Context) error
 
-	if a.KASAddress == "" {
+	if o.KASAddress == "" {
 		var err error
 		sharedAPI := &agentSharedAPI{}
 
 		apiSrv, err := newListenAPIServer( //nolint:contextcheck
-			a.Log, ot, rpcAPIFactory,
-			a.APIListenNetwork, a.APIListenAddress,
-			a.APICertFile, a.APIKeyFile,
-			a.APIJWTFile, api.JWTKAS, api.JWTAgentk,
-			a.APICACertFile, a.APIMTLS,
-			a.Validator,
+			o.Log, ot, rpcAPIFactory,
+			o.APIListenNetwork, o.APIListenAddress,
+			o.APICertFile, o.APIKeyFile,
+			o.APIJWTFile, api.JWTKAS, api.JWTAgentk,
+			o.APICACertFile, o.APIMTLS,
+			o.Validator,
 		)
 		if err != nil {
 			return fmt.Errorf("API server: %w", err)
 		}
 
 		privateSrv, err := newPrivateAPIServer( //nolint:contextcheck
-			a.Log,
+			o.Log,
 			ot,
 			modshared.APIToErrReporter(sharedAPI),
 			rpcAPIFactory,
-			a.Validator,
-			a.agentkName(),
-			a.PrivateAPIListenNetwork, a.PrivateAPIListenAddress,
-			a.PrivateAPICertFile, a.PrivateAPIKeyFile, a.PrivateAPICACertFile,
-			a.PrivateAPIJWTFile,
+			o.Validator,
+			o.agentkName(),
+			o.PrivateAPIListenNetwork, o.PrivateAPIListenAddress,
+			o.PrivateAPICertFile, o.PrivateAPIKeyFile, o.PrivateAPICACertFile,
+			o.PrivateAPIJWTFile,
 		)
 		if err != nil {
 			return fmt.Errorf("private API server: %w", err)
@@ -319,23 +319,23 @@ func (a *App) run(ctx context.Context) (retErr error) {
 		defer errz.SafeClose(privateSrv, &retErr)
 
 		podLabelSelector := os.Getenv(envVarPodLabelSelector)
-		a.Log.Info("Using Pod label selector to find agentk Pods within the namespace",
-			logz.PodNamespace(a.AgentMeta.PodNamespace), logz.LabelSelector(podLabelSelector))
+		o.Log.Info("Using Pod label selector to find agentk Pods within the namespace",
+			logz.PodNamespace(o.AgentMeta.PodNamespace), logz.LabelSelector(podLabelSelector))
 		gq := kas2agentk_tunnel_router.NewGatewayURLQuerier(
 			kubeClient,
-			a.AgentMeta.PodNamespace,
+			o.AgentMeta.PodNamespace,
 			podLabelSelector,
 			privateSrv.ownURLScheme,
 			privateSrv.ownURLPort,
 		)
-		registry := kas2agentk_tunnel_router.NewRegistry(a.Log)
+		registry := kas2agentk_tunnel_router.NewRegistry(o.Log)
 		plugin := &kas2agentk_tunnel_router.Plugin{
 			Registry:         registry,
 			AgentkPool:       privateSrv.agentkPool,
 			GatewayQuerier:   gq,
 			API:              sharedAPI,
 			OwnPrivateAPIURL: privateSrv.ownURL,
-			Creds:            grpctool.NewTokenCredentials(a.AgentToken, true),
+			Creds:            grpctool.NewTokenCredentials(o.AgentToken, true),
 			PollConfig: retry.NewPollConfigFactory(routingAttemptInterval, retry.NewExponentialBackoffFactory(
 				routingInitBackoff,
 				routingMaxBackoff,
@@ -347,7 +347,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			TunnelFindTimeout:     routingTunnelFindTimeout,
 		}
 		kasConn = &tunserver.RoutingClientConn{
-			Log:    a.Log,
+			Log:    o.Log,
 			API:    sharedAPI,
 			Plugin: plugin,
 		}
@@ -365,14 +365,14 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	} else {
 		var err error
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := a.constructKASConnection(ot)
+		realKASConn, err := o.constructKASConnection(ot)
 		if err != nil {
 			return err
 		}
 		defer errz.SafeClose(realKASConn, &retErr)
 
 		// Construct in-mem API gRPC server
-		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, a.Validator)
+		apiSrv, err := newInMemAPIServer(ot, rpcAPIFactory, o.Validator)
 		if err != nil {
 			return fmt.Errorf("in-mem API server: %w", err)
 		}
@@ -399,17 +399,17 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	defer eventBroadcaster.Shutdown()
 
 	instanceID := rand.Int64() //nolint: gosec
-	runner := a.newModuleRunner(kasConn)
+	runner := o.newModuleRunner(kasConn)
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
 	configForFactory := func(name string) *modagent.Config {
 		return &modagent.Config{
-			Log:        a.Log.With(logz.ModuleName(name)),
+			Log:        o.Log.With(logz.ModuleName(name)),
 			InstanceID: instanceID,
-			AgentMeta:  a.AgentMeta,
+			AgentMeta:  o.AgentMeta,
 			API: &agentAPI{
 				moduleName:        name,
-				agentID:           a.AgentID,
-				gitLabExternalURL: a.GitLabExternalURL,
+				agentID:           o.AgentID,
+				gitLabExternalURL: o.GitLabExternalURL,
 				client:            accessClient,
 			},
 			K8sUtilFactory:     k8sFactory,
@@ -417,9 +417,9 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			APIServer:          apiServer,
 			RegisterKASAPI:     registerKASAPI,
 			AgentName:          agentName,
-			AgentNameVersion:   fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.GitRef),
-			ServiceAccountName: a.ServiceAccountName,
-			Validator:          a.Validator,
+			AgentNameVersion:   fmt.Sprintf("%s/%s/%s", agentName, o.AgentMeta.Version, o.AgentMeta.GitRef),
+			ServiceAccountName: o.ServiceAccountName,
+			Validator:          o.Validator,
 		}
 	}
 
@@ -434,7 +434,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			// Start querier. Tunnel routing depends on it so it should stop after servers.
 			syncz.LayerGoFunc(runQuerier),
 			&factoriesLayer{
-				log:    a.Log,
+				log:    o.Log,
 				config: configForFactory,
 				lr:     lr,
 				mr:     runner,
@@ -445,15 +445,15 @@ func (a *App) run(ctx context.Context) (retErr error) {
 					&kubernetes_api_agent.Factory{},
 					&manifestops.Factory{},
 					&observability_agent.Factory{
-						LogLevel:            a.LogLevel,
-						GRPCLogLevel:        a.GRPCLogLevel,
+						LogLevel:            o.LogLevel,
+						GRPCLogLevel:        o.GRPCLogLevel,
 						DefaultGRPCLogLevel: defaultGRPCLogLevel,
 						Gatherer:            ot.reg,
 						Registerer:          ot.reg,
-						ListenNetwork:       a.ObservabilityListenNetwork,
-						ListenAddress:       a.ObservabilityListenAddress,
-						CertFile:            a.ObservabilityCertFile,
-						KeyFile:             a.ObservabilityKeyFile,
+						ListenNetwork:       o.ObservabilityListenNetwork,
+						ListenAddress:       o.ObservabilityListenAddress,
+						CertFile:            o.ObservabilityCertFile,
+						KeyFile:             o.ObservabilityKeyFile,
 					},
 					&remote_development_agent.Factory{},
 					&starboard_vulnerability.Factory{},
@@ -466,7 +466,7 @@ func (a *App) run(ctx context.Context) (retErr error) {
 			apiServerStart(stage)
 		}),
 		&factoriesLayer{
-			log:    a.Log,
+			log:    o.Log,
 			config: configForFactory,
 			lr:     lr,
 			mr:     runner,
@@ -484,23 +484,23 @@ func (a *App) run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *App) newRPCAPIFactory() modshared.RPCAPIFactory {
+func (o *options) newRPCAPIFactory() modshared.RPCAPIFactory {
 	return func(ctx context.Context, method string) modshared.RPCAPI {
 		service, method := grpctool.SplitGRPCMethod(method)
 		return &agentRPCAPI{
 			RPCAPIStub: modshared.RPCAPIStub{
-				Logger:    a.Log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
+				Logger:    o.Log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
 				StreamCtx: ctx,
 			},
 		}
 	}
 }
 
-func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
+func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 	return &moduleRunner{
-		log: a.Log,
+		log: o.Log,
 		configurationWatcher: &agent_configuration_rpc.ConfigurationWatcher{
-			Log:    a.Log,
+			Log:    o.Log,
 			Client: agent_configuration_rpc.NewAgentConfigurationClient(kasConn),
 			PollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 				getConfigurationInitBackoff,
@@ -510,7 +510,7 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				getConfigurationJitter,
 			)),
 			ConfigPreProcessor: func(data agent_configuration_rpc.ConfigurationData) error {
-				err := a.AgentID.Set(data.Config.AgentId)
+				err := o.AgentID.Set(data.Config.AgentId)
 				if err != nil {
 					return err
 				}
@@ -518,28 +518,28 @@ func (a *App) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
 				if err != nil {
 					return fmt.Errorf("unable to parse configured GitLab External URL %q: %w", data.Config.GitlabExternalUrl, err)
 				}
-				return a.GitLabExternalURL.Set(*u)
+				return o.GitLabExternalURL.Set(*u)
 			},
 		},
 	}
 }
 
-func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
-	tlsConfig, err := tlstool.ClientConfigWithCACert(a.KASCACertFile)
+func (o *options) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
+	tlsConfig, err := tlstool.ClientConfigWithCACert(o.KASCACertFile)
 	if err != nil {
 		return nil, err
 	}
-	tlsConfig.InsecureSkipVerify = a.KASSkipTLSVerify
-	tlsConfig.ServerName = a.KASTLSServerName
-	u, err := url.Parse(a.KASAddress)
+	tlsConfig.InsecureSkipVerify = o.KASSkipTLSVerify
+	tlsConfig.ServerName = o.KASTLSServerName
+	u, err := url.Parse(o.KASAddress)
 	if err != nil {
 		return nil, fmt.Errorf("invalid gitlab-kas address: %w", err)
 	}
-	kasHeaders, err := parseHeaders(a.KASHeaders)
+	kasHeaders, err := parseHeaders(o.KASHeaders)
 	if err != nil {
 		return nil, err
 	}
-	userAgent := a.agentkName()
+	userAgent := o.agentkName()
 	opts := []grpc.DialOption{
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(ot.tp),
@@ -568,11 +568,11 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 		}),
 		grpc.WithChainStreamInterceptor(
 			ot.streamClientProm,
-			grpctool.StreamClientValidatingInterceptor(a.Validator),
+			grpctool.StreamClientValidatingInterceptor(o.Validator),
 		),
 		grpc.WithChainUnaryInterceptor(
 			ot.unaryClientProm,
-			grpctool.UnaryClientValidatingInterceptor(a.Validator),
+			grpctool.UnaryClientValidatingInterceptor(o.Validator),
 		),
 	}
 	var addressToDial string
@@ -581,13 +581,13 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	secure := u.Scheme == "grpcs"
 	switch u.Scheme {
 	case "ws", "wss":
-		addressToDial = "passthrough:" + a.KASAddress
+		addressToDial = "passthrough:" + o.KASAddress
 		dialer := net.Dialer{
 			Timeout:   30 * time.Second,
 			KeepAlive: 30 * time.Second,
 		}
 		kasHeaders.Set(httpz.UserAgentHeader, userAgent)
-		kasHeaders.Set(httpz.AuthorizationHeader, "Bearer "+string(a.AgentToken))
+		kasHeaders.Set(httpz.AuthorizationHeader, "Bearer "+string(o.AgentToken))
 
 		opts = append(opts, grpc.WithContextDialer(wstunnel.DialerForGRPC(api.WebSocketMaxMessageSize, &websocket.DialOptions{
 			HTTPClient: &http.Client{
@@ -632,7 +632,7 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	if !secure {
 		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
-	opts = append(opts, grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(a.AgentToken, !secure)))
+	opts = append(opts, grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(o.AgentToken, !secure)))
 	conn, err := grpc.NewClient(addressToDial, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("gRPC.dial: %w", err)
@@ -640,7 +640,7 @@ func (a *App) constructKASConnection(ot *obsTools) (*grpc.ClientConn, error) {
 	return conn, nil
 }
 
-func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, retErr error) {
+func (o *options) constructObservabilityTools() (ot *obsTools, stop func() error, retErr error) {
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
 	goCollector := collectors.NewGoCollector()
@@ -678,13 +678,13 @@ func (a *App) constructObservabilityTools() (ot *obsTools, stop func() error, re
 }
 
 // agentkName return a string to use as User-Agent or Server HTTP header.
-func (a *App) agentkName() string {
-	return fmt.Sprintf("%s/%s/%s", agentName, a.AgentMeta.Version, a.AgentMeta.GitRef)
+func (o *options) agentkName() string {
+	return fmt.Sprintf("%s/%s/%s", agentName, o.AgentMeta.Version, o.AgentMeta.GitRef)
 }
 
 func NewCommand() *cobra.Command {
 	kubeConfigFlags := genericclioptions.NewConfigFlags(true)
-	a := App{
+	o := options{
 		AgentMeta: &entity.AgentMeta{
 			Version:           cmd.Version,
 			CommitId:          cmd.GitRef, // For backwards compatibility.
@@ -703,42 +703,42 @@ func NewCommand() *cobra.Command {
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) (retErr error) {
-			return a.Run(cmd.Context())
+			return o.Run(cmd.Context())
 		},
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
 	f := c.Flags()
-	f.StringVar(&a.KASAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
-	f.StringVar(&a.TokenFile, "token-file", "", "File with access token")
+	f.StringVar(&o.KASAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
+	f.StringVar(&o.TokenFile, "token-file", "", "File with access token")
 
-	f.StringVar(&a.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
-	f.StringArrayVar(&a.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
-	f.BoolVar(&a.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
-	f.StringVar(&a.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
+	f.StringVar(&o.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
+	f.StringArrayVar(&o.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
+	f.BoolVar(&o.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
+	f.StringVar(&o.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
-	f.StringVar(&a.APIListenNetwork, "api-listen-network", defaultAPIListenNetwork, "API network to listen on")
-	f.StringVar(&a.APIListenAddress, "api-listen-address", "", "API address to listen on")
-	f.StringVar(&a.APICertFile, "api-cert-file", "", "File with X.509 certificate in PEM format for API endpoint TLS")
-	f.StringVar(&a.APIKeyFile, "api-key-file", "", "File with X.509 key in PEM format for API endpoint TLS")
-	f.StringVar(&a.APIJWTFile, "api-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
-	f.StringVar(&a.APICACertFile, "api-client-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying client cert of KAS (GitLab Kubernetes Agent Server). This is used for kas->agentk mTLS")
-	f.BoolVar(&a.APIMTLS, "api-mtls", false, "Used to enabled kas->agentk mTLS. Defaults to true when --api-client-ca-cert-file is specified")
+	f.StringVar(&o.APIListenNetwork, "api-listen-network", defaultAPIListenNetwork, "API network to listen on")
+	f.StringVar(&o.APIListenAddress, "api-listen-address", "", "API address to listen on")
+	f.StringVar(&o.APICertFile, "api-cert-file", "", "File with X.509 certificate in PEM format for API endpoint TLS")
+	f.StringVar(&o.APIKeyFile, "api-key-file", "", "File with X.509 key in PEM format for API endpoint TLS")
+	f.StringVar(&o.APIJWTFile, "api-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
+	f.StringVar(&o.APICACertFile, "api-client-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying client cert of KAS (GitLab Kubernetes Agent Server). This is used for kas->agentk mTLS")
+	f.BoolVar(&o.APIMTLS, "api-mtls", false, "Used to enabled kas->agentk mTLS. Defaults to true when --api-client-ca-cert-file is specified")
 	c.MarkFlagsRequiredTogether("api-cert-file", "api-key-file")
 	c.MarkFlagsMutuallyExclusive("api-jwt-file", "api-client-ca-cert-file")
 
-	f.StringVar(&a.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
-	f.StringVar(&a.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")
-	f.StringVar(&a.PrivateAPICertFile, "private-api-cert-file", "", "File with X.509 certificate in PEM format for private API endpoint TLS")
-	f.StringVar(&a.PrivateAPIKeyFile, "private-api-key-file", "", "File with X.509 key in PEM format for private API endpoint TLS")
-	f.StringVar(&a.PrivateAPICACertFile, "private-api-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format for private API endpoint TLS")
-	f.StringVar(&a.PrivateAPIJWTFile, "private-api-jwt-file", "", "Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access")
+	f.StringVar(&o.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
+	f.StringVar(&o.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")
+	f.StringVar(&o.PrivateAPICertFile, "private-api-cert-file", "", "File with X.509 certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPIKeyFile, "private-api-key-file", "", "File with X.509 key in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPICACertFile, "private-api-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPIJWTFile, "private-api-jwt-file", "", "Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access")
 	c.MarkFlagsRequiredTogether("private-api-cert-file", "private-api-key-file")
 
-	f.StringVar(&a.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
-	f.StringVar(&a.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")
-	f.StringVar(&a.ObservabilityCertFile, "observability-cert-file", "", "File with X.509 certificate in PEM format for observability endpoint TLS")
-	f.StringVar(&a.ObservabilityKeyFile, "observability-key-file", "", "File with X.509 key in PEM format for observability endpoint TLS")
+	f.StringVar(&o.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
+	f.StringVar(&o.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")
+	f.StringVar(&o.ObservabilityCertFile, "observability-cert-file", "", "File with X.509 certificate in PEM format for observability endpoint TLS")
+	f.StringVar(&o.ObservabilityKeyFile, "observability-key-file", "", "File with X.509 key in PEM format for observability endpoint TLS")
 	c.MarkFlagsRequiredTogether("observability-cert-file", "observability-key-file")
 
 	kubeConfigFlags.AddFlags(f)
