@@ -9,23 +9,17 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 )
 
-type App struct {
-	log *slog.Logger
-}
-
 func NewCommand() *cobra.Command {
 	lockedWriter := &logz.LockedWriter{
 		Writer: os.Stderr,
 	}
-	a := App{
-		log: slog.New(slog.NewTextHandler(lockedWriter, &slog.HandlerOptions{Level: slog.LevelDebug})),
-	}
+	log := slog.New(slog.NewTextHandler(lockedWriter, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	c := &cobra.Command{
 		Use:          "autoflow",
 		Short:        "GitLab AutoFlow command line utility",
 		Args:         cobra.NoArgs,
 		SilenceUsage: true,
 	}
-	c.AddCommand(runlocal.NewCommand(a.log))
+	c.AddCommand(runlocal.NewCommand(log))
 	return c
 }
