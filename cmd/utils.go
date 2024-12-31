@@ -15,10 +15,9 @@ import (
 func Run(command *cobra.Command) {
 	command.Version = fmt.Sprintf("%s, git ref: %s", Version, GitRef)
 	err := run(command)
-	if err != nil {
-		// Error is logged in the command itself using a proper logger.
-		os.Exit(1)
-	}
+	// Normally error is logged in the command itself using a proper logger.
+	// This error is coming from Cobra itself e.g. incorrect command line flags passed.
+	LogAndExitOnError(nil, err)
 }
 
 func run(command *cobra.Command) error {
@@ -38,4 +37,15 @@ func RunAndLog(ctx context.Context, run func(context.Context) (*slog.Logger, err
 		return err
 	}
 	return nil
+}
+
+func LogAndExitOnError(log *slog.Logger, err error) {
+	if err == nil {
+		return
+	}
+	if log == nil {
+		log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	}
+	log.Error("Program aborted", logz.Error(err))
+	os.Exit(1)
 }

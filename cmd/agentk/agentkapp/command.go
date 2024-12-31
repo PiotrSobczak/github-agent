@@ -192,13 +192,6 @@ func newOptions() *options {
 	}
 }
 
-func (o *options) Run(ctx context.Context) error {
-	return cmd.RunAndLog(ctx, func(ctx context.Context) (*slog.Logger, error) {
-		err := o.runGlobals(ctx)
-		return o.Log, err
-	})
-}
-
 func (o *options) runGlobals(ctx context.Context) error {
 	stderr := &logz.LockedWriter{Writer: os.Stderr}
 	handler, logLevel, err := o.logHandler(envVarLogLevel, defaultLogLevel, stderr)
@@ -732,10 +725,10 @@ func NewCommand() *cobra.Command {
 		Use:   "agentk",
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) (retErr error) {
-			return o.Run(cmd.Context())
+		Run: func(c *cobra.Command, args []string) {
+			cmd.LogAndExitOnError(o.Log, o.runGlobals(c.Context()))
 		},
-		SilenceErrors: true,
+		SilenceErrors: true, // Don't want Cobra to print anything, we handle error printing/logging ourselves.
 		SilenceUsage:  true,
 	}
 	f := c.Flags()
