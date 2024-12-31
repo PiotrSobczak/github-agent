@@ -126,6 +126,8 @@ type obsTools struct {
 }
 
 type options struct {
+	ConfigFlags *genericclioptions.ConfigFlags
+
 	Log                *slog.Logger
 	LogLevel           *slog.LevelVar
 	GRPCLogLevel       *slog.LevelVar
@@ -164,9 +166,30 @@ type options struct {
 	ObservabilityCertFile      string
 	ObservabilityKeyFile       string
 
-	TokenFile       string
-	AgentToken      api.AgentToken
-	K8sClientGetter genericclioptions.RESTClientGetter
+	TokenFile  string
+	AgentToken api.AgentToken
+}
+
+func newOptions() *options {
+	return &options{
+		ConfigFlags: genericclioptions.NewConfigFlags(true),
+		AgentMeta: &entity.AgentMeta{
+			Version:           cmd.Version,
+			CommitId:          cmd.GitRef, // For backwards compatibility.
+			PodNamespace:      os.Getenv(envVarPodNamespace),
+			PodName:           os.Getenv(envVarPodName),
+			KubernetesVersion: &entity.KubernetesVersion{},
+			GitRef:            cmd.GitRef,
+		},
+		AgentID:                    syncz.NewValueHolder[int64](),
+		GitLabExternalURL:          syncz.NewValueHolder[url.URL](),
+		ServiceAccountName:         os.Getenv(envVarServiceAccountName),
+		APIListenNetwork:           defaultAPIListenNetwork,
+		PrivateAPIListenNetwork:    defaultPrivateAPIListenNetwork,
+		PrivateAPIListenAddress:    defaultPrivateAPIListenAddress,
+		ObservabilityListenNetwork: defaultObservabilityListenNetwork,
+		ObservabilityListenAddress: defaultObservabilityListenAddress,
+	}
 }
 
 func (o *options) Run(ctx context.Context) error {
@@ -248,7 +271,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	defer errz.SafeCall(stop, &retErr)
 
 	// Construct Kubernetes tools.
-	k8sFactory := util.NewFactory(o.K8sClientGetter)
+	k8sFactory := util.NewFactory(o.ConfigFlags)
 	kubeClient, err := k8sFactory.KubernetesClientSet()
 	if err != nil {
 		return err
@@ -704,21 +727,7 @@ func (o *options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, wri
 }
 
 func NewCommand() *cobra.Command {
-	kubeConfigFlags := genericclioptions.NewConfigFlags(true)
-	o := options{
-		AgentMeta: &entity.AgentMeta{
-			Version:           cmd.Version,
-			CommitId:          cmd.GitRef, // For backwards compatibility.
-			PodNamespace:      os.Getenv(envVarPodNamespace),
-			PodName:           os.Getenv(envVarPodName),
-			KubernetesVersion: &entity.KubernetesVersion{},
-			GitRef:            cmd.GitRef,
-		},
-		AgentID:            syncz.NewValueHolder[int64](),
-		GitLabExternalURL:  syncz.NewValueHolder[url.URL](),
-		ServiceAccountName: os.Getenv(envVarServiceAccountName),
-		K8sClientGetter:    kubeConfigFlags,
-	}
+	o := newOptions()
 	c := &cobra.Command{
 		Use:   "agentk",
 		Short: "GitLab Agent for Kubernetes",
@@ -730,39 +739,39 @@ func NewCommand() *cobra.Command {
 		SilenceUsage:  true,
 	}
 	f := c.Flags()
-	f.StringVar(&o.KASAddress, "kas-address", "", "GitLab Kubernetes Agent Server address")
-	f.StringVar(&o.TokenFile, "token-file", "", "File with access token")
+	f.StringVar(&o.KASAddress, "kas-address", o.KASAddress, "GitLab Kubernetes Agent Server address")
+	f.StringVar(&o.TokenFile, "token-file", o.TokenFile, "File with access token")
 
-	f.StringVar(&o.KASCACertFile, "kas-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
-	f.StringArrayVar(&o.KASHeaders, "kas-header", []string{}, "HTTP headers to set when connecting to the agent server")
-	f.BoolVar(&o.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", false, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
-	f.StringVar(&o.KASTLSServerName, "kas-tls-server-name", "", "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
+	f.StringVar(&o.KASCACertFile, "kas-ca-cert-file", o.KASCACertFile, "File with X.509 certificate authority certificate in PEM format. Used for verifying cert of KAS (GitLab Kubernetes Agent Server)")
+	f.StringArrayVar(&o.KASHeaders, "kas-header", o.KASHeaders, "HTTP headers to set when connecting to the agent server")
+	f.BoolVar(&o.KASSkipTLSVerify, "kas-insecure-skip-tls-verify", o.KASSkipTLSVerify, "If true, the agent server's certificate will not be checked for validity. This will make the connection insecure")
+	f.StringVar(&o.KASTLSServerName, "kas-tls-server-name", o.KASTLSServerName, "Server name to use for agent server certificate validation. If it is not provided, the hostname used to contact the server is used")
 
-	f.StringVar(&o.APIListenNetwork, "api-listen-network", defaultAPIListenNetwork, "API network to listen on")
-	f.StringVar(&o.APIListenAddress, "api-listen-address", "", "API address to listen on")
-	f.StringVar(&o.APICertFile, "api-cert-file", "", "File with X.509 certificate in PEM format for API endpoint TLS")
-	f.StringVar(&o.APIKeyFile, "api-key-file", "", "File with X.509 key in PEM format for API endpoint TLS")
-	f.StringVar(&o.APIJWTFile, "api-jwt-file", "", "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
-	f.StringVar(&o.APICACertFile, "api-client-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format. Used for verifying client cert of KAS (GitLab Kubernetes Agent Server). This is used for kas->agentk mTLS")
-	f.BoolVar(&o.APIMTLS, "api-mtls", false, "Used to enabled kas->agentk mTLS. Defaults to true when --api-client-ca-cert-file is specified")
+	f.StringVar(&o.APIListenNetwork, "api-listen-network", o.APIListenNetwork, "API network to listen on")
+	f.StringVar(&o.APIListenAddress, "api-listen-address", o.APIListenAddress, "API address to listen on")
+	f.StringVar(&o.APICertFile, "api-cert-file", o.APICertFile, "File with X.509 certificate in PEM format for API endpoint TLS")
+	f.StringVar(&o.APIKeyFile, "api-key-file", o.APIKeyFile, "File with X.509 key in PEM format for API endpoint TLS")
+	f.StringVar(&o.APIJWTFile, "api-jwt-file", o.APIJWTFile, "Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for API endpoint")
+	f.StringVar(&o.APICACertFile, "api-client-ca-cert-file", o.APICACertFile, "File with X.509 certificate authority certificate in PEM format. Used for verifying client cert of KAS (GitLab Kubernetes Agent Server). This is used for kas->agentk mTLS")
+	f.BoolVar(&o.APIMTLS, "api-mtls", o.APIMTLS, "Used to enabled kas->agentk mTLS. Defaults to true when --api-client-ca-cert-file is specified")
 	c.MarkFlagsRequiredTogether("api-cert-file", "api-key-file")
 	c.MarkFlagsMutuallyExclusive("api-jwt-file", "api-client-ca-cert-file")
 
-	f.StringVar(&o.PrivateAPIListenNetwork, "private-api-listen-network", defaultPrivateAPIListenNetwork, "Private API network to listen on")
-	f.StringVar(&o.PrivateAPIListenAddress, "private-api-listen-address", defaultPrivateAPIListenAddress, "Private API address to listen on")
-	f.StringVar(&o.PrivateAPICertFile, "private-api-cert-file", "", "File with X.509 certificate in PEM format for private API endpoint TLS")
-	f.StringVar(&o.PrivateAPIKeyFile, "private-api-key-file", "", "File with X.509 key in PEM format for private API endpoint TLS")
-	f.StringVar(&o.PrivateAPICACertFile, "private-api-ca-cert-file", "", "File with X.509 certificate authority certificate in PEM format for private API endpoint TLS")
-	f.StringVar(&o.PrivateAPIJWTFile, "private-api-jwt-file", "", "Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access")
+	f.StringVar(&o.PrivateAPIListenNetwork, "private-api-listen-network", o.PrivateAPIListenNetwork, "Private API network to listen on")
+	f.StringVar(&o.PrivateAPIListenAddress, "private-api-listen-address", o.PrivateAPIListenAddress, "Private API address to listen on")
+	f.StringVar(&o.PrivateAPICertFile, "private-api-cert-file", o.PrivateAPICertFile, "File with X.509 certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPIKeyFile, "private-api-key-file", o.PrivateAPIKeyFile, "File with X.509 key in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPICACertFile, "private-api-ca-cert-file", o.PrivateAPICACertFile, "File with X.509 certificate authority certificate in PEM format for private API endpoint TLS")
+	f.StringVar(&o.PrivateAPIJWTFile, "private-api-jwt-file", o.PrivateAPIJWTFile, "Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access")
 	c.MarkFlagsRequiredTogether("private-api-cert-file", "private-api-key-file")
 
-	f.StringVar(&o.ObservabilityListenNetwork, "observability-listen-network", defaultObservabilityListenNetwork, "Observability network to listen on")
-	f.StringVar(&o.ObservabilityListenAddress, "observability-listen-address", defaultObservabilityListenAddress, "Observability address to listen on")
-	f.StringVar(&o.ObservabilityCertFile, "observability-cert-file", "", "File with X.509 certificate in PEM format for observability endpoint TLS")
-	f.StringVar(&o.ObservabilityKeyFile, "observability-key-file", "", "File with X.509 key in PEM format for observability endpoint TLS")
+	f.StringVar(&o.ObservabilityListenNetwork, "observability-listen-network", o.ObservabilityListenNetwork, "Observability network to listen on")
+	f.StringVar(&o.ObservabilityListenAddress, "observability-listen-address", o.ObservabilityListenAddress, "Observability address to listen on")
+	f.StringVar(&o.ObservabilityCertFile, "observability-cert-file", o.ObservabilityCertFile, "File with X.509 certificate in PEM format for observability endpoint TLS")
+	f.StringVar(&o.ObservabilityKeyFile, "observability-key-file", o.ObservabilityKeyFile, "File with X.509 key in PEM format for observability endpoint TLS")
 	c.MarkFlagsRequiredTogether("observability-cert-file", "observability-key-file")
 
-	kubeConfigFlags.AddFlags(f)
+	o.ConfigFlags.AddFlags(f)
 	c.MarkFlagsOneRequired("kas-address", "api-listen-address")
 	c.MarkFlagsMutuallyExclusive("kas-address", "api-listen-address")
 
