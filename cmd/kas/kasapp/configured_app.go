@@ -111,36 +111,6 @@ const (
 	kasGitRefAttr                  attribute.Key = "git_ref"
 )
 
-type obsTools struct {
-	probeRegistry    *observability.ProbeRegistry
-	reg              *prometheus.Registry
-	tracer           trace.Tracer
-	meter            otelmetric.Meter
-	tp               trace.TracerProvider
-	mp               otelmetric.MeterProvider
-	p                propagation.TextMapPropagator
-	ssh              stats.Handler
-	csh              stats.Handler
-	streamProm       grpc.StreamServerInterceptor
-	unaryProm        grpc.UnaryServerInterceptor
-	streamClientProm grpc.StreamClientInterceptor
-	unaryClientProm  grpc.UnaryClientInterceptor
-
-	// Tracing enabled flags
-	httpServerTracing bool
-	httpClientTracing bool
-	grpcServerTracing bool
-	grpcClientTracing bool
-	redisTracing      bool
-}
-
-func (ot *obsTools) MaybeTraceProvider(flag bool) trace.TracerProvider {
-	if flag {
-		return ot.tp
-	}
-	return noop.NewTracerProvider()
-}
-
 type ConfiguredApp struct {
 	Log           *slog.Logger
 	Hub           *sentry.Hub
@@ -815,6 +785,36 @@ func (a *ConfiguredApp) constructObservabilityTools(ctx context.Context) (ot *ob
 				tpStop(),
 			)
 		}, nil
+}
+
+type obsTools struct {
+	probeRegistry    *observability.ProbeRegistry
+	reg              *prometheus.Registry
+	tracer           trace.Tracer
+	meter            otelmetric.Meter
+	tp               trace.TracerProvider
+	mp               otelmetric.MeterProvider
+	p                propagation.TextMapPropagator
+	ssh              stats.Handler
+	csh              stats.Handler
+	streamProm       grpc.StreamServerInterceptor
+	unaryProm        grpc.UnaryServerInterceptor
+	streamClientProm grpc.StreamClientInterceptor
+	unaryClientProm  grpc.UnaryClientInterceptor
+
+	// Tracing enabled flags
+	httpServerTracing bool
+	httpClientTracing bool
+	grpcServerTracing bool
+	grpcClientTracing bool
+	redisTracing      bool
+}
+
+func (ot *obsTools) MaybeTraceProvider(flag bool) trace.TracerProvider {
+	if flag {
+		return ot.tp
+	}
+	return noop.NewTracerProvider()
 }
 
 func callOnError(f func() error, err *error) {
