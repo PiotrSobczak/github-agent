@@ -130,6 +130,7 @@ type options struct {
 
 	Log                *slog.Logger
 	LogLevel           *slog.LevelVar
+	GRPCHandler        slog.Handler
 	GRPCLogLevel       *slog.LevelVar
 	Validator          prototool.Validator
 	AgentMeta          *entity.AgentMeta
@@ -192,7 +193,7 @@ func newOptions() *options {
 	}
 }
 
-func (o *options) runGlobals(ctx context.Context) error {
+func (o *options) complete() error {
 	stderr := &logz.LockedWriter{Writer: os.Stderr}
 	handler, logLevel, err := o.logHandler(envVarLogLevel, defaultLogLevel, stderr)
 	if err != nil {
@@ -200,29 +201,15 @@ func (o *options) runGlobals(ctx context.Context) error {
 	}
 	o.Log = slog.New(handler)
 	o.LogLevel = logLevel
-	grpcHandler, grpcLogLevel, err := o.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
+
+	o.GRPCHandler, o.GRPCLogLevel, err = o.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
 	if err != nil {
 		return err
 	}
-	o.GRPCLogLevel = grpcLogLevel
 
 	o.Validator, err = protovalidate.New()
 	if err != nil {
 		return err
-	}
-
-	err = o.Validator.Validate(o.AgentMeta) // validate the constraints in the proto
-	if err != nil {
-		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
-			envVarPodNamespace, envVarPodName, err)
-	}
-	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
-	// Hence, manual validation on the client side in new agents.
-	if o.AgentMeta.PodNamespace == "" {
-		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
-	}
-	if o.AgentMeta.PodName == "" {
-		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
 	}
 
 	tokenFromEnv, ok := os.LookupEnv(envVarAgentkToken)
@@ -246,14 +233,34 @@ func (o *options) runGlobals(ctx context.Context) error {
 		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
 	}
 
-	grpclog.SetLoggerV2(&grpctool.Logger{Handler: grpcHandler}) // pipe gRPC logs into slog
-	logrLogger := logr.FromSlogHandler(handler)
+	return nil
+}
+
+func (o *options) validate() error {
+	err := o.Validator.Validate(o.AgentMeta) // validate the constraints in the proto
+	if err != nil {
+		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
+			envVarPodNamespace, envVarPodName, err)
+	}
+	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
+	// Hence, manual validation on the client side in new agents.
+	if o.AgentMeta.PodNamespace == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
+	}
+	if o.AgentMeta.PodName == "" {
+		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
+	}
+	return nil
+}
+
+// setGlobals shouldn't exist, yet here we are.
+func (o *options) setGlobals() {
+	grpclog.SetLoggerV2(&grpctool.Logger{Handler: o.GRPCHandler}) // pipe gRPC logs into slog
+	logrLogger := logr.FromSlogHandler(o.Log.Handler())
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 	klog.SetLogger(logrLogger)
 	otel.SetLogger(logrLogger)
 	otel.SetErrorHandler((*metric.OtelErrorHandler)(o.Log))
-
-	return o.run(ctx)
 }
 
 func (o *options) run(ctx context.Context) (retErr error) {
@@ -726,7 +733,10 @@ func NewCommand() *cobra.Command {
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
 		Run: func(c *cobra.Command, args []string) {
-			cmd.LogAndExitOnError(o.Log, o.runGlobals(c.Context()))
+			cmd.LogAndExitOnError(o.Log, o.complete())
+			cmd.LogAndExitOnError(o.Log, o.validate())
+			o.setGlobals()
+			cmd.LogAndExitOnError(o.Log, o.run(c.Context()))
 		},
 		SilenceErrors: true, // Don't want Cobra to print anything, we handle error printing/logging ourselves.
 		SilenceUsage:  true,
