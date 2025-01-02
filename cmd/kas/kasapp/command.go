@@ -172,24 +172,24 @@ func (a *App) runGlobals(ctx context.Context) (*slog.Logger, error) {
 	}
 
 	app := options{
-		Log:           log,
-		Hub:           hub,
-		Validator:     v,
-		Configuration: cfg,
+		log:           log,
+		hub:           hub,
+		validator:     v,
+		configuration: cfg,
 	}
 	return log, app.Run(ctx)
 }
 
 type options struct {
-	Log           *slog.Logger
-	Hub           *sentry.Hub
-	Validator     prototool.Validator
-	Configuration *kascfg.ConfigurationFile
+	log           *slog.Logger
+	hub           *sentry.Hub
+	validator     prototool.Validator
+	configuration *kascfg.ConfigurationFile
 }
 
 func (a *options) Run(ctx context.Context) (retErr error) {
-	a.Log.Info("Running KAS", kasServerNameField())
-	defer a.Log.Info("KAS shutdown done, exiting")
+	a.log.Info("Running KAS", kasServerNameField())
+	defer a.log.Info("KAS shutdown done, exiting")
 
 	// Observability
 	ot, stop, err := a.constructObservabilityTools(ctx)
@@ -213,25 +213,25 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	ot.probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
 	// Agent tracker
-	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(a.Hub), redisClient, ot.meter)
+	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(a.hub), redisClient, ot.meter)
 	if err != nil {
 		return err
 	}
 
 	agentInfoResolver := constructAgentInfoResolver(agentTracker)
 
-	srvAPI := newServerAPI(a.Log, a.Hub, redisClient, agentInfoResolver)
+	srvAPI := newServerAPI(a.log, a.hub, redisClient, agentInfoResolver)
 
 	errRep := modshared.APIToErrReporter(srvAPI)
-	grpcServerErrorReporter := &serverErrorReporter{log: a.Log, errReporter: errRep}
+	grpcServerErrorReporter := &serverErrorReporter{log: a.log, errReporter: errRep}
 
 	instanceID := rand.Int64() //nolint: gosec
 	listenMetric := &nettool.ListenerMetrics{
-		Log: a.Log,
+		Log: a.log,
 		NewSet: (&connectionSetFactory{
 			instanceID: instanceID,
 			redis:      redisClient,
-			keyPrefix:  a.Configuration.Redis.KeyPrefix,
+			keyPrefix:  a.configuration.Redis.KeyPrefix,
 			m:          ot.meter,
 		}).newConnectionSet,
 		GCPeriod: 10 * time.Minute,
@@ -243,16 +243,16 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
-	privateAPISrv, err := newPrivateAPIServer(a.Log, ot, errRep, a.Configuration, rpcAPIFactory, //nolint: contextcheck
-		grpcServerErrorReporter, a.Validator, listenMetric)
+	privateAPISrv, err := newPrivateAPIServer(a.log, ot, errRep, a.configuration, rpcAPIFactory, //nolint: contextcheck
+		grpcServerErrorReporter, a.validator, listenMetric)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
 	defer errz.SafeClose(privateAPISrv, &retErr)
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.Log, ot, a.Configuration, srvAPI, redisClient, //nolint: contextcheck
-		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, a.Validator,
+	agentSrv, err := newAgentServer(a.log, ot, a.configuration, srvAPI, redisClient, //nolint: contextcheck
+		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, a.validator,
 		privateAPISrv.ownURL, grpcServerErrorReporter, listenMetric)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
@@ -260,7 +260,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(agentSrv, &retErr)
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newAPIServer(a.Log, ot, a.Configuration, rpcAPIFactory, grpcServerErrorReporter, a.Validator, listenMetric) //nolint: contextcheck
+	apiSrv, err := newAPIServer(a.log, ot, a.configuration, rpcAPIFactory, grpcServerErrorReporter, a.validator, listenMetric) //nolint: contextcheck
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
@@ -273,7 +273,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(a.Log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(a.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
 	routerPlugin, err := agentk2kas_tunnel_router.NewPlugin(
 		srvAPI,
 		privateAPISrv.kasPool,
@@ -304,7 +304,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 
 	// kas->agentk connection pool
 	agentPool := newAgentConnPool(&tunserver.RoutingClientConn{
-		Log:    a.Log,
+		Log:    a.log,
 		API:    srvAPI,
 		Plugin: routerPlugin,
 	})
@@ -327,10 +327,10 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
-			Log:                a.Log.With(logz.ModuleName(name)),
+			Log:                a.log.With(logz.ModuleName(name)),
 			InstanceID:         instanceID,
 			API:                srvAPI,
-			Config:             a.Configuration,
+			Config:             a.configuration,
 			GitLabClient:       gitLabClient,
 			UsageTracker:       usageTracker,
 			EventTracker:       eventTracker,
@@ -353,7 +353,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			GitRef:             cmd.GitRef,
 			ProbeRegistry:      ot.probeRegistry,
 			GitLabReleasesList: GitLabReleasesList,
-			Validator:          a.Validator,
+			Validator:          a.validator,
 			HTTPServerTracing:  ot.httpServerTracing,
 			HTTPClientTracing:  ot.httpClientTracing,
 			GRPCServerTracing:  ot.grpcServerTracing,
@@ -372,11 +372,11 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			})
 		}),
 		&syncz.LogWhenDoneLayer{
-			Log: a.Log,
+			Log: a.log,
 			Msg: "Stopping agent tracker and gateway querier",
 		},
 		&factoriesLayer{
-			log:    a.Log,
+			log:    a.log,
 			config: configForFactory,
 			factories: []modserver.Factory{
 				&agent_configuration_server.Factory{},
@@ -414,7 +414,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 				privateAPISrv.Start(stage)
 			}),
 			&factoriesLayer{
-				log:    a.Log,
+				log:    a.log,
 				config: configForFactory,
 				factories: []modserver.Factory{
 					&kas2agentk_tunnel_server.Factory{
@@ -428,11 +428,11 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			},
 		},
 		&syncz.LogWhenDoneLayer{
-			Log: a.Log,
+			Log: a.log,
 			Msg: "Stopping servers",
 		},
 		&factoriesLayer{
-			log:    a.Log,
+			log:    a.log,
 			config: configForFactory,
 			factories: []modserver.Factory{
 				// Uses agent connection (config.AgentConnPool) so depends on:
@@ -440,22 +440,22 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 				// - kas2agentk_tunnel_server module for kas -> agentk tunnels.
 				// Hence, must stop before those two.
 				&kubernetes_api_server.Factory{
-					WebSocketTokenJWTSecretFile: a.Configuration.Agent.KubernetesApi.WebsocketTokenSecretFile,
+					WebSocketTokenJWTSecretFile: a.configuration.Agent.KubernetesApi.WebsocketTokenSecretFile,
 				},
 			},
 		},
 		&syncz.LogWhenDoneLayer{
-			Log: a.Log,
+			Log: a.log,
 			Msg: "Starting KAS shutdown",
 		},
 	)
 }
 
 func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
-	aCfg := a.Configuration.Agent
+	aCfg := a.configuration.Agent
 	f := serverRPCAPIFactory{
-		log:               a.Log,
-		sentryHub:         a.Hub,
+		log:               a.log,
+		sentryHub:         a.hub,
 		agentInfoResolver: agentInfoResolver,
 	}
 	fAgent := serverAgentRPCAPIFactory{
@@ -465,14 +465,14 @@ func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 			aCfg.InfoCacheTtl.AsDuration(),
 			aCfg.InfoCacheErrorTtl.AsDuration(),
 			&redistool.ErrCacher[api.AgentToken]{
-				Log:          a.Log,
+				Log:          a.log,
 				ErrRep:       errRep,
 				Client:       redisClient,
 				ErrMarshaler: prototool.ProtoErrMarshaler{},
 				KeyToRedisKey: func(key api.AgentToken) string {
 					tokenHash := api.AgentToken2key(key)
 					tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
-					return a.Configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
+					return a.configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
 				},
 			},
 			dt,
@@ -484,11 +484,11 @@ func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 
 func (a *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
 	t, err := agent_tracker.NewRedisTracker(
-		a.Log,
+		a.log,
 		errRep,
-		a.Validator,
+		a.validator,
 		redisClient,
-		a.Configuration.Redis.KeyPrefix+":agent_tracker2",
+		a.configuration.Redis.KeyPrefix+":agent_tracker2",
 		agent_registrar.RegisterAttemptInterval*3, // TTL
 		agent_registrar.RegisterAttemptInterval*2, // GC
 		m,
@@ -497,7 +497,7 @@ func (a *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rue
 }
 
 func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
-	cfg := a.Configuration
+	cfg := a.configuration
 
 	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
 	if err != nil {
@@ -509,7 +509,7 @@ func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 		return nil, err
 	}
 	// Secret for JWT signing
-	decodedAuthSecret, err := ioz.LoadSHA256Base64Secret(a.Log, a.Configuration.Gitlab.AuthenticationSecretFile)
+	decodedAuthSecret, err := ioz.LoadSHA256Base64Secret(a.log, a.configuration.Gitlab.AuthenticationSecretFile)
 	if err != nil {
 		return nil, fmt.Errorf("GitLab authentication secret: %w", err)
 	}
@@ -538,12 +538,12 @@ func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 		gitlab.WithUserAgent(kasServerName()),
 		gitlab.WithTLSConfig(clientTLSConfig),
 		gitlab.WithRateLimiter(limiter),
-		gitlab.WithValidator(a.Validator),
+		gitlab.WithValidator(a.validator),
 	), nil
 }
 
 func (a *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
-	g := a.Configuration.Gitaly
+	g := a.configuration.Gitaly
 	var globalGitalyRPCLimiter grpctool.ClientLimiter
 	globalGitalyRPCLimiter = rate.NewLimiter(
 		rate.Limit(g.GlobalApiRateLimit.RefillRatePerSecond),
@@ -618,7 +618,7 @@ func (a *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
 }
 
 func (a *options) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
-	cfg := a.Configuration.Redis
+	cfg := a.configuration.Redis
 	dialTimeout := cfg.DialTimeout.AsDuration()
 	writeTimeout := cfg.WriteTimeout.AsDuration()
 	var err error
@@ -756,9 +756,9 @@ func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Res
 	// which TracerProvider does in its Shutdown() method.
 	exporter, err := constructTracingExporter(
 		ctx,
-		a.Configuration.Observability.Tracing.GetOtlpEndpoint(),
-		a.Configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
-		a.Configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
+		a.configuration.Observability.Tracing.GetOtlpEndpoint(),
+		a.configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
+		a.configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
 	)
 	if err != nil {
 		return nil, nil, nil, err
@@ -778,7 +778,7 @@ func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Res
 }
 
 func (a *options) isTracingEnabled() bool {
-	return a.Configuration.Observability.Tracing != nil
+	return a.configuration.Observability.Tracing != nil
 }
 
 func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools, stop func() error, retErr error) {
@@ -827,7 +827,7 @@ func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools
 	defer callOnError(tpStop, &retErr)
 
 	// may be nil
-	tracing := a.Configuration.Observability.Tracing
+	tracing := a.configuration.Observability.Tracing
 
 	return &obsTools{
 			probeRegistry:     observability.NewProbeRegistry(),
