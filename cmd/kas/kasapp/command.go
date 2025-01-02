@@ -171,7 +171,7 @@ func (a *App) runGlobals(ctx context.Context) (*slog.Logger, error) {
 		})
 	}
 
-	app := ConfiguredApp{
+	app := options{
 		Log:           log,
 		Hub:           hub,
 		Validator:     v,
@@ -180,14 +180,14 @@ func (a *App) runGlobals(ctx context.Context) (*slog.Logger, error) {
 	return log, app.Run(ctx)
 }
 
-type ConfiguredApp struct {
+type options struct {
 	Log           *slog.Logger
 	Hub           *sentry.Hub
 	Validator     prototool.Validator
 	Configuration *kascfg.ConfigurationFile
 }
 
-func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
+func (a *options) Run(ctx context.Context) (retErr error) {
 	a.Log.Info("Running KAS", kasServerNameField())
 	defer a.Log.Info("KAS shutdown done, exiting")
 
@@ -451,7 +451,7 @@ func (a *ConfiguredApp) Run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := a.Configuration.Agent
 	f := serverRPCAPIFactory{
 		log:               a.Log,
@@ -482,7 +482,7 @@ func (a *ConfiguredApp) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabCl
 	return f.New, fAgent.New
 }
 
-func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
+func (a *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
 	t, err := agent_tracker.NewRedisTracker(
 		a.Log,
 		errRep,
@@ -496,7 +496,7 @@ func (a *ConfiguredApp) constructAgentTracker(errRep errz.ErrReporter, redisClie
 	return t, err
 }
 
-func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
+func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 	cfg := a.Configuration
 
 	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
@@ -542,7 +542,7 @@ func (a *ConfiguredApp) constructGitLabClient(ot *obsTools) (*gitlab.Client, err
 	), nil
 }
 
-func (a *ConfiguredApp) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
+func (a *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
 	g := a.Configuration.Gitaly
 	var globalGitalyRPCLimiter grpctool.ClientLimiter
 	globalGitalyRPCLimiter = rate.NewLimiter(
@@ -617,7 +617,7 @@ func (a *ConfiguredApp) constructGitalyPool(ot *obsTools) (*client.Pool, error) 
 	), nil
 }
 
-func (a *ConfiguredApp) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
+func (a *options) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
 	cfg := a.Configuration.Redis
 	dialTimeout := cfg.DialTimeout.AsDuration()
 	writeTimeout := cfg.WriteTimeout.AsDuration()
@@ -733,7 +733,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 	return otlptracehttp.New(ctx, otlpOptions...)
 }
 
-func (a *ConfiguredApp) constructOTELMeterProvider(r *resource.Resource, reg prometheus.Registerer) (*metricsdk.MeterProvider, func() error, error) {
+func (a *options) constructOTELMeterProvider(r *resource.Resource, reg prometheus.Registerer) (*metricsdk.MeterProvider, func() error, error) {
 	otelPromExp, err := promexp.New(promexp.WithRegisterer(reg))
 	if err != nil {
 		return nil, nil, err
@@ -747,7 +747,7 @@ func (a *ConfiguredApp) constructOTELMeterProvider(r *resource.Resource, reg pro
 	return mp, mpStop, nil
 }
 
-func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resource.Resource) (trace.TracerProvider, propagation.TextMapPropagator, func() error, error) {
+func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Resource) (trace.TracerProvider, propagation.TextMapPropagator, func() error, error) {
 	if !a.isTracingEnabled() {
 		return noop.NewTracerProvider(), propagation.NewCompositeTextMapPropagator(), func() error { return nil }, nil
 	}
@@ -777,11 +777,11 @@ func (a *ConfiguredApp) constructOTELTracingTools(ctx context.Context, r *resour
 	return tp, p, tpStop, nil
 }
 
-func (a *ConfiguredApp) isTracingEnabled() bool {
+func (a *options) isTracingEnabled() bool {
 	return a.Configuration.Observability.Tracing != nil
 }
 
-func (a *ConfiguredApp) constructObservabilityTools(ctx context.Context) (ot *obsTools, stop func() error, retErr error) {
+func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools, stop func() error, retErr error) {
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
 	goCollector := collectors.NewGoCollector()
