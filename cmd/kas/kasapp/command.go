@@ -187,25 +187,25 @@ type options struct {
 	configuration *kascfg.ConfigurationFile
 }
 
-func (a *options) Run(ctx context.Context) (retErr error) {
-	a.log.Info("Running KAS", kasServerNameField())
-	defer a.log.Info("KAS shutdown done, exiting")
+func (o *options) Run(ctx context.Context) (retErr error) {
+	o.log.Info("Running KAS", kasServerNameField())
+	defer o.log.Info("KAS shutdown done, exiting")
 
 	// Observability
-	ot, stop, err := a.constructObservabilityTools(ctx)
+	ot, stop, err := o.constructObservabilityTools(ctx)
 	if err != nil {
 		return err
 	}
 	defer errz.SafeCall(stop, &retErr)
 
 	// GitLab REST client
-	gitLabClient, err := a.constructGitLabClient(ot) //nolint: contextcheck
+	gitLabClient, err := o.constructGitLabClient(ot) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
 
 	// Redis
-	redisClient, err := a.constructRedisClient(ot)
+	redisClient, err := o.constructRedisClient(ot)
 	if err != nil {
 		return fmt.Errorf("redis client: %w", err)
 	}
@@ -213,25 +213,25 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	ot.probeRegistry.RegisterReadinessProbe("redis", constructRedisReadinessProbe(redisClient))
 
 	// Agent tracker
-	agentTracker, err := a.constructAgentTracker(ErrReporterWithoutAgentInfos(a.hub), redisClient, ot.meter)
+	agentTracker, err := o.constructAgentTracker(ErrReporterWithoutAgentInfos(o.hub), redisClient, ot.meter)
 	if err != nil {
 		return err
 	}
 
 	agentInfoResolver := constructAgentInfoResolver(agentTracker)
 
-	srvAPI := newServerAPI(a.log, a.hub, redisClient, agentInfoResolver)
+	srvAPI := newServerAPI(o.log, o.hub, redisClient, agentInfoResolver)
 
 	errRep := modshared.APIToErrReporter(srvAPI)
-	grpcServerErrorReporter := &serverErrorReporter{log: a.log, errReporter: errRep}
+	grpcServerErrorReporter := &serverErrorReporter{log: o.log, errReporter: errRep}
 
 	instanceID := rand.Int64() //nolint: gosec
 	listenMetric := &nettool.ListenerMetrics{
-		Log: a.log,
+		Log: o.log,
 		NewSet: (&connectionSetFactory{
 			instanceID: instanceID,
 			redis:      redisClient,
-			keyPrefix:  a.configuration.Redis.KeyPrefix,
+			keyPrefix:  o.configuration.Redis.KeyPrefix,
 			m:          ot.meter,
 		}).newConnectionSet,
 		GCPeriod: 10 * time.Minute,
@@ -239,20 +239,20 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	}
 
 	// RPC API factory
-	rpcAPIFactory, agentRPCAPIFactory := a.constructRPCAPIFactory(errRep, gitLabClient, redisClient,
+	rpcAPIFactory, agentRPCAPIFactory := o.constructRPCAPIFactory(errRep, gitLabClient, redisClient,
 		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
-	privateAPISrv, err := newPrivateAPIServer(a.log, ot, errRep, a.configuration, rpcAPIFactory, //nolint: contextcheck
-		grpcServerErrorReporter, a.validator, listenMetric)
+	privateAPISrv, err := newPrivateAPIServer(o.log, ot, errRep, o.configuration, rpcAPIFactory, //nolint: contextcheck
+		grpcServerErrorReporter, o.validator, listenMetric)
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}
 	defer errz.SafeClose(privateAPISrv, &retErr)
 
 	// Server for handling agentk requests
-	agentSrv, err := newAgentServer(a.log, ot, a.configuration, srvAPI, redisClient, //nolint: contextcheck
-		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, a.validator,
+	agentSrv, err := newAgentServer(o.log, ot, o.configuration, srvAPI, redisClient, //nolint: contextcheck
+		kas2agentk_tunnel_server.AgentRPCAPIFactory(agentRPCAPIFactory), agentRPCAPIFactory, o.validator,
 		privateAPISrv.ownURL, grpcServerErrorReporter, listenMetric)
 	if err != nil {
 		return fmt.Errorf("agent server: %w", err)
@@ -260,7 +260,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(agentSrv, &retErr)
 
 	// Server for handling external requests e.g. from GitLab
-	apiSrv, err := newAPIServer(a.log, ot, a.configuration, rpcAPIFactory, grpcServerErrorReporter, a.validator, listenMetric) //nolint: contextcheck
+	apiSrv, err := newAPIServer(o.log, ot, o.configuration, rpcAPIFactory, grpcServerErrorReporter, o.validator, listenMetric) //nolint: contextcheck
 	if err != nil {
 		return fmt.Errorf("API server: %w", err)
 	}
@@ -273,7 +273,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(a.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(o.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
 	routerPlugin, err := agentk2kas_tunnel_router.NewPlugin(
 		srvAPI,
 		privateAPISrv.kasPool,
@@ -296,7 +296,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	}
 
 	// Gitaly client
-	gitalyClientPool, err := a.constructGitalyPool(ot) //nolint: contextcheck
+	gitalyClientPool, err := o.constructGitalyPool(ot) //nolint: contextcheck
 	if err != nil {
 		return err
 	}
@@ -304,7 +304,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 
 	// kas->agentk connection pool
 	agentPool := newAgentConnPool(&tunserver.RoutingClientConn{
-		Log:    a.log,
+		Log:    o.log,
 		API:    srvAPI,
 		Plugin: routerPlugin,
 	})
@@ -327,10 +327,10 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 	// Module factories
 	configForFactory := func(name string) *modserver.Config {
 		return &modserver.Config{
-			Log:                a.log.With(logz.ModuleName(name)),
+			Log:                o.log.With(logz.ModuleName(name)),
 			InstanceID:         instanceID,
 			API:                srvAPI,
-			Config:             a.configuration,
+			Config:             o.configuration,
 			GitLabClient:       gitLabClient,
 			UsageTracker:       usageTracker,
 			EventTracker:       eventTracker,
@@ -353,7 +353,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			GitRef:             cmd.GitRef,
 			ProbeRegistry:      ot.probeRegistry,
 			GitLabReleasesList: GitLabReleasesList,
-			Validator:          a.validator,
+			Validator:          o.validator,
 			HTTPServerTracing:  ot.httpServerTracing,
 			HTTPClientTracing:  ot.httpClientTracing,
 			GRPCServerTracing:  ot.grpcServerTracing,
@@ -372,11 +372,11 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			})
 		}),
 		&syncz.LogWhenDoneLayer{
-			Log: a.log,
+			Log: o.log,
 			Msg: "Stopping agent tracker and gateway querier",
 		},
 		&factoriesLayer{
-			log:    a.log,
+			log:    o.log,
 			config: configForFactory,
 			factories: []modserver.Factory{
 				&agent_configuration_server.Factory{},
@@ -414,7 +414,7 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 				privateAPISrv.Start(stage)
 			}),
 			&factoriesLayer{
-				log:    a.log,
+				log:    o.log,
 				config: configForFactory,
 				factories: []modserver.Factory{
 					&kas2agentk_tunnel_server.Factory{
@@ -428,11 +428,11 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 			},
 		},
 		&syncz.LogWhenDoneLayer{
-			Log: a.log,
+			Log: o.log,
 			Msg: "Stopping servers",
 		},
 		&factoriesLayer{
-			log:    a.log,
+			log:    o.log,
 			config: configForFactory,
 			factories: []modserver.Factory{
 				// Uses agent connection (config.AgentConnPool) so depends on:
@@ -440,22 +440,22 @@ func (a *options) Run(ctx context.Context) (retErr error) {
 				// - kas2agentk_tunnel_server module for kas -> agentk tunnels.
 				// Hence, must stop before those two.
 				&kubernetes_api_server.Factory{
-					WebSocketTokenJWTSecretFile: a.configuration.Agent.KubernetesApi.WebsocketTokenSecretFile,
+					WebSocketTokenJWTSecretFile: o.configuration.Agent.KubernetesApi.WebsocketTokenSecretFile,
 				},
 			},
 		},
 		&syncz.LogWhenDoneLayer{
-			Log: a.log,
+			Log: o.log,
 			Msg: "Starting KAS shutdown",
 		},
 	)
 }
 
-func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
-	aCfg := a.configuration.Agent
+func (o *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+	aCfg := o.configuration.Agent
 	f := serverRPCAPIFactory{
-		log:               a.log,
-		sentryHub:         a.hub,
+		log:               o.log,
+		sentryHub:         o.hub,
 		agentInfoResolver: agentInfoResolver,
 	}
 	fAgent := serverAgentRPCAPIFactory{
@@ -465,14 +465,14 @@ func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 			aCfg.InfoCacheTtl.AsDuration(),
 			aCfg.InfoCacheErrorTtl.AsDuration(),
 			&redistool.ErrCacher[api.AgentToken]{
-				Log:          a.log,
+				Log:          o.log,
 				ErrRep:       errRep,
 				Client:       redisClient,
 				ErrMarshaler: prototool.ProtoErrMarshaler{},
 				KeyToRedisKey: func(key api.AgentToken) string {
 					tokenHash := api.AgentToken2key(key)
 					tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
-					return a.configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
+					return o.configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
 				},
 			},
 			dt,
@@ -482,13 +482,13 @@ func (a *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 	return f.New, fAgent.New
 }
 
-func (a *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
+func (o *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rueidis.Client, m otelmetric.Meter) (*agent_tracker.RedisTracker, error) {
 	t, err := agent_tracker.NewRedisTracker(
-		a.log,
+		o.log,
 		errRep,
-		a.validator,
+		o.validator,
 		redisClient,
-		a.configuration.Redis.KeyPrefix+":agent_tracker2",
+		o.configuration.Redis.KeyPrefix+":agent_tracker2",
 		agent_registrar.RegisterAttemptInterval*3, // TTL
 		agent_registrar.RegisterAttemptInterval*2, // GC
 		m,
@@ -496,8 +496,8 @@ func (a *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rue
 	return t, err
 }
 
-func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
-	cfg := a.configuration
+func (o *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
+	cfg := o.configuration
 
 	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
 	if err != nil {
@@ -509,7 +509,7 @@ func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 		return nil, err
 	}
 	// Secret for JWT signing
-	decodedAuthSecret, err := ioz.LoadSHA256Base64Secret(a.log, a.configuration.Gitlab.AuthenticationSecretFile)
+	decodedAuthSecret, err := ioz.LoadSHA256Base64Secret(o.log, o.configuration.Gitlab.AuthenticationSecretFile)
 	if err != nil {
 		return nil, fmt.Errorf("GitLab authentication secret: %w", err)
 	}
@@ -538,12 +538,12 @@ func (a *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 		gitlab.WithUserAgent(kasServerName()),
 		gitlab.WithTLSConfig(clientTLSConfig),
 		gitlab.WithRateLimiter(limiter),
-		gitlab.WithValidator(a.validator),
+		gitlab.WithValidator(o.validator),
 	), nil
 }
 
-func (a *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
-	g := a.configuration.Gitaly
+func (o *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
+	g := o.configuration.Gitaly
 	var globalGitalyRPCLimiter grpctool.ClientLimiter
 	globalGitalyRPCLimiter = rate.NewLimiter(
 		rate.Limit(g.GlobalApiRateLimit.RefillRatePerSecond),
@@ -617,8 +617,8 @@ func (a *options) constructGitalyPool(ot *obsTools) (*client.Pool, error) {
 	), nil
 }
 
-func (a *options) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
-	cfg := a.configuration.Redis
+func (o *options) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
+	cfg := o.configuration.Redis
 	dialTimeout := cfg.DialTimeout.AsDuration()
 	writeTimeout := cfg.WriteTimeout.AsDuration()
 	var err error
@@ -733,7 +733,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 	return otlptracehttp.New(ctx, otlpOptions...)
 }
 
-func (a *options) constructOTELMeterProvider(r *resource.Resource, reg prometheus.Registerer) (*metricsdk.MeterProvider, func() error, error) {
+func (o *options) constructOTELMeterProvider(r *resource.Resource, reg prometheus.Registerer) (*metricsdk.MeterProvider, func() error, error) {
 	otelPromExp, err := promexp.New(promexp.WithRegisterer(reg))
 	if err != nil {
 		return nil, nil, err
@@ -747,8 +747,8 @@ func (a *options) constructOTELMeterProvider(r *resource.Resource, reg prometheu
 	return mp, mpStop, nil
 }
 
-func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Resource) (trace.TracerProvider, propagation.TextMapPropagator, func() error, error) {
-	if !a.isTracingEnabled() {
+func (o *options) constructOTELTracingTools(ctx context.Context, r *resource.Resource) (trace.TracerProvider, propagation.TextMapPropagator, func() error, error) {
+	if !o.isTracingEnabled() {
 		return noop.NewTracerProvider(), propagation.NewCompositeTextMapPropagator(), func() error { return nil }, nil
 	}
 
@@ -756,9 +756,9 @@ func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Res
 	// which TracerProvider does in its Shutdown() method.
 	exporter, err := constructTracingExporter(
 		ctx,
-		a.configuration.Observability.Tracing.GetOtlpEndpoint(),
-		a.configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
-		a.configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
+		o.configuration.Observability.Tracing.GetOtlpEndpoint(),
+		o.configuration.Observability.Tracing.GetOtlpCaCertificateFile(),
+		o.configuration.Observability.Tracing.GetOtlpTokenSecretFile(),
 	)
 	if err != nil {
 		return nil, nil, nil, err
@@ -777,11 +777,11 @@ func (a *options) constructOTELTracingTools(ctx context.Context, r *resource.Res
 	return tp, p, tpStop, nil
 }
 
-func (a *options) isTracingEnabled() bool {
-	return a.configuration.Observability.Tracing != nil
+func (o *options) isTracingEnabled() bool {
+	return o.configuration.Observability.Tracing != nil
 }
 
-func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools, stop func() error, retErr error) {
+func (o *options) constructObservabilityTools(ctx context.Context) (ot *obsTools, stop func() error, retErr error) {
 	// Metrics
 	reg := prometheus.NewPedanticRegistry()
 	goCollector := collectors.NewGoCollector()
@@ -800,7 +800,7 @@ func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools
 	}
 
 	// OTEL metrics
-	mp, mpStop, err := a.constructOTELMeterProvider(r, reg) //nolint: contextcheck
+	mp, mpStop, err := o.constructOTELMeterProvider(r, reg) //nolint: contextcheck
 	if err != nil {
 		return nil, nil, err
 	}
@@ -820,14 +820,14 @@ func (a *options) constructObservabilityTools(ctx context.Context) (ot *obsTools
 	}
 
 	// OTEL Tracing
-	tp, p, tpStop, err := a.constructOTELTracingTools(ctx, r)
+	tp, p, tpStop, err := o.constructOTELTracingTools(ctx, r)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer callOnError(tpStop, &retErr)
 
 	// may be nil
-	tracing := a.configuration.Observability.Tracing
+	tracing := o.configuration.Observability.Tracing
 
 	return &obsTools{
 			probeRegistry:     observability.NewProbeRegistry(),
