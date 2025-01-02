@@ -121,75 +121,73 @@ const (
 	delayedShutdownGoroutineDumpEnvVarName = "KAS_DEBUG_DELAYED_SHUTDOWN"
 )
 
-type App struct {
-	ConfigurationFile string
+type options struct {
+	log               *slog.Logger
+	grpcLog           *grpctool.Logger
+	configurationFile string
+	hub               *sentry.Hub
+	validator         prototool.Validator
+	configuration     *kascfg.ConfigurationFile
 }
 
-func (a *App) Run(ctx context.Context) error {
-	return cmd.RunAndLog(ctx, a.runGlobals)
+func newOptions() *options {
+	return &options{}
 }
 
-func (a *App) runGlobals(ctx context.Context) (*slog.Logger, error) {
-	cfg, err := LoadConfigurationFile(ctx, a.ConfigurationFile)
+func (o *options) complete(ctx context.Context) error {
+	var err error
+	o.configuration, err = LoadConfigurationFile(ctx, o.configurationFile)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	ApplyDefaultsToKASConfigurationFile(cfg)
-	v, err := protovalidate.New()
+	ApplyDefaultsToKASConfigurationFile(o.configuration)
+	o.validator, err = protovalidate.New()
 	if err != nil {
-		return nil, err
+		return err
 	}
-	err = v.Validate(cfg)
+	err = o.validator.Validate(o.configuration)
 	if err != nil {
-		return nil, fmt.Errorf("config validate: %w", err)
+		return fmt.Errorf("config validate: %w", err)
 	}
-	log, grpcLog, err := loggerFromConfig(cfg.Observability.Logging)
+	obs := o.configuration.Observability
+	o.log, o.grpcLog, err = loggerFromConfig(obs.Logging)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	// Sentry
-	hub, err := constructSentryHub(cfg.Observability.Sentry.Dsn, cfg.Observability.Sentry.Environment)
+	o.hub, err = constructSentryHub(obs.Sentry.Dsn, obs.Sentry.Environment)
 	if err != nil {
-		return log, fmt.Errorf("sentry: %w", err)
+		return fmt.Errorf("sentry: %w", err)
 	}
-	defer hub.Flush(time.Second)
+	return nil
+}
 
-	grpclog.SetLoggerV2(grpcLog) // pipe gRPC logs into slog
-	logrLogger := logr.FromSlogHandler(log.Handler())
+// setGlobals shouldn't exist, yet here we are.
+func (o *options) setGlobals() {
+	grpclog.SetLoggerV2(o.grpcLog) // pipe gRPC logs into slog
+	logrLogger := logr.FromSlogHandler(o.log.Handler())
 	// Kubernetes uses klog so here we pipe all logs from it to our logger via an adapter.
 	klog.SetLogger(logrLogger)
 	otel.SetLogger(logrLogger)
 	otel.SetErrorHandler(&otelErrorHandler{
-		log: log,
-		hub: hub,
+		log: o.log,
+		hub: o.hub,
 	})
+}
 
+func (o *options) startGoroutineDump(ctx context.Context) {
 	if os.Getenv(delayedShutdownGoroutineDumpEnvVarName) == "true" {
 		context.AfterFunc(ctx, func() {
-			log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
-			startStacktraceCollector(log, hub, delayedShutdownGoroutineDumpInterval)
+			o.log.Info("Starting to collect goroutine dumps to investigate delayed shutdown", slog.Int64("interval_sec", int64(delayedShutdownGoroutineDumpInterval.Seconds())))
+			startStacktraceCollector(o.log, o.hub, delayedShutdownGoroutineDumpInterval)
 		})
 	}
-
-	app := options{
-		log:           log,
-		hub:           hub,
-		validator:     v,
-		configuration: cfg,
-	}
-	return log, app.Run(ctx)
 }
 
-type options struct {
-	log           *slog.Logger
-	hub           *sentry.Hub
-	validator     prototool.Validator
-	configuration *kascfg.ConfigurationFile
-}
-
-func (o *options) Run(ctx context.Context) (retErr error) {
+func (o *options) run(ctx context.Context) (retErr error) {
 	o.log.Info("Running KAS", kasServerNameField())
 	defer o.log.Info("KAS shutdown done, exiting")
+	defer o.hub.Flush(time.Second)
 
 	// Observability
 	ot, stop, err := o.constructObservabilityTools(ctx)
@@ -857,18 +855,22 @@ func (o *options) constructObservabilityTools(ctx context.Context) (ot *obsTools
 }
 
 func NewCommand() *cobra.Command {
-	a := App{}
+	o := newOptions()
 	c := &cobra.Command{
 		Use:   "kas",
 		Short: "GitLab Kubernetes Agent Server",
 		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			return a.Run(cmd.Context())
+		Run: func(c *cobra.Command, args []string) {
+			ctx := c.Context()
+			cmd.LogAndExitOnError(o.log, o.complete(ctx))
+			o.setGlobals()
+			o.startGoroutineDump(ctx)
+			cmd.LogAndExitOnError(o.log, o.run(ctx))
 		},
-		SilenceErrors: true,
+		SilenceErrors: true, // Don't want Cobra to print anything, we handle error printing/logging ourselves.
 		SilenceUsage:  true,
 	}
-	c.Flags().StringVar(&a.ConfigurationFile, "configuration-file", "", "Configuration file to use (YAML)")
+	c.Flags().StringVar(&o.configurationFile, "configuration-file", o.configurationFile, "Configuration file to use (YAML)")
 	cobra.CheckErr(c.MarkFlagRequired("configuration-file"))
 
 	return c

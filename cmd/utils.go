@@ -27,18 +27,6 @@ func run(command *cobra.Command) error {
 	return command.ExecuteContext(ctx)
 }
 
-func RunAndLog(ctx context.Context, run func(context.Context) (*slog.Logger, error)) error {
-	log, err := run(ctx)
-	if err != nil {
-		if log == nil {
-			log = slog.New(slog.NewJSONHandler(os.Stderr, nil))
-		}
-		log.Error("Program aborted", logz.Error(err))
-		return err
-	}
-	return nil
-}
-
 func LogAndExitOnError(log *slog.Logger, err error) {
 	if err == nil {
 		return
