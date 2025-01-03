@@ -276,7 +276,7 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 		return nil, err
 	}
 	tlsCreds.ServerName = ownPrivateAPIHost
-	kasPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
+	kasPool := grpctool.NewPool(log, errRep, grpctool.DefaultNewConnection(credentials.NewTLS(tlsCreds), sharedPoolOpts...))
 	return grpctool.NewPoolSelf(log, errRep, kasPool, ownPrivateAPIURL, inMemConn), nil
 }
 

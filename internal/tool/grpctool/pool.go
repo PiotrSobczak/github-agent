@@ -36,20 +36,18 @@ type Pool struct {
 	mu            sync.Mutex
 	log           *slog.Logger
 	errRep        errz.ErrReporter
-	tlsCreds      credentials.TransportCredentials
-	dialOpts      []grpc.DialOption
+	newConnection func(string) (string, []grpc.DialOption, error)
 	conns         map[string]*connHolder // target -> conn
 	clk           clock.PassiveClock
 	closed        bool
 	closePoolChan chan struct{}
 }
 
-func NewPool(log *slog.Logger, errRep errz.ErrReporter, tlsCreds credentials.TransportCredentials, dialOpts ...grpc.DialOption) *Pool {
+func NewPool(log *slog.Logger, errRep errz.ErrReporter, newConnection func(string) (string, []grpc.DialOption, error)) *Pool {
 	return &Pool{
 		log:           log,
 		errRep:        errRep,
-		tlsCreds:      tlsCreds,
-		dialOpts:      dialOpts,
+		newConnection: newConnection,
 		conns:         map[string]*connHolder{},
 		clk:           clock.RealClock{},
 		closePoolChan: make(chan struct{}),
@@ -64,31 +62,10 @@ func (p *Pool) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
 	}
 	conn := p.conns[targetURL]
 	if conn == nil {
-		u, err := url.Parse(targetURL)
+		target, opts, err := p.newConnection(targetURL)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("pool new conn: %w", err)
 		}
-		var creds credentials.TransportCredentials
-		var target string
-		switch u.Scheme {
-		case "grpc":
-			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
-			target = "dns:" + HostWithPort(u)
-			creds = insecure.NewCredentials()
-		case "grpcs":
-			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
-			target = "dns:" + HostWithPort(u)
-			creds = p.tlsCreds
-		case "unix":
-			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
-			target = targetURL
-			creds = insecure.NewCredentials()
-		default:
-			return nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
-		}
-		opts := make([]grpc.DialOption, 0, len(p.dialOpts)+1)
-		opts = append(opts, grpc.WithTransportCredentials(creds))
-		opts = append(opts, p.dialOpts...)
 		grpcConn, err := grpc.NewClient(target, opts...)
 		if err != nil {
 			return nil, fmt.Errorf("pool gRPC dial: %w", err)
@@ -129,7 +106,7 @@ func (p *Pool) Shutdown(deadline time.Duration) {
 	}
 
 	for targetURL, conn := range p.conns {
-		log := p.log.With(logz.PooledConnectionURL(targetURL))
+		log := p.log.With(logz.URL(targetURL))
 		if conn.numUsers > 0 {
 			p.errRep.HandleProcessingError(context.Background(), log, "Closing pooled connection",
 				errors.New("connection is in use"), fieldz.New("num_users", conn.numUsers))
@@ -169,16 +146,15 @@ func (p *Pool) runGCLocked() {
 			delete(p.conns, targetURL)
 			err := conn.Close()
 			if err != nil {
-				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.PooledConnectionURL(targetURL)), "Error closing idle pooled connection", err)
+				p.errRep.HandleProcessingError(context.Background(), p.log.With(logz.URL(targetURL)), "Error closing idle pooled connection", err)
 			} else {
-				p.log.Debug("Closed idle pooled connection", logz.PooledConnectionURL(targetURL))
+				p.log.Debug("Closed idle pooled connection", logz.URL(targetURL))
 			}
 		}
 	}
 	if p.closed && !p.usersExistLocked() {
 		close(p.closePoolChan)
 	}
-
 }
 
 type connHolder struct {
@@ -199,4 +175,37 @@ func (c *poolConn) Done() {
 	done := c.done
 	c.done = nil
 	done(c.connHolder)
+}
+
+func DefaultNewConnection(tlsCreds credentials.TransportCredentials, dialOpts ...grpc.DialOption) func(string) (string, []grpc.DialOption, error) {
+	return func(targetURL string) (string, []grpc.DialOption, error) {
+		u, err := url.Parse(targetURL)
+		if err != nil {
+			return "", nil, err
+		}
+		var creds credentials.TransportCredentials
+		var target string
+		switch u.Scheme {
+		case "grpc":
+			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
+			target = "dns:" + HostWithPort(u)
+			creds = insecure.NewCredentials()
+		case "grpcs":
+			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
+			target = "dns:" + HostWithPort(u)
+			creds = tlsCreds
+		case "unix":
+			// See https://github.com/grpc/grpc/blob/master/doc/naming.md.
+			target = targetURL
+			creds = insecure.NewCredentials()
+		default:
+			return "", nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
+		}
+		l := len(dialOpts)
+		opts := append(
+			dialOpts[:l:l], // set cap=len to ensure append() will copy the slice
+			grpc.WithTransportCredentials(creds),
+		)
+		return target, opts, nil
+	}
 }

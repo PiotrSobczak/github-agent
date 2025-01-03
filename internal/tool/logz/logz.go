@@ -90,10 +90,6 @@ func GatewayURL(gatewayURL string) slog.Attr {
 	return slog.String("gateway_url", gatewayURL)
 }
 
-func PooledConnectionURL(poolConnURL string) slog.Attr {
-	return slog.String("pool_conn_url", poolConnURL)
-}
-
 func URLPathPrefix(urlPrefix string) slog.Attr {
 	return slog.String("url_path_prefix", urlPrefix)
 }

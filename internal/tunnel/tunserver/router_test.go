@@ -289,9 +289,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		grpc.ForceServerCodecV2(grpctool.RawCodecWithProtoFallback{}),
 	)
 
-	kasPool := grpctool.NewPool(log, rep,
-		credentials.NewTLS(tlstool.ClientConfig()),
-	)
+	kasPool := grpctool.NewPool(log, rep, grpctool.DefaultNewConnection(credentials.NewTLS(tlstool.ClientConfig())))
 	defer func() {
 		kasPool.Shutdown(time.Minute)
 	}()
