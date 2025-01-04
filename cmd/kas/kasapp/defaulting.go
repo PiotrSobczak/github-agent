@@ -48,7 +48,7 @@ const (
 	defaultAPIListenMaxConnectionAge = 2 * time.Hour
 
 	defaultPrivateAPIListenNetwork = "tcp"
-	defaultPrivateAPIListenAddress = "127.0.0.1:8155"
+	defaultPrivateAPIListenAddress = ":8155"
 	// Should be equal to the defaultAgentListenMaxConnectionAge as agent's tunnel requests go via private API server.
 	defaultPrivateAPIListenMaxConnectionAge = defaultAgentListenMaxConnectionAge
 )

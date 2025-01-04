@@ -1,10 +1,13 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "nettool",
     srcs = [
+        "ip2addr.go",
         "keepalive_os_defaults.go",
         "listener_metrics.go",
+        "multi_url.go",
         "once_close_listener.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool",
@@ -13,5 +16,15 @@ go_library(
         "//internal/tool/errz",
         "//internal/tool/logz",
         "//internal/tool/mathz",
+    ],
+)
+
+go_custom_test(
+    name = "nettool_test",
+    srcs = ["multi_url_test.go"],
+    embed = [":nettool"],
+    deps = [
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
     ],
 )
