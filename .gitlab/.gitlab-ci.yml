@@ -154,7 +154,7 @@ sanity-check-version-file:
 golangci:
   stage: lint
   needs: []
-  image: golangci/golangci-lint:v1.62.2-alpine
+  image: golangci/golangci-lint:v1.63.4-alpine
   tags:
     - saas-linux-large-amd64
   script:
