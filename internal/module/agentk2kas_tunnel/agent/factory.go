@@ -16,7 +16,7 @@ import (
 
 const (
 	minIdleConnections = 2
-	maxConnections     = 500
+	maxConnections     = 100 * 1024
 	maxIdleTime        = time.Minute
 	// scaleUpStep defines how many new connections are started when there is not enough idle connections.
 	scaleUpStep = 10

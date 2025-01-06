@@ -141,7 +141,7 @@ func (s *MetricServer) setHeader(next http.Handler) http.Handler {
 
 func (s *MetricServer) setPprofTimeout(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		c := http.NewResponseController(w) //nolint:bodyclose
+		c := http.NewResponseController(w)
 		err := c.SetWriteDeadline(time.Now().Add(pprofWriteTimeout))
 		if err != nil {
 			s.logAndCapture(r.Context(), "SetWriteDeadline", err)

@@ -133,7 +133,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 func (x *InboundHTTPToOutboundGRPC) pipeUpgradedConnection(outboundClient HTTPRequestClient, w http.ResponseWriter,
 	cancelOutbound context.CancelCauseFunc) (errRet *ErrResp) {
 	// Connection upgrade requested. For that ResponseWriter must support hijacking.
-	conn, bufrw, err := http.NewResponseController(w).Hijack() //nolint:bodyclose
+	conn, bufrw, err := http.NewResponseController(w).Hijack()
 	if err != nil {
 		return x.HTTP2GRPC.HandleInternalError("unable to upgrade connection: error hijacking response", err)
 	}
@@ -232,7 +232,7 @@ func (r *rw2rw) Write(data []byte) (int, error) {
 		// http.ResponseWriter buffers headers and response body writes and that may break use cases like long polling or streaming.
 		// Flush() is used so that when HTTP headers and response body chunks are received from the outbound connection,
 		// they are flushed to the inbound stream ASAP.
-		err = http.NewResponseController(r.w).Flush() //nolint:bodyclose
+		err = http.NewResponseController(r.w).Flush()
 	}
 	return n, err
 }
@@ -268,7 +268,7 @@ func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header)
 	// This seems to be a regression in Go 1.19, introduced with https://go-review.googlesource.com/c/go/+/269997
 	var err error
 	if statusCode >= 200 {
-		err = http.NewResponseController(r.w).Flush() //nolint:bodyclose
+		err = http.NewResponseController(r.w).Flush()
 	}
 	return successfulUpgrade, err
 }
