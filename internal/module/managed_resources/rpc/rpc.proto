@@ -9,6 +9,8 @@ option features.field_presence = IMPLICIT;
 
 import "buf/validate/validate.proto";
 import "internal/module/managed_resources/managed_resources.proto";
+import "pkg/entity/entity.proto";
+import "pkg/constraint/constraint.proto";
 import "google/protobuf/timestamp.proto";
 
 message Object {
@@ -29,10 +31,30 @@ message ApplyError {
   string error = 6 [json_name = "error", (buf.validate.field).string.min_bytes = 1];
 }
 
+message EnvironmentTemplateInfo {
+  string agent_name = 1 [json_name = "agent_name", (buf.validate.field).string.(constraint.is_agent_name) = true];
+  string template_name = 2 [json_name = "template_name", (buf.validate.field).string.min_bytes = 1];
+}
+
 message GetDefaultEnvironmentTemplateRequest {
 }
 
 message GetDefaultEnvironmentTemplateResponse {
+  managed_resources.EnvironmentTemplate template = 1 [json_name = "template", (buf.validate.field).required = true];
+}
+
+message GetEnvironmentTemplateRequest {
+  string template_name = 1 [(buf.validate.field).string.min_bytes = 1];
+  string agent_name = 2 [(buf.validate.field).string.(constraint.is_agent_name) = true];
+
+  // Fields below allow kas to fetch data from the agent configuration project.
+
+  entity.GitalyInfo gitaly_info = 3 [(buf.validate.field).required = true];
+  entity.GitalyRepository gitaly_repository = 4 [(buf.validate.field).required = true];
+  string default_branch = 5 [(buf.validate.field).string.min_bytes = 1];
+}
+
+message GetEnvironmentTemplateResponse {
   managed_resources.EnvironmentTemplate template = 1 [json_name = "template", (buf.validate.field).required = true];
 }
 
@@ -43,6 +65,21 @@ message RenderEnvironmentTemplateRequest {
 
 message RenderEnvironmentTemplateResponse {
   managed_resources.RenderedEnvironmentTemplate template = 1 [json_name = "template", (buf.validate.field).required = true];
+}
+
+message ListEnvironmentTemplatesRequest {
+  // if not specified, list for all agents.
+  string agent_name = 1 [features.field_presence = EXPLICIT, (buf.validate.field).string.(constraint.is_agent_name) = true];
+
+  // Fields below allow kas to fetch data from the agent configuration project.
+
+  entity.GitalyInfo gitaly_info = 2 [(buf.validate.field).required = true];
+  entity.GitalyRepository gitaly_repository = 3 [(buf.validate.field).required = true];
+  string default_branch = 4 [(buf.validate.field).string.min_bytes = 1];
+}
+
+message ListEnvironmentTemplatesResponse {
+  repeated EnvironmentTemplateInfo infos = 1 [json_name = "infos"];
 }
 
 message EnsureEnvironmentRequest {
@@ -58,6 +95,14 @@ message EnsureEnvironmentResponse {
 service Provisioner {
   // Get the default environment template.
   rpc GetDefaultEnvironmentTemplate (GetDefaultEnvironmentTemplateRequest) returns (GetDefaultEnvironmentTemplateResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // List environment templates available in a repository for a particular or all agents.
+  rpc ListEnvironmentTemplates (ListEnvironmentTemplatesRequest) returns (ListEnvironmentTemplatesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Get a particular environment template.
+  rpc GetEnvironmentTemplate (GetEnvironmentTemplateRequest) returns (GetEnvironmentTemplateResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   // Render an environment template.

@@ -8,6 +8,7 @@ import (
 
 	"github.com/bufbuild/protovalidate-go"
 	"github.com/google/go-cmp/cmp"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/metadata"
@@ -20,6 +21,10 @@ var (
 	_ gomock.Matcher = &errorEqMatcher{}
 	_ gomock.Matcher = &grpcOutgoingCtx{}
 )
+
+func AssertProtoEqual(t *testing.T, expected, actual any, opts ...cmp.Option) bool {
+	return assert.Empty(t, cmp.Diff(expected, actual, append([]cmp.Option{protocmp.Transform()}, opts...)...))
+}
 
 // ProtoEq is a better gomock.Eq() that works correctly for protobuf messages.
 // Use this matcher when checking equality of structs that:

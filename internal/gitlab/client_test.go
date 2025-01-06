@@ -8,16 +8,15 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 var (
@@ -252,7 +251,7 @@ func TestProtoJSONResponseHandler_HappyPath(t *testing.T) {
 		gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(&resp)),
 	)
 	require.NoError(t, err)
-	assert.Empty(t, cmp.Diff(response, &resp, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, response, &resp)
 }
 
 func TestProtoJSONResponseHandler_Cancellation(t *testing.T) {

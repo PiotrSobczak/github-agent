@@ -5,7 +5,6 @@ import (
 	"io"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
@@ -14,7 +13,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 const (
@@ -73,9 +71,9 @@ func TestConfigurationWatcher(t *testing.T) {
 	w.Watch(ctx, func(ctx context.Context, config rpc.ConfigurationData) {
 		switch iter {
 		case 0:
-			assert.Empty(t, cmp.Diff(config.Config, cfg1, protocmp.Transform()))
+			matcher.AssertProtoEqual(t, config.Config, cfg1)
 		case 1:
-			assert.Empty(t, cmp.Diff(config.Config, cfg2, protocmp.Transform()))
+			matcher.AssertProtoEqual(t, config.Config, cfg2)
 		default:
 			t.Fatal(iter)
 		}

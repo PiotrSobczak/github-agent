@@ -8,12 +8,12 @@ import (
 	"testing"
 
 	"github.com/getsentry/sentry-go"
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -22,7 +22,6 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/testing/protocmp"
 )
 
 var (
@@ -139,7 +138,7 @@ func TestRedisMarshalAndUnmarshal(t *testing.T) {
 	mOut, err := redisProtoUnmarshal(string(msg))
 	require.NoError(t, err)
 
-	assert.Empty(t, cmp.Diff(mIn, mOut, protocmp.Transform()))
+	matcher.AssertProtoEqual(t, mIn, mOut)
 }
 
 func TestRedisUnmarshalErr(t *testing.T) {

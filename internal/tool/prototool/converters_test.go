@@ -7,9 +7,9 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/testing/protocmp"
 	"sigs.k8s.io/yaml"
 )
 
@@ -40,8 +40,7 @@ func assertEmpty(t *testing.T, data []byte) {
 	config := &agentcfg.ConfigurationFile{}
 	err := ParseYAMLToProto(data, config)
 	require.NoError(t, err)
-	diff := cmp.Diff(config, &agentcfg.ConfigurationFile{}, protocmp.Transform())
-	assert.Empty(t, diff)
+	matcher.AssertProtoEqual(t, config, &agentcfg.ConfigurationFile{})
 }
 
 func TestYAMLToConfigurationAndBack(t *testing.T) {

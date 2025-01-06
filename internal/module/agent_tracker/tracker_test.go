@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/bufbuild/protovalidate-go"
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
@@ -19,7 +18,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/testing/protocmp"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -186,7 +184,7 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	var cbCalled int
 	err = r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
-		assert.Empty(t, cmp.Diff(i, info, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, i, info)
 		return false, nil
 	})
 	require.NoError(t, err)
@@ -257,7 +255,7 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	var cbCalled int
 	err = r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
-		assert.Empty(t, cmp.Diff(i, info, protocmp.Transform()))
+		matcher.AssertProtoEqual(t, i, info)
 		return false, nil
 	})
 	require.NoError(t, err)

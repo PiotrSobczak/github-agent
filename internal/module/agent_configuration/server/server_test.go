@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/bufbuild/protovalidate-go"
-	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
@@ -32,7 +31,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/testing/protocmp"
 	"sigs.k8s.io/yaml"
 )
 
@@ -389,10 +387,7 @@ func setupServer(t *testing.T, agentInfo *api.AgentInfo, pollTimes int, expected
 		expcfg := expectedCfgs[0]
 		expectedCfgs = expectedCfgs[1:]
 
-		if !assert.Empty(t, cmp.Diff(expcfg, r, protocmp.Transform())) {
-			return false
-		}
-		return true
+		return matcher.AssertProtoEqual(t, expcfg, r)
 	})
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).

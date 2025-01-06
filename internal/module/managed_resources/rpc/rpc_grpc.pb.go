@@ -21,6 +21,8 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	Provisioner_GetDefaultEnvironmentTemplate_FullMethodName = "/gitlab.agent.managed_resources.rpc.Provisioner/GetDefaultEnvironmentTemplate"
+	Provisioner_ListEnvironmentTemplates_FullMethodName      = "/gitlab.agent.managed_resources.rpc.Provisioner/ListEnvironmentTemplates"
+	Provisioner_GetEnvironmentTemplate_FullMethodName        = "/gitlab.agent.managed_resources.rpc.Provisioner/GetEnvironmentTemplate"
 	Provisioner_RenderEnvironmentTemplate_FullMethodName     = "/gitlab.agent.managed_resources.rpc.Provisioner/RenderEnvironmentTemplate"
 	Provisioner_EnsureEnvironment_FullMethodName             = "/gitlab.agent.managed_resources.rpc.Provisioner/EnsureEnvironment"
 )
@@ -30,6 +32,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ProvisionerClient interface {
 	GetDefaultEnvironmentTemplate(ctx context.Context, in *GetDefaultEnvironmentTemplateRequest, opts ...grpc.CallOption) (*GetDefaultEnvironmentTemplateResponse, error)
+	ListEnvironmentTemplates(ctx context.Context, in *ListEnvironmentTemplatesRequest, opts ...grpc.CallOption) (*ListEnvironmentTemplatesResponse, error)
+	GetEnvironmentTemplate(ctx context.Context, in *GetEnvironmentTemplateRequest, opts ...grpc.CallOption) (*GetEnvironmentTemplateResponse, error)
 	RenderEnvironmentTemplate(ctx context.Context, in *RenderEnvironmentTemplateRequest, opts ...grpc.CallOption) (*RenderEnvironmentTemplateResponse, error)
 	EnsureEnvironment(ctx context.Context, in *EnsureEnvironmentRequest, opts ...grpc.CallOption) (*EnsureEnvironmentResponse, error)
 }
@@ -46,6 +50,26 @@ func (c *provisionerClient) GetDefaultEnvironmentTemplate(ctx context.Context, i
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetDefaultEnvironmentTemplateResponse)
 	err := c.cc.Invoke(ctx, Provisioner_GetDefaultEnvironmentTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *provisionerClient) ListEnvironmentTemplates(ctx context.Context, in *ListEnvironmentTemplatesRequest, opts ...grpc.CallOption) (*ListEnvironmentTemplatesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListEnvironmentTemplatesResponse)
+	err := c.cc.Invoke(ctx, Provisioner_ListEnvironmentTemplates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *provisionerClient) GetEnvironmentTemplate(ctx context.Context, in *GetEnvironmentTemplateRequest, opts ...grpc.CallOption) (*GetEnvironmentTemplateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEnvironmentTemplateResponse)
+	err := c.cc.Invoke(ctx, Provisioner_GetEnvironmentTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -77,6 +101,8 @@ func (c *provisionerClient) EnsureEnvironment(ctx context.Context, in *EnsureEnv
 // for forward compatibility.
 type ProvisionerServer interface {
 	GetDefaultEnvironmentTemplate(context.Context, *GetDefaultEnvironmentTemplateRequest) (*GetDefaultEnvironmentTemplateResponse, error)
+	ListEnvironmentTemplates(context.Context, *ListEnvironmentTemplatesRequest) (*ListEnvironmentTemplatesResponse, error)
+	GetEnvironmentTemplate(context.Context, *GetEnvironmentTemplateRequest) (*GetEnvironmentTemplateResponse, error)
 	RenderEnvironmentTemplate(context.Context, *RenderEnvironmentTemplateRequest) (*RenderEnvironmentTemplateResponse, error)
 	EnsureEnvironment(context.Context, *EnsureEnvironmentRequest) (*EnsureEnvironmentResponse, error)
 	mustEmbedUnimplementedProvisionerServer()
@@ -91,6 +117,12 @@ type UnimplementedProvisionerServer struct{}
 
 func (UnimplementedProvisionerServer) GetDefaultEnvironmentTemplate(context.Context, *GetDefaultEnvironmentTemplateRequest) (*GetDefaultEnvironmentTemplateResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDefaultEnvironmentTemplate not implemented")
+}
+func (UnimplementedProvisionerServer) ListEnvironmentTemplates(context.Context, *ListEnvironmentTemplatesRequest) (*ListEnvironmentTemplatesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListEnvironmentTemplates not implemented")
+}
+func (UnimplementedProvisionerServer) GetEnvironmentTemplate(context.Context, *GetEnvironmentTemplateRequest) (*GetEnvironmentTemplateResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetEnvironmentTemplate not implemented")
 }
 func (UnimplementedProvisionerServer) RenderEnvironmentTemplate(context.Context, *RenderEnvironmentTemplateRequest) (*RenderEnvironmentTemplateResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RenderEnvironmentTemplate not implemented")
@@ -133,6 +165,42 @@ func _Provisioner_GetDefaultEnvironmentTemplate_Handler(srv interface{}, ctx con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProvisionerServer).GetDefaultEnvironmentTemplate(ctx, req.(*GetDefaultEnvironmentTemplateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Provisioner_ListEnvironmentTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEnvironmentTemplatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProvisionerServer).ListEnvironmentTemplates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Provisioner_ListEnvironmentTemplates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProvisionerServer).ListEnvironmentTemplates(ctx, req.(*ListEnvironmentTemplatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Provisioner_GetEnvironmentTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEnvironmentTemplateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProvisionerServer).GetEnvironmentTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Provisioner_GetEnvironmentTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProvisionerServer).GetEnvironmentTemplate(ctx, req.(*GetEnvironmentTemplateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -183,6 +251,14 @@ var Provisioner_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetDefaultEnvironmentTemplate",
 			Handler:    _Provisioner_GetDefaultEnvironmentTemplate_Handler,
+		},
+		{
+			MethodName: "ListEnvironmentTemplates",
+			Handler:    _Provisioner_ListEnvironmentTemplates_Handler,
+		},
+		{
+			MethodName: "GetEnvironmentTemplate",
+			Handler:    _Provisioner_GetEnvironmentTemplate_Handler,
 		},
 		{
 			MethodName: "RenderEnvironmentTemplate",
