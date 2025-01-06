@@ -22,20 +22,30 @@ var (
 )
 
 const (
-	selfURL = "grpc://1.1.1.1:10"
-	ttl     = time.Minute
+	legacySelfURL = "grpc://1.1.1.1:10"
+	selfURL       = "grpc:1.1.1.1|10"
+	ttl           = time.Minute
 )
 
 func TestRegisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	tm := time.Now()
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, tm := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl),
+		bl.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+				require.Len(t, kvs, 1)
+				assert.Equal(t, legacySelfURL, kvs[0].HashKey)
+				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
+			}),
+		bl.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -57,14 +67,27 @@ func TestRegisterConnection(t *testing.T) {
 
 func TestUnregisterConnection(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	bl2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, _ := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl1),
+		bl1.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+		bl1.EXPECT().
+			Do(gomock.Any()),
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl2),
+		bl2.EXPECT().
+			Unset([]int64{testhelpers.AgentID}, legacySelfURL),
+		bl2.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -93,13 +116,20 @@ func TestUnregisterConnection(t *testing.T) {
 
 func TestUnregisterConnection_Batched(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, _ := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl),
+		bl.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+		bl.EXPECT().
+			Unset([]int64{testhelpers.AgentID}, legacySelfURL),
+		bl.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -120,16 +150,45 @@ func TestUnregisterConnection_Batched(t *testing.T) {
 
 func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	bl2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	bl3 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
+	bl4 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b1 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b2 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b3 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b4 := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, _ := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl1),
+		bl1.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+		bl1.EXPECT().
+			Do(gomock.Any()),
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl2),
+		bl2.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+		bl2.EXPECT().
+			Do(gomock.Any()),
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl3),
+		bl3.EXPECT().
+			Unset([]int64{testhelpers.AgentID}, legacySelfURL),
+		bl3.EXPECT().
+			Do(gomock.Any()),
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl4),
+		bl4.EXPECT().
+			Unset([]int64{testhelpers.AgentID}, legacySelfURL),
+		bl4.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -179,11 +238,18 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 }
 
 func TestKASURLsByAgentID_HappyPath(t *testing.T) {
-	r, hash := setupTracker(t)
+	r, hash, legacyHash, _ := setupTracker(t)
+	legacyHash.EXPECT().
+		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
+			done, err := cb(legacySelfURL, nil, nil)
+			require.NoError(t, err)
+			assert.False(t, done)
+			return nil
+		})
 	hash.EXPECT().
 		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			var done bool
 			done, err := cb(selfURL, nil, nil)
 			require.NoError(t, err)
 			assert.False(t, done)
@@ -195,29 +261,42 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 }
 
 func TestKASURLsByAgentID_ScanError(t *testing.T) {
-	r, hash := setupTracker(t)
+	r, hash, legacyHash, _ := setupTracker(t)
+	legacyHash.EXPECT().
+		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
+			done, err := cb("", nil, errors.New("intended error1"))
+			require.NoError(t, err)
+			assert.False(t, done)
+			return nil
+		})
 	hash.EXPECT().
 		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			done, err := cb("", nil, errors.New("intended error"))
+			done, err := cb("", nil, errors.New("intended error2"))
 			require.NoError(t, err)
 			assert.False(t, done)
 			return nil
 		})
 	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
-	assert.EqualError(t, err, "intended error")
+	assert.EqualError(t, err, "intended error1\nintended error2")
 	assert.Empty(t, kasURLs)
 }
 
 func TestRefresh_NoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, _ := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl),
+		bl.EXPECT().
+			Set(gomock.Len(0), ttl, gomock.Any()),
+		bl.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -234,14 +313,23 @@ func TestRefresh_NoAgents(t *testing.T) {
 
 func TestRefresh_OneAgent(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	tm := time.Now()
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, tm := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl),
+		bl.EXPECT().
+			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+				require.Len(t, kvs, 1)
+				assert.Equal(t, legacySelfURL, kvs[0].HashKey)
+				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
+			}),
+		bl.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -263,14 +351,23 @@ func TestRefresh_OneAgent(t *testing.T) {
 
 func TestRefresh_TwoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	bl := mock_redis.NewMockIOBuilder[int64, string](ctrl)
 	b := mock_redis.NewMockIOBuilder[int64, string](ctrl)
-	tm := time.Now()
-	r := &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(tm),
-		tunnelsByAgentID: hash,
-	}
+	r, hash, legacyHash, tm := setupTracker(t)
+	gomock.InOrder(
+		legacyHash.EXPECT().
+			IOBuilder().
+			Return(bl),
+		bl.EXPECT().
+			Set([]int64{testhelpers.AgentID, testhelpers.AgentID + 1}, ttl, gomock.Any()).
+			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
+				require.Len(t, kvs, 1)
+				assert.Equal(t, legacySelfURL, kvs[0].HashKey)
+				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
+			}),
+		bl.EXPECT().
+			Do(gomock.Any()),
+	)
 	gomock.InOrder(
 		hash.EXPECT().
 			IOBuilder().
@@ -290,12 +387,16 @@ func TestRefresh_TwoAgents(t *testing.T) {
 	assert.NoError(t, builder.Do(context.Background()))
 }
 
-func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[int64, string]) {
+func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[int64, string], *mock_redis.MockExpiringHashAPI[int64, string], time.Time) {
 	ctrl := gomock.NewController(t)
+	legacyHash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
+	tm := time.Now()
 	return &RedisTracker{
-		ownPrivateAPIURL: selfURL,
-		clock:            clocktesting.NewFakePassiveClock(time.Now()),
-		tunnelsByAgentID: hash,
-	}, hash
+		legacyOwnPrivateAPIURL: legacySelfURL,
+		ownPrivateAPIURL:       selfURL,
+		clock:                  clocktesting.NewFakePassiveClock(tm),
+		legacyTunnelsByAgentID: legacyHash,
+		tunnelsByAgentID:       hash,
+	}, hash, legacyHash, tm
 }

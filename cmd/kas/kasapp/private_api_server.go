@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"math"
 	"net"
+	"net/netip"
 	"os"
 	"strconv"
 	"sync"
@@ -73,9 +74,9 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		listenCfg.Address,
 	)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("construct own private API multi URL: %w", err)
 	}
-	log.Info("Using own private API URL", logz.URL(ownURL))
+	log.Info("Using own private API multi URL", logz.URL(ownURL))
 
 	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
 
@@ -271,12 +272,35 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 	if err != nil {
 		return nil, err
 	}
-	tlsCreds, err := tlstool.ClientConfigWithCACert(caCertificateFile)
+	tlsConfig, err := tlstool.ClientConfigWithCACert(caCertificateFile)
 	if err != nil {
 		return nil, err
 	}
-	tlsCreds.ServerName = ownPrivateAPIHost
-	kasPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
+	tlsConfig.ServerName = ownPrivateAPIHost
+	tlsCredsOpt := grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))
+	insecureCredsOpt := grpc.WithTransportCredentials(insecure.NewCredentials())
+	kasPool := grpctool.NewPool(log, errRep, func(targetURL string) (string, []grpc.DialOption, error) {
+		mu, err := nettool.ParseMultiURL(targetURL)
+		if err != nil {
+			return "", nil, err
+		}
+		var credsOpt grpc.DialOption
+		switch mu.Scheme() {
+		case "grpc":
+			credsOpt = insecureCredsOpt
+		case "grpcs":
+			credsOpt = tlsCredsOpt
+		default:
+			return "", nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
+		}
+		l := len(sharedPoolOpts)
+		muOpts := append(
+			sharedPoolOpts[:l:l], // set cap=len to ensure append() will copy the slice
+			grpc.WithResolvers(grpctool.NewMultiURLResolver(mu)),
+			credsOpt,
+		)
+		return grpctool.MultiURLResolverTarget, muOpts, nil
+	})
 	return grpctool.NewPoolSelf(log, errRep, kasPool, ownPrivateAPIURL, inMemConn), nil
 }
 
@@ -287,7 +311,11 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 		if ownCIDR != "" {
 			return "", fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
 		}
-		return ownURL, nil
+		u, err := nettool.ParseURL(ownURL)
+		if err != nil {
+			return "", fmt.Errorf("failed to parse %s %s: %w", envVarOwnPrivateAPIURL, ownURL, err)
+		}
+		return u.String(), err
 	}
 
 	// Determine port. 0 means not set
@@ -306,7 +334,7 @@ func constructOwnURL(interfaceAddrs func() ([]net.Addr, error),
 		return detectURLByCIDR(interfaceAddrs, ownCIDR, scheme, port, listenNetwork, listenAddress)
 	}
 
-	return detectURLFromListenAddress(scheme, listenNetwork, listenAddress)
+	return detectURLFromListenAddress(interfaceAddrs, scheme, port, listenNetwork, listenAddress)
 }
 
 func detectOwnScheme(ownScheme string) (string, error) {
@@ -324,14 +352,11 @@ func detectOwnPort(ownPort string) (uint16, error) {
 	if ownPort == "" {
 		return 0, nil
 	}
-	port, err := strconv.ParseUint(ownPort, 10, 16)
+	port, err := parsePort(ownPort)
 	if err != nil {
 		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateAPIPort, err)
 	}
-	if port == 0 || port > math.MaxUint16 { // mostly to check for 0, but do a full range check for completeness.
-		return 0, fmt.Errorf("invalid port in %s environment variable: %d", envVarOwnPrivateAPIPort, port)
-	}
-	return uint16(port), nil
+	return port, nil
 }
 
 func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
@@ -344,26 +369,25 @@ func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
 	if err != nil {
 		return "", fmt.Errorf("net.InterfaceAddrs(): %w", err)
 	}
-	var foundIPs []net.IP
+	var foundIPs []netip.Addr //nolint:prealloc
 	for _, addr := range addrs {
 		addrIP, ok := addr.(*net.IPNet)
 		if !ok {
 			continue
 		}
-		if ipNet.Contains(addrIP.IP) {
-			foundIPs = append(foundIPs, addrIP.IP)
+		if !ipNet.Contains(addrIP.IP) {
+			continue
 		}
+		ip, valid := nettool.IP2Addr(addrIP.IP)
+		if !valid {
+			// this shouldn't ever happen
+			return "", fmt.Errorf("error parsing IP address %s", addrIP.IP)
+		}
+		foundIPs = append(foundIPs, ip)
 	}
-	var ownIP net.IP
-	switch len(foundIPs) {
-	case 0:
+	if len(foundIPs) == 0 {
 		return "", fmt.Errorf("no IPs matched CIDR specified in the %s environment variable", envVarOwnPrivateAPICIDR)
-	case 1:
-		ownIP = foundIPs[0]
-	default:
-		return "", fmt.Errorf("multiple IPs matched CIDR specified in the %s environment variable: %s", envVarOwnPrivateAPICIDR, foundIPs)
 	}
-	var portStr string
 	if port == 0 { // not specified, use port from listener
 		switch listenNetwork {
 		case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
@@ -371,37 +395,95 @@ func detectURLByCIDR(interfaceAddrs func() ([]net.Addr, error),
 			if err != nil {
 				return "", fmt.Errorf("listener address: %w", err)
 			}
-			portStr = listenPort
+			port, err = parsePort(listenPort)
+			if err != nil {
+				return "", fmt.Errorf("listener address port: %w", err)
+			}
 		//case "unix": We don't handle unix scheme here because we got OWN_PRIVATE_API_CIDR and hence presumably
 		// user wants to use network, not unix socket.
 		default:
-			return "", fmt.Errorf("cannot determine port for own URL. Specify %s", envVarOwnPrivateAPIPort)
+			return "", fmt.Errorf("cannot determine port. Specify %s", envVarOwnPrivateAPIPort)
 		}
-	} else {
-		portStr = strconv.FormatInt(int64(port), 10)
 	}
-	return scheme + "://" + net.JoinHostPort(ownIP.String(), portStr), nil
+	return nettool.NewMultiURL(scheme, foundIPs, port).String(), nil
 }
 
-func detectURLFromListenAddress(scheme, listenNetwork, listenAddress string) (string, error) {
+func detectURLFromListenAddress(interfaceAddrs func() ([]net.Addr, error),
+	scheme string, port uint16, listenNetwork, listenAddress string) (string, error) {
 	switch listenNetwork {
 	case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
-		listenHost, _, err := net.SplitHostPort(listenAddress)
+		listenHost, listenPort, err := net.SplitHostPort(listenAddress)
 		if err != nil {
 			return "", fmt.Errorf("listener address: %w", err)
 		}
-		ip := net.ParseIP(listenHost)
-		if ip == nil || !ip.IsUnspecified() {
-			// not an IP address or not a wildcard ip, use as is.
-			return scheme + "://" + listenAddress, nil
+		if port == 0 {
+			// parse listenPort
+			port, err = parsePort(listenPort)
+			if err != nil {
+				return "", fmt.Errorf("listener address port: %w", err)
+			}
 		}
-		// Which IP will be used for listening in case of a wildcard listen address depends on many things.
-		// See https://github.com/golang/go/blob/go1.21.1/src/net/ipsock_posix.go#L73-L111.
-		// Just report an error.
-		return "", fmt.Errorf("couldn't determine own URL. Please set %s or %s environment variable", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR)
-	case "unix":
-		return "unix://" + listenAddress, nil
+		if listenHost == "" { // all IPs
+			lTCP := listenNetwork == "tcp"
+			return multiURLForInterfaceIPs(interfaceAddrs, scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
+		}
+		ip, err := netip.ParseAddr(listenHost)
+		if err == nil && ip.IsUnspecified() { // all v4 or v6 IPs - '0.0.0.0' or '::'
+			return multiURLForInterfaceIPs(interfaceAddrs, scheme, port, ip == netip.IPv4Unspecified(), ip == netip.IPv6Unspecified())
+		}
+		if err != nil || ip.Zone() != "" || ip.IsLinkLocalUnicast() || ip.IsLoopback() {
+			// Not an acceptable IP address. Just report an error.
+			return "", fmt.Errorf(
+				"cannot determine URL. Please set %s or %s environment variable or change private API listen address to listen on all interfaces (currently set to %q)",
+				envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDR, listenAddress)
+		}
+		return nettool.NewMultiURL(scheme, []netip.Addr{ip}, port).String(), nil
 	default:
 		return "", fmt.Errorf("unsupported network type specified in the listener config: %s", listenNetwork)
 	}
+}
+
+func multiURLForInterfaceIPs(interfaceAddrs func() ([]net.Addr, error), scheme string, port uint16, addV4, addV6 bool) (string, error) {
+	addrs, err := interfaceAddrs()
+	if err != nil {
+		return "", fmt.Errorf("net.InterfaceAddrs(): %w", err)
+	}
+	var preferredIPs []netip.Addr
+	for _, addr := range addrs {
+		addrIP, ok := addr.(*net.IPNet)
+		if !ok {
+			continue
+		}
+		ip, valid := nettool.IP2Addr(addrIP.IP)
+		if !valid {
+			// this shouldn't ever happen
+			return "", fmt.Errorf("error parsing IP address %s", addrIP.IP)
+		}
+		if ip.IsLinkLocalUnicast() || ip.IsLoopback() {
+			// We assume link-local and loopback addresses are never used in production in multi-node kas setup.
+			// If you want to use them (e.g. in a development setup), explicitly set OWN_PRIVATE_API_URL.
+			// We could allow such addresses to simplify development setup, but that may lead to
+			// kas not detecting misconfiguration when run in a bad production environment
+			// (without a proper IP address).
+			continue
+		}
+		if (addV4 && ip.Is4()) || (addV6 && ip.Is6()) {
+			preferredIPs = append(preferredIPs, ip)
+		}
+	}
+	if len(preferredIPs) == 0 {
+		return "", fmt.Errorf("cannot determine URL - no matching network interfaces found. Please set %s environment variable", envVarOwnPrivateAPIURL)
+	}
+	return nettool.NewMultiURL(scheme, preferredIPs, port).String(), nil
+}
+
+func parsePort(portStr string) (uint16, error) {
+	port, err := strconv.ParseUint(portStr, 10, 16)
+	if err != nil {
+		return 0, fmt.Errorf("parsing port: %w", err)
+	}
+	if port == 0 || port > math.MaxUint16 { // mostly to check for 0, but do a full range check for completeness.
+		return 0, fmt.Errorf("invalid port: %d", port)
+	}
+	return uint16(port), nil
 }

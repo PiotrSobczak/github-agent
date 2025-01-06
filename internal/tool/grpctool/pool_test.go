@@ -12,7 +12,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.uber.org/mock/gomock"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	clocktesting "k8s.io/utils/clock/testing"
@@ -31,9 +30,7 @@ var (
 )
 
 func TestKASPool_DialConnDifferentPort(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -45,9 +42,7 @@ func TestKASPool_DialConnDifferentPort(t *testing.T) {
 }
 
 func TestKASPool_DialConnSequentialReuse(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -59,9 +54,7 @@ func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 }
 
 func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
 	c1, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -73,9 +66,7 @@ func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 }
 
 func TestKASPool_CloseClosesAllConnectionsWhenNoUsersExist(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	c.Done()
@@ -84,8 +75,7 @@ func TestKASPool_CloseClosesAllConnectionsWhenNoUsersExist(t *testing.T) {
 }
 
 func TestKASPool_CloseClosesAllConnectionsWhenDeadlineIsReached(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
+	p, rep := newPool(t)
 	rep.EXPECT().HandleProcessingError(
 		gomock.Any(),
 		gomock.Any(),
@@ -93,7 +83,6 @@ func TestKASPool_CloseClosesAllConnectionsWhenDeadlineIsReached(t *testing.T) {
 		gomock.Any(),
 		gomock.Any(),
 	)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
 	_, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	p.Shutdown(0) // no waiting
@@ -101,9 +90,7 @@ func TestKASPool_CloseClosesAllConnectionsWhenDeadlineIsReached(t *testing.T) {
 }
 
 func TestKASPool_CloseClosesPoolBeforeDeadlineWhenChannelIsClosed(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	var wg sync.WaitGroup
@@ -119,9 +106,7 @@ func TestKASPool_CloseClosesPoolBeforeDeadlineWhenChannelIsClosed(t *testing.T) 
 }
 
 func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
@@ -136,7 +121,7 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 	tClock := clocktesting.NewFakePassiveClock(start)
 	p := &Pool{
 		log:           testlogger.New(t),
-		dialOpts:      []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())},
+		newConnection: DefaultNewConnection(insecure.NewCredentials()),
 		conns:         map[string]*connHolder{},
 		clk:           tClock,
 		closePoolChan: make(chan struct{}),
@@ -151,9 +136,7 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 }
 
 func TestKASPool_DoesNotAllowDialAfterClose(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	rep := mock_tool.NewMockErrReporter(ctrl)
-	p := NewPool(testlogger.New(t), rep, credentials.NewTLS(tlstool.ClientConfig()))
+	p, _ := newPool(t)
 	c, err := p.Dial(context.Background(), t1)
 	require.NoError(t, err)
 	c.Done()
@@ -161,4 +144,10 @@ func TestKASPool_DoesNotAllowDialAfterClose(t *testing.T) {
 	assert.Empty(t, p.conns)
 	_, err = p.Dial(context.Background(), t1)
 	assert.EqualError(t, err, "pool has been closed, cannot dial up new connections")
+}
+
+func newPool(t *testing.T) (*Pool, *mock_tool.MockErrReporter) {
+	ctrl := gomock.NewController(t)
+	rep := mock_tool.NewMockErrReporter(ctrl)
+	return NewPool(testlogger.New(t), rep, DefaultNewConnection(credentials.NewTLS(tlstool.ClientConfig()))), rep
 }

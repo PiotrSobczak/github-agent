@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestConstructOwnUrl(t *testing.T) {
+func TestConstructOwnURL(t *testing.T) {
 	tests := []struct {
 		name                                                              string
 		ownURL, ownCIDR, ownScheme, ownPort, listenNetwork, listenAddress string
@@ -20,41 +20,41 @@ func TestConstructOwnUrl(t *testing.T) {
 		{
 			name:        "URL specified explicitly",
 			ownURL:      "grpc://127.0.0.1:900",
-			expectedURL: "grpc://127.0.0.1:900",
+			expectedURL: "grpc:127.0.0.1|900",
 		},
 		{
 			name:        "CIDR specified, no port",
 			ownCIDR:     "10.0.0.0/8",
-			ips:         []net.IP{net.IPv4(10, 0, 0, 1)},
-			expectedErr: "cannot determine port for own URL. Specify OWN_PRIVATE_API_PORT",
+			ips:         []net.IP{{10, 0, 0, 1}},
+			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
 		},
 		{
 			name:        "CIDR, port specified",
 			ownCIDR:     "10.0.0.0/8",
 			ownPort:     "911",
-			ips:         []net.IP{net.IPv4(10, 0, 0, 1)},
-			expectedURL: "grpc://10.0.0.1:911",
+			ips:         []net.IP{{10, 0, 0, 1}},
+			expectedURL: "grpc:10.0.0.1|911",
 		},
 		{
 			name:        "CIDR, scheme, port specified",
 			ownCIDR:     "10.0.0.0/8",
 			ownScheme:   "grpcs",
 			ownPort:     "911",
-			ips:         []net.IP{net.IPv4(10, 0, 0, 1)},
-			expectedURL: "grpcs://10.0.0.1:911",
+			ips:         []net.IP{{10, 0, 0, 1}},
+			expectedURL: "grpcs:10.0.0.1|911",
 		},
 		{
 			name:        "IPv6 CIDR, no port",
 			ownCIDR:     "2001:db8:8a2e:370::7334/64",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedErr: "cannot determine port for own URL. Specify OWN_PRIVATE_API_PORT",
+			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
 		},
 		{
 			name:        "IPv6 CIDR, port",
 			ownCIDR:     "2001:db8:8a2e:370::7334/64",
 			ownPort:     "911",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedURL: "grpc://[2001:db8:8a2e:370:809:a0b:c0d:1122]:911",
+			expectedURL: "grpc:2001:db8:8a2e:370:809:a0b:c0d:1122|911",
 		},
 		{
 			name:        "IPv6 CIDR doesn't match",
@@ -75,25 +75,79 @@ func TestConstructOwnUrl(t *testing.T) {
 			expectedErr: "no IPs matched CIDR specified in the OWN_PRIVATE_API_CIDR environment variable",
 		},
 		{
+			name:          "IPv4 wildcard doesn't match IPv6",
+			listenNetwork: "tcp",
+			listenAddress: "0.0.0.0:123",
+			ips:           []net.IP{{0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedErr:   "cannot determine URL - no matching network interfaces found. Please set OWN_PRIVATE_API_URL environment variable",
+		},
+		{
+			name:          "IPv6 wildcard doesn't match IPv4",
+			listenNetwork: "tcp",
+			listenAddress: "[::]:123",
+			ips:           []net.IP{{10, 0, 0, 1}},
+			expectedErr:   "cannot determine URL - no matching network interfaces found. Please set OWN_PRIVATE_API_URL environment variable",
+		},
+		{
+			name:          "loopback and link-local addresses are ignored",
+			listenNetwork: "tcp",
+			listenAddress: ":123",
+			ips: []net.IP{
+				{0xfe, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01},
+				{169, 254, 1, 2},
+				{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01},
+				{127, 0, 0, 1},
+			},
+			expectedErr: "cannot determine URL - no matching network interfaces found. Please set OWN_PRIVATE_API_URL environment variable",
+		},
+		{
+			name:          "IPv4 wildcard matches IPv4 only",
+			listenNetwork: "tcp",
+			listenAddress: "0.0.0.0:123",
+			ips:           []net.IP{{10, 0, 0, 1}, {0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL:   "grpc:10.0.0.1|123",
+		},
+		{
+			name:          "IPv6 wildcard matches IPv6 only",
+			listenNetwork: "tcp",
+			listenAddress: "[::]:123",
+			ips:           []net.IP{{10, 0, 0, 1}, {0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL:   "grpc:2001:db8:8a2e:370:809:a0b:c0d:1122|123",
+		},
+		{
+			name:          "tcp4 wildcard matches IPv4 only",
+			listenNetwork: "tcp4",
+			listenAddress: ":123",
+			ips:           []net.IP{{10, 0, 0, 1}, {0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL:   "grpc:10.0.0.1|123",
+		},
+		{
+			name:          "tcp6 wildcard matches IPv6 only",
+			listenNetwork: "tcp6",
+			listenAddress: ":123",
+			ips:           []net.IP{{10, 0, 0, 1}, {0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL:   "grpc:2001:db8:8a2e:370:809:a0b:c0d:1122|123",
+		},
+		{
 			name:          "no CIDR",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedURL:   "grpc://10.1.2.3:9090",
+			expectedURL:   "grpc:10.1.2.3|9090",
 		},
 		{
-			name:          "no CIDR, port is ignored",
+			name:          "no CIDR, port",
 			ownPort:       "123",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedURL:   "grpc://10.1.2.3:9090",
+			expectedURL:   "grpc:10.1.2.3|123",
 		},
 		{
-			name:          "no CIDR, scheme, port is ignored",
+			name:          "no CIDR, scheme",
 			ownScheme:     "grpcs",
 			ownPort:       "123",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
-			expectedURL:   "grpcs://10.1.2.3:9090",
+			expectedURL:   "grpcs:10.1.2.3|123",
 		},
 		{
 			name:        "URL and CIDR",

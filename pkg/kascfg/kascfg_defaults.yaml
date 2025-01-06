@@ -68,7 +68,7 @@ observability:
   usage_reporting_period: 10s
 private_api:
   listen:
-    address: 127.0.0.1:8155
+    address: :8155
     listen_grace_period: 5s
     max_connection_age: 7200s
     network: tcp

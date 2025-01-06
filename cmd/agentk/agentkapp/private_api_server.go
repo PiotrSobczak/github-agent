@@ -264,7 +264,7 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 		return nil, err
 	}
 	tlsCreds.ServerName = ownPrivateAPIHost
-	agentkPool := grpctool.NewPool(log, errRep, credentials.NewTLS(tlsCreds), sharedPoolOpts...)
+	agentkPool := grpctool.NewPool(log, errRep, grpctool.DefaultNewConnection(credentials.NewTLS(tlsCreds), sharedPoolOpts...))
 	return grpctool.NewPoolSelf(log, errRep, agentkPool, ownPrivateAPIURL, inMemConn), nil
 }
 
