@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engine"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
@@ -24,7 +25,7 @@ import (
 
 const defaultGitLabURL = "https://gitlab.com"
 
-type runLocalOptions struct {
+type options struct {
 	log                *slog.Logger
 	flowScriptFilePath string
 	eventStream        io.Reader
@@ -32,12 +33,17 @@ type runLocalOptions struct {
 	gitlabToken        string
 }
 
-func NewCommand(log *slog.Logger) *cobra.Command {
-	o := &runLocalOptions{
-		log: log,
+func newOptions(log *slog.Logger) *options {
+	return &options{
+		log:         log,
+		gitlabURL:   defaultGitLabURL,
+		gitlabToken: os.Getenv("GITLAB_TOKEN"),
 	}
+}
 
-	cmd := &cobra.Command{
+func NewCommand(log *slog.Logger) *cobra.Command {
+	o := newOptions(log)
+	c := &cobra.Command{
 		Use:   "run-local",
 		Short: "Run an AutoFlow script locally for a given event",
 		Long: `This command can be used to locally run an event handler from an AutoFlow script given an event.
@@ -47,27 +53,24 @@ The event data is received in stdin while the AutoFlow script must be provided a
 The GitLab URL and token are injected from either environment variables or the --gitlab-url and --gitlab-token flags, respectively.
 `,
 		Example: `cat test-event | autoflow run-local -f flow.star`,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			o.complete(cmd)
-			if err := o.validate(); err != nil {
-				return err
-			}
-			return o.run(cmd.Context())
+		Run: func(c *cobra.Command, args []string) {
+			o.complete(c)
+			cmd.LogAndExitOnError(o.log, o.validate())
+			cmd.LogAndExitOnError(o.log, o.run(c.Context()))
 		},
 	}
-	flags := cmd.Flags()
-	flags.StringVarP(&o.flowScriptFilePath, "flow-script", "f", "", "Filepath to the AutoFlow script to run")
-	flags.StringVarP(&o.gitlabURL, "gitlab-url", "u", defaultGitLabURL, "URL to the GitLab instance")
-	cobra.CheckErr(cmd.MarkFlagRequired("flow-script"))
-	return cmd
+	f := c.Flags()
+	f.StringVarP(&o.flowScriptFilePath, "flow-script", "f", o.flowScriptFilePath, "Filepath to the AutoFlow script to run")
+	f.StringVarP(&o.gitlabURL, "gitlab-url", "u", o.gitlabURL, "URL to the GitLab instance")
+	cobra.CheckErr(c.MarkFlagRequired("flow-script"))
+	return c
 }
 
-func (o *runLocalOptions) complete(cmd *cobra.Command) {
-	o.gitlabToken = os.Getenv("GITLAB_TOKEN")
+func (o *options) complete(cmd *cobra.Command) {
 	o.eventStream = cmd.InOrStdin()
 }
 
-func (o *runLocalOptions) validate() error {
+func (o *options) validate() error {
 	if o.gitlabToken == "" {
 		return errors.New("missing GitLab token. Use $GITLAB_TOKEN to set it")
 	}
@@ -88,7 +91,7 @@ func consumeEvent(in io.Reader) (*event.CloudEvent, error) {
 	return event, nil
 }
 
-func (o *runLocalOptions) run(ctx context.Context) error {
+func (o *options) run(ctx context.Context) error {
 	event, err := consumeEvent(o.eventStream)
 	if err != nil {
 		return err

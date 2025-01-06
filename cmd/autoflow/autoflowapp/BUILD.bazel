@@ -2,7 +2,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "autoflowapp",
-    srcs = ["app.go"],
+    srcs = ["command.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/autoflow/autoflowapp",
     visibility = ["//visibility:public"],
     deps = [

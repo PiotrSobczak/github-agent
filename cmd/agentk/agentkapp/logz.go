@@ -2,35 +2,12 @@ package agentkapp
 
 import (
 	"context"
-	"io"
 	"log/slog"
-	"os"
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 )
-
-func (a *App) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
-	l := os.Getenv(envVar)
-	if l == "" {
-		l = levelEnum.String()
-	}
-	levelVar := &slog.LevelVar{}
-	err := levelVar.UnmarshalText([]byte(l))
-	if err != nil {
-		return nil, nil, err
-	}
-
-	handler := &agentIDHandler{
-		delegate: slog.NewJSONHandler(writer, &slog.HandlerOptions{
-			Level: levelVar,
-		}),
-		agentID: a.AgentID,
-	}
-	return handler, levelVar, nil
-}
 
 // agentIDHandler wraps a slog.Handler to add agent id field if agent id is available.
 type agentIDHandler struct {
