@@ -15,8 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"google.golang.org/grpc"
-	"k8s.io/apimachinery/pkg/api/meta"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/rest"
 )
@@ -76,33 +74,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 	rpc.RegisterProvisionerServer(config.APIServer, srv)
 	return nil, nil
-}
-
-// newMapper returns a fixed REST mapper for the supported resources.
-// This code intentionally supports only a limited set of resources.
-// GitLab Managed Resources is not GitOps.
-// Use Flux if these objects are not enough to bootstrap your environment.
-func newMapper() meta.RESTMapper {
-	dm := meta.NewDefaultRESTMapper(nil)
-	dm.AddSpecific(
-		schema.GroupVersionKind{Group: "", Version: "v1", Kind: "Namespace"},
-		schema.GroupVersionResource{Group: "", Version: "v1", Resource: "namespaces"},
-		schema.GroupVersionResource{Group: "", Version: "v1", Resource: "namespace"},
-		meta.RESTScopeRoot,
-	)
-	dm.AddSpecific(
-		schema.GroupVersionKind{Group: "", Version: "v1", Kind: "ServiceAccount"},
-		schema.GroupVersionResource{Group: "", Version: "v1", Resource: "serviceaccounts"},
-		schema.GroupVersionResource{Group: "", Version: "v1", Resource: "serviceaccount"},
-		meta.RESTScopeNamespace,
-	)
-	dm.AddSpecific(
-		schema.GroupVersionKind{Group: "rbac.authorization.k8s.io", Version: "v1", Kind: "RoleBinding"},
-		schema.GroupVersionResource{Group: "rbac.authorization.k8s.io", Version: "v1", Resource: "rolebindings"},
-		schema.GroupVersionResource{Group: "rbac.authorization.k8s.io", Version: "v1", Resource: "rolebinding"},
-		meta.RESTScopeNamespace,
-	)
-	return dm
 }
 
 func (f *Factory) Name() string {

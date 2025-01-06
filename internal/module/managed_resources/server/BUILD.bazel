@@ -5,6 +5,7 @@ go_library(
     name = "server",
     srcs = [
         "factory.go",
+        "rest_mapper.go",
         "server.go",
         "visitor.go",
     ],
