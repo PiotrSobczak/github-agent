@@ -68,12 +68,15 @@ func (s *integrationSuite) TestManagedResources_DefaultTemplateHappyPath() {
 	s.Require().NoError(err)
 
 	s.assertObjectsExist(envResp.Objects)
+	s.Empty(envResp.Errors)
 
-	_, err = c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
+	envResp, err = c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
 		Template: renderedTpl.Template,
 		Info:     info,
 	})
 	s.Require().NoError(err)
+	s.assertObjectsExist(envResp.Objects)
+	s.Empty(envResp.Errors)
 }
 
 func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {

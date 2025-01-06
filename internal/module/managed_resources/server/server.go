@@ -71,17 +71,15 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentID(agentID))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
-	m := &objManager{
-		client:       dc,
-		mapper:       s.mapper,
-		fieldManager: s.fieldManager,
+	m := &managed_resources.ObjectManager{
+		Client:       dc,
+		Mapper:       s.mapper,
+		FieldManager: s.fieldManager,
 	}
-	objsRet, err := m.Apply(ctx, tpl.Objects)
-	if err != nil {
-		return nil, status.Errorf(codes.Unavailable, "Error applying objects: %v", err)
-	}
+	objsRet, errs := m.Apply(ctx, tpl.Objects)
 	return &rpc.EnsureEnvironmentResponse{
 		Objects: applied2retObjs(objsRet),
+		Errors:  errors2retErrors(errs),
 	}, nil
 }
 
@@ -96,6 +94,22 @@ func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
 			Kind:      gvk.Kind,
 			Name:      obj.GetName(),
 			Namespace: obj.GetNamespace(),
+		})
+	}
+	return ret
+}
+
+func errors2retErrors(errs []managed_resources.ApplyError) []*rpc.ApplyError {
+	ret := make([]*rpc.ApplyError, 0, len(errs))
+
+	for _, err := range errs {
+		ret = append(ret, &rpc.ApplyError{
+			Group:     err.GVK.Group,
+			Version:   err.GVK.Version,
+			Kind:      err.GVK.Kind,
+			Name:      err.Name,
+			Namespace: err.Namespace,
+			Error:     err.Error.Error(),
 		})
 	}
 	return ret

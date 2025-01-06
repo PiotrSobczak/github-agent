@@ -1,4 +1,4 @@
-package server
+package managed_resources //nolint:stylecheck
 
 import (
 	"testing"
@@ -7,7 +7,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func TestSortNamespacedAfterClusterScoped(t *testing.T) {
+func TestSplitNamespacedAndClusterScoped(t *testing.T) {
 	objs := []*unstructured.Unstructured{
 		{
 			Object: map[string]any{
@@ -19,8 +19,8 @@ func TestSortNamespacedAfterClusterScoped(t *testing.T) {
 		{},
 	}
 
-	sortNamespacedAfterClusterScoped(objs)
+	clusterScoped, namespaced := splitNamespacedAndClusterScoped(objs)
 
-	assert.Empty(t, objs[0].GetNamespace())
-	assert.NotEmpty(t, objs[1].GetNamespace())
+	assert.Empty(t, clusterScoped[0].GetNamespace())
+	assert.NotEmpty(t, namespaced[0].GetNamespace())
 }

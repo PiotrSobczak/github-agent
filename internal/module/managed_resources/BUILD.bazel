@@ -16,6 +16,7 @@ go_library(
         "api.go",
         "managed_resources.pb.go",
         "managed_resources_extra.go",
+        "object_manager.go",
         "renderer.go",
         "renderer_error.go",
     ],
@@ -26,8 +27,10 @@ go_library(
         "//pkg/constraint",
         "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@io_k8s_apimachinery//pkg/api/meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
         "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
         "@io_k8s_apimachinery//pkg/runtime/schema",
+        "@io_k8s_client_go//dynamic",
         "@io_k8s_sigs_yaml//:yaml",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",
@@ -36,7 +39,14 @@ go_library(
 
 go_custom_test(
     name = "managed_resources_test",
-    srcs = ["validation_test.go"],
+    srcs = [
+        "object_manager_test.go",
+        "validation_test.go",
+    ],
     embed = [":managed_resources"],
-    deps = ["//internal/tool/testing/testhelpers"],
+    deps = [
+        "//internal/tool/testing/testhelpers",
+        "@com_github_stretchr_testify//assert",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
+    ],
 )
