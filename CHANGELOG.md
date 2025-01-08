@@ -1,3 +1,7 @@
+## 17.7.1 (2025-01-08)
+
+No changes.
+
 ## 17.7.0 (2024-12-18)
 
 ### Added (3 changes)
@@ -18,6 +22,10 @@
 
 - [Do not forward NEL headers but always send header to clear existing policies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be8fba1ddc734c7af6d0e0e70b0685607e4e42c5)
 
+## 17.6.3 (2025-01-08)
+
+No changes.
+
 ## 17.6.2 (2024-12-10)
 
 No changes.
@@ -32,6 +40,10 @@ No changes.
 
 - [Support passing binary HTTP query keys and values](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/de9232bec432df032f960d8594be2901d5cfebe8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1942))
 - [Support passing empty and binary HTTP header values](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/12576e8634774d2ddc2f8ba9b9efab8ec3f53bb2) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1932))
+
+## 17.5.5 (2025-01-08)
+
+No changes.
 
 ## 17.5.4 (2024-12-10)
 
