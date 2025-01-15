@@ -10,9 +10,9 @@ import (
 
 func TestConstructOwnURL(t *testing.T) {
 	tests := []struct {
-		name                                                              string
-		ownURL, ownCIDR, ownScheme, ownPort, listenNetwork, listenAddress string
-		ips                                                               []net.IP
+		name                                                               string
+		ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string
+		ips                                                                []net.IP
 
 		expectedErr string
 		expectedURL string
@@ -24,55 +24,63 @@ func TestConstructOwnURL(t *testing.T) {
 		},
 		{
 			name:        "CIDR specified, no port",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			ips:         []net.IP{{10, 0, 0, 1}},
 			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
 		},
 		{
 			name:        "CIDR, port specified",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			ownPort:     "911",
 			ips:         []net.IP{{10, 0, 0, 1}},
 			expectedURL: "grpc:10.0.0.1|911",
 		},
 		{
 			name:        "CIDR, scheme, port specified",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			ownScheme:   "grpcs",
 			ownPort:     "911",
 			ips:         []net.IP{{10, 0, 0, 1}},
 			expectedURL: "grpcs:10.0.0.1|911",
 		},
 		{
+			name:        "CIDR IPv4+IPv6, scheme, port specified",
+			ownCIDRs:    "10.0.0.0/8,2001:db8:8a2e:370::7334/64",
+			ownScheme:   "grpcs",
+			ownPort:     "911",
+			ips:         []net.IP{{10, 0, 0, 1}, {0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL: "grpcs:10.0.0.1,2001:db8:8a2e:370:809:a0b:c0d:1122|911",
+		},
+		{
 			name:        "IPv6 CIDR, no port",
-			ownCIDR:     "2001:db8:8a2e:370::7334/64",
+			ownCIDRs:    "2001:db8:8a2e:370::7334/64",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
 			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
 		},
 		{
 			name:        "IPv6 CIDR, port",
-			ownCIDR:     "2001:db8:8a2e:370::7334/64",
+			ownCIDRs:    "2001:db8:8a2e:370::7334/64",
 			ownPort:     "911",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
 			expectedURL: "grpc:2001:db8:8a2e:370:809:a0b:c0d:1122|911",
 		},
 		{
 			name:        "IPv6 CIDR doesn't match",
-			ownCIDR:     "2001:db8:8a2e:370::7334/64",
+			ownCIDRs:    "2001:db8:8a2e:370::7334/64",
 			ips:         []net.IP{{0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedErr: "no IPs matched CIDR specified in the OWN_PRIVATE_API_CIDR environment variable",
+			expectedErr: "no IPs matched CIDR(s) specified in the OWN_PRIVATE_API_CIDR environment variable",
 		},
 		{
 			name:        "IPv6 doesn't match IPv4 CIDR",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			ips:         []net.IP{{0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedErr: "no IPs matched CIDR specified in the OWN_PRIVATE_API_CIDR environment variable",
+			expectedErr: "no IPs matched CIDR(s) specified in the OWN_PRIVATE_API_CIDR environment variable",
 		},
 		{
 			name:        "IPv4 CIDR doesn't match IPv6",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			ips:         []net.IP{{0xff, 0xff, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedErr: "no IPs matched CIDR specified in the OWN_PRIVATE_API_CIDR environment variable",
+			expectedErr: "no IPs matched CIDR(s) specified in the OWN_PRIVATE_API_CIDR environment variable",
 		},
 		{
 			name:          "IPv4 wildcard doesn't match IPv6",
@@ -152,7 +160,7 @@ func TestConstructOwnURL(t *testing.T) {
 		{
 			name:        "URL and CIDR",
 			ownURL:      "grpc://127.0.0.1:900",
-			ownCIDR:     "10.0.0.0/8",
+			ownCIDRs:    "10.0.0.0/8",
 			expectedErr: "either OWN_PRIVATE_API_URL or OWN_PRIVATE_API_CIDR should be specified, not both",
 		},
 	}
@@ -170,7 +178,7 @@ func TestConstructOwnURL(t *testing.T) {
 					}
 					return res, nil
 				},
-				tc.ownURL, tc.ownCIDR, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
+				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
 			)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
