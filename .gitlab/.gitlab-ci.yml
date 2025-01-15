@@ -30,8 +30,8 @@ variables:
   # and pushed into https://hub.docker.com/repository/docker/gitlab/gitlab-agent-ci-image
   BUILD_IMAGE_NAME: "gitlab/gitlab-agent-ci-image"
   # must use image digest to invalidate cache if image is updated.
-  BUILD_IMAGE_SHA: "latest@sha256:50b507c6fc5849e71bd7ba76f3f13049e606a4e3c507e9a1c542a7cb94562f74"
-  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:d0c2280d35e17a725fad26a1bacd344a70ef0796693f13d1a5a7b59da00d0ccc"
+  BUILD_IMAGE_SHA: "latest@sha256:bdd218c783027fb2da8d1b881f097f91875eca43f02cc18063d6057d5f699dd9"
+  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:372dc50173d6849c1fd40f2f95241d0499425877519e9d062da582efbdeeb637"
 
   # DIND configuration
   DOCKER_VERSION: "27.4.1" # https://hub.docker.com/_/docker
