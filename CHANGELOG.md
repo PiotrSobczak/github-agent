@@ -1,3 +1,9 @@
+## 17.8.0 (2025-01-15)
+
+### Performance (1 change)
+
+- [Bump max number of tunnel connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17e1d0b5decd7a7f53e73e964704c4219debb798) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2135))
+
 ## 17.7.2 (2025-01-14)
 
 No changes.
