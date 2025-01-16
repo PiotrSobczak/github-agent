@@ -187,6 +187,7 @@ func (o *options) startGoroutineDump(ctx context.Context) {
 func (o *options) run(ctx context.Context) (retErr error) {
 	o.log.Info("Running KAS", kasServerNameField())
 	defer o.log.Info("KAS shutdown done, exiting")
+	defer o.hub.Client().Close()
 	defer o.hub.Flush(time.Second)
 
 	// Observability
