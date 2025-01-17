@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 )
 
 func TestConstructOwnURL(t *testing.T) {
@@ -163,23 +164,40 @@ func TestConstructOwnURL(t *testing.T) {
 			ownCIDRs:    "10.0.0.0/8",
 			expectedErr: "either OWN_PRIVATE_API_URL or OWN_PRIVATE_API_CIDR should be specified, not both",
 		},
+		{
+			name:        "loopback 1 in URL",
+			ownURL:      "grpc://127.0.0.1:900",
+			expectedURL: "grpc:127.0.0.1|900",
+		},
+		{
+			name:        "loopback 2 in URL",
+			ownURL:      "grpc://127.0.0.3:900",
+			expectedURL: "grpc:127.0.0.3|900",
+		},
+		{
+			name:        "IPv4 link-local in URL",
+			ownURL:      "grpc://169.254.0.1:900",
+			expectedURL: "grpc:169.254.0.1|900",
+		},
+		{
+			name:        "IPv6 link-local in URL",
+			ownURL:      "grpc://[fe80::1]:900",
+			expectedURL: "grpc:fe80::1|900",
+		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			ownURL, err := constructOwnURL(
-				func() ([]net.Addr, error) {
-					res := make([]net.Addr, 0, len(tc.ips))
-					for _, ip := range tc.ips {
-						res = append(res, &net.IPNet{
-							IP: ip,
-							// Mask: nil unused
-						})
-					}
-					return res, nil
-				},
-				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
-			)
+			ownURL, err := constructOwnURL(testlogger.New(t), func() ([]net.Addr, error) {
+				res := make([]net.Addr, 0, len(tc.ips))
+				for _, ip := range tc.ips {
+					res = append(res, &net.IPNet{
+						IP: ip,
+						// Mask: nil unused
+					})
+				}
+				return res, nil
+			}, tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {
