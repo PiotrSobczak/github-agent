@@ -36,6 +36,12 @@ func StringPtr(s **string, defaultValue string) {
 	}
 }
 
+func StringSlice(s *[]string, defaultValue []string) {
+	if len(*s) == 0 {
+		*s = defaultValue
+	}
+}
+
 func Float64(s *float64, defaultValue float64) {
 	if *s == 0 {
 		*s = defaultValue

@@ -213,6 +213,19 @@ message ContainerScanningCF {
 message VulnerabilityReport {
   repeated string namespaces = 1 [json_name = "namespaces"];
   repeated ContainerScanningFilter filters = 2 [json_name = "filters"];
+  // The Kubernetes Resource Types to inspect to identify Container Images to scan.
+  // Allowed Values: Pod, ReplicaSet, ReplicationController, StatefulSet, DaemonSet, CronJob, Job, Deployment
+  repeated string resource_types = 3 [
+    json_name = "resource_types",
+    (buf.validate.field).repeated = {
+      unique: true,
+      items: {
+        string: {
+          in: ["Pod", "ReplicaSet", "ReplicationController", "StatefulSet", "DaemonSet", "CronJob", "Job", "Deployment"]
+        }
+      }
+    }
+  ];
 }
 
 message ContainerScanningFilter {
