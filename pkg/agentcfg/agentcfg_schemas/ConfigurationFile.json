@@ -732,6 +732,12 @@
                     },
                     "additionalProperties": false,
                     "type": "array"
+                },
+                "resource_types": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 }
             },
             "additionalProperties": false,
