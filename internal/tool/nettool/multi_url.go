@@ -1,13 +1,17 @@
 package nettool
 
 import (
+	"context"
 	"fmt"
+	"net"
 	"net/netip"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 )
+
+type LookupIPAddr func(ctx context.Context, host string) ([]net.IPAddr, error)
 
 // MultiURL is an immutable URL that has scheme, port, and one or more IP addresses.
 type MultiURL struct {
@@ -95,30 +99,65 @@ func ParseMultiURL(addr string) (MultiURL, error) {
 	}, nil
 }
 
-func ParseURL(addr string) (MultiURL, error) {
+// ParseURL turns a URL into a MultiURL.
+// See MultiURLFromURL.
+func ParseURL(ctx context.Context, addr string, resolve LookupIPAddr) (MultiURL, error) {
 	u, err := url.Parse(addr)
 	if err != nil {
 		return MultiURL{}, err
 	}
-	return MultiURLFromURL(u)
+	return MultiURLFromURL(ctx, u, resolve)
 }
 
 // MultiURLFromURL turns a URL into a MultiURL.
 // The provided URL must:
 // - not be an opaque.
 // - have a scheme.
+// - host must be an IP address or a domain to be resolved.
 // - have a port.
-func MultiURLFromURL(u *url.URL) (MultiURL, error) {
+// Context is used for DNS resolution when resolve is provided and the host is not an IP address.
+func MultiURLFromURL(ctx context.Context, u *url.URL, resolve LookupIPAddr) (MultiURL, error) {
 	if u.Scheme == "" {
 		return MultiURL{}, fmt.Errorf("no scheme in: %s", u)
 	}
 	addrPort, err := netip.ParseAddrPort(u.Host)
+	if err == nil {
+		return MultiURL{
+			scheme:    u.Scheme,
+			addresses: []netip.Addr{addrPort.Addr()},
+			port:      addrPort.Port(),
+		}, nil
+	}
+	if resolve == nil {
+		return MultiURL{}, err
+	}
+	// Host is not an IP address, try to resolve it.
+	host, port, err := net.SplitHostPort(u.Host)
 	if err != nil {
 		return MultiURL{}, err
 	}
+	portNum, err := strconv.ParseUint(port, 10, 16)
+	if err != nil {
+		return MultiURL{}, fmt.Errorf("port in %s: %w", u.Host, err)
+	}
+	addrs, err := resolve(ctx, host)
+	if err != nil {
+		return MultiURL{}, err
+	}
+	var addresses []netip.Addr //nolint:prealloc
+	for _, addr := range addrs {
+		ip, valid := IP2Addr(addr.IP)
+		if !valid {
+			continue // WAT
+		}
+		addresses = append(addresses, ip)
+	}
+	if len(addresses) == 0 {
+		return MultiURL{}, fmt.Errorf("no valid IP addresses found for host: %s", host)
+	}
 	return MultiURL{
 		scheme:    u.Scheme,
-		addresses: []netip.Addr{addrPort.Addr()},
-		port:      addrPort.Port(),
+		addresses: addresses,
+		port:      uint16(portNum),
 	}, nil
 }

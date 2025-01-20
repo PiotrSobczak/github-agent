@@ -1,11 +1,14 @@
 package kasapp
 
 import (
+	"context"
 	"net"
+	"net/netip"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 )
 
 func TestConstructOwnURL(t *testing.T) {
@@ -13,9 +16,11 @@ func TestConstructOwnURL(t *testing.T) {
 		name                                                               string
 		ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string
 		ips                                                                []net.IP
+		resolveIPs                                                         []string
 
-		expectedErr string
-		expectedURL string
+		expectedResolveHost string
+		expectedErr         string
+		expectedURL         string
 	}{
 		{
 			name:        "URL specified explicitly",
@@ -143,11 +148,28 @@ func TestConstructOwnURL(t *testing.T) {
 			expectedURL:   "grpc:10.1.2.3|9090",
 		},
 		{
+			name:                "no CIDR, host",
+			listenNetwork:       "tcp",
+			listenAddress:       "localhost:9090",
+			resolveIPs:          []string{"127.0.0.1"},
+			expectedResolveHost: "localhost",
+			expectedURL:         "grpc:127.0.0.1|9090",
+		},
+		{
 			name:          "no CIDR, port",
 			ownPort:       "123",
 			listenNetwork: "tcp",
 			listenAddress: "10.1.2.3:9090",
 			expectedURL:   "grpc:10.1.2.3|123",
+		},
+		{
+			name:                "no CIDR, host, port",
+			ownPort:             "123",
+			listenNetwork:       "tcp",
+			listenAddress:       "localhost:9090",
+			resolveIPs:          []string{"127.0.0.1"},
+			expectedResolveHost: "localhost",
+			expectedURL:         "grpc:127.0.0.1|123",
 		},
 		{
 			name:          "no CIDR, scheme",
@@ -158,28 +180,67 @@ func TestConstructOwnURL(t *testing.T) {
 			expectedURL:   "grpcs:10.1.2.3|123",
 		},
 		{
+			name:                "no CIDR, scheme, host",
+			ownScheme:           "grpcs",
+			ownPort:             "123",
+			listenNetwork:       "tcp",
+			listenAddress:       "example.com:9090",
+			resolveIPs:          []string{"10.1.2.3", "10.1.2.5"},
+			expectedResolveHost: "example.com",
+			expectedURL:         "grpcs:10.1.2.3,10.1.2.5|123",
+		},
+		{
 			name:        "URL and CIDR",
 			ownURL:      "grpc://127.0.0.1:900",
 			ownCIDRs:    "10.0.0.0/8",
 			expectedErr: "either OWN_PRIVATE_API_URL or OWN_PRIVATE_API_CIDR should be specified, not both",
 		},
+		{
+			name:        "loopback 1 in URL",
+			ownURL:      "grpc://127.0.0.1:900",
+			expectedURL: "grpc:127.0.0.1|900",
+		},
+		{
+			name:        "loopback 2 in URL",
+			ownURL:      "grpc://127.0.0.3:900",
+			expectedURL: "grpc:127.0.0.3|900",
+		},
+		{
+			name:        "IPv4 link-local in URL",
+			ownURL:      "grpc://169.254.0.1:900",
+			expectedURL: "grpc:169.254.0.1|900",
+		},
+		{
+			name:        "IPv6 link-local in URL",
+			ownURL:      "grpc://[fe80::1]:900",
+			expectedURL: "grpc:fe80::1|900",
+		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			ownURL, err := constructOwnURL(
-				func() ([]net.Addr, error) {
-					res := make([]net.Addr, 0, len(tc.ips))
-					for _, ip := range tc.ips {
-						res = append(res, &net.IPNet{
-							IP: ip,
-							// Mask: nil unused
-						})
-					}
-					return res, nil
-				},
-				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress,
-			)
+			resolve := func(ctx context.Context, host string) ([]net.IPAddr, error) {
+				require.Equal(t, tc.expectedResolveHost, host)
+				ips := make([]net.IPAddr, 0, len(tc.resolveIPs))
+				for _, ip := range tc.resolveIPs {
+					addr, err := netip.ParseAddr(ip)
+					require.NoError(t, err)
+					ips = append(ips, net.IPAddr{IP: addr.AsSlice()})
+				}
+				return ips, nil
+			}
+			interfaceAddrs := func() ([]net.Addr, error) {
+				res := make([]net.Addr, 0, len(tc.ips))
+				for _, ip := range tc.ips {
+					res = append(res, &net.IPNet{
+						IP: ip,
+						// Mask: nil unused
+					})
+				}
+				return res, nil
+			}
+			ownURL, err := constructOwnURL(context.Background(), testlogger.New(t), interfaceAddrs, resolve,
+				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {

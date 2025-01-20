@@ -110,7 +110,7 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]s
 			// skip it since we'll get the full one in the Scan() below
 			return false, nil
 		}
-		mu, err := nettool.ParseURL(rawHashKey) // turn URL into a multi URL
+		mu, err := nettool.ParseURL(ctx, rawHashKey, nil) // turn URL into a multi URL
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
