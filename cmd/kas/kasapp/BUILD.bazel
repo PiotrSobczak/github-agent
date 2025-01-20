@@ -129,7 +129,7 @@ go_custom_test(
         "command_test.go",
         "load_config_test.go",
         "mock_for_test.go",
-        "private_api_server_test.go",
+        "private_api_server_url_test.go",
         "releases_info_test.go",
         "server_api_test.go",
     ],

@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 
@@ -22,17 +23,37 @@ const (
 	envVarOwnPrivateAPIHost   = "OWN_PRIVATE_API_HOST"
 )
 
-func constructOwnURL(ctx context.Context, log *slog.Logger,
-	interfaceAddrs func() ([]net.Addr, error), resolve nettool.LookupIPAddr,
-	ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
+type privateAPIServerURL struct {
+	log            *slog.Logger
+	interfaceAddrs func() ([]net.Addr, error)
+	resolve        nettool.LookupIPAddr
+}
 
-	u, err := constructOwnURLInternal(ctx, interfaceAddrs, resolve, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress)
+func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string) (string, string, error) {
+	ownMultiURL, err := ou.construct(
+		ctx,
+		os.Getenv(envVarOwnPrivateAPIURL),
+		os.Getenv(envVarOwnPrivateAPICIDRs),
+		os.Getenv(envVarOwnPrivateAPIScheme),
+		os.Getenv(envVarOwnPrivateAPIPort),
+		listenNetwork,
+		listenAddress,
+	)
+	if err != nil {
+		return "", "", err
+	}
+	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
+	return ownMultiURL, ownHost, nil
+}
+
+func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
+	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress)
 	if err != nil {
 		return "", err
 	}
 	for _, addr := range u.Addresses() {
 		if !isAcceptableAddr(addr) {
-			log.Warn("Own private API multi URL contains a loopback or a link-local IP address(es). "+
+			ou.log.Warn("Own private API multi URL contains a loopback or a link-local IP address(es). "+
 				"It's fine to use it if you are running a single kas replica. "+
 				"However, if you are running multiple kas replicas, they will likely not work correctly. "+
 				"See https://docs.gitlab.com/ee/administration/clusters/kas.html#enable-on-multiple-nodes for more information",
@@ -44,15 +65,14 @@ func constructOwnURL(ctx context.Context, log *slog.Logger,
 	return u.String(), err
 }
 
-func constructOwnURLInternal(ctx context.Context,
-	interfaceAddrs func() ([]net.Addr, error), resolve nettool.LookupIPAddr,
+func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
 	ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string) (nettool.MultiURL, error) {
 
 	if ownURL != "" {
 		if ownCIDRs != "" {
 			return nettool.MultiURL{}, fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDRs)
 		}
-		return detectURLFromEnvVar(ctx, resolve, ownURL)
+		return ou.detectURLFromEnvVar(ctx, ownURL)
 	}
 
 	// Determine port. 0 means not set
@@ -68,46 +88,22 @@ func constructOwnURLInternal(ctx context.Context,
 	}
 
 	if ownCIDRs != "" {
-		return detectURLByCIDRs(interfaceAddrs, ownCIDRs, scheme, port, listenNetwork, listenAddress)
+		return ou.detectURLByCIDRs(ownCIDRs, scheme, port, listenNetwork, listenAddress)
 	}
 
-	return detectURLFromListenAddress(ctx, interfaceAddrs, resolve, scheme, port, listenNetwork, listenAddress)
+	return ou.detectURLFromListenAddress(ctx, scheme, port, listenNetwork, listenAddress)
 }
 
-func detectURLFromEnvVar(ctx context.Context, resolve nettool.LookupIPAddr, ownURL string) (nettool.MultiURL, error) {
-	u, err := nettool.ParseURL(ctx, ownURL, resolve)
+func (ou *privateAPIServerURL) detectURLFromEnvVar(ctx context.Context, ownURL string) (nettool.MultiURL, error) {
+	u, err := nettool.ParseURL(ctx, ownURL, ou.resolve)
 	if err != nil {
 		return nettool.MultiURL{}, fmt.Errorf("failed to parse %s %s: %w", envVarOwnPrivateAPIURL, ownURL, err)
 	}
 	return u, err
 }
 
-func detectOwnScheme(ownScheme string) (string, error) {
-	switch ownScheme {
-	case "grpc", "grpcs":
-		return ownScheme, nil
-	case "":
-		return "grpc", nil
-	default:
-		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateAPIScheme, ownScheme)
-	}
-}
-
-func detectOwnPort(ownPort string) (uint16, error) {
-	if ownPort == "" {
-		return 0, nil
-	}
-	port, err := parsePort(ownPort)
-	if err != nil {
-		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateAPIPort, err)
-	}
-	return port, nil
-}
-
-func detectURLByCIDRs(interfaceAddrs func() ([]net.Addr, error),
-	ownCIDRs, scheme string, port uint16, listenNetwork, listenAddress string) (nettool.MultiURL, error) {
-
-	addrs, err := interfaceAddrs()
+func (ou *privateAPIServerURL) detectURLByCIDRs(ownCIDRs, scheme string, port uint16, listenNetwork, listenAddress string) (nettool.MultiURL, error) {
+	addrs, err := ou.interfaceAddrs()
 	if err != nil {
 		return nettool.MultiURL{}, fmt.Errorf("net.InterfaceAddrs(): %w", err)
 	}
@@ -158,8 +154,7 @@ func detectURLByCIDRs(interfaceAddrs func() ([]net.Addr, error),
 	return nettool.NewMultiURL(scheme, foundIPs, port), nil
 }
 
-func detectURLFromListenAddress(ctx context.Context,
-	interfaceAddrs func() ([]net.Addr, error), resolve nettool.LookupIPAddr,
+func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
 	scheme string, port uint16, listenNetwork, listenAddress string) (nettool.MultiURL, error) {
 	switch listenNetwork {
 	case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
@@ -176,14 +171,14 @@ func detectURLFromListenAddress(ctx context.Context,
 		}
 		if listenHost == "" { // all IPs
 			lTCP := listenNetwork == "tcp"
-			return multiURLForInterfaceIPs(interfaceAddrs, scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
+			return ou.multiURLForInterfaceIPs(scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
 		}
 		ip, err := netip.ParseAddr(listenHost)
 		if err != nil { // not an IP. Maybe a hostname?
 			return nettool.MultiURLFromURL(ctx, &url.URL{
 				Scheme: scheme,
 				Host:   net.JoinHostPort(listenHost, strconv.FormatUint(uint64(port), 10)),
-			}, resolve)
+			}, ou.resolve)
 		}
 		if ip.Zone() != "" {
 			return nettool.MultiURL{}, fmt.Errorf(
@@ -191,7 +186,7 @@ func detectURLFromListenAddress(ctx context.Context,
 				envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDRs, listenAddress)
 		}
 		if ip.IsUnspecified() { // all v4 or v6 IPs - '0.0.0.0' or '::'
-			return multiURLForInterfaceIPs(interfaceAddrs, scheme, port, ip == netip.IPv4Unspecified(), ip == netip.IPv6Unspecified())
+			return ou.multiURLForInterfaceIPs(scheme, port, ip == netip.IPv4Unspecified(), ip == netip.IPv6Unspecified())
 		}
 		return nettool.NewMultiURL(scheme, []netip.Addr{ip}, port), nil
 	default:
@@ -199,8 +194,8 @@ func detectURLFromListenAddress(ctx context.Context,
 	}
 }
 
-func multiURLForInterfaceIPs(interfaceAddrs func() ([]net.Addr, error), scheme string, port uint16, addV4, addV6 bool) (nettool.MultiURL, error) {
-	addrs, err := interfaceAddrs()
+func (ou *privateAPIServerURL) multiURLForInterfaceIPs(scheme string, port uint16, addV4, addV6 bool) (nettool.MultiURL, error) {
+	addrs, err := ou.interfaceAddrs()
 	if err != nil {
 		return nettool.MultiURL{}, fmt.Errorf("net.InterfaceAddrs(): %w", err)
 	}
@@ -231,6 +226,28 @@ func multiURLForInterfaceIPs(interfaceAddrs func() ([]net.Addr, error), scheme s
 		return nettool.MultiURL{}, fmt.Errorf("cannot determine URL - no matching network interfaces found. Please set %s environment variable", envVarOwnPrivateAPIURL)
 	}
 	return nettool.NewMultiURL(scheme, preferredIPs, port), nil
+}
+
+func detectOwnScheme(ownScheme string) (string, error) {
+	switch ownScheme {
+	case "grpc", "grpcs":
+		return ownScheme, nil
+	case "":
+		return "grpc", nil
+	default:
+		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateAPIScheme, ownScheme)
+	}
+}
+
+func detectOwnPort(ownPort string) (uint16, error) {
+	if ownPort == "" {
+		return 0, nil
+	}
+	port, err := parsePort(ownPort)
+	if err != nil {
+		return 0, fmt.Errorf("error parsing %s environment variable: %w", envVarOwnPrivateAPIPort, err)
+	}
+	return port, nil
 }
 
 func isAcceptableAddr(addr netip.Addr) bool {

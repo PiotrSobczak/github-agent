@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
-	"os"
 	"sync"
 	"time"
 
@@ -53,24 +52,16 @@ func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, er
 		return nil, fmt.Errorf("auth secret file: %w", err)
 	}
 
-	ownURL, err := constructOwnURL(
-		ctx,
-		log,
-		net.InterfaceAddrs,
-		net.DefaultResolver.LookupIPAddr,
-		os.Getenv(envVarOwnPrivateAPIURL),
-		os.Getenv(envVarOwnPrivateAPICIDRs),
-		os.Getenv(envVarOwnPrivateAPIScheme),
-		os.Getenv(envVarOwnPrivateAPIPort),
-		*listenCfg.Network,
-		listenCfg.Address,
-	)
+	ou := privateAPIServerURL{
+		log:            log,
+		interfaceAddrs: net.InterfaceAddrs,
+		resolve:        net.DefaultResolver.LookupIPAddr,
+	}
+	ownURL, ownHost, err := ou.constructFromEnvironment(ctx, *listenCfg.Network, listenCfg.Address)
 	if err != nil {
 		return nil, fmt.Errorf("construct own private API multi URL: %w", err)
 	}
 	log.Info("Using own private API multi URL", logz.URL(ownURL))
-
-	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
 
 	// In-memory gRPC client->listener pipe
 	listener := grpctool.NewDialListener()

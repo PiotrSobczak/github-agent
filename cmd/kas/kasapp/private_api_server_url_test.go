@@ -219,27 +219,30 @@ func TestConstructOwnURL(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			resolve := func(ctx context.Context, host string) ([]net.IPAddr, error) {
-				require.Equal(t, tc.expectedResolveHost, host)
-				ips := make([]net.IPAddr, 0, len(tc.resolveIPs))
-				for _, ip := range tc.resolveIPs {
-					addr, err := netip.ParseAddr(ip)
-					require.NoError(t, err)
-					ips = append(ips, net.IPAddr{IP: addr.AsSlice()})
-				}
-				return ips, nil
+			ou := privateAPIServerURL{
+				log: testlogger.New(t),
+				interfaceAddrs: func() ([]net.Addr, error) {
+					res := make([]net.Addr, 0, len(tc.ips))
+					for _, ip := range tc.ips {
+						res = append(res, &net.IPNet{
+							IP: ip,
+							// Mask: nil unused
+						})
+					}
+					return res, nil
+				},
+				resolve: func(ctx context.Context, host string) ([]net.IPAddr, error) {
+					require.Equal(t, tc.expectedResolveHost, host)
+					ips := make([]net.IPAddr, 0, len(tc.resolveIPs))
+					for _, ip := range tc.resolveIPs {
+						addr, err := netip.ParseAddr(ip)
+						require.NoError(t, err)
+						ips = append(ips, net.IPAddr{IP: addr.AsSlice()})
+					}
+					return ips, nil
+				},
 			}
-			interfaceAddrs := func() ([]net.Addr, error) {
-				res := make([]net.Addr, 0, len(tc.ips))
-				for _, ip := range tc.ips {
-					res = append(res, &net.IPNet{
-						IP: ip,
-						// Mask: nil unused
-					})
-				}
-				return res, nil
-			}
-			ownURL, err := constructOwnURL(context.Background(), testlogger.New(t), interfaceAddrs, resolve,
+			ownURL, err := ou.construct(context.Background(),
 				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
