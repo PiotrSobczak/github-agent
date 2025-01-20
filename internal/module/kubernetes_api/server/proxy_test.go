@@ -1333,6 +1333,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		"Access-Control-Allow-Origin":      {"kas.gitlab.example.com"},
 		"Vary":                             {"Origin"},
 		"Nel":                              {`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+		"X-Content-Type-Options":           {"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
 	}
 	if expectSetCookie {
 		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
@@ -1571,8 +1572,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via": []string{"test-via"},
-				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Via":                    []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1585,6 +1587,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Via":                            []string{"test-via"},
 				"Nel":                            []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"x-kubernetes-pf-flowschema-uid": []string{"c6536774-bf9c-4a73-8d90-39503e311cd3"},
+				"X-Content-Type-Options":         []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1598,8 +1601,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via": []string{"test-via"},
-				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Via":                    []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1611,9 +1615,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Any-Header": []string{"expected-to-see-this"},
 			},
 			expectedInboundHeaders: http.Header{
-				"Via":        []string{"test-via"},
-				"Nel":        []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"Any-Header": []string{"expected-to-see-this"},
+				"Via":                    []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Any-Header":             []string{"expected-to-see-this"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1623,8 +1628,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via": []string{"any-via", "test-via"},
-				"Nel": []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Via":                    []string{"any-via", "test-via"},
+				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1636,9 +1642,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Vary": []string{"Origin"},
 			},
 			expectedInboundHeaders: http.Header{
-				"Via":  []string{"test-via"},
-				"Nel":  []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"Vary": []string{"Origin", "any-vary"},
+				"Via":                    []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Vary":                   []string{"Origin", "any-vary"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1646,8 +1653,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel": []string{`{"max_age": 0}`},
-				"Via": []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`},
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1657,8 +1665,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel": []string{`{"max_age": 0}`},
-				"Via": []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`},
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1669,8 +1678,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel": []string{`{"max_age": 0}`},
-				"Via": []string{"test-via"},
+				"Nel":                    []string{`{"max_age": 0}`},
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 	}

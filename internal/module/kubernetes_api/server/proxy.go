@@ -61,6 +61,9 @@ const (
 
 	// See https://w3c.github.io/network-error-logging/#example-2
 	nelRemovePoliciesPayload = `{"max_age": 0}`
+
+	// See https://fetch.spec.whatwg.org/#x-content-type-options-header
+	xContentTypeOptionsNoSniff = "nosniff"
 )
 
 var (
@@ -603,6 +606,9 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	// see https://w3c.github.io/network-error-logging/#the-max_age-member
 	// see https://w3c.github.io/network-error-logging/#example-2 (for example on how to remove existing NEL policies)
 	inbound[httpz.NELHeader] = []string{nelRemovePoliciesPayload}
+
+	// Prevent user agents from mime sniffing the response content type
+	inbound[httpz.XContentTypeOptionsHeader] = []string{xContentTypeOptionsNoSniff}
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
 }
