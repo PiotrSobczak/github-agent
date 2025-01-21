@@ -632,6 +632,7 @@ type CiAccessProjectCF struct {
 	Environments          []string               `protobuf:"bytes,4,rep,name=environments,proto3" json:"environments,omitempty"`
 	Annotations           *structpb.Struct       `protobuf:"bytes,5,opt,name=annotations,proto3" json:"annotations,omitempty"`
 	ProtectedBranchesOnly bool                   `protobuf:"varint,6,opt,name=protected_branches_only,proto3" json:"protected_branches_only,omitempty"`
+	ResourceManagement    *ResourceManagementCF  `protobuf:"bytes,7,opt,name=resource_management,proto3" json:"resource_management,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -708,6 +709,13 @@ func (x *CiAccessProjectCF) GetProtectedBranchesOnly() bool {
 	return false
 }
 
+func (x *CiAccessProjectCF) GetResourceManagement() *ResourceManagementCF {
+	if x != nil {
+		return x.ResourceManagement
+	}
+	return nil
+}
+
 type CiAccessGroupCF struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	Id                    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -716,6 +724,7 @@ type CiAccessGroupCF struct {
 	Environments          []string               `protobuf:"bytes,4,rep,name=environments,proto3" json:"environments,omitempty"`
 	Annotations           *structpb.Struct       `protobuf:"bytes,5,opt,name=annotations,proto3" json:"annotations,omitempty"`
 	ProtectedBranchesOnly bool                   `protobuf:"varint,6,opt,name=protected_branches_only,proto3" json:"protected_branches_only,omitempty"`
+	ResourceManagement    *ResourceManagementCF  `protobuf:"bytes,7,opt,name=resource_management,proto3" json:"resource_management,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -792,6 +801,57 @@ func (x *CiAccessGroupCF) GetProtectedBranchesOnly() bool {
 	return false
 }
 
+func (x *CiAccessGroupCF) GetResourceManagement() *ResourceManagementCF {
+	if x != nil {
+		return x.ResourceManagement
+	}
+	return nil
+}
+
+type ResourceManagementCF struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResourceManagementCF) Reset() {
+	*x = ResourceManagementCF{}
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResourceManagementCF) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResourceManagementCF) ProtoMessage() {}
+
+func (x *ResourceManagementCF) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResourceManagementCF.ProtoReflect.Descriptor instead.
+func (*ResourceManagementCF) Descriptor() ([]byte, []int) {
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ResourceManagementCF) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
 type CiAccessAsCF struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to As:
@@ -806,7 +866,7 @@ type CiAccessAsCF struct {
 
 func (x *CiAccessAsCF) Reset() {
 	*x = CiAccessAsCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[10]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -818,7 +878,7 @@ func (x *CiAccessAsCF) String() string {
 func (*CiAccessAsCF) ProtoMessage() {}
 
 func (x *CiAccessAsCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[10]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -831,7 +891,7 @@ func (x *CiAccessAsCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CiAccessAsCF.ProtoReflect.Descriptor instead.
 func (*CiAccessAsCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{10}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CiAccessAsCF) GetAs() isCiAccessAsCF_As {
@@ -898,7 +958,7 @@ type CiAccessAsAgentCF struct {
 
 func (x *CiAccessAsAgentCF) Reset() {
 	*x = CiAccessAsAgentCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[11]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -910,7 +970,7 @@ func (x *CiAccessAsAgentCF) String() string {
 func (*CiAccessAsAgentCF) ProtoMessage() {}
 
 func (x *CiAccessAsAgentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[11]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -923,7 +983,7 @@ func (x *CiAccessAsAgentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CiAccessAsAgentCF.ProtoReflect.Descriptor instead.
 func (*CiAccessAsAgentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{11}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{12}
 }
 
 type CiAccessAsCiJobCF struct {
@@ -934,7 +994,7 @@ type CiAccessAsCiJobCF struct {
 
 func (x *CiAccessAsCiJobCF) Reset() {
 	*x = CiAccessAsCiJobCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[12]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -946,7 +1006,7 @@ func (x *CiAccessAsCiJobCF) String() string {
 func (*CiAccessAsCiJobCF) ProtoMessage() {}
 
 func (x *CiAccessAsCiJobCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[12]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -959,7 +1019,7 @@ func (x *CiAccessAsCiJobCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CiAccessAsCiJobCF.ProtoReflect.Descriptor instead.
 func (*CiAccessAsCiJobCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{12}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{13}
 }
 
 type CiAccessAsImpersonateCF struct {
@@ -974,7 +1034,7 @@ type CiAccessAsImpersonateCF struct {
 
 func (x *CiAccessAsImpersonateCF) Reset() {
 	*x = CiAccessAsImpersonateCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[13]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -986,7 +1046,7 @@ func (x *CiAccessAsImpersonateCF) String() string {
 func (*CiAccessAsImpersonateCF) ProtoMessage() {}
 
 func (x *CiAccessAsImpersonateCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[13]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -999,7 +1059,7 @@ func (x *CiAccessAsImpersonateCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CiAccessAsImpersonateCF.ProtoReflect.Descriptor instead.
 func (*CiAccessAsImpersonateCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{13}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CiAccessAsImpersonateCF) GetUsername() string {
@@ -1040,7 +1100,7 @@ type ExtraKeyValCF struct {
 
 func (x *ExtraKeyValCF) Reset() {
 	*x = ExtraKeyValCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[14]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1112,7 @@ func (x *ExtraKeyValCF) String() string {
 func (*ExtraKeyValCF) ProtoMessage() {}
 
 func (x *ExtraKeyValCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[14]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1065,7 +1125,7 @@ func (x *ExtraKeyValCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExtraKeyValCF.ProtoReflect.Descriptor instead.
 func (*ExtraKeyValCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{14}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ExtraKeyValCF) GetKey() string {
@@ -1093,7 +1153,7 @@ type UserAccessCF struct {
 
 func (x *UserAccessCF) Reset() {
 	*x = UserAccessCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[15]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1165,7 @@ func (x *UserAccessCF) String() string {
 func (*UserAccessCF) ProtoMessage() {}
 
 func (x *UserAccessCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[15]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1178,7 @@ func (x *UserAccessCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessCF.ProtoReflect.Descriptor instead.
 func (*UserAccessCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{15}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UserAccessCF) GetAccessAs() *UserAccessAsCF {
@@ -1151,7 +1211,7 @@ type UserAccessProjectCF struct {
 
 func (x *UserAccessProjectCF) Reset() {
 	*x = UserAccessProjectCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[16]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1163,7 +1223,7 @@ func (x *UserAccessProjectCF) String() string {
 func (*UserAccessProjectCF) ProtoMessage() {}
 
 func (x *UserAccessProjectCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[16]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1176,7 +1236,7 @@ func (x *UserAccessProjectCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessProjectCF.ProtoReflect.Descriptor instead.
 func (*UserAccessProjectCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{16}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UserAccessProjectCF) GetId() string {
@@ -1195,7 +1255,7 @@ type UserAccessGroupCF struct {
 
 func (x *UserAccessGroupCF) Reset() {
 	*x = UserAccessGroupCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[17]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1207,7 +1267,7 @@ func (x *UserAccessGroupCF) String() string {
 func (*UserAccessGroupCF) ProtoMessage() {}
 
 func (x *UserAccessGroupCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[17]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1220,7 +1280,7 @@ func (x *UserAccessGroupCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessGroupCF.ProtoReflect.Descriptor instead.
 func (*UserAccessGroupCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{17}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UserAccessGroupCF) GetId() string {
@@ -1243,7 +1303,7 @@ type UserAccessAsCF struct {
 
 func (x *UserAccessAsCF) Reset() {
 	*x = UserAccessAsCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[18]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1315,7 @@ func (x *UserAccessAsCF) String() string {
 func (*UserAccessAsCF) ProtoMessage() {}
 
 func (x *UserAccessAsCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[18]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1328,7 @@ func (x *UserAccessAsCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessAsCF.ProtoReflect.Descriptor instead.
 func (*UserAccessAsCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{18}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UserAccessAsCF) GetAs() isUserAccessAsCF_As {
@@ -1320,7 +1380,7 @@ type UserAccessAsAgentCF struct {
 
 func (x *UserAccessAsAgentCF) Reset() {
 	*x = UserAccessAsAgentCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[19]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1332,7 +1392,7 @@ func (x *UserAccessAsAgentCF) String() string {
 func (*UserAccessAsAgentCF) ProtoMessage() {}
 
 func (x *UserAccessAsAgentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[19]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1345,7 +1405,7 @@ func (x *UserAccessAsAgentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessAsAgentCF.ProtoReflect.Descriptor instead.
 func (*UserAccessAsAgentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{19}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{20}
 }
 
 type UserAccessAsUserCF struct {
@@ -1356,7 +1416,7 @@ type UserAccessAsUserCF struct {
 
 func (x *UserAccessAsUserCF) Reset() {
 	*x = UserAccessAsUserCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[20]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1428,7 @@ func (x *UserAccessAsUserCF) String() string {
 func (*UserAccessAsUserCF) ProtoMessage() {}
 
 func (x *UserAccessAsUserCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[20]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1441,7 @@ func (x *UserAccessAsUserCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAccessAsUserCF.ProtoReflect.Descriptor instead.
 func (*UserAccessAsUserCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{20}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{21}
 }
 
 type ContainerScanningCF struct {
@@ -1399,7 +1459,7 @@ type ContainerScanningCF struct {
 
 func (x *ContainerScanningCF) Reset() {
 	*x = ContainerScanningCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[21]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1411,7 +1471,7 @@ func (x *ContainerScanningCF) String() string {
 func (*ContainerScanningCF) ProtoMessage() {}
 
 func (x *ContainerScanningCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[21]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1424,7 +1484,7 @@ func (x *ContainerScanningCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerScanningCF.ProtoReflect.Descriptor instead.
 func (*ContainerScanningCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{21}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ContainerScanningCF) GetVulnerabilityReport() *VulnerabilityReport {
@@ -1487,7 +1547,7 @@ type VulnerabilityReport struct {
 
 func (x *VulnerabilityReport) Reset() {
 	*x = VulnerabilityReport{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[22]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1499,7 +1559,7 @@ func (x *VulnerabilityReport) String() string {
 func (*VulnerabilityReport) ProtoMessage() {}
 
 func (x *VulnerabilityReport) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[22]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1512,7 +1572,7 @@ func (x *VulnerabilityReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VulnerabilityReport.ProtoReflect.Descriptor instead.
 func (*VulnerabilityReport) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{22}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *VulnerabilityReport) GetNamespaces() []string {
@@ -1548,7 +1608,7 @@ type ContainerScanningFilter struct {
 
 func (x *ContainerScanningFilter) Reset() {
 	*x = ContainerScanningFilter{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[23]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1560,7 +1620,7 @@ func (x *ContainerScanningFilter) String() string {
 func (*ContainerScanningFilter) ProtoMessage() {}
 
 func (x *ContainerScanningFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[23]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1573,7 +1633,7 @@ func (x *ContainerScanningFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerScanningFilter.ProtoReflect.Descriptor instead.
 func (*ContainerScanningFilter) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{23}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ContainerScanningFilter) GetNamespaces() []string {
@@ -1614,7 +1674,7 @@ type ResourceRequirements struct {
 
 func (x *ResourceRequirements) Reset() {
 	*x = ResourceRequirements{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[24]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1626,7 +1686,7 @@ func (x *ResourceRequirements) String() string {
 func (*ResourceRequirements) ProtoMessage() {}
 
 func (x *ResourceRequirements) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[24]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1639,7 +1699,7 @@ func (x *ResourceRequirements) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceRequirements.ProtoReflect.Descriptor instead.
 func (*ResourceRequirements) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{24}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ResourceRequirements) GetLimits() *Resource {
@@ -1666,7 +1726,7 @@ type TrivyK8SWrapperImage struct {
 
 func (x *TrivyK8SWrapperImage) Reset() {
 	*x = TrivyK8SWrapperImage{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[25]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1678,7 +1738,7 @@ func (x *TrivyK8SWrapperImage) String() string {
 func (*TrivyK8SWrapperImage) ProtoMessage() {}
 
 func (x *TrivyK8SWrapperImage) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[25]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1691,7 +1751,7 @@ func (x *TrivyK8SWrapperImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrivyK8SWrapperImage.ProtoReflect.Descriptor instead.
 func (*TrivyK8SWrapperImage) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{25}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *TrivyK8SWrapperImage) GetRepository() string {
@@ -1719,7 +1779,7 @@ type Resource struct {
 
 func (x *Resource) Reset() {
 	*x = Resource{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[26]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1731,7 +1791,7 @@ func (x *Resource) String() string {
 func (*Resource) ProtoMessage() {}
 
 func (x *Resource) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[26]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1744,7 +1804,7 @@ func (x *Resource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Resource.ProtoReflect.Descriptor instead.
 func (*Resource) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{26}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Resource) GetCpu() string {
@@ -1783,7 +1843,7 @@ type ConfigurationFile struct {
 
 func (x *ConfigurationFile) Reset() {
 	*x = ConfigurationFile{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[27]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1795,7 +1855,7 @@ func (x *ConfigurationFile) String() string {
 func (*ConfigurationFile) ProtoMessage() {}
 
 func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[27]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1808,7 +1868,7 @@ func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigurationFile.ProtoReflect.Descriptor instead.
 func (*ConfigurationFile) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{27}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ConfigurationFile) GetGitops() *GitopsCF {
@@ -1878,7 +1938,7 @@ type AgentConfiguration struct {
 
 func (x *AgentConfiguration) Reset() {
 	*x = AgentConfiguration{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[28]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1890,7 +1950,7 @@ func (x *AgentConfiguration) String() string {
 func (*AgentConfiguration) ProtoMessage() {}
 
 func (x *AgentConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[28]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1903,7 +1963,7 @@ func (x *AgentConfiguration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentConfiguration.ProtoReflect.Descriptor instead.
 func (*AgentConfiguration) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{28}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AgentConfiguration) GetGitops() *GitopsCF {
@@ -1985,7 +2045,7 @@ type GitLabWorkspacesProxy struct {
 
 func (x *GitLabWorkspacesProxy) Reset() {
 	*x = GitLabWorkspacesProxy{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[29]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1997,7 +2057,7 @@ func (x *GitLabWorkspacesProxy) String() string {
 func (*GitLabWorkspacesProxy) ProtoMessage() {}
 
 func (x *GitLabWorkspacesProxy) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[29]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2010,7 +2070,7 @@ func (x *GitLabWorkspacesProxy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitLabWorkspacesProxy.ProtoReflect.Descriptor instead.
 func (*GitLabWorkspacesProxy) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{29}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GitLabWorkspacesProxy) GetNamespace() string {
@@ -2030,7 +2090,7 @@ type WorkspaceNetworkPolicyEgress struct {
 
 func (x *WorkspaceNetworkPolicyEgress) Reset() {
 	*x = WorkspaceNetworkPolicyEgress{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[30]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2042,7 +2102,7 @@ func (x *WorkspaceNetworkPolicyEgress) String() string {
 func (*WorkspaceNetworkPolicyEgress) ProtoMessage() {}
 
 func (x *WorkspaceNetworkPolicyEgress) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[30]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2055,7 +2115,7 @@ func (x *WorkspaceNetworkPolicyEgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceNetworkPolicyEgress.ProtoReflect.Descriptor instead.
 func (*WorkspaceNetworkPolicyEgress) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{30}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *WorkspaceNetworkPolicyEgress) GetAllow() string {
@@ -2082,7 +2142,7 @@ type WorkspaceNetworkPolicy struct {
 
 func (x *WorkspaceNetworkPolicy) Reset() {
 	*x = WorkspaceNetworkPolicy{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[31]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2094,7 +2154,7 @@ func (x *WorkspaceNetworkPolicy) String() string {
 func (*WorkspaceNetworkPolicy) ProtoMessage() {}
 
 func (x *WorkspaceNetworkPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[31]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2107,7 +2167,7 @@ func (x *WorkspaceNetworkPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceNetworkPolicy.ProtoReflect.Descriptor instead.
 func (*WorkspaceNetworkPolicy) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{31}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *WorkspaceNetworkPolicy) GetEnabled() bool {
@@ -2134,7 +2194,7 @@ type WorkspaceImagePullSecret struct {
 
 func (x *WorkspaceImagePullSecret) Reset() {
 	*x = WorkspaceImagePullSecret{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[32]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2146,7 +2206,7 @@ func (x *WorkspaceImagePullSecret) String() string {
 func (*WorkspaceImagePullSecret) ProtoMessage() {}
 
 func (x *WorkspaceImagePullSecret) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[32]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2159,7 +2219,7 @@ func (x *WorkspaceImagePullSecret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceImagePullSecret.ProtoReflect.Descriptor instead.
 func (*WorkspaceImagePullSecret) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{32}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *WorkspaceImagePullSecret) GetName() string {
@@ -2202,7 +2262,7 @@ type RemoteDevelopmentCF struct {
 
 func (x *RemoteDevelopmentCF) Reset() {
 	*x = RemoteDevelopmentCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[33]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2214,7 +2274,7 @@ func (x *RemoteDevelopmentCF) String() string {
 func (*RemoteDevelopmentCF) ProtoMessage() {}
 
 func (x *RemoteDevelopmentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[33]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2227,7 +2287,7 @@ func (x *RemoteDevelopmentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDevelopmentCF.ProtoReflect.Descriptor instead.
 func (*RemoteDevelopmentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{33}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RemoteDevelopmentCF) GetEnabled() bool {
@@ -2366,7 +2426,7 @@ type FluxCF struct {
 
 func (x *FluxCF) Reset() {
 	*x = FluxCF{}
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[34]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2378,7 +2438,7 @@ func (x *FluxCF) String() string {
 func (*FluxCF) ProtoMessage() {}
 
 func (x *FluxCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[34]
+	mi := &file_pkg_agentcfg_agentcfg_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2391,7 +2451,7 @@ func (x *FluxCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FluxCF.ProtoReflect.Descriptor instead.
 func (*FluxCF) Descriptor() ([]byte, []int) {
-	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{34}
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *FluxCF) GetWebhookReceiverUrl() string {
@@ -2519,7 +2579,7 @@ var file_pkg_agentcfg_agentcfg_proto_rawDesc = []byte{
 	0x02, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x26, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61,
 	0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63, 0x66, 0x67, 0x2e, 0x43, 0x69,
 	0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x47, 0x72, 0x6f, 0x75, 0x70, 0x43, 0x46, 0x52, 0x06, 0x67,
-	0x72, 0x6f, 0x75, 0x70, 0x73, 0x22, 0xc4, 0x02, 0x0a, 0x11, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65,
+	0x72, 0x6f, 0x75, 0x70, 0x73, 0x22, 0xa3, 0x03, 0x0a, 0x11, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65,
 	0x73, 0x73, 0x50, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x43, 0x46, 0x12, 0x17, 0x0a, 0x02, 0x69,
 	0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x07, 0xba, 0x48, 0x04, 0x72, 0x02, 0x20, 0x01,
 	0x52, 0x02, 0x69, 0x64, 0x12, 0x2c, 0x0a, 0x11, 0x64, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x5f,
@@ -2539,28 +2599,43 @@ var file_pkg_agentcfg_agentcfg_proto_rawDesc = []byte{
 	0x6e, 0x73, 0x12, 0x38, 0x0a, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63, 0x74, 0x65, 0x64, 0x5f,
 	0x62, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e, 0x6c, 0x79, 0x18, 0x06, 0x20,
 	0x01, 0x28, 0x08, 0x52, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63, 0x74, 0x65, 0x64, 0x5f, 0x62,
-	0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e, 0x6c, 0x79, 0x22, 0xc2, 0x02, 0x0a,
-	0x0f, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x47, 0x72, 0x6f, 0x75, 0x70, 0x43, 0x46,
-	0x12, 0x17, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x07, 0xba, 0x48,
-	0x04, 0x72, 0x02, 0x20, 0x01, 0x52, 0x02, 0x69, 0x64, 0x12, 0x2c, 0x0a, 0x11, 0x64, 0x65, 0x66,
-	0x61, 0x75, 0x6c, 0x74, 0x5f, 0x6e, 0x61, 0x6d, 0x65, 0x73, 0x70, 0x61, 0x63, 0x65, 0x18, 0x02,
-	0x20, 0x01, 0x28, 0x09, 0x52, 0x11, 0x64, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x5f, 0x6e, 0x61,
-	0x6d, 0x65, 0x73, 0x70, 0x61, 0x63, 0x65, 0x12, 0x41, 0x0a, 0x09, 0x61, 0x63, 0x63, 0x65, 0x73,
-	0x73, 0x5f, 0x61, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x23, 0x2e, 0x67, 0x69, 0x74,
-	0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63,
-	0x66, 0x67, 0x2e, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x41, 0x73, 0x43, 0x46, 0x52,
-	0x09, 0x61, 0x63, 0x63, 0x65, 0x73, 0x73, 0x5f, 0x61, 0x73, 0x12, 0x30, 0x0a, 0x0c, 0x65, 0x6e,
-	0x76, 0x69, 0x72, 0x6f, 0x6e, 0x6d, 0x65, 0x6e, 0x74, 0x73, 0x18, 0x04, 0x20, 0x03, 0x28, 0x09,
-	0x42, 0x0c, 0xba, 0x48, 0x09, 0x92, 0x01, 0x06, 0x22, 0x04, 0x72, 0x02, 0x20, 0x01, 0x52, 0x0c,
-	0x65, 0x6e, 0x76, 0x69, 0x72, 0x6f, 0x6e, 0x6d, 0x65, 0x6e, 0x74, 0x73, 0x12, 0x39, 0x0a, 0x0b,
-	0x61, 0x6e, 0x6e, 0x6f, 0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x18, 0x05, 0x20, 0x01, 0x28,
-	0x0b, 0x32, 0x17, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f,
-	0x62, 0x75, 0x66, 0x2e, 0x53, 0x74, 0x72, 0x75, 0x63, 0x74, 0x52, 0x0b, 0x61, 0x6e, 0x6e, 0x6f,
-	0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x12, 0x38, 0x0a, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65,
-	0x63, 0x74, 0x65, 0x64, 0x5f, 0x62, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e,
-	0x6c, 0x79, 0x18, 0x06, 0x20, 0x01, 0x28, 0x08, 0x52, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63,
+	0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e, 0x6c, 0x79, 0x12, 0x5d, 0x0a, 0x13,
+	0x72, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65, 0x5f, 0x6d, 0x61, 0x6e, 0x61, 0x67, 0x65, 0x6d,
+	0x65, 0x6e, 0x74, 0x18, 0x07, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x2b, 0x2e, 0x67, 0x69, 0x74, 0x6c,
+	0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63, 0x66,
+	0x67, 0x2e, 0x52, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65, 0x4d, 0x61, 0x6e, 0x61, 0x67, 0x65,
+	0x6d, 0x65, 0x6e, 0x74, 0x43, 0x46, 0x52, 0x13, 0x72, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65,
+	0x5f, 0x6d, 0x61, 0x6e, 0x61, 0x67, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x22, 0xa1, 0x03, 0x0a, 0x0f,
+	0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x47, 0x72, 0x6f, 0x75, 0x70, 0x43, 0x46, 0x12,
+	0x17, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x42, 0x07, 0xba, 0x48, 0x04,
+	0x72, 0x02, 0x20, 0x01, 0x52, 0x02, 0x69, 0x64, 0x12, 0x2c, 0x0a, 0x11, 0x64, 0x65, 0x66, 0x61,
+	0x75, 0x6c, 0x74, 0x5f, 0x6e, 0x61, 0x6d, 0x65, 0x73, 0x70, 0x61, 0x63, 0x65, 0x18, 0x02, 0x20,
+	0x01, 0x28, 0x09, 0x52, 0x11, 0x64, 0x65, 0x66, 0x61, 0x75, 0x6c, 0x74, 0x5f, 0x6e, 0x61, 0x6d,
+	0x65, 0x73, 0x70, 0x61, 0x63, 0x65, 0x12, 0x41, 0x0a, 0x09, 0x61, 0x63, 0x63, 0x65, 0x73, 0x73,
+	0x5f, 0x61, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x23, 0x2e, 0x67, 0x69, 0x74, 0x6c,
+	0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63, 0x66,
+	0x67, 0x2e, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x41, 0x73, 0x43, 0x46, 0x52, 0x09,
+	0x61, 0x63, 0x63, 0x65, 0x73, 0x73, 0x5f, 0x61, 0x73, 0x12, 0x30, 0x0a, 0x0c, 0x65, 0x6e, 0x76,
+	0x69, 0x72, 0x6f, 0x6e, 0x6d, 0x65, 0x6e, 0x74, 0x73, 0x18, 0x04, 0x20, 0x03, 0x28, 0x09, 0x42,
+	0x0c, 0xba, 0x48, 0x09, 0x92, 0x01, 0x06, 0x22, 0x04, 0x72, 0x02, 0x20, 0x01, 0x52, 0x0c, 0x65,
+	0x6e, 0x76, 0x69, 0x72, 0x6f, 0x6e, 0x6d, 0x65, 0x6e, 0x74, 0x73, 0x12, 0x39, 0x0a, 0x0b, 0x61,
+	0x6e, 0x6e, 0x6f, 0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x18, 0x05, 0x20, 0x01, 0x28, 0x0b,
+	0x32, 0x17, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62,
+	0x75, 0x66, 0x2e, 0x53, 0x74, 0x72, 0x75, 0x63, 0x74, 0x52, 0x0b, 0x61, 0x6e, 0x6e, 0x6f, 0x74,
+	0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x12, 0x38, 0x0a, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63,
 	0x74, 0x65, 0x64, 0x5f, 0x62, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e, 0x6c,
-	0x79, 0x22, 0xf5, 0x01, 0x0a, 0x0c, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x41, 0x73,
+	0x79, 0x18, 0x06, 0x20, 0x01, 0x28, 0x08, 0x52, 0x17, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63, 0x74,
+	0x65, 0x64, 0x5f, 0x62, 0x72, 0x61, 0x6e, 0x63, 0x68, 0x65, 0x73, 0x5f, 0x6f, 0x6e, 0x6c, 0x79,
+	0x12, 0x5d, 0x0a, 0x13, 0x72, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65, 0x5f, 0x6d, 0x61, 0x6e,
+	0x61, 0x67, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x18, 0x07, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x2b, 0x2e,
+	0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x2e, 0x61, 0x67, 0x65,
+	0x6e, 0x74, 0x63, 0x66, 0x67, 0x2e, 0x52, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65, 0x4d, 0x61,
+	0x6e, 0x61, 0x67, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x43, 0x46, 0x52, 0x13, 0x72, 0x65, 0x73, 0x6f,
+	0x75, 0x72, 0x63, 0x65, 0x5f, 0x6d, 0x61, 0x6e, 0x61, 0x67, 0x65, 0x6d, 0x65, 0x6e, 0x74, 0x22,
+	0x30, 0x0a, 0x14, 0x52, 0x65, 0x73, 0x6f, 0x75, 0x72, 0x63, 0x65, 0x4d, 0x61, 0x6e, 0x61, 0x67,
+	0x65, 0x6d, 0x65, 0x6e, 0x74, 0x43, 0x46, 0x12, 0x18, 0x0a, 0x07, 0x65, 0x6e, 0x61, 0x62, 0x6c,
+	0x65, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x08, 0x52, 0x07, 0x65, 0x6e, 0x61, 0x62, 0x6c, 0x65,
+	0x64, 0x22, 0xf5, 0x01, 0x0a, 0x0c, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65, 0x73, 0x73, 0x41, 0x73,
 	0x43, 0x46, 0x12, 0x40, 0x0a, 0x05, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x18, 0x01, 0x20, 0x01, 0x28,
 	0x0b, 0x32, 0x28, 0x2e, 0x67, 0x69, 0x74, 0x6c, 0x61, 0x62, 0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74,
 	0x2e, 0x61, 0x67, 0x65, 0x6e, 0x74, 0x63, 0x66, 0x67, 0x2e, 0x43, 0x69, 0x41, 0x63, 0x63, 0x65,
@@ -2946,7 +3021,7 @@ func file_pkg_agentcfg_agentcfg_proto_rawDescGZIP() []byte {
 }
 
 var file_pkg_agentcfg_agentcfg_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_pkg_agentcfg_agentcfg_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_pkg_agentcfg_agentcfg_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_pkg_agentcfg_agentcfg_proto_goTypes = []any{
 	(LogLevelEnum)(0),                    // 0: gitlab.agent.agentcfg.log_level_enum
 	(*PathCF)(nil),                       // 1: gitlab.agent.agentcfg.PathCF
@@ -2959,40 +3034,41 @@ var file_pkg_agentcfg_agentcfg_proto_goTypes = []any{
 	(*CiAccessCF)(nil),                   // 8: gitlab.agent.agentcfg.CiAccessCF
 	(*CiAccessProjectCF)(nil),            // 9: gitlab.agent.agentcfg.CiAccessProjectCF
 	(*CiAccessGroupCF)(nil),              // 10: gitlab.agent.agentcfg.CiAccessGroupCF
-	(*CiAccessAsCF)(nil),                 // 11: gitlab.agent.agentcfg.CiAccessAsCF
-	(*CiAccessAsAgentCF)(nil),            // 12: gitlab.agent.agentcfg.CiAccessAsAgentCF
-	(*CiAccessAsCiJobCF)(nil),            // 13: gitlab.agent.agentcfg.CiAccessAsCiJobCF
-	(*CiAccessAsImpersonateCF)(nil),      // 14: gitlab.agent.agentcfg.CiAccessAsImpersonateCF
-	(*ExtraKeyValCF)(nil),                // 15: gitlab.agent.agentcfg.ExtraKeyValCF
-	(*UserAccessCF)(nil),                 // 16: gitlab.agent.agentcfg.UserAccessCF
-	(*UserAccessProjectCF)(nil),          // 17: gitlab.agent.agentcfg.UserAccessProjectCF
-	(*UserAccessGroupCF)(nil),            // 18: gitlab.agent.agentcfg.UserAccessGroupCF
-	(*UserAccessAsCF)(nil),               // 19: gitlab.agent.agentcfg.UserAccessAsCF
-	(*UserAccessAsAgentCF)(nil),          // 20: gitlab.agent.agentcfg.UserAccessAsAgentCF
-	(*UserAccessAsUserCF)(nil),           // 21: gitlab.agent.agentcfg.UserAccessAsUserCF
-	(*ContainerScanningCF)(nil),          // 22: gitlab.agent.agentcfg.ContainerScanningCF
-	(*VulnerabilityReport)(nil),          // 23: gitlab.agent.agentcfg.VulnerabilityReport
-	(*ContainerScanningFilter)(nil),      // 24: gitlab.agent.agentcfg.ContainerScanningFilter
-	(*ResourceRequirements)(nil),         // 25: gitlab.agent.agentcfg.ResourceRequirements
-	(*TrivyK8SWrapperImage)(nil),         // 26: gitlab.agent.agentcfg.TrivyK8sWrapperImage
-	(*Resource)(nil),                     // 27: gitlab.agent.agentcfg.Resource
-	(*ConfigurationFile)(nil),            // 28: gitlab.agent.agentcfg.ConfigurationFile
-	(*AgentConfiguration)(nil),           // 29: gitlab.agent.agentcfg.AgentConfiguration
-	(*GitLabWorkspacesProxy)(nil),        // 30: gitlab.agent.agentcfg.GitLabWorkspacesProxy
-	(*WorkspaceNetworkPolicyEgress)(nil), // 31: gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
-	(*WorkspaceNetworkPolicy)(nil),       // 32: gitlab.agent.agentcfg.WorkspaceNetworkPolicy
-	(*WorkspaceImagePullSecret)(nil),     // 33: gitlab.agent.agentcfg.WorkspaceImagePullSecret
-	(*RemoteDevelopmentCF)(nil),          // 34: gitlab.agent.agentcfg.RemoteDevelopmentCF
-	(*FluxCF)(nil),                       // 35: gitlab.agent.agentcfg.FluxCF
-	nil,                                  // 36: gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
-	nil,                                  // 37: gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
-	(*durationpb.Duration)(nil),          // 38: google.protobuf.Duration
-	(*structpb.Struct)(nil),              // 39: google.protobuf.Struct
+	(*ResourceManagementCF)(nil),         // 11: gitlab.agent.agentcfg.ResourceManagementCF
+	(*CiAccessAsCF)(nil),                 // 12: gitlab.agent.agentcfg.CiAccessAsCF
+	(*CiAccessAsAgentCF)(nil),            // 13: gitlab.agent.agentcfg.CiAccessAsAgentCF
+	(*CiAccessAsCiJobCF)(nil),            // 14: gitlab.agent.agentcfg.CiAccessAsCiJobCF
+	(*CiAccessAsImpersonateCF)(nil),      // 15: gitlab.agent.agentcfg.CiAccessAsImpersonateCF
+	(*ExtraKeyValCF)(nil),                // 16: gitlab.agent.agentcfg.ExtraKeyValCF
+	(*UserAccessCF)(nil),                 // 17: gitlab.agent.agentcfg.UserAccessCF
+	(*UserAccessProjectCF)(nil),          // 18: gitlab.agent.agentcfg.UserAccessProjectCF
+	(*UserAccessGroupCF)(nil),            // 19: gitlab.agent.agentcfg.UserAccessGroupCF
+	(*UserAccessAsCF)(nil),               // 20: gitlab.agent.agentcfg.UserAccessAsCF
+	(*UserAccessAsAgentCF)(nil),          // 21: gitlab.agent.agentcfg.UserAccessAsAgentCF
+	(*UserAccessAsUserCF)(nil),           // 22: gitlab.agent.agentcfg.UserAccessAsUserCF
+	(*ContainerScanningCF)(nil),          // 23: gitlab.agent.agentcfg.ContainerScanningCF
+	(*VulnerabilityReport)(nil),          // 24: gitlab.agent.agentcfg.VulnerabilityReport
+	(*ContainerScanningFilter)(nil),      // 25: gitlab.agent.agentcfg.ContainerScanningFilter
+	(*ResourceRequirements)(nil),         // 26: gitlab.agent.agentcfg.ResourceRequirements
+	(*TrivyK8SWrapperImage)(nil),         // 27: gitlab.agent.agentcfg.TrivyK8sWrapperImage
+	(*Resource)(nil),                     // 28: gitlab.agent.agentcfg.Resource
+	(*ConfigurationFile)(nil),            // 29: gitlab.agent.agentcfg.ConfigurationFile
+	(*AgentConfiguration)(nil),           // 30: gitlab.agent.agentcfg.AgentConfiguration
+	(*GitLabWorkspacesProxy)(nil),        // 31: gitlab.agent.agentcfg.GitLabWorkspacesProxy
+	(*WorkspaceNetworkPolicyEgress)(nil), // 32: gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
+	(*WorkspaceNetworkPolicy)(nil),       // 33: gitlab.agent.agentcfg.WorkspaceNetworkPolicy
+	(*WorkspaceImagePullSecret)(nil),     // 34: gitlab.agent.agentcfg.WorkspaceImagePullSecret
+	(*RemoteDevelopmentCF)(nil),          // 35: gitlab.agent.agentcfg.RemoteDevelopmentCF
+	(*FluxCF)(nil),                       // 36: gitlab.agent.agentcfg.FluxCF
+	nil,                                  // 37: gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
+	nil,                                  // 38: gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
+	(*durationpb.Duration)(nil),          // 39: google.protobuf.Duration
+	(*structpb.Struct)(nil),              // 40: google.protobuf.Struct
 }
 var file_pkg_agentcfg_agentcfg_proto_depIdxs = []int32{
 	1,  // 0: gitlab.agent.agentcfg.ManifestProjectCF.paths:type_name -> gitlab.agent.agentcfg.PathCF
-	38, // 1: gitlab.agent.agentcfg.ManifestProjectCF.reconcile_timeout:type_name -> google.protobuf.Duration
-	38, // 2: gitlab.agent.agentcfg.ManifestProjectCF.prune_timeout:type_name -> google.protobuf.Duration
+	39, // 1: gitlab.agent.agentcfg.ManifestProjectCF.reconcile_timeout:type_name -> google.protobuf.Duration
+	39, // 2: gitlab.agent.agentcfg.ManifestProjectCF.prune_timeout:type_name -> google.protobuf.Duration
 	3,  // 3: gitlab.agent.agentcfg.ManifestProjectCF.ref:type_name -> gitlab.agent.agentcfg.GitRefCF
 	2,  // 4: gitlab.agent.agentcfg.GitopsCF.manifest_projects:type_name -> gitlab.agent.agentcfg.ManifestProjectCF
 	6,  // 5: gitlab.agent.agentcfg.ObservabilityCF.logging:type_name -> gitlab.agent.agentcfg.LoggingCF
@@ -3001,52 +3077,54 @@ var file_pkg_agentcfg_agentcfg_proto_depIdxs = []int32{
 	0,  // 8: gitlab.agent.agentcfg.LoggingCF.grpc_level:type_name -> gitlab.agent.agentcfg.log_level_enum
 	9,  // 9: gitlab.agent.agentcfg.CiAccessCF.projects:type_name -> gitlab.agent.agentcfg.CiAccessProjectCF
 	10, // 10: gitlab.agent.agentcfg.CiAccessCF.groups:type_name -> gitlab.agent.agentcfg.CiAccessGroupCF
-	11, // 11: gitlab.agent.agentcfg.CiAccessProjectCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	39, // 12: gitlab.agent.agentcfg.CiAccessProjectCF.annotations:type_name -> google.protobuf.Struct
-	11, // 13: gitlab.agent.agentcfg.CiAccessGroupCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	39, // 14: gitlab.agent.agentcfg.CiAccessGroupCF.annotations:type_name -> google.protobuf.Struct
-	12, // 15: gitlab.agent.agentcfg.CiAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.CiAccessAsAgentCF
-	14, // 16: gitlab.agent.agentcfg.CiAccessAsCF.impersonate:type_name -> gitlab.agent.agentcfg.CiAccessAsImpersonateCF
-	13, // 17: gitlab.agent.agentcfg.CiAccessAsCF.ci_job:type_name -> gitlab.agent.agentcfg.CiAccessAsCiJobCF
-	15, // 18: gitlab.agent.agentcfg.CiAccessAsImpersonateCF.extra:type_name -> gitlab.agent.agentcfg.ExtraKeyValCF
-	19, // 19: gitlab.agent.agentcfg.UserAccessCF.access_as:type_name -> gitlab.agent.agentcfg.UserAccessAsCF
-	17, // 20: gitlab.agent.agentcfg.UserAccessCF.projects:type_name -> gitlab.agent.agentcfg.UserAccessProjectCF
-	18, // 21: gitlab.agent.agentcfg.UserAccessCF.groups:type_name -> gitlab.agent.agentcfg.UserAccessGroupCF
-	20, // 22: gitlab.agent.agentcfg.UserAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.UserAccessAsAgentCF
-	21, // 23: gitlab.agent.agentcfg.UserAccessAsCF.user:type_name -> gitlab.agent.agentcfg.UserAccessAsUserCF
-	23, // 24: gitlab.agent.agentcfg.ContainerScanningCF.vulnerability_report:type_name -> gitlab.agent.agentcfg.VulnerabilityReport
-	25, // 25: gitlab.agent.agentcfg.ContainerScanningCF.resource_requirements:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	26, // 26: gitlab.agent.agentcfg.ContainerScanningCF.trivy_k8s_wrapper_image:type_name -> gitlab.agent.agentcfg.TrivyK8sWrapperImage
-	38, // 27: gitlab.agent.agentcfg.ContainerScanningCF.scanner_timeout:type_name -> google.protobuf.Duration
-	24, // 28: gitlab.agent.agentcfg.VulnerabilityReport.filters:type_name -> gitlab.agent.agentcfg.ContainerScanningFilter
-	27, // 29: gitlab.agent.agentcfg.ResourceRequirements.limits:type_name -> gitlab.agent.agentcfg.Resource
-	27, // 30: gitlab.agent.agentcfg.ResourceRequirements.requests:type_name -> gitlab.agent.agentcfg.Resource
-	4,  // 31: gitlab.agent.agentcfg.ConfigurationFile.gitops:type_name -> gitlab.agent.agentcfg.GitopsCF
-	5,  // 32: gitlab.agent.agentcfg.ConfigurationFile.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
-	8,  // 33: gitlab.agent.agentcfg.ConfigurationFile.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
-	22, // 34: gitlab.agent.agentcfg.ConfigurationFile.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
-	16, // 35: gitlab.agent.agentcfg.ConfigurationFile.user_access:type_name -> gitlab.agent.agentcfg.UserAccessCF
-	34, // 36: gitlab.agent.agentcfg.ConfigurationFile.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
-	35, // 37: gitlab.agent.agentcfg.ConfigurationFile.flux:type_name -> gitlab.agent.agentcfg.FluxCF
-	4,  // 38: gitlab.agent.agentcfg.AgentConfiguration.gitops:type_name -> gitlab.agent.agentcfg.GitopsCF
-	5,  // 39: gitlab.agent.agentcfg.AgentConfiguration.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
-	8,  // 40: gitlab.agent.agentcfg.AgentConfiguration.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
-	22, // 41: gitlab.agent.agentcfg.AgentConfiguration.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
-	34, // 42: gitlab.agent.agentcfg.AgentConfiguration.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
-	35, // 43: gitlab.agent.agentcfg.AgentConfiguration.flux:type_name -> gitlab.agent.agentcfg.FluxCF
-	31, // 44: gitlab.agent.agentcfg.WorkspaceNetworkPolicy.egress:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
-	30, // 45: gitlab.agent.agentcfg.RemoteDevelopmentCF.gitlab_workspaces_proxy:type_name -> gitlab.agent.agentcfg.GitLabWorkspacesProxy
-	32, // 46: gitlab.agent.agentcfg.RemoteDevelopmentCF.network_policy:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicy
-	25, // 47: gitlab.agent.agentcfg.RemoteDevelopmentCF.default_resources_per_workspace_container:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	25, // 48: gitlab.agent.agentcfg.RemoteDevelopmentCF.max_resources_per_workspace:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	33, // 49: gitlab.agent.agentcfg.RemoteDevelopmentCF.image_pull_secrets:type_name -> gitlab.agent.agentcfg.WorkspaceImagePullSecret
-	36, // 50: gitlab.agent.agentcfg.RemoteDevelopmentCF.annotations:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
-	37, // 51: gitlab.agent.agentcfg.RemoteDevelopmentCF.labels:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
-	52, // [52:52] is the sub-list for method output_type
-	52, // [52:52] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	12, // 11: gitlab.agent.agentcfg.CiAccessProjectCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	40, // 12: gitlab.agent.agentcfg.CiAccessProjectCF.annotations:type_name -> google.protobuf.Struct
+	11, // 13: gitlab.agent.agentcfg.CiAccessProjectCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
+	12, // 14: gitlab.agent.agentcfg.CiAccessGroupCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	40, // 15: gitlab.agent.agentcfg.CiAccessGroupCF.annotations:type_name -> google.protobuf.Struct
+	11, // 16: gitlab.agent.agentcfg.CiAccessGroupCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
+	13, // 17: gitlab.agent.agentcfg.CiAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.CiAccessAsAgentCF
+	15, // 18: gitlab.agent.agentcfg.CiAccessAsCF.impersonate:type_name -> gitlab.agent.agentcfg.CiAccessAsImpersonateCF
+	14, // 19: gitlab.agent.agentcfg.CiAccessAsCF.ci_job:type_name -> gitlab.agent.agentcfg.CiAccessAsCiJobCF
+	16, // 20: gitlab.agent.agentcfg.CiAccessAsImpersonateCF.extra:type_name -> gitlab.agent.agentcfg.ExtraKeyValCF
+	20, // 21: gitlab.agent.agentcfg.UserAccessCF.access_as:type_name -> gitlab.agent.agentcfg.UserAccessAsCF
+	18, // 22: gitlab.agent.agentcfg.UserAccessCF.projects:type_name -> gitlab.agent.agentcfg.UserAccessProjectCF
+	19, // 23: gitlab.agent.agentcfg.UserAccessCF.groups:type_name -> gitlab.agent.agentcfg.UserAccessGroupCF
+	21, // 24: gitlab.agent.agentcfg.UserAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.UserAccessAsAgentCF
+	22, // 25: gitlab.agent.agentcfg.UserAccessAsCF.user:type_name -> gitlab.agent.agentcfg.UserAccessAsUserCF
+	24, // 26: gitlab.agent.agentcfg.ContainerScanningCF.vulnerability_report:type_name -> gitlab.agent.agentcfg.VulnerabilityReport
+	26, // 27: gitlab.agent.agentcfg.ContainerScanningCF.resource_requirements:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	27, // 28: gitlab.agent.agentcfg.ContainerScanningCF.trivy_k8s_wrapper_image:type_name -> gitlab.agent.agentcfg.TrivyK8sWrapperImage
+	39, // 29: gitlab.agent.agentcfg.ContainerScanningCF.scanner_timeout:type_name -> google.protobuf.Duration
+	25, // 30: gitlab.agent.agentcfg.VulnerabilityReport.filters:type_name -> gitlab.agent.agentcfg.ContainerScanningFilter
+	28, // 31: gitlab.agent.agentcfg.ResourceRequirements.limits:type_name -> gitlab.agent.agentcfg.Resource
+	28, // 32: gitlab.agent.agentcfg.ResourceRequirements.requests:type_name -> gitlab.agent.agentcfg.Resource
+	4,  // 33: gitlab.agent.agentcfg.ConfigurationFile.gitops:type_name -> gitlab.agent.agentcfg.GitopsCF
+	5,  // 34: gitlab.agent.agentcfg.ConfigurationFile.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
+	8,  // 35: gitlab.agent.agentcfg.ConfigurationFile.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
+	23, // 36: gitlab.agent.agentcfg.ConfigurationFile.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
+	17, // 37: gitlab.agent.agentcfg.ConfigurationFile.user_access:type_name -> gitlab.agent.agentcfg.UserAccessCF
+	35, // 38: gitlab.agent.agentcfg.ConfigurationFile.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
+	36, // 39: gitlab.agent.agentcfg.ConfigurationFile.flux:type_name -> gitlab.agent.agentcfg.FluxCF
+	4,  // 40: gitlab.agent.agentcfg.AgentConfiguration.gitops:type_name -> gitlab.agent.agentcfg.GitopsCF
+	5,  // 41: gitlab.agent.agentcfg.AgentConfiguration.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
+	8,  // 42: gitlab.agent.agentcfg.AgentConfiguration.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
+	23, // 43: gitlab.agent.agentcfg.AgentConfiguration.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
+	35, // 44: gitlab.agent.agentcfg.AgentConfiguration.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
+	36, // 45: gitlab.agent.agentcfg.AgentConfiguration.flux:type_name -> gitlab.agent.agentcfg.FluxCF
+	32, // 46: gitlab.agent.agentcfg.WorkspaceNetworkPolicy.egress:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
+	31, // 47: gitlab.agent.agentcfg.RemoteDevelopmentCF.gitlab_workspaces_proxy:type_name -> gitlab.agent.agentcfg.GitLabWorkspacesProxy
+	33, // 48: gitlab.agent.agentcfg.RemoteDevelopmentCF.network_policy:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicy
+	26, // 49: gitlab.agent.agentcfg.RemoteDevelopmentCF.default_resources_per_workspace_container:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	26, // 50: gitlab.agent.agentcfg.RemoteDevelopmentCF.max_resources_per_workspace:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	34, // 51: gitlab.agent.agentcfg.RemoteDevelopmentCF.image_pull_secrets:type_name -> gitlab.agent.agentcfg.WorkspaceImagePullSecret
+	37, // 52: gitlab.agent.agentcfg.RemoteDevelopmentCF.annotations:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
+	38, // 53: gitlab.agent.agentcfg.RemoteDevelopmentCF.labels:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
+	54, // [54:54] is the sub-list for method output_type
+	54, // [54:54] is the sub-list for method input_type
+	54, // [54:54] is the sub-list for extension type_name
+	54, // [54:54] is the sub-list for extension extendee
+	0,  // [0:54] is the sub-list for field type_name
 }
 
 func init() { file_pkg_agentcfg_agentcfg_proto_init() }
@@ -3063,26 +3141,26 @@ func file_pkg_agentcfg_agentcfg_proto_init() {
 		(*GitRefCF_Commit)(nil),
 	}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[5].OneofWrappers = []any{}
-	file_pkg_agentcfg_agentcfg_proto_msgTypes[10].OneofWrappers = []any{
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[11].OneofWrappers = []any{
 		(*CiAccessAsCF_Agent)(nil),
 		(*CiAccessAsCF_Impersonate)(nil),
 		(*CiAccessAsCF_CiJob)(nil),
 	}
-	file_pkg_agentcfg_agentcfg_proto_msgTypes[18].OneofWrappers = []any{
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[19].OneofWrappers = []any{
 		(*UserAccessAsCF_Agent)(nil),
 		(*UserAccessAsCF_User)(nil),
 	}
-	file_pkg_agentcfg_agentcfg_proto_msgTypes[21].OneofWrappers = []any{}
-	file_pkg_agentcfg_agentcfg_proto_msgTypes[31].OneofWrappers = []any{}
-	file_pkg_agentcfg_agentcfg_proto_msgTypes[33].OneofWrappers = []any{}
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[22].OneofWrappers = []any{}
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[32].OneofWrappers = []any{}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[34].OneofWrappers = []any{}
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[35].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_pkg_agentcfg_agentcfg_proto_rawDesc,
 			NumEnums:      1,
-			NumMessages:   37,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

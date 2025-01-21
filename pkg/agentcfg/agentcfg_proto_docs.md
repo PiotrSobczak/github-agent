@@ -29,6 +29,7 @@
     - [RemoteDevelopmentCF.AnnotationsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry)
     - [RemoteDevelopmentCF.LabelsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry)
     - [Resource](#gitlab-agent-agentcfg-Resource)
+    - [ResourceManagementCF](#gitlab-agent-agentcfg-ResourceManagementCF)
     - [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements)
     - [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage)
     - [UserAccessAsAgentCF](#gitlab-agent-agentcfg-UserAccessAsAgentCF)
@@ -167,6 +168,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | environments | [string](#string) | repeated |  |
 | annotations | [google.protobuf.Struct](#google-protobuf-Struct) |  |  |
 | protected_branches_only | [bool](#bool) |  |  |
+| resource_management | [ResourceManagementCF](#gitlab-agent-agentcfg-ResourceManagementCF) |  |  |
 
 
 
@@ -187,6 +189,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | environments | [string](#string) | repeated |  |
 | annotations | [google.protobuf.Struct](#google-protobuf-Struct) |  |  |
 | protected_branches_only | [bool](#bool) |  |  |
+| resource_management | [ResourceManagementCF](#gitlab-agent-agentcfg-ResourceManagementCF) |  |  |
 
 
 
@@ -501,6 +504,21 @@ Note that we use integers instead of duration fields for time values, to match t
 | cpu | [string](#string) |  |  |
 | memory | [string](#string) |  |  |
 | ephemeral_storage | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-ResourceManagementCF"></a>
+
+### ResourceManagementCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| enabled | [bool](#bool) |  |  |
 
 
 
