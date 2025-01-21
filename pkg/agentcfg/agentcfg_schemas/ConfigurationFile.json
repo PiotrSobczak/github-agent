@@ -173,6 +173,10 @@
                 },
                 "protected_branches_only": {
                     "type": "boolean"
+                },
+                "resource_management": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.ResourceManagementCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
@@ -202,6 +206,10 @@
                 },
                 "protected_branches_only": {
                     "type": "boolean"
+                },
+                "resource_management": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.ResourceManagementCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
@@ -591,6 +599,15 @@
                 },
                 "ephemeral_storage": {
                     "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.agentcfg.ResourceManagementCF": {
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,
