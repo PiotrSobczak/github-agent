@@ -242,6 +242,9 @@
                 },
                 "report_max_size": {
                     "type": "string"
+                },
+                "delete_report_artifact": {
+                    "type": "boolean"
                 }
             },
             "additionalProperties": false,

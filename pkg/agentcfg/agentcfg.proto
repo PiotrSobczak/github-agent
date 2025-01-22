@@ -214,6 +214,9 @@ message ContainerScanningCF {
   google.protobuf.Duration scanner_timeout = 6 [json_name = "scanner_timeout"];
   // The maximum size of the generated Trivy Report, in bytes
   uint64 report_max_size = 7 [json_name = "report_max_size"];
+  // Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan.
+  // Defaults to true
+  optional bool delete_report_artifact = 8 [json_name = "delete_report_artifact"];
 }
 
 message VulnerabilityReport {
