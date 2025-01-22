@@ -81,8 +81,8 @@ func (r *fluxReconciliationRunner) run(ctx context.Context, cfg *agentcfg.FluxCF
 
 func (m *module) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
 	prototool.NotNil(&cfg.Flux)
-	prototool.String(&cfg.Flux.WebhookReceiverUrl, defaultServiceAPIBaseURL)
-	prototool.BoolPtr(&cfg.Flux.Enabled, true)
+	prototool.DefaultVal(&cfg.Flux.WebhookReceiverUrl, defaultServiceAPIBaseURL)
+	prototool.DefaultValPtr(&cfg.Flux.Enabled, true)
 	return nil
 }
 

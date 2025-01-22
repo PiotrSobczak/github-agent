@@ -92,31 +92,31 @@ func ApplyDefaultsToKASConfigurationFile(cfg *kascfg.ConfigurationFile) {
 
 func defaultAPI(api *kascfg.ApiCF) {
 	prototool.NotNil(&api.Listen)
-	prototool.StringPtr(&api.Listen.Network, defaultAPIListenNetwork)
-	prototool.String(&api.Listen.Address, defaultAPIListenAddress)
+	prototool.DefaultValPtr(&api.Listen.Network, defaultAPIListenNetwork)
+	prototool.DefaultVal(&api.Listen.Address, defaultAPIListenAddress)
 	prototool.Duration(&api.Listen.MaxConnectionAge, defaultAPIListenMaxConnectionAge)
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
 }
 
 func defaultPrivateAPI(api *kascfg.PrivateApiCF) {
 	prototool.NotNil(&api.Listen)
-	prototool.StringPtr(&api.Listen.Network, defaultPrivateAPIListenNetwork)
-	prototool.String(&api.Listen.Address, defaultPrivateAPIListenAddress)
+	prototool.DefaultValPtr(&api.Listen.Network, defaultPrivateAPIListenNetwork)
+	prototool.DefaultVal(&api.Listen.Address, defaultPrivateAPIListenAddress)
 	prototool.Duration(&api.Listen.MaxConnectionAge, defaultPrivateAPIListenMaxConnectionAge)
 	prototool.Duration(&api.Listen.ListenGracePeriod, defaultListenGracePeriod)
 }
 
 func defaultGitLab(g *kascfg.GitLabCF) {
 	prototool.NotNil(&g.ApiRateLimit)
-	prototool.Float64(&g.ApiRateLimit.RefillRatePerSecond, defaultGitLabAPIRateLimitRefillRate)
-	prototool.Uint32(&g.ApiRateLimit.BucketSize, defaultGitLabAPIRateLimitBucketSize)
+	prototool.DefaultVal(&g.ApiRateLimit.RefillRatePerSecond, defaultGitLabAPIRateLimitRefillRate)
+	prototool.DefaultVal(&g.ApiRateLimit.BucketSize, defaultGitLabAPIRateLimitBucketSize)
 }
 
 func defaultAgent(a *kascfg.AgentCF) {
 	prototool.NotNil(&a.Listen)
-	prototool.StringPtr(&a.Listen.Network, defaultAgentListenNetwork)
-	prototool.String(&a.Listen.Address, defaultAgentListenAddress)
-	prototool.Uint32(&a.Listen.ConnectionsPerTokenPerMinute, defaultAgentListenConnectionsPerTokenPerMinute)
+	prototool.DefaultValPtr(&a.Listen.Network, defaultAgentListenNetwork)
+	prototool.DefaultVal(&a.Listen.Address, defaultAgentListenAddress)
+	prototool.DefaultVal(&a.Listen.ConnectionsPerTokenPerMinute, defaultAgentListenConnectionsPerTokenPerMinute)
 	prototool.Duration(&a.Listen.MaxConnectionAge, defaultAgentListenMaxConnectionAge)
 	prototool.Duration(&a.Listen.ListenGracePeriod, defaultListenGracePeriod)
 
@@ -129,17 +129,17 @@ func defaultAgent(a *kascfg.AgentCF) {
 
 func defaultGitaly(g *kascfg.GitalyCF) {
 	prototool.NotNil(&g.GlobalApiRateLimit)
-	prototool.Float64(&g.GlobalApiRateLimit.RefillRatePerSecond, defaultGitalyGlobalAPIRefillRate)
-	prototool.Uint32(&g.GlobalApiRateLimit.BucketSize, defaultGitalyGlobalAPIBucketSize)
+	prototool.DefaultVal(&g.GlobalApiRateLimit.RefillRatePerSecond, defaultGitalyGlobalAPIRefillRate)
+	prototool.DefaultVal(&g.GlobalApiRateLimit.BucketSize, defaultGitalyGlobalAPIBucketSize)
 
 	prototool.NotNil(&g.PerServerApiRateLimit)
-	prototool.Float64(&g.PerServerApiRateLimit.RefillRatePerSecond, defaultGitalyPerServerAPIRate)
-	prototool.Uint32(&g.PerServerApiRateLimit.BucketSize, defaultGitalyPerServerAPIBucketSize)
+	prototool.DefaultVal(&g.PerServerApiRateLimit.RefillRatePerSecond, defaultGitalyPerServerAPIRate)
+	prototool.DefaultVal(&g.PerServerApiRateLimit.BucketSize, defaultGitalyPerServerAPIBucketSize)
 }
 
 func defaultRedis(r *kascfg.RedisCF) {
 	prototool.Duration(&r.DialTimeout, defaultRedisDialTimeout)
 	prototool.Duration(&r.WriteTimeout, defaultRedisWriteTimeout)
-	prototool.String(&r.KeyPrefix, defaultRedisKeyPrefix)
-	prototool.String(&r.Network, defaultRedisNetwork)
+	prototool.DefaultVal(&r.KeyPrefix, defaultRedisKeyPrefix)
+	prototool.DefaultVal(&r.Network, defaultRedisNetwork)
 }

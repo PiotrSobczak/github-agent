@@ -18,50 +18,27 @@ func NotNil(field any) {
 	vValue.Set(reflect.New(vValue.Type().Elem()))
 }
 
+func DefaultVal[V comparable](v *V, defaultValue V) {
+	var zero V
+	if *v == zero {
+		*v = defaultValue
+	}
+}
+
+func DefaultValPtr[V any](v **V, defaultValue V) {
+	if *v == nil {
+		*v = &defaultValue
+	}
+}
+
+func DefaultSlice[V any](v *[]V, defaultValue []V) {
+	if len(*v) == 0 {
+		*v = defaultValue
+	}
+}
+
 func Duration(d **durationpb.Duration, defaultValue time.Duration) {
 	if *d == nil {
 		*d = durationpb.New(defaultValue)
-	}
-}
-
-func String(s *string, defaultValue string) {
-	if *s == "" {
-		*s = defaultValue
-	}
-}
-
-func StringPtr(s **string, defaultValue string) {
-	if *s == nil {
-		*s = &defaultValue
-	}
-}
-
-func StringSlice(s *[]string, defaultValue []string) {
-	if len(*s) == 0 {
-		*s = defaultValue
-	}
-}
-
-func Float64(s *float64, defaultValue float64) {
-	if *s == 0 {
-		*s = defaultValue
-	}
-}
-
-func Uint32(d *uint32, defaultValue uint32) {
-	if *d == 0 {
-		*d = defaultValue
-	}
-}
-
-func Uint64(d *uint64, defaultValue uint64) {
-	if *d == 0 {
-		*d = defaultValue
-	}
-}
-
-func BoolPtr(b **bool, defaultValue bool) {
-	if *b == nil {
-		*b = &defaultValue
 	}
 }

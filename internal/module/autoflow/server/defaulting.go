@@ -13,8 +13,8 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	prototool.NotNil(&config.Autoflow.HttpClient)
 	//t := config.Automation.Temporal
 	//
-	prototool.StringPtr(&config.Autoflow.Temporal.Namespace, "default")
-	//prototool.StringPtr(&t.CaCertificateFile, "")
-	//prototool.StringPtr(&t.CertificateFile, "")
-	//prototool.StringPtr(&t.KeyFile, "")
+	prototool.DefaultValPtr(&config.Autoflow.Temporal.Namespace, "default")
+	//prototool.DefaultValPtr(&t.CaCertificateFile, "")
+	//prototool.DefaultValPtr(&t.CertificateFile, "")
+	//prototool.DefaultValPtr(&t.KeyFile, "")
 }

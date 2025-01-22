@@ -19,5 +19,5 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 
 	c := config.Agent.Configuration
 	prototool.Duration(&c.PollPeriod, defaultAgentConfigurationPollPeriod)
-	prototool.Uint32(&c.MaxConfigurationFileSize, defaultAgentConfigurationMaxConfigurationFileSize)
+	prototool.DefaultVal(&c.MaxConfigurationFileSize, defaultAgentConfigurationMaxConfigurationFileSize)
 }
