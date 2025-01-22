@@ -232,6 +232,7 @@ ConfigurationFile represents user-facing configuration file.
 | persist_ocs_status | [bool](#bool) | optional |  |
 | scanner_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
 | report_max_size | [uint64](#uint64) |  | The maximum size of the generated Trivy Report, in bytes |
+| delete_report_artifact | [bool](#bool) | optional | Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan. Defaults to true |
 
 
 
