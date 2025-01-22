@@ -43,6 +43,10 @@ No changes.
 
 - [Do not forward NEL headers but always send header to clear existing policies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be8fba1ddc734c7af6d0e0e70b0685607e4e42c5)
 
+## 17.6.4 (2025-01-22)
+
+No changes.
+
 ## 17.6.3 (2025-01-08)
 
 No changes.
