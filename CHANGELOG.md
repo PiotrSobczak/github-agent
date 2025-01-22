@@ -1,8 +1,19 @@
+## 17.8.1 (2025-01-22)
+
+### Fixed (2 changes)
+
+- [Support name resolution when detecting own private API URL](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/ef3943768c8aa840dacd7c924d6b7dbd7a4e4438)
+- [Allow loopback and link-local addresses, log a warning](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/f0c799f760183951fc0d6b94d62a27f4de385095)
+
 ## 17.8.0 (2025-01-15)
 
 ### Performance (1 change)
 
 - [Bump max number of tunnel connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17e1d0b5decd7a7f53e73e964704c4219debb798) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2135))
+
+## 17.7.3 (2025-01-22)
+
+No changes.
 
 ## 17.7.2 (2025-01-14)
 
@@ -31,6 +42,10 @@ No changes.
 ### Security (1 change)
 
 - [Do not forward NEL headers but always send header to clear existing policies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be8fba1ddc734c7af6d0e0e70b0685607e4e42c5)
+
+## 17.6.4 (2025-01-22)
+
+No changes.
 
 ## 17.6.3 (2025-01-08)
 
