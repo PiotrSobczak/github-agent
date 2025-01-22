@@ -1,3 +1,10 @@
+## 17.8.1 (2025-01-22)
+
+### Fixed (2 changes)
+
+- [Support name resolution when detecting own private API URL](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/ef3943768c8aa840dacd7c924d6b7dbd7a4e4438)
+- [Allow loopback and link-local addresses, log a warning](https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/-/commit/f0c799f760183951fc0d6b94d62a27f4de385095)
+
 ## 17.8.0 (2025-01-15)
 
 ### Performance (1 change)
