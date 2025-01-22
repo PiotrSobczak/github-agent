@@ -20,11 +20,11 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	o := config.Observability
 
 	prototool.NotNil(&o.Listen)
-	prototool.StringPtr(&o.Listen.Network, defaultObservabilityListenNetwork)
-	prototool.String(&o.Listen.Address, defaultObservabilityListenAddress)
+	prototool.DefaultValPtr(&o.Listen.Network, defaultObservabilityListenNetwork)
+	prototool.DefaultVal(&o.Listen.Address, defaultObservabilityListenAddress)
 
 	prototool.NotNil(&o.Prometheus)
-	prototool.String(&o.Prometheus.UrlPath, defaultObservabilityPrometheusURLPath)
+	prototool.DefaultVal(&o.Prometheus.UrlPath, defaultObservabilityPrometheusURLPath)
 
 	prototool.NotNil(&o.Sentry)
 
@@ -35,8 +35,8 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	}
 
 	prototool.NotNil(&o.LivenessProbe)
-	prototool.String(&o.LivenessProbe.UrlPath, defaultObservabilityLivenessProbeURLPath)
+	prototool.DefaultVal(&o.LivenessProbe.UrlPath, defaultObservabilityLivenessProbeURLPath)
 
 	prototool.NotNil(&o.ReadinessProbe)
-	prototool.String(&o.ReadinessProbe.UrlPath, defaultObservabilityReadinessProbeURLPath)
+	prototool.DefaultVal(&o.ReadinessProbe.UrlPath, defaultObservabilityReadinessProbeURLPath)
 }

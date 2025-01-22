@@ -23,8 +23,8 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 	o := config.Agent.KubernetesApi
 
 	prototool.NotNil(&o.Listen)
-	prototool.StringPtr(&o.Listen.Network, defaultKubernetesAPIListenNetwork)
-	prototool.String(&o.Listen.Address, defaultKubernetesAPIListenAddress)
+	prototool.DefaultValPtr(&o.Listen.Network, defaultKubernetesAPIListenNetwork)
+	prototool.DefaultVal(&o.Listen.Address, defaultKubernetesAPIListenAddress)
 	prototool.Duration(&o.Listen.ListenGracePeriod, defaultListenGracePeriod)
 	prototool.Duration(&o.Listen.ShutdownGracePeriod, defaultShutdownGracePeriod)
 	if !strings.HasSuffix(o.UrlPathPrefix, "/") {

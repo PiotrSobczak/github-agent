@@ -15,11 +15,11 @@ func TestNotNil(t *testing.T) {
 	assert.NotNil(t, x.Bla)
 }
 
-func TestStringPtr(t *testing.T) {
+func TestDefaultValPtr(t *testing.T) {
 	var x struct {
 		Bla *string // an example proto field
 	}
-	StringPtr(&x.Bla, "foo")
+	DefaultValPtr(&x.Bla, "foo")
 	assert.NotNil(t, x.Bla)
 	assert.Equal(t, "foo", *x.Bla)
 }
