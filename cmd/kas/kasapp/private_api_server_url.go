@@ -186,7 +186,8 @@ func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
 				envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDRs, listenAddress)
 		}
 		if ip.IsUnspecified() { // all v4 or v6 IPs - '0.0.0.0' or '::'
-			return ou.multiURLForInterfaceIPs(scheme, port, ip == netip.IPv4Unspecified(), ip == netip.IPv6Unspecified())
+			lTCP := listenNetwork == "tcp"
+			return ou.multiURLForInterfaceIPs(scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
 		}
 		return nettool.NewMultiURL(scheme, []netip.Addr{ip}, port), nil
 	default:
