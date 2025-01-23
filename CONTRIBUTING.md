@@ -21,4 +21,6 @@ Please see the [Code of Conduct](https://about.gitlab.com/contributing/code-of-c
 
 ## How to contribute
 
-See the [development guide](doc/developing.md).
+The [GitLab Agent for Kubernetes Community Fork](https://gitlab.com/gitlab-community/cluster-integration/gitlab-agent) includes a functioning CI/CD pipeline for your contributions. To start using the GitLab Community Fork, see [GitLab Community Forks - How to](https://gitlab.com/gitlab-community/meta#how-to).
+
+To set up your development environment, see the [Development guide](doc/developing.md).
