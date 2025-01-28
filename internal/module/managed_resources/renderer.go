@@ -134,10 +134,11 @@ func info2vars(info *TemplatingInfo) map[string]any {
 			"url":  info.Agent.Url,
 		},
 		"environment": map[string]any{
-			"name": info.Environment.Name,
-			"slug": info.Environment.Slug,
-			"url":  info.Environment.Url,
-			"tier": info.Environment.Tier,
+			"name":     info.Environment.Name,
+			"slug":     info.Environment.Slug,
+			"url":      info.Environment.GetUrl(), // empty string if not provided
+			"page_url": info.Environment.PageUrl,
+			"tier":     info.Environment.Tier,
 		},
 		"project": map[string]any{
 			"id":   info.Project.Id,

@@ -118,7 +118,8 @@ JSON object in the annotation value is:
 {
   "environment_name": "<GitLab environment name>",
   "environment_slug": "<GitLab environment slug>",
-  "environment_url": "<GitLab environment URL>",
+  "environment_url": "<environment URL>",
+  "environment_page_url": "<GitLab environment page URL>",
   "environment_tier": "<GitLab environment tier>",
   "agent_id": 42,
   "agent_name": "<GitLab Agent name>",

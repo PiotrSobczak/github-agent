@@ -14,6 +14,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/yaml"
 )
 
@@ -52,10 +53,11 @@ func TestDefaultTemplateRendering(t *testing.T) {
 				Url:  "https://gitlab.example.com/agents/my-agent",
 			},
 			Environment: &managed_resources.Environment{
-				Name: "Production",
-				Slug: "prod",
-				Url:  "https://prod.example.com/",
-				Tier: "production",
+				Name:    "Production",
+				Slug:    "prod",
+				Url:     ptr.To("https://prod.example.com/"),
+				PageUrl: "https://gitlab.example.com/env/1",
+				Tier:    "production",
 			},
 			Project: &managed_resources.Project{
 				Id:   testhelpers.ProjectID,

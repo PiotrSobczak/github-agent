@@ -41,8 +41,11 @@ message User {
 message Environment {
   string name = 1 [(buf.validate.field).string.min_bytes = 1];
   string slug = 2 [(buf.validate.field).string.min_bytes = 1];
-  string url = 3 [(buf.validate.field).string.uri = true];
-  string tier = 4 [(buf.validate.field).string.min_bytes = 1];
+  // URL of the environment if provided by the user.
+  string url = 3 [features.field_presence = EXPLICIT, (buf.validate.field).string.uri = true];
+  // URL of the environment page.
+  string page_url = 4 [(buf.validate.field).string.uri = true];
+  string tier = 5 [(buf.validate.field).string.min_bytes = 1];
 }
 
 message TemplatingInfo {
@@ -57,16 +60,17 @@ message TemplatingInfo {
 message EnvironmentInfo {
   string environment_name = 1 [json_name = "environment_name", (buf.validate.field).string.min_bytes = 1];
   string environment_slug = 2 [json_name = "environment_slug", (buf.validate.field).string.min_bytes = 1];
-  string environment_url = 3 [json_name = "environment_url", (buf.validate.field).string.uri = true];
-  string environment_tier = 4 [json_name = "environment_tier", (buf.validate.field).string.min_bytes = 1];
-  int64 agent_id = 5 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
-  string agent_name = 6 [json_name = "agent_name", (buf.validate.field).string.(constraint.is_agent_name) = true];
-  string agent_url = 7 [json_name = "agent_url", (buf.validate.field).string.uri = true];
-  int64 project_id = 8 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
-  string project_slug = 9 [json_name = "project_slug", (buf.validate.field).string.min_bytes = 1];
-  string project_path = 10 [json_name = "project_path", (buf.validate.field).string.min_bytes = 1];
-  string project_url = 11 [json_name = "project_url", (buf.validate.field).string.uri = true];
-  string template_name = 12 [json_name = "template_name"]; // empty if the default template was used.
+  string environment_url = 3 [json_name = "environment_url", features.field_presence = EXPLICIT, (buf.validate.field).string.uri = true];
+  string environment_page_url = 4 [json_name = "environment_page_url", (buf.validate.field).string.uri = true];
+  string environment_tier = 5 [json_name = "environment_tier", (buf.validate.field).string.min_bytes = 1];
+  int64 agent_id = 6 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
+  string agent_name = 7 [json_name = "agent_name", (buf.validate.field).string.(constraint.is_agent_name) = true];
+  string agent_url = 8 [json_name = "agent_url", (buf.validate.field).string.uri = true];
+  int64 project_id = 9 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
+  string project_slug = 10 [json_name = "project_slug", (buf.validate.field).string.min_bytes = 1];
+  string project_path = 11 [json_name = "project_path", (buf.validate.field).string.min_bytes = 1];
+  string project_url = 12 [json_name = "project_url", (buf.validate.field).string.uri = true];
+  string template_name = 13 [json_name = "template_name"]; // empty if the default template was used.
 }
 
 message EnvironmentTemplate {
