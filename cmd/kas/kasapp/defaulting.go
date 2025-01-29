@@ -5,6 +5,7 @@ import (
 
 	agent_configuration_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/server"
 	autoflow_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/server"
+	autoflow_codec_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow_codec_server/server"
 	event_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker/server"
 	google_profiler_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/server"
 	kas2agentk_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/server"
@@ -63,6 +64,8 @@ var (
 		observability_server.ApplyDefaults,
 		usage_metrics_server.ApplyDefaults,
 		autoflow_server.ApplyDefaults,
+		// NOTE: must strictly come after autoflow_server.ApplyDefaults because they share a config node.
+		autoflow_codec_server.ApplyDefaults,
 	}
 )
 
