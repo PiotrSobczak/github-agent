@@ -53,6 +53,7 @@ func TestDefaultTemplateRendering(t *testing.T) {
 				Url:  "https://gitlab.example.com/agents/my-agent",
 			},
 			Environment: &managed_resources.Environment{
+				Id:      123,
 				Name:    "Production",
 				Slug:    "prod",
 				Url:     ptr.To("https://prod.example.com/"),

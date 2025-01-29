@@ -2,6 +2,7 @@ package managed_resources //nolint:stylecheck
 
 func (x *TemplatingInfo) ToEnvironmentInfo(tplName string) *EnvironmentInfo {
 	return &EnvironmentInfo{
+		EnvironmentId:      x.Environment.Id,
 		EnvironmentName:    x.Environment.Name,
 		EnvironmentSlug:    x.Environment.Slug,
 		EnvironmentUrl:     x.Environment.Url,

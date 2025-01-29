@@ -134,6 +134,7 @@ func info2vars(info *TemplatingInfo) map[string]any {
 			"url":  info.Agent.Url,
 		},
 		"environment": map[string]any{
+			"id":       info.Environment.Id,
 			"name":     info.Environment.Name,
 			"slug":     info.Environment.Slug,
 			"url":      info.Environment.GetUrl(), // empty string if not provided

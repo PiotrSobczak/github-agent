@@ -116,6 +116,7 @@ JSON object in the annotation value is:
 
 ```json
 {
+  "environment_id": 123,
   "environment_name": "<GitLab environment name>",
   "environment_slug": "<GitLab environment slug>",
   "environment_url": "<environment URL>",

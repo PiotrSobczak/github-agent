@@ -149,6 +149,7 @@ func templatingInfo() *managed_resources.TemplatingInfo {
 			Url:  "https://gitlab.example.com/agent",
 		},
 		Environment: &managed_resources.Environment{
+			Id:      123,
 			Name:    "my great environment",
 			Slug:    "my-env",
 			Url:     ptr("https://prod.example.com/"),
