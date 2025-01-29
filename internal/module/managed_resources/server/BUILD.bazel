@@ -54,5 +54,6 @@ go_custom_test(
         "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
         "@io_k8s_apimachinery//pkg/runtime",
         "@io_k8s_sigs_yaml//:yaml",
+        "@io_k8s_utils//ptr",
     ],
 )

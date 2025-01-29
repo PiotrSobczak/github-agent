@@ -77,7 +77,7 @@ func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *Environ
 	}
 	envInfoAnnVal := string(envInfoAnnValBytes)
 
-	envInfoKey := fmt.Sprintf("%s/%s-%d-%d",
+	envInfoKey := fmt.Sprintf("%s/env-%s-%d-%d",
 		api.AgentKeyPrefix,
 		info.Environment.Slug,
 		info.Project.Id,
@@ -134,10 +134,12 @@ func info2vars(info *TemplatingInfo) map[string]any {
 			"url":  info.Agent.Url,
 		},
 		"environment": map[string]any{
-			"name": info.Environment.Name,
-			"slug": info.Environment.Slug,
-			"url":  info.Environment.Url,
-			"tier": info.Environment.Tier,
+			"id":       info.Environment.Id,
+			"name":     info.Environment.Name,
+			"slug":     info.Environment.Slug,
+			"url":      info.Environment.GetUrl(), // empty string if not provided
+			"page_url": info.Environment.PageUrl,
+			"tier":     info.Environment.Tier,
 		},
 		"project": map[string]any{
 			"id":   info.Project.Id,

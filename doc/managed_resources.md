@@ -91,9 +91,9 @@ See [Labels' syntax and character set](https://kubernetes.io/docs/concepts/overv
 Labels to force-set on the created resources:
 
 ```yaml
-agent.gitlab.com/{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}: "" # template
-#                012345678901234567890123456789012345678901234567890123456789123
-agent.gitlab.com/012345678901234567891234-{{ .project.id }}-{{ .agent.id }}: "" # example of longest slug of 24 chars
+agent.gitlab.com/env-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}: "" # template
+#                    012345678901234567890123456789012345678901234567890123456789123
+agent.gitlab.com/env-012345678901234567891234-{{ .project.id }}-{{ .agent.id }}: "" # example of longest slug of 24 chars
 agent.gitlab.com/id-{{ .agent.id }}: ""
 agent.gitlab.com/project_id-{{ .project.id }}: ""
 agent.gitlab.com/environment_slug-{{ .environment.slug }}: ""
@@ -103,7 +103,7 @@ See [Annotations' syntax and character set](https://kubernetes.io/docs/concepts/
 Annotations to force-set on the created resources:
 
 ```yaml
-agent.gitlab.com/{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}: "<JSON object>" # template
+agent.gitlab.com/env-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}: "<JSON object>" # template
 ```
 
 It's impractical to try to cram all the information that might be required into individual labels/annotations since the
@@ -116,9 +116,11 @@ JSON object in the annotation value is:
 
 ```json
 {
+  "environment_id": 123,
   "environment_name": "<GitLab environment name>",
   "environment_slug": "<GitLab environment slug>",
-  "environment_url": "<GitLab environment URL>",
+  "environment_url": "<environment URL>",
+  "environment_page_url": "<GitLab environment page URL>",
   "environment_tier": "<GitLab environment tier>",
   "agent_id": 42,
   "agent_name": "<GitLab Agent name>",

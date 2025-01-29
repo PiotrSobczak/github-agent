@@ -175,17 +175,19 @@ func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
 	return ret
 }
 
-func errors2retErrors(errs []managed_resources.ApplyError) []*rpc.ApplyError {
-	ret := make([]*rpc.ApplyError, 0, len(errs))
+func errors2retErrors(errs []managed_resources.ObjectError) []*rpc.ObjectError {
+	ret := make([]*rpc.ObjectError, 0, len(errs))
 
 	for _, err := range errs {
-		ret = append(ret, &rpc.ApplyError{
-			Group:     err.GVK.Group,
-			Version:   err.GVK.Version,
-			Kind:      err.GVK.Kind,
-			Name:      err.Name,
-			Namespace: err.Namespace,
-			Error:     err.Error.Error(),
+		ret = append(ret, &rpc.ObjectError{
+			Object: &rpc.Object{
+				Group:     err.GVK.Group,
+				Version:   err.GVK.Version,
+				Kind:      err.GVK.Kind,
+				Namespace: err.Namespace,
+				Name:      err.Name,
+			},
+			Error: err.Error.Error(),
 		})
 	}
 	return ret
