@@ -11,11 +11,15 @@ import (
 	"k8s.io/client-go/dynamic"
 )
 
-type ApplyError struct {
+type Object struct {
 	GVK       schema.GroupVersionKind
 	Namespace string
 	Name      string
-	Error     error
+}
+
+type ObjectError struct {
+	Object
+	Error error
 }
 
 type ObjectManager struct {
@@ -24,7 +28,7 @@ type ObjectManager struct {
 	FieldManager string
 }
 
-func (m *ObjectManager) Apply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []ApplyError) {
+func (m *ObjectManager) Apply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []ObjectError) {
 	clusterScoped, namespaced := splitNamespacedAndClusterScoped(objs)
 
 	// Must dry run and then apply Namespace, etc so that namespaced resources pass their dry run (namespace has to exist)
@@ -41,7 +45,7 @@ func (m *ObjectManager) Apply(ctx context.Context, objs []*unstructured.Unstruct
 	return append(clusterScoped, namespaced...), nil
 }
 
-func (m *ObjectManager) dryApply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []ApplyError) {
+func (m *ObjectManager) dryApply(ctx context.Context, objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []ObjectError) {
 	_, errs := m.apply(ctx, objs, true)
 	if len(errs) > 0 {
 		return nil, errs // do not return anything from a dry run
@@ -50,7 +54,7 @@ func (m *ObjectManager) dryApply(ctx context.Context, objs []*unstructured.Unstr
 	return m.apply(ctx, objs, false)
 }
 
-func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstructured, dryRun bool) ([]*unstructured.Unstructured, []ApplyError) {
+func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstructured, dryRun bool) ([]*unstructured.Unstructured, []ObjectError) {
 	var dryRunObjs []string
 
 	if dryRun {
@@ -58,7 +62,7 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 	}
 
 	applied := make(chan *unstructured.Unstructured)
-	errs := make(chan ApplyError)
+	errs := make(chan ObjectError)
 
 	for _, obj := range objs {
 		go func() {
@@ -67,11 +71,13 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 			name := obj.GetName()
 			mapping, err := m.Mapper.RESTMapping(gvk.GroupKind(), gvk.Version)
 			if err != nil {
-				errs <- ApplyError{
-					GVK:       gvk,
-					Namespace: ns,
-					Name:      name,
-					Error:     fmt.Errorf("mapper: %w", err),
+				errs <- ObjectError{
+					Object: Object{
+						GVK:       gvk,
+						Namespace: ns,
+						Name:      name,
+					},
+					Error: fmt.Errorf("mapper: %w", err),
 				}
 				return
 			}
@@ -84,11 +90,13 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 					DryRun:       dryRunObjs,
 				})
 			if err != nil {
-				errs <- ApplyError{
-					GVK:       gvk,
-					Namespace: ns,
-					Name:      name,
-					Error:     fmt.Errorf("apply: %w", err),
+				errs <- ObjectError{
+					Object: Object{
+						GVK:       gvk,
+						Namespace: ns,
+						Name:      name,
+					},
+					Error: fmt.Errorf("apply: %w", err),
 				}
 				return
 			}
@@ -96,7 +104,7 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 		}()
 	}
 
-	var retErrs []ApplyError
+	var retErrs []ObjectError
 	retObjs := make([]*unstructured.Unstructured, 0, len(objs))
 	for len(retObjs)+len(retErrs) < len(objs) {
 		select {
