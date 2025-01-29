@@ -72,7 +72,7 @@ message EnvironmentInfo {
   string project_slug = 11 [json_name = "project_slug", (buf.validate.field).string.min_bytes = 1];
   string project_path = 12 [json_name = "project_path", (buf.validate.field).string.min_bytes = 1];
   string project_url = 13 [json_name = "project_url", (buf.validate.field).string.uri = true];
-  string template_name = 14 [json_name = "template_name"]; // empty if the default template was used.
+  string template_name = 14 [json_name = "template_name", (buf.validate.field).string.min_bytes = 1];
 }
 
 message EnvironmentTemplate {
