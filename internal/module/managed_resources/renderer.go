@@ -77,7 +77,7 @@ func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *Environ
 	}
 	envInfoAnnVal := string(envInfoAnnValBytes)
 
-	envInfoKey := fmt.Sprintf("%s/%s-%d-%d",
+	envInfoKey := fmt.Sprintf("%s/env-%s-%d-%d",
 		api.AgentKeyPrefix,
 		info.Environment.Slug,
 		info.Project.Id,
