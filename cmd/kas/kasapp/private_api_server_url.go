@@ -29,7 +29,7 @@ type privateAPIServerURL struct {
 	resolve        nettool.LookupIPAddr
 }
 
-func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string) (string, string, error) {
+func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (string, string, error) {
 	ownMultiURL, err := ou.construct(
 		ctx,
 		os.Getenv(envVarOwnPrivateAPIURL),
@@ -38,6 +38,7 @@ func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, lis
 		os.Getenv(envVarOwnPrivateAPIPort),
 		listenNetwork,
 		listenAddress,
+		isTLS,
 	)
 	if err != nil {
 		return "", "", err
@@ -46,8 +47,8 @@ func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, lis
 	return ownMultiURL, ownHost, nil
 }
 
-func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string) (string, error) {
-	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress)
+func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (string, error) {
+	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress, isTLS)
 	if err != nil {
 		return "", err
 	}
@@ -66,7 +67,7 @@ func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, 
 }
 
 func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
-	ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string) (nettool.MultiURL, error) {
+	ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
 
 	if ownURL != "" {
 		if ownCIDRs != "" {
@@ -82,7 +83,7 @@ func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
 	}
 
 	// Determine scheme
-	scheme, err := detectOwnScheme(ownScheme)
+	scheme, err := detectOwnScheme(ownScheme, isTLS)
 	if err != nil {
 		return nettool.MultiURL{}, err
 	}
@@ -229,11 +230,14 @@ func (ou *privateAPIServerURL) multiURLForInterfaceIPs(scheme string, port uint1
 	return nettool.NewMultiURL(scheme, preferredIPs, port), nil
 }
 
-func detectOwnScheme(ownScheme string) (string, error) {
+func detectOwnScheme(ownScheme string, isTLS bool) (string, error) {
 	switch ownScheme {
 	case "grpc", "grpcs":
 		return ownScheme, nil
 	case "":
+		if isTLS {
+			return "grpcs", nil
+		}
 		return "grpc", nil
 	default:
 		return "", fmt.Errorf("%s environment variable should be either grpc or grpcs, got: %s", envVarOwnPrivateAPIScheme, ownScheme)

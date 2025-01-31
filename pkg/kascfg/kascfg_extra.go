@@ -6,3 +6,7 @@ func (x *GitLabCF) ExternalURL() string {
 	}
 	return x.Address
 }
+
+func (x *ListenPrivateApiCF) IsTLSEnabled() bool {
+	return x.CertificateFile != "" && x.KeyFile != ""
+}

@@ -57,7 +57,12 @@ func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, er
 		interfaceAddrs: net.InterfaceAddrs,
 		resolve:        net.DefaultResolver.LookupIPAddr,
 	}
-	ownURL, ownHost, err := ou.constructFromEnvironment(ctx, *listenCfg.Network, listenCfg.Address)
+	ownURL, ownHost, err := ou.constructFromEnvironment(
+		ctx,
+		*listenCfg.Network,
+		listenCfg.Address,
+		listenCfg.IsTLSEnabled(),
+	)
 	if err != nil {
 		return nil, fmt.Errorf("construct own private API multi URL: %w", err)
 	}
