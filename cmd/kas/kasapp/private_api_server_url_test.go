@@ -17,6 +17,7 @@ func TestConstructOwnURL(t *testing.T) {
 		ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string
 		ips                                                                []net.IP
 		resolveIPs                                                         []string
+		isTLS                                                              bool
 
 		expectedResolveHost string
 		expectedErr         string
@@ -215,6 +216,13 @@ func TestConstructOwnURL(t *testing.T) {
 			ownURL:      "grpc://[fe80::1]:900",
 			expectedURL: "grpc:fe80::1|900",
 		},
+		{
+			name:          "TLS listen",
+			listenNetwork: "tcp",
+			listenAddress: "10.1.2.3:9090",
+			isTLS:         true,
+			expectedURL:   "grpcs:10.1.2.3|9090",
+		},
 	}
 
 	for _, tc := range tests {
@@ -243,7 +251,7 @@ func TestConstructOwnURL(t *testing.T) {
 				},
 			}
 			ownURL, err := ou.construct(context.Background(),
-				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress)
+				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress, tc.isTLS)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {
