@@ -49,6 +49,7 @@ const (
 	SecWebSocketProtocolHeader          = "Sec-Websocket-Protocol" // https://datatracker.ietf.org/doc/html/rfc6455#section-11.3.4
 	NELHeader                           = "Nel"                    // https://w3c.github.io/network-error-logging/#dfn-nel
 	ReportToHeader                      = "Report-To"              // https://w3c.github.io/network-error-logging/#the-report_to-member
+	SignatureHeader                     = "X-Signature"
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"

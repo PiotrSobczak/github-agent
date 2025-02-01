@@ -18,8 +18,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"google.golang.org/grpc"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	corev1 "k8s.io/client-go/kubernetes/typed/core/v1"
 	"k8s.io/client-go/tools/cache"
 )
 
@@ -41,6 +43,7 @@ type client struct {
 	reconcileTrigger               reconcileTrigger
 	updateProjectsToReconcileC     chan []string
 	reconciliationDebounceDuration time.Duration
+	corev1APIClient                corev1.CoreV1Interface
 }
 
 type clientFactory func(ctx context.Context, url string, receiverIndexer cache.Indexer) (*client, error)
@@ -57,7 +60,7 @@ type projectReconciler interface {
 
 // newClient adds an index on the given indexer and returns a new client.
 // The added index maps GitLab project paths to receiver objects, see createProjectIndex
-func newClient(log *slog.Logger, agentAPI modagent.API, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger) (*client, error) {
+func newClient(log *slog.Logger, agentAPI modagent.API, agentID int64, fluxGitLabClient rpc.GitLabFluxClient, pollCfgFactory retry.PollConfigFactory, receiverIndexer cache.Indexer, reconcileTrigger reconcileTrigger, corev1APIClient corev1.CoreV1Interface) (*client, error) {
 	err := addProjectIndex(receiverIndexer)
 	if err != nil {
 		return nil, err
@@ -73,6 +76,7 @@ func newClient(log *slog.Logger, agentAPI modagent.API, agentID int64, fluxGitLa
 		reconcileTrigger:               reconcileTrigger,
 		updateProjectsToReconcileC:     updateProjectsToReconcileC,
 		reconciliationDebounceDuration: defaultReconciliationDebounceDuration,
+		corev1APIClient:                corev1APIClient,
 	}, nil
 }
 
@@ -248,7 +252,16 @@ func (c *client) reconcileProject(ctx context.Context, project string) {
 			continue
 		}
 
-		err = c.reconcileTrigger.reconcile(ctx, nr.Status.WebhookPath)
+		secretName := nr.Spec.SecretRef.Name
+		ns := nr.Namespace
+		secret, err := c.corev1APIClient.Secrets(ns).Get(ctx, secretName, metav1.GetOptions{})
+
+		if err != nil {
+			log.Error("Unable to get secret value for Receiver", logz.Error(err))
+			return
+		}
+
+		err = c.reconcileTrigger.reconcile(ctx, nr.Status.WebhookPath, secret.Data["token"])
 		if err != nil {
 			log.Error("Unable to trigger Receiver", logz.Error(err))
 			continue

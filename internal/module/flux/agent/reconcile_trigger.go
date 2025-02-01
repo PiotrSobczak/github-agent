@@ -2,13 +2,18 @@ package agent
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"net/url"
 	"path"
 	"regexp"
+	"strings"
+	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 )
 
 const (
@@ -20,7 +25,7 @@ var (
 )
 
 type reconcileTrigger interface {
-	reconcile(ctx context.Context, webhookPath string) error
+	reconcile(ctx context.Context, webhookPath string, receiverSecret []byte) error
 }
 
 type gitRepositoryReconcileTrigger struct {
@@ -42,14 +47,22 @@ func newGitRepositoryReconcileTrigger(cfgURL string, kubeAPIURL *url.URL, kubeAP
 	}
 }
 
-func (t *gitRepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPath string) (retErr error) {
+func (t *gitRepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPath string, receiverSecret []byte) (retErr error) {
 	u := t.baseURL
 	u.Path = path.Join(u.Path, webhookPath)
+	reqBody := time.Now().Format(time.DateTime)
+	hashSignature := generateHMACsignature(reqBody, receiverSecret)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), http.NoBody)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), strings.NewReader(reqBody))
 	if err != nil {
 		return err
 	}
+
+	// The flux controller uses the X-Signature header to get the hash signature, which is needed for a
+	// generic HMAC implementation. This signature should be prefixed with the hash function
+	// (sha1, sha256 or sha512) used to generate the signature, in the following format: <hash-function>=<hash>.
+	req.Header[httpz.SignatureHeader] = []string{"sha256=" + hashSignature}
+
 	resp, err := t.rt.RoundTrip(req) //nolint:bodyclose
 	if err != nil {
 		return err
@@ -60,4 +73,11 @@ func (t *gitRepositoryReconcileTrigger) reconcile(ctx context.Context, webhookPa
 		return fmt.Errorf("trigger to %q returned status %q", u.String(), resp.Status)
 	}
 	return nil
+}
+
+func generateHMACsignature(message string, secret []byte) string {
+	mac := hmac.New(sha256.New, secret)
+	mac.Write([]byte(message))
+
+	return fmt.Sprintf("%x", mac.Sum(nil))
 }

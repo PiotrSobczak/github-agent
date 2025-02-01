@@ -3,7 +3,6 @@ package ioz
 import (
 	"context"
 	"crypto/ed25519"
-	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
 	"io"
@@ -11,23 +10,8 @@ import (
 	"os"
 	"sync"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cryptoz"
 	"google.golang.org/grpc/mem"
-)
-
-const (
-	// hmacSHA256MinKeySize is the minimum HMAC SHA256 key size that is considered secure.
-	// See https://www.rfc-editor.org/rfc/rfc2104#section-3 and https://en.wikipedia.org/wiki/HMAC.
-	hmacSHA256MinKeySize = sha256.Size
-	// hmacSHA256MaxKeySize is the maximum HMAC SHA256 key size that is not hashed into 32 bytes.
-	hmacSHA256MaxKeySize = sha256.BlockSize
-	// hmacSHA3_512MinKeySize is the minimum HMAC SHA3 512 key size that is considered secure.
-	// See https://www.rfc-editor.org/rfc/rfc2104#section-3 and https://en.wikipedia.org/wiki/HMAC.
-	hmacSHA3_512MinKeySize = 64
-	// hmacSHA3_512MaxKeySize is the maximum HMAC SHA3 512 key size that is not hashed into 64 bytes.
-	hmacSHA3_512MaxKeySize = 72
-	// aes256KeyLength is the expected key length for the Workflow data encryption.
-	// crypto/aes forces a 32 key int AES-265.
-	aes256KeyLength = 32
 )
 
 // DiscardData discards up to 8KiB of data from r.
@@ -42,11 +26,11 @@ func DiscardData(r io.Reader) error {
 }
 
 func LoadSHA256Base64Secret(log *slog.Logger, filename string) ([]byte, error) {
-	return LoadBase64Secret(log, filename, hmacSHA256MinKeySize, hmacSHA256MaxKeySize)
+	return LoadBase64Secret(log, filename, cryptoz.HMACSHA256MinKeySize, cryptoz.HMACSHA256MaxKeySize)
 }
 
 func LoadSHA3_512Base64Secret(log *slog.Logger, filename string) ([]byte, error) {
-	return LoadBase64Secret(log, filename, hmacSHA3_512MinKeySize, hmacSHA3_512MaxKeySize)
+	return LoadBase64Secret(log, filename, cryptoz.HMACSHA3_512MinKeySize, cryptoz.HMACSHA3_512MaxKeySize)
 }
 
 func LoadEd25519Base64PublicKey(log *slog.Logger, filename string) ([]byte, error) {
@@ -95,8 +79,8 @@ func ReadSecretAES256Key(path string) ([]byte, error) {
 		return nil, fmt.Errorf("unable to read key file: %w", err)
 	}
 
-	if len(k) != aes256KeyLength {
-		return nil, fmt.Errorf("secret is %d bytes but want %d", len(k), aes256KeyLength)
+	if len(k) != cryptoz.AES256KeyLength {
+		return nil, fmt.Errorf("secret is %d bytes but want %d", len(k), cryptoz.AES256KeyLength)
 	}
 
 	return k, nil
