@@ -129,6 +129,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 					)),
 					receiverIndexer,
 					rt,
+					clientset.CoreV1(),
 				)
 			},
 			controllerFactory: func(ctx context.Context, gitRepositoryInformer informers.GenericInformer, receiverInformer informers.GenericInformer, projectReconciler projectReconciler) (controller, error) {

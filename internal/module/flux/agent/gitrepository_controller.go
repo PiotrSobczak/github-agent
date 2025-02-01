@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -16,6 +17,7 @@ import (
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cryptoz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"k8s.io/apimachinery/pkg/api/equality"
@@ -61,6 +63,7 @@ type gitRepositoryController struct {
 	receiverAPIClient                   dynamic.NamespaceableResourceInterface
 	corev1APIClient                     v1.CoreV1Interface
 	workqueue                           workqueue.TypedRateLimitingInterface[string]
+	receiverSecret                      string
 }
 
 func newGitRepositoryController(
@@ -77,6 +80,11 @@ func newGitRepositoryController(
 
 	gitRepositorySharedInformer := gitRepositoryInformer.Informer()
 	receiverSharedInformer := receiverInformer.Informer()
+
+	receiverSecret, err := generateReceiverSecret(cryptoz.HMACSHA256MaxKeySize)
+	if err != nil {
+		return nil, fmt.Errorf("could not generate a secret value for the Receiver: %w", err)
+	}
 
 	c := &gitRepositoryController{
 		log:                                 log,
@@ -95,10 +103,11 @@ func newGitRepositoryController(
 				Name: "GitRepositories",
 			},
 		),
+		receiverSecret: receiverSecret,
 	}
 
 	// register for GitRepository informer events
-	_, err := gitRepositorySharedInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+	_, err = gitRepositorySharedInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc: func(obj any) {
 			c.log.Debug("Handling add of GitRepository")
 			c.enqueue(obj)
@@ -111,7 +120,7 @@ func newGitRepositoryController(
 			}
 
 			var newGitRepository sourcev1.GitRepository
-			err := runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newGitRepository)
+			err = runtime.DefaultUnstructuredConverter.FromUnstructured(newU.UnstructuredContent(), &newGitRepository)
 			if err != nil {
 				c.log.Error("Unable to convert unstructured object to GitRepository", logz.Error(err))
 				return
@@ -317,7 +326,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
-	secret := newWebhookReceiverSecret(&gitRepository)
+	secret := newWebhookReceiverSecret(&gitRepository, c.receiverSecret)
 	if err = c.reconcileWebhookReceiverSecret(ctx, secret, gitRepository.Name); err != nil {
 		return reconciliationResult{status: RetryRateLimited, error: err}
 	}
@@ -472,8 +481,7 @@ func newWebhookReceiver(repository *sourcev1.GitRepository, project, secretName 
 			},
 		},
 		Spec: notificationv1.ReceiverSpec{
-			// FIXME: we should use `generic-hmac` so that there is proper authentication to the hook.
-			Type:     notificationv1.GenericReceiver,
+			Type:     notificationv1.GenericHMACReceiver,
 			Interval: &metav1.Duration{Duration: receiverSecretInterval},
 			Resources: []notificationv1.CrossNamespaceObjectReference{
 				{
@@ -489,7 +497,7 @@ func newWebhookReceiver(repository *sourcev1.GitRepository, project, secretName 
 	}
 }
 
-func newWebhookReceiverSecret(repository *sourcev1.GitRepository) *applycorev1.SecretApplyConfiguration {
+func newWebhookReceiverSecret(repository *sourcev1.GitRepository, receiverSecret string) *applycorev1.SecretApplyConfiguration {
 	return applycorev1.Secret(objectWithPrefix("receiver-"+repository.Name, maxSecretNameLength), repository.Namespace).
 		WithOwnerReferences(
 			applymetav1.OwnerReference().
@@ -502,7 +510,7 @@ func newWebhookReceiverSecret(repository *sourcev1.GitRepository) *applycorev1.S
 		WithAnnotations(map[string]string{
 			managedByAnnotationKey: managedByAnnotationValue,
 		}).
-		WithData(map[string][]byte{"token": {}})
+		WithData(map[string][]byte{"token": []byte(receiverSecret)})
 }
 
 // objectWithPrefix generate an RFC1123 compliant object name with a pre-defined prefix.
@@ -535,4 +543,15 @@ func getProjectPathFromRepositoryURL(fullURL string) (string, error) {
 	fullPath := strings.TrimLeft(u.Path, "/")
 	path := strings.TrimSuffix(fullPath, ".git")
 	return path, nil
+}
+
+func generateReceiverSecret(length int) (string, error) {
+	receiverSecret := make([]byte, length)
+
+	_, err := rand.Read(receiverSecret)
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("%x", receiverSecret), nil
 }

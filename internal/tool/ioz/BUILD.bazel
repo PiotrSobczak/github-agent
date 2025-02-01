@@ -6,7 +6,10 @@ go_library(
     srcs = ["ioz.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz",
     visibility = ["//:__subpackages__"],
-    deps = ["@org_golang_google_grpc//mem"],
+    deps = [
+        "//internal/tool/cryptoz",
+        "@org_golang_google_grpc//mem",
+    ],
 )
 
 go_custom_test(

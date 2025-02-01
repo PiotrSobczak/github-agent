@@ -41,17 +41,17 @@ func (m *MockreconcileTrigger) EXPECT() *MockreconcileTriggerMockRecorder {
 }
 
 // reconcile mocks base method.
-func (m *MockreconcileTrigger) reconcile(ctx context.Context, webhookPath string) error {
+func (m *MockreconcileTrigger) reconcile(ctx context.Context, webhookPath string, receiverSecret []byte) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "reconcile", ctx, webhookPath)
+	ret := m.ctrl.Call(m, "reconcile", ctx, webhookPath, receiverSecret)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // reconcile indicates an expected call of reconcile.
-func (mr *MockreconcileTriggerMockRecorder) reconcile(ctx, webhookPath any) *MockreconcileTriggerreconcileCall {
+func (mr *MockreconcileTriggerMockRecorder) reconcile(ctx, webhookPath, receiverSecret any) *MockreconcileTriggerreconcileCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "reconcile", reflect.TypeOf((*MockreconcileTrigger)(nil).reconcile), ctx, webhookPath)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "reconcile", reflect.TypeOf((*MockreconcileTrigger)(nil).reconcile), ctx, webhookPath, receiverSecret)
 	return &MockreconcileTriggerreconcileCall{Call: call}
 }
 
@@ -67,13 +67,13 @@ func (c *MockreconcileTriggerreconcileCall) Return(arg0 error) *MockreconcileTri
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockreconcileTriggerreconcileCall) Do(f func(context.Context, string) error) *MockreconcileTriggerreconcileCall {
+func (c *MockreconcileTriggerreconcileCall) Do(f func(context.Context, string, []byte) error) *MockreconcileTriggerreconcileCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockreconcileTriggerreconcileCall) DoAndReturn(f func(context.Context, string) error) *MockreconcileTriggerreconcileCall {
+func (c *MockreconcileTriggerreconcileCall) DoAndReturn(f func(context.Context, string, []byte) error) *MockreconcileTriggerreconcileCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
