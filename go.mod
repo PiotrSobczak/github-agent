@@ -12,7 +12,7 @@ require (
 	github.com/coder/websocket v1.8.12
 	github.com/docker/docker v27.5.1+incompatible
 	github.com/fluxcd/notification-controller/api v1.4.0
-	github.com/fluxcd/pkg/apis/meta v1.9.0
+	github.com/fluxcd/pkg/apis/meta v1.10.0
 	github.com/fluxcd/source-controller/api v1.4.1
 	github.com/getsentry/sentry-go v0.31.1
 	github.com/go-logr/logr v1.4.2
