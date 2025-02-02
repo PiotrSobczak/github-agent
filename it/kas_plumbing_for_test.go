@@ -26,6 +26,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
+	"k8s.io/utils/ptr"
 )
 
 const (
@@ -164,13 +165,13 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 		},
 		Agent: &kascfg.AgentCF{
 			Listen: &kascfg.ListenAgentCF{
-				Network:           ptr("tcp4"),
+				Network:           ptr.To("tcp4"),
 				Address:           ":8150", // default port but all ips
 				ListenGracePeriod: listenGrace,
 			},
 			KubernetesApi: &kascfg.KubernetesApiCF{
 				Listen: &kascfg.ListenCF{
-					Network:           ptr("tcp4"),
+					Network:           ptr.To("tcp4"),
 					Address:           ":8154",
 					ListenGracePeriod: listenGrace,
 				},
@@ -179,12 +180,12 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 		Observability: &kascfg.ObservabilityCF{
 			UsageReportingPeriod: durationpb.New(0),
 			Listen: &kascfg.ObservabilityListenCF{
-				Network: ptr("tcp4"),
+				Network: ptr.To("tcp4"),
 				Address: ":8151", // default port but all ips
 			},
 			Logging: &kascfg.LoggingCF{
 				Level:     kascfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(kascfg.LogLevelEnum_debug),
+				GrpcLevel: ptr.To(kascfg.LogLevelEnum_debug),
 			},
 			EventReportingPeriod: durationpb.New(0),
 		},
@@ -198,7 +199,7 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 		},
 		Api: &kascfg.ApiCF{
 			Listen: &kascfg.ListenApiCF{
-				Network:                  ptr("tcp4"),
+				Network:                  ptr.To("tcp4"),
 				Address:                  ":8153", // default port but all ips
 				AuthenticationSecretFile: kasAPIAuthnSecretPath,
 				ListenGracePeriod:        listenGrace,
@@ -206,7 +207,7 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 		},
 		PrivateApi: &kascfg.PrivateApiCF{
 			Listen: &kascfg.ListenPrivateApiCF{
-				Network:                  ptr("tcp4"),
+				Network:                  ptr.To("tcp4"),
 				Address:                  ":8155", // default port but all ips
 				AuthenticationSecretFile: kasPrivateAPIAuthnSecretPath,
 				ListenGracePeriod:        listenGrace,

@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
+	"k8s.io/utils/ptr"
 )
 
 func (s *integrationSuite) TestManagedResources() {
@@ -18,7 +19,7 @@ func (s *integrationSuite) TestManagedResources() {
 		Observability: &agentcfg.ObservabilityCF{
 			Logging: &agentcfg.LoggingCF{
 				Level:     agentcfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(agentcfg.LogLevelEnum_debug),
+				GrpcLevel: ptr.To(agentcfg.LogLevelEnum_debug),
 			},
 		},
 	})
@@ -113,7 +114,7 @@ func (s *integrationSuite) TestManagedResources() {
 				})
 			})
 		resp, err := c.ListEnvironmentTemplates(s.ctx, &managed_resources_rpc.ListEnvironmentTemplatesRequest{
-			AgentName:        ptr(agentName),
+			AgentName:        ptr.To(agentName),
 			GitalyInfo:       gitalyInfo,
 			GitalyRepository: gitalyRepository,
 			DefaultBranch:    "main",

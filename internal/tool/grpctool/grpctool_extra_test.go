@@ -4,11 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"k8s.io/utils/ptr"
 )
-
-func makePtr(x int64) *int64 {
-	return &x
-}
 
 func TestHTTPRequest_Header_IsRequestWithoutBody(t *testing.T) {
 	testcases := []struct {
@@ -23,17 +20,17 @@ func TestHTTPRequest_Header_IsRequestWithoutBody(t *testing.T) {
 		},
 		{
 			name:                  "content length is -1, expecting body",
-			contentLength:         makePtr(-1),
+			contentLength:         ptr.To(int64(-1)),
 			expectedIsWithoutBody: false,
 		},
 		{
 			name:                  "content length is 0, NOT expecting body",
-			contentLength:         makePtr(0),
+			contentLength:         ptr.To(int64(0)),
 			expectedIsWithoutBody: true,
 		},
 		{
 			name:                  "content length is 1, expecting body",
-			contentLength:         makePtr(1),
+			contentLength:         ptr.To(int64(1)),
 			expectedIsWithoutBody: false,
 		},
 	}

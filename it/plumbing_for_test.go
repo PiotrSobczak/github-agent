@@ -27,6 +27,7 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/restmapper"
 	"k8s.io/client-go/tools/clientcmd"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/yaml"
 )
 
@@ -275,9 +276,9 @@ func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
 					Repo:       agentkAndKASImageRepo,
 					Tag:        agentkAndKASImageTag,
 					BuildArgs: map[string]*string{
-						"TARGETPLATFORM": ptr("linux/" + runtime.GOARCH),
-						"TARGETARCH":     ptr(runtime.GOARCH),
-						"GO_VERSION":     ptr(strings.TrimPrefix(runtime.Version(), "go")),
+						"TARGETPLATFORM": ptr.To("linux/" + runtime.GOARCH),
+						"TARGETARCH":     ptr.To(runtime.GOARCH),
+						"GO_VERSION":     ptr.To(strings.TrimPrefix(runtime.Version(), "go")),
 					},
 					PrintBuildLog: true,
 					KeepImage:     true,
@@ -336,10 +337,6 @@ func (s *integrationSuite) assertObjectsExist(objs []*managed_resources_rpc.Obje
 		s.Require().NoError(err)
 		s.T().Log("Found Kubernetes object:\n", string(objBytes))
 	}
-}
-
-func ptr[T any](v T) *T {
-	return &v
 }
 
 type testLogConsumer struct {

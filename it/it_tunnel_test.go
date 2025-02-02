@@ -14,6 +14,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/utils/ptr"
 )
 
 func TestIntegration(t *testing.T) {
@@ -27,7 +28,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
 		Observability: &agentcfg.ObservabilityCF{
 			Logging: &agentcfg.LoggingCF{
 				Level:     agentcfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(agentcfg.LogLevelEnum_debug),
+				GrpcLevel: ptr.To(agentcfg.LogLevelEnum_debug),
 			},
 		},
 	})
@@ -58,7 +59,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk()
 		Observability: &agentcfg.ObservabilityCF{
 			Logging: &agentcfg.LoggingCF{
 				Level:     agentcfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(agentcfg.LogLevelEnum_debug),
+				GrpcLevel: ptr.To(agentcfg.LogLevelEnum_debug),
 			},
 		},
 	})
@@ -95,7 +96,7 @@ func (s *integrationSuite) TestKasConnectsToAgentk_Simple() {
 		Observability: &agentcfg.ObservabilityCF{
 			Logging: &agentcfg.LoggingCF{
 				Level:     agentcfg.LogLevelEnum_debug,
-				GrpcLevel: ptr(agentcfg.LogLevelEnum_debug),
+				GrpcLevel: ptr.To(agentcfg.LogLevelEnum_debug),
 			},
 		},
 	})
@@ -152,7 +153,7 @@ func templatingInfo() *managed_resources.TemplatingInfo {
 			Id:      123,
 			Name:    "my great environment",
 			Slug:    "my-env",
-			Url:     ptr("https://prod.example.com/"),
+			Url:     ptr.To("https://prod.example.com/"),
 			PageUrl: "https://gitlab.example.com/env/1",
 			Tier:    "dev",
 		},
