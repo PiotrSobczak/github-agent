@@ -18,6 +18,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/utils/ptr"
 )
 
 const (
@@ -143,7 +144,7 @@ func (s *integrationSuite) startAgentkCreateSecret(opts agentkOptions) ed25519.P
 		ObjectMeta: metav1.ObjectMeta{
 			Name: agentkSecretName,
 		},
-		Immutable: ptr(true),
+		Immutable: ptr.To(true),
 		StringData: map[string]string{
 			agentkSecretKeyToken:           base64.StdEncoding.EncodeToString([]byte(opts.token)),
 			agentkSecretKeyPrivateAPIToken: base64.StdEncoding.EncodeToString(privateAPISecret),
@@ -318,7 +319,7 @@ func (s *integrationSuite) startAgentkCreatePod(opts agentkOptions) {
 				},
 			},
 			RestartPolicy:                 corev1.RestartPolicyNever,
-			TerminationGracePeriodSeconds: ptr(int64(60)),
+			TerminationGracePeriodSeconds: ptr.To(int64(60)),
 			ServiceAccountName:            agentkSAName,
 		},
 	}, metav1.CreateOptions{})

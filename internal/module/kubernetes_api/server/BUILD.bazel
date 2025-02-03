@@ -112,6 +112,7 @@ go_custom_test(
         "@io_k8s_apimachinery//pkg/runtime/schema",
         "@io_k8s_apimachinery//pkg/runtime/serializer",
         "@io_k8s_apimachinery//pkg/util/wait",
+        "@io_k8s_utils//ptr",
         "@io_opentelemetry_go_otel//propagation",
         "@io_opentelemetry_go_otel_metric//noop",
         "@io_opentelemetry_go_otel_sdk//trace",

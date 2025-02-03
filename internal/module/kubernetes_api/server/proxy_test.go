@@ -53,6 +53,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/utils/ptr"
 )
 
 const (
@@ -85,10 +86,6 @@ func init() {
 	slices.Reverse(val)
 	queryParamName = string(key)
 	queryParamValue = string(val)
-}
-
-func strptr(s string) *string {
-	return &s
 }
 
 func TestProxy_CORSPreflight(t *testing.T) {
@@ -192,30 +189,30 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		},
 		{
 			name:    "cookie: missing agent ID header",
-			cookie:  strptr("the cookie"),
+			cookie:  ptr.To("the cookie"),
 			message: "GitLab Agent Server: Unauthorized: exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
 		},
 		{
 			name:          "cookie: multiple agent ID header values",
-			cookie:        strptr("the cookie"),
+			cookie:        ptr.To("the cookie"),
 			agentIDHeader: []string{"a", "b"},
 			message:       "GitLab Agent Server: Unauthorized: Gitlab-Agent-Id header must have exactly one value",
 		},
 		{
 			name:          "cookie: invalid agent ID value",
-			cookie:        strptr("the cookie"),
+			cookie:        ptr.To("the cookie"),
 			agentIDHeader: []string{"abcd"},
 			message:       "GitLab Agent Server: Unauthorized: agent id in request: invalid value: \"abcd\"",
 		},
 		{
 			name:          "cookie: missing CSRF token header",
-			cookie:        strptr("the cookie"),
+			cookie:        ptr.To("the cookie"),
 			agentIDHeader: []string{"1234"},
 			message:       "GitLab Agent Server: Unauthorized: exactly one CSRF token must be provided either in the \"X-Csrf-Token\" header or \"gitlab-csrf-token\" query parameter",
 		},
 		{
 			name:            "cookie: multiple CSRF token header values",
-			cookie:          strptr("the cookie"),
+			cookie:          ptr.To("the cookie"),
 			agentIDHeader:   []string{"1234"},
 			csrfTokenHeader: []string{"x", "y"},
 			message:         "GitLab Agent Server: Unauthorized: X-Csrf-Token header must have exactly one value",
@@ -232,17 +229,17 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 		},
 		{
 			name:           "websocket token: empty token",
-			webSocketToken: strptr(encodeTokenWithPrefix("")),
+			webSocketToken: ptr.To(encodeTokenWithPrefix("")),
 			message:        "GitLab Agent Server: Unauthorized: token is malformed: token contains an invalid number of segments",
 		},
 		{
 			name:           "websocket token: invalid token",
-			webSocketToken: strptr(encodeTokenWithPrefix(generateInvalidTestWebSocketToken(t, "/"))),
+			webSocketToken: ptr.To(encodeTokenWithPrefix(generateInvalidTestWebSocketToken(t, "/"))),
 			message:        "GitLab Agent Server: Unauthorized: token signature is invalid: signature is invalid",
 		},
 		{
 			name:           "websocket token: URL (endpoint) mismatch",
-			webSocketToken: strptr(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", nil))),
+			webSocketToken: ptr.To(encodeTokenWithPrefix(generateValidTestWebSocketToken(t, "/another-path", nil))),
 			message:        "GitLab Agent Server: Unauthorized: token has invalid claims: token has invalid endpoint",
 		},
 	}

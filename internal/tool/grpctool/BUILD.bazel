@@ -139,6 +139,7 @@ go_custom_test(
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
         "@io_k8s_utils//clock/testing",
+        "@io_k8s_utils//ptr",
         "@io_opentelemetry_go_otel//attribute",
         "@io_opentelemetry_go_otel_metric//:metric",
         "@io_opentelemetry_go_otel_metric//noop",
