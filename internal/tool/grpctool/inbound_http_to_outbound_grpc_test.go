@@ -27,6 +27,7 @@ import (
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
+	"k8s.io/utils/ptr"
 )
 
 const (
@@ -91,6 +92,95 @@ func TestHTTP2GRPC_HappyPath(t *testing.T) {
 	calls = append(calls, recv...)
 	gomock.InOrder(calls...)
 	abort := x.Pipe(w, r, headerExtra)
+	assert.False(t, abort)
+}
+
+func TestHTTP2GRPC_HappyPath_GETNoBody(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mrClient := mock_kubernetes_api.NewMockKubernetesApi_MakeRequestClient(ctrl)
+	w := mock_stdlib.NewMockResponseWriterFlusher(ctrl)
+	r := &http.Request{
+		Method: http.MethodGet,
+		URL: &url.URL{
+			Scheme: "http",
+			Host:   "example.com",
+			Path:   requestPath,
+		},
+		Body: nil, // No body for a GET request is allowed.
+	}
+
+	x := grpctool.InboundHTTPToOutboundGRPC{
+		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
+			Log: testlogger.New(t),
+			HandleProcessingErrorFunc: func(msg string, err error) {
+				t.Error(msg, err)
+			},
+			CheckHeader: func(statusCode int32, header http.Header) error {
+				return nil
+			},
+		},
+		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
+			return mrClient, nil
+		},
+		WriteErrorResponse: func(eResp *grpctool.ErrResp) {
+			w.WriteHeader(int(eResp.StatusCode))
+		},
+		MergeHeaders: mergeHeaders,
+	}
+	send := mockSendHTTP2GRPCStream(t, mrClient, true,
+		&grpctool.HttpRequest{
+			Message: &grpctool.HttpRequest_Header_{
+				Header: &grpctool.HttpRequest_Header{
+					Request: &prototool.HttpRequest{
+						Method:  http.MethodGet,
+						UrlPath: requestPath,
+					},
+					ContentLength: ptr.To(int64(0)),
+				},
+			},
+		},
+		&grpctool.HttpRequest{
+			Message: &grpctool.HttpRequest_Trailer_{
+				Trailer: &grpctool.HttpRequest_Trailer{},
+			},
+		},
+	)
+	wh := make(http.Header)
+	recv := []any{
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+				Message: &grpctool.HttpResponse_Header_{
+					Header: &grpctool.HttpResponse_Header{
+						Response: &prototool.HttpResponse{
+							StatusCode: http.StatusOK,
+							Status:     http.StatusText(http.StatusOK),
+						},
+					},
+				},
+			})),
+		w.EXPECT().
+			Header().
+			Return(wh),
+		w.EXPECT().
+			WriteHeader(http.StatusOK),
+		w.EXPECT().
+			Flush(),
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Do(testhelpers.RecvMsg(&grpctool.HttpResponse{
+				Message: &grpctool.HttpResponse_Trailer_{
+					Trailer: &grpctool.HttpResponse_Trailer{},
+				},
+			})),
+		mrClient.EXPECT().
+			RecvMsg(gomock.Any()).
+			Return(io.EOF),
+	}
+	calls := send
+	calls = append(calls, recv...)
+	gomock.InOrder(calls...)
+	abort := x.Pipe(w, r, nil)
 	assert.False(t, abort)
 }
 

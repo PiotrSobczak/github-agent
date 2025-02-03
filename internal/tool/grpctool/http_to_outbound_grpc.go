@@ -137,6 +137,10 @@ func (x *HTTPToOutboundGRPC) PipeInboundToOutbound(outboundClient HTTPRequestCli
 }
 
 func (x *HTTPToOutboundGRPC) sendRequestBody(outboundClient HTTPRequestClient, body io.Reader) *ErrResp {
+	if body == nil {
+		// http.Request#Body can be nil for outbound GET/HEAD requests.
+		return nil
+	}
 	bp := memz.Get32k()
 	defer memz.Put32k(bp)
 	buffer := *bp
