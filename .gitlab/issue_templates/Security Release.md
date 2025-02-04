@@ -55,18 +55,28 @@ After your merge request has been approved according to our [approval guidelines
 
 ### Links
 
-| Description | Link |
-| -------- | -------- |
-| Issue on [GitLab Agent](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/issues) | #TODO  |
+| Description                                      | Link              |
+|--------------------------------------------------|-------------------|
+| Issue on [GitLab Agent][GitLab Agent Issues]     | #TODO             |
+| CVE ID request on [`gitlab-org/cves`](CVEs list) | #TODO for AppSec  |
 
 ### Details
 
-| Description | Details | Further details|
-| -------- | -------- | -------- |
-| Versions affected | X.Y  | |
-| Upgrade notes | | |
-| Thanks | | |
+| Description                                  | Details    | Further details                                               |
+|----------------------------------------------|------------|---------------------------------------------------------------|
+| Version affected                             | X.Y        |                                                               |
+| Date introduced on .com                      | YYYY-MM-DD | #TODO for Engineering - please follow the format              |
+| MR that introduced the bug                   |            | #TODO for Engineering - Link to the MR that introduced the bug|
+| Date detected                                | YYYY-MM-DD | #TODO for AppSec - please follow the format                   |
+| GitLab EE only                               | Yes/No     |                                                               |
+| Upgrade notes                                |            |                                                               |
+| Creates, updates or removes GitLab settings? | Yes/No     |                                                               |
+| Migration required                           | Yes/No     |                                                               |
+| Breaking change to UI or public API          | Yes/No     | <!-- How should the breaking change be communicated? -->      |
+| Thanks                                       |            |                                                               |
 
+[CVEs list]: https://gitlab.com/gitlab-org/cves/-/issues?sort=created_date&state=opened
+[GitLab Agent Issues]: https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues
 [security process for developers]: https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md
 [secpick documentation]: https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/security/utilities/secpick_script.md
 [security Release merge request template]: https://gitlab.com/gitlab-org/security/cluster-integration/gitlab-agent/blob/master/.gitlab/merge_request_templates/Security%20Release.md
