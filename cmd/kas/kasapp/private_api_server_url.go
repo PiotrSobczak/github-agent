@@ -153,7 +153,7 @@ func (ou *privateAPIServerURL) detectURLByCIDRs(ownCIDRs, scheme string, port ui
 			return nettool.MultiURL{}, fmt.Errorf("cannot determine port. Specify %s", envVarOwnPrivateAPIPort)
 		}
 	}
-	return nettool.NewMultiURL(scheme, foundIPs, port), nil
+	return nettool.NewMultiURL(scheme, port, foundIPs...), nil
 }
 
 func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
@@ -191,7 +191,7 @@ func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
 			lTCP := listenNetwork == "tcp"
 			return ou.multiURLForInterfaceIPs(scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
 		}
-		return nettool.NewMultiURL(scheme, []netip.Addr{ip}, port), nil
+		return nettool.NewMultiURL(scheme, port, ip), nil
 	default:
 		return nettool.MultiURL{}, fmt.Errorf("unsupported network type specified in the listener config: %s", listenNetwork)
 	}
@@ -228,7 +228,7 @@ func (ou *privateAPIServerURL) multiURLForInterfaceIPs(scheme string, port uint1
 	if len(preferredIPs) == 0 {
 		return nettool.MultiURL{}, fmt.Errorf("cannot determine URL - no matching network interfaces found. Please set %s environment variable", envVarOwnPrivateAPIURL)
 	}
-	return nettool.NewMultiURL(scheme, preferredIPs, port), nil
+	return nettool.NewMultiURL(scheme, port, preferredIPs...), nil
 }
 
 func detectOwnScheme(ownScheme string, isTLS bool) (string, error) {

@@ -20,7 +20,7 @@ type MultiURL struct {
 	port      uint16
 }
 
-func NewMultiURL(scheme string, addresses []netip.Addr, port uint16) MultiURL {
+func NewMultiURL(scheme string, port uint16, addresses ...netip.Addr) MultiURL {
 	if scheme == "" {
 		panic("multi URL: empty scheme")
 	}

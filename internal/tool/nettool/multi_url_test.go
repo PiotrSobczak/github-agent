@@ -37,20 +37,12 @@ func TestParseMultiURL(t *testing.T) {
 			expectedErr: `port in grpc:1.2.3.4|99999: strconv.ParseUint: parsing "99999": value out of range`,
 		},
 		{
-			input: "grpc:1.2.3.4|1234",
-			expected: MultiURL{
-				scheme:    "grpc",
-				addresses: []netip.Addr{ip1234},
-				port:      1234,
-			},
+			input:    "grpc:1.2.3.4|1234",
+			expected: NewMultiURL("grpc", 1234, ip1234),
 		},
 		{
-			input: "grpc:1.2.3.4,123::123|1234",
-			expected: MultiURL{
-				scheme:    "grpc",
-				addresses: []netip.Addr{ip1234, ipv6},
-				port:      1234,
-			},
+			input:    "grpc:1.2.3.4,123::123|1234",
+			expected: NewMultiURL("grpc", 1234, ip1234, ipv6),
 		},
 	}
 	for _, tc := range tests {
