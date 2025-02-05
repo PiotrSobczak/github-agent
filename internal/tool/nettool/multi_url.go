@@ -23,10 +23,10 @@ type MultiURL struct {
 
 func NewMultiURL(scheme string, port uint16, addresses ...netip.Addr) MultiURL {
 	if scheme == "" {
-		panic("multi URL: empty scheme")
+		panic("multi URL: empty scheme. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 	}
 	if len(addresses) == 0 {
-		panic("multi URL: no addresses and no host")
+		panic("multi URL: no addresses and no host. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 	}
 	return MultiURL{
 		scheme:    scheme,
