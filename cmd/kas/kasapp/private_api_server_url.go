@@ -11,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 )
@@ -30,7 +29,7 @@ type privateAPIServerURL struct {
 	resolve        nettool.LookupIPAddr
 }
 
-func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (grpctool.URLTarget, string, error) {
+func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, string, error) {
 	ownMultiURL, err := ou.construct(
 		ctx,
 		os.Getenv(envVarOwnPrivateAPIURL),
@@ -42,16 +41,16 @@ func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, lis
 		isTLS,
 	)
 	if err != nil {
-		return "", "", err
+		return nettool.MultiURL{}, "", err
 	}
 	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
-	return grpctool.URLTarget(ownMultiURL), ownHost, nil
+	return ownMultiURL, ownHost, nil
 }
 
-func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (string, error) {
+func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
 	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress, isTLS)
 	if err != nil {
-		return "", err
+		return nettool.MultiURL{}, err
 	}
 	for _, addr := range u.Addresses() {
 		if !isAcceptableAddr(addr) {
@@ -64,7 +63,7 @@ func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, 
 			break
 		}
 	}
-	return u.String(), err
+	return u, err
 }
 
 func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
@@ -153,7 +152,7 @@ func (ou *privateAPIServerURL) detectURLByCIDRs(ownCIDRs, scheme string, port ui
 			return nettool.MultiURL{}, fmt.Errorf("cannot determine port. Specify %s", envVarOwnPrivateAPIPort)
 		}
 	}
-	return nettool.NewMultiURL(scheme, foundIPs, port), nil
+	return nettool.NewMultiURL(scheme, port, foundIPs...), nil
 }
 
 func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
@@ -191,7 +190,7 @@ func (ou *privateAPIServerURL) detectURLFromListenAddress(ctx context.Context,
 			lTCP := listenNetwork == "tcp"
 			return ou.multiURLForInterfaceIPs(scheme, port, lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
 		}
-		return nettool.NewMultiURL(scheme, []netip.Addr{ip}, port), nil
+		return nettool.NewMultiURL(scheme, port, ip), nil
 	default:
 		return nettool.MultiURL{}, fmt.Errorf("unsupported network type specified in the listener config: %s", listenNetwork)
 	}
@@ -228,7 +227,7 @@ func (ou *privateAPIServerURL) multiURLForInterfaceIPs(scheme string, port uint1
 	if len(preferredIPs) == 0 {
 		return nettool.MultiURL{}, fmt.Errorf("cannot determine URL - no matching network interfaces found. Please set %s environment variable", envVarOwnPrivateAPIURL)
 	}
-	return nettool.NewMultiURL(scheme, preferredIPs, port), nil
+	return nettool.NewMultiURL(scheme, port, preferredIPs...), nil
 }
 
 func detectOwnScheme(ownScheme string, isTLS bool) (string, error) {

@@ -11,9 +11,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
@@ -318,7 +318,7 @@ func (r *Registry) deleteFindRequestLocked(ftr *findTunnelRequest) {
 	}
 }
 
-func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]grpctool.URLTarget, error) {
+func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error) {
 	ctx, span := r.tracer.Start(ctx, "Registry.KASURLsByAgentID", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 

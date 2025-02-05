@@ -256,7 +256,7 @@ func TestConstructOwnURL(t *testing.T) {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {
 				require.NoError(t, err)
-				assert.Equal(t, tc.expectedURL, ownURL)
+				assert.Equal(t, tc.expectedURL, ownURL.String())
 			}
 		})
 	}

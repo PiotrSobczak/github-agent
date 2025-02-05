@@ -3,12 +3,13 @@ package router
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_redis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -24,8 +25,12 @@ var (
 
 const (
 	legacySelfURL = "grpc://1.1.1.1:10"
-	selfURL       = "grpc:1.1.1.1|10"
 	ttl           = time.Minute
+)
+
+var (
+	selfURLMultiURL = nettool.NewMultiURL("grpc", 10, netip.AddrFrom4([4]byte{1, 1, 1, 1}))
+	selfURL         = selfURLMultiURL.String()
 )
 
 func TestRegisterConnection(t *testing.T) {
@@ -258,7 +263,7 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 		})
 	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
 	require.NoError(t, err)
-	assert.Equal(t, []grpctool.URLTarget{selfURL}, kasURLs)
+	assert.Equal(t, []nettool.MultiURL{selfURLMultiURL}, kasURLs)
 }
 
 func TestKASURLsByAgentID_ScanError(t *testing.T) {

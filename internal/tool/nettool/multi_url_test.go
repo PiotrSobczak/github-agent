@@ -8,6 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var (
+	// Test that MultiURL is comparable.
+	_ map[MultiURL]struct{} = nil
+)
+
 func TestParseMultiURL(t *testing.T) {
 	ip1234 := netip.MustParseAddr("1.2.3.4")
 	ipv6 := netip.MustParseAddr("123::123")
@@ -37,20 +42,12 @@ func TestParseMultiURL(t *testing.T) {
 			expectedErr: `port in grpc:1.2.3.4|99999: strconv.ParseUint: parsing "99999": value out of range`,
 		},
 		{
-			input: "grpc:1.2.3.4|1234",
-			expected: MultiURL{
-				scheme:    "grpc",
-				addresses: []netip.Addr{ip1234},
-				port:      1234,
-			},
+			input:    "grpc:1.2.3.4|1234",
+			expected: NewMultiURL("grpc", 1234, ip1234),
 		},
 		{
-			input: "grpc:1.2.3.4,123::123|1234",
-			expected: MultiURL{
-				scheme:    "grpc",
-				addresses: []netip.Addr{ip1234, ipv6},
-				port:      1234,
-			},
+			input:    "grpc:1.2.3.4,123::123|1234",
+			expected: NewMultiURL("grpc", 1234, ip1234, ipv6),
 		},
 	}
 	for _, tc := range tests {
@@ -58,7 +55,7 @@ func TestParseMultiURL(t *testing.T) {
 			ma, err := ParseMultiURL(tc.input)
 			if tc.expectedErr == "" {
 				require.NoError(t, err)
-				assert.True(t, IsEqualMultiURL(tc.expected, ma))
+				assert.Equal(t, tc.expected, ma)
 				assert.Equal(t, tc.input, ma.String())
 			} else {
 				assert.EqualError(t, err, tc.expectedErr)

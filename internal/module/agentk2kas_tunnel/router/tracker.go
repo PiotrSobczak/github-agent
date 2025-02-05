@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/redis/rueidis"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -26,7 +25,7 @@ type Querier interface {
 	// KASURLsByAgentID returns the list of kas URLs for a particular agent id.
 	// A partial list may be returned together with an error.
 	// Safe for concurrent use.
-	KASURLsByAgentID(ctx context.Context, agentID int64) ([]grpctool.URLTarget, error)
+	KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error)
 }
 
 // RegistrationBuilder allows batching tunnel (un)registrations.
@@ -64,7 +63,7 @@ type RedisTracker struct {
 	tunnelsByAgentID       redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL -> nil
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL grpctool.URLTarget, m otelmetric.Meter) (*RedisTracker, error) {
+func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
 	legacyTunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](legacyTunnelsByAgentIDHashName, client, legacyTunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
 	if err != nil {
 		return nil, err
@@ -73,16 +72,12 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 	if err != nil {
 		return nil, err
 	}
-	mu, err := nettool.ParseMultiURL(string(ownPrivateAPIURL))
-	if err != nil {
-		return nil, err
-	}
 	return &RedisTracker{
 		legacyOwnPrivateAPIURL: (&url.URL{
-			Scheme: mu.Scheme(),
-			Host:   net.JoinHostPort(mu.Addresses()[0].String(), strconv.FormatUint(uint64(mu.Port()), 10)),
+			Scheme: ownPrivateAPIURL.Scheme(),
+			Host:   net.JoinHostPort(ownPrivateAPIURL.Addresses()[0].String(), strconv.FormatUint(uint64(ownPrivateAPIURL.Port()), 10)),
 		}).String(),
-		ownPrivateAPIURL:       string(ownPrivateAPIURL),
+		ownPrivateAPIURL:       ownPrivateAPIURL.String(),
 		clock:                  clock.RealClock{},
 		legacyTunnelsByAgentID: legacyTunnelsByAgentID,
 		tunnelsByAgentID:       tunnelsByAgentID,
@@ -99,8 +94,8 @@ func (t *RedisTracker) RegistrationBuilder() RegistrationBuilder {
 	}
 }
 
-func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]grpctool.URLTarget, error) {
-	urls := make(sets.Set[grpctool.URLTarget])
+func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error) {
+	urls := make(sets.Set[nettool.MultiURL])
 	var errs []error
 	err := t.legacyTunnelsByAgentID.Scan(ctx, agentID, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
@@ -116,7 +111,7 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]g
 			errs = append(errs, err)
 			return false, nil
 		}
-		urls.Insert(grpctool.URLTarget(mu.String()))
+		urls.Insert(mu)
 		return false, nil
 	})
 	if err != nil {
@@ -127,7 +122,12 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]g
 			errs = append(errs, err)
 			return false, nil
 		}
-		urls.Insert(grpctool.URLTarget(rawHashKey))
+		mu, err := nettool.ParseMultiURL(rawHashKey)
+		if err != nil {
+			errs = append(errs, err)
+			return false, nil
+		}
+		urls.Insert(mu)
 		return false, nil
 	})
 	if err != nil {
