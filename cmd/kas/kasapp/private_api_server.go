@@ -32,12 +32,12 @@ type privateAPIServer struct {
 	log           *slog.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
 	listenMetric  *nettool.ListenerMetrics
-	ownURL        grpctool.URLTarget
+	ownURL        nettool.MultiURL
 	server        grpctool.GRPCServer
 	listenServer  *grpc.Server
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
-	kasPool       grpctool.PoolInterface[grpctool.URLTarget]
+	kasPool       grpctool.PoolInterface[nettool.MultiURL]
 	kasPoolClose  func()
 	auxCancel     context.CancelFunc
 	ready         func()
@@ -207,8 +207,8 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 }
 
 func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
-	ownPrivateAPIURL grpctool.URLTarget, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
-	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[grpctool.URLTarget], error) {
+	ownPrivateAPIURL nettool.MultiURL, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
+	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[nettool.MultiURL], error) {
 
 	sharedPoolOpts := []grpc.DialOption{
 		grpc.WithSharedWriteBuffer(true),
@@ -267,13 +267,9 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 	tlsConfig.ServerName = ownPrivateAPIHost
 	tlsCredsOpt := grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))
 	insecureCredsOpt := grpc.WithTransportCredentials(insecure.NewCredentials())
-	kasPool := grpctool.NewPool(log, errRep, func(targetURL grpctool.URLTarget) (string, []grpc.DialOption, error) {
-		mu, err := nettool.ParseMultiURL(string(targetURL))
-		if err != nil {
-			return "", nil, err
-		}
+	kasPool := grpctool.NewPool(log, errRep, func(targetURL nettool.MultiURL) (string, []grpc.DialOption, error) {
 		var credsOpt grpc.DialOption
-		switch mu.Scheme() {
+		switch targetURL.Scheme() {
 		case "grpc":
 			credsOpt = insecureCredsOpt
 		case "grpcs":
@@ -284,7 +280,7 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 		l := len(sharedPoolOpts)
 		muOpts := append(
 			sharedPoolOpts[:l:l], // set cap=len to ensure append() will copy the slice
-			grpc.WithResolvers(grpctool.NewMultiURLResolver(mu)),
+			grpc.WithResolvers(grpctool.NewMultiURLResolver(targetURL)),
 			credsOpt,
 		)
 		return grpctool.MultiURLResolverTarget, muOpts, nil

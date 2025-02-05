@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/attribute"
@@ -27,7 +28,7 @@ import (
 )
 
 var (
-	_ tunserver.RouterPlugin[grpctool.URLTarget] = (*Plugin)(nil)
+	_ tunserver.RouterPlugin[nettool.MultiURL] = (*Plugin)(nil)
 )
 
 const (
@@ -60,7 +61,7 @@ type TunnelFinder interface {
 }
 
 // gatewayFinderFactory proves an indirection point for testing.
-type gatewayFinderFactory func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[grpctool.URLTarget]
+type gatewayFinderFactory func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL]
 
 type Plugin struct {
 	api                                       modshared.API
@@ -77,13 +78,13 @@ type Plugin struct {
 
 func NewPlugin(
 	api modshared.API,
-	kasPool grpctool.PoolInterface[grpctool.URLTarget],
-	gatewayQuerier tunserver.PollingGatewayURLQuerier[grpctool.URLTarget],
+	kasPool grpctool.PoolInterface[nettool.MultiURL],
+	gatewayQuerier tunserver.PollingGatewayURLQuerier[nettool.MultiURL],
 	agentFinder AgentFinder,
 	tunnelRegistry TunnelFinder,
 	tracer trace.Tracer,
 	meter otelmetric.Meter,
-	ownPrivateAPIURL grpctool.URLTarget,
+	ownPrivateAPIURL nettool.MultiURL,
 	pollConfig retry.PollConfigFactory,
 	tryNewGatewayInterval time.Duration,
 	tunnelFindTimeout time.Duration,
@@ -96,8 +97,8 @@ func NewPlugin(
 		meter,
 		tunnelFindTimeout,
 		clock.RealClock{},
-		func(outgoingCtx context.Context, log *slog.Logger, method string, agentID int64) tunserver.GatewayFinder[grpctool.URLTarget] {
-			return tunserver.NewGatewayFinder[grpctool.URLTarget](
+		func(outgoingCtx context.Context, log *slog.Logger, method string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL] {
+			return tunserver.NewGatewayFinder[nettool.MultiURL](
 				outgoingCtx,
 				log,
 				kasPool,
@@ -141,7 +142,7 @@ func newPlugin(
 	}, nil
 }
 
-func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[grpctool.URLTarget], *slog.Logger, int64, error) {
+func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[nettool.MultiURL], *slog.Logger, int64, error) {
 	startRouting := p.clock.Now()
 	findCtx, span := p.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
@@ -151,7 +152,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 	if err != nil {
 		span.SetStatus(otelcodes.Error, "")
 		span.RecordError(err)
-		return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, err // returns gRPC status error
+		return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, err // returns gRPC status error
 	}
 
 	log = log.With(logz.AgentID(agentID))
@@ -170,7 +171,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, grpctool.StatusErrorFromContext(ctx, "request aborted")
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			findCtxErr := findCtx.Err()
 
@@ -192,20 +193,20 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 				lastConnAgo := p.clock.Since(lastConnected) / time.Second
 				p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out", errors.New("agent was recently connected"),
 					fieldz.AgentID(agentID), fieldz.LastConnectedAt(lastConnected), fieldz.SecondsAgo(lastConnAgo))
-				return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. Agent last connected %d second(s) ago", lastConnAgo)
+				return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. Agent last connected %d second(s) ago", lastConnAgo)
 			}
 			p.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
 			span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
 			span.RecordError(findCtxErr)
 
 			p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentID(agentID))
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
 
 			p.api.HandleProcessingError(findCtx, log, "Finding tunnel failed", err, fieldz.AgentID(agentID))
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
 	p.routingDuration.Record( //nolint: contextcheck

@@ -11,7 +11,6 @@ import (
 	"strconv"
 	"strings"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 )
@@ -30,7 +29,7 @@ type privateAPIServerURL struct {
 	resolve        nettool.LookupIPAddr
 }
 
-func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (grpctool.URLTarget, string, error) {
+func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, string, error) {
 	ownMultiURL, err := ou.construct(
 		ctx,
 		os.Getenv(envVarOwnPrivateAPIURL),
@@ -42,16 +41,16 @@ func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, lis
 		isTLS,
 	)
 	if err != nil {
-		return "", "", err
+		return nettool.MultiURL{}, "", err
 	}
 	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
-	return grpctool.URLTarget(ownMultiURL), ownHost, nil
+	return ownMultiURL, ownHost, nil
 }
 
-func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (string, error) {
+func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
 	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress, isTLS)
 	if err != nil {
-		return "", err
+		return nettool.MultiURL{}, err
 	}
 	for _, addr := range u.Addresses() {
 		if !isAcceptableAddr(addr) {
@@ -64,7 +63,7 @@ func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, 
 			break
 		}
 	}
-	return u.String(), err
+	return u, err
 }
 
 func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver"
@@ -31,14 +31,14 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	api := mock_modshared.NewMockAPI(ctrl)
 	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
-	gf := mock_tunnel_tunserver.NewMockGatewayFinder[grpctool.URLTarget](ctrl)
+	gf := mock_tunnel_tunserver.NewMockGatewayFinder[nettool.MultiURL](ctrl)
 
 	gomock.InOrder(
 		gf.EXPECT().
 			Find(gomock.Any()).
-			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[grpctool.URLTarget], error) {
+			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[nettool.MultiURL], error) {
 				<-ctx.Done()
-				return tunserver.ReadyGateway[grpctool.URLTarget]{}, ctx.Err()
+				return tunserver.ReadyGateway[nettool.MultiURL]{}, ctx.Err()
 			}),
 		af.EXPECT().
 			AgentLastConnected(gomock.Any(), testhelpers.AgentID).
@@ -51,7 +51,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[grpctool.URLTarget] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)
@@ -68,14 +68,14 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	api := mock_modshared.NewMockAPI(ctrl)
 	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
-	gf := mock_tunnel_tunserver.NewMockGatewayFinder[grpctool.URLTarget](ctrl)
+	gf := mock_tunnel_tunserver.NewMockGatewayFinder[nettool.MultiURL](ctrl)
 
 	gomock.InOrder(
 		gf.EXPECT().
 			Find(gomock.Any()).
-			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[grpctool.URLTarget], error) {
+			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[nettool.MultiURL], error) {
 				<-ctx.Done()
-				return tunserver.ReadyGateway[grpctool.URLTarget]{}, ctx.Err()
+				return tunserver.ReadyGateway[nettool.MultiURL]{}, ctx.Err()
 			}),
 		af.EXPECT().
 			AgentLastConnected(gomock.Any(), testhelpers.AgentID).
@@ -88,7 +88,7 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[grpctool.URLTarget] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)
@@ -105,14 +105,14 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	api := mock_modshared.NewMockAPI(ctrl)
 	log := testlogger.New(t)
 	tf := NewMockTunnelFinder(ctrl)
-	gf := mock_tunnel_tunserver.NewMockGatewayFinder[grpctool.URLTarget](ctrl)
+	gf := mock_tunnel_tunserver.NewMockGatewayFinder[nettool.MultiURL](ctrl)
 
 	gomock.InOrder(
 		gf.EXPECT().
 			Find(gomock.Any()).
-			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[grpctool.URLTarget], error) {
+			DoAndReturn(func(ctx context.Context) (tunserver.ReadyGateway[nettool.MultiURL], error) {
 				<-ctx.Done()
-				return tunserver.ReadyGateway[grpctool.URLTarget]{}, ctx.Err()
+				return tunserver.ReadyGateway[nettool.MultiURL]{}, ctx.Err()
 			}),
 		af.EXPECT().
 			AgentLastConnected(gomock.Any(), testhelpers.AgentID).
@@ -128,7 +128,7 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(api, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[grpctool.URLTarget] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)
