@@ -41,14 +41,14 @@ type privateAPIServer struct {
 	log             *slog.Logger
 	listenNetwork   string
 	listenAddress   string
-	ownURL          string
+	ownURL          grpctool.URLTarget
 	ownURLScheme    string
 	ownURLPort      string
 	server          grpctool.GRPCServer
 	listenServer    *grpc.Server
 	inMemServer     *grpc.Server
 	inMemListener   net.Listener
-	agentkPool      grpctool.PoolInterface
+	agentkPool      grpctool.PoolInterface[grpctool.URLTarget]
 	agentkPoolClose func()
 	auxCancel       context.CancelFunc
 }
@@ -95,7 +95,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		log:             log,
 		listenNetwork:   listenNetwork,
 		listenAddress:   listenAddress,
-		ownURL:          ownURL,
+		ownURL:          grpctool.URLTarget(ownURL),
 		ownURLScheme:    ownURLScheme,
 		ownURLPort:      ownURLPort,
 		server:          grpctool.AggregateServer{server, inMemServer},
@@ -208,7 +208,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	v prototool.Validator, userAgent string,
-	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
+	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[grpctool.URLTarget], error) {
 
 	sharedPoolOpts := []grpc.DialOption{
 		grpc.WithSharedWriteBuffer(true),
@@ -265,7 +265,7 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	}
 	tlsCreds.ServerName = ownPrivateAPIHost
 	agentkPool := grpctool.NewPool(log, errRep, grpctool.DefaultNewConnection(credentials.NewTLS(tlsCreds), sharedPoolOpts...))
-	return grpctool.NewPoolSelf(log, errRep, agentkPool, ownPrivateAPIURL, inMemConn), nil
+	return grpctool.NewPoolSelf(log, errRep, agentkPool, grpctool.URLTarget(ownPrivateAPIURL), inMemConn), nil
 }
 
 func urlSchemeAndPort(urlStr string) (string /* scheme */, string /* port */, error) {

@@ -18,10 +18,10 @@ type FindHandle interface {
 	Done(ctx context.Context)
 }
 
-type RouterPlugin interface {
+type RouterPlugin[T Target] interface {
 	// FindReadyGateway finds a ready gateway tunserver to route the request through.
 	// It returns an error, compatible with gRPC status package.
-	FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64 /* agentID */, error)
+	FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, int64 /* agentID */, error)
 	// FindTunnel starts searching for a tunnel to a matching tunclient.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.
@@ -34,14 +34,14 @@ type RouterPlugin interface {
 
 // Router routes traffic from kas to another kas to agentk.
 // routing kas -> gateway kas -> agentk
-type Router struct {
-	Plugin RouterPlugin
+type Router[T Target] struct {
+	Plugin RouterPlugin[T]
 	// PrivateAPIServer is the gRPC server that other kas instances can talk to.
 	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	PrivateAPIServer grpc.ServiceRegistrar
 }
 
-func (r *Router) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
+func (r *Router[T]) RegisterTunclientAPI(desc *grpc.ServiceDesc) {
 	// 1. Munge the descriptor into the right shape:
 	//    - turn all unary calls into streaming calls
 	//    - all streaming calls, including the ones from above, are handled by routing handlers

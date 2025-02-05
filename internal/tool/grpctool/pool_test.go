@@ -22,10 +22,10 @@ const (
 )
 
 var (
-	_ PoolInterface = (*Pool)(nil)
-	_ PoolConn      = (*poolConn)(nil)
-	_ PoolInterface = (*PoolSelf)(nil)
-	_ PoolConn      = (*selfPoolConn)(nil)
+	_ PoolInterface[URLTarget] = (*Pool[URLTarget])(nil)
+	_ PoolConn                 = (*poolConn)(nil)
+	_ PoolInterface[URLTarget] = (*PoolSelf[URLTarget])(nil)
+	_ PoolConn                 = (*selfPoolConn)(nil)
 )
 
 func TestKASPool_DialConnDifferentPort(t *testing.T) {
@@ -118,10 +118,10 @@ func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 	start := time.Now()
 	tClock := clocktesting.NewFakePassiveClock(start)
-	p := &Pool{
+	p := &Pool[URLTarget]{
 		log:           testlogger.New(t),
 		newConnection: DefaultNewConnection(insecure.NewCredentials()),
-		conns:         map[string]*connHolder{},
+		conns:         map[URLTarget]*connHolder{},
 		clk:           tClock,
 		closePoolChan: make(chan struct{}),
 	}
@@ -145,7 +145,7 @@ func TestKASPool_DoesNotAllowDialAfterClose(t *testing.T) {
 	assert.EqualError(t, err, "pool has been closed, cannot dial up new connections")
 }
 
-func newPool(t *testing.T) (*Pool, *mock_tool.MockErrReporter) {
+func newPool(t *testing.T) (*Pool[URLTarget], *mock_tool.MockErrReporter) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	return NewPool(testlogger.New(t), rep, DefaultNewConnection(credentials.NewTLS(tlstool.ClientConfig()))), rep

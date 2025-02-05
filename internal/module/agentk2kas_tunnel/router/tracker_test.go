@@ -8,6 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_redis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -257,7 +258,7 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 		})
 	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
 	require.NoError(t, err)
-	assert.Equal(t, []string{selfURL}, kasURLs)
+	assert.Equal(t, []grpctool.URLTarget{selfURL}, kasURLs)
 }
 
 func TestKASURLsByAgentID_ScanError(t *testing.T) {

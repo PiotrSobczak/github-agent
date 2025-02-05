@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	corev1 "k8s.io/api/core/v1"
@@ -31,10 +32,10 @@ type GatewayURLQuerier struct {
 	podLabelSelector string
 	urlScheme        string
 	urlPort          string
-	subs             syncz.Subscriptions[[]string]
+	subs             syncz.Subscriptions[[]grpctool.URLTarget]
 
 	listFuncSet chan struct{}
-	listFunc    func() []string
+	listFunc    func() []grpctool.URLTarget
 }
 
 func NewGatewayURLQuerier(kubeClient kubernetes.Interface, namespace, podLabelSelector, urlScheme, urlPort string) *GatewayURLQuerier {
@@ -68,8 +69,13 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 		},
 	)
 	indexer := inf.GetIndexer()
-	q.listFunc = func() []string {
-		return indexer.ListIndexFuncValues(podsIPsIndexName)
+	q.listFunc = func() []grpctool.URLTarget {
+		vals := indexer.ListIndexFuncValues(podsIPsIndexName)
+		res := make([]grpctool.URLTarget, 0, len(vals))
+		for _, val := range vals {
+			res = append(res, grpctool.URLTarget(val))
+		}
+		return res
 	}
 	_, err := inf.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc: func(obj any) {
@@ -97,7 +103,7 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 	return nil
 }
 
-func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback) {
+func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback[grpctool.URLTarget]) {
 	// wait for the field to be set and informer synced
 	select {
 	case <-ctx.Done():
@@ -108,12 +114,12 @@ func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, 
 	// This ensures we don't miss any URLs.
 	listen := q.subs.Subscribe(ctx)
 	cb(q.listFunc())
-	listen(func(ctx context.Context, agentkPodsURLs []string) {
+	listen(func(ctx context.Context, agentkPodsURLs []grpctool.URLTarget) {
 		cb(agentkPodsURLs)
 	})
 }
 
-func (q *GatewayURLQuerier) CachedGatewayURLs(agentID int64) []string {
+func (q *GatewayURLQuerier) CachedGatewayURLs(agentID int64) []grpctool.URLTarget {
 	// Polling is not expensive - there is no polling at all.
 	// So, we want the caller to use PollGatewayURLs() straight away.
 	return nil

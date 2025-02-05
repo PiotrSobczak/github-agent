@@ -41,55 +41,60 @@ var (
 	tunnelReadySentinelError = errors.New("")
 )
 
+type Target interface {
+	comparable
+	String() string
+}
+
 type connAttempt struct {
 	cancel context.CancelFunc
 }
 
-type ReadyGateway struct {
-	URL          string
+type ReadyGateway[T Target] struct {
+	URL          T
 	Stream       grpc.ClientStream
 	StreamCancel context.CancelFunc
 	Codec        encoding.CodecV2
 }
 
 // PollGatewayURLsCallback is called periodically with found gateway tunserver URLs for a particular agent id.
-type PollGatewayURLsCallback func(gatewayURLs []string)
+type PollGatewayURLsCallback[T Target] func(gatewayURLs []T)
 
-type PollingGatewayURLQuerier interface {
-	PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback)
-	CachedGatewayURLs(agentID int64) []string
+type PollingGatewayURLQuerier[T Target] interface {
+	PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[T])
+	CachedGatewayURLs(agentID int64) []T
 }
 
-type GatewayFinder interface {
-	Find(ctx context.Context) (ReadyGateway, error)
+type GatewayFinder[T Target] interface {
+	Find(ctx context.Context) (ReadyGateway[T], error)
 }
 
-type gatewayFinder struct {
+type gatewayFinder[T Target] struct {
 	outgoingCtx           context.Context
 	log                   *slog.Logger
-	gatewayPool           grpctool.PoolInterface
-	gatewayQuerier        PollingGatewayURLQuerier
+	gatewayPool           grpctool.PoolInterface[T]
+	gatewayQuerier        PollingGatewayURLQuerier[T]
 	api                   modshared.API
 	fullMethod            string // /service/method
-	ownPrivateAPIURL      string
+	ownPrivateAPIURL      T
 	agentID               int64
 	pollConfig            retry.PollConfigFactory
-	foundGateway          chan ReadyGateway
+	foundGateway          chan ReadyGateway[T]
 	noTunnel              chan struct{}
 	wg                    wait.Group
 	pollCancel            context.CancelFunc
 	tryNewGatewayInterval time.Duration
 
-	mu          sync.Mutex             // protects the fields below
-	connections map[string]connAttempt // gateway tunserver URL -> conn info
-	gatewayURLs []string               // currently known gateway tunserver URLs for the agent id
-	done        bool                   // successfully done searching
+	mu          sync.Mutex        // protects the fields below
+	connections map[T]connAttempt // gateway tunserver URL -> conn info
+	gatewayURLs []T               // currently known gateway tunserver URLs for the agent id
+	done        bool              // successfully done searching
 }
 
-func NewGatewayFinder(outgoingCtx context.Context, log *slog.Logger, gatewayPool grpctool.PoolInterface,
-	gatewayQuerier PollingGatewayURLQuerier, api modshared.API, fullMethod string,
-	ownPrivateAPIURL string, agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder {
-	return &gatewayFinder{
+func NewGatewayFinder[T Target](outgoingCtx context.Context, log *slog.Logger, gatewayPool grpctool.PoolInterface[T],
+	gatewayQuerier PollingGatewayURLQuerier[T], api modshared.API, fullMethod string,
+	ownPrivateAPIURL T, agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder[T] {
+	return &gatewayFinder[T]{
 		outgoingCtx:           outgoingCtx,
 		log:                   log,
 		gatewayPool:           gatewayPool,
@@ -100,13 +105,13 @@ func NewGatewayFinder(outgoingCtx context.Context, log *slog.Logger, gatewayPool
 		agentID:               agentID,
 		pollConfig:            pollConfig,
 		tryNewGatewayInterval: tryNewGatewayInterval,
-		foundGateway:          make(chan ReadyGateway),
+		foundGateway:          make(chan ReadyGateway[T]),
 		noTunnel:              make(chan struct{}),
-		connections:           make(map[string]connAttempt),
+		connections:           make(map[T]connAttempt),
 	}
 }
 
-func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
+func (f *gatewayFinder[T]) Find(ctx context.Context) (ReadyGateway[T], error) {
 	defer f.wg.Wait()
 	var pollCtx context.Context
 	pollCtx, f.pollCancel = context.WithCancel(ctx)
@@ -126,13 +131,13 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	// want to proceed with normal flow too.
 	t := time.NewTimer(f.tryNewGatewayInterval)
 	defer t.Stop()
-	gatewayURLsC := make(chan []string)
+	gatewayURLsC := make(chan []T)
 	f.gatewayURLs = f.gatewayQuerier.CachedGatewayURLs(f.agentID)
 	done := ctx.Done()
 
 	// Timer must have been stopped or has fired when this function is called
 	tryNewGatewayWhenTimerNotRunning := func() {
-		if f.tryNewGateway() { //nolint: contextcheck
+		if f.tryNewGateway() {
 			// Connected to an instance.
 			needToTryNewGateway = false
 			t.Reset(f.tryNewGatewayInterval)
@@ -144,7 +149,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 				// No more cached instances, start polling for gateway tunserver instances.
 				f.wg.Start(func() {
 					pollDone := pollCtx.Done()
-					f.gatewayQuerier.PollGatewayURLs(pollCtx, f.agentID, func(gatewayURLs []string) {
+					f.gatewayQuerier.PollGatewayURLs(pollCtx, f.agentID, func(gatewayURLs []T) {
 						select {
 						case <-pollDone:
 						case gatewayURLsC <- gatewayURLs:
@@ -159,7 +164,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 		select {
 		case <-done:
 			f.stopAllConnectionAttempts()
-			return ReadyGateway{}, ctx.Err()
+			return ReadyGateway[T]{}, ctx.Err()
 		case <-f.noTunnel:
 			stopAndDrain(t)
 			tryNewGatewayWhenTimerNotRunning()
@@ -170,7 +175,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 			if !needToTryNewGateway {
 				continue
 			}
-			if f.tryNewGateway() { //nolint: contextcheck
+			if f.tryNewGateway() {
 				// Connected to a new gateway instance.
 				needToTryNewGateway = false
 				stopAndDrain(t)
@@ -185,7 +190,7 @@ func (f *gatewayFinder) Find(ctx context.Context) (ReadyGateway, error) {
 	}
 }
 
-func (f *gatewayFinder) tryNewGateway() bool {
+func (f *gatewayFinder[T]) tryNewGateway() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, gatewayURL := range f.gatewayURLs {
@@ -198,7 +203,7 @@ func (f *gatewayFinder) tryNewGateway() bool {
 	return false
 }
 
-func (f *gatewayFinder) tryGatewayLocked(gatewayURL string) {
+func (f *gatewayFinder[T]) tryGatewayLocked(gatewayURL T) {
 	connCtx, connCancel := context.WithCancel(f.outgoingCtx)
 	f.connections[gatewayURL] = connAttempt{
 		cancel: connCancel,
@@ -208,8 +213,8 @@ func (f *gatewayFinder) tryGatewayLocked(gatewayURL string) {
 	})
 }
 
-func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL string) {
-	log := f.log.With(logz.GatewayURL(gatewayURL))
+func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL T) {
+	log := f.log.With(logz.GatewayURL(gatewayURL.String()))
 	noTunnelSent := false
 	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
 		success := false
@@ -299,7 +304,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 		f.done = true
 		f.mu.Unlock()
 		f.pollCancel()
-		rt := ReadyGateway{
+		rt := ReadyGateway[T]{
 			URL:          gatewayURL,
 			Stream:       gatewayStream,
 			StreamCancel: cancel,
@@ -315,7 +320,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 	})
 }
 
-func (f *gatewayFinder) maybeStopTrying(tryingGatewayURL string) {
+func (f *gatewayFinder[T]) maybeStopTrying(tryingGatewayURL T) {
 	if tryingGatewayURL == f.ownPrivateAPIURL {
 		return // keep trying the own URL
 	}
@@ -331,7 +336,7 @@ func (f *gatewayFinder) maybeStopTrying(tryingGatewayURL string) {
 	attempt.cancel()
 }
 
-func (f *gatewayFinder) stopAllConnectionAttemptsExcept(gatewayURL string) {
+func (f *gatewayFinder[T]) stopAllConnectionAttemptsExcept(gatewayURL T) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for url, c := range f.connections {
@@ -341,7 +346,7 @@ func (f *gatewayFinder) stopAllConnectionAttemptsExcept(gatewayURL string) {
 	}
 }
 
-func (f *gatewayFinder) stopAllConnectionAttempts() {
+func (f *gatewayFinder[T]) stopAllConnectionAttempts() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for _, c := range f.connections {

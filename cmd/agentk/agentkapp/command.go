@@ -370,7 +370,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			TryNewGatewayInterval: routingTryNewAgentkInterval,
 			TunnelFindTimeout:     routingTunnelFindTimeout,
 		}
-		kasConn = &tunserver.RoutingClientConn{
+		kasConn = &tunserver.RoutingClientConn[grpctool.URLTarget]{
 			Log:    o.log,
 			API:    sharedAPI,
 			Plugin: plugin,
@@ -378,7 +378,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		apiServer = apiSrv.server
 		apiServerStart = apiSrv.Start
 		privateAPIServerStart = privateSrv.Start
-		registerKASAPI = (&tunserver.Router{
+		registerKASAPI = (&tunserver.Router[grpctool.URLTarget]{
 			Plugin:           plugin,
 			PrivateAPIServer: privateSrv.server,
 		}).RegisterTunclientAPI

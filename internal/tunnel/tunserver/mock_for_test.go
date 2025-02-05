@@ -395,132 +395,132 @@ func (c *MockFindHandleGetCall) DoAndReturn(f func(context.Context) (Tunnel, err
 }
 
 // MockPollingGatewayURLQuerier is a mock of PollingGatewayURLQuerier interface.
-type MockPollingGatewayURLQuerier struct {
+type MockPollingGatewayURLQuerier[T Target] struct {
 	ctrl     *gomock.Controller
-	recorder *MockPollingGatewayURLQuerierMockRecorder
+	recorder *MockPollingGatewayURLQuerierMockRecorder[T]
 	isgomock struct{}
 }
 
 // MockPollingGatewayURLQuerierMockRecorder is the mock recorder for MockPollingGatewayURLQuerier.
-type MockPollingGatewayURLQuerierMockRecorder struct {
-	mock *MockPollingGatewayURLQuerier
+type MockPollingGatewayURLQuerierMockRecorder[T Target] struct {
+	mock *MockPollingGatewayURLQuerier[T]
 }
 
 // NewMockPollingGatewayURLQuerier creates a new mock instance.
-func NewMockPollingGatewayURLQuerier(ctrl *gomock.Controller) *MockPollingGatewayURLQuerier {
-	mock := &MockPollingGatewayURLQuerier{ctrl: ctrl}
-	mock.recorder = &MockPollingGatewayURLQuerierMockRecorder{mock}
+func NewMockPollingGatewayURLQuerier[T Target](ctrl *gomock.Controller) *MockPollingGatewayURLQuerier[T] {
+	mock := &MockPollingGatewayURLQuerier[T]{ctrl: ctrl}
+	mock.recorder = &MockPollingGatewayURLQuerierMockRecorder[T]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockPollingGatewayURLQuerier) EXPECT() *MockPollingGatewayURLQuerierMockRecorder {
+func (m *MockPollingGatewayURLQuerier[T]) EXPECT() *MockPollingGatewayURLQuerierMockRecorder[T] {
 	return m.recorder
 }
 
 // CachedGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier) CachedGatewayURLs(agentID int64) []string {
+func (m *MockPollingGatewayURLQuerier[T]) CachedGatewayURLs(agentID int64) []T {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CachedGatewayURLs", agentID)
-	ret0, _ := ret[0].([]string)
+	ret0, _ := ret[0].([]T)
 	return ret0
 }
 
 // CachedGatewayURLs indicates an expected call of CachedGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder) CachedGatewayURLs(agentID any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
+func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) CachedGatewayURLs(agentID any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).CachedGatewayURLs), agentID)
-	return &MockPollingGatewayURLQuerierCachedGatewayURLsCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).CachedGatewayURLs), agentID)
+	return &MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]{Call: call}
 }
 
 // MockPollingGatewayURLQuerierCachedGatewayURLsCall wrap *gomock.Call
-type MockPollingGatewayURLQuerierCachedGatewayURLsCall struct {
+type MockPollingGatewayURLQuerierCachedGatewayURLsCall[T Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall) Return(arg0 []string) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) Return(arg0 []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall) Do(f func(int64) []string) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) Do(f func(int64) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall) DoAndReturn(f func(int64) []string) *MockPollingGatewayURLQuerierCachedGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) DoAndReturn(f func(int64) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // PollGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback) {
+func (m *MockPollingGatewayURLQuerier[T]) PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[T]) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "PollGatewayURLs", ctx, agentID, cb)
 }
 
 // PollGatewayURLs indicates an expected call of PollGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder) PollGatewayURLs(ctx, agentID, cb any) *MockPollingGatewayURLQuerierPollGatewayURLsCall {
+func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) PollGatewayURLs(ctx, agentID, cb any) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier)(nil).PollGatewayURLs), ctx, agentID, cb)
-	return &MockPollingGatewayURLQuerierPollGatewayURLsCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).PollGatewayURLs), ctx, agentID, cb)
+	return &MockPollingGatewayURLQuerierPollGatewayURLsCall[T]{Call: call}
 }
 
 // MockPollingGatewayURLQuerierPollGatewayURLsCall wrap *gomock.Call
-type MockPollingGatewayURLQuerierPollGatewayURLsCall struct {
+type MockPollingGatewayURLQuerierPollGatewayURLsCall[T Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall) Return() *MockPollingGatewayURLQuerierPollGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) Return() *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall) Do(f func(context.Context, int64, PollGatewayURLsCallback)) *MockPollingGatewayURLQuerierPollGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) Do(f func(context.Context, int64, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall) DoAndReturn(f func(context.Context, int64, PollGatewayURLsCallback)) *MockPollingGatewayURLQuerierPollGatewayURLsCall {
+func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) DoAndReturn(f func(context.Context, int64, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // MockRouterPlugin is a mock of RouterPlugin interface.
-type MockRouterPlugin struct {
+type MockRouterPlugin[T Target] struct {
 	ctrl     *gomock.Controller
-	recorder *MockRouterPluginMockRecorder
+	recorder *MockRouterPluginMockRecorder[T]
 	isgomock struct{}
 }
 
 // MockRouterPluginMockRecorder is the mock recorder for MockRouterPlugin.
-type MockRouterPluginMockRecorder struct {
-	mock *MockRouterPlugin
+type MockRouterPluginMockRecorder[T Target] struct {
+	mock *MockRouterPlugin[T]
 }
 
 // NewMockRouterPlugin creates a new mock instance.
-func NewMockRouterPlugin(ctrl *gomock.Controller) *MockRouterPlugin {
-	mock := &MockRouterPlugin{ctrl: ctrl}
-	mock.recorder = &MockRouterPluginMockRecorder{mock}
+func NewMockRouterPlugin[T Target](ctrl *gomock.Controller) *MockRouterPlugin[T] {
+	mock := &MockRouterPlugin[T]{ctrl: ctrl}
+	mock.recorder = &MockRouterPluginMockRecorder[T]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockRouterPlugin) EXPECT() *MockRouterPluginMockRecorder {
+func (m *MockRouterPlugin[T]) EXPECT() *MockRouterPluginMockRecorder[T] {
 	return m.recorder
 }
 
 // FindReadyGateway mocks base method.
-func (m *MockRouterPlugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64, error) {
+func (m *MockRouterPlugin[T]) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, int64, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindReadyGateway", ctx, log, method)
-	ret0, _ := ret[0].(ReadyGateway)
+	ret0, _ := ret[0].(ReadyGateway[T])
 	ret1, _ := ret[1].(*slog.Logger)
 	ret2, _ := ret[2].(int64)
 	ret3, _ := ret[3].(error)
@@ -528,37 +528,37 @@ func (m *MockRouterPlugin) FindReadyGateway(ctx context.Context, log *slog.Logge
 }
 
 // FindReadyGateway indicates an expected call of FindReadyGateway.
-func (mr *MockRouterPluginMockRecorder) FindReadyGateway(ctx, log, method any) *MockRouterPluginFindReadyGatewayCall {
+func (mr *MockRouterPluginMockRecorder[T]) FindReadyGateway(ctx, log, method any) *MockRouterPluginFindReadyGatewayCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindReadyGateway", reflect.TypeOf((*MockRouterPlugin)(nil).FindReadyGateway), ctx, log, method)
-	return &MockRouterPluginFindReadyGatewayCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindReadyGateway", reflect.TypeOf((*MockRouterPlugin[T])(nil).FindReadyGateway), ctx, log, method)
+	return &MockRouterPluginFindReadyGatewayCall[T]{Call: call}
 }
 
 // MockRouterPluginFindReadyGatewayCall wrap *gomock.Call
-type MockRouterPluginFindReadyGatewayCall struct {
+type MockRouterPluginFindReadyGatewayCall[T Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginFindReadyGatewayCall) Return(arg0 ReadyGateway, arg1 *slog.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) Return(arg0 ReadyGateway[T], arg1 *slog.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginFindReadyGatewayCall) Do(f func(context.Context, *slog.Logger, string) (ReadyGateway, *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) Do(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginFindReadyGatewayCall) DoAndReturn(f func(context.Context, *slog.Logger, string) (ReadyGateway, *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) DoAndReturn(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // FindTunnel mocks base method.
-func (m *MockRouterPlugin) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error) {
+func (m *MockRouterPlugin[T]) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindTunnel", arg0, arg1)
 	ret0, _ := ret[0].(bool)
@@ -569,37 +569,37 @@ func (m *MockRouterPlugin) FindTunnel(arg0 grpc.ServerStream, arg1 modshared.RPC
 }
 
 // FindTunnel indicates an expected call of FindTunnel.
-func (mr *MockRouterPluginMockRecorder) FindTunnel(arg0, arg1 any) *MockRouterPluginFindTunnelCall {
+func (mr *MockRouterPluginMockRecorder[T]) FindTunnel(arg0, arg1 any) *MockRouterPluginFindTunnelCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindTunnel", reflect.TypeOf((*MockRouterPlugin)(nil).FindTunnel), arg0, arg1)
-	return &MockRouterPluginFindTunnelCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindTunnel", reflect.TypeOf((*MockRouterPlugin[T])(nil).FindTunnel), arg0, arg1)
+	return &MockRouterPluginFindTunnelCall[T]{Call: call}
 }
 
 // MockRouterPluginFindTunnelCall wrap *gomock.Call
-type MockRouterPluginFindTunnelCall struct {
+type MockRouterPluginFindTunnelCall[T Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginFindTunnelCall) Return(arg0 bool, arg1 *slog.Logger, arg2 FindHandle, arg3 error) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall[T]) Return(arg0 bool, arg1 *slog.Logger, arg2 FindHandle, arg3 error) *MockRouterPluginFindTunnelCall[T] {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginFindTunnelCall) Do(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall[T]) Do(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginFindTunnelCall) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall {
+func (c *MockRouterPluginFindTunnelCall[T]) DoAndReturn(f func(grpc.ServerStream, modshared.RPCAPI) (bool, *slog.Logger, FindHandle, error)) *MockRouterPluginFindTunnelCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // PrepareStreamForForwarding mocks base method.
-func (m *MockRouterPlugin) PrepareStreamForForwarding(stream grpc.ServerStream) (grpc.ServerStream, error) {
+func (m *MockRouterPlugin[T]) PrepareStreamForForwarding(stream grpc.ServerStream) (grpc.ServerStream, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "PrepareStreamForForwarding", stream)
 	ret0, _ := ret[0].(grpc.ServerStream)
@@ -608,31 +608,31 @@ func (m *MockRouterPlugin) PrepareStreamForForwarding(stream grpc.ServerStream) 
 }
 
 // PrepareStreamForForwarding indicates an expected call of PrepareStreamForForwarding.
-func (mr *MockRouterPluginMockRecorder) PrepareStreamForForwarding(stream any) *MockRouterPluginPrepareStreamForForwardingCall {
+func (mr *MockRouterPluginMockRecorder[T]) PrepareStreamForForwarding(stream any) *MockRouterPluginPrepareStreamForForwardingCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareStreamForForwarding", reflect.TypeOf((*MockRouterPlugin)(nil).PrepareStreamForForwarding), stream)
-	return &MockRouterPluginPrepareStreamForForwardingCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareStreamForForwarding", reflect.TypeOf((*MockRouterPlugin[T])(nil).PrepareStreamForForwarding), stream)
+	return &MockRouterPluginPrepareStreamForForwardingCall[T]{Call: call}
 }
 
 // MockRouterPluginPrepareStreamForForwardingCall wrap *gomock.Call
-type MockRouterPluginPrepareStreamForForwardingCall struct {
+type MockRouterPluginPrepareStreamForForwardingCall[T Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginPrepareStreamForForwardingCall) Return(arg0 grpc.ServerStream, arg1 error) *MockRouterPluginPrepareStreamForForwardingCall {
+func (c *MockRouterPluginPrepareStreamForForwardingCall[T]) Return(arg0 grpc.ServerStream, arg1 error) *MockRouterPluginPrepareStreamForForwardingCall[T] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginPrepareStreamForForwardingCall) Do(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall {
+func (c *MockRouterPluginPrepareStreamForForwardingCall[T]) Do(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginPrepareStreamForForwardingCall) DoAndReturn(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall {
+func (c *MockRouterPluginPrepareStreamForForwardingCall[T]) DoAndReturn(f func(grpc.ServerStream) (grpc.ServerStream, error)) *MockRouterPluginPrepareStreamForForwardingCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
