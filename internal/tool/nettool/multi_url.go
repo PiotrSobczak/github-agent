@@ -6,7 +6,6 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -15,8 +14,10 @@ type LookupIPAddr func(ctx context.Context, host string) ([]net.IPAddr, error)
 
 // MultiURL is an immutable URL that has scheme, port, and one or more IP addresses.
 type MultiURL struct {
+	// All fields are comparable so that the type is comparable itself.
+
 	scheme    string
-	addresses []netip.Addr
+	addresses string // Should have been []netip.Addr, but it's a string to make the type comparable.
 	port      uint16
 }
 
@@ -29,7 +30,7 @@ func NewMultiURL(scheme string, port uint16, addresses ...netip.Addr) MultiURL {
 	}
 	return MultiURL{
 		scheme:    scheme,
-		addresses: slices.Clone(addresses),
+		addresses: joinAddresses(addresses...),
 		port:      port,
 	}
 }
@@ -38,7 +39,7 @@ func (u MultiURL) String() string {
 	var sb strings.Builder
 	sb.WriteString(u.scheme)
 	sb.WriteByte(':')
-	for i, addr := range u.addresses {
+	for i, addr := range u.Addresses() {
 		if i > 0 {
 			sb.WriteByte(',')
 		}
@@ -54,15 +55,11 @@ func (u MultiURL) Scheme() string {
 }
 
 func (u MultiURL) Addresses() []netip.Addr {
-	return slices.Clone(u.addresses) // do not expose the underlying slice.
+	return splitAddresses(u.addresses)
 }
 
 func (u MultiURL) Port() uint16 {
 	return u.port
-}
-
-func IsEqualMultiURL(a, b MultiURL) bool {
-	return a.scheme == b.scheme && a.port == b.port && slices.Equal(a.addresses, b.addresses)
 }
 
 // ParseMultiURL parses addr according to the following opaque URL schema:
@@ -94,7 +91,7 @@ func ParseMultiURL(addr string) (MultiURL, error) {
 	}
 	return MultiURL{
 		scheme:    scheme,
-		addresses: addresses,
+		addresses: joinAddresses(addresses...),
 		port:      uint16(port),
 	}, nil
 }
@@ -124,7 +121,7 @@ func MultiURLFromURL(ctx context.Context, u *url.URL, resolve LookupIPAddr) (Mul
 	if err == nil {
 		return MultiURL{
 			scheme:    u.Scheme,
-			addresses: []netip.Addr{addrPort.Addr()},
+			addresses: joinAddresses(addrPort.Addr()),
 			port:      addrPort.Port(),
 		}, nil
 	}
@@ -157,7 +154,31 @@ func MultiURLFromURL(ctx context.Context, u *url.URL, resolve LookupIPAddr) (Mul
 	}
 	return MultiURL{
 		scheme:    u.Scheme,
-		addresses: addresses,
+		addresses: joinAddresses(addresses...),
 		port:      uint16(portNum),
 	}, nil
+}
+
+func joinAddresses(addresses ...netip.Addr) string {
+	// We could use a slice, but then we'd have to do a string() cast, which would allocate the second time.
+	// Instead, we are using the builder that would do an unsafe (but safe) conversion internally that doesn't allocate.
+	var x strings.Builder
+	x.Grow(len(addresses) * net.IPv6len)
+	for _, addr := range addresses {
+		ip16 := addr.As16()
+		x.Write(ip16[:])
+	}
+	return x.String()
+}
+
+func splitAddresses(addresses string) []netip.Addr {
+	l := len(addresses) / net.IPv6len
+	res := make([]netip.Addr, 0, l)
+
+	for n := range l {
+		addr := [16]byte([]byte(addresses[n*net.IPv6len : (n+1)*net.IPv6len]))
+		res = append(res, netip.AddrFrom16(addr).Unmap())
+	}
+
+	return res
 }

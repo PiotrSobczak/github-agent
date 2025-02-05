@@ -8,6 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var (
+	// Test that MultiURL is comparable.
+	_ map[MultiURL]struct{} = nil
+)
+
 func TestParseMultiURL(t *testing.T) {
 	ip1234 := netip.MustParseAddr("1.2.3.4")
 	ipv6 := netip.MustParseAddr("123::123")
@@ -50,7 +55,7 @@ func TestParseMultiURL(t *testing.T) {
 			ma, err := ParseMultiURL(tc.input)
 			if tc.expectedErr == "" {
 				require.NoError(t, err)
-				assert.True(t, IsEqualMultiURL(tc.expected, ma))
+				assert.Equal(t, tc.expected, ma)
 				assert.Equal(t, tc.input, ma.String())
 			} else {
 				assert.EqualError(t, err, tc.expectedErr)
