@@ -21,6 +21,12 @@ type MultiURL struct {
 }
 
 func NewMultiURL(scheme string, addresses []netip.Addr, port uint16) MultiURL {
+	if scheme == "" {
+		panic("multi URL: empty scheme")
+	}
+	if len(addresses) == 0 {
+		panic("multi URL: no addresses and no host")
+	}
 	return MultiURL{
 		scheme:    scheme,
 		addresses: slices.Clone(addresses),
@@ -29,12 +35,6 @@ func NewMultiURL(scheme string, addresses []netip.Addr, port uint16) MultiURL {
 }
 
 func (u MultiURL) String() string {
-	if len(u.addresses) == 0 {
-		return "invalid multi address: no addresses"
-	}
-	if u.scheme == "" {
-		return "invalid multi address: empty scheme"
-	}
 	var sb strings.Builder
 	sb.WriteString(u.scheme)
 	sb.WriteByte(':')
