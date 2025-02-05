@@ -9,6 +9,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
@@ -17,9 +18,9 @@ import (
 )
 
 type pollingContext struct {
-	subs      syncz.Subscriptions[[]string] // sub/unsub are protected for consistency, but Dispatch() is not - syncz.Subscriptions has its own mutex.
+	subs      syncz.Subscriptions[[]grpctool.URLTarget] // sub/unsub are protected for consistency, but Dispatch() is not - syncz.Subscriptions has its own mutex.
 	cancel    context.CancelFunc
-	kasURLs   []string
+	kasURLs   []grpctool.URLTarget
 	stoppedAt time.Time
 	// consumers tracks number of subscribers.
 	// Cannot rely on subs.Len() because unsubscribes in PollGatewayURLs() happen without holding the main mutex
@@ -82,16 +83,16 @@ func (q *AggregatingQuerier) runGC() {
 	}
 }
 
-func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback) {
+func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback[grpctool.URLTarget]) {
 	listen := q.maybeStartPolling(ctx, agentID)
 	defer q.maybeStopPolling(agentID)
 
-	listen(func(ctx context.Context, kasURLs []string) {
+	listen(func(ctx context.Context, kasURLs []grpctool.URLTarget) {
 		cb(kasURLs)
 	})
 }
 
-func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []string {
+func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []grpctool.URLTarget {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	pc := q.listeners[agentID]
@@ -101,7 +102,7 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []string {
 	return pc.kasURLs
 }
 
-func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int64) syncz.Listen[[]string] {
+func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int64) syncz.Listen[[]grpctool.URLTarget] {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	pc := q.listeners[agentID]

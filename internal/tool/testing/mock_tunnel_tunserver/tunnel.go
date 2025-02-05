@@ -196,64 +196,64 @@ func (c *MockDataCallbackTrailerCall) DoAndReturn(f func([]*rpc.MetadataKV) erro
 }
 
 // MockGatewayFinder is a mock of GatewayFinder interface.
-type MockGatewayFinder struct {
+type MockGatewayFinder[T tunserver.Target] struct {
 	ctrl     *gomock.Controller
-	recorder *MockGatewayFinderMockRecorder
+	recorder *MockGatewayFinderMockRecorder[T]
 	isgomock struct{}
 }
 
 // MockGatewayFinderMockRecorder is the mock recorder for MockGatewayFinder.
-type MockGatewayFinderMockRecorder struct {
-	mock *MockGatewayFinder
+type MockGatewayFinderMockRecorder[T tunserver.Target] struct {
+	mock *MockGatewayFinder[T]
 }
 
 // NewMockGatewayFinder creates a new mock instance.
-func NewMockGatewayFinder(ctrl *gomock.Controller) *MockGatewayFinder {
-	mock := &MockGatewayFinder{ctrl: ctrl}
-	mock.recorder = &MockGatewayFinderMockRecorder{mock}
+func NewMockGatewayFinder[T tunserver.Target](ctrl *gomock.Controller) *MockGatewayFinder[T] {
+	mock := &MockGatewayFinder[T]{ctrl: ctrl}
+	mock.recorder = &MockGatewayFinderMockRecorder[T]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockGatewayFinder) EXPECT() *MockGatewayFinderMockRecorder {
+func (m *MockGatewayFinder[T]) EXPECT() *MockGatewayFinderMockRecorder[T] {
 	return m.recorder
 }
 
 // Find mocks base method.
-func (m *MockGatewayFinder) Find(ctx context.Context) (tunserver.ReadyGateway, error) {
+func (m *MockGatewayFinder[T]) Find(ctx context.Context) (tunserver.ReadyGateway[T], error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Find", ctx)
-	ret0, _ := ret[0].(tunserver.ReadyGateway)
+	ret0, _ := ret[0].(tunserver.ReadyGateway[T])
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Find indicates an expected call of Find.
-func (mr *MockGatewayFinderMockRecorder) Find(ctx any) *MockGatewayFinderFindCall {
+func (mr *MockGatewayFinderMockRecorder[T]) Find(ctx any) *MockGatewayFinderFindCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockGatewayFinder)(nil).Find), ctx)
-	return &MockGatewayFinderFindCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockGatewayFinder[T])(nil).Find), ctx)
+	return &MockGatewayFinderFindCall[T]{Call: call}
 }
 
 // MockGatewayFinderFindCall wrap *gomock.Call
-type MockGatewayFinderFindCall struct {
+type MockGatewayFinderFindCall[T tunserver.Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockGatewayFinderFindCall) Return(arg0 tunserver.ReadyGateway, arg1 error) *MockGatewayFinderFindCall {
+func (c *MockGatewayFinderFindCall[T]) Return(arg0 tunserver.ReadyGateway[T], arg1 error) *MockGatewayFinderFindCall[T] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockGatewayFinderFindCall) Do(f func(context.Context) (tunserver.ReadyGateway, error)) *MockGatewayFinderFindCall {
+func (c *MockGatewayFinderFindCall[T]) Do(f func(context.Context) (tunserver.ReadyGateway[T], error)) *MockGatewayFinderFindCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockGatewayFinderFindCall) DoAndReturn(f func(context.Context) (tunserver.ReadyGateway, error)) *MockGatewayFinderFindCall {
+func (c *MockGatewayFinderFindCall[T]) DoAndReturn(f func(context.Context) (tunserver.ReadyGateway[T], error)) *MockGatewayFinderFindCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

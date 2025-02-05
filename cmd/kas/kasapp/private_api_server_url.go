@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 )
@@ -29,7 +30,7 @@ type privateAPIServerURL struct {
 	resolve        nettool.LookupIPAddr
 }
 
-func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (string, string, error) {
+func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (grpctool.URLTarget, string, error) {
 	ownMultiURL, err := ou.construct(
 		ctx,
 		os.Getenv(envVarOwnPrivateAPIURL),
@@ -44,7 +45,7 @@ func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, lis
 		return "", "", err
 	}
 	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
-	return ownMultiURL, ownHost, nil
+	return grpctool.URLTarget(ownMultiURL), ownHost, nil
 }
 
 func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (string, error) {

@@ -38,6 +38,7 @@ go_custom_test(
     srcs = ["gateway_querier_test.go"],
     embed = [":router"],
     deps = [
+        "//internal/tool/grpctool",
         "//internal/tool/testing/testhelpers",
         "//internal/tunnel/tunserver",
         "@com_github_stretchr_testify//assert",

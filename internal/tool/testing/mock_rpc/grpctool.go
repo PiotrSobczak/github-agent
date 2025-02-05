@@ -456,100 +456,100 @@ func (c *MockPoolConnNewStreamCall) DoAndReturn(f func(context.Context, *grpc.St
 }
 
 // MockPoolInterface is a mock of PoolInterface interface.
-type MockPoolInterface struct {
+type MockPoolInterface[T grpctool.Target] struct {
 	ctrl     *gomock.Controller
-	recorder *MockPoolInterfaceMockRecorder
+	recorder *MockPoolInterfaceMockRecorder[T]
 	isgomock struct{}
 }
 
 // MockPoolInterfaceMockRecorder is the mock recorder for MockPoolInterface.
-type MockPoolInterfaceMockRecorder struct {
-	mock *MockPoolInterface
+type MockPoolInterfaceMockRecorder[T grpctool.Target] struct {
+	mock *MockPoolInterface[T]
 }
 
 // NewMockPoolInterface creates a new mock instance.
-func NewMockPoolInterface(ctrl *gomock.Controller) *MockPoolInterface {
-	mock := &MockPoolInterface{ctrl: ctrl}
-	mock.recorder = &MockPoolInterfaceMockRecorder{mock}
+func NewMockPoolInterface[T grpctool.Target](ctrl *gomock.Controller) *MockPoolInterface[T] {
+	mock := &MockPoolInterface[T]{ctrl: ctrl}
+	mock.recorder = &MockPoolInterfaceMockRecorder[T]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockPoolInterface) EXPECT() *MockPoolInterfaceMockRecorder {
+func (m *MockPoolInterface[T]) EXPECT() *MockPoolInterfaceMockRecorder[T] {
 	return m.recorder
 }
 
 // Dial mocks base method.
-func (m *MockPoolInterface) Dial(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
+func (m *MockPoolInterface[T]) Dial(target T) (grpctool.PoolConn, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Dial", ctx, targetURL)
+	ret := m.ctrl.Call(m, "Dial", target)
 	ret0, _ := ret[0].(grpctool.PoolConn)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Dial indicates an expected call of Dial.
-func (mr *MockPoolInterfaceMockRecorder) Dial(ctx, targetURL any) *MockPoolInterfaceDialCall {
+func (mr *MockPoolInterfaceMockRecorder[T]) Dial(target any) *MockPoolInterfaceDialCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface)(nil).Dial), ctx, targetURL)
-	return &MockPoolInterfaceDialCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface[T])(nil).Dial), target)
+	return &MockPoolInterfaceDialCall[T]{Call: call}
 }
 
 // MockPoolInterfaceDialCall wrap *gomock.Call
-type MockPoolInterfaceDialCall struct {
+type MockPoolInterfaceDialCall[T grpctool.Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockPoolInterfaceDialCall) Return(arg0 grpctool.PoolConn, arg1 error) *MockPoolInterfaceDialCall {
+func (c *MockPoolInterfaceDialCall[T]) Return(arg0 grpctool.PoolConn, arg1 error) *MockPoolInterfaceDialCall[T] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPoolInterfaceDialCall) Do(f func(context.Context, string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
+func (c *MockPoolInterfaceDialCall[T]) Do(f func(T) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPoolInterfaceDialCall) DoAndReturn(f func(context.Context, string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
+func (c *MockPoolInterfaceDialCall[T]) DoAndReturn(f func(T) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Shutdown mocks base method.
-func (m *MockPoolInterface) Shutdown(deadline time.Duration) {
+func (m *MockPoolInterface[T]) Shutdown(deadline time.Duration) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "Shutdown", deadline)
 }
 
 // Shutdown indicates an expected call of Shutdown.
-func (mr *MockPoolInterfaceMockRecorder) Shutdown(deadline any) *MockPoolInterfaceShutdownCall {
+func (mr *MockPoolInterfaceMockRecorder[T]) Shutdown(deadline any) *MockPoolInterfaceShutdownCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Shutdown", reflect.TypeOf((*MockPoolInterface)(nil).Shutdown), deadline)
-	return &MockPoolInterfaceShutdownCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Shutdown", reflect.TypeOf((*MockPoolInterface[T])(nil).Shutdown), deadline)
+	return &MockPoolInterfaceShutdownCall[T]{Call: call}
 }
 
 // MockPoolInterfaceShutdownCall wrap *gomock.Call
-type MockPoolInterfaceShutdownCall struct {
+type MockPoolInterfaceShutdownCall[T grpctool.Target] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockPoolInterfaceShutdownCall) Return() *MockPoolInterfaceShutdownCall {
+func (c *MockPoolInterfaceShutdownCall[T]) Return() *MockPoolInterfaceShutdownCall[T] {
 	c.Call = c.Call.Return()
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPoolInterfaceShutdownCall) Do(f func(time.Duration)) *MockPoolInterfaceShutdownCall {
+func (c *MockPoolInterfaceShutdownCall[T]) Do(f func(time.Duration)) *MockPoolInterfaceShutdownCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPoolInterfaceShutdownCall) DoAndReturn(f func(time.Duration)) *MockPoolInterfaceShutdownCall {
+func (c *MockPoolInterfaceShutdownCall[T]) DoAndReturn(f func(time.Duration)) *MockPoolInterfaceShutdownCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

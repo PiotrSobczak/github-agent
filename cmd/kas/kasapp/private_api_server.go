@@ -32,12 +32,12 @@ type privateAPIServer struct {
 	log           *slog.Logger
 	listenCfg     *kascfg.ListenPrivateApiCF
 	listenMetric  *nettool.ListenerMetrics
-	ownURL        string
+	ownURL        grpctool.URLTarget
 	server        grpctool.GRPCServer
 	listenServer  *grpc.Server
 	inMemServer   *grpc.Server
 	inMemListener net.Listener
-	kasPool       grpctool.PoolInterface
+	kasPool       grpctool.PoolInterface[grpctool.URLTarget]
 	kasPoolClose  func()
 	auxCancel     context.CancelFunc
 	ready         func()
@@ -66,7 +66,7 @@ func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, er
 	if err != nil {
 		return nil, fmt.Errorf("construct own private API multi URL: %w", err)
 	}
-	log.Info("Using own private API multi URL", logz.URL(ownURL))
+	log.Info("Using own private API multi URL", logz.URL(ownURL.String()))
 
 	// In-memory gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
@@ -207,8 +207,8 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 }
 
 func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
-	ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
-	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface, error) {
+	ownPrivateAPIURL grpctool.URLTarget, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
+	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[grpctool.URLTarget], error) {
 
 	sharedPoolOpts := []grpc.DialOption{
 		grpc.WithSharedWriteBuffer(true),
@@ -267,8 +267,8 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 	tlsConfig.ServerName = ownPrivateAPIHost
 	tlsCredsOpt := grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))
 	insecureCredsOpt := grpc.WithTransportCredentials(insecure.NewCredentials())
-	kasPool := grpctool.NewPool(log, errRep, func(targetURL string) (string, []grpc.DialOption, error) {
-		mu, err := nettool.ParseMultiURL(targetURL)
+	kasPool := grpctool.NewPool(log, errRep, func(targetURL grpctool.URLTarget) (string, []grpc.DialOption, error) {
+		mu, err := nettool.ParseMultiURL(string(targetURL))
 		if err != nil {
 			return "", nil, err
 		}

@@ -15,6 +15,7 @@ import (
 	time "time"
 
 	router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
+	grpctool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -43,10 +44,10 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
+func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID int64) ([]grpctool.URLTarget, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
-	ret0, _ := ret[0].([]string)
+	ret0, _ := ret[0].([]grpctool.URLTarget)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -64,19 +65,19 @@ type MockQuerierKASURLsByAgentIDCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockQuerierKASURLsByAgentIDCall) Return(arg0 []string, arg1 error) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentIDCall) Return(arg0 []grpctool.URLTarget, arg1 error) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]string, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]grpctool.URLTarget, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]grpctool.URLTarget, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -430,10 +431,10 @@ func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []int64) (int, e
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]string, error) {
+func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]grpctool.URLTarget, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
-	ret0, _ := ret[0].([]string)
+	ret0, _ := ret[0].([]grpctool.URLTarget)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -451,19 +452,19 @@ type MockTrackerKASURLsByAgentIDCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockTrackerKASURLsByAgentIDCall) Return(arg0 []string, arg1 error) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentIDCall) Return(arg0 []grpctool.URLTarget, arg1 error) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]string, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]grpctool.URLTarget, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]string, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]grpctool.URLTarget, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

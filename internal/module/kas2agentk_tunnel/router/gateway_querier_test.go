@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver"
 	corev1 "k8s.io/api/core/v1"
@@ -15,7 +16,7 @@ import (
 )
 
 var (
-	_ tunserver.PollingGatewayURLQuerier = (*GatewayURLQuerier)(nil)
+	_ tunserver.PollingGatewayURLQuerier[grpctool.URLTarget] = (*GatewayURLQuerier)(nil)
 )
 
 const (
@@ -128,9 +129,9 @@ func TestGatewayURLQuerier(t *testing.T) {
 
 	pollCtx, pollCancel := context.WithCancel(context.Background())
 	defer pollCancel()
-	q.PollGatewayURLs(pollCtx, testhelpers.AgentID, func(gatewayURLs []string) {
+	q.PollGatewayURLs(pollCtx, testhelpers.AgentID, func(gatewayURLs []grpctool.URLTarget) {
 		slices.Sort(gatewayURLs)
-		expectedURLs := []string{"grpc://1.0.0.2:80", "grpc://2.0.0.1:80", "grpc://[fa01:c056:2d1a:9a9c:9d25:2199:dd8a:0b42]:80"}
+		expectedURLs := []grpctool.URLTarget{"grpc://1.0.0.2:80", "grpc://2.0.0.1:80", "grpc://[fa01:c056:2d1a:9a9c:9d25:2199:dd8a:0b42]:80"}
 		assert.Equal(t, expectedURLs, gatewayURLs)
 		pollCancel()
 	})

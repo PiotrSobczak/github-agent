@@ -31,7 +31,7 @@ import (
 )
 
 var (
-	_ grpc.StreamHandler = (*Router)(nil).routeToTunclient
+	_ grpc.StreamHandler = (*Router[grpctool.URLTarget])(nil).routeToTunclient
 	_ DataCallback       = (*wrappingCallback)(nil)
 )
 
@@ -263,7 +263,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := testlogger.New(t)
-	querier := NewMockPollingGatewayURLQuerier(ctrl)
+	querier := NewMockPollingGatewayURLQuerier[grpctool.URLTarget](ctrl)
 	api := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
@@ -292,10 +292,10 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	defer func() {
 		kasPool.Shutdown(time.Minute)
 	}()
-	rp := NewMockRouterPlugin(ctrl)
+	rp := NewMockRouterPlugin[grpctool.URLTarget](ctrl)
 	rp.EXPECT().
 		FindReadyGateway(gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, log *slog.Logger, method string) (ReadyGateway, *slog.Logger, int64, error) {
+		DoAndReturn(func(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[grpctool.URLTarget], *slog.Logger, int64, error) {
 			gf := NewGatewayFinder(
 				ctx,
 				log,
@@ -303,7 +303,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 				querier,
 				api,
 				method,
-				"grpc://"+privateAPIServerListener.Addr().String(),
+				grpctool.URLTarget("grpc://"+privateAPIServerListener.Addr().String()),
 				testhelpers.AgentID,
 				testhelpers.NewPollConfig(time.Minute),
 				// We don't want any nondeterministic polls to other KAS
@@ -328,7 +328,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 		fh.EXPECT().Done(gomock.Any()),
 	)
 
-	r := &Router{
+	r := &Router[grpctool.URLTarget]{
 		Plugin:           rp,
 		PrivateAPIServer: privateAPIServer,
 	}
@@ -339,7 +339,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	wg.Start(func() {
 		assert.NoError(t, privateAPIServer.Serve(privateAPIServerListener))
 	})
-	routingConn := &RoutingClientConn{
+	routingConn := &RoutingClientConn[grpctool.URLTarget]{
 		Log:    log,
 		API:    api,
 		Plugin: rp,

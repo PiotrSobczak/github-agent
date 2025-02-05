@@ -289,7 +289,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	if err != nil {
 		return err
 	}
-	kasToAgentRouter := &tunserver.Router{
+	kasToAgentRouter := &tunserver.Router[grpctool.URLTarget]{
 		Plugin:           routerPlugin,
 		PrivateAPIServer: privateAPISrv.server,
 	}
@@ -302,7 +302,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	defer errz.SafeClose(gitalyClientPool, &retErr)
 
 	// kas->agentk connection pool
-	agentPool := newAgentConnPool(&tunserver.RoutingClientConn{
+	agentPool := newAgentConnPool(&tunserver.RoutingClientConn[grpctool.URLTarget]{
 		Log:    o.log,
 		API:    srvAPI,
 		Plugin: routerPlugin,
