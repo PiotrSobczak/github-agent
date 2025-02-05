@@ -1,7 +1,6 @@
 package grpctool
 
 import (
-	"context"
 	"sync"
 	"testing"
 	"time"
@@ -32,10 +31,10 @@ var (
 func TestKASPool_DialConnDifferentPort(t *testing.T) {
 	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
-	c1, err := p.Dial(context.Background(), t1)
+	c1, err := p.Dial(t1)
 	require.NoError(t, err)
 	c1.Done()
-	c2, err := p.Dial(context.Background(), t2)
+	c2, err := p.Dial(t2)
 	require.NoError(t, err)
 	assert.NotSame(t, c1, c2)
 	c2.Done()
@@ -44,10 +43,10 @@ func TestKASPool_DialConnDifferentPort(t *testing.T) {
 func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
-	c1, err := p.Dial(context.Background(), t1)
+	c1, err := p.Dial(t1)
 	require.NoError(t, err)
 	c1.Done()
-	c2, err := p.Dial(context.Background(), t1)
+	c2, err := p.Dial(t1)
 	require.NoError(t, err)
 	assert.Same(t, c1.(*poolConn).ClientConn, c2.(*poolConn).ClientConn)
 	c2.Done()
@@ -56,9 +55,9 @@ func TestKASPool_DialConnSequentialReuse(t *testing.T) {
 func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
-	c1, err := p.Dial(context.Background(), t1)
+	c1, err := p.Dial(t1)
 	require.NoError(t, err)
-	c2, err := p.Dial(context.Background(), t1)
+	c2, err := p.Dial(t1)
 	require.NoError(t, err)
 	assert.Same(t, c1.(*poolConn).ClientConn, c2.(*poolConn).ClientConn)
 	c1.Done()
@@ -67,7 +66,7 @@ func TestKASPool_DialConnConcurrentReuse(t *testing.T) {
 
 func TestKASPool_CloseClosesAllConnectionsWhenNoUsersExist(t *testing.T) {
 	p, _ := newPool(t)
-	c, err := p.Dial(context.Background(), t1)
+	c, err := p.Dial(t1)
 	require.NoError(t, err)
 	c.Done()
 	p.Shutdown(time.Minute)
@@ -83,7 +82,7 @@ func TestKASPool_CloseClosesAllConnectionsWhenDeadlineIsReached(t *testing.T) {
 		gomock.Any(),
 		gomock.Any(),
 	)
-	_, err := p.Dial(context.Background(), t1)
+	_, err := p.Dial(t1)
 	require.NoError(t, err)
 	p.Shutdown(0) // no waiting
 	assert.Empty(t, p.conns)
@@ -91,7 +90,7 @@ func TestKASPool_CloseClosesAllConnectionsWhenDeadlineIsReached(t *testing.T) {
 
 func TestKASPool_CloseClosesPoolBeforeDeadlineWhenChannelIsClosed(t *testing.T) {
 	p, _ := newPool(t)
-	c, err := p.Dial(context.Background(), t1)
+	c, err := p.Dial(t1)
 	require.NoError(t, err)
 	var wg sync.WaitGroup
 	wg.Add(1)
@@ -108,7 +107,7 @@ func TestKASPool_CloseClosesPoolBeforeDeadlineWhenChannelIsClosed(t *testing.T) 
 func TestKASPool_DonePanicsOnMultipleInvocations(t *testing.T) {
 	p, _ := newPool(t)
 	defer p.Shutdown(time.Minute)
-	c, err := p.Dial(context.Background(), t1)
+	c, err := p.Dial(t1)
 	require.NoError(t, err)
 	c.Done()
 	assert.PanicsWithValue(t, "pooled connection Done() called more than once", func() {
@@ -127,7 +126,7 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 		closePoolChan: make(chan struct{}),
 	}
 	defer p.Shutdown(time.Minute)
-	c1, err := p.Dial(context.Background(), t1)
+	c1, err := p.Dial(t1)
 	require.NoError(t, err)
 	c1.Done()
 	tClock.SetTime(start.Add(2 * evictIdleConnAfter))
@@ -137,12 +136,12 @@ func TestKASPool_DoneEvictsExpiredIdleConnections(t *testing.T) {
 
 func TestKASPool_DoesNotAllowDialAfterClose(t *testing.T) {
 	p, _ := newPool(t)
-	c, err := p.Dial(context.Background(), t1)
+	c, err := p.Dial(t1)
 	require.NoError(t, err)
 	c.Done()
 	p.Shutdown(time.Minute)
 	assert.Empty(t, p.conns)
-	_, err = p.Dial(context.Background(), t1)
+	_, err = p.Dial(t1)
 	assert.EqualError(t, err, "pool has been closed, cannot dial up new connections")
 }
 

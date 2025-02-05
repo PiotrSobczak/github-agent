@@ -28,7 +28,7 @@ type PoolConn interface {
 }
 
 type PoolInterface interface {
-	Dial(ctx context.Context, targetURL string) (PoolConn, error)
+	Dial(targetURL string) (PoolConn, error)
 	Shutdown(deadline time.Duration)
 }
 
@@ -54,7 +54,7 @@ func NewPool(log *slog.Logger, errRep errz.ErrReporter, newConnection func(strin
 	}
 }
 
-func (p *Pool) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
+func (p *Pool) Dial(targetURL string) (PoolConn, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closed {

@@ -31,11 +31,11 @@ func NewPoolSelf(log *slog.Logger, errRep errz.ErrReporter, delegate PoolInterfa
 	}
 }
 
-func (p *PoolSelf) Dial(ctx context.Context, targetURL string) (PoolConn, error) {
+func (p *PoolSelf) Dial(targetURL string) (PoolConn, error) {
 	if targetURL == p.selfURL {
 		return &p.conn, nil
 	}
-	return p.delegate.Dial(ctx, targetURL)
+	return p.delegate.Dial(targetURL)
 }
 
 func (p *PoolSelf) Shutdown(deadline time.Duration) {

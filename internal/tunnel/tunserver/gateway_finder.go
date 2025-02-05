@@ -223,7 +223,7 @@ func (f *gatewayFinder) tryGatewayAsync(ctx context.Context, cancel context.Canc
 				f.maybeStopTrying(gatewayURL)
 			}
 		}()
-		gatewayConn, err := f.gatewayPool.Dial(attemptCtx, gatewayURL)
+		gatewayConn, err := f.gatewayPool.Dial(gatewayURL)
 		if err != nil {
 			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentID(f.agentID))
 			return nil, retry.Backoff

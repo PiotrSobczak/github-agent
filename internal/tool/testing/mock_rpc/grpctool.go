@@ -480,18 +480,18 @@ func (m *MockPoolInterface) EXPECT() *MockPoolInterfaceMockRecorder {
 }
 
 // Dial mocks base method.
-func (m *MockPoolInterface) Dial(ctx context.Context, targetURL string) (grpctool.PoolConn, error) {
+func (m *MockPoolInterface) Dial(targetURL string) (grpctool.PoolConn, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Dial", ctx, targetURL)
+	ret := m.ctrl.Call(m, "Dial", targetURL)
 	ret0, _ := ret[0].(grpctool.PoolConn)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Dial indicates an expected call of Dial.
-func (mr *MockPoolInterfaceMockRecorder) Dial(ctx, targetURL any) *MockPoolInterfaceDialCall {
+func (mr *MockPoolInterfaceMockRecorder) Dial(targetURL any) *MockPoolInterfaceDialCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface)(nil).Dial), ctx, targetURL)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Dial", reflect.TypeOf((*MockPoolInterface)(nil).Dial), targetURL)
 	return &MockPoolInterfaceDialCall{Call: call}
 }
 
@@ -507,13 +507,13 @@ func (c *MockPoolInterfaceDialCall) Return(arg0 grpctool.PoolConn, arg1 error) *
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPoolInterfaceDialCall) Do(f func(context.Context, string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
+func (c *MockPoolInterfaceDialCall) Do(f func(string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPoolInterfaceDialCall) DoAndReturn(f func(context.Context, string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
+func (c *MockPoolInterfaceDialCall) DoAndReturn(f func(string) (grpctool.PoolConn, error)) *MockPoolInterfaceDialCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
