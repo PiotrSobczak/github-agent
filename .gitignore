@@ -15,3 +15,5 @@ go_build_kas*
 # settings for Jetbrains Goland
 /.idea/**
 !/.idea/icon.svg
+
+/go.graph
