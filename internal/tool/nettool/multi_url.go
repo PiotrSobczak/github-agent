@@ -66,7 +66,7 @@ func (u MultiURL) Port() uint16 {
 // scheme:ip[,ip]|port
 func ParseMultiURL(addr string) (MultiURL, error) {
 	scheme, rest, found := strings.Cut(addr, ":")
-	if !found {
+	if !found || scheme == "" {
 		return MultiURL{}, fmt.Errorf("scheme not found in: %s", addr)
 	}
 	ipsStr, portStr, found := strings.Cut(rest, "|")
