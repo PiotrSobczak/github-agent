@@ -43,7 +43,7 @@ type privateAPIServer struct {
 	ready         func()
 }
 
-func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
+func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, cfg *kascfg.ConfigurationFile,
 	factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter, v prototool.Validator,
 	listenMetric *nettool.ListenerMetrics) (*privateAPIServer, error) {
 	listenCfg := cfg.PrivateApi.Listen
@@ -55,10 +55,8 @@ func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, er
 	ou := privateAPIServerURL{
 		log:            log,
 		interfaceAddrs: net.InterfaceAddrs,
-		resolve:        net.DefaultResolver.LookupIPAddr,
 	}
-	ownURL, ownHost, err := ou.constructFromEnvironment(
-		ctx,
+	ownURL, err := ou.constructFromEnvironment(
 		*listenCfg.Network,
 		listenCfg.Address,
 		listenCfg.IsTLSEnabled(),
@@ -72,15 +70,15 @@ func newPrivateAPIServer(ctx context.Context, log *slog.Logger, ot *obsTools, er
 	listener := grpctool.NewDialListener()
 
 	// Client pool
-	kasPool, err := newKASPool(log, ot, errRep, jwtSecret, ownURL, ownHost, listenCfg.CaCertificateFile,
+	kasPool, err := newKASPool(log, ot, errRep, jwtSecret, ownURL, listenCfg.CaCertificateFile,
 		v, listener.DialContext)
 	if err != nil {
 		return nil, fmt.Errorf("kas pool: %w", err)
 	}
 
 	// Server
-	auxCtx, auxCancel := context.WithCancel(context.Background())                                                                      //nolint: govet
-	server, inMemServer, err := newPrivateAPIServerImpl(log, auxCtx, ot, cfg, jwtSecret, factory, ownHost, grpcServerErrorReporter, v) //nolint: contextcheck
+	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
+	server, inMemServer, err := newPrivateAPIServerImpl(auxCtx, ot, cfg, jwtSecret, factory, grpcServerErrorReporter, v)
 	if err != nil {
 		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
 	}
@@ -151,17 +149,13 @@ func (s *privateAPIServer) Close() error {
 	return s.inMemListener.Close() // then close the listener (if not closed already)
 }
 
-func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
-	jwtSecret []byte, factory modshared.RPCAPIFactory, ownPrivateAPIHost string,
-	grpcServerErrorReporter grpctool.ServerErrorReporter, v prototool.Validator) (*grpc.Server, *grpc.Server, error) {
+func newPrivateAPIServerImpl(auxCtx context.Context, ot *obsTools, cfg *kascfg.ConfigurationFile,
+	jwtSecret []byte, factory modshared.RPCAPIFactory, grpcServerErrorReporter grpctool.ServerErrorReporter,
+	v prototool.Validator) (*grpc.Server, *grpc.Server, error) {
 	listenCfg := cfg.PrivateApi.Listen
 	credsOpt, err := grpctool.MaybeTLSCreds(listenCfg.CertificateFile, listenCfg.KeyFile)
 	if err != nil {
 		return nil, nil, err
-	}
-	if ownPrivateAPIHost == "" && len(credsOpt) > 0 {
-		log.Info(fmt.Sprintf("%s environment variable is not set. Please set it if you want to "+
-			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPIHost))
 	}
 
 	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *slog.Logger {
@@ -207,7 +201,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 }
 
 func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecret []byte,
-	ownPrivateAPIURL nettool.MultiURL, ownPrivateAPIHost, caCertificateFile string, v prototool.Validator,
+	ownPrivateAPIURL nettool.MultiURL, caCertificateFile string, v prototool.Validator,
 	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[nettool.MultiURL], error) {
 
 	sharedPoolOpts := []grpc.DialOption{
@@ -264,8 +258,7 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 	if err != nil {
 		return nil, err
 	}
-	tlsConfig.ServerName = ownPrivateAPIHost
-	tlsCredsOpt := grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))
+	noServerNameCreds := grpc.WithTransportCredentials(credentials.NewTLS(tlsConfig))
 	insecureCredsOpt := grpc.WithTransportCredentials(insecure.NewCredentials())
 	kasPool := grpctool.NewPool(log, errRep, func(targetURL nettool.MultiURL) (string, []grpc.DialOption, error) {
 		var credsOpt grpc.DialOption
@@ -273,17 +266,30 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 		case "grpc":
 			credsOpt = insecureCredsOpt
 		case "grpcs":
-			credsOpt = tlsCredsOpt
+			tlsHost := targetURL.TLSHost()
+			if tlsHost != "" {
+				tlsCopy := tlsConfig.Clone()
+				tlsCopy.ServerName = tlsHost
+				credsOpt = grpc.WithTransportCredentials(credentials.NewTLS(tlsCopy))
+			} else {
+				credsOpt = noServerNameCreds
+			}
 		default:
 			return "", nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
 		}
 		l := len(sharedPoolOpts)
 		muOpts := append(
 			sharedPoolOpts[:l:l], // set cap=len to ensure append() will copy the slice
-			grpc.WithResolvers(grpctool.NewMultiURLResolver(targetURL)),
 			credsOpt,
 		)
-		return grpctool.MultiURLResolverTarget, muOpts, nil
+		if targetURL.Host() != "" {
+			return "dns:" + targetURL.HostPort(), muOpts, nil
+		} else {
+			muOpts = append(muOpts,
+				grpc.WithResolvers(grpctool.NewFixedAddressResolver(targetURL.Addresses(), targetURL.Port())),
+			)
+			return grpctool.FixedAddressResolverTarget, muOpts, nil
+		}
 	})
 	return grpctool.NewPoolSelf(log, errRep, kasPool, ownPrivateAPIURL, inMemConn), nil
 }

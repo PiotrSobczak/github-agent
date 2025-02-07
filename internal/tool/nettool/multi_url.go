@@ -1,7 +1,6 @@
 package nettool
 
 import (
-	"context"
 	"fmt"
 	"net"
 	"net/netip"
@@ -10,27 +9,33 @@ import (
 	"strings"
 )
 
-type LookupIPAddr func(ctx context.Context, host string) ([]net.IPAddr, error)
-
-// MultiURL is an immutable URL that has scheme, port, and one or more IP addresses.
+// MultiURL is an immutable URL that has scheme, port, and one or more IP addresses or a host.
+// TLS host can also be supplied.
 type MultiURL struct {
 	// All fields are comparable so that the type is comparable itself.
 
 	scheme    string
 	addresses string // Should have been []netip.Addr, but it's a string to make the type comparable.
+	host      string
+	tlsHost   string
 	port      uint16
 }
 
-func NewMultiURL(scheme string, port uint16, addresses ...netip.Addr) MultiURL {
+func NewMultiURL(scheme, host, tlsHost string, port uint16, addresses ...netip.Addr) MultiURL {
 	if scheme == "" {
-		panic("multi URL: empty scheme. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+		panic("multi URL: empty scheme. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 	}
-	if len(addresses) == 0 {
-		panic("multi URL: no addresses and no host. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+	if len(addresses) == 0 && host == "" {
+		panic("multi URL: no addresses and no host. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+	}
+	if len(addresses) > 0 && host != "" {
+		panic("multi URL: either addresses or host must be present, not both. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 	}
 	return MultiURL{
 		scheme:    scheme,
 		addresses: joinAddresses(addresses...),
+		host:      host,
+		tlsHost:   tlsHost,
 		port:      port,
 	}
 }
@@ -45,6 +50,12 @@ func (u MultiURL) String() string {
 		}
 		sb.WriteString(addr.String())
 	}
+	if u.host != "" || u.tlsHost != "" { // be compatible with previous format.
+		sb.WriteByte('/')
+		sb.WriteString(u.host)
+		sb.WriteByte('/')
+		sb.WriteString(u.tlsHost)
+	}
 	sb.WriteByte('|')
 	sb.WriteString(strconv.FormatUint(uint64(u.port), 10))
 	return sb.String()
@@ -58,8 +69,20 @@ func (u MultiURL) Addresses() []netip.Addr {
 	return splitAddresses(u.addresses)
 }
 
+func (u MultiURL) Host() string {
+	return u.host
+}
+
+func (u MultiURL) TLSHost() string {
+	return u.tlsHost
+}
+
 func (u MultiURL) Port() uint16 {
 	return u.port
+}
+
+func (u MultiURL) HostPort() string {
+	return net.JoinHostPort(u.host, strconv.FormatUint(uint64(u.port), 10))
 }
 
 // ParseMultiURL parses addr according to the following opaque URL schema:
@@ -69,17 +92,35 @@ func ParseMultiURL(addr string) (MultiURL, error) {
 	if !found || scheme == "" {
 		return MultiURL{}, fmt.Errorf("scheme not found in: %s", addr)
 	}
-	ipsStr, portStr, found := strings.Cut(rest, "|")
+
+	ipsHostTLSHostStr, portStr, found := strings.Cut(rest, "|")
 	if !found {
 		return MultiURL{}, fmt.Errorf("port not found in: %s", addr)
 	}
+
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil {
 		return MultiURL{}, fmt.Errorf("port in %s: %w", addr, err)
 	}
-	ipsList := strings.Split(ipsStr, ",")
-	if len(ipsList) == 0 {
-		return MultiURL{}, fmt.Errorf("no IPs in: %s", addr)
+
+	var host, tlsHost string
+	ipsStr, hostTLSHostStr, found := strings.Cut(ipsHostTLSHostStr, "/")
+	if found { // found host and tls host section
+		host, tlsHost, found = strings.Cut(hostTLSHostStr, "/")
+		if !found || (host == "" && tlsHost == "") { // shouldn't have slashes in the URL.
+			return MultiURL{}, fmt.Errorf("invalid host/tlsHost in %s", addr)
+		}
+	}
+	var ipsList []string
+	if ipsStr != "" { // ipsStr == ipsHostTLSHostStr if strings.Cut() didn't find the first slash.
+		ipsList = strings.Split(ipsStr, ",")
+	}
+	// Keep invariant checks here to make sure they are executed on all (current and future) code paths.
+	if len(ipsList) == 0 && host == "" {
+		return MultiURL{}, fmt.Errorf("no IPs and no host in: %s", addr)
+	}
+	if len(ipsList) > 0 && host != "" {
+		return MultiURL{}, fmt.Errorf("either IP(s) or host can be present, not both: %s", addr)
 	}
 	addresses := make([]netip.Addr, 0, len(ipsList))
 	for _, ipStr := range ipsList {
@@ -89,46 +130,30 @@ func ParseMultiURL(addr string) (MultiURL, error) {
 		}
 		addresses = append(addresses, ip)
 	}
-	return MultiURL{
-		scheme:    scheme,
-		addresses: joinAddresses(addresses...),
-		port:      uint16(port),
-	}, nil
+	return NewMultiURL(scheme, host, tlsHost, uint16(port), addresses...), nil
 }
 
 // ParseURL turns a URL into a MultiURL.
 // See MultiURLFromURL.
-func ParseURL(ctx context.Context, addr string, resolve LookupIPAddr) (MultiURL, error) {
+func ParseURL(addr, tlsHost string) (MultiURL, error) {
 	u, err := url.Parse(addr)
 	if err != nil {
 		return MultiURL{}, err
 	}
-	return MultiURLFromURL(ctx, u, resolve)
+	return MultiURLFromURL(u, tlsHost)
 }
 
 // MultiURLFromURL turns a URL into a MultiURL.
 // The provided URL must:
-// - not be an opaque.
+// - not be opaque.
 // - have a scheme.
-// - host must be an IP address or a domain to be resolved.
+// - host must be an IP address or a domain.
 // - have a port.
-// Context is used for DNS resolution when resolve is provided and the host is not an IP address.
-func MultiURLFromURL(ctx context.Context, u *url.URL, resolve LookupIPAddr) (MultiURL, error) {
+// - hostname for TLS can be specified.
+func MultiURLFromURL(u *url.URL, tlsHost string) (MultiURL, error) {
 	if u.Scheme == "" {
 		return MultiURL{}, fmt.Errorf("no scheme in: %s", u)
 	}
-	addrPort, err := netip.ParseAddrPort(u.Host)
-	if err == nil {
-		return MultiURL{
-			scheme:    u.Scheme,
-			addresses: joinAddresses(addrPort.Addr()),
-			port:      addrPort.Port(),
-		}, nil
-	}
-	if resolve == nil {
-		return MultiURL{}, err
-	}
-	// Host is not an IP address, try to resolve it.
 	host, port, err := net.SplitHostPort(u.Host)
 	if err != nil {
 		return MultiURL{}, err
@@ -137,26 +162,11 @@ func MultiURLFromURL(ctx context.Context, u *url.URL, resolve LookupIPAddr) (Mul
 	if err != nil {
 		return MultiURL{}, fmt.Errorf("port in %s: %w", u.Host, err)
 	}
-	addrs, err := resolve(ctx, host)
-	if err != nil {
-		return MultiURL{}, err
+	ip, err := netip.ParseAddr(host)
+	if err != nil { // not an IP. Assume it's a hostname
+		return NewMultiURL(u.Scheme, host, tlsHost, uint16(portNum)), nil //nolint:nilerr
 	}
-	var addresses []netip.Addr //nolint:prealloc
-	for _, addr := range addrs {
-		ip, valid := IP2Addr(addr.IP)
-		if !valid {
-			continue // WAT
-		}
-		addresses = append(addresses, ip)
-	}
-	if len(addresses) == 0 {
-		return MultiURL{}, fmt.Errorf("no valid IP addresses found for host: %s", host)
-	}
-	return MultiURL{
-		scheme:    u.Scheme,
-		addresses: joinAddresses(addresses...),
-		port:      uint16(portNum),
-	}, nil
+	return NewMultiURL(u.Scheme, "", tlsHost, uint16(portNum), ip), nil
 }
 
 func joinAddresses(addresses ...netip.Addr) string {

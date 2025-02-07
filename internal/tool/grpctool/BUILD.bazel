@@ -57,7 +57,6 @@ go_library(
         "//internal/tool/logz",
         "//internal/tool/mathz",
         "//internal/tool/memz",
-        "//internal/tool/nettool",
         "//internal/tool/prototool",
         "//internal/tool/tlstool",
         "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",

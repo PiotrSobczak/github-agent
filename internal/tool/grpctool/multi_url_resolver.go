@@ -2,32 +2,27 @@ package grpctool
 
 import (
 	"net"
+	"net/netip"
 	"strconv"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
 	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/resolver/manual"
 )
 
 const (
-	MultiURLResolverScheme = "multiurl"
-	MultiURLResolverTarget = MultiURLResolverScheme + ":///"
+	FixedAddressResolverScheme = "fixedaddr"
+	FixedAddressResolverTarget = FixedAddressResolverScheme + ":///"
 )
 
-func NewMultiURLResolver(mu nettool.MultiURL) *manual.Resolver {
-	muAddrs := mu.Addresses()
-	addrs := make([]resolver.Address, 0, len(muAddrs))
-	portStr := strconv.FormatUint(uint64(mu.Port()), 10)
-	for _, uAddr := range muAddrs {
-		uAddrStr := uAddr.String()
-		// There is no host in MultiURLResolverTarget so for TLS we should set at least the IP as the server name.
-		// This can be overridden via the tls.Config#ServerName.
+func NewFixedAddressResolver(addresses []netip.Addr, port uint16) *manual.Resolver {
+	addrs := make([]resolver.Address, 0, len(addresses))
+	portStr := strconv.FormatUint(uint64(port), 10)
+	for _, uAddr := range addresses {
 		addrs = append(addrs, resolver.Address{
-			Addr:       net.JoinHostPort(uAddrStr, portStr),
-			ServerName: uAddrStr,
+			Addr: net.JoinHostPort(uAddr.String(), portStr),
 		})
 	}
-	b := manual.NewBuilderWithScheme(MultiURLResolverScheme)
+	b := manual.NewBuilderWithScheme(FixedAddressResolverScheme)
 	b.InitialState(resolver.State{
 		Endpoints: []resolver.Endpoint{
 			{
