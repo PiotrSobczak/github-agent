@@ -43,7 +43,7 @@ require (
 	go.opentelemetry.io/otel/sdk/metric v1.34.0
 	go.opentelemetry.io/otel/trace v1.34.0
 	go.starlark.net v0.0.0-20250205221240-492d3672b3f4
-	go.temporal.io/api v1.43.2
+	go.temporal.io/api v1.44.0
 	go.temporal.io/sdk v1.32.1
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.0
