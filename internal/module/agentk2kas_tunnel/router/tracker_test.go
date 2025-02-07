@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"net/netip"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
@@ -14,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_redis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/protobuf/proto"
 	clocktesting "k8s.io/utils/clock/testing"
 )
 
@@ -24,13 +27,16 @@ var (
 )
 
 const (
-	legacySelfURL = "grpc://1.1.1.1:10"
+	legacySelfURL = "grpc:1.1.1.1|10"
 	ttl           = time.Minute
 )
 
 var (
-	selfURLMultiURL = nettool.NewMultiURL("grpc", 10, netip.AddrFrom4([4]byte{1, 1, 1, 1}))
-	selfURL         = selfURLMultiURL.String()
+	selfURLMultiURL = nettool.NewMultiURL("grpc", "", "", 10, netip.AddrFrom4([4]byte{1, 1, 1, 1}))
+	// protobuf panics with NPE if we try to marshal the proto during init() in the same package :facepalm:
+	selfURLProto = sync.OnceValue(func() string {
+		return string(mustToProto(selfURLMultiURL))
+	})
 )
 
 func TestRegisterConnection(t *testing.T) {
@@ -60,7 +66,7 @@ func TestRegisterConnection(t *testing.T) {
 			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
-				assert.Equal(t, selfURL, kvs[0].HashKey)
+				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
 			}),
 		b.EXPECT().
@@ -106,7 +112,7 @@ func TestUnregisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
 		b2.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -143,7 +149,7 @@ func TestUnregisterConnection_Batched(t *testing.T) {
 		b.EXPECT().
 			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
 		b.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -214,14 +220,14 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			IOBuilder().
 			Return(b3),
 		b3.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
 		b3.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b4),
 		b4.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURL),
+			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
 		b4.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -256,7 +262,7 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 	hash.EXPECT().
 		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			done, err := cb(selfURL, nil, nil)
+			done, err := cb(selfURLProto(), nil, nil)
 			require.NoError(t, err)
 			assert.False(t, done)
 			return nil
@@ -344,7 +350,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
-				assert.Equal(t, selfURL, kvs[0].HashKey)
+				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
 			}),
 		b.EXPECT().
@@ -382,7 +388,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 			Set([]int64{testhelpers.AgentID, testhelpers.AgentID + 1}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
-				assert.Equal(t, selfURL, kvs[0].HashKey)
+				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
 				assert.Equal(t, tm.Add(ttl).Unix(), kvs[0].Value.ExpiresAt)
 			}),
 		b.EXPECT().
@@ -398,11 +404,22 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHashAPI[
 	legacyHash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	hash := mock_redis.NewMockExpiringHashAPI[int64, string](ctrl)
 	tm := time.Now()
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	return &RedisTracker{
+		validator:              v,
 		legacyOwnPrivateAPIURL: legacySelfURL,
-		ownPrivateAPIURL:       selfURL,
+		ownPrivateAPIURL:       selfURLProto(),
 		clock:                  clocktesting.NewFakePassiveClock(tm),
 		legacyTunnelsByAgentID: legacyHash,
 		tunnelsByAgentID:       hash,
 	}, hash, legacyHash, tm
+}
+
+func mustToProto(u nettool.MultiURL) []byte {
+	data, err := proto.Marshal(fromMultiURL(u))
+	if err != nil {
+		panic(err)
+	}
+	return data
 }

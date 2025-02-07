@@ -1,9 +1,7 @@
 package kasapp
 
 import (
-	"context"
 	"net"
-	"net/netip"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,15 +11,13 @@ import (
 
 func TestConstructOwnURL(t *testing.T) {
 	tests := []struct {
-		name                                                               string
-		ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string
-		ips                                                                []net.IP
-		resolveIPs                                                         []string
-		isTLS                                                              bool
+		name                                                                           string
+		ownURL, ownCIDRs, ownScheme, ownTLSHost, ownPort, listenNetwork, listenAddress string
+		ips                                                                            []net.IP
+		isTLS                                                                          bool
 
-		expectedResolveHost string
-		expectedErr         string
-		expectedURL         string
+		expectedErr string
+		expectedURL string
 	}{
 		{
 			name:        "URL specified explicitly",
@@ -165,12 +161,10 @@ func TestConstructOwnURL(t *testing.T) {
 			expectedURL:   "grpc:10.1.2.3|9090",
 		},
 		{
-			name:                "no CIDR, host",
-			listenNetwork:       "tcp",
-			listenAddress:       "localhost:9090",
-			resolveIPs:          []string{"127.0.0.1"},
-			expectedResolveHost: "localhost",
-			expectedURL:         "grpc:127.0.0.1|9090",
+			name:          "no CIDR, host",
+			listenNetwork: "tcp",
+			listenAddress: "localhost:9090",
+			expectedURL:   "grpc:/localhost/|9090",
 		},
 		{
 			name:          "no CIDR, port",
@@ -180,13 +174,11 @@ func TestConstructOwnURL(t *testing.T) {
 			expectedURL:   "grpc:10.1.2.3|123",
 		},
 		{
-			name:                "no CIDR, host, port",
-			ownPort:             "123",
-			listenNetwork:       "tcp",
-			listenAddress:       "localhost:9090",
-			resolveIPs:          []string{"127.0.0.1"},
-			expectedResolveHost: "localhost",
-			expectedURL:         "grpc:127.0.0.1|123",
+			name:          "no CIDR, host, port",
+			ownPort:       "123",
+			listenNetwork: "tcp",
+			listenAddress: "localhost:9090",
+			expectedURL:   "grpc:/localhost/|123",
 		},
 		{
 			name:          "no CIDR, scheme",
@@ -197,14 +189,21 @@ func TestConstructOwnURL(t *testing.T) {
 			expectedURL:   "grpcs:10.1.2.3|123",
 		},
 		{
-			name:                "no CIDR, scheme, host",
-			ownScheme:           "grpcs",
-			ownPort:             "123",
-			listenNetwork:       "tcp",
-			listenAddress:       "example.com:9090",
-			resolveIPs:          []string{"10.1.2.3", "10.1.2.5"},
-			expectedResolveHost: "example.com",
-			expectedURL:         "grpcs:10.1.2.3,10.1.2.5|123",
+			name:          "no CIDR, scheme, host",
+			ownScheme:     "grpcs",
+			ownPort:       "123",
+			listenNetwork: "tcp",
+			listenAddress: "example.com:9090",
+			expectedURL:   "grpcs:/example.com/|123",
+		},
+		{
+			name:          "no CIDR, scheme, host, TLS host",
+			ownScheme:     "grpcs",
+			ownTLSHost:    "example2.com",
+			ownPort:       "123",
+			listenNetwork: "tcp",
+			listenAddress: "example.com:9090",
+			expectedURL:   "grpcs:/example.com/example2.com|123",
 		},
 		{
 			name:        "URL and CIDR",
@@ -255,19 +254,8 @@ func TestConstructOwnURL(t *testing.T) {
 					}
 					return res, nil
 				},
-				resolve: func(ctx context.Context, host string) ([]net.IPAddr, error) {
-					require.Equal(t, tc.expectedResolveHost, host)
-					ips := make([]net.IPAddr, 0, len(tc.resolveIPs))
-					for _, ip := range tc.resolveIPs {
-						addr, err := netip.ParseAddr(ip)
-						require.NoError(t, err)
-						ips = append(ips, net.IPAddr{IP: addr.AsSlice()})
-					}
-					return ips, nil
-				},
 			}
-			ownURL, err := ou.construct(context.Background(),
-				tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownPort, tc.listenNetwork, tc.listenAddress, tc.isTLS)
+			ownURL, err := ou.construct(tc.ownURL, tc.ownCIDRs, tc.ownScheme, tc.ownTLSHost, tc.ownPort, tc.listenNetwork, tc.listenAddress, tc.isTLS)
 			if tc.expectedErr != "" {
 				assert.EqualError(t, err, tc.expectedErr)
 			} else {

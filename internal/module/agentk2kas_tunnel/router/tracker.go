@@ -3,15 +3,17 @@ package router
 import (
 	"context"
 	"errors"
-	"net"
-	"net/url"
-	"strconv"
+	"fmt"
+	"net/netip"
 	"time"
+	"unsafe"
 
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
+	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/utils/clock"
 )
@@ -56,14 +58,15 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	legacyOwnPrivateAPIURL string
-	ownPrivateAPIURL       string
+	validator              prototool.Validator
+	legacyOwnPrivateAPIURL string // nettool.MultiURL as a string
+	ownPrivateAPIURL       string //
 	clock                  clock.PassiveClock
-	legacyTunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas URL -> nil
-	tunnelsByAgentID       redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL -> nil
+	legacyTunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL -> nil
+	tunnelsByAgentID       redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL proto -> nil
 }
 
-func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
+func NewRedisTracker(client rueidis.Client, validator prototool.Validator, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
 	legacyTunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](legacyTunnelsByAgentIDHashName, client, legacyTunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
 	if err != nil {
 		return nil, err
@@ -72,12 +75,22 @@ func NewRedisTracker(client rueidis.Client, agentKeyPrefix string, ownPrivateAPI
 	if err != nil {
 		return nil, err
 	}
+
+	ownPrivateAPIURLProto, err := proto.Marshal(fromMultiURL(ownPrivateAPIURL))
+	if err != nil {
+		return nil, err
+	}
+
 	return &RedisTracker{
-		legacyOwnPrivateAPIURL: (&url.URL{
-			Scheme: ownPrivateAPIURL.Scheme(),
-			Host:   net.JoinHostPort(ownPrivateAPIURL.Addresses()[0].String(), strconv.FormatUint(uint64(ownPrivateAPIURL.Port()), 10)),
-		}).String(),
-		ownPrivateAPIURL:       ownPrivateAPIURL.String(),
+		validator: validator,
+		legacyOwnPrivateAPIURL: nettool.NewMultiURL(
+			ownPrivateAPIURL.Scheme(),
+			"", // must have no host
+			"", // must have no TLS host
+			ownPrivateAPIURL.Port(),
+			ownPrivateAPIURL.Addresses()...,
+		).String(),
+		ownPrivateAPIURL:       string(ownPrivateAPIURLProto),
 		clock:                  clock.RealClock{},
 		legacyTunnelsByAgentID: legacyTunnelsByAgentID,
 		tunnelsByAgentID:       tunnelsByAgentID,
@@ -106,7 +119,7 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]n
 			// skip it since we'll get the full one in the Scan() below
 			return false, nil
 		}
-		mu, err := nettool.ParseURL(ctx, rawHashKey, nil) // turn URL into a multi URL
+		mu, err := nettool.ParseMultiURL(rawHashKey)
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -122,12 +135,30 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]n
 			errs = append(errs, err)
 			return false, nil
 		}
-		mu, err := nettool.ParseMultiURL(rawHashKey)
+		var mu MultiURL
+		// Avoid creating a temporary copy
+		rawHashKeyBytes := unsafe.Slice(unsafe.StringData(rawHashKey), len(rawHashKey)) //nolint: gosec
+		err = proto.Unmarshal(rawHashKeyBytes, &mu)
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
 		}
-		urls.Insert(mu)
+		err = t.validator.Validate(&mu) // validate just in case. We don't fully trust the stuff from Redis.
+		if err != nil {
+			errs = append(errs, err)
+			return false, nil
+		}
+		addrs := make([]netip.Addr, 0, len(mu.Ip))
+		for _, ip := range mu.Ip {
+			netIP, ok := netip.AddrFromSlice(ip)
+			if !ok {
+				errs = append(errs, fmt.Errorf("invalid IP: 0x%x", ip))
+				return false, nil
+			}
+			addrs = append(addrs, netIP.Unmap()) // unmap just in case. We don't fully trust the stuff from Redis.
+		}
+
+		urls.Insert(nettool.NewMultiURL(mu.Scheme, mu.Host, mu.TlsHost, uint16(mu.Port), addrs...)) //nolint:gosec
 		return false, nil
 	})
 	if err != nil {
@@ -183,17 +214,17 @@ func kv(key string, expiresAt time.Time) redistool.BuilderKV[string] {
 	}
 }
 
-// legacyTunnelsByAgentIDHashKey returns a key for agentID -> (kas URL -> nil).
+// legacyTunnelsByAgentIDHashKey returns a key for agentID -> (kas multi URL -> nil).
 func legacyTunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
-	prefix := agentKeyPrefix + ":kas_by_agent_id:"
+	prefix := agentKeyPrefix + ":kas_by_agent_id2:"
 	return func(agentID int64) string {
 		return redistool.PrefixedInt64Key(prefix, agentID)
 	}
 }
 
-// tunnelsByAgentIDHashKey returns a key for agentID -> (kas multi URL -> nil).
+// tunnelsByAgentIDHashKey returns a key for agentID -> (kas multi URL proto -> nil).
 func tunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
-	prefix := agentKeyPrefix + ":kas_by_agent_id2:"
+	prefix := agentKeyPrefix + ":kas_by_agent_id3:"
 	return func(agentID int64) string {
 		return redistool.PrefixedInt64Key(prefix, agentID)
 	}
@@ -201,4 +232,19 @@ func tunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int6
 
 func strToStr(key string) string {
 	return key
+}
+
+func fromMultiURL(u nettool.MultiURL) *MultiURL {
+	addrs := u.Addresses()
+	ips := make([][]byte, 0, len(addrs))
+	for _, addr := range addrs {
+		ips = append(ips, addr.AsSlice())
+	}
+	return &MultiURL{
+		Scheme:  u.Scheme(),
+		Ip:      ips,
+		Host:    u.Host(),
+		TlsHost: u.TLSHost(),
+		Port:    uint32(u.Port()),
+	}
 }

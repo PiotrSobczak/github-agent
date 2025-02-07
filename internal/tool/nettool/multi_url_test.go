@@ -39,19 +39,35 @@ func TestParseMultiURL(t *testing.T) {
 		},
 		{
 			input:       "grpc:|123",
-			expectedErr: `IP parsing in grpc:|123: ParseAddr(""): unable to parse IP`,
+			expectedErr: `no IPs and no host in: grpc:|123`,
 		},
 		{
 			input:       "grpc:1.2.3.4|99999",
 			expectedErr: `port in grpc:1.2.3.4|99999: strconv.ParseUint: parsing "99999": value out of range`,
 		},
 		{
+			input:       "grpc:1.2.3.4/example.com/|1234",
+			expectedErr: `either IP(s) or host can be present, not both: grpc:1.2.3.4/example.com/|1234`,
+		},
+		{
+			input:       "grpc:1.2.3.4//|1234",
+			expectedErr: `invalid host/tlsHost in grpc:1.2.3.4//|1234`,
+		},
+		{
 			input:    "grpc:1.2.3.4|1234",
-			expected: NewMultiURL("grpc", 1234, ip1234),
+			expected: NewMultiURL("grpc", "", "", 1234, ip1234),
 		},
 		{
 			input:    "grpc:1.2.3.4,123::123|1234",
-			expected: NewMultiURL("grpc", 1234, ip1234, ipv6),
+			expected: NewMultiURL("grpc", "", "", 1234, ip1234, ipv6),
+		},
+		{
+			input:    "grpc:/example.com/|1234",
+			expected: NewMultiURL("grpc", "example.com", "", 1234),
+		},
+		{
+			input:    "grpc:/example.com/tlsexample.com|1234",
+			expected: NewMultiURL("grpc", "example.com", "tlsexample.com", 1234),
 		},
 	}
 	for _, tc := range tests {

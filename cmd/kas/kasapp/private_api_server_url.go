@@ -1,7 +1,6 @@
 package kasapp
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 	"net"
@@ -15,39 +14,33 @@ import (
 )
 
 const (
-	envVarOwnPrivateAPIURL    = "OWN_PRIVATE_API_URL"
-	envVarOwnPrivateAPICIDRs  = "OWN_PRIVATE_API_CIDR"
-	envVarOwnPrivateAPIScheme = "OWN_PRIVATE_API_SCHEME"
-	envVarOwnPrivateAPIPort   = "OWN_PRIVATE_API_PORT"
-	envVarOwnPrivateAPIHost   = "OWN_PRIVATE_API_HOST"
+	envVarOwnPrivateAPIURL     = "OWN_PRIVATE_API_URL"
+	envVarOwnPrivateAPICIDRs   = "OWN_PRIVATE_API_CIDR"
+	envVarOwnPrivateAPIScheme  = "OWN_PRIVATE_API_SCHEME"
+	envVarOwnPrivateAPIPort    = "OWN_PRIVATE_API_PORT"
+	envVarOwnPrivateAPITLSHost = "OWN_PRIVATE_API_HOST"
 )
 
 type privateAPIServerURL struct {
 	log            *slog.Logger
 	interfaceAddrs func() ([]net.Addr, error)
-	resolve        nettool.LookupIPAddr
 }
 
-func (ou *privateAPIServerURL) constructFromEnvironment(ctx context.Context, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, string, error) {
-	ownMultiURL, err := ou.construct(
-		ctx,
+func (ou *privateAPIServerURL) constructFromEnvironment(listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
+	return ou.construct(
 		os.Getenv(envVarOwnPrivateAPIURL),
 		os.Getenv(envVarOwnPrivateAPICIDRs),
 		os.Getenv(envVarOwnPrivateAPIScheme),
+		os.Getenv(envVarOwnPrivateAPITLSHost),
 		os.Getenv(envVarOwnPrivateAPIPort),
 		listenNetwork,
 		listenAddress,
 		isTLS,
 	)
-	if err != nil {
-		return nettool.MultiURL{}, "", err
-	}
-	ownHost := os.Getenv(envVarOwnPrivateAPIHost)
-	return ownMultiURL, ownHost, nil
 }
 
-func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
-	u, err := ou.constructOwnURLInternal(ctx, ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress, isTLS)
+func (ou *privateAPIServerURL) construct(ownURL, ownCIDRs, ownScheme, ownTLSHost, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
+	u, err := ou.constructOwnURLInternal(ownURL, ownCIDRs, ownScheme, ownTLSHost, ownPort, listenNetwork, listenAddress, isTLS)
 	if err != nil {
 		return nettool.MultiURL{}, err
 	}
@@ -62,21 +55,26 @@ func (ou *privateAPIServerURL) construct(ctx context.Context, ownURL, ownCIDRs, 
 			break
 		}
 	}
-	return u, err
+	if ownTLSHost == "" && isTLS {
+		ou.log.Info(fmt.Sprintf("%s environment variable is not set. Please set it if you want to "+
+			"override the server name used for KAS->KAS TLS communication", envVarOwnPrivateAPITLSHost))
+	}
+	return u, nil
 }
 
-func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
-	ownURL, ownCIDRs, ownScheme, ownPort, listenNetwork, listenAddress string, isTLS bool) (nettool.MultiURL, error) {
+func (ou *privateAPIServerURL) constructOwnURLInternal(ownURL, ownCIDRs, ownScheme, ownTLSHost, ownPort, listenNetwork,
+	listenAddress string, isTLS bool) (nettool.MultiURL, error) {
 
 	if ownURL != "" {
 		if ownCIDRs != "" {
 			return nettool.MultiURL{}, fmt.Errorf("either %s or %s should be specified, not both", envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDRs)
 		}
-		return ou.detectURLFromEnvVar(ctx, ownURL)
+		return ou.detectURLFromEnvVar(ownURL, ownTLSHost)
 	}
 
 	var (
 		addrs []netip.Addr
+		host  string
 		port  uint16
 		err   error
 	)
@@ -84,7 +82,7 @@ func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
 	if ownCIDRs != "" {
 		addrs, err = ou.detectIPsByCIDRs(ownCIDRs)
 	} else {
-		addrs, err = ou.detectIPsFromListenAddress(ctx, listenNetwork, listenAddress)
+		addrs, host, err = ou.detectIPsFromListenAddress(listenNetwork, listenAddress)
 	}
 	if err != nil {
 		return nettool.MultiURL{}, err
@@ -109,11 +107,11 @@ func (ou *privateAPIServerURL) constructOwnURLInternal(ctx context.Context,
 		return nettool.MultiURL{}, err
 	}
 
-	return nettool.NewMultiURL(scheme, port, addrs...), nil
+	return nettool.NewMultiURL(scheme, host, ownTLSHost, port, addrs...), nil
 }
 
-func (ou *privateAPIServerURL) detectURLFromEnvVar(ctx context.Context, ownURL string) (nettool.MultiURL, error) {
-	u, err := nettool.ParseURL(ctx, ownURL, ou.resolve)
+func (ou *privateAPIServerURL) detectURLFromEnvVar(ownURL, ownTLSHost string) (nettool.MultiURL, error) {
+	u, err := nettool.ParseURL(ownURL, ownTLSHost)
 	if err != nil {
 		return nettool.MultiURL{}, fmt.Errorf("failed to parse %s %s: %w", envVarOwnPrivateAPIURL, ownURL, err)
 	}
@@ -155,49 +153,35 @@ func (ou *privateAPIServerURL) detectIPsByCIDRs(ownCIDRs string) ([]netip.Addr, 
 	return foundIPs, nil
 }
 
-func (ou *privateAPIServerURL) detectIPsFromListenAddress(ctx context.Context, listenNetwork, listenAddress string) ([]netip.Addr, error) {
+func (ou *privateAPIServerURL) detectIPsFromListenAddress(listenNetwork, listenAddress string) ([]netip.Addr, string, error) {
 	switch listenNetwork {
 	case "tcp", "tcp4", "tcp6": // assume listenAddress is a ip:port or name:port
 		listenHost, _, err := net.SplitHostPort(listenAddress)
 		if err != nil {
-			return nil, fmt.Errorf("listener address: %w", err)
+			return nil, "", fmt.Errorf("listener address: %w", err)
 		}
 		if listenHost == "" { // all IPs
 			lTCP := listenNetwork == "tcp"
-			return ou.interfaceIPs(lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
+			addrs, err := ou.interfaceIPs(lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6") //nolint:govet
+			return addrs, "", err
 		}
 		ip, err := netip.ParseAddr(listenHost)
-		if err != nil { // not an IP. Maybe a hostname?
-			var res []netip.Addr
-			addrs, err := ou.resolve(ctx, listenHost)
-			if err != nil {
-				return nil, fmt.Errorf("resolve(%s): %w", listenHost, err)
-			}
-			for _, addr := range addrs {
-				addrIP, valid := nettool.IP2Addr(addr.IP)
-				if !valid {
-					// this shouldn't ever happen
-					return nil, fmt.Errorf("error parsing IP address %s", addr.IP)
-				}
-				res = append(res, addrIP)
-			}
-			if len(res) == 0 {
-				return nil, fmt.Errorf("cannot determine URL - no IPs for hostname found. Please set %s environment variable", envVarOwnPrivateAPIURL)
-			}
-			return res, nil
+		if err != nil { // not an IP. Assume it's a hostname
+			return nil, listenHost, nil //nolint:nilerr
 		}
 		if ip.Zone() != "" {
-			return nil, fmt.Errorf(
+			return nil, "", fmt.Errorf(
 				"cannot determine URL. Please set %s or %s environment variable or change private API listen address to listen on all interfaces (currently set to %q)",
 				envVarOwnPrivateAPIURL, envVarOwnPrivateAPICIDRs, listenAddress)
 		}
 		if ip.IsUnspecified() { // all v4 or v6 IPs - '0.0.0.0' or '::'
 			lTCP := listenNetwork == "tcp"
-			return ou.interfaceIPs(lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
+			addrs, err := ou.interfaceIPs(lTCP || listenNetwork == "tcp4", lTCP || listenNetwork == "tcp6")
+			return addrs, "", err
 		}
-		return []netip.Addr{ip}, nil
+		return []netip.Addr{ip}, "", nil
 	default:
-		return nil, fmt.Errorf("unsupported network type specified in the listener config: %s", listenNetwork)
+		return nil, "", fmt.Errorf("unsupported network type specified in the listener config: %s", listenNetwork)
 	}
 }
 

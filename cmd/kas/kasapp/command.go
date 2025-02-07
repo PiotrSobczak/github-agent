@@ -242,8 +242,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		ot.tracer, agentInfoResolver)
 
 	// Server for handling API requests from other kas instances
-	privateAPISrv, err := newPrivateAPIServer(ctx, o.log, ot, errRep, o.configuration, rpcAPIFactory,
-		grpcServerErrorReporter, o.validator, listenMetric)
+	privateAPISrv, err := newPrivateAPIServer(o.log, ot, errRep, o.configuration, rpcAPIFactory, grpcServerErrorReporter, o.validator, listenMetric) //nolint:contextcheck
 	if err != nil {
 		return fmt.Errorf("private API server: %w", err)
 	}

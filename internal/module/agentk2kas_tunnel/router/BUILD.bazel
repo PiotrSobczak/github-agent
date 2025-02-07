@@ -1,5 +1,13 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "router.proto",
+    deps = [
+        "@protovalidate//:proto",
+    ],
+)
 
 go_library(
     name = "router",
@@ -10,6 +18,7 @@ go_library(
         "find_handle.go",
         "plugin.go",
         "registry.go",
+        "router.pb.go",
         "tracker.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router",
@@ -22,11 +31,13 @@ go_library(
         "//internal/tool/logz",
         "//internal/tool/mathz",
         "//internal/tool/nettool",
+        "//internal/tool/prototool",
         "//internal/tool/redistool",
         "//internal/tool/retry",
         "//internal/tool/syncz",
         "//internal/tunnel/rpc",
         "//internal/tunnel/tunserver",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
         "@com_github_grpc_ecosystem_go_grpc_middleware_v2//:go-grpc-middleware",
         "@com_github_redis_rueidis//:rueidis",
         "@io_k8s_apimachinery//pkg/util/sets",
@@ -40,6 +51,9 @@ go_library(
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
     ],
 )
 
@@ -52,6 +66,7 @@ go_custom_test(
         "plugin_test.go",
         "registry_test.go",
         "tracker_test.go",
+        "validation_test.go",
     ],
     embed = [":router"],
     deps = [
@@ -70,6 +85,7 @@ go_custom_test(
         "//internal/tunnel/info",
         "//internal/tunnel/rpc",
         "//internal/tunnel/tunserver",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/util/wait",
@@ -82,6 +98,7 @@ go_custom_test(
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//metadata",
         "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//proto",
         "@org_uber_go_mock//gomock",
     ],
 )
