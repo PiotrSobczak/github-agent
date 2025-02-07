@@ -20,7 +20,7 @@ func TestValidation_Valid(t *testing.T) {
 			Name: "minimal, IP and max port",
 			Valid: &MultiURL{
 				Scheme: "grpc",
-				Ip:     [][]byte{{1, 1, 1, 1}},
+				Ip:     [][]byte{{1, 1, 1, 1}, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}},
 				Port:   0xFFFF,
 			},
 		},
@@ -37,6 +37,13 @@ func TestValidation_Invalid(t *testing.T) {
 				Ip:     nil,
 				Host:   "",
 				Port:   0xFFFF + 1,
+			},
+		},
+		{
+			ErrString: "validation error:\n - ip[0]: value must be a valid IP address [bytes.ip]",
+			Invalid: &MultiURL{
+				Scheme: "test",
+				Ip:     [][]byte{{1, 1, 1}},
 			},
 		},
 	}

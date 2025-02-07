@@ -20,7 +20,7 @@ message MultiURL {
 
   string scheme = 1 [(buf.validate.field).string.min_bytes = 1];
   // Zero or more IP addresses.
-  repeated bytes ip = 2;
+  repeated bytes ip = 2 [(buf.validate.field).repeated.items.bytes.ip = true];
   // DNS host.
   string host = 3;
   // Optional hostname to use for TLS certificate verification.
