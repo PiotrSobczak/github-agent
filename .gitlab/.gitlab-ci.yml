@@ -5,7 +5,9 @@ include:
   - component: ${CI_SERVER_FQDN}/components/secret-detection/secret-detection@1.1.2
     inputs:
       stage: scan
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
+    inputs:
+      stage: scan
   - component: ${CI_SERVER_FQDN}/components/container-scanning/container-scanning@4.2.0
     inputs:
       stage: scan
@@ -177,6 +179,11 @@ verify:
     - saas-linux-large-amd64
   script:
     - make verify-ci
+    - go mod graph > go.graph
+  artifacts:
+    when: on_success
+    access: developer
+    paths: ["go.graph"]
 
 verify:temporal:determinism:
   extends:
@@ -354,8 +361,7 @@ release:
     ref: "$CI_COMMIT_TAG"
     description: "Release for tag $CI_COMMIT_TAG"
 
-dependency_scanning:
-  stage: scan
+dependency-scanning:
   needs: []
 
 container_scanning:
