@@ -32,7 +32,15 @@ func TestConstructOwnURL(t *testing.T) {
 			name:        "CIDR specified, no port",
 			ownCIDRs:    "10.0.0.0/8",
 			ips:         []net.IP{{10, 0, 0, 1}},
-			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
+			expectedErr: "unsupported network type specified in the listener config: ",
+		},
+		{
+			name:          "CIDR specified, no port, listen addr",
+			ownCIDRs:      "10.0.0.0/8",
+			listenNetwork: "tcp",
+			listenAddress: ":123",
+			ips:           []net.IP{{10, 0, 0, 1}},
+			expectedURL:   "grpc:10.0.0.1|123",
 		},
 		{
 			name:        "CIDR, port specified",
@@ -61,7 +69,15 @@ func TestConstructOwnURL(t *testing.T) {
 			name:        "IPv6 CIDR, no port",
 			ownCIDRs:    "2001:db8:8a2e:370::7334/64",
 			ips:         []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
-			expectedErr: "cannot determine port. Specify OWN_PRIVATE_API_PORT",
+			expectedErr: "unsupported network type specified in the listener config: ",
+		},
+		{
+			name:          "IPv6 CIDR, no port, listen addr",
+			ownCIDRs:      "2001:db8:8a2e:370::7334/64",
+			listenNetwork: "tcp",
+			listenAddress: ":123",
+			ips:           []net.IP{{0x20, 0x01, 0x0d, 0xb8, 0x8a, 0x2e, 0x03, 0x70, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x11, 0x22}},
+			expectedURL:   "grpc:2001:db8:8a2e:370:809:a0b:c0d:1122|123",
 		},
 		{
 			name:        "IPv6 CIDR, port",

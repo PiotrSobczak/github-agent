@@ -26,6 +26,10 @@ func TestParseMultiURL(t *testing.T) {
 			expectedErr: "scheme not found in: ",
 		},
 		{
+			input:       ":123",
+			expectedErr: "scheme not found in: :123",
+		},
+		{
 			input:       "grpc:",
 			expectedErr: "port not found in: grpc:",
 		},
