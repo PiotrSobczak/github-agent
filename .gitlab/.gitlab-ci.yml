@@ -362,7 +362,7 @@ release:
     description: "Release for tag $CI_COMMIT_TAG"
 
 dependency-scanning:
-  needs: []
+  needs: [verify]
 
 container_scanning:
   # NOTE: we cannot configure it via the component inputs.
