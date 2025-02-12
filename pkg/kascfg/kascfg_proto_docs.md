@@ -121,6 +121,7 @@
 | project_info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful project info lookups. /api/v4/internal/kubernetes/project_info Set to zero to disable. |
 | project_info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed project info lookups. /api/v4/internal/kubernetes/project_info |
 | http_client | [HTTPClientCF](#gitlab-agent-kascfg-HTTPClientCF) |  | Optional configuration for the HTTP client injected to the Flow script runtime. |
+| workflows_per_project_id_event_type_per_minute | [uint32](#uint32) |  | Workflow Runs per project ID and event type per minute |
 
 
 

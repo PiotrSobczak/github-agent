@@ -2,22 +2,30 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 
+	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
+	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.opentelemetry.io/otel/trace"
 	"go.starlark.net/starlark"
 	tclient "go.temporal.io/sdk/client"
 	tworker "go.temporal.io/sdk/worker"
 )
 
 const (
-	defaultEntrypoint = ".gitlab/autoflow/main.star"
-	varGitLabURL      = "gitlab_url"
-	maxFileSize       = 100 * 1024
+	defaultEntrypoint             = ".gitlab/autoflow/main.star"
+	varGitLabURL                  = "gitlab_url"
+	maxFileSize                   = 100 * 1024
+	workflowRateLimiterKey        = "autoflow_wf_rl"
+	workflowRateLimiterMetricName = "workflows_per_project_id_event_type"
 )
 
 type Engine struct {
@@ -26,6 +34,7 @@ type Engine struct {
 	taskQueue string
 	tw        tworker.Worker
 	ws        *workflowState
+	rl        *workflowRateLimiter
 }
 
 type Options struct {
@@ -37,10 +46,43 @@ type Options struct {
 	HTTPRT        http.RoundTripper
 	TaskQueue     string
 	// Must not have / at the end.
-	GitLabURL string
+	GitLabURL             string
+	RL                    *workflowRateLimiter
+	RedisClient           rueidis.Client
+	RedisKeyPrefix        string
+	HandleProcessingError func(msg string, err error)
+	Tracer                trace.Tracer
+	Meter                 otelmetric.Meter
+	// workflowsPerProjectIDEventTypePerMinute the amount of allowed workflows per project and event type per minute
+	WorkflowsPerProjectIDEventTypePerMinute uint32
 }
 
 func NewEngine(opts Options) (*Engine, error) {
+	var al AllowLimiter
+	al = redistool.NewTokenLimiter(
+		opts.RedisClient,
+		opts.RedisKeyPrefix+":"+workflowRateLimiterKey,
+		uint64(opts.WorkflowsPerProjectIDEventTypePerMinute),
+		func(ctx context.Context) redistool.RPCAPI {
+			return &workflowRateLimiterAPI{
+				log:                   opts.Log,
+				handleProcessingError: opts.HandleProcessingError,
+				requestCtx:            ctx,
+			}
+		},
+	)
+	al, err := metric.NewAllowLimiterInstrumentation(
+		workflowRateLimiterMetricName,
+		float64(opts.WorkflowsPerProjectIDEventTypePerMinute),
+		"{workflow/project_id_and_event_type/m}",
+		opts.Tracer,
+		opts.Meter,
+		al,
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	tw := tworker.New(opts.TC, opts.TaskQueue, tworker.Options{
 		//MaxConcurrentActivityExecutionSize:      0,
 		//WorkerActivitiesPerSecond:               0,
@@ -90,6 +132,7 @@ func NewEngine(opts Options) (*Engine, error) {
 			},
 		},
 		tw: tw,
+		rl: &workflowRateLimiter{al: al},
 	}
 	tw.RegisterWorkflow(e.ws.HandleEventWorkflow)
 	tw.RegisterWorkflow(e.ws.RunEventHandlerWorkflow)
@@ -107,6 +150,12 @@ func (e *Engine) Run(ctx context.Context) error {
 }
 
 func (e *Engine) HandleEvent(ctx context.Context, req *HandleEventRequest) error {
+	// 0. Check if event is allowed to be handled within the rate limit
+	if !e.rl.Allow(ctx, req.FlowProject.Id, req.Event.Type) {
+		return errRateLimited
+	}
+
+	// 1. Dispatch event to workflow engine
 	wopts := tclient.StartWorkflowOptions{
 		TaskQueue: e.taskQueue,
 	}
@@ -117,7 +166,8 @@ func (e *Engine) HandleEvent(ctx context.Context, req *HandleEventRequest) error
 		Entrypoint:  defaultEntrypoint,
 	})
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to start workflow: %w", err)
 	}
+
 	return nil
 }

@@ -142,6 +142,9 @@
                 "http_client": {
                     "$ref": "#/definitions/gitlab.agent.kascfg.HTTPClientCF",
                     "additionalProperties": false
+                },
+                "workflows_per_project_id_event_type_per_minute": {
+                    "type": "integer"
                 }
             },
             "additionalProperties": false,

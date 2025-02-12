@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net"
@@ -123,6 +124,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
+	tracer := config.TraceProvider.Tracer(autoflow.ModuleName)
 	flowEng, err := engine.NewEngine(engine.Options{
 		Log:          config.Log,
 		TC:           tc,
@@ -142,7 +144,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 						cacheKey.ProjectID
 				},
 			},
-			config.TraceProvider.Tracer(autoflow.ModuleName),
+			tracer,
 			gapi.IsCacheableError,
 		),
 		HTTPRT: otelhttp.NewTransport(
@@ -164,8 +166,16 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			otelhttp.WithTracerProvider(config.MaybeTraceProvider(config.HTTPClientTracing)),
 			otelhttp.WithMeterProvider(config.MeterProvider),
 		),
-		TaskQueue: kasWorkerTaskQueue,
-		GitLabURL: strings.TrimSuffix(config.Config.Gitlab.ExternalURL(), "/"),
+		TaskQueue:      kasWorkerTaskQueue,
+		GitLabURL:      strings.TrimSuffix(config.Config.Gitlab.ExternalURL(), "/"),
+		RedisClient:    config.RedisClient,
+		RedisKeyPrefix: config.Config.Redis.KeyPrefix,
+		HandleProcessingError: func(msg string, err error) {
+			config.API.HandleProcessingError(context.Background(), config.Log, msg, err)
+		},
+		Tracer:                                  tracer,
+		Meter:                                   config.Meter,
+		WorkflowsPerProjectIDEventTypePerMinute: cfg.WorkflowsPerProjectIdEventTypePerMinute,
 	})
 	if err != nil {
 		return nil, err

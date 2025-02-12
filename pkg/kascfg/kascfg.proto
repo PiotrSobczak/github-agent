@@ -442,6 +442,8 @@ message AutoFlowCF {
   google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // Optional configuration for the HTTP client injected to the Flow script runtime.
   HTTPClientCF http_client = 4 [json_name = "http_client" ];
+  // Workflow Runs per project ID and event type per minute
+  uint32 workflows_per_project_id_event_type_per_minute = 5 [json_name = "workflows_per_project_id_event_type_per_minute"];
 }
 
 message TemporalCF {
