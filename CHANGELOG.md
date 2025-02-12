@@ -1,3 +1,7 @@
+## 17.8.2 (2025-02-11)
+
+No changes.
+
 ## 17.8.1 (2025-01-22)
 
 ### Fixed (2 changes)
@@ -10,6 +14,10 @@
 ### Performance (1 change)
 
 - [Bump max number of tunnel connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17e1d0b5decd7a7f53e73e964704c4219debb798) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2135))
+
+## 17.7.4 (2025-02-11)
+
+No changes.
 
 ## 17.7.3 (2025-01-22)
 
@@ -42,6 +50,10 @@ No changes.
 ### Security (1 change)
 
 - [Do not forward NEL headers but always send header to clear existing policies](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/be8fba1ddc734c7af6d0e0e70b0685607e4e42c5)
+
+## 17.6.5 (2025-02-11)
+
+No changes.
 
 ## 17.6.4 (2025-01-22)
 
