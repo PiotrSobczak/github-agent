@@ -28,6 +28,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	tclient "go.temporal.io/sdk/client"
+	totel "go.temporal.io/sdk/contrib/opentelemetry"
 	"go.temporal.io/sdk/converter"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
@@ -76,11 +77,19 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		)
 	}
 
+	tMetricHandler := totel.NewMetricsHandler(totel.MetricsHandlerOptions{
+		Meter: config.Meter,
+		// InitialAttributes: attribute.Set{},
+		OnError: func(err error) {
+			config.API.HandleProcessingError(context.Background(), config.Log, "Temporal SDK received error from configured OTEL meter", err)
+		},
+	})
+
 	tc, err := tclient.Dial(tclient.Options{
-		HostPort:  cfg.Temporal.HostPort,
-		Namespace: cfg.Temporal.GetNamespace(), // empty string means default value, which is "default"
-		Logger:    config.Log,
-		//MetricsHandler: nil,
+		HostPort:       cfg.Temporal.HostPort,
+		Namespace:      cfg.Temporal.GetNamespace(), // empty string means default value, which is "default"
+		Logger:         config.Log,
+		MetricsHandler: tMetricHandler,
 		//Identity:           "",
 		DataConverter: dataConverter,
 		//FailureConverter:   nil,
