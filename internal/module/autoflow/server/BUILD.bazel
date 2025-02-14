@@ -3,6 +3,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library")
 go_library(
     name = "server",
     srcs = [
+        "context_propagator.go",
         "defaulting.go",
         "factory.go",
         "module.go",
@@ -30,6 +31,8 @@ go_library(
         "@io_opentelemetry_go_contrib_instrumentation_net_http_otelhttp//:otelhttp",
         "@io_temporal_go_sdk//client",
         "@io_temporal_go_sdk//converter",
+        "@io_temporal_go_sdk//interceptor",
+        "@io_temporal_go_sdk//workflow",
         "@io_temporal_go_sdk_contrib_opentelemetry//:opentelemetry",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
