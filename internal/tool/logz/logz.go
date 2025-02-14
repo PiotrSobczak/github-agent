@@ -274,3 +274,7 @@ func EventHandler(name string) slog.Attr {
 func NumberOfEventHandlers(n int) slog.Attr {
 	return slog.Int("number_of_event_handlers", n)
 }
+
+func IsScriptPrint() slog.Attr {
+	return slog.Bool("is_script_print", true)
+}

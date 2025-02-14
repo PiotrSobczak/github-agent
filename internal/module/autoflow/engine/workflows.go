@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.starlark.net/starlark"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/workflow"
@@ -96,7 +97,7 @@ func (w *workflowState) RunEventHandlerWorkflow(ctx workflow.Context, input *Run
 		Entrypoint:  input.Entrypoint,
 		Builtins: &flowBuiltins{
 			printFunc: func(msg string) {
-				log.Info(msg)
+				log.Info(msg, logz.IsScriptPrint())
 			},
 			nowFunc: func() time.Time {
 				return workflow.Now(ctx)

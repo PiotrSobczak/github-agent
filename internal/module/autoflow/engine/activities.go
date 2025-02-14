@@ -10,6 +10,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"go.temporal.io/sdk/activity"
 )
 
@@ -32,7 +33,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 		Entrypoint:  input.Entrypoint,
 		Builtins: &flowBuiltins{
 			printFunc: func(msg string) {
-				log.Info(msg)
+				log.Info(msg, logz.IsScriptPrint())
 			},
 			nowFunc: func() time.Time {
 				return time.Now()
