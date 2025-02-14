@@ -17,6 +17,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.starlark.net/starlark"
 	tclient "go.temporal.io/sdk/client"
+	tinterceptor "go.temporal.io/sdk/interceptor"
 	tworker "go.temporal.io/sdk/worker"
 )
 
@@ -55,6 +56,7 @@ type Options struct {
 	Meter                 otelmetric.Meter
 	// workflowsPerProjectIDEventTypePerMinute the amount of allowed workflows per project and event type per minute
 	WorkflowsPerProjectIDEventTypePerMinute uint32
+	WorkerInterceptors                      []tinterceptor.WorkerInterceptor
 }
 
 func NewEngine(opts Options) (*Engine, error) {
@@ -105,7 +107,7 @@ func NewEngine(opts Options) (*Engine, error) {
 		//DeadlockDetectionTimeout:                0,
 		//MaxHeartbeatThrottleInterval:            0,
 		//DefaultHeartbeatThrottleInterval:        0,
-		//Interceptors:                            nil,
+		Interceptors: opts.WorkerInterceptors,
 		//OnFatalError:                            nil,
 		//DisableEagerActivities:                  false,
 		//MaxConcurrentEagerActivityExecutionSize: 0,

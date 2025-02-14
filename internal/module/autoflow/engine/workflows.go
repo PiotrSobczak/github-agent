@@ -40,12 +40,10 @@ func (w *workflowState) HandleEventWorkflow(ctx workflow.Context, input *HandleE
 	nHandlers := len(output.Handlers)
 	log := workflow.GetLogger(ctx)
 	if nHandlers == 0 {
-		log.Debug("No handlers registered for event type",
-			"event_type", input.Event.Type)
+		log.Debug("No handlers registered for event type")
 		return nil, nil
 	}
-	log.Debug(fmt.Sprintf("Starting %d child workflows for registered event handlers", nHandlers),
-		"event_type", input.Event.Type)
+	log.Debug(fmt.Sprintf("Starting %d child workflows for registered event handlers", nHandlers))
 
 	// We spawn a child workflow for each event handler, but we don't want to block this workflow until those handlers
 	// finish executing as that may take an arbitrary amount of time. So we:

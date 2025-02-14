@@ -30,7 +30,7 @@ import (
 	tclient "go.temporal.io/sdk/client"
 	totel "go.temporal.io/sdk/contrib/opentelemetry"
 	"go.temporal.io/sdk/converter"
-	"go.temporal.io/sdk/interceptor"
+	tinterceptor "go.temporal.io/sdk/interceptor"
 	"go.temporal.io/sdk/workflow"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
@@ -130,7 +130,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 		//HeadersProvider:   nil,
 		//TrafficController: nil,
-		Interceptors: []interceptor.ClientInterceptor{tracingInterceptor},
+		Interceptors: []tinterceptor.ClientInterceptor{tracingInterceptor},
 	})
 	if err != nil {
 		return nil, err
@@ -192,6 +192,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		Tracer:                                  tracer,
 		Meter:                                   config.Meter,
 		WorkflowsPerProjectIDEventTypePerMinute: cfg.WorkflowsPerProjectIdEventTypePerMinute,
+		WorkerInterceptors:                      []tinterceptor.WorkerInterceptor{&loggerInterceptor{}},
 	})
 	if err != nil {
 		return nil, err
