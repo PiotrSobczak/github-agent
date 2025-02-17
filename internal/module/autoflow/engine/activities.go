@@ -3,7 +3,6 @@ package engine
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -41,16 +40,25 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to load flow: %w", err)
+		// NOTE: we log our own log message because of
+		// https://github.com/temporalio/sdk-go/issues/1808#issuecomment-2662368441
+		log.Error("Failed to load runtime for workflow script", logz.Error(err))
+		return nil, err
 	}
 
 	eventDict, err := EventToDict(input.Event)
 	if err != nil {
+		// NOTE: we log our own log message because of
+		// https://github.com/temporalio/sdk-go/issues/1808#issuecomment-2662368441
+		log.Error("Failed to convert event object to starlark dict", logz.Error(err))
 		return nil, err
 	}
 	// FIXME: consider eventDict to be created if needed - that is, inject a callback func
 	eh, err := runtime.EvaluateEventHandlerIDs(input.Event.Type, eventDict)
 	if err != nil {
+		// NOTE: we log our own log message because of
+		// https://github.com/temporalio/sdk-go/issues/1808#issuecomment-2662368441
+		log.Error("Failed to evaluate event handlers from workflow script", logz.Error(err))
 		return nil, err
 	}
 
@@ -66,9 +74,14 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 }
 
 func (a *activityState) HTTPDoActivity(ctx context.Context, input *HttpDoActivityInput) (output *HttpDoActivityOutput, retErr error) {
+	log := activity.GetLogger(ctx)
+
 	header := valuesMapToHTTPHeader(input.Header)
 	statusCode, status, header, data, err := HTTPDo(ctx, a.httpRT, input.Url, input.Method, input.Body, header)
 	if err != nil {
+		// NOTE: we log our own log message because of
+		// https://github.com/temporalio/sdk-go/issues/1808#issuecomment-2662368441
+		log.Error("Failed to perform HTTP request", logz.Error(err))
 		return nil, err
 	}
 	return &HttpDoActivityOutput{
