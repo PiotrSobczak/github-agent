@@ -1,3 +1,15 @@
+## 17.9.0 (2025-02-19)
+
+### Fixed (3 changes)
+
+- [Handle Request#Body == nil for outbound requests](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/d227bb2a25d014dcebe17351fa349304c3684d66) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2216))
+- [Support name resolution when detecting own private API URL](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/934f0a87dad80c5a65202c9093c1fe83bf45f1d3) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2181))
+- [Allow loopback and link-local addresses, log a warning](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/aa51e979d8c9a40d24c8f0a1f510842624e147f7) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2181))
+
+### Changed (1 change)
+
+- [Use grpcs scheme by default when TLS is configured on private API listener](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b576af47e4eccf285d595aa74cf92f9c0b3be582) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2207))
+
 ## 17.8.2 (2025-02-11)
 
 No changes.
