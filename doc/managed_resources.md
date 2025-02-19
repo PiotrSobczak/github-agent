@@ -20,7 +20,7 @@ After the namespace is created, allow CI jobs to have restricted access to the n
 
 ## Requirements
 
-- Create a Kubernetes namespace and (optionally) a service account for every new/restarted GitLab environment or per project depending on configuration.
+- May create zero, one or more Kubernetes namespace(s) and service account(s) for every new/restarted GitLab environment or per project depending on configuration.
 - Remove the related resources when the GitLab environment is stopped.
   - Allow an environment to be marked as ephemeral/static. Do not remove the associated resources when the environment is stopped.
   - Otherwise, remove the related resources. If a namespace is shared by multiple environments, only remove shared resources when no environments refer to them.
@@ -139,6 +139,8 @@ Think "trimmed down Kustomize that only supports a limited list of object kinds 
 Any number of objects of any supported kind can be specified, nothing is required.
 Only certain fields support templating (depending on the object but labels, annotations, names in general).
 Only the following objects (group+version+kind) are supported.
+
+The user may provide any number or none of these objects.
 
 #### `v1/Namespace`
 
