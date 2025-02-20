@@ -8,7 +8,7 @@ require (
 	github.com/MicahParks/jwkset v0.8.0
 	github.com/MicahParks/keyfunc/v3 v3.3.10
 	github.com/ash2k/stager v0.4.0
-	github.com/bufbuild/protovalidate-go v0.9.2
+	github.com/bufbuild/protovalidate-go v0.9.1
 	github.com/coder/websocket v1.8.12
 	github.com/docker/docker v28.0.0+incompatible
 	github.com/fluxcd/notification-controller/api v1.5.0
