@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 	"github.com/stretchr/testify/suite"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
@@ -51,7 +51,7 @@ type integrationSuite struct {
 	k3sC            *k3s.K3sContainer
 	redisC          *redis.RedisContainer
 	agentC          testcontainers.Container
-	agentCInspect   *types.ContainerJSON
+	agentCInspect   *container.InspectResponse
 	k8s             kubernetes.Interface
 	k8sDyn          dynamic.Interface
 	discoveryClient discovery.AggregatedDiscoveryInterface
