@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -21,7 +21,7 @@ const (
 
 type ResponseHandler interface {
 	// Handle is invoked with HTTP client's response and error values.
-	Handle(prototool.Validator, *http.Response, error) error
+	Handle(protovalidate.Validator, *http.Response, error) error
 	// Accept returns the value to send in the Accept HTTP header.
 	// Empty string means no value should be sent.
 	Accept() string
@@ -31,7 +31,7 @@ type ResponseHandler interface {
 // At most one of bodyBytes or bodyReader can be set.
 type doConfig struct {
 	// This is the validator from the client. It can be used to validate proto messages passed via options.
-	validator prototool.Validator
+	validator protovalidate.Validator
 
 	method          string
 	path            string
@@ -53,7 +53,7 @@ func (c *doConfig) ensureHeaderNotNil() {
 // DoOption to configure the Do call of the client.
 type DoOption func(*doConfig) error
 
-func applyDoOptions(v prototool.Validator, opts []DoOption) (doConfig, error) {
+func applyDoOptions(v protovalidate.Validator, opts []DoOption) (doConfig, error) {
 	config := doConfig{
 		validator: v,
 		method:    http.MethodGet,

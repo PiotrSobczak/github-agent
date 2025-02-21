@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
@@ -52,7 +52,7 @@ func TestRequestOptions(t *testing.T) {
 		gitlab.WithJWT(true),
 		gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
 			AcceptHeader: "Bla",
-			HandleFunc: func(v prototool.Validator, resp *http.Response, err error) error {
+			HandleFunc: func(v protovalidate.Validator, resp *http.Response, err error) error {
 				if err != nil {
 					return err
 				}
@@ -141,7 +141,7 @@ func TestDoWithPath(t *testing.T) {
 
 			opts := []gitlab.DoOption{
 				gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
-					HandleFunc: func(v prototool.Validator, resp *http.Response, err error) error {
+					HandleFunc: func(v protovalidate.Validator, resp *http.Response, err error) error {
 						if err != nil {
 							return err
 						}
@@ -170,7 +170,7 @@ func TestDoWithSlashAndSlashBackendPath(t *testing.T) {
 	err := c.Do(context.Background(),
 		gitlab.WithPath("/"),
 		gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
-			HandleFunc: func(v prototool.Validator, resp *http.Response, err error) error {
+			HandleFunc: func(v protovalidate.Validator, resp *http.Response, err error) error {
 				if err != nil {
 					return err
 				}
@@ -193,7 +193,7 @@ func TestDoMasksQueryParametersInReturnedError(t *testing.T) {
 		gitlab.WithPath("/abc"),
 		gitlab.WithQuery(url.Values{"a": []string{"1", "2"}, "b": []string{"3"}}),
 		gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
-			HandleFunc: func(v prototool.Validator, resp *http.Response, err error) error {
+			HandleFunc: func(v protovalidate.Validator, resp *http.Response, err error) error {
 				if err != nil {
 					return err
 				}

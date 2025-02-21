@@ -126,7 +126,7 @@ type options struct {
 	grpcLog           *grpctool.Logger
 	configurationFile string
 	hub               *sentry.Hub
-	validator         prototool.Validator
+	validator         protovalidate.Validator
 	configuration     *kascfg.ConfigurationFile
 }
 

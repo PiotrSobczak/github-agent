@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/keepalive"
@@ -43,7 +43,7 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 	listenNetwork, listenAddress, certFile, keyFile,
 	jwtSecretFile, jwtIssuer, jwtAudience,
 	mtlsClientCAFile string, mtlsEnabled bool,
-	v prototool.Validator) (*listenAPIServer, error) {
+	v protovalidate.Validator) (*listenAPIServer, error) {
 
 	var credsOpt []grpc.ServerOption
 

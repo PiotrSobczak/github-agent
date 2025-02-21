@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -48,7 +48,7 @@ func (c *WebSocketTokenClaims) UnmarshalJSON(b []byte) error {
 type ValidatingWebSocketTokenClaims struct {
 	WebSocketTokenClaims
 
-	Validator        prototool.Validator
+	Validator        protovalidate.Validator
 	ValidForEndpoint string
 }
 

@@ -17,7 +17,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modserver"
@@ -193,7 +192,7 @@ func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, 
 	)
 }
 
-func serverConstructAgentServer(ctx context.Context, v prototool.Validator, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
+func serverConstructAgentServer(ctx context.Context, v protovalidate.Validator, rpcAPI modserver.AgentRPCAPI) *grpc.Server {
 	kp, sh := grpctool.MaxConnectionAge2GRPCKeepalive(ctx, time.Minute)
 	factory := func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return rpcAPI, nil

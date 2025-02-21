@@ -5,10 +5,10 @@ import (
 	"net"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -21,7 +21,7 @@ type inMemAPIServer struct {
 	inMemListener net.Listener
 }
 
-func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v prototool.Validator) (*inMemAPIServer, error) {
+func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v protovalidate.Validator) (*inMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 

@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 )
 
 const (
@@ -16,7 +16,7 @@ const (
 )
 
 type webSocketToken struct {
-	validator        prototool.Validator
+	validator        protovalidate.Validator
 	jwtSigningMethod jwt.SigningMethod
 	jwtSecret        []byte
 }

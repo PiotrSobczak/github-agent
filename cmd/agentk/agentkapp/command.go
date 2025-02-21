@@ -46,7 +46,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/metric"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
@@ -132,7 +131,7 @@ type options struct {
 	logLevel           *slog.LevelVar
 	grpcHandler        slog.Handler
 	grpcLogLevel       *slog.LevelVar
-	validator          prototool.Validator
+	validator          protovalidate.Validator
 	agentMeta          *entity.AgentMeta
 	agentID            *syncz.ValueHolder[int64]
 	gitLabExternalURL  *syncz.ValueHolder[url.URL]

@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/bufbuild/protovalidate-go"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -18,7 +17,7 @@ const (
 )
 
 // UnaryClientValidatingInterceptor is a unary client interceptor that performs response validation.
-func UnaryClientValidatingInterceptor(v prototool.Validator) grpc.UnaryClientInterceptor {
+func UnaryClientValidatingInterceptor(v protovalidate.Validator) grpc.UnaryClientInterceptor {
 	return func(parentCtx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 		err := invoker(parentCtx, method, req, reply, cc, opts...)
 		if err != nil {
@@ -29,7 +28,7 @@ func UnaryClientValidatingInterceptor(v prototool.Validator) grpc.UnaryClientInt
 }
 
 // StreamClientValidatingInterceptor is a stream client interceptor that performs response stream validation.
-func StreamClientValidatingInterceptor(v prototool.Validator) grpc.StreamClientInterceptor {
+func StreamClientValidatingInterceptor(v protovalidate.Validator) grpc.StreamClientInterceptor {
 	return func(parentCtx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 		stream, err := streamer(parentCtx, desc, cc, method, opts...)
 		if err != nil {
@@ -44,7 +43,7 @@ func StreamClientValidatingInterceptor(v prototool.Validator) grpc.StreamClientI
 
 type clientRecvValidator struct {
 	grpc.ClientStream
-	validator prototool.Validator
+	validator protovalidate.Validator
 }
 
 func (w *clientRecvValidator) RecvMsg(m any) error {
@@ -54,7 +53,7 @@ func (w *clientRecvValidator) RecvMsg(m any) error {
 	return maybeValidate(w.validator, m, clientValidationError)
 }
 
-func maybeValidate(v prototool.Validator, msg any, errMsg string) error {
+func maybeValidate(v protovalidate.Validator, msg any, errMsg string) error {
 	m, ok := msg.(proto.Message)
 	if !ok {
 		return nil

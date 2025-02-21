@@ -3,14 +3,14 @@ package agent
 import (
 	"net/url"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"k8s.io/client-go/rest"
 )
 
 type server struct {
 	rpc.UnsafeKubernetesApiServer
-	validator  prototool.Validator
+	validator  protovalidate.Validator
 	restConfig *rest.Config
 	baseURL    *url.URL
 	userAgent  string
@@ -18,7 +18,7 @@ type server struct {
 	via        string
 }
 
-func newServer(v prototool.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent, version string) *server {
+func newServer(v protovalidate.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent, version string) *server {
 	return &server{
 		validator:  v,
 		restConfig: restConfig,

@@ -27,6 +27,7 @@ go_library(
         "//pkg/agentcfg",
         "//pkg/event",
         "//pkg/kascfg",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//codes",
         "@org_golang_google_grpc//status",

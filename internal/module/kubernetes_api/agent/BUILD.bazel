@@ -19,6 +19,7 @@ go_library(
         "//internal/tool/httpz",
         "//internal/tool/prototool",
         "//internal/tool/tlstool",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@io_k8s_client_go//rest",
         "@io_k8s_client_go//transport",
         "@org_golang_google_grpc//:grpc",

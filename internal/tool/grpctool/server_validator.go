@@ -3,7 +3,7 @@ package grpctool
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	"github.com/bufbuild/protovalidate-go"
 	"google.golang.org/grpc"
 )
 
@@ -12,7 +12,7 @@ const (
 )
 
 // UnaryServerValidatingInterceptor is a unary client interceptor that performs response validation.
-func UnaryServerValidatingInterceptor(v prototool.Validator) grpc.UnaryServerInterceptor {
+func UnaryServerValidatingInterceptor(v protovalidate.Validator) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		err := maybeValidate(v, req, serverValidationError)
 		if err != nil {
@@ -23,7 +23,7 @@ func UnaryServerValidatingInterceptor(v prototool.Validator) grpc.UnaryServerInt
 }
 
 // StreamServerValidatingInterceptor is a stream client interceptor that performs response stream validation.
-func StreamServerValidatingInterceptor(v prototool.Validator) grpc.StreamServerInterceptor {
+func StreamServerValidatingInterceptor(v protovalidate.Validator) grpc.StreamServerInterceptor {
 	return func(srv any, stream grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
 		return handler(srv, &serverRecvValidator{
 			ServerStream: stream,
@@ -34,7 +34,7 @@ func StreamServerValidatingInterceptor(v prototool.Validator) grpc.StreamServerI
 
 type serverRecvValidator struct {
 	grpc.ServerStream
-	validator prototool.Validator
+	validator protovalidate.Validator
 }
 
 func (w *serverRecvValidator) RecvMsg(m any) error {

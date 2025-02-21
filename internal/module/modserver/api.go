@@ -6,6 +6,7 @@ import (
 	"net"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
@@ -14,7 +15,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
@@ -91,7 +91,7 @@ type Config struct {
 	ProbeRegistry *observability.ProbeRegistry
 	// List of available GitLab Releases Information
 	GitLabReleasesList []string
-	Validator          prototool.Validator
+	Validator          protovalidate.Validator
 
 	// Tracing enabled flags
 	HTTPServerTracing bool
