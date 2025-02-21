@@ -49,6 +49,11 @@ func ProjectID(projectID string) slog.Attr {
 	return slog.String("project_id", projectID)
 }
 
+// ProjectIDN is the human-readable GitLab project numeric ID.
+func ProjectIDN(projectID int64) slog.Attr {
+	return slog.Int64("project_id_numeric", projectID)
+}
+
 func TraceIDFromContext(ctx context.Context) slog.Attr {
 	return TraceID(trace.SpanContextFromContext(ctx).TraceID())
 }
@@ -254,6 +259,10 @@ func FlowScript(path string) slog.Attr {
 	return slog.String("flow_script", path)
 }
 
+func EventID(id string) slog.Attr {
+	return slog.String("event_id", id)
+}
+
 func EventType(typ string) slog.Attr {
 	return slog.String("event_type", typ)
 }
@@ -264,4 +273,8 @@ func EventHandler(name string) slog.Attr {
 
 func NumberOfEventHandlers(n int) slog.Attr {
 	return slog.Int("number_of_event_handlers", n)
+}
+
+func IsScriptPrint() slog.Attr {
+	return slog.Bool("is_script_print", true)
 }

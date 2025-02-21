@@ -28,7 +28,10 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	tclient "go.temporal.io/sdk/client"
+	totel "go.temporal.io/sdk/contrib/opentelemetry"
 	"go.temporal.io/sdk/converter"
+	tinterceptor "go.temporal.io/sdk/interceptor"
+	"go.temporal.io/sdk/workflow"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/stats"
 )
@@ -76,15 +79,29 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		)
 	}
 
+	tracer := config.TraceProvider.Tracer(autoflow.ModuleName)
+	tracingInterceptor, err := totel.NewTracingInterceptor(totel.TracerOptions{
+		Tracer: tracer,
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	tc, err := tclient.Dial(tclient.Options{
 		HostPort:  cfg.Temporal.HostPort,
 		Namespace: cfg.Temporal.GetNamespace(), // empty string means default value, which is "default"
 		Logger:    config.Log,
-		//MetricsHandler: nil,
+		MetricsHandler: totel.NewMetricsHandler(totel.MetricsHandlerOptions{
+			Meter: config.Meter,
+			// InitialAttributes: attribute.Set{},
+			OnError: func(err error) {
+				config.API.HandleProcessingError(context.Background(), config.Log, "Temporal SDK received error from configured OTEL meter", err)
+			},
+		}),
 		//Identity:           "",
 		DataConverter: dataConverter,
 		//FailureConverter:   nil,
-		//ContextPropagators: nil,
+		ContextPropagators: []workflow.ContextPropagator{newContextPropagator(dataConverter)},
 		ConnectionOptions: tclient.ConnectionOptions{
 			TLS: tlsConfig,
 			//Authority:                    "",
@@ -113,7 +130,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 		//HeadersProvider:   nil,
 		//TrafficController: nil,
-		//Interceptors:      nil,
+		Interceptors: []tinterceptor.ClientInterceptor{tracingInterceptor},
 	})
 	if err != nil {
 		return nil, err
@@ -124,7 +141,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	tracer := config.TraceProvider.Tracer(autoflow.ModuleName)
 	flowEng, err := engine.NewEngine(engine.Options{
 		Log:          config.Log,
 		TC:           tc,
@@ -176,6 +192,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		Tracer:                                  tracer,
 		Meter:                                   config.Meter,
 		WorkflowsPerProjectIDEventTypePerMinute: cfg.WorkflowsPerProjectIdEventTypePerMinute,
+		WorkerInterceptors:                      []tinterceptor.WorkerInterceptor{&loggerInterceptor{}},
 	})
 	if err != nil {
 		return nil, err

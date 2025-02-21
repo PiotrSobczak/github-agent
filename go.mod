@@ -45,6 +45,7 @@ require (
 	go.starlark.net v0.0.0-20250205221240-492d3672b3f4
 	go.temporal.io/api v1.44.1
 	go.temporal.io/sdk v1.32.1
+	go.temporal.io/sdk/contrib/opentelemetry v0.6.0
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.0
 	golang.org/x/crypto v0.33.0

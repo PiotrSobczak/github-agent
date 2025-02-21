@@ -19,6 +19,12 @@ type server struct {
 }
 
 func (s *server) CloudEvent(ctx context.Context, req *rpc.CloudEventRequest) (*rpc.CloudEventResponse, error) {
+	ctx = context.WithValue(ctx, contextPropagatorKey, &contextPropagatorValues{
+		ProjectID: req.FlowProject.Id,
+		EventID:   req.Event.Id,
+		EventType: req.Event.Type,
+	})
+
 	err := s.flowEng.HandleEvent(ctx, &engine.HandleEventRequest{
 		Event:       req.Event,
 		FlowProject: req.FlowProject,
