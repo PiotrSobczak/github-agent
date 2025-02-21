@@ -7,11 +7,11 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hashicorp/go-retryablehttp"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
@@ -32,7 +32,7 @@ type Client struct {
 	HTTPClient        HTTPClient
 	HTTPClientNoRetry HTTPClient
 	UserAgent         string
-	Validator         prototool.Validator
+	Validator         protovalidate.Validator
 }
 
 func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Client {

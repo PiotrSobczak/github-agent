@@ -4,22 +4,22 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
 type ResponseHandlerStruct struct {
 	AcceptHeader string
-	HandleFunc   func(prototool.Validator, *http.Response, error) error
+	HandleFunc   func(protovalidate.Validator, *http.Response, error) error
 }
 
 type ErrHandler func(resp *http.Response) error
 
-func (r ResponseHandlerStruct) Handle(v prototool.Validator, resp *http.Response, err error) error {
+func (r ResponseHandlerStruct) Handle(v protovalidate.Validator, resp *http.Response, err error) error {
 	return r.HandleFunc(v, resp, err)
 }
 
@@ -29,7 +29,7 @@ func (r ResponseHandlerStruct) Accept() string {
 
 func NakedResponseHandler(response **http.Response) ResponseHandler {
 	return ResponseHandlerStruct{
-		HandleFunc: func(v prototool.Validator, r *http.Response, err error) error {
+		HandleFunc: func(v protovalidate.Validator, r *http.Response, err error) error {
 			if err != nil {
 				return err
 			}
@@ -52,7 +52,7 @@ func ProtoJSONResponseHandlerWithStructuredErrReason(response proto.Message) Res
 func ProtoJSONResponseHandlerWithErr(response proto.Message, errHandler ErrHandler) ResponseHandler {
 	return ResponseHandlerStruct{
 		AcceptHeader: "application/json",
-		HandleFunc: handleOkResponse(func(v prototool.Validator, body []byte) error { //nolint:bodyclose
+		HandleFunc: handleOkResponse(func(v protovalidate.Validator, body []byte) error { //nolint:bodyclose
 			err := protojson.UnmarshalOptions{
 				DiscardUnknown: true,
 			}.Unmarshal(body, response)
@@ -112,8 +112,8 @@ func DefaultErrorHandlerWithReason(resp *http.Response) error {
 	return e
 }
 
-func handleOkResponse(h func(v prototool.Validator, body []byte) error, errHandler ErrHandler) func(prototool.Validator, *http.Response, error) error {
-	return func(v prototool.Validator, resp *http.Response, err error) (retErr error) {
+func handleOkResponse(h func(v protovalidate.Validator, body []byte) error, errHandler ErrHandler) func(protovalidate.Validator, *http.Response, error) error {
+	return func(v protovalidate.Validator, resp *http.Response, err error) (retErr error) {
 		if err != nil {
 			return err
 		}
@@ -140,7 +140,7 @@ func handleOkResponse(h func(v prototool.Validator, body []byte) error, errHandl
 // NoContentResponseHandler can be used when no response is expected or response must be discarded.
 func NoContentResponseHandler() ResponseHandler {
 	return ResponseHandlerStruct{
-		HandleFunc: func(v prototool.Validator, resp *http.Response, err error) (retErr error) {
+		HandleFunc: func(v protovalidate.Validator, resp *http.Response, err error) (retErr error) {
 			if err != nil {
 				return err
 			}

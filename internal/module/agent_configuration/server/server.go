@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
@@ -34,7 +35,7 @@ type server struct {
 	maxConfigurationFileSize   int64
 	getConfigurationPollConfig retry.PollConfigFactory
 	gitLabExternalURL          string
-	validator                  prototool.Validator
+	validator                  protovalidate.Validator
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.ServerStreamingServer[rpc.ConfigurationResponse]) error {

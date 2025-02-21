@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/hashicorp/go-retryablehttp"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
@@ -73,7 +74,7 @@ type clientConfig struct {
 	meterProvider   otelmetric.MeterProvider
 	limiter         httpz.Limiter
 	userAgent       string
-	validator       prototool.Validator
+	validator       protovalidate.Validator
 }
 
 // ClientOption to configure the client.
@@ -166,7 +167,7 @@ func WithRateLimiter(limiter httpz.Limiter) ClientOption {
 }
 
 // WithValidator sets the proto validator to use.
-func WithValidator(v prototool.Validator) ClientOption {
+func WithValidator(v protovalidate.Validator) ClientOption {
 	return func(config *clientConfig) {
 		config.validator = v
 	}

@@ -18,7 +18,6 @@ go_custom_test(
         "//internal/tool/grpctool",
         "//internal/tool/grpctool/test",
         "//internal/tool/logz",
-        "//internal/tool/prototool",
         "//internal/tool/retry",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_agentk2kas_router",

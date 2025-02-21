@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ash2k/stager"
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
@@ -19,7 +20,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
@@ -54,7 +54,7 @@ type privateAPIServer struct {
 }
 
 func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
-	v prototool.Validator,
+	v protovalidate.Validator,
 	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*privateAPIServer, error) {
 
 	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, jwtAuthFile)
@@ -155,7 +155,7 @@ func (s *privateAPIServer) Close() error {
 
 func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools,
 	jwtSecret []byte, factory modshared.RPCAPIFactory,
-	ownPrivateAPIHost, certFile, keyFile string, v prototool.Validator) (*grpc.Server, *grpc.Server, error) {
+	ownPrivateAPIHost, certFile, keyFile string, v protovalidate.Validator) (*grpc.Server, *grpc.Server, error) {
 
 	credsOpt, err := grpctool.MaybeTLSCreds(certFile, keyFile)
 	if err != nil {
@@ -207,7 +207,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 
 func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 	jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
-	v prototool.Validator, userAgent string,
+	v protovalidate.Validator, userAgent string,
 	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[grpctool.URLTarget], error) {
 
 	sharedPoolOpts := []grpc.DialOption{

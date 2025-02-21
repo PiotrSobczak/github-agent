@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
@@ -31,7 +32,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/vendored/k8s.io/apiserver/pkg/endpoints/handlers/negotiation"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
@@ -137,7 +137,7 @@ type kubernetesAPIProxy struct {
 	traceProvider            trace.TracerProvider
 	tracePropagator          propagation.TextMapPropagator
 	meterProvider            otelmetric.MeterProvider
-	validator                prototool.Validator
+	validator                protovalidate.Validator
 	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
 	serverName               string
 	serverVersion            version.Version

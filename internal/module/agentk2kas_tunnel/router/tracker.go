@@ -8,9 +8,9 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/protobuf/proto"
@@ -57,13 +57,13 @@ type Tracker interface {
 }
 
 type RedisTracker struct {
-	validator        prototool.Validator
+	validator        protovalidate.Validator
 	ownPrivateAPIURL string //
 	clock            clock.PassiveClock
 	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL proto -> nil
 }
 
-func NewRedisTracker(client rueidis.Client, validator prototool.Validator, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
+func NewRedisTracker(client rueidis.Client, validator protovalidate.Validator, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
 	tunnelsByAgentID, err := redistool.NewRedisExpiringHashAPI[int64, string](tunnelsByAgentIDHashName, client, tunnelsByAgentIDHashKey(agentKeyPrefix), strToStr, m)
 	if err != nil {
 		return nil, err

@@ -10,10 +10,10 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/coder/websocket"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -48,7 +48,7 @@ type watchInterface interface {
 type WatchAggregator struct {
 	log       *slog.Logger
 	api       modshared.API
-	validator prototool.Validator
+	validator protovalidate.Validator
 
 	factory watchFactory
 
@@ -86,14 +86,14 @@ type watchError struct {
 	Object  runtime.Object `json:"object,omitempty"`
 }
 
-func NewWatchAggregator(log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc, rt http.RoundTripper) *WatchAggregator {
+func NewWatchAggregator(log *slog.Logger, api modshared.API, v protovalidate.Validator, accept WebSocketAcceptFunc, rt http.RoundTripper) *WatchAggregator {
 	factory := &basicWatchFactory{
 		rt: rt,
 	}
 	return newWatchAggregator(factory, log, api, v, accept)
 }
 
-func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v prototool.Validator, accept WebSocketAcceptFunc) *WatchAggregator {
+func newWatchAggregator(factory watchFactory, log *slog.Logger, api modshared.API, v protovalidate.Validator, accept WebSocketAcceptFunc) *WatchAggregator {
 	c, err := accept()
 	if err != nil {
 		log.Debug("Unable to accept aggregated watch WebSocket request", logz.Error(err))
