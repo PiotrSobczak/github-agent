@@ -63,7 +63,7 @@ func StreamAgentRPCAPIInterceptor(factory AgentRPCAPIFactory) grpc.StreamServerI
 		if err != nil {
 			return err
 		}
-		wrapper.WrappedContext = InjectAgentRPCAPI(wrapper.WrappedContext, rpcAPI) //nolint: fatcontext
+		wrapper.WrappedContext = InjectAgentRPCAPI(wrapper.WrappedContext, rpcAPI)
 		return handler(srv, wrapper)
 	}
 }
