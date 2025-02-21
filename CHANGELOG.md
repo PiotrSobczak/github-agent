@@ -27,6 +27,10 @@ No changes.
 
 - [Bump max number of tunnel connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17e1d0b5decd7a7f53e73e964704c4219debb798) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2135))
 
+## 17.7.5 (2025-02-21)
+
+No changes.
+
 ## 17.7.4 (2025-02-11)
 
 No changes.
