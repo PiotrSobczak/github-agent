@@ -17,15 +17,15 @@ require (
 	github.com/getsentry/sentry-go v0.31.1
 	github.com/go-logr/logr v1.4.2
 	github.com/golang-jwt/jwt/v5 v5.2.1
-	github.com/google/go-cmp v0.6.0
+	github.com/google/go-cmp v0.7.0
 	github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus v1.0.1
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.0
 	github.com/hashicorp/go-retryablehttp v0.7.7
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
 	github.com/prometheus/client_golang v1.21.0
-	github.com/redis/rueidis v1.0.54
-	github.com/redis/rueidis/mock v1.0.54
-	github.com/redis/rueidis/rueidisotel v1.0.54
+	github.com/redis/rueidis v1.0.55
+	github.com/redis/rueidis/mock v1.0.55
+	github.com/redis/rueidis/rueidisotel v1.0.55
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spf13/cobra v1.9.1
 	github.com/stretchr/testify v1.10.0
