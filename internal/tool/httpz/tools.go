@@ -50,6 +50,7 @@ const (
 	NELHeader                           = "Nel"                    // https://w3c.github.io/network-error-logging/#dfn-nel
 	ReportToHeader                      = "Report-To"              // https://w3c.github.io/network-error-logging/#the-report_to-member
 	SignatureHeader                     = "X-Signature"
+	XContentTypeOptionsHeader           = "X-Content-Type-Options" // https://fetch.spec.whatwg.org/#x-content-type-options-header
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"
