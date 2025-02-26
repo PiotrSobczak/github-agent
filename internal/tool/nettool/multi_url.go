@@ -9,6 +9,12 @@ import (
 	"strings"
 )
 
+const (
+	emptySchemePanicMsg    = "multi URL: empty scheme. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues"
+	emptyHostPanicMsg      = "multi URL: no host. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues"
+	emptyAddressesPanicMsg = "multi URL: no addresses. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues"
+)
+
 // MultiURL is an immutable URL that has scheme, port, and one or more IP addresses or a host.
 // TLS host can also be supplied.
 type MultiURL struct {
@@ -21,20 +27,33 @@ type MultiURL struct {
 	port      uint16
 }
 
-func NewMultiURL(scheme, host, tlsHost string, port uint16, addresses ...netip.Addr) MultiURL {
+func NewMultiURLForHost(scheme, host, tlsHost string, port uint16) MultiURL {
 	if scheme == "" {
-		panic("multi URL: empty scheme. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+		panic(emptySchemePanicMsg)
 	}
-	if len(addresses) == 0 && host == "" {
-		panic("multi URL: no addresses and no host. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+	if host == "" {
+		panic(emptyHostPanicMsg)
 	}
-	if len(addresses) > 0 && host != "" {
-		panic("multi URL: either addresses or host must be present, not both. This is a programming error. Please open an issue at https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
+	return MultiURL{
+		scheme:    scheme,
+		addresses: "",
+		host:      host,
+		tlsHost:   tlsHost,
+		port:      port,
+	}
+}
+
+func NewMultiURLForAddresses(scheme, tlsHost string, port uint16, addresses []netip.Addr) MultiURL {
+	if scheme == "" {
+		panic(emptySchemePanicMsg)
+	}
+	if len(addresses) == 0 {
+		panic(emptyAddressesPanicMsg)
 	}
 	return MultiURL{
 		scheme:    scheme,
 		addresses: joinAddresses(addresses...),
-		host:      host,
+		host:      "",
 		tlsHost:   tlsHost,
 		port:      port,
 	}
@@ -115,22 +134,24 @@ func ParseMultiURL(addr string) (MultiURL, error) {
 	if ipsStr != "" { // ipsStr == ipsHostTLSHostStr if strings.Cut() didn't find the first slash.
 		ipsList = strings.Split(ipsStr, ",")
 	}
-	// Keep invariant checks here to make sure they are executed on all (current and future) code paths.
-	if len(ipsList) == 0 && host == "" {
+	switch {
+	case len(ipsList) > 0 && host != "":
+		return MultiURL{}, fmt.Errorf("either IP(s) or host can be present, not both: %s", addr)
+	case host != "":
+		return NewMultiURLForHost(scheme, host, tlsHost, uint16(port)), nil
+	case len(ipsList) > 0:
+		addresses := make([]netip.Addr, 0, len(ipsList))
+		for _, ipStr := range ipsList {
+			ip, err := netip.ParseAddr(ipStr)
+			if err != nil {
+				return MultiURL{}, fmt.Errorf("IP parsing in %s: %w", addr, err)
+			}
+			addresses = append(addresses, ip)
+		}
+		return NewMultiURLForAddresses(scheme, tlsHost, uint16(port), addresses), nil
+	default:
 		return MultiURL{}, fmt.Errorf("no IPs and no host in: %s", addr)
 	}
-	if len(ipsList) > 0 && host != "" {
-		return MultiURL{}, fmt.Errorf("either IP(s) or host can be present, not both: %s", addr)
-	}
-	addresses := make([]netip.Addr, 0, len(ipsList))
-	for _, ipStr := range ipsList {
-		ip, err := netip.ParseAddr(ipStr)
-		if err != nil {
-			return MultiURL{}, fmt.Errorf("IP parsing in %s: %w", addr, err)
-		}
-		addresses = append(addresses, ip)
-	}
-	return NewMultiURL(scheme, host, tlsHost, uint16(port), addresses...), nil
 }
 
 // ParseURL turns a URL into a MultiURL.
@@ -164,9 +185,9 @@ func MultiURLFromURL(u *url.URL, tlsHost string) (MultiURL, error) {
 	}
 	ip, err := netip.ParseAddr(host)
 	if err != nil { // not an IP. Assume it's a hostname
-		return NewMultiURL(u.Scheme, host, tlsHost, uint16(portNum)), nil //nolint:nilerr
+		return NewMultiURLForHost(u.Scheme, host, tlsHost, uint16(portNum)), nil //nolint:nilerr
 	}
-	return NewMultiURL(u.Scheme, "", tlsHost, uint16(portNum), ip), nil
+	return NewMultiURLForAddresses(u.Scheme, tlsHost, uint16(portNum), []netip.Addr{ip}), nil
 }
 
 func joinAddresses(addresses ...netip.Addr) string {
