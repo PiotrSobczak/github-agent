@@ -21,7 +21,7 @@ const (
 	// expectedNumberOfDefinedHeaders defines the number of all expected `*Header` constants in tools.go
 	// This is used in the TestHeaderConstantsCanonicalKeys unit test to make sure we are checking the
 	// right amount of header names.
-	expectedNumberOfDefinedHeaders = 36
+	expectedNumberOfDefinedHeaders = 37
 )
 
 func TestMergeURLPathAndQuery(t *testing.T) {
