@@ -111,17 +111,28 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]n
 			errs = append(errs, err)
 			return false, nil
 		}
-		addrs := make([]netip.Addr, 0, len(mu.Ip))
-		for _, ip := range mu.Ip {
-			netIP, ok := netip.AddrFromSlice(ip)
-			if !ok {
-				errs = append(errs, fmt.Errorf("invalid IP: 0x%x", ip))
-				return false, nil
-			}
-			addrs = append(addrs, netIP.Unmap()) // unmap just in case. We don't fully trust the stuff from Redis.
-		}
 
-		urls.Insert(nettool.NewMultiURL(mu.Scheme, mu.Host, mu.TlsHost, uint16(mu.Port), addrs...)) //nolint:gosec
+		var x nettool.MultiURL
+		switch {
+		case mu.Host != "":
+			x = nettool.NewMultiURLForHost(mu.Scheme, mu.Host, mu.TlsHost, uint16(mu.Port)) //nolint:gosec
+		case len(mu.Ip) > 0:
+			addrs := make([]netip.Addr, 0, len(mu.Ip))
+			for _, ip := range mu.Ip {
+				netIP, ok := netip.AddrFromSlice(ip)
+				if !ok {
+					errs = append(errs, fmt.Errorf("invalid IP: 0x%x", ip))
+					return false, nil
+				}
+				addrs = append(addrs, netIP.Unmap()) // unmap just in case. We don't fully trust the stuff from Redis.
+			}
+			x = nettool.NewMultiURLForAddresses(mu.Scheme, mu.TlsHost, uint16(mu.Port), addrs) //nolint:gosec
+		default:
+			// this shouldn't happen - we validate the proto above
+			errs = append(errs, errors.New("neither host or IP provided"))
+			return false, nil
+		}
+		urls.Insert(x)
 		return false, nil
 	})
 	if err != nil {

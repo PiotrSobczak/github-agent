@@ -31,7 +31,7 @@ const (
 )
 
 var (
-	selfURLMultiURL = nettool.NewMultiURL("grpc", "", "", 10, netip.AddrFrom4([4]byte{1, 1, 1, 1}))
+	selfURLMultiURL = nettool.NewMultiURLForAddresses("grpc", "", 10, []netip.Addr{netip.AddrFrom4([4]byte{1, 1, 1, 1})})
 	// protobuf panics with NPE if we try to marshal the proto during init() in the same package :facepalm:
 	selfURLProto = sync.OnceValue(func() string {
 		return string(mustToProto(selfURLMultiURL))

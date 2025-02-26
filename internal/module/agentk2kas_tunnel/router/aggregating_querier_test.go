@@ -18,8 +18,8 @@ import (
 
 var (
 	_    tunserver.PollingGatewayURLQuerier[nettool.MultiURL] = (*AggregatingQuerier)(nil)
-	url1                                                      = nettool.NewMultiURL("grpc", "", "", 123, netip.AddrFrom4([4]byte{127, 0, 0, 1}))
-	url2                                                      = nettool.NewMultiURL("grpcs", "", "", 321, netip.AddrFrom4([4]byte{127, 0, 0, 2}))
+	url1                                                      = nettool.NewMultiURLForAddresses("grpc", "", 123, []netip.Addr{netip.AddrFrom4([4]byte{127, 0, 0, 1})})
+	url2                                                      = nettool.NewMultiURLForAddresses("grpcs", "", 321, []netip.Addr{netip.AddrFrom4([4]byte{127, 0, 0, 2})})
 )
 
 func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {

@@ -107,7 +107,15 @@ func (ou *privateAPIServerURL) constructOwnURLInternal(ownURL, ownCIDRs, ownSche
 		return nettool.MultiURL{}, err
 	}
 
-	return nettool.NewMultiURL(scheme, host, ownTLSHost, port, addrs...), nil
+	switch {
+	case host != "":
+		return nettool.NewMultiURLForHost(scheme, host, ownTLSHost, port), nil
+	case len(addrs) > 0:
+		return nettool.NewMultiURLForAddresses(scheme, ownTLSHost, port, addrs), nil
+	default:
+		// this shouldn't happen because detectIPsByCIDRs() and detectIPsFromListenAddress() return a error if they cannot determine a host or IPs
+		return nettool.MultiURL{}, fmt.Errorf("unexpected error: could determine own private API URL")
+	}
 }
 
 func (ou *privateAPIServerURL) detectURLFromEnvVar(ownURL, ownTLSHost string) (nettool.MultiURL, error) {
