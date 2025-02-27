@@ -128,9 +128,7 @@ gitaly['enable'] = false
 ```
 
 For more information, refer to configurations for Rails from [Configure GitLab Rails](https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html#configure-gitlab-rails)
-and [KAS: Enable on multiple nodes](https://docs.gitlab.com/ee/administration/clusters/kas.html).
-
-Be noted `OWN_PRIVATE_API_URL` needs to be the IP address or hostname of the node you're configuring.
+and [KAS: Enable on multiple nodes](https://docs.gitlab.com/administration/clusters/kas/#turn-on-kas-on-multiple-nodes).
 
 #### SSL Cert file
 

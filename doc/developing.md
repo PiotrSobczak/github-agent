@@ -39,9 +39,6 @@ You can run `kas` and `agentk` locally to test the Agent yourself.
    # Start GitLab but stop GDK's version of kas.
    gdk start && gdk stop gitlab-k8s-agent
 
-   # Let kas know it's own private API url
-   # This is needed for CI tunnel and any other reverse tunnel-based features.
-   export OWN_PRIVATE_API_URL=grpc://127.0.0.1:8155
    # Start kas
    bazel run //cmd/kas -- --configuration-file="gdk/dir/gitlab-k8s-agent-config.yml"
    ```
@@ -140,7 +137,6 @@ dlv cmd/agentk/main.go -- \
 Debug `kas` with the following command:
 
 ```sh
-export OWN_PRIVATE_API_URL="$(gdk config get gitlab_k8s_agent.__private_api_url)"
 dlv cmd/kas/main.go -- --configuration-file "$(gdk config get gitlab_k8s_agent.__config_file)"
 ```
 
@@ -173,10 +169,7 @@ To debug in VS Code, use the following [Launch Configuration](https://code.visua
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/cmd/kas/",
-            "args": ["--configuration-file", "<path-to-your-gdk>/gitlab-k8s-agent-config.yml"],
-            "env": {
-                "OWN_PRIVATE_API_URL": "grpc://172.16.123.1:8155",
-            }
+            "args": ["--configuration-file", "<path-to-your-gdk>/gitlab-k8s-agent-config.yml"]
         }
     ]
 }
