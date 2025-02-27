@@ -36,7 +36,7 @@ variables:
   FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:0169f709a02c20597f8cd85e614ced72799fa7169b5a2b8981c9eb0ca2479fc2"
 
   # DIND configuration
-  DOCKER_VERSION: "28.0.0" # https://hub.docker.com/_/docker
+  DOCKER_VERSION: "28.0.1" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
 
   # Ruby version to use for the `gitlab-kas-grpc` Gem build, tests and deploy.
