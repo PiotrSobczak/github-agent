@@ -176,8 +176,8 @@ func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
 			Group:     gvk.Group,
 			Version:   gvk.Version,
 			Kind:      gvk.Kind,
-			Name:      obj.GetName(),
 			Namespace: obj.GetNamespace(),
+			Name:      obj.GetName(),
 		})
 	}
 	return ret
