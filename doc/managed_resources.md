@@ -255,11 +255,19 @@ The resources are deleted based on the `delete_resources` property:
 Later we might extend the logic with
   - option to scale to zero and back, instead of purging
 
-Resources belonging to an environment are located by listing all namespaces that have a corresponding label.
-The same is done within the namespace.
-When the namespace no longer has any environment-related labels (i.e. doesn't belong to any environments anymore),
-it is deleted too.
-Everything in that namespace that the user might have created is deleted since it is considered to be part of the environment.
+Provisioning an environment creates objects.
+Rails persists group, version, kind, namespace, name of the provisioned objects that KAS returns.
+Deletion RPC requires information about the provisioned objects so that they can be found and deleted.
+
+When an object, that was created by a template, no longer has any environment-related labels
+(i.e. doesn't belong to any environments anymore), it is deleted.
+If the object is a Namespace, everything in it is deleted since it is considered to be part of the environment.
+
+Deletion is done using
+[foreground cascading deletion](https://kubernetes.io/docs/concepts/architecture/garbage-collection/#foreground-deletion).
+
+If an object in a template uses a pre-existing namespace, that namespace is never deleted or altered in any way by
+the feature.
 
 ### User flow - errors
 

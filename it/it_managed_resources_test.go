@@ -1,6 +1,8 @@
 package it
 
 import (
+	"time"
+
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
 	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
@@ -91,7 +93,7 @@ func (s *integrationSuite) TestManagedResources() {
 	info := templatingInfo()
 	gitalyInfo, gitalyRepository := gitalyFields(gitalySrv)
 
-	s.Run("Get default template, render, 2x ensure", func() {
+	s.Run("Get default template, render, 2x ensure, delete", func() {
 		tpl, err := c.GetDefaultEnvironmentTemplate(s.ctx, &managed_resources_rpc.GetDefaultEnvironmentTemplateRequest{})
 		s.Require().NoError(err)
 		s.T().Log("Template is:\n", string(tpl.Template.Data))
@@ -119,8 +121,10 @@ func (s *integrationSuite) TestManagedResources() {
 		s.Require().NoError(err)
 		s.assertObjectsBelongToEnvs(envResp.Objects, info)
 		s.Require().Empty(envResp.Errors)
+		s.deleteEnvironment(c, info.Agent.Id, info.Project.Id, info.Environment.Slug, envResp.Objects)
+		s.assertObjectsDoNotExist(envResp.Objects...)
 	})
-	s.Run("Ensure multiple overlapping environments", func() {
+	s.Run("Ensure multiple overlapping environments, delete", func() {
 		s.createNS("my-fixed-ns") // matches the object namespace in the template
 
 		info1 := templatingInfo()
@@ -132,6 +136,21 @@ func (s *integrationSuite) TestManagedResources() {
 		s.assertObjectsBelongToEnvs(envResp2.Objects, info2)
 
 		s.assertObjectsBelongToEnvs(envResp1.Objects, info1) // still belong to environment1 (not modified)
+
+		s.T().Log("Deleting environment 2", info2.Environment.Slug)
+		s.deleteEnvironment(c, info2.Agent.Id, info2.Project.Id, info2.Environment.Slug, envResp2.Objects)
+
+		s.assertObjectsBelongToEnvs(envResp1.Objects, info1) // environment1 objects should still all be there
+
+		objs1 := rpcObj2setOfObjs(envResp1.Objects)
+		objs2 := rpcObj2setOfObjs(envResp2.Objects)
+		s.assertObjectsDoNotExist(setOfObjs2rpcObj(objs2.Difference(objs1))...) // objects that were part of environment2 only should be gone
+
+		s.T().Log("Deleting environment 1", info1.Environment.Slug)
+		s.deleteEnvironment(c, info1.Agent.Id, info1.Project.Id, info1.Environment.Slug, envResp1.Objects)
+
+		s.assertObjectsDoNotExist(envResp1.Objects...)
+		s.assertObjectsDoNotExist(envResp2.Objects...)
 	})
 	s.Run("ListEnvironmentTemplates for all agents", func() {
 		s.gitalyM.EXPECT().
@@ -220,6 +239,26 @@ func (s *integrationSuite) renderAndEnsure(c managed_resources_rpc.ProvisionerCl
 	s.Require().Empty(envResp.Errors)
 
 	return envResp
+}
+
+func (s *integrationSuite) deleteEnvironment(c managed_resources_rpc.ProvisionerClient, agentID, projectID int64, environmentSlug string, objs []*managed_resources_rpc.Object) {
+	objsToDelete := objs
+	s.Eventually(func() bool {
+		delResp, err := c.DeleteEnvironment(s.ctx, &managed_resources_rpc.DeleteEnvironmentRequest{
+			AgentId:         agentID,
+			ProjectId:       projectID,
+			EnvironmentSlug: environmentSlug,
+			Objects:         objsToDelete,
+		})
+		s.Require().NoError(err)
+		s.Require().Empty(delResp.Errors)
+		objsToDelete = delResp.InProgress
+		l := len(objsToDelete)
+		if l > 0 {
+			s.T().Logf("%d object(s) are being deleted. Sleeping and trying again", l)
+		}
+		return l == 0
+	}, time.Minute, time.Second)
 }
 
 func (s *integrationSuite) setupTreeEntryMockForTemplate(agentName, templateName string, data []byte) {

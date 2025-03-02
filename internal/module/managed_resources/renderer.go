@@ -4,16 +4,36 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"text/template"
 
+	"github.com/bufbuild/protovalidate-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/yaml"
 )
 
+var (
+	envInfoKeyRegexStr = regexp.QuoteMeta(api.AgentKeyPrefix) + `/env-.+-\d+-\d+`
+	envInfoKeyRegex    = regexp.MustCompile(fmt.Sprintf(`^%s$`, envInfoKeyRegexStr))
+
+	envAgentIDRegexStr   = regexp.QuoteMeta(api.AgentIDKey) + `-\d+`
+	envProjectIDRegexStr = regexp.QuoteMeta(api.ProjectIDKey) + `-\d+`
+	envSlugRegexStr      = regexp.QuoteMeta(api.EnvironmentSlugKey) + `-.+`
+
+	envLabelKeyRegex = regexp.MustCompile(fmt.Sprintf(
+		`^(?:%s|%s|%s|%s)$`,
+		envInfoKeyRegexStr,
+		envAgentIDRegexStr,
+		envProjectIDRegexStr,
+		envSlugRegexStr),
+	)
+)
+
 type Renderer struct {
-	Mapper meta.RESTMapper
+	Mapper    meta.RESTMapper
+	Validator protovalidate.Validator
 }
 
 // RenderEnvironmentTemplate renders a template.
@@ -40,13 +60,76 @@ func (r *Renderer) RenderEnvironmentTemplate(tpl *EnvironmentTemplate, info *Tem
 	}
 
 	// 3. Render - process objects
-	err = r.processObjects(renderedObjs, tpl, info, processRenderedObj)
+	err = processObjects(renderedObjs, tpl, info, processRenderedObj)
 	if err != nil {
 		return nil, NewErrorf(InvalidArgument, "Invalid template: processing objects: %v", err)
 	}
 
 	// 4. Return result
 	return renderedObjs2renderedTemplate(tpl.Name, renderedObjs, raw.EnvironmentTemplateDataFields)
+}
+
+func (r *Renderer) ExtractEnvironmentInfosFromObject(obj *unstructured.Unstructured) ([]*EnvironmentInfo, error) {
+	var res []*EnvironmentInfo //nolint:prealloc
+	for key, val := range obj.GetAnnotations() {
+		if !envInfoKeyRegex.MatchString(key) {
+			continue
+		}
+		var info EnvironmentInfo
+		err := json.Unmarshal([]byte(val), &info)
+		if err != nil {
+			return nil, err
+		}
+		err = r.Validator.Validate(&info)
+		if err != nil {
+			return nil, err
+		}
+		res = append(res, &info)
+	}
+	return res, nil
+}
+
+// RemoveEnvironmentInfosOnObject removes existing environment info annotations and labels.
+func (r *Renderer) RemoveEnvironmentInfosOnObject(obj *unstructured.Unstructured) {
+	removeEnvironmentInfosAnnotationOnObject(obj)
+	removeEnvironmentInfosLabelsOnObject(obj)
+}
+
+func (r *Renderer) SetEnvironmentInfosOnObject(obj *unstructured.Unstructured, infos []*EnvironmentInfo) error {
+	for _, envInfo := range infos {
+		err := setEnvironmentInfoOnObjects([]unstructured.Unstructured{*obj}, envInfo)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func removeEnvironmentInfosAnnotationOnObject(obj *unstructured.Unstructured) {
+	a := obj.GetAnnotations()
+	if len(a) == 0 { // handles nil and empty
+		return
+	}
+	for key := range a {
+		if envInfoKeyRegex.MatchString(key) {
+			delete(a, key)
+		}
+	}
+	obj.SetAnnotations(a)
+}
+
+func removeEnvironmentInfosLabelsOnObject(obj *unstructured.Unstructured) {
+	l := obj.GetLabels()
+	if len(l) == 0 { // handles nil and empty
+		return
+	}
+	for key := range l {
+		if envLabelKeyRegex.MatchString(key) {
+			delete(l, key)
+		}
+	}
+	obj.SetLabels(l)
 }
 
 func renderedObjs2renderedTemplate(name string, renderedObjs []unstructured.Unstructured, fields EnvironmentTemplateDataFields) (*RenderedEnvironmentTemplate, error) {
@@ -67,11 +150,9 @@ func renderedObjs2renderedTemplate(name string, renderedObjs []unstructured.Unst
 	}, nil
 }
 
-func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *EnvironmentTemplate, info *TemplatingInfo,
-	processRenderedObj func(*unstructured.Unstructured) error) error {
-
+func setEnvironmentInfoOnObjects(objs []unstructured.Unstructured, info *EnvironmentInfo) error {
 	// 1. Prepare labels and annotations
-	envInfoAnnValBytes, err := json.Marshal(info.ToEnvironmentInfo(tpl.Name))
+	envInfoAnnValBytes, err := json.Marshal(info)
 	if err != nil {
 		return err
 	}
@@ -79,15 +160,15 @@ func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *Environ
 
 	envInfoKey := fmt.Sprintf("%s/env-%s-%d-%d",
 		api.AgentKeyPrefix,
-		info.Environment.Slug,
-		info.Project.Id,
-		info.Agent.Id,
+		info.EnvironmentSlug,
+		info.ProjectId,
+		info.AgentId,
 	)
 	labelKeys := []string{
 		envInfoKey,
-		fmt.Sprintf("%s-%d", api.AgentIDKey, info.Agent.Id),
-		fmt.Sprintf("%s-%d", api.ProjectIDKey, info.Project.Id),
-		fmt.Sprintf("%s-%s", api.EnvironmentSlugKey, info.Environment.Slug),
+		fmt.Sprintf("%s-%d", api.AgentIDKey, info.AgentId),
+		fmt.Sprintf("%s-%d", api.ProjectIDKey, info.ProjectId),
+		fmt.Sprintf("%s-%s", api.EnvironmentSlugKey, info.EnvironmentSlug),
 	}
 
 	for i := range objs {
@@ -96,9 +177,20 @@ func (r *Renderer) processObjects(objs []unstructured.Unstructured, tpl *Environ
 		// 2. Set environment info annotation and various labels
 		setEnvInfoAnnotation(obj, envInfoKey, envInfoAnnVal)
 		setEnvInfoLabels(obj, labelKeys)
+	}
+	return nil
+}
 
-		// 3. Call caller-provided processor func
-		err = processRenderedObj(obj)
+func processObjects(objs []unstructured.Unstructured, tpl *EnvironmentTemplate, info *TemplatingInfo,
+	processRenderedObj func(*unstructured.Unstructured) error) error {
+
+	err := setEnvironmentInfoOnObjects(objs, info.ToEnvironmentInfo(tpl.Name))
+	if err != nil {
+		return err
+	}
+
+	for i := range objs {
+		err = processRenderedObj(&objs[i])
 		if err != nil {
 			return err
 		}

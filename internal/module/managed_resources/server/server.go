@@ -17,6 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"sigs.k8s.io/yaml"
 )
@@ -160,16 +161,36 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 	}, nil
 }
 
+func (s *server) DeleteEnvironment(ctx context.Context, r *rpc.DeleteEnvironmentRequest) (*rpc.DeleteEnvironmentResponse, error) {
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	agentID := r.AgentId
+	m, err := s.newObjectManager(rpcAPI, agentID, r.ProjectId, r.EnvironmentSlug)
+	if err != nil {
+		return nil, err // no wrapping
+	}
+	inProgress, errs := m.Delete(ctx, managed_resources.DeleteOpts{
+		AgentID:         r.AgentId,
+		ProjectID:       r.ProjectId,
+		EnvironmentSlug: r.EnvironmentSlug,
+		Objects:         rpcObjs2objs(r.Objects),
+	})
+	return &rpc.DeleteEnvironmentResponse{
+		InProgress: objs2rpcObjs(inProgress),
+		Errors:     errors2rpcErrors(errs),
+	}, nil
+}
+
 func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentID, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
-	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	dc, err := s.agentClient(agentID, rpcAPI)
 	if err != nil { // shouldn't happen
+		log := rpcAPI.Log().With(logz.AgentID(agentID))
 		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentID(agentID))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &managed_resources.ObjectManager{
-		Client: dc,
-		Mapper: s.mapper,
+		Client:   dc,
+		Mapper:   s.mapper,
+		Renderer: s.renderer,
 		// We must use per-environment field managers so that objects that belong to multiple environments are merged
 		// by server-side apply. If we don't do this, apply for an environment unsets all the fields of the object
 		// set in all other environments (if they are not set in this environment).
@@ -191,6 +212,36 @@ func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
 			Kind:      gvk.Kind,
 			Namespace: obj.GetNamespace(),
 			Name:      obj.GetName(),
+		})
+	}
+	return ret
+}
+
+func objs2rpcObjs(objs []managed_resources.Object) []*rpc.Object {
+	ret := make([]*rpc.Object, 0, len(objs))
+	for _, obj := range objs {
+		ret = append(ret, &rpc.Object{
+			Group:     obj.GVK.Group,
+			Version:   obj.GVK.Version,
+			Kind:      obj.GVK.Kind,
+			Namespace: obj.Namespace,
+			Name:      obj.Name,
+		})
+	}
+	return ret
+}
+
+func rpcObjs2objs(objs []*rpc.Object) []managed_resources.Object {
+	ret := make([]managed_resources.Object, 0, len(objs))
+	for _, obj := range objs {
+		ret = append(ret, managed_resources.Object{
+			GVK: schema.GroupVersionKind{
+				Group:   obj.Group,
+				Version: obj.Version,
+				Kind:    obj.Kind,
+			},
+			Namespace: obj.Namespace,
+			Name:      obj.Name,
 		})
 	}
 	return ret
