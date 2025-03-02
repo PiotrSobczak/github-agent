@@ -115,16 +115,24 @@ func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnv
 		var re *managed_resources.RendererError
 		if errors.As(err, &re) {
 			var code codes.Code
+			msg := re.Msg
 			switch re.Code {
 			case managed_resources.InvalidArgument:
 				code = codes.InvalidArgument
 			case managed_resources.Internal:
 				code = codes.Internal
+				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 			default:
-				return nil, status.Error(codes.Unknown, re.Error()) // use the full error from re to get the code printed properly.
+				code = codes.Unknown
+				msg = re.Error() // use the full error from re to get the code printed properly.
+				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 			}
-			return nil, status.Error(code, re.Msg)
+			return nil, status.Error(code, msg)
 		}
+		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 		return nil, status.Error(codes.Internal, err.Error()) // this shouldn't normally happen
 	}
 	return &rpc.RenderEnvironmentTemplateResponse{
