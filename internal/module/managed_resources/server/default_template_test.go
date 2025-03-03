@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
@@ -35,8 +36,11 @@ func TestDefaultTemplateYAMLMatchesTypedObjects(t *testing.T) {
 }
 
 func TestDefaultTemplateRendering(t *testing.T) {
+	v, err := protovalidate.New()
+	require.NoError(t, err)
 	r := &managed_resources.Renderer{
-		Mapper: newMapper(),
+		Mapper:    newMapper(),
+		Validator: v,
 	}
 	expectedRenderedData, err := os.ReadFile("testdata/default_template_rendered.yaml")
 	require.NoError(t, err)

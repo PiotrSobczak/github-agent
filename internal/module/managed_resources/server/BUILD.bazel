@@ -46,6 +46,7 @@ go_custom_test(
     deps = [
         "//internal/module/managed_resources",
         "//internal/tool/testing/testhelpers",
+        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_api//core/v1:core",

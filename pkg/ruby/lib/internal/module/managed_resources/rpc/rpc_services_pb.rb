@@ -22,6 +22,7 @@ module Gitlab
             rpc :GetEnvironmentTemplate, ::Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateRequest, ::Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateResponse
             rpc :RenderEnvironmentTemplate, ::Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateRequest, ::Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateResponse
             rpc :EnsureEnvironment, ::Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentRequest, ::Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentResponse
+            rpc :DeleteEnvironment, ::Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentRequest, ::Gitlab::Agent::ManagedResources::Rpc::DeleteEnvironmentResponse
           end
 
           Stub = Service.rpc_stub_class

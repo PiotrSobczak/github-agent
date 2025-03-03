@@ -22,8 +22,10 @@ import (
 	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
+	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/dynamic"
@@ -355,6 +357,20 @@ func (s *integrationSuite) assertObjectsBelongToEnvs(objs []*managed_resources_r
 	}
 }
 
+func (s *integrationSuite) assertObjectsDoNotExist(objs ...*managed_resources_rpc.Object) {
+	mapper := s.cachedRESTMapper()
+	for _, obj := range objs {
+		s.T().Log("Checking if object does not exist", obj.GroupVersionKind(), obj.Namespace, obj.Name)
+		mapping, err := mapper.RESTMapping(obj.GroupKind(), obj.Version)
+		s.Require().NoError(err)
+		_, err = s.k8sDyn.
+			Resource(mapping.Resource).
+			Namespace(obj.Namespace).
+			Get(s.ctx, obj.Name, metav1.GetOptions{})
+		s.Require().True(k8serrors.IsNotFound(err), "Expected a NotFound error", err)
+	}
+}
+
 type testLogConsumer struct {
 	t      *testing.T
 	prefix string
@@ -362,4 +378,41 @@ type testLogConsumer struct {
 
 func (c *testLogConsumer) Accept(log testcontainers.Log) {
 	c.t.Log(c.prefix, string(bytes.TrimRight(log.Content, "\r\n")))
+}
+
+// object is the same as managed_resources_rpc.Object but comparable.
+type object struct {
+	group     string
+	version   string
+	kind      string
+	namespace string
+	name      string
+}
+
+func rpcObj2setOfObjs(objs []*managed_resources_rpc.Object) sets.Set[object] {
+	res := make(sets.Set[object], len(objs))
+	for _, obj := range objs {
+		res.Insert(object{
+			group:     obj.Group,
+			version:   obj.Version,
+			kind:      obj.Kind,
+			namespace: obj.Namespace,
+			name:      obj.Name,
+		})
+	}
+	return res
+}
+
+func setOfObjs2rpcObj(objs sets.Set[object]) []*managed_resources_rpc.Object {
+	res := make([]*managed_resources_rpc.Object, 0, len(objs))
+	for obj := range objs {
+		res = append(res, &managed_resources_rpc.Object{
+			Group:     obj.group,
+			Version:   obj.version,
+			Kind:      obj.kind,
+			Namespace: obj.namespace,
+			Name:      obj.name,
+		})
+	}
+	return res
 }

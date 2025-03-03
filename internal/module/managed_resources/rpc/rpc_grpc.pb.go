@@ -25,6 +25,7 @@ const (
 	Provisioner_GetEnvironmentTemplate_FullMethodName        = "/gitlab.agent.managed_resources.rpc.Provisioner/GetEnvironmentTemplate"
 	Provisioner_RenderEnvironmentTemplate_FullMethodName     = "/gitlab.agent.managed_resources.rpc.Provisioner/RenderEnvironmentTemplate"
 	Provisioner_EnsureEnvironment_FullMethodName             = "/gitlab.agent.managed_resources.rpc.Provisioner/EnsureEnvironment"
+	Provisioner_DeleteEnvironment_FullMethodName             = "/gitlab.agent.managed_resources.rpc.Provisioner/DeleteEnvironment"
 )
 
 // ProvisionerClient is the client API for Provisioner service.
@@ -36,6 +37,7 @@ type ProvisionerClient interface {
 	GetEnvironmentTemplate(ctx context.Context, in *GetEnvironmentTemplateRequest, opts ...grpc.CallOption) (*GetEnvironmentTemplateResponse, error)
 	RenderEnvironmentTemplate(ctx context.Context, in *RenderEnvironmentTemplateRequest, opts ...grpc.CallOption) (*RenderEnvironmentTemplateResponse, error)
 	EnsureEnvironment(ctx context.Context, in *EnsureEnvironmentRequest, opts ...grpc.CallOption) (*EnsureEnvironmentResponse, error)
+	DeleteEnvironment(ctx context.Context, in *DeleteEnvironmentRequest, opts ...grpc.CallOption) (*DeleteEnvironmentResponse, error)
 }
 
 type provisionerClient struct {
@@ -96,6 +98,16 @@ func (c *provisionerClient) EnsureEnvironment(ctx context.Context, in *EnsureEnv
 	return out, nil
 }
 
+func (c *provisionerClient) DeleteEnvironment(ctx context.Context, in *DeleteEnvironmentRequest, opts ...grpc.CallOption) (*DeleteEnvironmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteEnvironmentResponse)
+	err := c.cc.Invoke(ctx, Provisioner_DeleteEnvironment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProvisionerServer is the server API for Provisioner service.
 // All implementations must embed UnimplementedProvisionerServer
 // for forward compatibility.
@@ -105,6 +117,7 @@ type ProvisionerServer interface {
 	GetEnvironmentTemplate(context.Context, *GetEnvironmentTemplateRequest) (*GetEnvironmentTemplateResponse, error)
 	RenderEnvironmentTemplate(context.Context, *RenderEnvironmentTemplateRequest) (*RenderEnvironmentTemplateResponse, error)
 	EnsureEnvironment(context.Context, *EnsureEnvironmentRequest) (*EnsureEnvironmentResponse, error)
+	DeleteEnvironment(context.Context, *DeleteEnvironmentRequest) (*DeleteEnvironmentResponse, error)
 	mustEmbedUnimplementedProvisionerServer()
 }
 
@@ -129,6 +142,9 @@ func (UnimplementedProvisionerServer) RenderEnvironmentTemplate(context.Context,
 }
 func (UnimplementedProvisionerServer) EnsureEnvironment(context.Context, *EnsureEnvironmentRequest) (*EnsureEnvironmentResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method EnsureEnvironment not implemented")
+}
+func (UnimplementedProvisionerServer) DeleteEnvironment(context.Context, *DeleteEnvironmentRequest) (*DeleteEnvironmentResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteEnvironment not implemented")
 }
 func (UnimplementedProvisionerServer) mustEmbedUnimplementedProvisionerServer() {}
 func (UnimplementedProvisionerServer) testEmbeddedByValue()                     {}
@@ -241,6 +257,24 @@ func _Provisioner_EnsureEnvironment_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Provisioner_DeleteEnvironment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteEnvironmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProvisionerServer).DeleteEnvironment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Provisioner_DeleteEnvironment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProvisionerServer).DeleteEnvironment(ctx, req.(*DeleteEnvironmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Provisioner_ServiceDesc is the grpc.ServiceDesc for Provisioner service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -267,6 +301,10 @@ var Provisioner_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "EnsureEnvironment",
 			Handler:    _Provisioner_EnsureEnvironment_Handler,
+		},
+		{
+			MethodName: "DeleteEnvironment",
+			Handler:    _Provisioner_DeleteEnvironment_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

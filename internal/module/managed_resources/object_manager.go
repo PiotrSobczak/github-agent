@@ -3,12 +3,24 @@ package managed_resources //nolint:stylecheck
 import (
 	"context"
 	"fmt"
+	"slices"
 
+	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/dynamic"
+	"k8s.io/utils/ptr"
+)
+
+var (
+	nsGVK = schema.GroupVersionKind{
+		Group:   "",
+		Version: "v1",
+		Kind:    "Namespace",
+	}
 )
 
 type Object struct {
@@ -22,9 +34,17 @@ type ObjectError struct {
 	Error error
 }
 
+type DeleteOpts struct {
+	AgentID         int64
+	ProjectID       int64
+	EnvironmentSlug string
+	Objects         []Object
+}
+
 type ObjectManager struct {
 	Client       dynamic.Interface
 	Mapper       meta.RESTMapper
+	Renderer     *Renderer
 	FieldManager string
 }
 
@@ -118,6 +138,130 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 		}
 	}
 	return retObjs, retErrs
+}
+
+func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, []ObjectError) {
+	var notNamespace []Object
+	var inProgress []Object
+	var errs []ObjectError
+	namespaces := make(sets.Set[string]) // Set of namespaces to be deleted. Not going to bother deleting objects in these.
+
+	// 1. Find, check, and delete Namespace objects
+	for _, obj := range opts.Objects {
+		if obj.GVK != nsGVK {
+			notNamespace = append(notNamespace, obj)
+			continue
+		}
+		namespaces.Insert(obj.Name)
+		isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
+		if err != nil {
+			errs = append(errs, ObjectError{
+				Object: obj,
+				Error:  fmt.Errorf("delete: %w", err),
+			})
+			continue
+		}
+		if isInProgress {
+			inProgress = append(inProgress, obj)
+		}
+	}
+
+	// 2. Check and delete not Namespace objects.
+	for _, obj := range notNamespace {
+		if namespaces.Has(obj.Namespace) { // NS has been marked for deletion, no point in deleting individual objects in it.
+			continue
+		}
+		isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
+		if err != nil {
+			errs = append(errs, ObjectError{
+				Object: obj,
+				Error:  fmt.Errorf("delete: %w", err),
+			})
+			continue
+		}
+		if isInProgress {
+			inProgress = append(inProgress, obj)
+		}
+	}
+
+	return inProgress, errs
+}
+
+func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentID, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
+	// 1. GVK -> GVR
+	mapping, err := m.Mapper.RESTMapping(obj.GVK.GroupKind(), obj.GVK.Version)
+	if err != nil {
+		return false, fmt.Errorf("mapper: %w", err)
+	}
+	res := m.Client.
+		Resource(mapping.Resource).
+		Namespace(obj.Namespace) // it's ok if this is an empty string
+	for {
+		// 2. Get the object
+		kObj, err := res.Get(ctx, obj.Name, metav1.GetOptions{})
+		if err != nil {
+			if k8serrors.IsNotFound(err) {
+				return false, nil // not found
+			}
+			return false, fmt.Errorf("get: %w", err)
+		}
+		if kObj.GetDeletionTimestamp() != nil {
+			// the object is already marked for deletion, nothing to do.
+			// return true since the object is still there.
+			return true, nil
+		}
+		// 3. Get the environments this object belongs to.
+		envInfos, err := m.Renderer.ExtractEnvironmentInfosFromObject(kObj)
+		if err != nil {
+			return false, fmt.Errorf("extract environment info from object: %w", err)
+		}
+		origLen := len(envInfos)
+		envInfos = slices.DeleteFunc(envInfos, func(env *EnvironmentInfo) bool {
+			return env.AgentId == agentID && env.ProjectId == projectID && env.EnvironmentSlug == environmentSlug
+		})
+		switch len(envInfos) {
+		case origLen: // doesn't belong to the environment being deleted (anymore), do nothing.
+			return false, nil
+		case 0: // it was the last environment the object belonged to, need to delete it.
+			// 4. Delete the object.
+			err = res.Delete(ctx, obj.Name, metav1.DeleteOptions{
+				Preconditions: &metav1.Preconditions{
+					UID:             ptr.To(kObj.GetUID()),
+					ResourceVersion: ptr.To(kObj.GetResourceVersion()),
+				},
+				PropagationPolicy: ptr.To(metav1.DeletePropagationForeground),
+			})
+			switch {
+			case err == nil:
+				return true, nil // marked for deletion, should be revisited later (might have finalizers, etc)
+			case k8serrors.IsNotFound(err):
+				return false, nil
+			case k8serrors.IsConflict(err): // some precondition is not met
+				continue // try again
+			default:
+				return false, fmt.Errorf("delete: %w", err)
+			}
+		default: // still belongs to other environments, need to update it.
+			// 4. Remove and set environment info on the object.
+			m.Renderer.RemoveEnvironmentInfosOnObject(kObj)
+			err = m.Renderer.SetEnvironmentInfosOnObject(kObj, envInfos)
+			if err != nil {
+				return false, fmt.Errorf("set environment infos: %w", err)
+			}
+			// 5. Update the object.
+			_, err = res.Update(ctx, kObj, metav1.UpdateOptions{})
+			switch {
+			case err == nil:
+				return false, nil
+			case k8serrors.IsNotFound(err): // it was deleted by something
+				return false, nil
+			case k8serrors.IsConflict(err): // resource version mismatch
+				continue // try again
+			default:
+				return false, fmt.Errorf("env info update: %w", err)
+			}
+		}
+	}
 }
 
 func splitNamespacedAndClusterScoped(objs []*unstructured.Unstructured) ([]*unstructured.Unstructured, []*unstructured.Unstructured) {

@@ -86,6 +86,23 @@ message EnsureEnvironmentResponse {
   repeated ObjectError errors = 2 [json_name = "errors"];
 }
 
+message DeleteEnvironmentRequest {
+  int64 agent_id = 1 [(buf.validate.field).int64.gt = 0];
+  int64 project_id = 2 [(buf.validate.field).int64.gt = 0];
+  string environment_slug = 3 [(buf.validate.field).string.min_bytes = 1];
+  repeated Object objects = 4;
+}
+
+message DeleteEnvironmentResponse {
+  // List of found objects that were marked for deletion by this call or by previous calls but still exist.
+  // Objects that:
+  // - do not exist or
+  // - have been updated to not belong to the environment that is being deleted
+  // are not returned.
+  repeated Object in_progress = 1 [json_name = "in_progress"];
+  repeated ObjectError errors = 2 [json_name = "errors"];
+}
+
 service Provisioner {
   // Get the default environment template.
   rpc GetDefaultEnvironmentTemplate (GetDefaultEnvironmentTemplateRequest) returns (GetDefaultEnvironmentTemplateResponse) {
@@ -105,6 +122,17 @@ service Provisioner {
   }
   // Ensure environment in the cluster matches the provided rendered template.
   rpc EnsureEnvironment (EnsureEnvironmentRequest) returns (EnsureEnvironmentResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+  // DeleteEnvironment has two purposes:
+  // - to start the deletion process.
+  // - to check the status of the deletion process. Objects in Kubernetes can have finalizers and may take an arbitrary
+  //   amount of time to be actually deleted.
+  //
+  // Environment is considered fully deleted if this RPC returns an empty list of found objects and no errors.
+  // To check the status, pass the list of objects the RPC returned back to it.
+  // If there are errors, you may retry the operation by adding objects from the errors to the list of objects to delete.
+  rpc DeleteEnvironment (DeleteEnvironmentRequest) returns (DeleteEnvironmentResponse) {
     option idempotency_level = IDEMPOTENT;
   }
 }

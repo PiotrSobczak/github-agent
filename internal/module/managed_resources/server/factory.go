@@ -67,7 +67,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		},
 		mapper: mapper,
 		renderer: &managed_resources.Renderer{
-			Mapper: mapper,
+			Mapper:    mapper,
+			Validator: config.Validator,
 		},
 		fieldManager:        api.FieldManager,
 		maxTemplateFileSize: maxTemplateFileSize,
