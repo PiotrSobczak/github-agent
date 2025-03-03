@@ -2,6 +2,7 @@ package it
 
 import (
 	"context"
+	"fmt"
 	"math/rand/v2"
 	"testing"
 	"time"
@@ -143,6 +144,7 @@ func (s *integrationSuite) loadTest(c kubernetes.Interface, concurrency, request
 }
 
 func templatingInfo() *managed_resources.TemplatingInfo {
+	n := rand.N(int64(10000))
 	return &managed_resources.TemplatingInfo{
 		Agent: &managed_resources.Agent{
 			Id:   testhelpers.AgentID,
@@ -150,9 +152,9 @@ func templatingInfo() *managed_resources.TemplatingInfo {
 			Url:  "https://gitlab.example.com/agent",
 		},
 		Environment: &managed_resources.Environment{
-			Id:      123,
-			Name:    "my great environment",
-			Slug:    "my-env",
+			Id:      n,
+			Name:    fmt.Sprintf("my great environment %d", n),
+			Slug:    fmt.Sprintf("slug-%d", n),
 			Url:     ptr.To("https://prod.example.com/"),
 			PageUrl: "https://gitlab.example.com/env/1",
 			Tier:    "dev",
@@ -164,13 +166,13 @@ func templatingInfo() *managed_resources.TemplatingInfo {
 			Url:  "https://gitlab.example.com/my-project",
 		},
 		Pipeline: &managed_resources.Pipeline{
-			Id: 123,
+			Id: rand.Int64(),
 		},
 		Job: &managed_resources.Job{
-			Id: 234,
+			Id: rand.Int64(),
 		},
 		User: &managed_resources.User{
-			Id:       333,
+			Id:       rand.Int64(),
 			Username: "neo",
 		},
 	}

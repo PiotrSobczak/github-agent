@@ -115,16 +115,24 @@ func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnv
 		var re *managed_resources.RendererError
 		if errors.As(err, &re) {
 			var code codes.Code
+			msg := re.Msg
 			switch re.Code {
 			case managed_resources.InvalidArgument:
 				code = codes.InvalidArgument
 			case managed_resources.Internal:
 				code = codes.Internal
+				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 			default:
-				return nil, status.Error(codes.Unknown, re.Error()) // use the full error from re to get the code printed properly.
+				code = codes.Unknown
+				msg = re.Error() // use the full error from re to get the code printed properly.
+				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 			}
-			return nil, status.Error(code, re.Msg)
+			return nil, status.Error(code, msg)
 		}
+		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentID(r.Info.Agent.Id))
 		return nil, status.Error(codes.Internal, err.Error()) // this shouldn't normally happen
 	}
 	return &rpc.RenderEnvironmentTemplateResponse{
@@ -141,21 +149,34 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	agentID := r.Info.Agent.Id
+	m, err := s.newObjectManager(rpcAPI, agentID, r.Info.Project.Id, r.Info.Environment.Slug)
+	if err != nil {
+		return nil, err // no wrapping
+	}
+	objsRet, errs := m.Apply(ctx, tpl.Objects)
+	return &rpc.EnsureEnvironmentResponse{
+		Objects: applied2retObjs(objsRet),
+		Errors:  errors2rpcErrors(errs),
+	}, nil
+}
+
+func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentID, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
 	log := rpcAPI.Log().With(logz.AgentID(agentID))
 	dc, err := s.agentClient(agentID, rpcAPI)
 	if err != nil { // shouldn't happen
 		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentID(agentID))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
-	m := &managed_resources.ObjectManager{
-		Client:       dc,
-		Mapper:       s.mapper,
-		FieldManager: s.fieldManager,
-	}
-	objsRet, errs := m.Apply(ctx, tpl.Objects)
-	return &rpc.EnsureEnvironmentResponse{
-		Objects: applied2retObjs(objsRet),
-		Errors:  errors2retErrors(errs),
+	return &managed_resources.ObjectManager{
+		Client: dc,
+		Mapper: s.mapper,
+		// We must use per-environment field managers so that objects that belong to multiple environments are merged
+		// by server-side apply. If we don't do this, apply for an environment unsets all the fields of the object
+		// set in all other environments (if they are not set in this environment).
+		// This includes labels and annotations the renderer adds to identify to which environment(s) the object belongs.
+		// "Last one wins" is not the semantics we want, we want corresponding objects, including their annotations and labels, to be merged.
+		// Format here somewhat matches renderer's annotation/label key for consistency.
+		FieldManager: fmt.Sprintf("%s/%s-%d-%d", s.fieldManager, environmentSlug, projectID, agentID),
 	}, nil
 }
 
@@ -168,14 +189,14 @@ func applied2retObjs(objs []*unstructured.Unstructured) []*rpc.Object {
 			Group:     gvk.Group,
 			Version:   gvk.Version,
 			Kind:      gvk.Kind,
-			Name:      obj.GetName(),
 			Namespace: obj.GetNamespace(),
+			Name:      obj.GetName(),
 		})
 	}
 	return ret
 }
 
-func errors2retErrors(errs []managed_resources.ObjectError) []*rpc.ObjectError {
+func errors2rpcErrors(errs []managed_resources.ObjectError) []*rpc.ObjectError {
 	ret := make([]*rpc.ObjectError, 0, len(errs))
 
 	for _, err := range errs {

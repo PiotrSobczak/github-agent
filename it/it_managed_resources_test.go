@@ -12,6 +12,55 @@ import (
 	"k8s.io/utils/ptr"
 )
 
+const (
+	overlappingEnvTemplate = `objects:
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: '{{ .environment.slug }}' # per env namespace
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: '{{ .agent.id }}' # all environments of the agent will use the same namespace
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: bind-ci-job-{{ .agent.id }}-fixed
+    namespace: '{{ .agent.id }}'
+  roleRef:
+    apiGroup: ""
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - kind: Group
+    name: gitlab:project_env:fixed
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: bind-ci-job-{{ .environment.slug }}
+    namespace: '{{ .environment.slug }}'
+  roleRef:
+    apiGroup: ""
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - kind: Group
+    name: gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: bind-ci-job-{{ .environment.slug }}
+    namespace: my-fixed-ns # fixed namespace
+  roleRef:
+    apiGroup: ""
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - kind: Group
+    name: gitlab:project_env:{{ .project.id }}:{{ .environment.slug }}
+`
+)
+
 func (s *integrationSuite) TestManagedResources() {
 	gitalySrv := s.startGitaly(gitalyOptions{})
 	s.setupGitLabMocks(gitalySrv, true)
@@ -42,7 +91,7 @@ func (s *integrationSuite) TestManagedResources() {
 	info := templatingInfo()
 	gitalyInfo, gitalyRepository := gitalyFields(gitalySrv)
 
-	s.Run("Render the default template", func() {
+	s.Run("Get default template, render, 2x ensure", func() {
 		tpl, err := c.GetDefaultEnvironmentTemplate(s.ctx, &managed_resources_rpc.GetDefaultEnvironmentTemplateRequest{})
 		s.Require().NoError(err)
 		s.T().Log("Template is:\n", string(tpl.Template.Data))
@@ -60,16 +109,29 @@ func (s *integrationSuite) TestManagedResources() {
 		})
 		s.Require().NoError(err)
 
-		s.assertObjectsExist(envResp.Objects)
-		s.Empty(envResp.Errors)
+		s.assertObjectsBelongToEnvs(envResp.Objects, info)
+		s.Require().Empty(envResp.Errors)
 
 		envResp, err = c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
 			Template: renderedTpl.Template,
 			Info:     info,
 		})
 		s.Require().NoError(err)
-		s.assertObjectsExist(envResp.Objects)
-		s.Empty(envResp.Errors)
+		s.assertObjectsBelongToEnvs(envResp.Objects, info)
+		s.Require().Empty(envResp.Errors)
+	})
+	s.Run("Ensure multiple overlapping environments", func() {
+		s.createNS("my-fixed-ns") // matches the object namespace in the template
+
+		info1 := templatingInfo()
+		envResp1 := s.renderAndEnsure(c, info1)
+		s.assertObjectsBelongToEnvs(envResp1.Objects, info1)
+
+		info2 := templatingInfo()
+		envResp2 := s.renderAndEnsure(c, info2)
+		s.assertObjectsBelongToEnvs(envResp2.Objects, info2)
+
+		s.assertObjectsBelongToEnvs(envResp1.Objects, info1) // still belong to environment1 (not modified)
 	})
 	s.Run("ListEnvironmentTemplates for all agents", func() {
 		s.gitalyM.EXPECT().
@@ -137,6 +199,27 @@ func (s *integrationSuite) TestManagedResources() {
 		s.Require().NoError(err)
 		matcher.AssertProtoEqual(s.T(), resp.Template, &managed_resources.EnvironmentTemplate{Name: "name1", Data: t1Data})
 	})
+}
+
+func (s *integrationSuite) renderAndEnsure(c managed_resources_rpc.ProvisionerClient, info *managed_resources.TemplatingInfo) *managed_resources_rpc.EnsureEnvironmentResponse {
+	renderedTpl, err := c.RenderEnvironmentTemplate(s.ctx, &managed_resources_rpc.RenderEnvironmentTemplateRequest{
+		Template: &managed_resources.EnvironmentTemplate{
+			Name: "test-tpl",
+			Data: []byte(overlappingEnvTemplate),
+		},
+		Info: info,
+	})
+	s.Require().NoError(err)
+	s.T().Logf("Rendered template for env id=%d is:\n%s", info.Environment.Id, string(renderedTpl.Template.Data))
+
+	envResp, err := c.EnsureEnvironment(s.ctx, &managed_resources_rpc.EnsureEnvironmentRequest{
+		Template: renderedTpl.Template,
+		Info:     info,
+	})
+	s.Require().NoError(err)
+	s.Require().Empty(envResp.Errors)
+
+	return envResp
 }
 
 func (s *integrationSuite) setupTreeEntryMockForTemplate(agentName, templateName string, data []byte) {

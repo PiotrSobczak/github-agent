@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"fmt"
 	"reflect"
 	"runtime"
 	"strings"
@@ -16,6 +17,8 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
 	"github.com/testcontainers/testcontainers-go/modules/redis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
 	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
@@ -69,6 +72,7 @@ type integrationSuite struct {
 	kasPrivateAPISecret []byte
 	// Containers that were started during the test.
 	startedContainers []testcontainers.Container
+	cachedRESTMapper  func() meta.RESTMapper
 
 	mu           sync.Mutex
 	cleanupFuncs []func()
@@ -132,7 +136,7 @@ func (s *integrationSuite) SetupSuite() {
 	s.T().Log("SetupSuite() done")
 }
 
-func (s *integrationSuite) RESTMapper() meta.RESTMapper {
+func (s *integrationSuite) freshRESTMapper() meta.RESTMapper {
 	groupResources, err := restmapper.GetAPIGroupResources(s.discoveryClient)
 	s.Require().NoError(err)
 
@@ -142,6 +146,7 @@ func (s *integrationSuite) RESTMapper() meta.RESTMapper {
 func (s *integrationSuite) SetupTest() {
 	s.T().Log("SetupTest() start")
 	s.ctx, s.ctxCancel = context.WithTimeout(context.Background(), 5*time.Minute)
+	s.cachedRESTMapper = sync.OnceValue(s.freshRESTMapper)
 
 	s.gitLabAccessSecret = make([]byte, 32)
 	_, err := rand.Read(s.gitLabAccessSecret)
@@ -323,8 +328,8 @@ func (s *integrationSuite) doCleanup() {
 	}
 }
 
-func (s *integrationSuite) assertObjectsExist(objs []*managed_resources_rpc.Object) {
-	mapper := s.RESTMapper()
+func (s *integrationSuite) assertObjectsBelongToEnvs(objs []*managed_resources_rpc.Object, infos ...*managed_resources.TemplatingInfo) {
+	mapper := s.cachedRESTMapper()
 	for _, obj := range objs {
 		mapping, err := mapper.RESTMapping(obj.GroupKind(), obj.Version)
 		s.Require().NoError(err)
@@ -332,10 +337,21 @@ func (s *integrationSuite) assertObjectsExist(objs []*managed_resources_rpc.Obje
 			Resource(mapping.Resource).
 			Namespace(obj.Namespace).
 			Get(s.ctx, obj.Name, metav1.GetOptions{})
-		s.Require().NoError(err, obj.GroupVersionKind(), obj.Namespace, obj.Name)
+		s.Require().NoErrorf(err, "Object info: %s, ns=%s, n=%s", obj.GroupVersionKind(), obj.Namespace, obj.Name)
 		objBytes, err := yaml.Marshal(objResp.Object)
 		s.Require().NoError(err)
 		s.T().Log("Found Kubernetes object:\n", string(objBytes))
+		for _, info := range infos {
+			// Matches renderer
+			envInfoKey := fmt.Sprintf("%s/env-%s-%d-%d",
+				api.AgentKeyPrefix,
+				info.Environment.Slug,
+				info.Project.Id,
+				info.Agent.Id,
+			)
+			s.Require().Contains(objResp.GetLabels(), envInfoKey)
+			s.Require().Contains(objResp.GetAnnotations(), envInfoKey)
+		}
 	}
 }
 
