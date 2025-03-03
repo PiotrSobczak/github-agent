@@ -27,5 +27,6 @@ message AgentConfigFile {
 
 service ConfigurationProject {
   rpc ListAgentConfigFiles (ListAgentConfigFilesRequest) returns (ListAgentConfigFilesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
   }
 }

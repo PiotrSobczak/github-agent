@@ -24,5 +24,7 @@ message Project {
 }
 
 service GitLabFlux {
-  rpc ReconcileProjects(ReconcileProjectsRequest) returns (stream ReconcileProjectsResponse) {}
+  rpc ReconcileProjects(ReconcileProjectsRequest) returns (stream ReconcileProjectsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }
