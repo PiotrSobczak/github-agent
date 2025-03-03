@@ -32,7 +32,9 @@ message UnregisterResponse {
 service AgentRegistrar {
   // Register a new agent.
   rpc Register (RegisterRequest) returns (RegisterResponse) {
+    option idempotency_level = IDEMPOTENT;
   }
   rpc Unregister (UnregisterRequest) returns (UnregisterResponse) {
+    option idempotency_level = IDEMPOTENT;
   }
 }

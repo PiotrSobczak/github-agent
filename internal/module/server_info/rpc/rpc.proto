@@ -20,5 +20,6 @@ message GetServerInfoResponse {
 service ServerInfo {
   // Get server information.
   rpc GetServerInfo (GetServerInfoRequest) returns (GetServerInfoResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
   }
 }

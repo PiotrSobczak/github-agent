@@ -32,5 +32,6 @@ message ConfigurationResponse {
 service AgentConfiguration {
   // Get agentk configuration.
   rpc GetConfiguration (ConfigurationRequest) returns (stream ConfigurationResponse) {
+    option idempotency_level = IDEMPOTENT; // persists fetched config in DB
   }
 }

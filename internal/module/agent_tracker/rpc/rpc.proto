@@ -71,11 +71,14 @@ message AgentWarningVersion {
 service AgentTracker {
   // Get connected agents for a list of project ids.
   rpc GetConnectedAgentsByProjectIDs (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
   }
   // Get connected agents for a list of agent ids.
   rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
   }
   // Count agents by agent versions.
   rpc CountAgentsByAgentVersions (CountAgentsByAgentVersionsRequest) returns (CountAgentsByAgentVersionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
   }
 }
