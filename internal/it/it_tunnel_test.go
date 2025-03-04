@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"testing"
 	"time"
 
@@ -19,6 +20,9 @@ import (
 )
 
 func TestIntegration(t *testing.T) {
+	if os.Getenv("RUN_IT") == "" {
+		t.Skip("Skipping integration test. Set RUN_IT to run these tests")
+	}
 	suite.Run(t, new(integrationSuite))
 }
 
