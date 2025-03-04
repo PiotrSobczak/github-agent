@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"sync"
 
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -11,6 +12,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
+	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/utils/ptr"
 )
@@ -141,10 +143,31 @@ func (m *ObjectManager) apply(ctx context.Context, objs []*unstructured.Unstruct
 }
 
 func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, []ObjectError) {
-	var notNamespace []Object
+	var mu sync.Mutex
 	var inProgress []Object
 	var errs []ObjectError
+	var wg wait.Group
+
+	var notNamespace []Object
 	namespaces := make(sets.Set[string]) // Set of namespaces to be deleted. Not going to bother deleting objects in these.
+
+	deleteObjectAsync := func(obj Object) {
+		wg.Start(func() {
+			isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				errs = append(errs, ObjectError{
+					Object: obj,
+					Error:  fmt.Errorf("delete: %w", err),
+				})
+				return
+			}
+			if isInProgress {
+				inProgress = append(inProgress, obj)
+			}
+		})
+	}
 
 	// 1. Find, check, and delete Namespace objects
 	for _, obj := range opts.Objects {
@@ -153,17 +176,7 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 			continue
 		}
 		namespaces.Insert(obj.Name)
-		isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
-		if err != nil {
-			errs = append(errs, ObjectError{
-				Object: obj,
-				Error:  fmt.Errorf("delete: %w", err),
-			})
-			continue
-		}
-		if isInProgress {
-			inProgress = append(inProgress, obj)
-		}
+		deleteObjectAsync(obj)
 	}
 
 	// 2. Check and delete not Namespace objects.
@@ -171,18 +184,9 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 		if namespaces.Has(obj.Namespace) { // NS has been marked for deletion, no point in deleting individual objects in it.
 			continue
 		}
-		isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
-		if err != nil {
-			errs = append(errs, ObjectError{
-				Object: obj,
-				Error:  fmt.Errorf("delete: %w", err),
-			})
-			continue
-		}
-		if isInProgress {
-			inProgress = append(inProgress, obj)
-		}
+		deleteObjectAsync(obj)
 	}
+	wg.Wait() // wait for all goroutines to finish
 
 	return inProgress, errs
 }
