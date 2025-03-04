@@ -116,7 +116,7 @@ internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate 
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_tunnel_tunserver" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_usage_metrics" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/tunserver" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/it"
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/it"
 
 .PHONY: regenerate-mocks ## Regenerate Go mocks
 regenerate-mocks: internal-regenerate-mocks fmt gazelle
@@ -128,7 +128,7 @@ update-repos: ## Update Go and bazel dependencies
 
 .PHONY: fmt
 fmt: ## Format Go code
-	go run github.com/daixiang0/gci@$(GCI_VERSION) write cmd $(shell ls -d internal/* | grep -v vendored) it pkg -s standard -s default
+	go run github.com/daixiang0/gci@$(GCI_VERSION) write cmd $(shell ls -d internal/* | grep -v vendored) pkg -s standard -s default
 
 .PHONY: test
 test: fmt gazelle ## Run unit tests
@@ -140,7 +140,7 @@ test-ci: ## Run unit tests in CI
 
 .PHONY: test-it
 test-it: ## Run integration tests
-	go test $(GO_BUILD_FLAGS) -v ./it/...
+	RUN_IT=true go test $(GO_BUILD_FLAGS) -v ./internal/it/...
 
 .PHONY: test-ci-fips
 test-ci-fips: ## Run FIPS unit tests in CI

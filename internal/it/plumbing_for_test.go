@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"os"
 	"reflect"
 	"runtime"
 	"strings"
@@ -278,8 +279,8 @@ func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
 		s.agentC, err = testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 			ContainerRequest: testcontainers.ContainerRequest{
 				FromDockerfile: testcontainers.FromDockerfile{
-					Context:    "..",
-					Dockerfile: "it/Dockerfile",
+					Context:    "../..",
+					Dockerfile: "internal/it/Dockerfile",
 					Repo:       agentkAndKASImageRepo,
 					Tag:        agentkAndKASImageTag,
 					BuildArgs: map[string]*string{
@@ -287,8 +288,8 @@ func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
 						"TARGETARCH":     ptr.To(runtime.GOARCH),
 						"GO_VERSION":     ptr.To(strings.TrimPrefix(runtime.Version(), "go")),
 					},
-					PrintBuildLog: true,
-					KeepImage:     true,
+					BuildLogWriter: os.Stderr,
+					KeepImage:      true,
 				},
 				Name:           "kas_and_agentk",
 				LogConsumerCfg: logCfg,
