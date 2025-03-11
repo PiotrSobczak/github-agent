@@ -18,6 +18,10 @@ No changes.
 
 - [Use grpcs scheme by default when TLS is configured on private API listener](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b576af47e4eccf285d595aa74cf92f9c0b3be582) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2207))
 
+## 17.8.5 (2025-03-11)
+
+No changes.
+
 ## 17.8.4 (2025-02-26)
 
 No changes.
