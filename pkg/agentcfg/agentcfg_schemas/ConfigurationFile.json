@@ -144,16 +144,72 @@
                     },
                     "additionalProperties": false,
                     "type": "array"
+                },
+                "instance": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.CiAccessInstanceCF",
+                    "additionalProperties": false
                 }
             },
             "additionalProperties": false,
-            "type": "object"
+            "type": "object",
+            "allOf": [
+                {
+                    "oneOf": [
+                        {
+                            "not": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "instance"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "required": [
+                                "instance"
+                            ]
+                        }
+                    ]
+                }
+            ]
         },
         "gitlab.agent.agentcfg.CiAccessGroupCF": {
             "properties": {
                 "id": {
                     "type": "string"
                 },
+                "default_namespace": {
+                    "type": "string"
+                },
+                "access_as": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.CiAccessAsCF",
+                    "additionalProperties": false
+                },
+                "environments": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "annotations": {
+                    "additionalProperties": true,
+                    "type": "object"
+                },
+                "protected_branches_only": {
+                    "type": "boolean"
+                },
+                "resource_management": {
+                    "$ref": "#/definitions/gitlab.agent.agentcfg.ResourceManagementCF",
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false,
+            "type": "object"
+        },
+        "gitlab.agent.agentcfg.CiAccessInstanceCF": {
+            "properties": {
                 "default_namespace": {
                     "type": "string"
                 },
