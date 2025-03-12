@@ -11,6 +11,7 @@
     - [CiAccessAsImpersonateCF](#gitlab-agent-agentcfg-CiAccessAsImpersonateCF)
     - [CiAccessCF](#gitlab-agent-agentcfg-CiAccessCF)
     - [CiAccessGroupCF](#gitlab-agent-agentcfg-CiAccessGroupCF)
+    - [CiAccessInstanceCF](#gitlab-agent-agentcfg-CiAccessInstanceCF)
     - [CiAccessProjectCF](#gitlab-agent-agentcfg-CiAccessProjectCF)
     - [ConfigurationFile](#gitlab-agent-agentcfg-ConfigurationFile)
     - [ContainerScanningCF](#gitlab-agent-agentcfg-ContainerScanningCF)
@@ -148,6 +149,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | ----- | ---- | ----- | ----------- |
 | projects | [CiAccessProjectCF](#gitlab-agent-agentcfg-CiAccessProjectCF) | repeated |  |
 | groups | [CiAccessGroupCF](#gitlab-agent-agentcfg-CiAccessGroupCF) | repeated |  |
+| instance | [CiAccessInstanceCF](#gitlab-agent-agentcfg-CiAccessInstanceCF) |  | CiAccessOrganizationCF organization = 4 [json_name = &#34;organization&#34;]; |
 
 
 
@@ -163,6 +165,26 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | id | [string](#string) |  |  |
+| default_namespace | [string](#string) |  |  |
+| access_as | [CiAccessAsCF](#gitlab-agent-agentcfg-CiAccessAsCF) |  |  |
+| environments | [string](#string) | repeated |  |
+| annotations | [google.protobuf.Struct](#google-protobuf-Struct) |  |  |
+| protected_branches_only | [bool](#bool) |  |  |
+| resource_management | [ResourceManagementCF](#gitlab-agent-agentcfg-ResourceManagementCF) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-CiAccessInstanceCF"></a>
+
+### CiAccessInstanceCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
 | default_namespace | [string](#string) |  |  |
 | access_as | [CiAccessAsCF](#gitlab-agent-agentcfg-CiAccessAsCF) |  |  |
 | environments | [string](#string) | repeated |  |
