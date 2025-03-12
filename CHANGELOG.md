@@ -1,3 +1,7 @@
+## 17.9.2 (2025-03-11)
+
+No changes.
+
 ## 17.9.1 (2025-02-26)
 
 No changes.
@@ -13,6 +17,10 @@ No changes.
 ### Changed (1 change)
 
 - [Use grpcs scheme by default when TLS is configured on private API listener](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b576af47e4eccf285d595aa74cf92f9c0b3be582) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2207))
+
+## 17.8.5 (2025-03-11)
+
+No changes.
 
 ## 17.8.4 (2025-02-26)
 
@@ -38,6 +46,10 @@ No changes.
 ### Performance (1 change)
 
 - [Bump max number of tunnel connections](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/17e1d0b5decd7a7f53e73e964704c4219debb798) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2135))
+
+## 17.7.7 (2025-03-11)
+
+No changes.
 
 ## 17.7.6 (2025-02-26)
 
