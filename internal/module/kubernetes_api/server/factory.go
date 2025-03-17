@@ -48,6 +48,9 @@ const (
 	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
 
 	webSocketTokenFeatureFlagEnvVarName = "KAS_FF_WEBSOCKET_TOKEN_ENABLED" //nolint:gosec
+	requestsTotalCounterName            = "k8s_api_proxy_requests_total"
+	requestsSuccessCounterName          = "k8s_api_proxy_requests_success"
+	requestsErrorCounterName            = "k8s_api_proxy_requests_error"
 )
 
 type Factory struct {
@@ -120,6 +123,30 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		}
 	}
 
+	requestsTotalCounter, err := config.Meter.Int64Counter(
+		requestsTotalCounterName,
+		otelmetric.WithDescription("The total number of Kubernetes API proxy requests"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	requestsSuccessCounter, err := config.Meter.Int64Counter(
+		requestsSuccessCounterName,
+		otelmetric.WithDescription("The number of successful Kubernetes API proxy requests"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	requestsErrorCounter, err := config.Meter.Int64Counter(
+		requestsErrorCounterName,
+		otelmetric.WithDescription("The number of Kubernetes API proxy requests with errors"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -174,6 +201,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			utPatAccessRequestCounter:  config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaPatAccessMetricName),
 			utPatAccessAgentsCounter:   config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaPatAccessMetricName),
 			utPatAccessEventTracker:    config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaPatAccessEventName),
+			requestsTotalCounter:       requestsTotalCounter,
+			requestsSuccessCounter:     requestsSuccessCounter,
+			requestsErrorCounter:       requestsErrorCounter,
 			responseSerializer:         serializer.NewCodecFactory(runtime.NewScheme()),
 			traceProvider:              config.TraceProvider,
 			tracePropagator:            config.TracePropagator,
