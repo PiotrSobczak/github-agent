@@ -17,3 +17,6 @@ go_build_kas*
 !/.idea/icon.svg
 
 /go.graph
+
+# directory we use in CI to store mise data
+/.mise/

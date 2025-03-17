@@ -64,6 +64,14 @@ stages:
     entrypoint: [""]
     docker:
       user: "ci"
+  variables:
+    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  cache:
+    - key:
+        prefix: mise-
+        files: ['.tool-versions']
+      paths:
+        - $MISE_DATA_DIR
 
 .configure-registry-access: &configure_registry_access
   - mkdir -p "$HOME/.docker"
@@ -83,6 +91,7 @@ stages:
   extends:
     - .use-ci-image
   before_script:
+    - mise install
     - echo "common --verbose_failures" >> .bazelrc
     - echo "common --curses=no" >> .bazelrc
     - echo "common --show_timestamps" >> .bazelrc
@@ -91,7 +100,8 @@ stages:
       if [[ -f "$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS" ]]; then
         export GOOGLE_APPLICATION_CREDENTIALS="$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS"
         echo "common --google_default_credentials" >> .bazelrc
-        echo "common --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$(cat .bazelversion)-$BUILD_IMAGE_SHA" >> .bazelrc
+        bazel_version=$(bazel --version | awk '{ print $2 }')
+        echo "common --remote_cache=$GCP_REMOTE_CACHE_BUCKET_URL/$bazel_version-$BUILD_IMAGE_SHA" >> .bazelrc
       fi
     - echo "common --test_output=all" >> .bazelrc
     - echo "common --test_arg=-test.v" >> .bazelrc
@@ -189,7 +199,9 @@ verify:temporal:determinism:
   extends:
     - .use-ci-image
   stage: lint
-  before_script: go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
+  before_script:
+    - mise install
+    - go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
   script: $(go env GOPATH)/bin/workflowcheck ./...
 
 unit-test:

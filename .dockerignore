@@ -7,7 +7,6 @@ examples
 internal/it
 scripts
 .bazelrc
-.bazelversion
 .editorconfig
 .gitignore
 .gitmodules
