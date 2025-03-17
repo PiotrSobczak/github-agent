@@ -125,6 +125,12 @@ func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {
 
 		// process work - apply to cluster
 		k.log.Debug("Applying work to cluster", logz.InventoryName(inventoryName), logz.InventoryNamespace(namespace))
+
+		invInfo, err := inventory.ConfigMapToInventoryInfo(applierInfo.invInfo)
+		if err != nil {
+			errorChannels = append(errorChannels, rdutil.ToAsync(err))
+			continue
+		}
 		applierOptions := apply.ApplierOptions{
 			ServerSideOptions: common.ServerSideOptions{
 				ServerSideApply: true,
@@ -137,7 +143,7 @@ func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {
 			ValidationPolicy:         validation.ExitEarly,
 			WatcherRESTScopeStrategy: watcher.RESTScopeNamespace,
 		}
-		events := k.applier.Run(ctx, inventory.WrapInventoryInfoObj(applierInfo.invInfo), applierInfo.objects, applierOptions)
+		events := k.applier.Run(ctx, invInfo, applierInfo.objects, applierOptions)
 		errCh := rdutil.RunWithAsyncResult[error](func(outCh chan<- error) {
 			for e := range events {
 				k.log.Debug("Applied event", applyEvent(e))
