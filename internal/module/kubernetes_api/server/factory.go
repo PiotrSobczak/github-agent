@@ -109,7 +109,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		if f.WebSocketTokenJWTSecretFile == nil {
 			return nil, errors.New("WebSocket Token feature flag is enabled but no secret file provided")
 		}
-		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile)
+		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile) //nolint:govet
 		if err != nil {
 			return nil, err
 		}
