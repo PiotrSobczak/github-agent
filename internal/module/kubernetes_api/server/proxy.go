@@ -119,32 +119,32 @@ type webSocketTokenResponse struct {
 }
 
 type kubernetesAPIProxy struct {
-	log                      *slog.Logger
-	api                      modserver.API
-	makeRequest              func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
-	gitLabClient             gitlab.ClientInterface
-	allowedOriginURLs        []string
-	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
-	authorizeProxyUserCache  *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
-	requestCounter           usage_metrics.Counter
-	ciAccessRequestCounter   usage_metrics.Counter
-	ciAccessAgentsCounter    usage_metrics.UniqueCounter
-	ciAccessEventTracker     event_tracker.EventsInterface
-	userAccessRequestCounter usage_metrics.Counter
-	userAccessAgentsCounter  usage_metrics.UniqueCounter
-	userAccessEventTracker   event_tracker.EventsInterface
-	patAccessRequestCounter  usage_metrics.Counter
-	patAccessAgentsCounter   usage_metrics.UniqueCounter
-	patAccessEventTracker    event_tracker.EventsInterface
-	responseSerializer       runtime.NegotiatedSerializer
-	traceProvider            trace.TracerProvider
-	tracePropagator          propagation.TextMapPropagator
-	meterProvider            otelmetric.MeterProvider
-	validator                protovalidate.Validator
-	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
-	serverName               string
-	serverVersion            version.Version
-	serverVia                string
+	log                        *slog.Logger
+	api                        modserver.API
+	makeRequest                func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
+	gitLabClient               gitlab.ClientInterface
+	allowedOriginURLs          []string
+	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
+	authorizeProxyUserCache    *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
+	utRequestCounter           usage_metrics.Counter
+	utCIAccessRequestCounter   usage_metrics.Counter
+	utCIAccessAgentsCounter    usage_metrics.UniqueCounter
+	utCIAccessEventTracker     event_tracker.EventsInterface
+	utUserAccessRequestCounter usage_metrics.Counter
+	utUserAccessAgentsCounter  usage_metrics.UniqueCounter
+	utUserAccessEventTracker   event_tracker.EventsInterface
+	utPatAccessRequestCounter  usage_metrics.Counter
+	utPatAccessAgentsCounter   usage_metrics.UniqueCounter
+	utPatAccessEventTracker    event_tracker.EventsInterface
+	responseSerializer         runtime.NegotiatedSerializer
+	traceProvider              trace.TracerProvider
+	tracePropagator            propagation.TextMapPropagator
+	meterProvider              otelmetric.MeterProvider
+	validator                  protovalidate.Validator
+	aggregatedWatchCounter     otelmetric.Int64UpDownCounter
+	serverName                 string
+	serverVersion              version.Version
+	serverVia                  string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
 	urlPathPrefix       string
 	listenerGracePeriod time.Duration
@@ -320,7 +320,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 
 func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig,
 	creds any, w http.ResponseWriter, r *http.Request) bool {
-	p.requestCounter.Inc() // Count only authenticated and authorized requests
+	p.utRequestCounter.Inc() // Count only authenticated and authorized requests
 
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
@@ -453,9 +453,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for `ci_access` requests using the CI tunnel
-		p.ciAccessRequestCounter.Inc()
-		p.ciAccessAgentsCounter.Add(agentID)
-		p.ciAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
+		p.utCIAccessRequestCounter.Inc()
+		p.utCIAccessAgentsCounter.Add(agentID)
+		p.utCIAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionID, c.csrfToken)
 		if eResp != nil {
@@ -474,9 +474,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for `user_access` requests using the CI tunnel
-		p.userAccessRequestCounter.Inc()
-		p.userAccessAgentsCounter.Add(agentID)
-		p.userAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utUserAccessRequestCounter.Inc()
+		p.utUserAccessAgentsCounter.Add(agentID)
+		p.utUserAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "personal_access_token", c.token, "")
 		if eResp != nil {
@@ -495,9 +495,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for PAT requests using the CI tunnel
-		p.patAccessRequestCounter.Inc()
-		p.patAccessAgentsCounter.Add(agentID)
-		p.patAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utPatAccessRequestCounter.Inc()
+		p.utPatAccessAgentsCounter.Add(agentID)
+		p.utPatAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case webSocketTokenAuthn:
 		impConfig = c.impConfig
 
