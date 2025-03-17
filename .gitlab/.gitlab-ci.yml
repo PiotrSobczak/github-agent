@@ -199,8 +199,7 @@ verify:temporal:determinism:
     - .use-ci-image
   stage: lint
   script:
-    - go install go.temporal.io/sdk/contrib/tools/workflowcheck@latest
-    - $(go env GOPATH)/bin/workflowcheck ./...
+    - go run go.temporal.io/sdk/contrib/tools/workflowcheck@latest ./...
 
 unit-test:
   extends:
