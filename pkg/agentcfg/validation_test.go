@@ -4,7 +4,8 @@ import (
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
-	structpb "google.golang.org/protobuf/types/known/structpb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testproto"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 func TestValidation_Valid(t *testing.T) {
@@ -189,4 +190,9 @@ func TestValidation_Invalid(t *testing.T) {
 		},
 	}
 	testhelpers.AssertInvalid(t, tests)
+}
+
+func TestJSONNameSet(t *testing.T) {
+	cfg := ConfigurationFile{}
+	testproto.AssertHasJSONNameSetRecursive(t, cfg.ProtoReflect().Descriptor())
 }

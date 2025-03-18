@@ -30,7 +30,7 @@ message CountAgentsByAgentVersionsRequest {
 }
 
 message CountAgentsByAgentVersionsResponse {
-  map<string, int64> agent_versions = 1;
+  map<string, int64> agent_versions = 1 [json_name = "agent_versions"];
 }
 
 // ConnectedAgent contains information about a connected agentk.

@@ -40,6 +40,7 @@ go_custom_test(
         "//cmd/kas/kasapp",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testproto",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_sigs_yaml//:yaml",

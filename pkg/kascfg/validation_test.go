@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testproto"
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
@@ -348,4 +349,9 @@ func TestValidation_Invalid(t *testing.T) {
 		},
 	}
 	testhelpers.AssertInvalid(t, tests)
+}
+
+func TestJSONNameSet(t *testing.T) {
+	cfg := ConfigurationFile{}
+	testproto.AssertHasJSONNameSetRecursive(t, cfg.ProtoReflect().Descriptor())
 }

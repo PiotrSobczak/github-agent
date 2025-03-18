@@ -14,7 +14,7 @@ import "pkg/constraint/constraint.proto";
 
 message Object {
   string group = 1 [json_name = "group"]; // can be empty for the "core" group
-  string version = 2 [json_name = "apiVersion", (buf.validate.field).string.min_bytes = 1];
+  string version = 2 [json_name = "version", (buf.validate.field).string.min_bytes = 1];
   string kind = 3 [json_name = "kind", (buf.validate.field).string.min_bytes = 1];
   string namespace = 4 [json_name = "namespace"]; // can be empty e.g. for Namespace
   string name = 5 [json_name = "name", (buf.validate.field).string.min_bytes = 1];

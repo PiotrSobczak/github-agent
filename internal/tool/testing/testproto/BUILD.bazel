@@ -1,0 +1,9 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "testproto",
+    srcs = ["testproto.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testproto",
+    visibility = ["//:__subpackages__"],
+    deps = ["@org_golang_google_protobuf//reflect/protoreflect"],
+)
