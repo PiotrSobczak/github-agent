@@ -33,6 +33,7 @@ go_custom_test(
     embed = [":agentcfg"],
     deps = [
         "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testproto",
         "@org_golang_google_protobuf//types/known/structpb",
     ],
 )

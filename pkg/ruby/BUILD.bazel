@@ -1,5 +1,6 @@
 load("@aspect_bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("@bazel_skylib//lib:paths.bzl", "paths")
+load("//build:build.bzl", "go_custom_test")
 load("//build:proto_def.bzl", "ruby_grpc_compile", "ruby_proto_compile")
 
 PROTO = [
@@ -11,6 +12,7 @@ PROTO = [
     "pkg/event",
 ]
 
+# Update the test in export_test.go if changing the list below.
 RPC = [
     "internal/module/agent_tracker",
     "internal/module/autoflow",
@@ -81,4 +83,19 @@ write_source_files(
     },
     tags = ["manual"],
     visibility = ["//visibility:public"],
+)
+
+go_custom_test(
+    name = "ruby_test",
+    srcs = ["export_test.go"],
+    deps = [
+        "//internal/module/agent_tracker/rpc",
+        "//internal/module/autoflow/rpc",
+        "//internal/module/configuration_project/rpc",
+        "//internal/module/managed_resources/rpc",
+        "//internal/module/notifications/rpc",
+        "//internal/module/server_info/rpc",
+        "//internal/tool/testing/testproto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
 )
