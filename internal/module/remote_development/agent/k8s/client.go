@@ -53,7 +53,7 @@ func New(log *slog.Logger, factory util.Factory) (*K8sClient, error) {
 		return nil, err
 	}
 
-	invClient, err := inventory.ClusterClientFactory{
+	invClient, err := inventory.ConfigMapClientFactory{
 		StatusPolicy: inventory.StatusPolicyNone,
 	}.NewClient(factory)
 	if err != nil {
