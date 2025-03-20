@@ -156,11 +156,11 @@ func isFluxInstalled(ctx context.Context, log *slog.Logger, client dynamic.Inter
 	for _, crd := range requiredFluxCRDs {
 		ok, err := checkCRDExistsAndEstablished(ctx, client, crd)
 		if err != nil {
-			log.Error("Unable to check if CRD is installed", logz.K8sGroup(crd.Group), logz.Error(err))
+			log.Error("Unable to check if CRD is installed", logz.GVR(crd), logz.Error(err))
 			return false
 		}
 		if !ok {
-			log.Debug("Required Flux CRD is not established", logz.K8sResource(crd.String()))
+			log.Debug("Required Flux CRD is not established", logz.GVR(crd))
 			return false
 		}
 	}
