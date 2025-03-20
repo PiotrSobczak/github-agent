@@ -278,7 +278,7 @@ func (s *integrationSuite) k8sProxyURL(kas *kasHolder) string {
 	return k8sAPIURL
 }
 
-func (s *integrationSuite) clientForAgentID(kas *kasHolder, agentID int64) kubernetes.Interface {
+func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID int64) kubernetes.Interface {
 	c, err := kubernetes.NewForConfig(&rest.Config{
 		Host:        s.k8sProxyURL(kas),
 		BearerToken: fmt.Sprintf("ci:%d:%s", agentID, ciJobToken1),
