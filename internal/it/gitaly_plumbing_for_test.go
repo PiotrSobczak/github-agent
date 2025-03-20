@@ -39,6 +39,7 @@ func (s *integrationSuite) startGitaly(opts gitalyOptions) *gitalyHolder {
 			s.Fail("Unimplemented Gitaly service", sts.Method())
 			return status.Error(codes.Unimplemented, "unimplemented service")
 		}),
+		// Without this kas sends keepalive pings too often and this fake server disconnects it with a GOAWAY.
 		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
 			MinTime:             10 * time.Second, // like in Gitaly
 			PermitWithoutStream: true,
