@@ -1494,7 +1494,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		webSocketToken: &webSocketToken{
 			validator:        v,
 			jwtSigningMethod: jwttool.SigningMethodHS3_512,
-			jwtSecret:        []byte(validWebSocketTokenSecret),
+			jwtSecret:        validWebSocketTokenSecret,
 		},
 	}
 	listener := grpctool.NewDialListener()

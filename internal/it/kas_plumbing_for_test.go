@@ -271,12 +271,16 @@ func (s *integrationSuite) clientForKASAPI(kas *kasHolder) grpc.ClientConnInterf
 	return kas.apiServerClient
 }
 
-func (s *integrationSuite) clientForAgentID(kas *kasHolder, agentID int64) kubernetes.Interface {
+func (s *integrationSuite) k8sProxyURL(kas *kasHolder) string {
 	k8sAPIURL, err := kas.c.PortEndpoint(s.ctx, kasKubernetesAPIPort, "http")
 	s.Require().NoError(err)
 
+	return k8sAPIURL
+}
+
+func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID int64) kubernetes.Interface {
 	c, err := kubernetes.NewForConfig(&rest.Config{
-		Host:        k8sAPIURL,
+		Host:        s.k8sProxyURL(kas),
 		BearerToken: fmt.Sprintf("ci:%d:%s", agentID, ciJobToken1),
 		QPS:         -1,
 		Burst:       -1,

@@ -14,6 +14,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 func NetAddressFromAddr(addr net.Addr) slog.Attr {
@@ -195,12 +196,12 @@ func ObjectKey(objKey string) slog.Attr {
 	return slog.String("object_key", objKey)
 }
 
-func K8sGroup(groupName string) slog.Attr {
-	return slog.String("k8s_group", groupName)
-}
-
-func K8sResource(resourceName string) slog.Attr {
-	return slog.String("k8s_resource", resourceName)
+func GVR(gvr schema.GroupVersionResource) slog.Attr {
+	return slog.Group("k8s_gvr",
+		slog.String("group", gvr.Group),
+		slog.String("version", gvr.Version),
+		slog.String("resource", gvr.Resource),
+	)
 }
 
 func InventoryName(name string) slog.Attr {
