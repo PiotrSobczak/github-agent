@@ -68,6 +68,9 @@ func ToSlogAttrs(fields []fieldz.Field, extraAttrs ...slog.Attr) []any {
 		if field.Key == fieldz.AgentIDFieldName {
 			continue
 		}
+		if field.IsEmpty() {
+			continue
+		}
 		slogAttrs = append(slogAttrs, ToSlogAttr(field))
 	}
 	for _, attr := range extraAttrs {

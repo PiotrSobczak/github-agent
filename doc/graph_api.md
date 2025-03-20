@@ -108,6 +108,12 @@ We can avoid any problems if we always exclude these two groups.
 
 [JSONPath Support](https://kubernetes.io/docs/reference/kubectl/jsonpath/).
 
+### CEL
+
+[Introduction](https://github.com/google/cel-spec/blob/master/doc/intro.md).
+
+[Language Definition](https://github.com/google/cel-spec/blob/master/doc/langdef.md).
+
 ## Proposal
 
 Expose a new WebSocket API that allows to configure which objects (group+version+resource) to watch, how to filter them and what information to return.
@@ -147,169 +153,153 @@ The message is a text message with JSON payload:
 
 ```json
 {
-  "namespaces": ["myns"],
-  "roots": {
-    "individual": [
-      {
-        "group": "apps",
-        "resource": "deployments",
-        "ns": "myns",
-        "name": "mydeployment"
-      }
-    ],
-    "selectors": [
-      {
-        "group": "",
-        "resource": "services",
-        "labelSelector": "",
-        "fieldSelector": ""
-      }
-    ]
-  },
-  "rules": [
+  "queries": [
     {
-      "includeGroup": {
-        "group": "apps",
-        "labelSelector": "",
-        "fieldSelector": "",
-        "jsonPath": ""
+      "exclude": {
+        "resource_selector_expression": "group == 'apps' && resource == 'pods'"
       }
     },
     {
-      "includeGroupVersion": {
-        "group": "apps",
-        "version": "v1",
-        "labelSelector": "",
-        "fieldSelector": "",
-        "jsonPath": ""
+      "include": {
+        "resource_selector_expression": "group == 'apps' && version == 'v1' && resource == 'deployments'",
+        "object": {
+          "label_selector": "app=my-app",
+          "field_selector": "",
+          "object_selector_expression": "obj.status.ready == 'true'",
+          "json_path": ""
+        }
       }
-    },
-    {
-      "includeGroupVersionResource": {
-        "group": "apps",
-        "version": "v1",
-        "resource": "deployments",
-        "labelSelector": "",
-        "fieldSelector": "",
-        "jsonPath": ""
-      }
-    },
-    {
-      "excludeGroup": {
-        "group": "apps"
-      }
-    },
-    {
-      "excludeGroupVersion": {
-        "group": "apps",
-        "version": "v1beta1"
-      }
-    },
-    {
-      "excludeGroupVersionResource": {
-        "group": "discovery.k8s.io",
-        "version": "v1",
-        "resource": "endpointslices"
-      }
-    },
-    {
-      "includeAll": {
-        "labelSelector": "",
-        "fieldSelector": "",
-        "jsonPath": ""
-      }
-    },
-    {
-      "excludeAll": {}
     }
-  ]
+  ],
+  "namespaces": {
+    "names": ["my-ns"],
+    "label_selector": "app=my-app",
+    "field_selector": "",
+    "object_selector_expression": ""
+  },
+  "roots": {
+    "object_selector_expressions": [
+      "group == 'apps' && resource == 'deployments' && namespace == 'myns' && name == 'my-deployment' && 'app' in labels"
+    ]
+  }
 }
 ```
 
-`namespaces` is the list of namespaces to watch.
-Optional field.
-All namespaces are watched by default.
+#### High-level algorithm
 
-`roots` allows to select a subgraph of resources that are connected to the provided roots.
-Optional field.
-Root selection is additive.
-If no roots are specified, no root-based filtering is performed.
+1. Discovery information is fetched.
+   All group+version+resource triples are filtered through `queries` to select which group+version+resource to watch.
 
-`roots.individual` allows to provide individual resources to use as roots.
-Only group+resource is specified because the version of the matched and included resource will be used (see `rules` and below).
-Root is ignored if no version of this group+resource is included by `rules`.
-`ns` is the namespace.
-Must be provided if resource is a namespaced resource.
-If it's a cluster-scoped resource, then it's an error to provide `ns`.
+1. An array of namespaces is either provided or all namespaces are listed and watched.
+   The list is optionally filtered down using a label selector and a CEL selector.
 
-`roots.selectors` allows to select root(s) based on label and/or field selectors.
-Roots are a mechanism to filter out parts of the graph that are not interesting to the client.
-Only group+resource is specified because the version of the matched and included resource will be used (see `rules` and below).
-Root selector is ignored if no version of this group+resource is included by `rules`.
-For namespace-scoped resources, namespaces specified in the `namespaces` field are used.
+1. For each of the selected namespaces, a watch is established for all the selected group+version+resource triples.
+   Watches filter objects using the corresponding `label_selector`, `field_selector`, and `object_selector_expression`.
 
-`rules` is a set of matching rules to select which groups+versions+resources to watch.
+1. Objects, that pass the filtering, are added to the graph.
+   Object is only made visible to the client if it has a direct or transitive inbound arc from a root.
+
+`roots` allows to dynamically select root objects out of the objects that passed informer-level filtering.
+
+`json_path` allows to select parts of an object to be returned to the client.
+
+#### `queries`
+
+`queries` is a set of queries to select which groups+versions+resources to watch.
 Required field, must have at least one element in the array.
 Agentk gets the list of all groups and resources Kubernetes supports via the discovery API.
-It then evaluates each one using the matching rules.
-Rules are evaluated in the provided order, from the first to last one in the array.
+It then evaluates each one using the queries.
+Queries are evaluated in the provided order, from the first to last one in the array.
 First one that matches is selected for a particular group+version+resource.
 Subresources (e.g. `deployments/scale`) are never evaluated.
 
-Possible matching rules and their effect:
+`exclude` queries exclude the matched group+version+resource from further consideration.
 
-- `includeGroup` matches and includes all resources in that group. Version selection is described below.
-- `includeGroupVersion` matches and includes all resources of a particular version in that group.
-- `includeGroupVersionResource` matches and includes a particular group+version+resource.
-- `excludeGroup` matches all excludes all resources of all versions in that group.
-- `excludeGroupVersion` matches and excludes all resources of a particular version in that group.
-- `excludeGroupVersionResource` matches and excludes a particular group+version+resource.
-- `includeAll` matches and includes everything.
-- `excludeAll` matches and excludes everything. This rule is implicitly added as the last rule.
+`include` queries add the matched group+version+resource to the list of group+version+resource to watch.
+Subject to version selection to pick a single version for each group+resource if multiple matched.
 
-`includeGroup`, `includeGroupVersion`, and `includeAll` are provided so that the API supports retrieving unknown
-resources and/or retrieving resources without having to explicitly list them one by one.
+`include.resource_selector_expression` and `exclude.resource_selector_expression` are CEL expressions.
+Query is a match if the expression evaluates to boolean `true`.
+The expression must return a boolean. The following variables are available:
 
-#### Version selection
+- `group` group of group+version+resource.
+- `version` version of group+version+resource.
+- `resource` resource of group+version+resource.
+- `namespaced` scope of group+version+resource. Can be `bool` `true` or `false`.
+
+`include.object.*` allows to filter objects from the matched group+version+resource using label selectors,
+field selectors and a CEL expression in `object_selector_expression`.
+The expression must return a boolean.
+The following variables are available in `object_selector_expression`:
+
+- `obj` is the Kubernetes object being evaluated.
+- `group` group of the object.
+- `version` version of the object.
+- `resource` resource name of the object. E.g. `pods` for the `Pod` kind.
+- `namespace` namespace of the object.
+- `name` name of the object.
+- `labels` labels of the object.
+- `annotations` annotations of the object.
+
+`include.object.json_path` allows to select parts of an object to be returned to the client.
+
+#### `queries` - version selection
 
 Version is called "stable" if it matches the `^v\d+$` regex e.g. `v1`. Otherwise, it's called "unstable".
 
+Each group+version+resource is matched against the queries.
 At most one version of a group+resource is ever selected to be watched.
-Discovery returns groups+versions in some implementation-dependent order so there needs to be an ordering
-mechanism in this API to avoid any non-determinism.
-Hence, versions within a group are sorted in ascending natural order.
-This is only necessary to resolve non-determinism if the matching rules match multiple versions of the same
-group+resource in a sticky mode (see below).
 
-All resources in all versions in all groups are visited in a depth first traversal: group -> version -> resource.
-Each group+version+resource is matched against the matching rules.
-If a rule, that matches first, includes the group+version+resource, then it's selected to be watched.
+The newest stable version is selected.
+If there are no stable versions, the newest unstable version is selected.
+Versions are sorted using natural order e.g. `v2` comes before `v10`.
 
-Sticky version selection:
+#### `namespaces`
 
-`includeGroupVersion` and `includeGroupVersionResource` version selections are sticky - once a version for a
-group+resource is matched, that version will be used.
-Other versions of the same group+resource are not evaluated against rules.
+Allows to select namespaces to watch.
+There are two modes of operation:
 
-Non-sticky version selection:
+##### All namespaces
 
-If a group+version+resource is matched with `includeGroup` or `includeAll`, the version that is currently
-being evaluated is selected.
-This selection is not sticky.
-If later the same group+resource of a different version is evaluated and matches for inclusion,
-the version may be upgraded.
+- `namespaces.label_selector` sets the label selector to filter namespaces.
+  Optional field. No filtering is done if the field is an empty string or not specified.
+- `namespaces.field_selector` sets the field selector to filter namespaces.
+  Optional field. No filtering is done if the field is an empty string or not specified.
+- `namespaces.object_selector_expression` allows to provide a CEL expression to further filter namespaces to watch.
+  Optional field.
 
-Non-sticky version may be upgraded if:
+In this mode if no filtering is used, agent will establish cluster-wide watch for the selected group+version+resources.
 
-- Currently selected version is stable and new version is newer and is stable too.
-  This rule ensures that out of matched versions, the most recent stable version is selected.
-  E.g. `v1` -> `v2`.
-- Currently selected version is unstable and new version is newer (stable or unstable).
-  This rule ensures that out of matched versions, a newer version is selected.
-  E.g. `v1beta1` -> `v1` or `v1beta1` -> `v1beta2`.
-- Currently selected version is unstable and new version is stable (newer or older).
-  This rule ensures that out of matched versions, stable versions are preferred to unstable ones.
-  E.g. `v1beta1` -> `v1` or `v2beta1` -> `v1`.
+##### List of namespaces
+
+- `namespaces.names` is the list of namespaces to watch.
+  Should have at least one namespace name specified.
+- `namespaces.object_selector_expression` allows to provide a CEL expression to further filter namespaces to watch.
+  Optional field.
+
+#### `roots`
+
+Allows to select a subgraph of resources that are connected to the provided roots.
+Optional field.
+Root selection is additive.
+If no roots are specified, no root-based filtering is performed.
+Object is only made visible to the client if it has a direct or transitive inbound arc from a root.
+
+`roots.object_selector_expressions` is a array of CEL expressions that allow to select objects to be used as roots.
+It's an array to avoid huge expressions.
+If an expression returns `true`, an object is selected as a root.
+Each expression must evaluate to a boolean.
+Empty or not specified means no root-based filtering is required.
+The following variables are available in `roots.object_selector_expressions`:
+
+- `obj` is the Kubernetes object being evaluated.
+- `group` group of the object.
+- `version` version of the object.
+- `resource` resource name of the object. E.g. `pods` for the `Pod` kind.
+- `namespace` namespace of the object.
+- `name` name of the object.
+- `labels` labels of the object.
+- `annotations` annotations of the object.
 
 ### Response to client
 
@@ -318,7 +308,7 @@ Server will send WebSocket text messages with JSON of the following format:
 ```json
 {
   "actions": [],
-  "errors": []
+  "warnings": []
 }
 ```
 
@@ -327,20 +317,23 @@ Actions must be carried out in the order they appear in the array.
 There may be lots and lots of actions, so short field names are used to save bandwidth and reduce loading times.
 Possible actions are listed below.
 
-`errors` may contain zero or more error objects.
-This field contains non-terminal errors.
+`warnings` may contain zero or more warning objects.
+This field contains non-terminal errors i.e. warnings.
 
-#### Errors
+#### Warnings
 
-An error object has these fields:
+A warning object has these fields:
 
-- `type`. One of the predefined types of errors. This can be used to programmatically understand what happened.
-- `message`. A free-form message to show to the human user.
-- `attributes`. A `type`-specific set of attributes to programmatically understand what happened.
+- `t`. One of the predefined types of warnings. This can be used to programmatically understand what happened.
+- `m`. A free-form message to show to the human user.
+- `a`. A type-specific set of attributes to programmatically understand what happened.
 
-Known error `type` constants:
+Known warning type (`t`) constants:
 
-- `INFORMER_SYNC_FAILED`. Happens when an informer fails to sync withing a timeout.
+- `INFORMER_SYNC_FAILED`. Happens when an informer fails to sync within a timeout.
+- `DISCOVERY_FAILED`. Happens when discovery API failed to return a full response.
+- `NAMESPACE_LIST_FAILED`. Happens when namespace retrieval or processing failed.
+- `OBJECT_PROCESSING_FAILED`. Happens when object retrieval or processing failed.
 
 Attributes for `INFORMER_SYNC_FAILED`:
 
@@ -353,9 +346,9 @@ Example:
 
 ```json
 {
-  "type": "INFORMER_SYNC_FAILED",
-  "message": "Failed to sync informer for apps/v1/deployments in myns in 30 seconds. Check agent's log, agent's permissions",
-  "attributes": {
+  "t": "INFORMER_SYNC_FAILED",
+  "m": "Failed to sync informer for apps/v1/deployments in myns in 30 seconds. Check agent's log, agent's permissions",
+  "a": {
     "g": "apps",
     "v": "v1",
     "r": "deployments",
@@ -364,22 +357,37 @@ Example:
 }
 ```
 
-#### Set a vertex in the graph
+Attributes for `DISCOVERY_FAILED`: N/A
 
-This action is used to add or update a vertex in the graph.
+Attributes for `NAMESPACE_LIST_FAILED`:
 
-- `svx` stands for "set vertex".
+- `ns` is the namespace.
+
+Attributes for `OBJECT_PROCESSING_FAILED`:
+
 - `g` is the group.
 - `v` is the version.
 - `r` is the resource.
 - `ns` is the namespace. Omitted when empty i.e. for cluster-scoped resources.
 - `n` is the name.
+
+#### Set a vertex in the graph
+
+This action is used to add or update a vertex in the graph.
+
+- `svx` stands for "set vertex".
+- `vx` stands for "vertex".
+  - `g` is the group.
+  - `v` is the version.
+  - `r` is the resource.
+  - `ns` is the namespace. Omitted when empty i.e. for cluster-scoped resources.
+  - `n` is the name.
 - `o` is the contents of the resource.
   Only set if `j` is not set.
 - `j` is the contents of the resource filtered by JSON path.
   `j` is an array because JSON path may select multiple nodes from the resource's JSON representation.
-  May be an empty array if JSON path didn't select anything.
-  Only set if `jsonPath` was provided in the matched rule that included the resource.
+  It may be an empty array if JSON path didn't select anything.
+  Only set if `json_path` was provided in the matched rule that included the resource.
 
 At most one of `o` or `j` is set, never both.
 None is set if both are empty (empty object/array).
@@ -388,34 +396,39 @@ None is set if both are empty (empty object/array).
 ```json
 {
   "svx": {
-    "g": "apps",
-    "v": "v1",
-    "r": "deployments",
-    "ns": "myns",
-    "n": "my_deployment",
+    "vx": {
+      "g": "apps",
+      "v": "v1",
+      "r": "deployments",
+      "ns": "myns",
+      "n": "my_deployment"
+    },
     "o": {},
     "j": []
   }
 }
 ```
 
-#### Remove a vertex from the graph
+#### Delete a vertex from the graph
 
-- `rvx` stands for "remove vertex".
-- `g` is the group.
-- `v` is the version.
-- `r` is the resource.
-- `ns` is the namespace. Omitted when empty i.e. for cluster-scoped resources.
-- `n` is the name.
+- `dvx` stands for "delete vertex".
+- `vx` stands for "vertex".
+  - `g` is the group.
+  - `v` is the version.
+  - `r` is the resource.
+  - `ns` is the namespace. Omitted when empty i.e. for cluster-scoped resources.
+  - `n` is the name.
 
 ```json
 {
-  "rvx": {
-    "g": "apps",
-    "v": "v1",
-    "r": "deployments",
-    "ns": "myns",
-    "n": "my_deployment"
+  "dvx": {
+    "vx": {
+      "g": "apps",
+      "v": "v1",
+      "r": "deployments",
+      "ns": "myns",
+      "n": "my_deployment"
+    }
   }
 }
 ```
@@ -444,6 +457,7 @@ Known attributes:
 
 - For owner reference arcs (i.e. `t=or`):
   - `c` marks an owner reference as a controller reference. It's only set when it's `true`.
+  - `b` marks an owner reference as blocking the deletion. It's only set when it's `true`.
 
 Label selector arc example:
 
@@ -496,9 +510,9 @@ Owner reference arc example:
 }
 ```
 
-#### Remove an arc from the graph
+#### Delete an arc from the graph
 
-- `rarc` stands for "remove arc".
+- `darc` stands for "delete arc".
 - `s` is the object defining the "source" vertex.
   - `g` is the group.
   - `v` is the version.
@@ -515,7 +529,7 @@ Owner reference arc example:
 
 ```json
 {
-  "rarc": {
+  "darc": {
     "s": {
       "g": "",
       "v": "v1",
@@ -537,11 +551,8 @@ Owner reference arc example:
 
 ### Error responses to client
 
-kas returns an error if it cannot find an agent supporting the new functionality.
-UI can then show a messages, asking to update the agent.
-
-agentk returns an error if it cannot get an informer to sync within a time interval (e.g. 30 seconds).
-kas propagates that error to the caller.
+- kas returns an error if it cannot find an agent supporting the new functionality.
+  UI can then show a messages, asking to update the agent.
 
 ### kas to agentk API
 
@@ -556,21 +567,21 @@ message Action {
   // Graph actions.
 }
 
-message Error {
+message Warning {
   // Details.
 }
 
-message StreamGraphRequest {
+message WatchGraphRequest {
   // The parsed request that comes from the client.
 }
 
-message StreamGraphResponse {
+message WatchGraphResponse {
   repeated Action actions = 1;
-  repeated Error errors = 2;
+  repeated Warning warnings = 2;
 }
 
 service KubernetesApi {
-  rpc StreamGraph (StreamGraphRequest) returns (stream StreamGraphResponse) {
+  rpc WatchGraph(WatchGraphRequest) returns (stream WatchGraphResponse) {
   }
 }
 ```

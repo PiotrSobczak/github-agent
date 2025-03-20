@@ -22,6 +22,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	KubernetesApi_MakeRequest_FullMethodName = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/MakeRequest"
+	KubernetesApi_WatchGraph_FullMethodName  = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/WatchGraph"
 )
 
 // KubernetesApiClient is the client API for KubernetesApi service.
@@ -29,6 +30,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type KubernetesApiClient interface {
 	MakeRequest(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse], error)
+	WatchGraph(ctx context.Context, in *WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchGraphResponse], error)
 }
 
 type kubernetesApiClient struct {
@@ -52,11 +54,31 @@ func (c *kubernetesApiClient) MakeRequest(ctx context.Context, opts ...grpc.Call
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type KubernetesApi_MakeRequestClient = grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse]
 
+func (c *kubernetesApiClient) WatchGraph(ctx context.Context, in *WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchGraphResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &KubernetesApi_ServiceDesc.Streams[1], KubernetesApi_WatchGraph_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchGraphRequest, WatchGraphResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KubernetesApi_WatchGraphClient = grpc.ServerStreamingClient[WatchGraphResponse]
+
 // KubernetesApiServer is the server API for KubernetesApi service.
 // All implementations must embed UnimplementedKubernetesApiServer
 // for forward compatibility.
 type KubernetesApiServer interface {
 	MakeRequest(grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error
+	WatchGraph(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error
 	mustEmbedUnimplementedKubernetesApiServer()
 }
 
@@ -69,6 +91,9 @@ type UnimplementedKubernetesApiServer struct{}
 
 func (UnimplementedKubernetesApiServer) MakeRequest(grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error {
 	return status.Errorf(codes.Unimplemented, "method MakeRequest not implemented")
+}
+func (UnimplementedKubernetesApiServer) WatchGraph(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method WatchGraph not implemented")
 }
 func (UnimplementedKubernetesApiServer) mustEmbedUnimplementedKubernetesApiServer() {}
 func (UnimplementedKubernetesApiServer) testEmbeddedByValue()                       {}
@@ -98,6 +123,17 @@ func _KubernetesApi_MakeRequest_Handler(srv interface{}, stream grpc.ServerStrea
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type KubernetesApi_MakeRequestServer = grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]
 
+func _KubernetesApi_WatchGraph_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchGraphRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(KubernetesApiServer).WatchGraph(m, &grpc.GenericServerStream[WatchGraphRequest, WatchGraphResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KubernetesApi_WatchGraphServer = grpc.ServerStreamingServer[WatchGraphResponse]
+
 // KubernetesApi_ServiceDesc is the grpc.ServiceDesc for KubernetesApi service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -111,6 +147,11 @@ var KubernetesApi_ServiceDesc = grpc.ServiceDesc{
 			Handler:       _KubernetesApi_MakeRequest_Handler,
 			ServerStreams: true,
 			ClientStreams: true,
+		},
+		{
+			StreamName:    "WatchGraph",
+			Handler:       _KubernetesApi_WatchGraph_Handler,
+			ServerStreams: true,
 		},
 	},
 	Metadata: "internal/module/kubernetes_api/rpc/rpc.proto",

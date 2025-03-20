@@ -1,0 +1,124 @@
+package watch_graph //nolint:stylecheck
+
+// VID is vertex ID
+// VD is vertex data
+// AT is arc type
+// AD is arc data
+
+type ArcToID[VID, AT comparable] struct {
+	To      VID
+	ArcType AT
+}
+
+// arcSet is a set of arcs.
+type arcSet[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
+
+type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
+	IsVertexDataEqual func(a, b VD) bool
+	IsArcDataEqual    func(a, b AD) bool
+
+	OnSetVertex    func(VID, VD)
+	OnDeleteVertex func(VID)
+	OnSetArc       func(from VID, to ArcToID[VID, AT], data AD)
+	OnDeleteArc    func(from VID, to ArcToID[VID, AT])
+}
+
+type ObjectGraph[VID, AT comparable, VD, AD any] struct {
+	opts ObjectGraphOpts[VID, AT, VD, AD]
+
+	id2vertex map[VID]VD
+	id2arcSet map[VID]arcSet[VID, AT, AD]
+}
+
+func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT, VD, AD]) *ObjectGraph[VID, AT, VD, AD] {
+	return &ObjectGraph[VID, AT, VD, AD]{
+		opts:      opts,
+		id2vertex: map[VID]VD{},
+		id2arcSet: map[VID]arcSet[VID, AT, AD]{},
+	}
+}
+
+// SetVertex sets a vertex in the graph declaratively:
+// - replaces the existing vertex or adds a new one with the specified VID.
+// - replaces all outbound arcs of that vertex with the provided arcs.
+// arcs may be nil.
+func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID, AT, AD]) {
+	vOldData, isSet := g.id2vertex[vid]
+	if isSet { // vertex exists
+		// 1. Check if data is equal
+		if g.opts.IsVertexDataEqual(vOldData, vd) {
+			// Nothing to update, same data
+		} else {
+			// Update vertex data
+			g.id2vertex[vid] = vd
+			g.opts.OnSetVertex(vid, vd)
+		}
+		// 2. Delete arcs that are no longer in the set
+		arcSetForVertex := g.id2arcSet[vid] // may be nil
+		for aid := range arcSetForVertex {
+			if _, ok := arcs[aid]; ok {
+				// Arc is still in the set
+			} else {
+				// Arc is not in the new set, delete
+				delete(arcSetForVertex, aid)
+				g.opts.OnDeleteArc(vid, aid)
+			}
+		}
+		// 3. Add new arcs
+		for aid, aData := range arcs {
+			existingArcData, ok := arcSetForVertex[aid]
+			if ok {
+				// Arc exists, let's check the data
+				if g.opts.IsArcDataEqual(existingArcData, aData) {
+					// Data is equal, nothing to do.
+				} else {
+					// Data is not equal, arc must be updated.
+					arcSetForVertex[aid] = aData
+					g.opts.OnSetArc(vid, aid, aData)
+				}
+			} else {
+				// Arc does not exist, add
+				if arcSetForVertex == nil { // ensure not nil.
+					arcSetForVertex = arcSet[VID, AT, AD]{}
+					g.id2arcSet[vid] = arcSetForVertex
+				}
+				arcSetForVertex[aid] = aData
+				g.opts.OnSetArc(vid, aid, aData)
+			}
+		}
+	} else {
+		// Vertex does not exist
+		// 1. Set vertex
+		g.id2vertex[vid] = vd
+		g.opts.OnSetVertex(vid, vd)
+		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
+			g.id2arcSet[vid] = arcs
+		}
+		// 2. Set arcs after vertex
+		for aid, aData := range arcs {
+			g.opts.OnSetArc(vid, aid, aData)
+		}
+	}
+}
+
+// DeleteVertex deletes the vertex with the specified VID.
+// All outbound arcs are also deleted.
+func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
+	// 0. Check if vertex exists
+	if _, ok := g.id2vertex[vid]; !ok {
+		// Does not exist, exit early
+		return
+	}
+
+	// 1. Delete arcs first to avoid disconnected arcs
+	arcSetForVertex := g.id2arcSet[vid] // may be nil
+	delete(g.id2arcSet, vid)
+
+	for aid := range arcSetForVertex {
+		g.opts.OnDeleteArc(vid, aid)
+	}
+
+	// 2. Delete vertex
+	delete(g.id2vertex, vid)
+	g.opts.OnDeleteVertex(vid)
+}

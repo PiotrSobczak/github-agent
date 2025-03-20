@@ -1,17 +1,25 @@
 package fieldz
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 const (
 	AgentIDFieldName         = "agent_id"
 	LastConnectedAtFieldName = "recently_connected_at"
 	SecondsAgoFieldName      = "seconds_ago"
+	AttributesFieldName      = "attrs"
 )
 
 // Field represents a single key value pair for logging and error tracking purposes.
 type Field struct {
 	Key   string
 	Value any
+}
+
+func (f *Field) IsEmpty() bool {
+	return f.Key == "" && f.Value == nil
 }
 
 func New(key string, value any) Field {
@@ -21,6 +29,9 @@ func New(key string, value any) Field {
 func ToMap(fields []Field) map[string]any {
 	m := make(map[string]any, len(fields))
 	for _, field := range fields {
+		if field.IsEmpty() {
+			continue
+		}
 		m[field.Key] = field.Value
 	}
 	return m
@@ -36,4 +47,18 @@ func LastConnectedAt(timestamp time.Time) Field {
 
 func SecondsAgo(duration time.Duration) Field {
 	return Field{Key: SecondsAgoFieldName, Value: duration}
+}
+
+func Attributes(attrs map[string]any) Field {
+	if len(attrs) == 0 {
+		return Field{}
+	}
+	var dataStr string
+	data, err := json.Marshal(attrs)
+	if err != nil {
+		dataStr = err.Error()
+	} else {
+		dataStr = string(data)
+	}
+	return Field{Key: AttributesFieldName, Value: dataStr}
 }

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net"
 	"os"
+	"slices"
 
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
@@ -47,10 +48,9 @@ const (
 
 	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
 
-	webSocketTokenFeatureFlagEnvVarName = "KAS_FF_WEBSOCKET_TOKEN_ENABLED" //nolint:gosec
-	requestsTotalCounterName            = "k8s_api_proxy_requests_total"
-	requestsSuccessCounterName          = "k8s_api_proxy_requests_success"
-	requestsErrorCounterName            = "k8s_api_proxy_requests_error"
+	requestsTotalCounterName   = "k8s_api_proxy_requests_total"
+	requestsSuccessCounterName = "k8s_api_proxy_requests_success"
+	requestsErrorCounterName   = "k8s_api_proxy_requests_error"
 )
 
 type Factory struct {
@@ -107,7 +107,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 
 	var wst *webSocketToken
-	if os.Getenv(webSocketTokenFeatureFlagEnvVarName) == "true" {
+	if isFeatureFlagEnabled(kubernetes_api.WebSocketTokenFeatureFlagEnvVarName) {
 		// Kubernetes API proxy secret
 		if f.WebSocketTokenJWTSecretFile == nil {
 			return nil, errors.New("WebSocket Token feature flag is enabled but no secret file provided")
@@ -147,6 +147,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
+	graphAPIEnabled := isFeatureFlagEnabled(kubernetes_api.GraphAPIFeatureFlagEnvVarName)
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -155,6 +156,10 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
 				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
 					MakeRequest(ctx, grpc.WaitForReady(true))
+			},
+			watchGraph: func(ctx context.Context, agentID int64, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
+				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
+					WatchGraph(ctx, r, grpc.WaitForReady(true))
 			},
 			gitLabClient:      config.GitLabClient,
 			allowedOriginURLs: allowedOriginURLs,
@@ -218,11 +223,19 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			shutdownGracePeriod:        listenCfg.ShutdownGracePeriod.AsDuration(),
 			gitlabReleasesList:         config.GitLabReleasesList,
 			httpServerTracing:          config.HTTPServerTracing,
+			graphAPIEnabled:            graphAPIEnabled,
 			webSocketToken:             wst,
 		},
 		listener: listener,
 	}
-	config.RegisterAgentAPI(&rpc.KubernetesApi_ServiceDesc)
+	sd := rpc.KubernetesApi_ServiceDesc
+	if !graphAPIEnabled {
+		// Filter out the RPC from descriptor
+		sd.Streams = slices.DeleteFunc(slices.Clone(sd.Streams), func(streamDesc grpc.StreamDesc) bool {
+			return streamDesc.StreamName == "WatchGraph"
+		})
+	}
+	config.RegisterAgentAPI(&sd)
 	return m, nil
 }
 
@@ -251,4 +264,8 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
 		return redisKeyPrefix + ":auth_proxy_user_errs:" + tokenHashStr
 	}
+}
+
+func isFeatureFlagEnabled(ffName string) bool {
+	return os.Getenv(ffName) == "true"
 }

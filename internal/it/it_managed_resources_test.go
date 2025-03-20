@@ -125,7 +125,7 @@ func (s *integrationSuite) TestManagedResources() {
 		s.assertObjectsDoNotExist(envResp.Objects...)
 	})
 	s.Run("Ensure multiple overlapping environments, delete", func() {
-		s.createNS("my-fixed-ns") // matches the object namespace in the template
+		s.createNS("my-fixed-ns", "l1") // matches the object namespace in the template
 
 		info1 := templatingInfo()
 		envResp1 := s.renderAndEnsure(c, info1)

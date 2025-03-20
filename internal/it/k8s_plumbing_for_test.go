@@ -64,14 +64,18 @@ func (s *integrationSuite) slurpPodLogs(prefix string, resp rest.ResponseWrapper
 	})
 }
 
-func (s *integrationSuite) createNS(ns string) {
-	_, err := s.k8s.CoreV1().Namespaces().Create(s.ctx, &corev1.Namespace{
+func (s *integrationSuite) createNS(name, label string) *corev1.Namespace {
+	ns, err := s.k8s.CoreV1().Namespaces().Create(s.ctx, &corev1.Namespace{
 		ObjectMeta: metav1.ObjectMeta{
-			Name: ns,
+			Name: name,
+			Labels: map[string]string{
+				"ls": label,
+			},
 		},
 	}, metav1.CreateOptions{})
 	s.Require().NoError(err)
-	s.T().Log("Created Namespace:", ns)
+	s.T().Log("Created Namespace:", name)
+	return ns
 }
 
 func (s *integrationSuite) deleteNS(ns string) {
