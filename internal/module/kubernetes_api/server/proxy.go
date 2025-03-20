@@ -36,6 +36,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/vendored/k8s.io/apiserver/pkg/endpoints/handlers/negotiation"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
@@ -64,9 +65,31 @@ const (
 
 	// See https://fetch.spec.whatwg.org/#x-content-type-options-header
 	xContentTypeOptionsNoSniff = "nosniff"
+
+	errorTypeMetricAttributeName = "error_type"
+	// only use for trusted status code
+	statusCodeMetricAttributeName = "status_code"
+	// use in proxy responses for untrusted status codes to avoid explosion of cardinality.
+	statusCodeClassMetricAttributeName = "status_code_class"
 )
 
 var (
+	errorTypeAbortMetricOptions                 = []otelmetric.AddOption{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(errorTypeMetricAttributeName, "abort")))}
+	errorTypeWatchAggregatorAcceptMetricOptions = []otelmetric.AddOption{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(errorTypeMetricAttributeName, "watch_aggregator_accept")))}
+	errorTypeProxyMetricAttr                    = attribute.String(errorTypeMetricAttributeName, "proxy")
+	errorTypeURLPathPrefixMetricAttr            = attribute.String(errorTypeMetricAttributeName, "url_path_prefix")
+	errorTypeAuthenticationMetricAttr           = attribute.String(errorTypeMetricAttributeName, "authentication")
+	errorTypeWebSocketTokenMetricAttr           = attribute.String(errorTypeMetricAttributeName, "websocket_token_generation")
+
+	statusCodeClassInvalidMetricOptions = []otelmetric.AddOption{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "invalid")))}
+	statusCodeClassMetricOptions        = [][]otelmetric.AddOption{
+		{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "1xx")))},
+		{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "2xx")))},
+		{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "3xx")))},
+		{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "4xx")))},
+		{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(statusCodeClassMetricAttributeName, "5xx")))},
+	}
+
 	code2reason = map[int32]metav1.StatusReason{
 		// 4xx
 		http.StatusBadRequest:            metav1.StatusReasonBadRequest,
@@ -119,32 +142,35 @@ type webSocketTokenResponse struct {
 }
 
 type kubernetesAPIProxy struct {
-	log                      *slog.Logger
-	api                      modserver.API
-	makeRequest              func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
-	gitLabClient             gitlab.ClientInterface
-	allowedOriginURLs        []string
-	allowedAgentsCache       *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
-	authorizeProxyUserCache  *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
-	requestCounter           usage_metrics.Counter
-	ciAccessRequestCounter   usage_metrics.Counter
-	ciAccessAgentsCounter    usage_metrics.UniqueCounter
-	ciAccessEventTracker     event_tracker.EventsInterface
-	userAccessRequestCounter usage_metrics.Counter
-	userAccessAgentsCounter  usage_metrics.UniqueCounter
-	userAccessEventTracker   event_tracker.EventsInterface
-	patAccessRequestCounter  usage_metrics.Counter
-	patAccessAgentsCounter   usage_metrics.UniqueCounter
-	patAccessEventTracker    event_tracker.EventsInterface
-	responseSerializer       runtime.NegotiatedSerializer
-	traceProvider            trace.TracerProvider
-	tracePropagator          propagation.TextMapPropagator
-	meterProvider            otelmetric.MeterProvider
-	validator                protovalidate.Validator
-	aggregatedWatchCounter   otelmetric.Int64UpDownCounter
-	serverName               string
-	serverVersion            version.Version
-	serverVia                string
+	log                        *slog.Logger
+	api                        modserver.API
+	makeRequest                func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
+	gitLabClient               gitlab.ClientInterface
+	allowedOriginURLs          []string
+	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
+	authorizeProxyUserCache    *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
+	utRequestCounter           usage_metrics.Counter
+	utCIAccessRequestCounter   usage_metrics.Counter
+	utCIAccessAgentsCounter    usage_metrics.UniqueCounter
+	utCIAccessEventTracker     event_tracker.EventsInterface
+	utUserAccessRequestCounter usage_metrics.Counter
+	utUserAccessAgentsCounter  usage_metrics.UniqueCounter
+	utUserAccessEventTracker   event_tracker.EventsInterface
+	utPatAccessRequestCounter  usage_metrics.Counter
+	utPatAccessAgentsCounter   usage_metrics.UniqueCounter
+	utPatAccessEventTracker    event_tracker.EventsInterface
+	requestsTotalCounter       otelmetric.Int64Counter
+	requestsSuccessCounter     otelmetric.Int64Counter
+	requestsErrorCounter       otelmetric.Int64Counter
+	responseSerializer         runtime.NegotiatedSerializer
+	traceProvider              trace.TracerProvider
+	tracePropagator            propagation.TextMapPropagator
+	meterProvider              otelmetric.MeterProvider
+	validator                  protovalidate.Validator
+	aggregatedWatchCounter     otelmetric.Int64UpDownCounter
+	serverName                 string
+	serverVersion              version.Version
+	serverVia                  string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
 	urlPathPrefix       string
 	listenerGracePeriod time.Duration
@@ -217,12 +243,14 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	}
 
 	ctx := r.Context()
-	log := p.log.With(logz.TraceIDFromContext(ctx)) //nolint:contextcheck
+	// count the request to the total number of requests, we don't want to count pre-flight requests.
+	p.requestsTotalCounter.Add(context.Background(), 1) //nolint:contextcheck
+	log := p.log.With(logz.TraceIDFromContext(ctx))     //nolint:contextcheck
 
 	if !strings.HasPrefix(r.URL.Path, p.urlPathPrefix) {
 		msg := "Bad request: URL does not start with expected prefix"
 		log.Debug(msg, logz.URLPath(r.URL.Path), logz.URLPathPrefix(p.urlPathPrefix))
-		p.writeErrorResponse(log, modshared.NoAgentID, w, r)(&grpctool.ErrResp{ //nolint:contextcheck
+		p.writeErrorResponse(log, modshared.NoAgentID, w, r, errorTypeURLPathPrefixMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
 			StatusCode: http.StatusBadRequest,
 			Msg:        msg,
 		})
@@ -239,7 +267,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 		if eResp.StatusCode == http.StatusUnauthorized {
 			header[httpz.GitlabUnauthorizedHeader] = []string{"true"}
 		}
-		p.writeErrorResponse(log, agentID, w, r)(eResp) //nolint:contextcheck
+		p.writeErrorResponse(log, agentID, w, r, errorTypeAuthenticationMetricAttr)(eResp) //nolint:contextcheck
 		return
 	}
 
@@ -251,8 +279,8 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 			url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
 			token, err := p.webSocketToken.generate(url, agentID, userID, impConfig)
 			if err != nil {
-				p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err) //nolint:contextcheck
-				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{                      //nolint:contextcheck
+				p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err)               //nolint:contextcheck
+				p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
 					StatusCode: http.StatusInternalServerError,
 					Msg:        "Failed to generate WebSocket token",
 				})
@@ -262,7 +290,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 			header[httpz.ContentTypeHeader] = []string{"application/json"}
 			b, err := json.Marshal(webSocketTokenResponse{Token: token})
 			if err != nil {
-				p.writeErrorResponse(log, agentID, w, r)(&grpctool.ErrResp{ //nolint:contextcheck
+				p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
 					StatusCode: http.StatusInternalServerError,
 					Msg:        "Failed to marshal WebSocket token response",
 					Err:        err,
@@ -304,6 +332,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 
 	abort := p.proxyRequest(log, agentID, impConfig, creds, w, r) //nolint:contextcheck
 	if abort {
+		p.requestsErrorCounter.Add(context.Background(), 1, errorTypeAbortMetricOptions...) //nolint:contextcheck
 		// we need to use panic here for proper status code handling.
 		panic(http.ErrAbortHandler)
 	}
@@ -320,7 +349,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 
 func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig,
 	creds any, w http.ResponseWriter, r *http.Request) bool {
-	p.requestCounter.Inc() // Count only authenticated and authorized requests
+	p.utRequestCounter.Inc() // Count only authenticated and authorized requests
 
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
 		HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
@@ -352,8 +381,11 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 		NewClient: func(ctx context.Context) (grpctool.HTTPRequestClient, error) {
 			return p.makeRequest(ctx, agentID)
 		},
-		WriteErrorResponse: p.writeErrorResponse(log, agentID, w, r),
+		WriteErrorResponse: p.writeErrorResponse(log, agentID, w, r, errorTypeProxyMetricAttr),
 		MergeHeaders:       p.mergeProxiedResponseHeaders,
+		TrackResponse: func(statusCode int) {
+			p.requestsSuccessCounter.Add(context.Background(), 1, resolveStatusCodeClassMetricOptions(statusCode)...)
+		},
 	}
 	return http2grpc.Pipe(w, r, impConfig2extra(impConfig))
 }
@@ -363,8 +395,15 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 		log,
 		p.api,
 		p.validator,
-		func() (watch_aggregator.WebSocketInterface, error) {
-			return watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
+		func() (watch_aggregator.WebSocketInterface, error) { //nolint:contextcheck
+			wsi, err := watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
+			if err != nil {
+				p.requestsErrorCounter.Add(context.Background(), 1, errorTypeWatchAggregatorAcceptMetricOptions...)
+				return wsi, err
+			}
+
+			p.requestsSuccessCounter.Add(context.Background(), 1, resolveStatusCodeClassMetricOptions(http.StatusSwitchingProtocols)...)
+			return wsi, err
 		},
 		&grpctool.HTTPRoundTripperToOutboundGRPC{
 			HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
@@ -453,9 +492,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for `ci_access` requests using the CI tunnel
-		p.ciAccessRequestCounter.Inc()
-		p.ciAccessAgentsCounter.Add(agentID)
-		p.ciAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
+		p.utCIAccessRequestCounter.Inc()
+		p.utCIAccessAgentsCounter.Add(agentID)
+		p.utCIAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
 	case sessionCookieAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "session_cookie", c.encryptedPublicSessionID, c.csrfToken)
 		if eResp != nil {
@@ -474,9 +513,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for `user_access` requests using the CI tunnel
-		p.userAccessRequestCounter.Inc()
-		p.userAccessAgentsCounter.Add(agentID)
-		p.userAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utUserAccessRequestCounter.Inc()
+		p.utUserAccessAgentsCounter.Add(agentID)
+		p.utUserAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentID, "personal_access_token", c.token, "")
 		if eResp != nil {
@@ -495,9 +534,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		}
 
 		// update usage metrics for PAT requests using the CI tunnel
-		p.patAccessRequestCounter.Inc()
-		p.patAccessAgentsCounter.Add(agentID)
-		p.patAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utPatAccessRequestCounter.Inc()
+		p.utPatAccessAgentsCounter.Add(agentID)
+		p.utPatAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case webSocketTokenAuthn:
 		impConfig = c.impConfig
 
@@ -634,10 +673,16 @@ func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound h
 	}
 }
 
-func (p *kubernetesAPIProxy) writeErrorResponse(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request) grpctool.WriteErrorResponse {
+func (p *kubernetesAPIProxy) writeErrorResponse(log *slog.Logger, agentID int64, w http.ResponseWriter, r *http.Request, errorTypeAttr attribute.KeyValue) grpctool.WriteErrorResponse {
 	return func(errResp *grpctool.ErrResp) {
-		_, info, err := negotiation.NegotiateOutputMediaType(r, p.responseSerializer, negotiation.DefaultEndpointRestrictions)
 		ctx := r.Context()
+		p.requestsErrorCounter.Add(context.Background(), 1, otelmetric.WithAttributeSet(attribute.NewSet(
+			errorTypeAttr,
+			// these status code are trusted and never taken from the downstream response
+			attribute.Int(statusCodeMetricAttributeName, int(errResp.StatusCode)),
+		)))
+
+		_, info, err := negotiation.NegotiateOutputMediaType(r, p.responseSerializer, negotiation.DefaultEndpointRestrictions)
 		if err != nil {
 			msg := "Failed to negotiate output media type"
 			log.Debug(msg, logz.Error(err))
@@ -1088,4 +1133,15 @@ func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*k
 		},
 	}
 	return extra
+}
+
+func resolveStatusCodeClassMetricOptions(statusCode int) []otelmetric.AddOption {
+	// See https://datatracker.ietf.org/doc/html/rfc9110#name-status-codes
+	if statusCode < 100 || statusCode > 599 {
+		return statusCodeClassInvalidMetricOptions
+
+	}
+	// Integer division by 100 to get the hundreds digit (1-5)
+	// which corresponds to the HTTP status code range
+	return statusCodeClassMetricOptions[(statusCode/100)-1]
 }

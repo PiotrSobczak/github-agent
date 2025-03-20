@@ -34,12 +34,14 @@ var (
 
 type MergeHeadersFunc func(outboundResponse, inboundResponse http.Header)
 type WriteErrorResponse func(*ErrResp)
+type TrackResponseFunc func(statusCode int)
 
 type InboundHTTPToOutboundGRPC struct {
 	HTTP2GRPC          HTTPToOutboundGRPC
 	NewClient          func(context.Context) (HTTPRequestClient, error)
 	WriteErrorResponse WriteErrorResponse
 	MergeHeaders       MergeHeadersFunc
+	TrackResponse      TrackResponseFunc
 }
 
 // Pipe pipes.
@@ -125,6 +127,7 @@ func (x *InboundHTTPToOutboundGRPC) pipeOutboundToInbound(outboundClient HTTPReq
 		outboundClient: outboundClient,
 		mergeHeaders:   x.MergeHeaders,
 		isUpgrade:      isUpgrade,
+		trackResponse:  x.TrackResponse,
 	}
 	eResp := x.HTTP2GRPC.PipeOutboundToInbound(outboundClient, wr) // keep it on a separate line as we are reading the fields below.
 	return wr.headerWritten, wr.responseStatusCode, eResp
@@ -221,6 +224,7 @@ type rw2rw struct {
 	w                  http.ResponseWriter
 	outboundClient     HTTPRequestClient
 	mergeHeaders       MergeHeadersFunc
+	trackResponse      TrackResponseFunc
 	responseStatusCode int32
 	isUpgrade          bool
 	headerWritten      bool
@@ -270,5 +274,6 @@ func (r *rw2rw) WriteHeader(statusCode int32, status string, header http.Header)
 	if statusCode >= 200 {
 		err = http.NewResponseController(r.w).Flush()
 	}
+	r.trackResponse(int(statusCode))
 	return successfulUpgrade, err
 }

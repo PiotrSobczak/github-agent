@@ -48,6 +48,9 @@ const (
 	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
 
 	webSocketTokenFeatureFlagEnvVarName = "KAS_FF_WEBSOCKET_TOKEN_ENABLED" //nolint:gosec
+	requestsTotalCounterName            = "k8s_api_proxy_requests_total"
+	requestsSuccessCounterName          = "k8s_api_proxy_requests_success"
+	requestsErrorCounterName            = "k8s_api_proxy_requests_error"
 )
 
 type Factory struct {
@@ -109,7 +112,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		if f.WebSocketTokenJWTSecretFile == nil {
 			return nil, errors.New("WebSocket Token feature flag is enabled but no secret file provided")
 		}
-		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile)
+		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile) //nolint:govet
 		if err != nil {
 			return nil, err
 		}
@@ -118,6 +121,30 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			jwtSigningMethod: jwttool.SigningMethodHS3_512,
 			jwtSecret:        webSocketTokenJWTSecret,
 		}
+	}
+
+	requestsTotalCounter, err := config.Meter.Int64Counter(
+		requestsTotalCounterName,
+		otelmetric.WithDescription("The total number of Kubernetes API proxy requests"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	requestsSuccessCounter, err := config.Meter.Int64Counter(
+		requestsSuccessCounterName,
+		otelmetric.WithDescription("The number of successful Kubernetes API proxy requests"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	requestsErrorCounter, err := config.Meter.Int64Counter(
+		requestsErrorCounterName,
+		otelmetric.WithDescription("The number of Kubernetes API proxy requests with errors"),
+	)
+	if err != nil {
+		return nil, err
 	}
 
 	m := &module{
@@ -164,31 +191,34 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 				tracer,
 				gapi.IsCacheableError,
 			),
-			requestCounter:           config.UsageTracker.RegisterCounter(k8sAPIRequestCountKnownMetric),
-			ciAccessRequestCounter:   config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaCIAccessMetricName),
-			ciAccessAgentsCounter:    config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaCIAccessMetricName),
-			ciAccessEventTracker:     config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaCIAccessEventName),
-			userAccessRequestCounter: config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaUserAccessMetricName),
-			userAccessAgentsCounter:  config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaUserAccessMetricName),
-			userAccessEventTracker:   config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaUserAccessEventName),
-			patAccessRequestCounter:  config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaPatAccessMetricName),
-			patAccessAgentsCounter:   config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaPatAccessMetricName),
-			patAccessEventTracker:    config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaPatAccessEventName),
-			responseSerializer:       serializer.NewCodecFactory(runtime.NewScheme()),
-			traceProvider:            config.TraceProvider,
-			tracePropagator:          config.TracePropagator,
-			meterProvider:            config.MeterProvider,
-			validator:                config.Validator,
-			aggregatedWatchCounter:   aggregatedWatchCounter,
-			serverName:               config.KASNameVersion,
-			serverVersion:            config.Version,
-			serverVia:                "gRPC/1.0 " + config.KASNameVersion,
-			urlPathPrefix:            k8sAPI.UrlPathPrefix,
-			listenerGracePeriod:      listenCfg.ListenGracePeriod.AsDuration(),
-			shutdownGracePeriod:      listenCfg.ShutdownGracePeriod.AsDuration(),
-			gitlabReleasesList:       config.GitLabReleasesList,
-			httpServerTracing:        config.HTTPServerTracing,
-			webSocketToken:           wst,
+			utRequestCounter:           config.UsageTracker.RegisterCounter(k8sAPIRequestCountKnownMetric),
+			utCIAccessRequestCounter:   config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaCIAccessMetricName),
+			utCIAccessAgentsCounter:    config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaCIAccessMetricName),
+			utCIAccessEventTracker:     config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaCIAccessEventName),
+			utUserAccessRequestCounter: config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaUserAccessMetricName),
+			utUserAccessAgentsCounter:  config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaUserAccessMetricName),
+			utUserAccessEventTracker:   config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaUserAccessEventName),
+			utPatAccessRequestCounter:  config.UsageTracker.RegisterCounter(k8sAPIProxyRequestsViaPatAccessMetricName),
+			utPatAccessAgentsCounter:   config.UsageTracker.RegisterUniqueCounter(k8sAPIProxyRequestsUniqueAgentsViaPatAccessMetricName),
+			utPatAccessEventTracker:    config.EventTracker.RegisterEvent(k8sAPIProxyRequestsUniqueUsersViaPatAccessEventName),
+			requestsTotalCounter:       requestsTotalCounter,
+			requestsSuccessCounter:     requestsSuccessCounter,
+			requestsErrorCounter:       requestsErrorCounter,
+			responseSerializer:         serializer.NewCodecFactory(runtime.NewScheme()),
+			traceProvider:              config.TraceProvider,
+			tracePropagator:            config.TracePropagator,
+			meterProvider:              config.MeterProvider,
+			validator:                  config.Validator,
+			aggregatedWatchCounter:     aggregatedWatchCounter,
+			serverName:                 config.KASNameVersion,
+			serverVersion:              config.Version,
+			serverVia:                  "gRPC/1.0 " + config.KASNameVersion,
+			urlPathPrefix:              k8sAPI.UrlPathPrefix,
+			listenerGracePeriod:        listenCfg.ListenGracePeriod.AsDuration(),
+			shutdownGracePeriod:        listenCfg.ShutdownGracePeriod.AsDuration(),
+			gitlabReleasesList:         config.GitLabReleasesList,
+			httpServerTracing:          config.HTTPServerTracing,
+			webSocketToken:             wst,
 		},
 		listener: listener,
 	}
