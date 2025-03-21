@@ -48,8 +48,8 @@ const (
 )
 
 var (
-	routingStatusSuccessAttrSet = attribute.NewSet(routingStatusAttributeName.String("success"))
-	routingStatusAbortedAttrSet = attribute.NewSet(routingStatusAttributeName.String("aborted"))
+	routingStatusSuccessMetricOpts = []otelmetric.RecordOption{otelmetric.WithAttributeSet(attribute.NewSet(routingStatusAttributeName.String("success")))}
+	routingStatusAbortedMetricOpts = []otelmetric.RecordOption{otelmetric.WithAttributeSet(attribute.NewSet(routingStatusAttributeName.String("aborted")))}
 )
 
 type AgentFinder interface {
@@ -167,7 +167,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 			p.routingDuration.Record( //nolint: contextcheck
 				context.Background(),
 				float64(p.clock.Since(startRouting))/float64(time.Second),
-				otelmetric.WithAttributeSet(routingStatusAbortedAttrSet),
+				routingStatusAbortedMetricOpts...,
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
@@ -212,7 +212,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 	p.routingDuration.Record( //nolint: contextcheck
 		context.Background(),
 		float64(p.clock.Since(startRouting))/float64(time.Second),
-		otelmetric.WithAttributeSet(routingStatusSuccessAttrSet),
+		routingStatusSuccessMetricOpts...,
 	)
 	span.SetStatus(otelcodes.Ok, "")
 	return rg, log, agentID, nil
