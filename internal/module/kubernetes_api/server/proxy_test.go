@@ -759,7 +759,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 		for _, tc := range testcases {
 			t.Run(fmt.Sprintf("%s-%s", atc.name, tc.name), func(t *testing.T) {
 				t.Parallel()
-				tc.auth = proto.Clone(tc.auth).(*gapi.AuthorizeProxyUserResponse) // clone to avoid data race
+				tc.auth = proto.CloneOf(tc.auth) // clone to avoid data race
 				tc.auth.Agent = &gapi.AuthorizedAgentForUser{
 					Id:            testhelpers.AgentID,
 					ConfigProject: &gapi.ConfigProject{Id: 5},
