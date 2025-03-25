@@ -643,6 +643,9 @@
                 },
                 "max_stopped_hours_before_termination": {
                     "type": "integer"
+                },
+                "shared_namespace": {
+                    "type": "string"
                 }
             },
             "additionalProperties": false,
