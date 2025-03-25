@@ -2379,6 +2379,7 @@ type RemoteDevelopmentCF struct {
 	DefaultRuntimeClass                   string                      `protobuf:"bytes,18,opt,name=default_runtime_class,proto3" json:"default_runtime_class,omitempty"`
 	MaxActiveHoursBeforeStop              *int32                      `protobuf:"varint,19,opt,name=max_active_hours_before_stop,proto3,oneof" json:"max_active_hours_before_stop,omitempty"`
 	MaxStoppedHoursBeforeTermination      *int32                      `protobuf:"varint,20,opt,name=max_stopped_hours_before_termination,proto3,oneof" json:"max_stopped_hours_before_termination,omitempty"`
+	SharedNamespace                       *string                     `protobuf:"bytes,21,opt,name=shared_namespace,proto3,oneof" json:"shared_namespace,omitempty"`
 	unknownFields                         protoimpl.UnknownFields
 	sizeCache                             protoimpl.SizeCache
 }
@@ -2537,6 +2538,13 @@ func (x *RemoteDevelopmentCF) GetMaxStoppedHoursBeforeTermination() int32 {
 		return *x.MaxStoppedHoursBeforeTermination
 	}
 	return 0
+}
+
+func (x *RemoteDevelopmentCF) GetSharedNamespace() string {
+	if x != nil && x.SharedNamespace != nil {
+		return *x.SharedNamespace
+	}
+	return ""
 }
 
 type FluxCF struct {
@@ -2771,7 +2779,7 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\b_enabled\"L\n" +
 	"\x18WorkspaceImagePullSecret\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
-	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\x96\x0e\n" +
+	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\xdc\x0e\n" +
 	"\x13RemoteDevelopmentCF\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1a\n" +
 	"\bdns_zone\x18\x02 \x01(\tR\bdns_zone\x12f\n" +
@@ -2791,7 +2799,8 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x1euse_kubernetes_user_namespaces\x18\x11 \x01(\bR\x1euse_kubernetes_user_namespaces\x124\n" +
 	"\x15default_runtime_class\x18\x12 \x01(\tR\x15default_runtime_class\x12G\n" +
 	"\x1cmax_active_hours_before_stop\x18\x13 \x01(\x05H\x04R\x1cmax_active_hours_before_stop\x88\x01\x01\x12W\n" +
-	"$max_stopped_hours_before_termination\x18\x14 \x01(\x05H\x05R$max_stopped_hours_before_termination\x88\x01\x01\x1a>\n" +
+	"$max_stopped_hours_before_termination\x18\x14 \x01(\x05H\x05R$max_stopped_hours_before_termination\x88\x01\x01\x12/\n" +
+	"\x10shared_namespace\x18\x15 \x01(\tH\x06R\x10shared_namespace\x88\x01\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
@@ -2803,7 +2812,8 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"%_default_max_hours_before_terminationB%\n" +
 	"#_max_hours_before_termination_limitB\x1f\n" +
 	"\x1d_max_active_hours_before_stopB'\n" +
-	"%_max_stopped_hours_before_terminationJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x15partial_sync_intervalR\x12full_sync_interval\"g\n" +
+	"%_max_stopped_hours_before_terminationB\x13\n" +
+	"\x11_shared_namespaceJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x15partial_sync_intervalR\x12full_sync_interval\"g\n" +
 	"\x06FluxCF\x122\n" +
 	"\x14webhook_receiver_url\x18\x01 \x01(\tR\x14webhook_receiver_url\x12\x1d\n" +
 	"\aenabled\x18\x02 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +

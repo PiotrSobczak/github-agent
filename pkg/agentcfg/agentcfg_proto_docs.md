@@ -478,6 +478,7 @@ Note that we use integers instead of duration fields for time values, to match t
 | default_runtime_class | [string](#string) |  |  |
 | max_active_hours_before_stop | [int32](#int32) | optional |  |
 | max_stopped_hours_before_termination | [int32](#int32) | optional |  |
+| shared_namespace | [string](#string) | optional |  |
 
 
 

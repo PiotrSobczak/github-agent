@@ -367,6 +367,7 @@ message RemoteDevelopmentCF {
   string default_runtime_class = 18 [json_name = "default_runtime_class"];
   optional int32 max_active_hours_before_stop = 19 [json_name = "max_active_hours_before_stop"];
   optional int32 max_stopped_hours_before_termination = 20 [json_name = "max_stopped_hours_before_termination"];
+  optional string shared_namespace = 21 [json_name = "shared_namespace"];
 }
 
 message FluxCF {
