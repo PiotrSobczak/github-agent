@@ -29,7 +29,7 @@ const (
 )
 
 func EventToDict(e *event.CloudEvent) (*starlark.Dict, error) {
-	eOuter := proto.Clone(e).(*event.CloudEvent)
+	eOuter := proto.CloneOf(e)
 	eOuter.Data = nil
 
 	eOuterVal, err := protoMessageToStarlarkValue(eOuter)

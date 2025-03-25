@@ -27,7 +27,7 @@ type module struct {
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
 	// Create a deep copy of agentMeta to prevent unexpected mutations
-	agentMeta := proto.Clone(m.AgentMeta).(*entity.AgentMeta)
+	agentMeta := proto.CloneOf(m.AgentMeta)
 
 	// Defer unregistration of this agent on shut down.
 	defer func() {
