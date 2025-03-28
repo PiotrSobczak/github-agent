@@ -162,16 +162,16 @@ sanity-check-version-file:
           exit 1
       fi
 
-golangci:
+golangci-lint:
+  extends:
+    - .use-ci-image
   stage: lint
   needs: []
-  image: golangci/golangci-lint:v1.64.5-alpine
   tags:
     - saas-linux-large-amd64
   script:
     # Write the code coverage report to gl-code-quality-report.json
     # and print linting issues to stdout in the format: path/to/file:line description
-    - apk --no-cache add jq
     - golangci-lint run --out-format code-climate | tee gl-code-quality-report.json | jq -r '.[] | "\(.location.path):\(.location.lines.begin) \(.description)"'
   artifacts:
     reports:
