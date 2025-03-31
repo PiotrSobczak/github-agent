@@ -14,6 +14,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/log"
 	"github.com/testcontainers/testcontainers-go/wait"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	agent_tracker_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc"
@@ -112,7 +113,7 @@ func (s *integrationSuite) startKAS(opts kasOptions) *kasHolder {
 				},
 			},
 		},
-		Logger:  testcontainers.TestLogger(s.T()),
+		Logger:  log.TestLogger(s.T()),
 		Started: true,
 	}
 	kasC, err := testcontainers.GenericContainer(s.ctx, req)

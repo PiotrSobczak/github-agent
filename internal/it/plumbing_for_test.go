@@ -16,6 +16,7 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/stretchr/testify/suite"
 	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/log"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
 	"github.com/testcontainers/testcontainers-go/modules/redis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
@@ -227,7 +228,7 @@ func (s *integrationSuite) startK3s(ctx context.Context) func() error {
 	return func() error {
 		var err error
 		s.k3sC, err = k3s.Run(ctx, imageK3s,
-			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
+			testcontainers.WithLogger(log.TestLogger(s.T())),
 			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
 				if k3sLog {
 					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
@@ -248,7 +249,7 @@ func (s *integrationSuite) startRedis(ctx context.Context) func() error {
 	return func() error {
 		var err error
 		s.redisC, err = redis.Run(ctx, imageRedis,
-			testcontainers.WithLogger(testcontainers.TestLogger(s.T())),
+			testcontainers.WithLogger(log.TestLogger(s.T())),
 			testcontainers.CustomizeRequestOption(func(req *testcontainers.GenericContainerRequest) error {
 				if redisLog {
 					req.LogConsumerCfg = &testcontainers.LogConsumerConfig{
@@ -295,7 +296,7 @@ func (s *integrationSuite) buildAgentC(ctx context.Context) func() error {
 				LogConsumerCfg: logCfg,
 			},
 			Started: false,
-			Logger:  testcontainers.TestLogger(s.T()),
+			Logger:  log.TestLogger(s.T()),
 			Reuse:   true,
 		})
 		return err
