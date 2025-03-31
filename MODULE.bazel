@@ -156,7 +156,7 @@ oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
 # nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian12
 oci.pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:b35229a3a6398fe8f86138c74c611e386f128c20378354fc5442811700d5600d",
+    digest = "sha256:c0f429e16b13e583da7e5a6ec20dd656d325d88e6819cafe0adb0828976529dc",
     image = "gcr.io/distroless/static-debian12",
     platforms = [
         "linux/amd64",
@@ -168,7 +168,7 @@ oci.pull(
 # debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian12
 oci.pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:e70398a6b01f7f50e25b9c1ef740247c3ff32f113e3427e6e43a983c3b96acf6",
+    digest = "sha256:76acc040228aed628435f9951e0bee94f99645efabcdf362e94a8c70ba422f99",
     image = "gcr.io/distroless/base-debian12",
     platforms = [
         "linux/amd64",
