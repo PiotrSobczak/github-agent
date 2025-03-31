@@ -5,28 +5,22 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_k8s"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
-	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	cmdtesting "k8s.io/kubectl/pkg/cmd/testing"
 	"sigs.k8s.io/cli-utils/pkg/common"
 	"sigs.k8s.io/cli-utils/pkg/inventory"
 )
 
 func setupK8sClient(t *testing.T) *K8sClient {
-	ctrl := gomock.NewController(t)
+	testFactory := cmdtesting.NewTestFactory()
+	t.Cleanup(testFactory.Cleanup)
 
-	mockFactory := mock_k8s.NewMockFactory(ctrl)
-	mockFactory.EXPECT().KubernetesClientSet().AnyTimes()
-	mockFactory.EXPECT().DynamicClient().AnyTimes()
-	mockFactory.EXPECT().ToRESTMapper().AnyTimes()
-	mockFactory.EXPECT().ToDiscoveryClient().AnyTimes()
-	mockFactory.EXPECT().ToRESTConfig().AnyTimes()
 	logger := testlogger.New(t)
-	k8sClient, err := New(logger, mockFactory)
+	k8sClient, err := New(logger, testFactory)
 	require.NoError(t, err, "Error during setup")
 
 	return k8sClient
