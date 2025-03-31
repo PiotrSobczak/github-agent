@@ -4,7 +4,6 @@ load("//build:proto.bzl", "go_proto_generate")
 
 go_proto_generate(
     src = "agentcfg.proto",
-    with_jsonschema_for = ["ConfigurationFile"],
     with_md_docs = True,
     deps = [
         "@protobuf//:duration_proto",

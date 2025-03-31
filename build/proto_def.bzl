@@ -40,21 +40,6 @@ ruby_grpc_compile = rule(
     toolchains = proto_compile_toolchains,
 )
 
-jsonschema_compile = rule(
-    implementation = proto_compile_impl,
-    attrs = dict(
-        proto_compile_attrs,
-        _plugins = attr.label_list(
-            providers = [ProtoPluginInfo],
-            default = [
-                Label("//build:protoc_gen_jsonschema_proto_plugin"),
-            ],
-            doc = "List of protoc plugins to apply",
-        ),
-    ),
-    toolchains = proto_compile_toolchains,
-)
-
 ruby_proto_compile = rule(
     implementation = proto_compile_impl,
     attrs = dict(

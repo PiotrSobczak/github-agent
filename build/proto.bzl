@@ -3,7 +3,7 @@ load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_proto//proto:defs.bzl", "proto_library")
 load("@rules_proto_grpc_doc//:defs.bzl", "doc_markdown_compile")
 load("@rules_proto_grpc_go//:defs.bzl", "go_proto_compile")
-load("//build:proto_def.bzl", "go_grpc_compile", "jsonschema_compile")
+load("//build:proto_def.bzl", "go_grpc_compile")
 
 def _common(src, deps):
     proto_library(
@@ -33,7 +33,7 @@ def _create_extract_target(extract_targets):
         visibility = ["//visibility:public"],
     )
 
-def go_proto_generate(src, deps = [], with_md_docs = False, with_jsonschema_for = None):
+def go_proto_generate(src, deps = [], with_md_docs = False):
     extract_targets = _common(src, deps)
 
     if with_md_docs:
@@ -43,24 +43,6 @@ def go_proto_generate(src, deps = [], with_md_docs = False, with_jsonschema_for 
             protos = [":proto"],
         )
         extract_targets[filename + ".md"] = ":" + filename
-
-    if with_jsonschema_for:
-        name = paths.split_extension(src)[0]
-        filename = name + "_schemas"
-        messages_opt = "messages=[" + "+".join(with_jsonschema_for) + "]"
-        jsonschema_compile(
-            name = filename,
-            options = {
-                str(Label("//build:protoc_gen_jsonschema_proto_plugin")): [
-                    messages_opt,
-                    "disallow_additional_properties",
-                    "enforce_oneof",
-                    "enums_as_strings_only",
-                ],
-            },
-            protos = [":proto"],
-        )
-        extract_targets[filename] = ":" + filename
 
     _create_extract_target(extract_targets)
 
