@@ -48,12 +48,6 @@ multirun(
 )
 
 proto_plugin(
-    name = "protoc_gen_jsonschema_proto_plugin",
-    output_directory = True,
-    tool = "@com_github_chrusty_protoc_gen_jsonschema//cmd/protoc-gen-jsonschema",
-)
-
-proto_plugin(
     name = "ruby_proto_plugin",
     exclusions = [
         "google/protobuf",
