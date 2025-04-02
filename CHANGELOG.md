@@ -12,6 +12,10 @@ No changes.
 
 - [Set X-Content-Type-Options header to nosniff in proxy](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9ad808e715a05aad20c2024d6edad36bd99eea73)
 
+## 17.9.5 (2025-04-02)
+
+No changes.
+
 ## 17.9.4 (2025-04-01)
 
 No changes.
