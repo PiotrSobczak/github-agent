@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"reflect"
+	"slices"
 	"sort"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
@@ -278,10 +279,5 @@ func intsToNumbers(oneof protoreflect.OneofDescriptor, ints []int32) ([]protoref
 }
 
 func isTransitionAllowed(to protoreflect.FieldNumber, allowed []protoreflect.FieldNumber) bool {
-	for _, n := range allowed {
-		if to == n {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(allowed, to)
 }
