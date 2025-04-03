@@ -44,7 +44,7 @@ func dictToHTTPHeader(d *starlark.Dict) (http.Header, error) {
 		case *starlark.List:
 			l := val.Len()
 			resVal = make([]string, 0, l)
-			for i := 0; i < l; i++ {
+			for i := range l {
 				listItem := val.Index(i)
 				listItemStr, ok := listItem.(starlark.String)
 				if !ok {

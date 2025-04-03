@@ -87,7 +87,7 @@ func testEcho(t *testing.T, writeSize, writeCount int, stuff *testStuff) {
 	// Generate, hash and write random data
 	writeHash := fnv.New128()
 	buf := make([]byte, writeSize)
-	for i := 0; i < writeCount; i++ {
+	for range writeCount {
 		_, err = rand.Read(buf)
 		require.NoError(t, err)
 		writeHash.Write(buf)

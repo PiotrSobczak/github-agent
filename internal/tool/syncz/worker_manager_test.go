@@ -20,7 +20,7 @@ func TestStartsWorkersAccordingToConfiguration(t *testing.T) {
 			expectedNumberOfWorkers := len(config)
 			wm, ctrl, factory := setupWM(t)
 			worker := NewMockWorker(ctrl)
-			for i := 0; i < expectedNumberOfWorkers; i++ {
+			for i := range expectedNumberOfWorkers {
 				factory.EXPECT().
 					New(config[i]).
 					Return(worker)

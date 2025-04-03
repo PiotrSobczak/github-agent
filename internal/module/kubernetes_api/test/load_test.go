@@ -36,9 +36,9 @@ func TestLoadTest(t *testing.T) {
 	require.NoError(t, err)
 	pods := c.CoreV1().Pods(corev1.NamespaceAll)
 	var wg wait.Group
-	for g := 0; g < concurrency; g++ {
+	for range concurrency {
 		wg.Start(func() {
-			for i := 0; i < requestsPerThread; i++ {
+			for range requestsPerThread {
 				_, err := pods.List(context.Background(), metav1.ListOptions{})
 				//w, err := pods.Watch(context.Background(), metav1.ListOptions{})
 				if err != nil {

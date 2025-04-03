@@ -88,7 +88,7 @@ func TestMaxConnectionAgeAndMaxPollDuration(t *testing.T) {
 	}
 	testClient := func(t *testing.T, client test.TestingClient) {
 		start := time.Now()
-		for i := 0; i < 3; i++ {
+		for range 3 {
 			reqStart := time.Now()
 			resp, err := client.StreamingRequestResponse(context.Background())
 			require.NoError(t, err)
@@ -122,7 +122,7 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedSequential(t *testing.T) {
 		},
 	}
 	testClient := func(t *testing.T, client test.TestingClient) {
-		for i := 0; i < 3; i++ {
+		for range 3 {
 			start := time.Now()
 			resp, err := client.StreamingRequestResponse(context.Background())
 			require.NoError(t, err)
@@ -158,9 +158,9 @@ func TestMaxConnectionAgeAndMaxPollDurationRandomizedParallel(t *testing.T) {
 	testClient := func(t *testing.T, client test.TestingClient) {
 		var wg wait.Group
 		defer wg.Wait()
-		for i := 0; i < 10; i++ {
+		for range 10 {
 			wg.Start(func() {
-				for j := 0; j < 3; j++ {
+				for range 3 {
 					time.Sleep(time.Duration(rand.Int64N(int64(maxAge) / 10)))
 					start := time.Now()
 					resp, err := client.StreamingRequestResponse(context.Background())

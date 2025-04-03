@@ -85,7 +85,7 @@ func Benchmark_RequestsInFlightStatsHandler_HandleRPC(b *testing.B) {
 	}
 	bg := context.Background()
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for range b.N {
 		ctx := h.TagRPC(bg, info)
 		h.HandleRPC(ctx, begin)
 	}

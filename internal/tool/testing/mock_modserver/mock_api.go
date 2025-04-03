@@ -11,7 +11,7 @@ func NewMockAgentRPCAPIWithMockPoller(ctrl *gomock.Controller, pollTimes int) *M
 		mockRPCAPI.EXPECT().
 			PollWithBackoff(gomock.Any(), gomock.Any()).
 			DoAndReturn(func(cfg retry.PollConfig, f retry.PollWithBackoffFunc) error {
-				for i := 0; i < pollTimes; i++ {
+				for range pollTimes {
 					err, res := f()
 					if err != nil || res == retry.Done {
 						return err

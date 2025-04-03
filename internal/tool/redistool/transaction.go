@@ -30,7 +30,7 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 			retErr = err
 		}
 	}()
-	for i := 0; i < maxAttempts; i++ {
+	for range maxAttempts {
 		// 1. WATCH
 		execCalled = false // Enable deferred cleanup (for retries)
 		err := c.Do(ctx, c.B().Watch().Key(keys...).Build()).Error()
