@@ -322,21 +322,21 @@ func BenchmarkExpiringValue_Unmarshal(b *testing.B) {
 	b.Run("ExpiringValue", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValue
-		for i := 0; i < b.N; i++ {
+		for range b.N {
 			err = proto.Unmarshal(d, &val)
 		}
 	})
 	b.Run("ExpiringValueTimestamp", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValueTimestamp
-		for i := 0; i < b.N; i++ {
+		for range b.N {
 			err = proto.Unmarshal(d, &val)
 		}
 	})
 	b.Run("ExpiringValueTimestamp DiscardUnknown", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValueTimestamp
-		for i := 0; i < b.N; i++ {
+		for range b.N {
 			err = proto.UnmarshalOptions{
 				DiscardUnknown: true,
 			}.Unmarshal(d, &val)
@@ -348,7 +348,7 @@ func BenchmarkPrefixedInt64Key(b *testing.B) {
 	b.ReportAllocs()
 	const prefix = "pref"
 	var sink string
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		sink = PrefixedInt64Key(prefix, int64(i))
 	}
 	_ = sink

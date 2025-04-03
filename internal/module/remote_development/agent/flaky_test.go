@@ -14,7 +14,7 @@ func runFlakyTest(t require.TestingT, flakyTest func(t require.TestingT)) {
 
 	var mockTestRunner *mockT
 
-	for i := 0; i < totalAttempts; i++ {
+	for range totalAttempts {
 		mockTestRunner = &mockT{}
 
 		var wg wait.Group

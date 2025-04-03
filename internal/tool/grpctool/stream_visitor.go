@@ -149,8 +149,7 @@ func (s *StreamVisitor) applyOptions(opts []StreamVisitorOption) (svConfig, erro
 	// We only require reachable fields to have a callback
 	unreachableFields := getUnreachableFields(cfg.startState, s.allowedTransitions)
 	fields := s.oneof.Fields()
-	l := fields.Len()
-	for i := 0; i < l; i++ {
+	for i := range fields.Len() {
 		field := fields.Get(i)
 		fieldNumber := field.Number()
 		_, ok := unreachableFields[fieldNumber]
@@ -192,7 +191,7 @@ func allowedTransitionsForOneof(oneof protoreflect.OneofDescriptor) (map[protore
 	fields := oneof.Fields()
 	l := fields.Len()
 	res := make(map[protoreflect.FieldNumber][]protoreflect.FieldNumber, l)
-	for i := 0; i < l; i++ { // iterate fields of oneof
+	for i := range l { // iterate fields of oneof
 		field := fields.Get(i)
 		options := field.Options().(*descriptorpb.FieldOptions)
 		if !proto.HasExtension(options, automata.E_NextAllowedField) {

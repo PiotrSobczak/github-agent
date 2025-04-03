@@ -87,7 +87,7 @@ func TestSubscriptions_ConcurrentCancel(t *testing.T) {
 	var wg wait.Group
 	defer wg.Wait()
 
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		wg.Start(func() {
 			s.On(ctx, func(ctx context.Context, e int) {})
 		})

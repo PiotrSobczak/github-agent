@@ -100,7 +100,7 @@ func TestStreamHappyPath(t *testing.T) {
 		},
 	}
 	runTest(t, ats, func(ctx context.Context, t *testing.T, client test.TestingClient) {
-		for i := 0; i < 2; i++ { // test several sequential requests
+		for range 2 { // test several sequential requests
 			testStreamHappyPath(ctx, t, client, trailer)
 		}
 	})
@@ -192,7 +192,7 @@ func TestUnaryHappyPath(t *testing.T) {
 		},
 	}
 	runTest(t, ats, func(ctx context.Context, t *testing.T, client test.TestingClient) {
-		for i := 0; i < 2; i++ { // test several sequential requests
+		for range 2 { // test several sequential requests
 			testUnaryHappyPath(ctx, t, client)
 		}
 	})

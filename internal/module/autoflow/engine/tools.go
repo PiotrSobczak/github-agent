@@ -212,7 +212,7 @@ func protoFieldToStarlarkValue(desc protoreflect.FieldDescriptor, v protoreflect
 		val := v.List()
 		l := val.Len()
 		elems := make([]starlark.Value, 0, l)
-		for i := 0; i < l; i++ {
+		for i := range l {
 			elem, err := scalarProtoFieldToStarlarkValue(desc, val.Get(i))
 			if err != nil {
 				return nil, err
