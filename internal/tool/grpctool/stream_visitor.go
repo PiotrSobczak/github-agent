@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"reflect"
+	"slices"
 	"sort"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
@@ -38,6 +39,7 @@ type EOFCallback func() error
 // Message order should follow the automata, defined on fields in a oneof group.
 type StreamVisitor struct {
 	reflectMessage     protoreflect.Message
+	reflectMessageType protoreflect.MessageType
 	goMessageType      reflect.Type
 	allowedTransitions map[protoreflect.FieldNumber][]protoreflect.FieldNumber
 	oneof              protoreflect.OneofDescriptor
@@ -45,7 +47,8 @@ type StreamVisitor struct {
 
 func NewStreamVisitor(streamMessage proto.Message) (*StreamVisitor, error) {
 	reflectMessage := streamMessage.ProtoReflect()
-	messageDescriptor := reflectMessage.Type().Descriptor()
+	reflectMessageType := reflectMessage.Type()
+	messageDescriptor := reflectMessageType.Descriptor()
 	oneofs := messageDescriptor.Oneofs()
 	l := oneofs.Len()
 	if l != 1 {
@@ -58,6 +61,7 @@ func NewStreamVisitor(streamMessage proto.Message) (*StreamVisitor, error) {
 	}
 	return &StreamVisitor{
 		reflectMessage:     reflectMessage,
+		reflectMessageType: reflectMessageType,
 		goMessageType:      reflect.TypeOf(streamMessage),
 		allowedTransitions: allowedTransitions,
 		oneof:              oneof,
@@ -69,12 +73,11 @@ func (s *StreamVisitor) Visit(stream Stream, opts ...StreamVisitorOption) error 
 	if err != nil {
 		return err
 	}
-	messageType := s.reflectMessage.Type()
 	currentState := cfg.startState
 	// Allocate message once. proto.Unmarshal() resets messages on receive so internal message structure is
 	// fresh on each receive, but we save on allocating the outer object.
 	// Because objects in fields of the message are fresh on each receive, it's safe to retain pointers to them.
-	msgRefl := messageType.New()
+	msgRefl := s.reflectMessageType.New()
 	msg := msgRefl.Interface()
 	for {
 		allowedTransitions := s.allowedTransitions[currentState]
@@ -276,10 +279,5 @@ func intsToNumbers(oneof protoreflect.OneofDescriptor, ints []int32) ([]protoref
 }
 
 func isTransitionAllowed(to protoreflect.FieldNumber, allowed []protoreflect.FieldNumber) bool {
-	for _, n := range allowed {
-		if to == n {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(allowed, to)
 }
