@@ -23,9 +23,9 @@ require (
 	github.com/hashicorp/go-retryablehttp v0.7.7
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
 	github.com/prometheus/client_golang v1.21.1
-	github.com/redis/rueidis v1.0.56
-	github.com/redis/rueidis/mock v1.0.56
-	github.com/redis/rueidis/rueidisotel v1.0.56
+	github.com/redis/rueidis v1.0.57
+	github.com/redis/rueidis/mock v1.0.57
+	github.com/redis/rueidis/rueidisotel v1.0.57
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spf13/cobra v1.9.1
 	github.com/stretchr/testify v1.10.0
