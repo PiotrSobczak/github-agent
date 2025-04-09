@@ -1,3 +1,7 @@
+## 17.10.4 (2025-04-09)
+
+No changes.
+
 ## 17.10.3 (2025-04-02)
 
 No changes.
@@ -15,6 +19,10 @@ No changes.
 ### Security (1 change)
 
 - [Set X-Content-Type-Options header to nosniff in proxy](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9ad808e715a05aad20c2024d6edad36bd99eea73)
+
+## 17.9.6 (2025-04-09)
+
+No changes.
 
 ## 17.9.5 (2025-04-02)
 
@@ -47,6 +55,10 @@ No changes.
 ### Changed (1 change)
 
 - [Use grpcs scheme by default when TLS is configured on private API listener](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/b576af47e4eccf285d595aa74cf92f9c0b3be582) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2207))
+
+## 17.8.7 (2025-04-09)
+
+No changes.
 
 ## 17.8.6 (2025-03-26)
 
