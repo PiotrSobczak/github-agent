@@ -284,7 +284,7 @@ func TestClient_SuccessfullyReconcileProjects(t *testing.T) {
 	ns := "namespace"
 	secretName := "receiverSecret"
 
-	c, _, _, mockReceiverIndexer, mockReconcileTrigger, mockCoreV1APIClient, mockSecretsAPIClient := setupClientForProjectReconciliation(t, projects, "foo")
+	c, mockReceiverIndexer, mockReconcileTrigger, mockCoreV1APIClient, mockSecretsAPIClient := setupClientForProjectReconciliation(t, projects, "foo")
 
 	receiverObjs := []*notificationv1.Receiver{{
 		ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{api.ProjectKey: "foo"}, Namespace: ns},
@@ -323,7 +323,7 @@ func TestClient_ReconcileProjectsWithoutAnyInIndex(t *testing.T) {
 	// projects to reconcile
 	projects := []string{"foo", "bar"}
 
-	c, _, _, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
+	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -352,7 +352,7 @@ func TestClient_ReconcileProjectsReceiverWithoutProjectAnnotationIsIgnored(t *te
 	// projects to reconcile
 	projects := []string{"foo", "bar"}
 
-	c, _, _, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
+	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -387,7 +387,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	// projects to reconcile
 	projects := []string{"foo", "bar"}
 
-	c, _, _, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
+	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -414,7 +414,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	<-ctx.Done()
 }
 
-func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *MockGitLabFluxClient, *MockGitLabFlux_ReconcileProjectsClient, *mock_k8s.MockIndexer, *MockreconcileTrigger, *mock_k8s.MockCoreV1Interface, *mock_k8s.MockSecretInterface) { //nolint:unparam
+func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *mock_k8s.MockIndexer, *MockreconcileTrigger, *mock_k8s.MockCoreV1Interface, *mock_k8s.MockSecretInterface) { //nolint:unparam
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
 	mockRPCClient := NewMockGitLabFlux_ReconcileProjectsClient(ctrl)
@@ -441,7 +441,7 @@ func setupClientForProjectReconciliation(t *testing.T, projects []string, projec
 	mockRPCClient.EXPECT().Recv().Return(&rpc.ReconcileProjectsResponse{Project: &rpc.Project{Id: projectToReconcile}}, nil)
 	mockRPCClient.EXPECT().Recv().Return(nil, io.EOF)
 
-	return c, mockGitLabFluxClient, mockRPCClient, mockReceiverIndexer, mockReconcileTrigger, mockCoreV1APIClient, mockSecretsAPIClient
+	return c, mockReceiverIndexer, mockReconcileTrigger, mockCoreV1APIClient, mockSecretsAPIClient
 }
 
 func receiversToUnstructuredInterfaceSlice(t *testing.T, receivers []*notificationv1.Receiver) []any {
