@@ -1,9 +1,12 @@
 package prototool
 
-import "google.golang.org/protobuf/proto"
+import (
+	"github.com/bufbuild/protovalidate-go"
+	"google.golang.org/protobuf/proto"
+)
 
 type NopValidator struct{}
 
-func (v NopValidator) Validate(proto.Message) error {
+func (NopValidator) Validate(proto.Message, ...protovalidate.ValidationOption) error {
 	return nil
 }
