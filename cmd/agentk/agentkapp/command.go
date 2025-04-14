@@ -31,7 +31,6 @@ import (
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent"
 	gitlab_access_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/agent"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitops/agent/manifestops"
 	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler/agent"
 	kas2agentk_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/agent"
 	kas2agentk_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/router"
@@ -466,7 +465,6 @@ func (o *options) run(ctx context.Context) (retErr error) {
 					&gitlab_access_agent.Factory{},
 					&google_profiler_agent.Factory{},
 					&kubernetes_api_agent.Factory{},
-					&manifestops.Factory{},
 					&observability_agent.Factory{
 						LogLevel:            o.logLevel,
 						GRPCLogLevel:        o.grpcLogLevel,

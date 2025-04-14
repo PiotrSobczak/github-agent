@@ -67,19 +67,19 @@ You can run all tests, or a subset of tests, locally.
 
 - **To run all tests**: Run the command `make test`.
 - **To run all test targets in the directory**: Run the command
-  `bazel test //internal/module/gitops/server:all`.
+  `bazel test //internal/module/kubernetes_api/server:all`.
 
   You can use `*` in the command, instead of `all`, but it must be quoted to
-  avoid shell expansion: `bazel test '//internal/module/gitops/server:*'`.
+  avoid shell expansion: `bazel test '//internal/module/kubernetes_api/server:*'`.
 - **To run all tests in a directory and its subdirectories**: Run the command
-  `bazel test //internal/module/gitops/server/...`.
+  `bazel test //internal/module/kubernetes_api/server/...`.
 
 ### Run specific test scenarios
 
 To run only a specific test scenario, you need the directory name and the target
 name of the test. For example, to run the tests at
-`internal/module/gitops/server/module_test.go`, the `BUILD.bazel` file that
-defines the test's target name lives at `internal/module/gitops/server/BUILD.bazel`.
+`internal/module/kubernetes_api/server/module_test.go`, the `BUILD.bazel` file that
+defines the test's target name lives at `internal/module/kubernetes_api/server/BUILD.bazel`.
 In the latter, the target name is defined like:
 
 ```bazel
@@ -90,11 +90,11 @@ go_test(
         "module_test.go",
 ```
 
-The target name is `server_test` and the directory is `internal/module/gitops/server/`.
+The target name is `server_test` and the directory is `internal/module/kubernetes_api/server/`.
 Run the test scenario with this command:
 
 ```shell
-bazel test //internal/module/gitops/server:server_test
+bazel test //internal/module/kubernetes_api/server:server_test
 ```
 To run the tests in `internal/tool/redistool` locally, `REDIS_URL` environment variable needs to be set, otherwise they are skipped. So the skip is silent if one does not add `-v` to the test execution.
 Run the tests with verbosity enabled:
