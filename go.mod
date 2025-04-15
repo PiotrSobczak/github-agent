@@ -44,7 +44,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.35.0
 	go.starlark.net v0.0.0-20250318223901-d9371fef63fe
 	go.temporal.io/api v1.47.0
-	go.temporal.io/sdk v1.33.1
+	go.temporal.io/sdk v1.34.0
 	go.temporal.io/sdk/contrib/opentelemetry v0.6.0
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.5.1
@@ -147,7 +147,6 @@ require (
 	github.com/nexus-rpc/sdk-go v0.3.0 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
-	github.com/pborman/uuid v1.2.1 // indirect
 	github.com/peterbourgon/diskv v2.0.1+incompatible // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
