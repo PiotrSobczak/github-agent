@@ -2,16 +2,19 @@ package it
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
 	"net"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strconv"
 	"sync"
 	"time"
 
+	"github.com/coder/websocket"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/log"
@@ -19,6 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	agent_tracker_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
 	"google.golang.org/grpc"
@@ -73,7 +77,8 @@ func (s *integrationSuite) startKAS(opts kasOptions) *kasHolder {
 			Image:      s.agentCInspect.Image,
 			Entrypoint: []string{"/usr/bin/kas"},
 			Env: map[string]string{
-				"OWN_PRIVATE_API_CIDR": "172.16.0.0/12", // private subnet of class B
+				"OWN_PRIVATE_API_CIDR":     "172.16.0.0/12", // private subnet of class B
+				"KAS_FF_GRAPH_API_ENABLED": "true",
 			},
 			ExposedPorts: []string{
 				kasObservabilityPort,
@@ -288,4 +293,30 @@ func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID int64) ku
 	})
 	s.Require().NoError(err)
 	return c
+}
+
+func (s *integrationSuite) dialWS(kas *kasHolder, agentID int64) *websocket.Conn {
+	conn, err := dialWS(s.ctx, s.k8sProxyURL(kas)+"/graph",
+		fmt.Sprintf("Bearer ci:%d:%s", agentID, ciJobToken1), "gitlab-agent-graph-api")
+	s.Require().NoError(err)
+	return conn
+}
+
+func dialWS(ctx context.Context, dialURL string, credentials string, subprotocols ...string) (*websocket.Conn, error) {
+	conn, _, err := websocket.Dial(ctx, dialURL, &websocket.DialOptions{ //nolint:bodyclose
+		HTTPClient: &http.Client{
+			Transport: &http.Transport{
+				TLSHandshakeTimeout:   10 * time.Second,
+				ResponseHeaderTimeout: 20 * time.Second,
+			},
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		},
+		HTTPHeader: http.Header{
+			httpz.AuthorizationHeader: []string{credentials},
+		},
+		Subprotocols: subprotocols,
+	})
+	return conn, err
 }

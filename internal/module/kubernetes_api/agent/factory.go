@@ -1,9 +1,13 @@
 package agent
 
 import (
+	"os"
+	"slices"
+
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
+	"google.golang.org/grpc"
 	"k8s.io/client-go/rest"
 )
 
@@ -29,11 +33,28 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := newServer(config.Validator, restConfig, baseURL, config.AgentNameVersion, config.AgentMeta.Version)
-	rpc.RegisterKubernetesApiServer(config.APIServer, s)
+
+	s, err := newServer(config.Validator, restConfig, baseURL, config.AgentNameVersion, config.AgentMeta.Version)
+	if err != nil {
+		return nil, err
+	}
+	if isFeatureFlagEnabled(kubernetes_api.GraphAPIFeatureFlagEnvVarName) {
+		rpc.RegisterKubernetesApiServer(config.APIServer, s)
+	} else {
+		// Filter out the RPC from descriptor
+		sd := rpc.KubernetesApi_ServiceDesc
+		sd.Streams = slices.DeleteFunc(slices.Clone(sd.Streams), func(streamDesc grpc.StreamDesc) bool {
+			return streamDesc.StreamName == "WatchGraph"
+		})
+		config.APIServer.RegisterService(&sd, s)
+	}
 	return nil, nil
 }
 
 func (f *Factory) Name() string {
 	return kubernetes_api.ModuleName
+}
+
+func isFeatureFlagEnabled(ffName string) bool {
+	return os.Getenv(ffName) == "true"
 }

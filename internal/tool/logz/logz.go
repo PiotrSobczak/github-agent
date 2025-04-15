@@ -204,6 +204,13 @@ func GVR(gvr schema.GroupVersionResource) slog.Attr {
 	)
 }
 
+func GV(gvr schema.GroupVersion) slog.Attr {
+	return slog.Group("k8s_gv",
+		slog.String("group", gvr.Group),
+		slog.String("version", gvr.Version),
+	)
+}
+
 func InventoryName(name string) slog.Attr {
 	return slog.String("inventory_name", name)
 }

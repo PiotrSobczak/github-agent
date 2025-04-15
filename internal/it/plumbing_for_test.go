@@ -24,6 +24,7 @@ import (
 	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
+	corev1 "k8s.io/api/core/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -47,6 +48,8 @@ const (
 	agentkAndKASImageRepo = "repo.local/agentk_and_kas"
 	agentkAndKASImageTag  = "latest"
 	agentkAndKASImage     = agentkAndKASImageRepo + ":" + agentkAndKASImageTag
+
+	nsLabel = "test-ns"
 )
 
 type integrationSuite struct {
@@ -81,8 +84,9 @@ type integrationSuite struct {
 	mu           sync.Mutex
 	cleanupFuncs []func()
 	// Kubernetes namespace
-	ns string
-	wg wait.Group
+	ns    string
+	nsObj *corev1.Namespace
+	wg    wait.Group
 
 	// mocks
 
@@ -176,7 +180,7 @@ func (s *integrationSuite) SetupTest() {
 		s.ns = s.ns[:63] // max namespace length
 	}
 
-	s.createNS(s.ns)
+	s.nsObj = s.createNS(s.ns, nsLabel)
 	s.wg.Start(func() {
 		s.logNamespaceEvents(s.ns)
 	})

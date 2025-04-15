@@ -13,6 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
+	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	grpctool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
 	gomock "go.uber.org/mock/gomock"
 	grpc "google.golang.org/grpc"
@@ -86,6 +87,50 @@ func (c *MockKubernetesApiClientMakeRequestCall) DoAndReturn(f func(context.Cont
 	return c
 }
 
+// WatchGraph mocks base method.
+func (m *MockKubernetesApiClient) WatchGraph(ctx context.Context, in *rpc.WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WatchGraph", varargs...)
+	ret0, _ := ret[0].(grpc.ServerStreamingClient[rpc.WatchGraphResponse])
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// WatchGraph indicates an expected call of WatchGraph.
+func (mr *MockKubernetesApiClientMockRecorder) WatchGraph(ctx, in any, opts ...any) *MockKubernetesApiClientWatchGraphCall {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WatchGraph", reflect.TypeOf((*MockKubernetesApiClient)(nil).WatchGraph), varargs...)
+	return &MockKubernetesApiClientWatchGraphCall{Call: call}
+}
+
+// MockKubernetesApiClientWatchGraphCall wrap *gomock.Call
+type MockKubernetesApiClientWatchGraphCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockKubernetesApiClientWatchGraphCall) Return(arg0 grpc.ServerStreamingClient[rpc.WatchGraphResponse], arg1 error) *MockKubernetesApiClientWatchGraphCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockKubernetesApiClientWatchGraphCall) Do(f func(context.Context, *rpc.WatchGraphRequest, ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)) *MockKubernetesApiClientWatchGraphCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockKubernetesApiClientWatchGraphCall) DoAndReturn(f func(context.Context, *rpc.WatchGraphRequest, ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)) *MockKubernetesApiClientWatchGraphCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // MockKubernetesApiServer is a mock of KubernetesApiServer interface.
 type MockKubernetesApiServer struct {
 	ctrl     *gomock.Controller
@@ -144,6 +189,44 @@ func (c *MockKubernetesApiServerMakeRequestCall) Do(f func(grpc.BidiStreamingSer
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockKubernetesApiServerMakeRequestCall) DoAndReturn(f func(grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error) *MockKubernetesApiServerMakeRequestCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// WatchGraph mocks base method.
+func (m *MockKubernetesApiServer) WatchGraph(arg0 *rpc.WatchGraphRequest, arg1 grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WatchGraph", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WatchGraph indicates an expected call of WatchGraph.
+func (mr *MockKubernetesApiServerMockRecorder) WatchGraph(arg0, arg1 any) *MockKubernetesApiServerWatchGraphCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WatchGraph", reflect.TypeOf((*MockKubernetesApiServer)(nil).WatchGraph), arg0, arg1)
+	return &MockKubernetesApiServerWatchGraphCall{Call: call}
+}
+
+// MockKubernetesApiServerWatchGraphCall wrap *gomock.Call
+type MockKubernetesApiServerWatchGraphCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockKubernetesApiServerWatchGraphCall) Return(arg0 error) *MockKubernetesApiServerWatchGraphCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockKubernetesApiServerWatchGraphCall) Do(f func(*rpc.WatchGraphRequest, grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error) *MockKubernetesApiServerWatchGraphCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockKubernetesApiServerWatchGraphCall) DoAndReturn(f func(*rpc.WatchGraphRequest, grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error) *MockKubernetesApiServerWatchGraphCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

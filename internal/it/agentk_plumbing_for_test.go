@@ -247,6 +247,10 @@ func (s *integrationSuite) startAgentkCreatePod(opts agentkOptions) {
 					Ports:   ports,
 					Env: []corev1.EnvVar{
 						{
+							Name:  "KAS_FF_GRAPH_API_ENABLED",
+							Value: "true",
+						},
+						{
 							Name:  "SERVICE_ACCOUNT_NAME",
 							Value: agentkSAName,
 						},

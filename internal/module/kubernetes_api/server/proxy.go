@@ -41,6 +41,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -59,6 +60,7 @@ const (
 	webSocketTokenSubProtocolPrefix = "websocket-token.kas.gitlab.com."
 
 	watchAPIPath = "/watch"
+	graphAPIPath = "/graph"
 
 	// See https://w3c.github.io/network-error-logging/#example-2
 	nelRemovePoliciesPayload = `{"max_age": 0}`
@@ -145,6 +147,7 @@ type kubernetesAPIProxy struct {
 	log                        *slog.Logger
 	api                        modserver.API
 	makeRequest                func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error)
+	watchGraph                 func(ctx context.Context, agentID int64, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 	gitLabClient               gitlab.ClientInterface
 	allowedOriginURLs          []string
 	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
@@ -177,6 +180,7 @@ type kubernetesAPIProxy struct {
 	shutdownGracePeriod time.Duration
 	gitlabReleasesList  []string
 	httpServerTracing   bool
+	graphAPIEnabled     bool
 	webSocketToken      *webSocketToken // NOTE: If `nil` the WebSocket Token support is disabled. This acts as a temporary feature flag mechanism until the feature is completed.
 }
 
@@ -325,16 +329,21 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	r.URL.RawQuery = query.Encode()
 	r.Header[httpz.ViaHeader] = append(r.Header[httpz.ViaHeader], p.serverVia)
 
-	if r.URL.Path == watchAPIPath {
+	switch r.URL.Path {
+	case watchAPIPath:
 		p.proxyAggregatedWatch(auxCtx, log, agentID, impConfig, w, r)
-		return
-	}
-
-	abort := p.proxyRequest(log, agentID, impConfig, creds, w, r) //nolint:contextcheck
-	if abort {
-		p.requestsErrorCounter.Add(context.Background(), 1, errorTypeAbortMetricOptions...) //nolint:contextcheck
-		// we need to use panic here for proper status code handling.
-		panic(http.ErrAbortHandler)
+	case graphAPIPath:
+		if p.graphAPIEnabled {
+			p.proxyGraphAPI(auxCtx, log, agentID, impConfig, w, r)
+			return
+		}
+		fallthrough
+	default:
+		abort := p.proxyRequest(log, agentID, impConfig, creds, w, r) //nolint:contextcheck
+		if abort {
+			p.requestsErrorCounter.Add(context.Background(), 1, errorTypeAbortMetricOptions...) //nolint:contextcheck// we need to use panic here for proper status code handling.
+			panic(http.ErrAbortHandler)
+		}
 	}
 }
 
@@ -388,6 +397,17 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 		},
 	}
 	return http2grpc.Pipe(w, r, impConfig2extra(impConfig))
+}
+
+func (p *kubernetesAPIProxy) proxyGraphAPI(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
+	ga := graphAPIHandler{
+		log:               log,
+		api:               p.api,
+		validator:         p.validator,
+		watchGraph:        p.watchGraph,
+		allowedOriginURLs: p.allowedOriginURLs,
+	}
+	ga.Handle(auxCtx, agentID, impConfig, w, r)
 }
 
 func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
