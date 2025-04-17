@@ -36,7 +36,7 @@ variables:
   FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:ba0e1d57e80441b50d8bcb69a9ad90f37a6817b41dfa9943ac6a49b6a7af3a77"
 
   # DIND configuration
-  DOCKER_VERSION: "28.0.4" # https://hub.docker.com/_/docker
+  DOCKER_VERSION: "28.1.0" # https://hub.docker.com/_/docker
   DOCKER_TLS_CERTDIR: "/certs"
 
   # Agentk image properties
