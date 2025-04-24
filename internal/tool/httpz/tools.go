@@ -2,10 +2,12 @@ package httpz
 
 import (
 	"iter"
+	"maps"
 	"mime"
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -121,12 +123,7 @@ func IsContentType(actual string, expected ...string) bool {
 	if err != nil {
 		return false
 	}
-	for _, e := range expected {
-		if e == parsed {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(expected, parsed)
 }
 
 func MergeURLPathAndQuery(baseURL *url.URL, extraPath string, query url.Values) string {
@@ -143,9 +140,7 @@ func MergeURLPathAndQuery(baseURL *url.URL, extraPath string, query url.Values) 
 			q = query
 		} else {
 			uq := u.Query()
-			for k, v := range query {
-				uq[k] = v
-			}
+			maps.Copy(uq, query)
 			q = uq
 		}
 		u.RawQuery = q.Encode()

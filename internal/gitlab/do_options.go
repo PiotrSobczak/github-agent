@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 
@@ -103,9 +104,7 @@ func WithHeader(header http.Header) DoOption {
 		if config.header == nil {
 			config.header = clone
 		} else {
-			for k, v := range clone {
-				config.header[k] = v // overwrite
-			}
+			maps.Copy(config.header, clone)
 		}
 		return nil
 	}

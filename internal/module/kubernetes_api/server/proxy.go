@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -348,12 +349,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 }
 
 func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
-	for _, v := range p.allowedOriginURLs {
-		if v == origin {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(p.allowedOriginURLs, origin)
 }
 
 func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig,

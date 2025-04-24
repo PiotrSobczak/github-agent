@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -326,10 +327,8 @@ func (f *gatewayFinder[T]) maybeStopTrying(tryingGatewayURL T) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, gatewayURL := range f.gatewayURLs {
-		if gatewayURL == tryingGatewayURL {
-			return // known URLs still contain this URL so keep trying it.
-		}
+	if slices.Contains(f.gatewayURLs, tryingGatewayURL) {
+		return // known URLs still contain this URL so keep trying it.
 	}
 	attempt := f.connections[tryingGatewayURL]
 	delete(f.connections, tryingGatewayURL)
