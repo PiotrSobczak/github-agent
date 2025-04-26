@@ -12,9 +12,7 @@ import (
 )
 
 var (
-	testSupportedCRD             = requiredFluxCRDs[0]
-	testSupportedCRDResourceName = testSupportedCRD.GroupResource().String()
-	testSupportedCRDVersion      = testSupportedCRD.Version
+	testSupportedCRD = requiredFluxCRDs[0]
 )
 
 var (

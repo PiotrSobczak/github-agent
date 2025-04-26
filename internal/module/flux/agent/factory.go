@@ -14,9 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	kubeerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/dynamic/dynamicinformer"
@@ -36,9 +34,6 @@ const (
 	reconcileProjectsResetDuration = 10 * time.Minute
 	reconcileProjectsBackoffFactor = 2.0
 	reconcileProjectsJitter        = 5.0
-
-	conditionStatusTrue      = "True"
-	conditionTypeEstablished = "Established"
 )
 
 var (
@@ -68,8 +63,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 		return nil, err
 	}
 
-	if !isFluxInstalled(context.Background(), config.Log, dynamicClient) {
-		config.Log.Info("Flux is not installed, skipping module. A restart is required for this to be checked again")
+	mapper, err := config.K8sUtilFactory.ToRESTMapper()
+	if err != nil {
+		return nil, err
+	}
+	if !isFluxInstalled(config.Log, mapper) {
+		config.Log.Info("Flux could not be detected or the Agent is missing RBAC, skipping module. A restart is required for this to be checked again")
 		return nil, nil
 	}
 
@@ -152,9 +151,9 @@ func (f *Factory) Name() string {
 	return flux.ModuleName
 }
 
-func isFluxInstalled(ctx context.Context, log *slog.Logger, client dynamic.Interface) bool {
+func isFluxInstalled(log *slog.Logger, mapper meta.RESTMapper) bool {
 	for _, crd := range requiredFluxCRDs {
-		ok, err := checkCRDExistsAndEstablished(ctx, client, crd)
+		ok, err := checkResourceExists(mapper, crd)
 		if err != nil {
 			log.Error("Unable to check if CRD is installed", logz.GVR(crd), logz.Error(err))
 			return false
@@ -167,86 +166,16 @@ func isFluxInstalled(ctx context.Context, log *slog.Logger, client dynamic.Inter
 	return true
 }
 
-func checkCRDExistsAndEstablished(ctx context.Context, client dynamic.Interface, crd schema.GroupVersionResource) (bool, error) {
-	crdGVR := schema.GroupVersionResource{
-		Group:    "apiextensions.k8s.io",
-		Version:  "v1",
-		Resource: "customresourcedefinitions",
-	}
-	obj, err := client.Resource(crdGVR).Get(ctx, crd.GroupResource().String(), metav1.GetOptions{})
+func checkResourceExists(mapper meta.RESTMapper, gvr schema.GroupVersionResource) (bool, error) {
+	_, err := mapper.ResourcesFor(gvr)
 	if err != nil {
-		if kubeerrors.IsNotFound(err) {
+		// the mapper will return this error if there are
+		// zero resources found, so this is not actually
+		// something we should treat as an error
+		if _, ok := err.(*meta.NoResourceMatchError); ok { //nolint:errorlint
 			return false, nil
 		}
-		return false, fmt.Errorf("unable to get CRD %q: %w", crd.String(), err)
+		return false, fmt.Errorf("finding resources: %w", err)
 	}
-
-	if !isCRDVersionServed(obj, crd.Version) {
-		return false, nil
-	}
-
-	return isCRDEstablished(obj), nil
-}
-
-func isCRDVersionServed(obj *unstructured.Unstructured, version string) bool {
-	// Check if the appropriate API version of the CRD is served.
-	versions, ok, err := unstructured.NestedSlice(obj.Object, "spec", "versions")
-	if err != nil {
-		return false
-	}
-	if !ok {
-		return false
-	}
-	for _, v := range versions {
-		v, ok := v.(map[string]any)
-		if !ok {
-			return false
-		}
-		name, ok := v["name"].(string)
-		if !ok {
-			return false
-		}
-		if name != version {
-			continue
-		}
-		served, ok := v["served"].(bool)
-		if !ok {
-			return false
-		}
-		// we don't really care about any other conditions for now, because we don't own this CRD
-		// and expect the owner to make sure it becomes established.
-		return served
-	}
-
-	return false
-}
-
-func isCRDEstablished(obj *unstructured.Unstructured) bool {
-	conditions, ok, err := unstructured.NestedSlice(obj.Object, "status", "conditions")
-	if err != nil {
-		return false
-	}
-	if !ok {
-		return false
-	}
-	for _, c := range conditions {
-		c, ok := c.(map[string]any)
-		if !ok {
-			continue
-		}
-		condType, ok := c["type"].(string)
-		if !ok {
-			continue
-		}
-		if condType != conditionTypeEstablished {
-			continue
-		}
-		condStatus, ok := c["status"].(string)
-		if !ok {
-			return false
-		}
-		return condStatus == conditionStatusTrue
-	}
-
-	return false
+	return true, nil
 }
