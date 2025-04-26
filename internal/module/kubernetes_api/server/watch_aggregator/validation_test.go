@@ -33,7 +33,7 @@ func TestValidation_Valid(t *testing.T) {
 func TestValidation_Invalid(t *testing.T) {
 	tests := []testhelpers.InvalidTestcase{
 		{
-			ErrString: "validation error:\n - watch_id: value length must be at least 1 bytes [string.min_bytes]\n - type: value must be in list [\"watch\", \"unwatch\"] [string.in]",
+			ErrString: "validation error:\n - watch_id: value length must be at least 1 bytes [string.min_bytes]\n - type: value must be in list [watch, unwatch] [string.in]",
 			Invalid:   &WatchRequest{},
 		},
 		{
