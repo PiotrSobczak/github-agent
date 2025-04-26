@@ -386,7 +386,7 @@ func TestWatchAggregator_ErrorInvalidWatchType(t *testing.T) {
 					Type:    "error",
 					Error: &watchError{
 						Type:    watchRequestFailedErrorType,
-						Message: "validation of watch request failed: validation error:\n - type: value must be in list [\"watch\", \"unwatch\"] [string.in]",
+						Message: "validation of watch request failed: validation error:\n - type: value must be in list [watch, unwatch] [string.in]",
 					},
 				}
 				expected, err := json.Marshal(expectedWatchEvent)
