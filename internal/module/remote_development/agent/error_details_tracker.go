@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"maps"
 	"sync"
 
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -137,9 +138,7 @@ func (t *errorDetailsTracker) createSnapshot() map[errorTrackerKey]operationStat
 	t.mx.Lock()
 	defer t.mx.Unlock()
 
-	for key, state := range t.store {
-		snapshot[key] = state
-	}
+	maps.Copy(snapshot, t.store)
 
 	return snapshot
 }

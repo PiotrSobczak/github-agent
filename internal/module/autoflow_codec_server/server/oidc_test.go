@@ -123,6 +123,6 @@ func generateTestToken(t *testing.T, email string) string {
 	return token
 }
 
-func testKeyFunc(t *jwt.Token) (interface{}, error) {
+func testKeyFunc(t *jwt.Token) (any, error) {
 	return insecureTestSecretKey, nil
 }
