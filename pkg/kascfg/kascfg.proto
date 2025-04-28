@@ -55,8 +55,8 @@ message ObservabilityListenCF {
 }
 
 message TracingCF {
-  reserved 1;
-  reserved "connection_string";
+  reserved 1, 5;
+  reserved "connection_string", "otlp_legacy_endpoint";
 
   // URL to send traces to.
   // Supported protocols are: http, https. Traces are protobuf encoded.
@@ -68,12 +68,6 @@ message TracingCF {
 
   // Custom CA certificate to use in order to verify the connection to OTLP collector
   optional string otlp_ca_certificate_file = 4 [json_name = "otlp_ca_certificate_file", (buf.validate.field).string.min_bytes = 1];
-
-  // Legacy URL to send traces to, additionally to the one specified in otlp_endpoint.
-  // It is a temporary measure while we migrate KAS to the new stack.
-  // Supported protocols are: http, https. Traces are protobuf encoded.
-  // Example: https://localhost:4317/traces/foo/bar
-  optional string otlp_legacy_endpoint = 5 [json_name = "otlp_legacy_endpoint", (buf.validate.field).string.min_bytes = 1];
 
   bool http_server_enabled = 6 [json_name = "http_server_enabled"];
   bool http_client_enabled = 7 [json_name = "http_client_enabled"];
