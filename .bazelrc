@@ -7,3 +7,4 @@ common --test_env=KUBE_PATCH_CONVERSION_DETECTOR=true
 common --test_env=KUBE_CACHE_MUTATION_DETECTOR=true
 common --noallow_analysis_cache_discard
 common --noincompatible_disallow_ctx_resolve_tools
+common --incompatible_strict_action_env
