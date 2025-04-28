@@ -293,7 +293,6 @@ type TracingCF struct {
 	OtlpEndpoint          string                 `protobuf:"bytes,2,opt,name=otlp_endpoint,proto3" json:"otlp_endpoint,omitempty"`
 	OtlpTokenSecretFile   *string                `protobuf:"bytes,3,opt,name=otlp_token_secret_file,proto3,oneof" json:"otlp_token_secret_file,omitempty"`
 	OtlpCaCertificateFile *string                `protobuf:"bytes,4,opt,name=otlp_ca_certificate_file,proto3,oneof" json:"otlp_ca_certificate_file,omitempty"`
-	OtlpLegacyEndpoint    *string                `protobuf:"bytes,5,opt,name=otlp_legacy_endpoint,proto3,oneof" json:"otlp_legacy_endpoint,omitempty"`
 	HttpServerEnabled     bool                   `protobuf:"varint,6,opt,name=http_server_enabled,proto3" json:"http_server_enabled,omitempty"`
 	HttpClientEnabled     bool                   `protobuf:"varint,7,opt,name=http_client_enabled,proto3" json:"http_client_enabled,omitempty"`
 	GrpcServerEnabled     bool                   `protobuf:"varint,8,opt,name=grpc_server_enabled,proto3" json:"grpc_server_enabled,omitempty"`
@@ -350,13 +349,6 @@ func (x *TracingCF) GetOtlpTokenSecretFile() string {
 func (x *TracingCF) GetOtlpCaCertificateFile() string {
 	if x != nil && x.OtlpCaCertificateFile != nil {
 		return *x.OtlpCaCertificateFile
-	}
-	return ""
-}
-
-func (x *TracingCF) GetOtlpLegacyEndpoint() string {
-	if x != nil && x.OtlpLegacyEndpoint != nil {
-		return *x.OtlpLegacyEndpoint
 	}
 	return ""
 }
@@ -2556,12 +2548,11 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\n" +
 	"\b_networkB\x13\n" +
 	"\x11_certificate_fileB\v\n" +
-	"\t_key_file\"\xe4\x04\n" +
+	"\t_key_file\"\xa5\x04\n" +
 	"\tTracingCF\x12-\n" +
 	"\rotlp_endpoint\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\rotlp_endpoint\x12D\n" +
 	"\x16otlp_token_secret_file\x18\x03 \x01(\tB\a\xbaH\x04r\x02 \x01H\x00R\x16otlp_token_secret_file\x88\x01\x01\x12H\n" +
-	"\x18otlp_ca_certificate_file\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01H\x01R\x18otlp_ca_certificate_file\x88\x01\x01\x12@\n" +
-	"\x14otlp_legacy_endpoint\x18\x05 \x01(\tB\a\xbaH\x04r\x02 \x01H\x02R\x14otlp_legacy_endpoint\x88\x01\x01\x120\n" +
+	"\x18otlp_ca_certificate_file\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01H\x01R\x18otlp_ca_certificate_file\x88\x01\x01\x120\n" +
 	"\x13http_server_enabled\x18\x06 \x01(\bR\x13http_server_enabled\x120\n" +
 	"\x13http_client_enabled\x18\a \x01(\bR\x13http_client_enabled\x120\n" +
 	"\x13grpc_server_enabled\x18\b \x01(\bR\x13grpc_server_enabled\x120\n" +
@@ -2569,8 +2560,7 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\rredis_enabled\x18\n" +
 	" \x01(\bR\rredis_enabledB\x19\n" +
 	"\x17_otlp_token_secret_fileB\x1b\n" +
-	"\x19_otlp_ca_certificate_fileB\x17\n" +
-	"\x15_otlp_legacy_endpointJ\x04\b\x01\x10\x02R\x11connection_string\"\x9f\x01\n" +
+	"\x19_otlp_ca_certificate_fileJ\x04\b\x01\x10\x02J\x04\b\x05\x10\x06R\x11connection_stringR\x14otlp_legacy_endpoint\"\x9f\x01\n" +
 	"\tLoggingCF\x129\n" +
 	"\x05level\x18\x01 \x01(\x0e2#.gitlab.agent.kascfg.log_level_enumR\x05level\x12H\n" +
 	"\n" +

@@ -811,9 +811,6 @@
                 "otlp_ca_certificate_file": {
                     "type": "string"
                 },
-                "otlp_legacy_endpoint": {
-                    "type": "string"
-                },
                 "http_server_enabled": {
                     "type": "boolean"
                 },
