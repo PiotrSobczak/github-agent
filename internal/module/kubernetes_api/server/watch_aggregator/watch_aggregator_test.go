@@ -53,7 +53,7 @@ func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
 
 	// WHEN
 	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, func() (WebSocketInterface, error) {
-		return WebSocketAccept(mockResponseWriter, r, []string{})
+		return WebSocketAccept(mockResponseWriter, r)
 	})
 
 	// THEN
@@ -84,7 +84,7 @@ func TestWatchAggregator_AcceptWebSocket(t *testing.T) {
 
 	// WHEN
 	wa := newWatchAggregator(mockWatchFactory, testlogger.New(t), mockAPI, v, func() (WebSocketInterface, error) {
-		return WebSocketAccept(mockResponseWriter, r, []string{})
+		return WebSocketAccept(mockResponseWriter, r)
 	})
 
 	// THEN

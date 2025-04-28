@@ -112,18 +112,33 @@ func TestProxy_CORSPreflight(t *testing.T) {
 }
 
 func TestProxy_OriginIsNotAllowed(t *testing.T) {
-	_, _, client, req, _, _, _, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
-		t.Fail() // unexpected invocation
-	})
+	methods := []string{
+		http.MethodGet,
+		http.MethodHead,
+		http.MethodPost,
+		http.MethodPut,
+		http.MethodPatch,
+		http.MethodDelete,
+		http.MethodConnect,
+		http.MethodOptions,
+		http.MethodTrace,
+	}
+	for _, method := range methods {
+		t.Run(method, func(t *testing.T) {
+			_, _, client, req, _, _, _, _, _, _, _, _, _, _, _, _, _ := setupProxyWithHandler(t, "/", func(w http.ResponseWriter, r *http.Request) {
+				t.Fail() // unexpected invocation
+			})
 
-	req.Method = http.MethodOptions
-	req.Header.Set("Origin", "https://not-allowed.example.com")
+			req.Method = method
+			req.Header.Set("Origin", "https://not-allowed.example.com")
 
-	resp, err := client.Do(req)
-	require.NoError(t, err)
-	defer resp.Body.Close()
+			resp, err := client.Do(req)
+			require.NoError(t, err)
+			t.Cleanup(func() { resp.Body.Close() })
 
-	assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
+			assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
+		})
+	}
 }
 
 func assertCORSHeaders(t *testing.T, header http.Header) {

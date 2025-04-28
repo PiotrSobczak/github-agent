@@ -412,7 +412,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 		p.api,
 		p.validator,
 		func() (watch_aggregator.WebSocketInterface, error) { //nolint:contextcheck
-			wsi, err := watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
+			wsi, err := watch_aggregator.WebSocketAccept(w, r)
 			if err != nil {
 				p.requestsErrorCounter.Add(context.Background(), 1, errorTypeWatchAggregatorAcceptMetricOptions...)
 				return wsi, err
