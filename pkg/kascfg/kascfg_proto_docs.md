@@ -13,7 +13,6 @@
     - [ConfigurationFile](#gitlab-agent-kascfg-ConfigurationFile)
     - [GitLabCF](#gitlab-agent-kascfg-GitLabCF)
     - [GitalyCF](#gitlab-agent-kascfg-GitalyCF)
-    - [GitopsCF](#gitlab-agent-kascfg-GitopsCF)
     - [GoogleProfilerCF](#gitlab-agent-kascfg-GoogleProfilerCF)
     - [HTTPClientCF](#gitlab-agent-kascfg-HTTPClientCF)
     - [KubernetesApiCF](#gitlab-agent-kascfg-KubernetesApiCF)
@@ -63,7 +62,6 @@
 | ----- | ---- | ----- | ----------- |
 | listen | [ListenAgentCF](#gitlab-agent-kascfg-ListenAgentCF) |  | RPC listener configuration for agentk connections. |
 | configuration | [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF) |  | Configuration for agent&#39;s configuration repository. |
-| gitops | [GitopsCF](#gitlab-agent-kascfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful agent info lookups. /api/v4/internal/kubernetes/agent_info Set to zero to disable. |
 | info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed agent info lookups. /api/v4/internal/kubernetes/agent_info |
 | redis_conn_info_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for information about connected agents, stored in Redis. |
@@ -215,27 +213,6 @@ not required YET |
 | ----- | ---- | ----- | ----------- |
 | global_api_rate_limit | [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF) |  | Rate limit that is enforced across all Gitaly servers. |
 | per_server_api_rate_limit | [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF) |  | Rate limit that is enforced per each Gitaly server. |
-
-
-
-
-
-
-<a name="gitlab-agent-kascfg-GitopsCF"></a>
-
-### GitopsCF
-Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| poll_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How often to poll GitOps manifest repositories for changes. |
-| project_info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful project info lookups. /api/v4/internal/kubernetes/project_info Set to zero to disable. |
-| project_info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed project info lookups. /api/v4/internal/kubernetes/project_info |
-| max_manifest_file_size | [uint32](#uint32) |  | Maximum size of a GitOps manifest file. |
-| max_total_manifest_file_size | [uint32](#uint32) |  | Maximum total size of all GitOps manifest files per GitOps project. |
-| max_number_of_paths | [uint32](#uint32) |  | Maximum number of scanned paths per GitOps project. |
-| max_number_of_files | [uint32](#uint32) |  | Maximum number of scanned files across all paths per GitOps project. This limit ensures there are not too many files in the repository that we need to sift though to find *.yaml, *.yml, *.json files. All files and directories under a path are counted towards this limit. |
 
 
 

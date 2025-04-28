@@ -19,13 +19,9 @@
     - [ExtraKeyValCF](#gitlab-agent-agentcfg-ExtraKeyValCF)
     - [FluxCF](#gitlab-agent-agentcfg-FluxCF)
     - [GitLabWorkspacesProxy](#gitlab-agent-agentcfg-GitLabWorkspacesProxy)
-    - [GitRefCF](#gitlab-agent-agentcfg-GitRefCF)
-    - [GitopsCF](#gitlab-agent-agentcfg-GitopsCF)
     - [GoogleProfilerCF](#gitlab-agent-agentcfg-GoogleProfilerCF)
     - [LoggingCF](#gitlab-agent-agentcfg-LoggingCF)
-    - [ManifestProjectCF](#gitlab-agent-agentcfg-ManifestProjectCF)
     - [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF)
-    - [PathCF](#gitlab-agent-agentcfg-PathCF)
     - [RemoteDevelopmentCF](#gitlab-agent-agentcfg-RemoteDevelopmentCF)
     - [RemoteDevelopmentCF.AnnotationsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry)
     - [RemoteDevelopmentCF.LabelsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry)
@@ -68,7 +64,6 @@ additional config for kas.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | observability | [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF) |  |  |
 | agent_id | [int64](#int64) |  | GitLab-wide unique id of the agent. |
 | project_id | [int64](#int64) |  | Id of the configuration project. |
@@ -226,7 +221,6 @@ ConfigurationFile represents user-facing configuration file.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gitops | [GitopsCF](#gitlab-agent-agentcfg-GitopsCF) |  | Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0 |
 | observability | [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF) |  | Configuration related to all things observability. This is about the agent itself, not any observability-related features. |
 | ci_access | [CiAccessCF](#gitlab-agent-agentcfg-CiAccessCF) |  |  |
 | container_scanning | [ContainerScanningCF](#gitlab-agent-agentcfg-ContainerScanningCF) |  |  |
@@ -326,39 +320,6 @@ GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for t
 
 
 
-<a name="gitlab-agent-agentcfg-GitRefCF"></a>
-
-### GitRefCF
-GitRef in the repository to fetch manifests from.
-Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| tag | [string](#string) |  | A Git tag name, without `refs/tags/` |
-| branch | [string](#string) |  | A Git branch name, without `refs/heads/` |
-| commit | [string](#string) |  | A Git commit SHA |
-
-
-
-
-
-
-<a name="gitlab-agent-agentcfg-GitopsCF"></a>
-
-### GitopsCF
-Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| manifest_projects | [ManifestProjectCF](#gitlab-agent-agentcfg-ManifestProjectCF) | repeated |  |
-
-
-
-
-
-
 <a name="gitlab-agent-agentcfg-GoogleProfilerCF"></a>
 
 ### GoogleProfilerCF
@@ -393,31 +354,6 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 
 
 
-<a name="gitlab-agent-agentcfg-ManifestProjectCF"></a>
-
-### ManifestProjectCF
-Project with Kubernetes object manifests.
-Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| id | [string](#string) | optional | Project id. e.g. gitlab-org/cluster-integration/gitlab-agent |
-| default_namespace | [string](#string) |  | Namespace to use if not set explicitly in object manifest. |
-| paths | [PathCF](#gitlab-agent-agentcfg-PathCF) | repeated | A list of paths inside of the project to scan for .yaml/.yml/.json manifest files. |
-| reconcile_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  | Reconcile timeout defines whether the applier should wait until all applied resources have been reconciled, and if so, how long to wait. |
-| dry_run_strategy | [string](#string) |  | Dry run strategy defines whether changes should actually be performed, or if it is just talk and no action. https://github.com/kubernetes-sigs/cli-utils/blob/d6968048dcd80b1c7b55d9e4f31fc25f71c9b490/pkg/common/common.go#L68-L89 |
-| prune | [bool](#bool) |  | Prune defines whether pruning of previously applied objects should happen after apply. |
-| prune_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  | Prune timeout defines whether we should wait for all resources to be fully deleted after pruning, and if so, how long we should wait. |
-| prune_propagation_policy | [string](#string) |  | Prune propagation policy defines the deletion propagation policy that should be used for pruning. https://github.com/kubernetes/apimachinery/blob/44113beed5d39f1b261a12ec398a356e02358307/pkg/apis/meta/v1/types.go#L456-L470 |
-| inventory_policy | [string](#string) |  | InventoryPolicy defines if an inventory object can take over objects that belong to another inventory object or don&#39;t belong to any inventory object. This is done by determining if the apply/prune operation can go through for a resource based on the comparison the inventory-id value in the package and the owning-inventory annotation in the live object. https://github.com/kubernetes-sigs/cli-utils/blob/d6968048dcd80b1c7b55d9e4f31fc25f71c9b490/pkg/inventory/policy.go#L12-L66 |
-| ref | [GitRefCF](#gitlab-agent-agentcfg-GitRefCF) |  | Ref in the GitOps repository to fetch manifests from. |
-
-
-
-
-
-
 <a name="gitlab-agent-agentcfg-ObservabilityCF"></a>
 
 ### ObservabilityCF
@@ -428,21 +364,6 @@ Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
 | ----- | ---- | ----- | ----------- |
 | logging | [LoggingCF](#gitlab-agent-agentcfg-LoggingCF) |  |  |
 | google_profiler | [GoogleProfilerCF](#gitlab-agent-agentcfg-GoogleProfilerCF) |  |  |
-
-
-
-
-
-
-<a name="gitlab-agent-agentcfg-PathCF"></a>
-
-### PathCF
-Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| glob | [string](#string) |  | Glob to use to scan for files in the repository. Directories with names starting with a dot are ignored. See https://github.com/bmatcuk/doublestar#about and https://pkg.go.dev/github.com/bmatcuk/doublestar/v2#Match for globbing rules. |
 
 
 

@@ -524,98 +524,6 @@ func (x *GitLabCF) GetApiRateLimit() *TokenBucketRateLimitCF {
 	return nil
 }
 
-type GitopsCF struct {
-	state                    protoimpl.MessageState `protogen:"open.v1"`
-	PollPeriod               *durationpb.Duration   `protobuf:"bytes,1,opt,name=poll_period,proto3" json:"poll_period,omitempty"`
-	ProjectInfoCacheTtl      *durationpb.Duration   `protobuf:"bytes,2,opt,name=project_info_cache_ttl,proto3" json:"project_info_cache_ttl,omitempty"`
-	ProjectInfoCacheErrorTtl *durationpb.Duration   `protobuf:"bytes,3,opt,name=project_info_cache_error_ttl,proto3" json:"project_info_cache_error_ttl,omitempty"`
-	MaxManifestFileSize      uint32                 `protobuf:"varint,4,opt,name=max_manifest_file_size,proto3" json:"max_manifest_file_size,omitempty"`
-	MaxTotalManifestFileSize uint32                 `protobuf:"varint,5,opt,name=max_total_manifest_file_size,proto3" json:"max_total_manifest_file_size,omitempty"`
-	MaxNumberOfPaths         uint32                 `protobuf:"varint,6,opt,name=max_number_of_paths,proto3" json:"max_number_of_paths,omitempty"`
-	MaxNumberOfFiles         uint32                 `protobuf:"varint,7,opt,name=max_number_of_files,proto3" json:"max_number_of_files,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
-}
-
-func (x *GitopsCF) Reset() {
-	*x = GitopsCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GitopsCF) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GitopsCF) ProtoMessage() {}
-
-func (x *GitopsCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GitopsCF.ProtoReflect.Descriptor instead.
-func (*GitopsCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *GitopsCF) GetPollPeriod() *durationpb.Duration {
-	if x != nil {
-		return x.PollPeriod
-	}
-	return nil
-}
-
-func (x *GitopsCF) GetProjectInfoCacheTtl() *durationpb.Duration {
-	if x != nil {
-		return x.ProjectInfoCacheTtl
-	}
-	return nil
-}
-
-func (x *GitopsCF) GetProjectInfoCacheErrorTtl() *durationpb.Duration {
-	if x != nil {
-		return x.ProjectInfoCacheErrorTtl
-	}
-	return nil
-}
-
-func (x *GitopsCF) GetMaxManifestFileSize() uint32 {
-	if x != nil {
-		return x.MaxManifestFileSize
-	}
-	return 0
-}
-
-func (x *GitopsCF) GetMaxTotalManifestFileSize() uint32 {
-	if x != nil {
-		return x.MaxTotalManifestFileSize
-	}
-	return 0
-}
-
-func (x *GitopsCF) GetMaxNumberOfPaths() uint32 {
-	if x != nil {
-		return x.MaxNumberOfPaths
-	}
-	return 0
-}
-
-func (x *GitopsCF) GetMaxNumberOfFiles() uint32 {
-	if x != nil {
-		return x.MaxNumberOfFiles
-	}
-	return 0
-}
-
 type RemoteDevelopmentCF struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PollPeriod    *durationpb.Duration   `protobuf:"bytes,1,opt,name=poll_period,proto3" json:"poll_period,omitempty"`
@@ -625,7 +533,7 @@ type RemoteDevelopmentCF struct {
 
 func (x *RemoteDevelopmentCF) Reset() {
 	*x = RemoteDevelopmentCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[7]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -637,7 +545,7 @@ func (x *RemoteDevelopmentCF) String() string {
 func (*RemoteDevelopmentCF) ProtoMessage() {}
 
 func (x *RemoteDevelopmentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[7]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -650,7 +558,7 @@ func (x *RemoteDevelopmentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDevelopmentCF.ProtoReflect.Descriptor instead.
 func (*RemoteDevelopmentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{7}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RemoteDevelopmentCF) GetPollPeriod() *durationpb.Duration {
@@ -670,7 +578,7 @@ type SentryCF struct {
 
 func (x *SentryCF) Reset() {
 	*x = SentryCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[8]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -682,7 +590,7 @@ func (x *SentryCF) String() string {
 func (*SentryCF) ProtoMessage() {}
 
 func (x *SentryCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[8]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -695,7 +603,7 @@ func (x *SentryCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SentryCF.ProtoReflect.Descriptor instead.
 func (*SentryCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{8}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SentryCF) GetDsn() string {
@@ -726,7 +634,7 @@ type ListenCF struct {
 
 func (x *ListenCF) Reset() {
 	*x = ListenCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[9]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +646,7 @@ func (x *ListenCF) String() string {
 func (*ListenCF) ProtoMessage() {}
 
 func (x *ListenCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[9]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +659,7 @@ func (x *ListenCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenCF.ProtoReflect.Descriptor instead.
 func (*ListenCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{9}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListenCF) GetNetwork() string {
@@ -809,7 +717,7 @@ type KubernetesApiCF struct {
 
 func (x *KubernetesApiCF) Reset() {
 	*x = KubernetesApiCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[10]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +729,7 @@ func (x *KubernetesApiCF) String() string {
 func (*KubernetesApiCF) ProtoMessage() {}
 
 func (x *KubernetesApiCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[10]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,7 +742,7 @@ func (x *KubernetesApiCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesApiCF.ProtoReflect.Descriptor instead.
 func (*KubernetesApiCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{10}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *KubernetesApiCF) GetListen() *ListenCF {
@@ -876,7 +784,6 @@ type AgentCF struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	Listen               *ListenAgentCF         `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
 	Configuration        *AgentConfigurationCF  `protobuf:"bytes,2,opt,name=configuration,proto3" json:"configuration,omitempty"`
-	Gitops               *GitopsCF              `protobuf:"bytes,3,opt,name=gitops,proto3" json:"gitops,omitempty"`
 	InfoCacheTtl         *durationpb.Duration   `protobuf:"bytes,4,opt,name=info_cache_ttl,proto3" json:"info_cache_ttl,omitempty"`
 	InfoCacheErrorTtl    *durationpb.Duration   `protobuf:"bytes,5,opt,name=info_cache_error_ttl,proto3" json:"info_cache_error_ttl,omitempty"`
 	RedisConnInfoTtl     *durationpb.Duration   `protobuf:"bytes,7,opt,name=redis_conn_info_ttl,proto3" json:"redis_conn_info_ttl,omitempty"`
@@ -891,7 +798,7 @@ type AgentCF struct {
 
 func (x *AgentCF) Reset() {
 	*x = AgentCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[11]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +810,7 @@ func (x *AgentCF) String() string {
 func (*AgentCF) ProtoMessage() {}
 
 func (x *AgentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[11]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +823,7 @@ func (x *AgentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentCF.ProtoReflect.Descriptor instead.
 func (*AgentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{11}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AgentCF) GetListen() *ListenAgentCF {
@@ -929,13 +836,6 @@ func (x *AgentCF) GetListen() *ListenAgentCF {
 func (x *AgentCF) GetConfiguration() *AgentConfigurationCF {
 	if x != nil {
 		return x.Configuration
-	}
-	return nil
-}
-
-func (x *AgentCF) GetGitops() *GitopsCF {
-	if x != nil {
-		return x.Gitops
 	}
 	return nil
 }
@@ -1005,7 +905,7 @@ type ReceptiveAgentCF struct {
 
 func (x *ReceptiveAgentCF) Reset() {
 	*x = ReceptiveAgentCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[12]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1017,7 +917,7 @@ func (x *ReceptiveAgentCF) String() string {
 func (*ReceptiveAgentCF) ProtoMessage() {}
 
 func (x *ReceptiveAgentCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[12]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1030,7 +930,7 @@ func (x *ReceptiveAgentCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceptiveAgentCF.ProtoReflect.Descriptor instead.
 func (*ReceptiveAgentCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{12}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ReceptiveAgentCF) GetPollPeriod() *durationpb.Duration {
@@ -1050,7 +950,7 @@ type AgentConfigurationCF struct {
 
 func (x *AgentConfigurationCF) Reset() {
 	*x = AgentConfigurationCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[13]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1062,7 +962,7 @@ func (x *AgentConfigurationCF) String() string {
 func (*AgentConfigurationCF) ProtoMessage() {}
 
 func (x *AgentConfigurationCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[13]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1075,7 +975,7 @@ func (x *AgentConfigurationCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentConfigurationCF.ProtoReflect.Descriptor instead.
 func (*AgentConfigurationCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{13}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AgentConfigurationCF) GetPollPeriod() *durationpb.Duration {
@@ -1104,7 +1004,7 @@ type GoogleProfilerCF struct {
 
 func (x *GoogleProfilerCF) Reset() {
 	*x = GoogleProfilerCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[14]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1116,7 +1016,7 @@ func (x *GoogleProfilerCF) String() string {
 func (*GoogleProfilerCF) ProtoMessage() {}
 
 func (x *GoogleProfilerCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[14]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1129,7 +1029,7 @@ func (x *GoogleProfilerCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoogleProfilerCF.ProtoReflect.Descriptor instead.
 func (*GoogleProfilerCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{14}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GoogleProfilerCF) GetEnabled() bool {
@@ -1169,7 +1069,7 @@ type LivenessProbeCF struct {
 
 func (x *LivenessProbeCF) Reset() {
 	*x = LivenessProbeCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[15]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1181,7 +1081,7 @@ func (x *LivenessProbeCF) String() string {
 func (*LivenessProbeCF) ProtoMessage() {}
 
 func (x *LivenessProbeCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[15]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1194,7 +1094,7 @@ func (x *LivenessProbeCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LivenessProbeCF.ProtoReflect.Descriptor instead.
 func (*LivenessProbeCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{15}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *LivenessProbeCF) GetUrlPath() string {
@@ -1213,7 +1113,7 @@ type ReadinessProbeCF struct {
 
 func (x *ReadinessProbeCF) Reset() {
 	*x = ReadinessProbeCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[16]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1225,7 +1125,7 @@ func (x *ReadinessProbeCF) String() string {
 func (*ReadinessProbeCF) ProtoMessage() {}
 
 func (x *ReadinessProbeCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[16]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1238,7 +1138,7 @@ func (x *ReadinessProbeCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadinessProbeCF.ProtoReflect.Descriptor instead.
 func (*ReadinessProbeCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{16}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ReadinessProbeCF) GetUrlPath() string {
@@ -1266,7 +1166,7 @@ type ObservabilityCF struct {
 
 func (x *ObservabilityCF) Reset() {
 	*x = ObservabilityCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[17]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1278,7 +1178,7 @@ func (x *ObservabilityCF) String() string {
 func (*ObservabilityCF) ProtoMessage() {}
 
 func (x *ObservabilityCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[17]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1291,7 +1191,7 @@ func (x *ObservabilityCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObservabilityCF.ProtoReflect.Descriptor instead.
 func (*ObservabilityCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{17}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ObservabilityCF) GetUsageReportingPeriod() *durationpb.Duration {
@@ -1374,7 +1274,7 @@ type TokenBucketRateLimitCF struct {
 
 func (x *TokenBucketRateLimitCF) Reset() {
 	*x = TokenBucketRateLimitCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[18]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1386,7 +1286,7 @@ func (x *TokenBucketRateLimitCF) String() string {
 func (*TokenBucketRateLimitCF) ProtoMessage() {}
 
 func (x *TokenBucketRateLimitCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[18]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1399,7 +1299,7 @@ func (x *TokenBucketRateLimitCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenBucketRateLimitCF.ProtoReflect.Descriptor instead.
 func (*TokenBucketRateLimitCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{18}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TokenBucketRateLimitCF) GetRefillRatePerSecond() float64 {
@@ -1426,7 +1326,7 @@ type GitalyCF struct {
 
 func (x *GitalyCF) Reset() {
 	*x = GitalyCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[19]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1438,7 +1338,7 @@ func (x *GitalyCF) String() string {
 func (*GitalyCF) ProtoMessage() {}
 
 func (x *GitalyCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[19]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1451,7 +1351,7 @@ func (x *GitalyCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitalyCF.ProtoReflect.Descriptor instead.
 func (*GitalyCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{19}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GitalyCF) GetGlobalApiRateLimit() *TokenBucketRateLimitCF {
@@ -1494,7 +1394,7 @@ type RedisCF struct {
 
 func (x *RedisCF) Reset() {
 	*x = RedisCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[20]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1506,7 +1406,7 @@ func (x *RedisCF) String() string {
 func (*RedisCF) ProtoMessage() {}
 
 func (x *RedisCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[20]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1519,7 +1419,7 @@ func (x *RedisCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedisCF.ProtoReflect.Descriptor instead.
 func (*RedisCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{20}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RedisCF) GetRedisConfig() isRedisCF_RedisConfig {
@@ -1666,7 +1566,7 @@ type RedisTLSCF struct {
 
 func (x *RedisTLSCF) Reset() {
 	*x = RedisTLSCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[21]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1678,7 +1578,7 @@ func (x *RedisTLSCF) String() string {
 func (*RedisTLSCF) ProtoMessage() {}
 
 func (x *RedisTLSCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[21]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1691,7 +1591,7 @@ func (x *RedisTLSCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedisTLSCF.ProtoReflect.Descriptor instead.
 func (*RedisTLSCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{21}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RedisTLSCF) GetEnabled() bool {
@@ -1731,7 +1631,7 @@ type RedisServerCF struct {
 
 func (x *RedisServerCF) Reset() {
 	*x = RedisServerCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[22]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1743,7 +1643,7 @@ func (x *RedisServerCF) String() string {
 func (*RedisServerCF) ProtoMessage() {}
 
 func (x *RedisServerCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[22]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1756,7 +1656,7 @@ func (x *RedisServerCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedisServerCF.ProtoReflect.Descriptor instead.
 func (*RedisServerCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{22}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RedisServerCF) GetAddress() string {
@@ -1778,7 +1678,7 @@ type RedisSentinelCF struct {
 
 func (x *RedisSentinelCF) Reset() {
 	*x = RedisSentinelCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[23]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1790,7 +1690,7 @@ func (x *RedisSentinelCF) String() string {
 func (*RedisSentinelCF) ProtoMessage() {}
 
 func (x *RedisSentinelCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[23]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1803,7 +1703,7 @@ func (x *RedisSentinelCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedisSentinelCF.ProtoReflect.Descriptor instead.
 func (*RedisSentinelCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{23}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RedisSentinelCF) GetMasterName() string {
@@ -1849,7 +1749,7 @@ type ListenApiCF struct {
 
 func (x *ListenApiCF) Reset() {
 	*x = ListenApiCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[24]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1861,7 +1761,7 @@ func (x *ListenApiCF) String() string {
 func (*ListenApiCF) ProtoMessage() {}
 
 func (x *ListenApiCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[24]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1874,7 +1774,7 @@ func (x *ListenApiCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenApiCF.ProtoReflect.Descriptor instead.
 func (*ListenApiCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{24}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListenApiCF) GetNetwork() string {
@@ -1942,7 +1842,7 @@ type ListenPrivateApiCF struct {
 
 func (x *ListenPrivateApiCF) Reset() {
 	*x = ListenPrivateApiCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[25]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1954,7 +1854,7 @@ func (x *ListenPrivateApiCF) String() string {
 func (*ListenPrivateApiCF) ProtoMessage() {}
 
 func (x *ListenPrivateApiCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[25]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1967,7 +1867,7 @@ func (x *ListenPrivateApiCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListenPrivateApiCF.ProtoReflect.Descriptor instead.
 func (*ListenPrivateApiCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{25}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListenPrivateApiCF) GetNetwork() string {
@@ -2035,7 +1935,7 @@ type ApiCF struct {
 
 func (x *ApiCF) Reset() {
 	*x = ApiCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[26]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2047,7 +1947,7 @@ func (x *ApiCF) String() string {
 func (*ApiCF) ProtoMessage() {}
 
 func (x *ApiCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[26]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2060,7 +1960,7 @@ func (x *ApiCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiCF.ProtoReflect.Descriptor instead.
 func (*ApiCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{26}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ApiCF) GetListen() *ListenApiCF {
@@ -2079,7 +1979,7 @@ type PrivateApiCF struct {
 
 func (x *PrivateApiCF) Reset() {
 	*x = PrivateApiCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[27]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2091,7 +1991,7 @@ func (x *PrivateApiCF) String() string {
 func (*PrivateApiCF) ProtoMessage() {}
 
 func (x *PrivateApiCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[27]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2104,7 +2004,7 @@ func (x *PrivateApiCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrivateApiCF.ProtoReflect.Descriptor instead.
 func (*PrivateApiCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{27}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *PrivateApiCF) GetListen() *ListenPrivateApiCF {
@@ -2123,7 +2023,7 @@ type ConfigCF struct {
 
 func (x *ConfigCF) Reset() {
 	*x = ConfigCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[28]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2135,7 +2035,7 @@ func (x *ConfigCF) String() string {
 func (*ConfigCF) ProtoMessage() {}
 
 func (x *ConfigCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[28]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2148,7 +2048,7 @@ func (x *ConfigCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigCF.ProtoReflect.Descriptor instead.
 func (*ConfigCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{28}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ConfigCF) GetCommand() string {
@@ -2171,7 +2071,7 @@ type AutoFlowCF struct {
 
 func (x *AutoFlowCF) Reset() {
 	*x = AutoFlowCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[29]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2183,7 +2083,7 @@ func (x *AutoFlowCF) String() string {
 func (*AutoFlowCF) ProtoMessage() {}
 
 func (x *AutoFlowCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[29]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2196,7 +2096,7 @@ func (x *AutoFlowCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AutoFlowCF.ProtoReflect.Descriptor instead.
 func (*AutoFlowCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{29}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AutoFlowCF) GetTemporal() *TemporalCF {
@@ -2249,7 +2149,7 @@ type TemporalCF struct {
 
 func (x *TemporalCF) Reset() {
 	*x = TemporalCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[30]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2261,7 +2161,7 @@ func (x *TemporalCF) String() string {
 func (*TemporalCF) ProtoMessage() {}
 
 func (x *TemporalCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[30]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2274,7 +2174,7 @@ func (x *TemporalCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TemporalCF.ProtoReflect.Descriptor instead.
 func (*TemporalCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{30}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *TemporalCF) GetHostPort() string {
@@ -2336,7 +2236,7 @@ type WorkflowDataEncryptionCF struct {
 
 func (x *WorkflowDataEncryptionCF) Reset() {
 	*x = WorkflowDataEncryptionCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[31]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2348,7 +2248,7 @@ func (x *WorkflowDataEncryptionCF) String() string {
 func (*WorkflowDataEncryptionCF) ProtoMessage() {}
 
 func (x *WorkflowDataEncryptionCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[31]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2361,7 +2261,7 @@ func (x *WorkflowDataEncryptionCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowDataEncryptionCF.ProtoReflect.Descriptor instead.
 func (*WorkflowDataEncryptionCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{31}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *WorkflowDataEncryptionCF) GetSecretKeyFile() string {
@@ -2390,7 +2290,7 @@ type CodecServerCF struct {
 
 func (x *CodecServerCF) Reset() {
 	*x = CodecServerCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[32]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2402,7 +2302,7 @@ func (x *CodecServerCF) String() string {
 func (*CodecServerCF) ProtoMessage() {}
 
 func (x *CodecServerCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[32]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2415,7 +2315,7 @@ func (x *CodecServerCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CodecServerCF.ProtoReflect.Descriptor instead.
 func (*CodecServerCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{32}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CodecServerCF) GetListen() *ListenCF {
@@ -2459,7 +2359,7 @@ type HTTPClientCF struct {
 
 func (x *HTTPClientCF) Reset() {
 	*x = HTTPClientCF{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2471,7 +2371,7 @@ func (x *HTTPClientCF) String() string {
 func (*HTTPClientCF) ProtoMessage() {}
 
 func (x *HTTPClientCF) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2484,7 +2384,7 @@ func (x *HTTPClientCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPClientCF.ProtoReflect.Descriptor instead.
 func (*HTTPClientCF) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{33}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *HTTPClientCF) GetAllowedPorts() []uint32 {
@@ -2539,7 +2439,7 @@ type ConfigurationFile struct {
 
 func (x *ConfigurationFile) Reset() {
 	*x = ConfigurationFile{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[34]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2551,7 +2451,7 @@ func (x *ConfigurationFile) String() string {
 func (*ConfigurationFile) ProtoMessage() {}
 
 func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[34]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2564,7 +2464,7 @@ func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigurationFile.ProtoReflect.Descriptor instead.
 func (*ConfigurationFile) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{34}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ConfigurationFile) GetGitlab() *GitLabCF {
@@ -2685,15 +2585,7 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x1aauthentication_secret_file\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x1aauthentication_secret_file\x120\n" +
 	"\x13ca_certificate_file\x18\x03 \x01(\tR\x13ca_certificate_file\x12S\n" +
 	"\x0eapi_rate_limit\x18\x04 \x01(\v2+.gitlab.agent.kascfg.TokenBucketRateLimitCFR\x0eapi_rate_limitB\x0f\n" +
-	"\r_external_url\"\xf7\x03\n" +
-	"\bGitopsCF\x12E\n" +
-	"\vpoll_period\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\vpoll_period\x12[\n" +
-	"\x16project_info_cache_ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\x16project_info_cache_ttl\x12g\n" +
-	"\x1cproject_info_cache_error_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x1cproject_info_cache_error_ttl\x126\n" +
-	"\x16max_manifest_file_size\x18\x04 \x01(\rR\x16max_manifest_file_size\x12B\n" +
-	"\x1cmax_total_manifest_file_size\x18\x05 \x01(\rR\x1cmax_total_manifest_file_size\x120\n" +
-	"\x13max_number_of_paths\x18\x06 \x01(\rR\x13max_number_of_paths\x120\n" +
-	"\x13max_number_of_files\x18\a \x01(\rR\x13max_number_of_files\"\\\n" +
+	"\r_external_url\"\\\n" +
 	"\x13RemoteDevelopmentCF\x12E\n" +
 	"\vpoll_period\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\vpoll_period\">\n" +
 	"\bSentryCF\x12\x10\n" +
@@ -2714,11 +2606,10 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x17allowed_agent_cache_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\x17allowed_agent_cache_ttl\x12i\n" +
 	"\x1dallowed_agent_cache_error_ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x1dallowed_agent_cache_error_ttl\x12E\n" +
 	"\x1bwebsocket_token_secret_file\x18\x05 \x01(\tH\x00R\x1bwebsocket_token_secret_file\x88\x01\x01B\x1e\n" +
-	"\x1c_websocket_token_secret_file\"\xe6\a\n" +
+	"\x1c_websocket_token_secret_file\"\xbd\a\n" +
 	"\aAgentCF\x12:\n" +
 	"\x06listen\x18\x01 \x01(\v2\".gitlab.agent.kascfg.ListenAgentCFR\x06listen\x12O\n" +
-	"\rconfiguration\x18\x02 \x01(\v2).gitlab.agent.kascfg.AgentConfigurationCFR\rconfiguration\x125\n" +
-	"\x06gitops\x18\x03 \x01(\v2\x1d.gitlab.agent.kascfg.GitopsCFR\x06gitops\x12K\n" +
+	"\rconfiguration\x18\x02 \x01(\v2).gitlab.agent.kascfg.AgentConfigurationCFR\rconfiguration\x12K\n" +
 	"\x0einfo_cache_ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\x0einfo_cache_ttl\x12W\n" +
 	"\x14info_cache_error_ttl\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x14info_cache_error_ttl\x12K\n" +
 	"\x13redis_conn_info_ttl\x18\a \x01(\v2\x19.google.protobuf.DurationR\x13redis_conn_info_ttl\x12S\n" +
@@ -2728,7 +2619,7 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	" \x01(\v2$.gitlab.agent.kascfg.KubernetesApiCFR\x0ekubernetes_api\x12X\n" +
 	"\x12remote_development\x18\v \x01(\v2(.gitlab.agent.kascfg.RemoteDevelopmentCFR\x12remote_development\x12O\n" +
 	"\x0freceptive_agent\x18\f \x01(\v2%.gitlab.agent.kascfg.ReceptiveAgentCFR\x0freceptive_agent:\x8a\x01\xbaH\x86\x01\x1a\x83\x01\n" +
-	"\x0fredis_conn_info\x127redis_conn_info_refresh should be < redis_conn_info_ttl\x1a7this.redis_conn_info_refresh < this.redis_conn_info_ttl\"Y\n" +
+	"\x0fredis_conn_info\x127redis_conn_info_refresh should be < redis_conn_info_ttl\x1a7this.redis_conn_info_refresh < this.redis_conn_info_ttlJ\x04\b\x03\x10\x04R\x06gitops\"Y\n" +
 	"\x10ReceptiveAgentCF\x12E\n" +
 	"\vpoll_period\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\vpoll_period\"\x9f\x01\n" +
 	"\x14AgentConfigurationCF\x12E\n" +
@@ -2892,7 +2783,7 @@ func file_pkg_kascfg_kascfg_proto_rawDescGZIP() []byte {
 }
 
 var file_pkg_kascfg_kascfg_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_pkg_kascfg_kascfg_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
+var file_pkg_kascfg_kascfg_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_pkg_kascfg_kascfg_proto_goTypes = []any{
 	(LogLevelEnum)(0),                // 0: gitlab.agent.kascfg.log_level_enum
 	(*ListenAgentCF)(nil),            // 1: gitlab.agent.kascfg.ListenAgentCF
@@ -2901,111 +2792,106 @@ var file_pkg_kascfg_kascfg_proto_goTypes = []any{
 	(*TracingCF)(nil),                // 4: gitlab.agent.kascfg.TracingCF
 	(*LoggingCF)(nil),                // 5: gitlab.agent.kascfg.LoggingCF
 	(*GitLabCF)(nil),                 // 6: gitlab.agent.kascfg.GitLabCF
-	(*GitopsCF)(nil),                 // 7: gitlab.agent.kascfg.GitopsCF
-	(*RemoteDevelopmentCF)(nil),      // 8: gitlab.agent.kascfg.RemoteDevelopmentCF
-	(*SentryCF)(nil),                 // 9: gitlab.agent.kascfg.SentryCF
-	(*ListenCF)(nil),                 // 10: gitlab.agent.kascfg.ListenCF
-	(*KubernetesApiCF)(nil),          // 11: gitlab.agent.kascfg.KubernetesApiCF
-	(*AgentCF)(nil),                  // 12: gitlab.agent.kascfg.AgentCF
-	(*ReceptiveAgentCF)(nil),         // 13: gitlab.agent.kascfg.ReceptiveAgentCF
-	(*AgentConfigurationCF)(nil),     // 14: gitlab.agent.kascfg.AgentConfigurationCF
-	(*GoogleProfilerCF)(nil),         // 15: gitlab.agent.kascfg.GoogleProfilerCF
-	(*LivenessProbeCF)(nil),          // 16: gitlab.agent.kascfg.LivenessProbeCF
-	(*ReadinessProbeCF)(nil),         // 17: gitlab.agent.kascfg.ReadinessProbeCF
-	(*ObservabilityCF)(nil),          // 18: gitlab.agent.kascfg.ObservabilityCF
-	(*TokenBucketRateLimitCF)(nil),   // 19: gitlab.agent.kascfg.TokenBucketRateLimitCF
-	(*GitalyCF)(nil),                 // 20: gitlab.agent.kascfg.GitalyCF
-	(*RedisCF)(nil),                  // 21: gitlab.agent.kascfg.RedisCF
-	(*RedisTLSCF)(nil),               // 22: gitlab.agent.kascfg.RedisTLSCF
-	(*RedisServerCF)(nil),            // 23: gitlab.agent.kascfg.RedisServerCF
-	(*RedisSentinelCF)(nil),          // 24: gitlab.agent.kascfg.RedisSentinelCF
-	(*ListenApiCF)(nil),              // 25: gitlab.agent.kascfg.ListenApiCF
-	(*ListenPrivateApiCF)(nil),       // 26: gitlab.agent.kascfg.ListenPrivateApiCF
-	(*ApiCF)(nil),                    // 27: gitlab.agent.kascfg.ApiCF
-	(*PrivateApiCF)(nil),             // 28: gitlab.agent.kascfg.PrivateApiCF
-	(*ConfigCF)(nil),                 // 29: gitlab.agent.kascfg.ConfigCF
-	(*AutoFlowCF)(nil),               // 30: gitlab.agent.kascfg.AutoFlowCF
-	(*TemporalCF)(nil),               // 31: gitlab.agent.kascfg.TemporalCF
-	(*WorkflowDataEncryptionCF)(nil), // 32: gitlab.agent.kascfg.WorkflowDataEncryptionCF
-	(*CodecServerCF)(nil),            // 33: gitlab.agent.kascfg.CodecServerCF
-	(*HTTPClientCF)(nil),             // 34: gitlab.agent.kascfg.HTTPClientCF
-	(*ConfigurationFile)(nil),        // 35: gitlab.agent.kascfg.ConfigurationFile
-	(*durationpb.Duration)(nil),      // 36: google.protobuf.Duration
+	(*RemoteDevelopmentCF)(nil),      // 7: gitlab.agent.kascfg.RemoteDevelopmentCF
+	(*SentryCF)(nil),                 // 8: gitlab.agent.kascfg.SentryCF
+	(*ListenCF)(nil),                 // 9: gitlab.agent.kascfg.ListenCF
+	(*KubernetesApiCF)(nil),          // 10: gitlab.agent.kascfg.KubernetesApiCF
+	(*AgentCF)(nil),                  // 11: gitlab.agent.kascfg.AgentCF
+	(*ReceptiveAgentCF)(nil),         // 12: gitlab.agent.kascfg.ReceptiveAgentCF
+	(*AgentConfigurationCF)(nil),     // 13: gitlab.agent.kascfg.AgentConfigurationCF
+	(*GoogleProfilerCF)(nil),         // 14: gitlab.agent.kascfg.GoogleProfilerCF
+	(*LivenessProbeCF)(nil),          // 15: gitlab.agent.kascfg.LivenessProbeCF
+	(*ReadinessProbeCF)(nil),         // 16: gitlab.agent.kascfg.ReadinessProbeCF
+	(*ObservabilityCF)(nil),          // 17: gitlab.agent.kascfg.ObservabilityCF
+	(*TokenBucketRateLimitCF)(nil),   // 18: gitlab.agent.kascfg.TokenBucketRateLimitCF
+	(*GitalyCF)(nil),                 // 19: gitlab.agent.kascfg.GitalyCF
+	(*RedisCF)(nil),                  // 20: gitlab.agent.kascfg.RedisCF
+	(*RedisTLSCF)(nil),               // 21: gitlab.agent.kascfg.RedisTLSCF
+	(*RedisServerCF)(nil),            // 22: gitlab.agent.kascfg.RedisServerCF
+	(*RedisSentinelCF)(nil),          // 23: gitlab.agent.kascfg.RedisSentinelCF
+	(*ListenApiCF)(nil),              // 24: gitlab.agent.kascfg.ListenApiCF
+	(*ListenPrivateApiCF)(nil),       // 25: gitlab.agent.kascfg.ListenPrivateApiCF
+	(*ApiCF)(nil),                    // 26: gitlab.agent.kascfg.ApiCF
+	(*PrivateApiCF)(nil),             // 27: gitlab.agent.kascfg.PrivateApiCF
+	(*ConfigCF)(nil),                 // 28: gitlab.agent.kascfg.ConfigCF
+	(*AutoFlowCF)(nil),               // 29: gitlab.agent.kascfg.AutoFlowCF
+	(*TemporalCF)(nil),               // 30: gitlab.agent.kascfg.TemporalCF
+	(*WorkflowDataEncryptionCF)(nil), // 31: gitlab.agent.kascfg.WorkflowDataEncryptionCF
+	(*CodecServerCF)(nil),            // 32: gitlab.agent.kascfg.CodecServerCF
+	(*HTTPClientCF)(nil),             // 33: gitlab.agent.kascfg.HTTPClientCF
+	(*ConfigurationFile)(nil),        // 34: gitlab.agent.kascfg.ConfigurationFile
+	(*durationpb.Duration)(nil),      // 35: google.protobuf.Duration
 }
 var file_pkg_kascfg_kascfg_proto_depIdxs = []int32{
-	36, // 0: gitlab.agent.kascfg.ListenAgentCF.max_connection_age:type_name -> google.protobuf.Duration
-	36, // 1: gitlab.agent.kascfg.ListenAgentCF.listen_grace_period:type_name -> google.protobuf.Duration
+	35, // 0: gitlab.agent.kascfg.ListenAgentCF.max_connection_age:type_name -> google.protobuf.Duration
+	35, // 1: gitlab.agent.kascfg.ListenAgentCF.listen_grace_period:type_name -> google.protobuf.Duration
 	0,  // 2: gitlab.agent.kascfg.LoggingCF.level:type_name -> gitlab.agent.kascfg.log_level_enum
 	0,  // 3: gitlab.agent.kascfg.LoggingCF.grpc_level:type_name -> gitlab.agent.kascfg.log_level_enum
-	19, // 4: gitlab.agent.kascfg.GitLabCF.api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
-	36, // 5: gitlab.agent.kascfg.GitopsCF.poll_period:type_name -> google.protobuf.Duration
-	36, // 6: gitlab.agent.kascfg.GitopsCF.project_info_cache_ttl:type_name -> google.protobuf.Duration
-	36, // 7: gitlab.agent.kascfg.GitopsCF.project_info_cache_error_ttl:type_name -> google.protobuf.Duration
-	36, // 8: gitlab.agent.kascfg.RemoteDevelopmentCF.poll_period:type_name -> google.protobuf.Duration
-	36, // 9: gitlab.agent.kascfg.ListenCF.listen_grace_period:type_name -> google.protobuf.Duration
-	36, // 10: gitlab.agent.kascfg.ListenCF.shutdown_grace_period:type_name -> google.protobuf.Duration
-	10, // 11: gitlab.agent.kascfg.KubernetesApiCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
-	36, // 12: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_ttl:type_name -> google.protobuf.Duration
-	36, // 13: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_error_ttl:type_name -> google.protobuf.Duration
-	1,  // 14: gitlab.agent.kascfg.AgentCF.listen:type_name -> gitlab.agent.kascfg.ListenAgentCF
-	14, // 15: gitlab.agent.kascfg.AgentCF.configuration:type_name -> gitlab.agent.kascfg.AgentConfigurationCF
-	7,  // 16: gitlab.agent.kascfg.AgentCF.gitops:type_name -> gitlab.agent.kascfg.GitopsCF
-	36, // 17: gitlab.agent.kascfg.AgentCF.info_cache_ttl:type_name -> google.protobuf.Duration
-	36, // 18: gitlab.agent.kascfg.AgentCF.info_cache_error_ttl:type_name -> google.protobuf.Duration
-	36, // 19: gitlab.agent.kascfg.AgentCF.redis_conn_info_ttl:type_name -> google.protobuf.Duration
-	36, // 20: gitlab.agent.kascfg.AgentCF.redis_conn_info_refresh:type_name -> google.protobuf.Duration
-	36, // 21: gitlab.agent.kascfg.AgentCF.redis_conn_info_gc:type_name -> google.protobuf.Duration
-	11, // 22: gitlab.agent.kascfg.AgentCF.kubernetes_api:type_name -> gitlab.agent.kascfg.KubernetesApiCF
-	8,  // 23: gitlab.agent.kascfg.AgentCF.remote_development:type_name -> gitlab.agent.kascfg.RemoteDevelopmentCF
-	13, // 24: gitlab.agent.kascfg.AgentCF.receptive_agent:type_name -> gitlab.agent.kascfg.ReceptiveAgentCF
-	36, // 25: gitlab.agent.kascfg.ReceptiveAgentCF.poll_period:type_name -> google.protobuf.Duration
-	36, // 26: gitlab.agent.kascfg.AgentConfigurationCF.poll_period:type_name -> google.protobuf.Duration
-	36, // 27: gitlab.agent.kascfg.ObservabilityCF.usage_reporting_period:type_name -> google.protobuf.Duration
-	3,  // 28: gitlab.agent.kascfg.ObservabilityCF.listen:type_name -> gitlab.agent.kascfg.ObservabilityListenCF
-	2,  // 29: gitlab.agent.kascfg.ObservabilityCF.prometheus:type_name -> gitlab.agent.kascfg.PrometheusCF
-	4,  // 30: gitlab.agent.kascfg.ObservabilityCF.tracing:type_name -> gitlab.agent.kascfg.TracingCF
-	9,  // 31: gitlab.agent.kascfg.ObservabilityCF.sentry:type_name -> gitlab.agent.kascfg.SentryCF
-	5,  // 32: gitlab.agent.kascfg.ObservabilityCF.logging:type_name -> gitlab.agent.kascfg.LoggingCF
-	15, // 33: gitlab.agent.kascfg.ObservabilityCF.google_profiler:type_name -> gitlab.agent.kascfg.GoogleProfilerCF
-	16, // 34: gitlab.agent.kascfg.ObservabilityCF.liveness_probe:type_name -> gitlab.agent.kascfg.LivenessProbeCF
-	17, // 35: gitlab.agent.kascfg.ObservabilityCF.readiness_probe:type_name -> gitlab.agent.kascfg.ReadinessProbeCF
-	36, // 36: gitlab.agent.kascfg.ObservabilityCF.event_reporting_period:type_name -> google.protobuf.Duration
-	19, // 37: gitlab.agent.kascfg.GitalyCF.global_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
-	19, // 38: gitlab.agent.kascfg.GitalyCF.per_server_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
-	23, // 39: gitlab.agent.kascfg.RedisCF.server:type_name -> gitlab.agent.kascfg.RedisServerCF
-	24, // 40: gitlab.agent.kascfg.RedisCF.sentinel:type_name -> gitlab.agent.kascfg.RedisSentinelCF
-	36, // 41: gitlab.agent.kascfg.RedisCF.dial_timeout:type_name -> google.protobuf.Duration
-	36, // 42: gitlab.agent.kascfg.RedisCF.read_timeout:type_name -> google.protobuf.Duration
-	36, // 43: gitlab.agent.kascfg.RedisCF.write_timeout:type_name -> google.protobuf.Duration
-	36, // 44: gitlab.agent.kascfg.RedisCF.idle_timeout:type_name -> google.protobuf.Duration
-	22, // 45: gitlab.agent.kascfg.RedisCF.tls:type_name -> gitlab.agent.kascfg.RedisTLSCF
-	36, // 46: gitlab.agent.kascfg.ListenApiCF.max_connection_age:type_name -> google.protobuf.Duration
-	36, // 47: gitlab.agent.kascfg.ListenApiCF.listen_grace_period:type_name -> google.protobuf.Duration
-	36, // 48: gitlab.agent.kascfg.ListenPrivateApiCF.max_connection_age:type_name -> google.protobuf.Duration
-	36, // 49: gitlab.agent.kascfg.ListenPrivateApiCF.listen_grace_period:type_name -> google.protobuf.Duration
-	25, // 50: gitlab.agent.kascfg.ApiCF.listen:type_name -> gitlab.agent.kascfg.ListenApiCF
-	26, // 51: gitlab.agent.kascfg.PrivateApiCF.listen:type_name -> gitlab.agent.kascfg.ListenPrivateApiCF
-	31, // 52: gitlab.agent.kascfg.AutoFlowCF.temporal:type_name -> gitlab.agent.kascfg.TemporalCF
-	36, // 53: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_ttl:type_name -> google.protobuf.Duration
-	36, // 54: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_error_ttl:type_name -> google.protobuf.Duration
-	34, // 55: gitlab.agent.kascfg.AutoFlowCF.http_client:type_name -> gitlab.agent.kascfg.HTTPClientCF
-	32, // 56: gitlab.agent.kascfg.TemporalCF.workflow_data_encryption:type_name -> gitlab.agent.kascfg.WorkflowDataEncryptionCF
-	33, // 57: gitlab.agent.kascfg.WorkflowDataEncryptionCF.codec_server:type_name -> gitlab.agent.kascfg.CodecServerCF
-	10, // 58: gitlab.agent.kascfg.CodecServerCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
-	6,  // 59: gitlab.agent.kascfg.ConfigurationFile.gitlab:type_name -> gitlab.agent.kascfg.GitLabCF
-	12, // 60: gitlab.agent.kascfg.ConfigurationFile.agent:type_name -> gitlab.agent.kascfg.AgentCF
-	18, // 61: gitlab.agent.kascfg.ConfigurationFile.observability:type_name -> gitlab.agent.kascfg.ObservabilityCF
-	20, // 62: gitlab.agent.kascfg.ConfigurationFile.gitaly:type_name -> gitlab.agent.kascfg.GitalyCF
-	21, // 63: gitlab.agent.kascfg.ConfigurationFile.redis:type_name -> gitlab.agent.kascfg.RedisCF
-	27, // 64: gitlab.agent.kascfg.ConfigurationFile.api:type_name -> gitlab.agent.kascfg.ApiCF
-	28, // 65: gitlab.agent.kascfg.ConfigurationFile.private_api:type_name -> gitlab.agent.kascfg.PrivateApiCF
-	29, // 66: gitlab.agent.kascfg.ConfigurationFile.config:type_name -> gitlab.agent.kascfg.ConfigCF
-	30, // 67: gitlab.agent.kascfg.ConfigurationFile.autoflow:type_name -> gitlab.agent.kascfg.AutoFlowCF
-	68, // [68:68] is the sub-list for method output_type
-	68, // [68:68] is the sub-list for method input_type
-	68, // [68:68] is the sub-list for extension type_name
-	68, // [68:68] is the sub-list for extension extendee
-	0,  // [0:68] is the sub-list for field type_name
+	18, // 4: gitlab.agent.kascfg.GitLabCF.api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
+	35, // 5: gitlab.agent.kascfg.RemoteDevelopmentCF.poll_period:type_name -> google.protobuf.Duration
+	35, // 6: gitlab.agent.kascfg.ListenCF.listen_grace_period:type_name -> google.protobuf.Duration
+	35, // 7: gitlab.agent.kascfg.ListenCF.shutdown_grace_period:type_name -> google.protobuf.Duration
+	9,  // 8: gitlab.agent.kascfg.KubernetesApiCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
+	35, // 9: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_ttl:type_name -> google.protobuf.Duration
+	35, // 10: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_error_ttl:type_name -> google.protobuf.Duration
+	1,  // 11: gitlab.agent.kascfg.AgentCF.listen:type_name -> gitlab.agent.kascfg.ListenAgentCF
+	13, // 12: gitlab.agent.kascfg.AgentCF.configuration:type_name -> gitlab.agent.kascfg.AgentConfigurationCF
+	35, // 13: gitlab.agent.kascfg.AgentCF.info_cache_ttl:type_name -> google.protobuf.Duration
+	35, // 14: gitlab.agent.kascfg.AgentCF.info_cache_error_ttl:type_name -> google.protobuf.Duration
+	35, // 15: gitlab.agent.kascfg.AgentCF.redis_conn_info_ttl:type_name -> google.protobuf.Duration
+	35, // 16: gitlab.agent.kascfg.AgentCF.redis_conn_info_refresh:type_name -> google.protobuf.Duration
+	35, // 17: gitlab.agent.kascfg.AgentCF.redis_conn_info_gc:type_name -> google.protobuf.Duration
+	10, // 18: gitlab.agent.kascfg.AgentCF.kubernetes_api:type_name -> gitlab.agent.kascfg.KubernetesApiCF
+	7,  // 19: gitlab.agent.kascfg.AgentCF.remote_development:type_name -> gitlab.agent.kascfg.RemoteDevelopmentCF
+	12, // 20: gitlab.agent.kascfg.AgentCF.receptive_agent:type_name -> gitlab.agent.kascfg.ReceptiveAgentCF
+	35, // 21: gitlab.agent.kascfg.ReceptiveAgentCF.poll_period:type_name -> google.protobuf.Duration
+	35, // 22: gitlab.agent.kascfg.AgentConfigurationCF.poll_period:type_name -> google.protobuf.Duration
+	35, // 23: gitlab.agent.kascfg.ObservabilityCF.usage_reporting_period:type_name -> google.protobuf.Duration
+	3,  // 24: gitlab.agent.kascfg.ObservabilityCF.listen:type_name -> gitlab.agent.kascfg.ObservabilityListenCF
+	2,  // 25: gitlab.agent.kascfg.ObservabilityCF.prometheus:type_name -> gitlab.agent.kascfg.PrometheusCF
+	4,  // 26: gitlab.agent.kascfg.ObservabilityCF.tracing:type_name -> gitlab.agent.kascfg.TracingCF
+	8,  // 27: gitlab.agent.kascfg.ObservabilityCF.sentry:type_name -> gitlab.agent.kascfg.SentryCF
+	5,  // 28: gitlab.agent.kascfg.ObservabilityCF.logging:type_name -> gitlab.agent.kascfg.LoggingCF
+	14, // 29: gitlab.agent.kascfg.ObservabilityCF.google_profiler:type_name -> gitlab.agent.kascfg.GoogleProfilerCF
+	15, // 30: gitlab.agent.kascfg.ObservabilityCF.liveness_probe:type_name -> gitlab.agent.kascfg.LivenessProbeCF
+	16, // 31: gitlab.agent.kascfg.ObservabilityCF.readiness_probe:type_name -> gitlab.agent.kascfg.ReadinessProbeCF
+	35, // 32: gitlab.agent.kascfg.ObservabilityCF.event_reporting_period:type_name -> google.protobuf.Duration
+	18, // 33: gitlab.agent.kascfg.GitalyCF.global_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
+	18, // 34: gitlab.agent.kascfg.GitalyCF.per_server_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
+	22, // 35: gitlab.agent.kascfg.RedisCF.server:type_name -> gitlab.agent.kascfg.RedisServerCF
+	23, // 36: gitlab.agent.kascfg.RedisCF.sentinel:type_name -> gitlab.agent.kascfg.RedisSentinelCF
+	35, // 37: gitlab.agent.kascfg.RedisCF.dial_timeout:type_name -> google.protobuf.Duration
+	35, // 38: gitlab.agent.kascfg.RedisCF.read_timeout:type_name -> google.protobuf.Duration
+	35, // 39: gitlab.agent.kascfg.RedisCF.write_timeout:type_name -> google.protobuf.Duration
+	35, // 40: gitlab.agent.kascfg.RedisCF.idle_timeout:type_name -> google.protobuf.Duration
+	21, // 41: gitlab.agent.kascfg.RedisCF.tls:type_name -> gitlab.agent.kascfg.RedisTLSCF
+	35, // 42: gitlab.agent.kascfg.ListenApiCF.max_connection_age:type_name -> google.protobuf.Duration
+	35, // 43: gitlab.agent.kascfg.ListenApiCF.listen_grace_period:type_name -> google.protobuf.Duration
+	35, // 44: gitlab.agent.kascfg.ListenPrivateApiCF.max_connection_age:type_name -> google.protobuf.Duration
+	35, // 45: gitlab.agent.kascfg.ListenPrivateApiCF.listen_grace_period:type_name -> google.protobuf.Duration
+	24, // 46: gitlab.agent.kascfg.ApiCF.listen:type_name -> gitlab.agent.kascfg.ListenApiCF
+	25, // 47: gitlab.agent.kascfg.PrivateApiCF.listen:type_name -> gitlab.agent.kascfg.ListenPrivateApiCF
+	30, // 48: gitlab.agent.kascfg.AutoFlowCF.temporal:type_name -> gitlab.agent.kascfg.TemporalCF
+	35, // 49: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_ttl:type_name -> google.protobuf.Duration
+	35, // 50: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_error_ttl:type_name -> google.protobuf.Duration
+	33, // 51: gitlab.agent.kascfg.AutoFlowCF.http_client:type_name -> gitlab.agent.kascfg.HTTPClientCF
+	31, // 52: gitlab.agent.kascfg.TemporalCF.workflow_data_encryption:type_name -> gitlab.agent.kascfg.WorkflowDataEncryptionCF
+	32, // 53: gitlab.agent.kascfg.WorkflowDataEncryptionCF.codec_server:type_name -> gitlab.agent.kascfg.CodecServerCF
+	9,  // 54: gitlab.agent.kascfg.CodecServerCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
+	6,  // 55: gitlab.agent.kascfg.ConfigurationFile.gitlab:type_name -> gitlab.agent.kascfg.GitLabCF
+	11, // 56: gitlab.agent.kascfg.ConfigurationFile.agent:type_name -> gitlab.agent.kascfg.AgentCF
+	17, // 57: gitlab.agent.kascfg.ConfigurationFile.observability:type_name -> gitlab.agent.kascfg.ObservabilityCF
+	19, // 58: gitlab.agent.kascfg.ConfigurationFile.gitaly:type_name -> gitlab.agent.kascfg.GitalyCF
+	20, // 59: gitlab.agent.kascfg.ConfigurationFile.redis:type_name -> gitlab.agent.kascfg.RedisCF
+	26, // 60: gitlab.agent.kascfg.ConfigurationFile.api:type_name -> gitlab.agent.kascfg.ApiCF
+	27, // 61: gitlab.agent.kascfg.ConfigurationFile.private_api:type_name -> gitlab.agent.kascfg.PrivateApiCF
+	28, // 62: gitlab.agent.kascfg.ConfigurationFile.config:type_name -> gitlab.agent.kascfg.ConfigCF
+	29, // 63: gitlab.agent.kascfg.ConfigurationFile.autoflow:type_name -> gitlab.agent.kascfg.AutoFlowCF
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_pkg_kascfg_kascfg_proto_init() }
@@ -3018,22 +2904,22 @@ func file_pkg_kascfg_kascfg_proto_init() {
 	file_pkg_kascfg_kascfg_proto_msgTypes[3].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[4].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[5].OneofWrappers = []any{}
+	file_pkg_kascfg_kascfg_proto_msgTypes[8].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[9].OneofWrappers = []any{}
-	file_pkg_kascfg_kascfg_proto_msgTypes[10].OneofWrappers = []any{}
-	file_pkg_kascfg_kascfg_proto_msgTypes[20].OneofWrappers = []any{
+	file_pkg_kascfg_kascfg_proto_msgTypes[19].OneofWrappers = []any{
 		(*RedisCF_Server)(nil),
 		(*RedisCF_Sentinel)(nil),
 	}
+	file_pkg_kascfg_kascfg_proto_msgTypes[23].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[24].OneofWrappers = []any{}
-	file_pkg_kascfg_kascfg_proto_msgTypes[25].OneofWrappers = []any{}
-	file_pkg_kascfg_kascfg_proto_msgTypes[30].OneofWrappers = []any{}
+	file_pkg_kascfg_kascfg_proto_msgTypes[29].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_kascfg_kascfg_proto_rawDesc), len(file_pkg_kascfg_kascfg_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   35,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

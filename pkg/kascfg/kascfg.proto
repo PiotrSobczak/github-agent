@@ -109,30 +109,6 @@ message GitLabCF {
   TokenBucketRateLimitCF api_rate_limit = 4 [json_name = "api_rate_limit"];
 }
 
-// Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-message GitopsCF {
-  // How often to poll GitOps manifest repositories for changes.
-  google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
-  // TTL for successful project info lookups.
-  // /api/v4/internal/kubernetes/project_info
-  // Set to zero to disable.
-  google.protobuf.Duration project_info_cache_ttl = 2 [json_name = "project_info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
-  // TTL for failed project info lookups.
-  // /api/v4/internal/kubernetes/project_info
-  google.protobuf.Duration project_info_cache_error_ttl = 3 [json_name = "project_info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
-  // Maximum size of a GitOps manifest file.
-  uint32 max_manifest_file_size = 4 [json_name = "max_manifest_file_size"];
-  // Maximum total size of all GitOps manifest files per GitOps project.
-  uint32 max_total_manifest_file_size = 5 [json_name = "max_total_manifest_file_size"];
-  // Maximum number of scanned paths per GitOps project.
-  uint32 max_number_of_paths = 6 [json_name = "max_number_of_paths"];
-  // Maximum number of scanned files across all paths per GitOps project.
-  // This limit ensures there are not too many files in the repository that we need to sift though to
-  // find *.yaml, *.yml, *.json files.
-  // All files and directories under a path are counted towards this limit.
-  uint32 max_number_of_files = 7 [json_name = "max_number_of_files"];
-}
-
 message RemoteDevelopmentCF {
   // How often to poll RemoteDevelopment server module for changes.
   google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
@@ -183,6 +159,9 @@ message KubernetesApiCF {
 }
 
 message AgentCF {
+  reserved 3;
+  reserved "gitops";
+
   option (buf.validate.message).cel = {
     id: "redis_conn_info",
     message: "redis_conn_info_refresh should be < redis_conn_info_ttl",
@@ -193,8 +172,6 @@ message AgentCF {
   ListenAgentCF listen = 1 [json_name = "listen"];
   // Configuration for agent's configuration repository.
   AgentConfigurationCF configuration = 2 [json_name = "configuration"];
-  // Deprecated use Flux instead. Scheduled for complete removal in GitLab 18.0
-  GitopsCF gitops = 3 [json_name = "gitops"];
   // TTL for successful agent info lookups.
   // /api/v4/internal/kubernetes/agent_info
   // Set to zero to disable.

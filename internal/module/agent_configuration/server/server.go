@@ -161,7 +161,6 @@ func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.Config
 	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{
-			Gitops:            configFile.Gitops,
 			Observability:     configFile.Observability,
 			AgentId:           agentInfo.ID,
 			ProjectId:         agentInfo.ProjectID,

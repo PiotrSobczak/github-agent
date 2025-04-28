@@ -13,7 +13,6 @@ go_library(
         "//internal/module/agentk2kas_tunnel/test:__subpackages__",
         "//internal/module/flux/agent:__subpackages__",
         "//internal/module/gitlab_access/agent:__subpackages__",
-        "//internal/module/gitops/agent:__subpackages__",
         "//internal/module/google_profiler/agent:__subpackages__",
         "//internal/module/kas2agentk_tunnel/agent:__subpackages__",
         "//internal/module/kubernetes_api/agent:__subpackages__",
