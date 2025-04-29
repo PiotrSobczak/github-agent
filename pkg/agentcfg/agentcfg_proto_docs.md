@@ -389,8 +389,6 @@ Note that we use integers instead of duration fields for time values, to match t
 | max_resources_per_workspace | [ResourceRequirements](#gitlab-agent-agentcfg-ResourceRequirements) |  |  |
 | workspaces_quota | [int32](#int32) | optional |  |
 | workspaces_per_user_quota | [int32](#int32) | optional |  |
-| default_max_hours_before_termination | [int32](#int32) | optional |  |
-| max_hours_before_termination_limit | [int32](#int32) | optional |  |
 | image_pull_secrets | [WorkspaceImagePullSecret](#gitlab-agent-agentcfg-WorkspaceImagePullSecret) | repeated |  |
 | annotations | [RemoteDevelopmentCF.AnnotationsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-AnnotationsEntry) | repeated |  |
 | labels | [RemoteDevelopmentCF.LabelsEntry](#gitlab-agent-agentcfg-RemoteDevelopmentCF-LabelsEntry) | repeated |  |

@@ -2029,8 +2029,6 @@ type RemoteDevelopmentCF struct {
 	MaxResourcesPerWorkspace              *ResourceRequirements       `protobuf:"bytes,8,opt,name=max_resources_per_workspace,proto3" json:"max_resources_per_workspace,omitempty"`
 	WorkspacesQuota                       *int32                      `protobuf:"varint,9,opt,name=workspaces_quota,proto3,oneof" json:"workspaces_quota,omitempty"`
 	WorkspacesPerUserQuota                *int32                      `protobuf:"varint,10,opt,name=workspaces_per_user_quota,proto3,oneof" json:"workspaces_per_user_quota,omitempty"`
-	DefaultMaxHoursBeforeTermination      *int32                      `protobuf:"varint,11,opt,name=default_max_hours_before_termination,proto3,oneof" json:"default_max_hours_before_termination,omitempty"`
-	MaxHoursBeforeTerminationLimit        *int32                      `protobuf:"varint,12,opt,name=max_hours_before_termination_limit,proto3,oneof" json:"max_hours_before_termination_limit,omitempty"`
 	ImagePullSecrets                      []*WorkspaceImagePullSecret `protobuf:"bytes,13,rep,name=image_pull_secrets,proto3" json:"image_pull_secrets,omitempty"`
 	Annotations                           map[string]string           `protobuf:"bytes,14,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Labels                                map[string]string           `protobuf:"bytes,15,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -2126,20 +2124,6 @@ func (x *RemoteDevelopmentCF) GetWorkspacesQuota() int32 {
 func (x *RemoteDevelopmentCF) GetWorkspacesPerUserQuota() int32 {
 	if x != nil && x.WorkspacesPerUserQuota != nil {
 		return *x.WorkspacesPerUserQuota
-	}
-	return 0
-}
-
-func (x *RemoteDevelopmentCF) GetDefaultMaxHoursBeforeTermination() int32 {
-	if x != nil && x.DefaultMaxHoursBeforeTermination != nil {
-		return *x.DefaultMaxHoursBeforeTermination
-	}
-	return 0
-}
-
-func (x *RemoteDevelopmentCF) GetMaxHoursBeforeTerminationLimit() int32 {
-	if x != nil && x.MaxHoursBeforeTerminationLimit != nil {
-		return *x.MaxHoursBeforeTerminationLimit
 	}
 	return 0
 }
@@ -2411,7 +2395,7 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\b_enabled\"L\n" +
 	"\x18WorkspaceImagePullSecret\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
-	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\xdc\x0e\n" +
+	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\xb4\r\n" +
 	"\x13RemoteDevelopmentCF\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1a\n" +
 	"\bdns_zone\x18\x02 \x01(\tR\bdns_zone\x12f\n" +
@@ -2421,18 +2405,16 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x1bmax_resources_per_workspace\x18\b \x01(\v2+.gitlab.agent.agentcfg.ResourceRequirementsR\x1bmax_resources_per_workspace\x12/\n" +
 	"\x10workspaces_quota\x18\t \x01(\x05H\x00R\x10workspaces_quota\x88\x01\x01\x12A\n" +
 	"\x19workspaces_per_user_quota\x18\n" +
-	" \x01(\x05H\x01R\x19workspaces_per_user_quota\x88\x01\x01\x12W\n" +
-	"$default_max_hours_before_termination\x18\v \x01(\x05H\x02R$default_max_hours_before_termination\x88\x01\x01\x12S\n" +
-	"\"max_hours_before_termination_limit\x18\f \x01(\x05H\x03R\"max_hours_before_termination_limit\x88\x01\x01\x12_\n" +
+	" \x01(\x05H\x01R\x19workspaces_per_user_quota\x88\x01\x01\x12_\n" +
 	"\x12image_pull_secrets\x18\r \x03(\v2/.gitlab.agent.agentcfg.WorkspaceImagePullSecretR\x12image_pull_secrets\x12]\n" +
 	"\vannotations\x18\x0e \x03(\v2;.gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntryR\vannotations\x12N\n" +
 	"\x06labels\x18\x0f \x03(\v26.gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntryR\x06labels\x12>\n" +
 	"\x1aallow_privilege_escalation\x18\x10 \x01(\bR\x1aallow_privilege_escalation\x12F\n" +
 	"\x1euse_kubernetes_user_namespaces\x18\x11 \x01(\bR\x1euse_kubernetes_user_namespaces\x124\n" +
 	"\x15default_runtime_class\x18\x12 \x01(\tR\x15default_runtime_class\x12G\n" +
-	"\x1cmax_active_hours_before_stop\x18\x13 \x01(\x05H\x04R\x1cmax_active_hours_before_stop\x88\x01\x01\x12W\n" +
-	"$max_stopped_hours_before_termination\x18\x14 \x01(\x05H\x05R$max_stopped_hours_before_termination\x88\x01\x01\x12/\n" +
-	"\x10shared_namespace\x18\x15 \x01(\tH\x06R\x10shared_namespace\x88\x01\x01\x1a>\n" +
+	"\x1cmax_active_hours_before_stop\x18\x13 \x01(\x05H\x02R\x1cmax_active_hours_before_stop\x88\x01\x01\x12W\n" +
+	"$max_stopped_hours_before_termination\x18\x14 \x01(\x05H\x03R$max_stopped_hours_before_termination\x88\x01\x01\x12/\n" +
+	"\x10shared_namespace\x18\x15 \x01(\tH\x04R\x10shared_namespace\x88\x01\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
@@ -2440,12 +2422,10 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x13\n" +
 	"\x11_workspaces_quotaB\x1c\n" +
-	"\x1a_workspaces_per_user_quotaB'\n" +
-	"%_default_max_hours_before_terminationB%\n" +
-	"#_max_hours_before_termination_limitB\x1f\n" +
+	"\x1a_workspaces_per_user_quotaB\x1f\n" +
 	"\x1d_max_active_hours_before_stopB'\n" +
 	"%_max_stopped_hours_before_terminationB\x13\n" +
-	"\x11_shared_namespaceJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x15partial_sync_intervalR\x12full_sync_interval\"g\n" +
+	"\x11_shared_namespaceJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\v\x10\fJ\x04\b\f\x10\rR\x15partial_sync_intervalR\x12full_sync_intervalR$default_max_hours_before_terminationR\"max_hours_before_termination_limit\"g\n" +
 	"\x06FluxCF\x122\n" +
 	"\x14webhook_receiver_url\x18\x01 \x01(\tR\x14webhook_receiver_url\x12\x1d\n" +
 	"\aenabled\x18\x02 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +

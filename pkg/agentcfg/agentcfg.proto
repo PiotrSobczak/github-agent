@@ -270,8 +270,8 @@ message WorkspaceImagePullSecret {
 // Remaining fields are used in Rails to drive the workspace behaviour.
 // Note that we use integers instead of duration fields for time values, to match types stored in Rails.
 message RemoteDevelopmentCF {
-  reserved 3, 4;
-  reserved "partial_sync_interval", "full_sync_interval";
+  reserved 3, 4, 11, 12;
+  reserved "partial_sync_interval", "full_sync_interval", "default_max_hours_before_termination", "max_hours_before_termination_limit";
   bool enabled = 1 [json_name = "enabled"];
   string dns_zone = 2 [json_name = "dns_zone"];
   GitLabWorkspacesProxy gitlab_workspaces_proxy = 5 [json_name = "gitlab_workspaces_proxy"];
@@ -280,8 +280,6 @@ message RemoteDevelopmentCF {
   ResourceRequirements max_resources_per_workspace = 8 [json_name = "max_resources_per_workspace"];
   optional int32 workspaces_quota = 9 [json_name = "workspaces_quota"];
   optional int32 workspaces_per_user_quota = 10 [json_name = "workspaces_per_user_quota"];
-  optional int32 default_max_hours_before_termination = 11 [json_name = "default_max_hours_before_termination"];
-  optional int32 max_hours_before_termination_limit = 12 [json_name = "max_hours_before_termination_limit"];
   repeated WorkspaceImagePullSecret image_pull_secrets = 13  [json_name = "image_pull_secrets"];
   map<string, string> annotations = 14 [json_name = "annotations"];
   map<string, string> labels = 15 [json_name = "labels"];
