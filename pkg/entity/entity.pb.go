@@ -27,13 +27,14 @@ type AgentMeta struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Version string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	// Deprecated: Marked as deprecated in pkg/entity/entity.proto.
-	CommitId          string             `protobuf:"bytes,2,opt,name=commit_id,proto3" json:"commit_id,omitempty"`
-	PodNamespace      string             `protobuf:"bytes,3,opt,name=pod_namespace,proto3" json:"pod_namespace,omitempty"`
-	PodName           string             `protobuf:"bytes,4,opt,name=pod_name,proto3" json:"pod_name,omitempty"`
-	KubernetesVersion *KubernetesVersion `protobuf:"bytes,5,opt,name=kubernetes_version,proto3" json:"kubernetes_version,omitempty"`
-	GitRef            string             `protobuf:"bytes,6,opt,name=git_ref,proto3" json:"git_ref,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	CommitId           string             `protobuf:"bytes,2,opt,name=commit_id,proto3" json:"commit_id,omitempty"`
+	PodNamespace       string             `protobuf:"bytes,3,opt,name=pod_namespace,proto3" json:"pod_namespace,omitempty"`
+	PodName            string             `protobuf:"bytes,4,opt,name=pod_name,proto3" json:"pod_name,omitempty"`
+	KubernetesVersion  *KubernetesVersion `protobuf:"bytes,5,opt,name=kubernetes_version,proto3" json:"kubernetes_version,omitempty"`
+	GitRef             string             `protobuf:"bytes,6,opt,name=git_ref,proto3" json:"git_ref,omitempty"`
+	ExtraTelemetryData map[string]string  `protobuf:"bytes,7,rep,name=extra_telemetry_data,proto3" json:"extra_telemetry_data,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AgentMeta) Reset() {
@@ -107,6 +108,13 @@ func (x *AgentMeta) GetGitRef() string {
 		return x.GitRef
 	}
 	return ""
+}
+
+func (x *AgentMeta) GetExtraTelemetryData() map[string]string {
+	if x != nil {
+		return x.ExtraTelemetryData
+	}
+	return nil
 }
 
 type KubernetesVersion struct {
@@ -325,7 +333,7 @@ var File_pkg_entity_entity_proto protoreflect.FileDescriptor
 
 const file_pkg_entity_entity_proto_rawDesc = "" +
 	"\n" +
-	"\x17pkg/entity/entity.proto\x12\x13gitlab.agent.entity\x1a\x1bbuf/validate/validate.proto\"\xa9\x02\n" +
+	"\x17pkg/entity/entity.proto\x12\x13gitlab.agent.entity\x1a\x1bbuf/validate/validate.proto\"\xf6\x03\n" +
 	"\tAgentMeta\x12!\n" +
 	"\aversion\x18\x01 \x01(\tB\a\xbaH\x04r\x02(2R\aversion\x12(\n" +
 	"\tcommit_id\x18\x02 \x01(\tB\n" +
@@ -333,7 +341,11 @@ const file_pkg_entity_entity_proto_rawDesc = "" +
 	"\rpod_namespace\x18\x03 \x01(\tB\a\xbaH\x04r\x02(?R\rpod_namespace\x12$\n" +
 	"\bpod_name\x18\x04 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\bpod_name\x12V\n" +
 	"\x12kubernetes_version\x18\x05 \x01(\v2&.gitlab.agent.entity.KubernetesVersionR\x12kubernetes_version\x12\"\n" +
-	"\agit_ref\x18\x06 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\agit_ref\"\xa3\x01\n" +
+	"\agit_ref\x18\x06 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\agit_ref\x12\x83\x01\n" +
+	"\x14extra_telemetry_data\x18\a \x03(\v26.gitlab.agent.entity.AgentMeta.ExtraTelemetryDataEntryB\x17\xbaH\x14\x9a\x01\x11\x10\b\"\x06r\x04\x10\x03\x18@*\x05r\x03\x18\xff\x01R\x14extra_telemetry_data\x1aE\n" +
+	"\x17ExtraTelemetryDataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa3\x01\n" +
 	"\x11KubernetesVersion\x12\x1d\n" +
 	"\x05major\x18\x01 \x01(\tB\a\xbaH\x04r\x02(\x14R\x05major\x12\x1d\n" +
 	"\x05minor\x18\x02 \x01(\tB\a\xbaH\x04r\x02(\x14R\x05minor\x12*\n" +
@@ -367,22 +379,24 @@ func file_pkg_entity_entity_proto_rawDescGZIP() []byte {
 	return file_pkg_entity_entity_proto_rawDescData
 }
 
-var file_pkg_entity_entity_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_pkg_entity_entity_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_pkg_entity_entity_proto_goTypes = []any{
 	(*AgentMeta)(nil),         // 0: gitlab.agent.entity.AgentMeta
 	(*KubernetesVersion)(nil), // 1: gitlab.agent.entity.KubernetesVersion
 	(*GitalyInfo)(nil),        // 2: gitlab.agent.entity.GitalyInfo
 	(*GitalyRepository)(nil),  // 3: gitlab.agent.entity.GitalyRepository
-	nil,                       // 4: gitlab.agent.entity.GitalyInfo.FeaturesEntry
+	nil,                       // 4: gitlab.agent.entity.AgentMeta.ExtraTelemetryDataEntry
+	nil,                       // 5: gitlab.agent.entity.GitalyInfo.FeaturesEntry
 }
 var file_pkg_entity_entity_proto_depIdxs = []int32{
 	1, // 0: gitlab.agent.entity.AgentMeta.kubernetes_version:type_name -> gitlab.agent.entity.KubernetesVersion
-	4, // 1: gitlab.agent.entity.GitalyInfo.features:type_name -> gitlab.agent.entity.GitalyInfo.FeaturesEntry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 1: gitlab.agent.entity.AgentMeta.extra_telemetry_data:type_name -> gitlab.agent.entity.AgentMeta.ExtraTelemetryDataEntry
+	5, // 2: gitlab.agent.entity.GitalyInfo.features:type_name -> gitlab.agent.entity.GitalyInfo.FeaturesEntry
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_pkg_entity_entity_proto_init() }
@@ -396,7 +410,7 @@ func file_pkg_entity_entity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_entity_entity_proto_rawDesc), len(file_pkg_entity_entity_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -22,6 +22,22 @@ message AgentMeta {
   KubernetesVersion kubernetes_version = 5 [json_name = "kubernetes_version"];
   // Git Reference of the binary. SHA, tag, or empty.
   string git_ref = 6 [json_name = "git_ref", (buf.validate.field).string = {max_bytes: 255}];
+  // Extra telemetry data to report to GitLab
+  map<string, string> extra_telemetry_data = 7 [
+    json_name = "extra_telemetry_data",
+    (buf.validate.field).map.max_pairs = 8,
+    (buf.validate.field).map.keys = {
+      string: {
+        min_len: 3
+        max_len: 64
+      }
+    },
+    (buf.validate.field).map.values = {
+      string: {
+        max_len: 255
+      }
+    }
+  ];
 }
 
 // Version information of the Kubernetes cluster.

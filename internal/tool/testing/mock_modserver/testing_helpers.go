@@ -37,5 +37,6 @@ func AgentMeta() *entity.AgentMeta {
 			Minor:    "30",
 			Platform: "linux/amd64",
 		},
+		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
 	}
 }
