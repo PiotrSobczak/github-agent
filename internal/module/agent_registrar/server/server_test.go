@@ -42,10 +42,12 @@ func TestRegister(t *testing.T) {
 			return nil
 		})
 	expectedEvent := RegisterAgentEvent{
-		ProjectID:    testhelpers.ProjectID,
-		AgentVersion: "v17.1.0",
-		Architecture: "amd64",
-		ConnectionID: 123456789,
+		ProjectID:         testhelpers.ProjectID,
+		AgentVersion:      "v17.1.0",
+		Architecture:      "amd64",
+		ConnectionID:      123456789,
+		AgentID:           testhelpers.AgentID,
+		KubernetesVersion: "1.30",
 	}
 	mockEventTracker.EXPECT().EmitEvent(expectedEvent)
 

@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -16,10 +17,12 @@ import (
 )
 
 type RegisterAgentEvent struct {
-	ProjectID    int64  `json:"project_id"`
-	AgentVersion string `json:"agent_version"`
-	Architecture string `json:"architecture"`
-	ConnectionID int64  `json:"-"`
+	ProjectID         int64  `json:"project_id"`
+	AgentVersion      string `json:"agent_version"`
+	Architecture      string `json:"architecture"`
+	ConnectionID      int64  `json:"-"`
+	AgentID           int64  `json:"agent_id"`
+	KubernetesVersion string `json:"kubernetes_version"`
 }
 
 func (e RegisterAgentEvent) DeduplicateKey() string {
@@ -63,10 +66,12 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	}
 
 	event := RegisterAgentEvent{
-		ProjectID:    agentInfo.ProjectID,
-		AgentVersion: req.AgentMeta.Version,
-		Architecture: extractArch(req.AgentMeta.KubernetesVersion.Platform),
-		ConnectionID: req.InstanceId,
+		ProjectID:         agentInfo.ProjectID,
+		AgentVersion:      req.AgentMeta.Version,
+		Architecture:      extractArch(req.AgentMeta.KubernetesVersion.Platform),
+		ConnectionID:      req.InstanceId,
+		AgentID:           agentInfo.ID,
+		KubernetesVersion: fmt.Sprintf("%s.%s", req.AgentMeta.KubernetesVersion.Major, req.AgentMeta.KubernetesVersion.Minor),
 	}
 	s.registerAgentEventTracker.EmitEvent(event)
 	return &rpc.RegisterResponse{}, nil
