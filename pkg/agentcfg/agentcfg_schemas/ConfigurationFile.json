@@ -604,12 +604,6 @@
                 "workspaces_per_user_quota": {
                     "type": "integer"
                 },
-                "default_max_hours_before_termination": {
-                    "type": "integer"
-                },
-                "max_hours_before_termination_limit": {
-                    "type": "integer"
-                },
                 "image_pull_secrets": {
                     "items": {
                         "$ref": "#/definitions/gitlab.agent.agentcfg.WorkspaceImagePullSecret"
