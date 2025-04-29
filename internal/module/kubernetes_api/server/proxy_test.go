@@ -134,7 +134,7 @@ func TestProxy_OriginIsNotAllowed(t *testing.T) {
 
 			resp, err := client.Do(req)
 			require.NoError(t, err)
-			t.Cleanup(func() { resp.Body.Close() })
+			defer resp.Body.Close()
 
 			assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
 		})

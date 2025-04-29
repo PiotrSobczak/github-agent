@@ -397,11 +397,10 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 
 func (p *kubernetesAPIProxy) proxyGraphAPI(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	ga := graphAPIHandler{
-		log:               log,
-		api:               p.api,
-		validator:         p.validator,
-		watchGraph:        p.watchGraph,
-		allowedOriginURLs: p.allowedOriginURLs,
+		log:        log,
+		api:        p.api,
+		validator:  p.validator,
+		watchGraph: p.watchGraph,
 	}
 	ga.Handle(auxCtx, agentID, impConfig, w, r)
 }
