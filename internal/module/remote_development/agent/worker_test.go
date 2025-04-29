@@ -3,10 +3,14 @@ package agent
 import (
 	"context"
 	"errors"
+	"io"
+	"net/http"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
@@ -42,7 +46,7 @@ func TestFullReconciliationExecution(t *testing.T) {
 			api:                                  mockAPI,
 			currentPartialReconciliationInterval: 30 * time.Millisecond,
 			currentFullReconciliationInterval:    70 * time.Millisecond,
-			reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
+			reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 				fullReconciliationCallCounter++
 
 				if fullReconciliationCallCounter == targetFullReconciliationCount {
@@ -110,7 +114,7 @@ func TestWorker_UpdatedWorkerSettings(t *testing.T) {
 				api:                                  mockAPI,
 				currentFullReconciliationInterval:    tt.startingFullReconciliationInterval,
 				currentPartialReconciliationInterval: tt.startingPartialReconciliationInterval,
-				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
+				reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 					cancel()
 					return tt.mockReconciler, nil
 				},
@@ -129,6 +133,14 @@ func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
 	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
 	mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
 	mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	mockAPI.EXPECT().
+		MakeGitLabRequest(gomock.Any(), "/prerequisites", gomock.Any()).AnyTimes().
+		DoAndReturn(func(_ context.Context, _ string, _ ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
+			return &modagent.GitLabResponse{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(strings.NewReader(`{"shared_namespace": ""}`)),
+			}, nil
+		})
 
 	return mockAPI
 }

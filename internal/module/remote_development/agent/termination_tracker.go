@@ -21,12 +21,19 @@ func newTerminationTracker() terminationTracker {
 	return make(map[terminationTrackerKey]terminationDetails)
 }
 
-func (t terminationTracker) set(name string, namespace string, details terminationDetails) {
+func (t terminationTracker) updateOrSet(name string, namespace string, progress TerminationProgress) {
 	key := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,
 	}
-	t[key] = details
+	existingDetails, ok := t[key]
+	// if there's an existing tracker and the progress is what we
+	// expect, then we can consider it reconciled
+	isReconciled := ok && existingDetails.progress == progress
+	t[key] = terminationDetails{
+		progress:     progress,
+		isReconciled: isReconciled,
+	}
 }
 
 func (t terminationTracker) delete(name string, namespace string) {

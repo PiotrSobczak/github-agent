@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -31,23 +32,25 @@ type ReconcilerTestSuite struct {
 	mockDeploymentInformer *mockInformer
 	mockSecretInformer     *mockInformer
 	mockK8sClient          *MockClient
+	namespaceMode          WorkspaceNamespaceMode
 }
 
 func TestRemoteDevModuleReconciler(t *testing.T) {
-	suite.Run(t, new(ReconcilerTestSuite))
+	suite1 := new(ReconcilerTestSuite)
+	suite1.namespaceMode = WorkspaceNamespaceModeUnique
+
+	suite2 := new(ReconcilerTestSuite)
+	suite2.namespaceMode = WorkspaceNamespaceModeShared
+
+	suite.Run(t, suite1)
+	suite.Run(t, suite2)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 
-	existingWorkspaceA := r.newMockWorkspaceInAgent("workspaceA")
-	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, existingWorkspaceA.Namespace, &corev1.Namespace{
-		ObjectMeta: v1.ObjectMeta{
-			Name: existingWorkspaceA.Namespace,
-		},
-	}, true)
-	r.NoError(err)
+	existingWorkspaceA := r.newMockWorkspaceInAgent(ctx, "workspaceA")
 
 	trackerKeyForWorkspace := terminationTrackerKey{
 		name:      existingWorkspaceA.Name,
@@ -59,19 +62,20 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	// test assumes an existing running workspace that rails intends to terminate
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 
-	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
+	// In the first full reconciliation, the agent will receive information to terminate the workspace.
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	_, err = r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, true, false)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
-	// simulate "Terminating" state for workspace i.e. create workspace if it doesn't already exist
+	// In the next partial reconciliation, agent will report its termination progress to be Terminating.
+	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
+	// are not yet deleted i.e. the workspace is still terminating
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
-
-	// In the next partial reconciliation, agent will report its termination progress to be Terminating
-	// info with termination progress as Terminating
-	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Terminating")
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Terminating")
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminating)),
@@ -79,12 +83,59 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	)
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, true, false)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
-	// In the next partial reconciliation, let's assume that the workspace is still terminating. However,
-	// agent will no longer report its termination progress to Rails as it has been already reported
+	// In the next partial reconciliation, agent will not report its termination progress as there is no change in the progress.
+	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
+	// are now deleted.
+	// If WorkspaceNamespaceModeUnique, it will now delete the namespace. This in turn, will delete the
+	// inventory config maps and other objects like synced image pull secrets.
+	// If WorkspaceNamespaceModeShared, it will now delete the inventory config maps.
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Terminating")
+	r.expectRequestAndReturnReply(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, false, true)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, true)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In the next partial reconciliation, agent will not report its termination progress as there is no change in the progress.
+	// While applying the changes received from Rails, it will mark the workspace as terminated.
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Terminating")
+	r.expectRequestAndReturnReply(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminated, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In the next partial reconciliation, agent will discover that the workspace has been deleted and persisted in Rails.
+	// It will thus remove the workspace from all the trackers
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, WorkspaceStateTerminated)
+	r.expectRequestAndReturnReply(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
+	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In the next partial reconciliation, no more information for the terminated workspace will be shared with rails as there is
+	// no information about this workspace either in agent's internal state nor in the cluster
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial),
@@ -92,77 +143,66 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	)
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, true)
-	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
-
-	// In this cycle, agent will discover that the workspace has been deleted which will result in the workspace being
-	// removed from all the trackers after a successful exchange with rails
-	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
-	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
-	r.expectRequestAndReturnReply(
-		r.mockAPI,
-		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
-		r.generateRailsResponse(workspaceChangesFromRails),
-	)
-	_, err = r.runner.Run(ctx)
-	r.NoError(err)
-	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
-	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
-
-	// In the next cycle, no more information for the terminated workspace will be shared with rails as there is
-	// no information about this workspace either in agent's internal state nor in the cluster
-	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypePartial), r.generateRailsResponse())
-	_, err = r.runner.Run(ctx)
-	r.NoError(err)
-	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
-	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
-	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Namespace, existingWorkspaceA.Name)
-	r.Nil(namespace)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDuringReporting() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 
-	existingWorkspaceA := r.newMockWorkspaceInAgent("test-workspace")
+	existingWorkspaceA := r.newMockWorkspaceInAgent(ctx, "test-workspace")
+
 	trackerKeyForWorkspace := terminationTrackerKey{
 		name:      existingWorkspaceA.Name,
 		namespace: existingWorkspaceA.Namespace,
 	}
 
 	r.mockDeploymentInformer.AddResource(existingWorkspaceA)
-	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, existingWorkspaceA.Namespace, &corev1.Namespace{
-		ObjectMeta: v1.ObjectMeta{
-			Name: existingWorkspaceA.Namespace,
-		},
-	}, true)
-	r.NoError(err)
 
 	// test assumes an existing running workspace that rails intends to terminate
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
 
-	// in the first cycle, rails shares intent terminate the running workspace
-	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, "Running")
+	// In the first full reconciliation, rails shares intent terminate the running workspace
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-	_, err = r.runner.Run(ctx)
+	_, err := r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminating, false)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
-	// In this cycle, agent will discover that the workspace has been deleted
+	// In the next partial reconciliation, agent will report its termination progress to be Terminating.
+	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
+	// are now deleted.
+	// If WorkspaceNamespaceModeUnique, it will now delete the namespace. This in turn, will delete the
+	// inventory config maps and other objects like synced image pull secrets.
+	// If WorkspaceNamespaceModeShared, it will now delete the inventory config maps.
 	// However, due to API error when communicating with Rails, the reporting fails and will be retried in the subsequent partial reconciliation
-	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA)
+	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, false, true)
 	r.expectRequestAndReturnError(
 		r.mockAPI,
-		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminating)),
 	)
 	_, err = r.runner.Run(ctx)
 	r.Error(err)
-	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA.Name, existingWorkspaceA.Namespace, TerminationProgressTerminated, false)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 
-	// Finally, agent will retry reporting the termination progress for workspace which will succeed now
-	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)
+	// In the next partial reconciliation, agent will retry reporting the termination progress for workspace which will succeed now.
+	// While applying the changes received from Rails, it will mark the workspace as terminated.
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, "Terminating")
+	r.expectRequestAndReturnReply(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, "Terminating")),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminated, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+
+	// In the next partial reconciliation, agent will discover that the workspace has been deleted and persisted in Rails.
+	// It will thus remove the workspace from all the trackers
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, existingWorkspaceA)
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(existingWorkspaceA, WorkspaceStateTerminated, WorkspaceStateTerminated)
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(existingWorkspaceA, TerminationProgressTerminated)),
@@ -170,10 +210,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_ApiErrorDurin
 	)
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
-	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Namespace, existingWorkspaceA.Name)
-	r.Nil(namespace)
+	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
 }
 
 func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
@@ -181,7 +219,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	defer cancel()
 
 	workspace := "workspaceA"
-	currentWorkspaceState := r.newMockWorkspaceInAgent(workspace)
+	currentWorkspaceState := r.newMockWorkspaceInAgent(ctx, workspace)
 	trackerKeyForWorkspace := terminationTrackerKey{
 		name:      currentWorkspaceState.Name,
 		namespace: currentWorkspaceState.Namespace,
@@ -207,13 +245,15 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspace)
-	r.True(r.imagePullSecretInClient(ctx, imagePullSecret.Name, currentWorkspaceState.Namespace))
+	imagePullSecretObj, err := r.mockK8sClient.Get(ctx, secretGVR, currentWorkspaceState.Namespace, imagePullSecret.Name)
+	r.NoError(err)
+	r.NotNil(imagePullSecretObj)
 
 	// step2: simulate transition to "Starting" step (modify resource version in deploymentInformer), expect rails req to contain update
 	r.updateMockWorkspaceStateInInformer(r.mockDeploymentInformer, currentWorkspaceState)
 
 	// ensure rails acks the latest persisted version
-	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspace, "Running", "Starting")
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(currentWorkspaceState, "Running", "Starting")
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
 	r.expectRequestAndReturnReply(
@@ -228,7 +268,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulCreationOfWorkspace() {
 
 	// step3: simulate transition to "Running" step(modify resource version in deploymentInformer), expect rails req to contain update
 	r.updateMockWorkspaceStateInInformer(r.mockDeploymentInformer, currentWorkspaceState)
-	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(workspace, "Running", "Running")
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(currentWorkspaceState, "Running", "Running")
 	workspaceChangesFromRails.DeploymentResourceVersion = currentWorkspaceState.ResourceVersion
 
 	r.expectRequestAndReturnReply(
@@ -254,7 +294,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 	defer cancel()
 
 	workspace := "workspaceA"
-	currentWorkspaceState := r.newMockWorkspaceInAgent(workspace)
+	currentWorkspaceState := r.newMockWorkspaceInAgent(ctx, workspace)
 	applierError := errors.New("applier error")
 
 	// step1: expect nothing in rails req, get creation req in rails resp => changes should FAIL to apply
@@ -263,7 +303,7 @@ func (r *ReconcilerTestSuite) TestSuccessfulReportingOfApplierErrors() {
 		r.generateRailsRequest(WorkspaceUpdateTypeFull),
 		r.generateRailsResponse(
 			r.generateInfoForWorkspaceChanges(
-				workspace,
+				currentWorkspaceState,
 				"Running",
 				"Creating",
 			),
@@ -327,7 +367,8 @@ func (r *ReconcilerTestSuite) TestUnsuccessfulCreationOfWorkspaceWhenImagePullSe
 	r.NoError(err)
 	r.mockK8sClient.MockErrorClient = errors.New("could not create secret")
 
-	r.runner.Run(ctx)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
 
 	// Assert no config was applied due to secret creation failure
 	r.Empty(r.mockK8sClient.ApplyRecorder)
@@ -337,7 +378,7 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
 	defer cancel()
 
-	workspaceToTerminate := r.newMockWorkspaceInAgent("workspace-to-terminate")
+	workspaceToTerminate := r.newMockWorkspaceInAgent(ctx, "workspace-to-terminate")
 	trackerKey := terminationTrackerKey{
 		name:      workspaceToTerminate.Name,
 		namespace: workspaceToTerminate.Namespace,
@@ -354,36 +395,44 @@ func (r *ReconcilerTestSuite) TestTerminationOfATerminatedWorkspace() {
 	// test assumes an existing running workspace that rails intends to terminate
 	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, workspaceToTerminate)
 
-	// In the first cycle, the terminated workspace will be tracked by terminationTracker
-	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspaceToTerminate.Name, WorkspaceStateTerminated, "Running")
+	// In the first full reconciliation, rails shares intent terminate the running workspace
+	workspaceChangesFromRails := r.generateInfoForWorkspaceChanges(workspaceToTerminate, WorkspaceStateTerminated, "Running")
 	r.expectRequestAndReturnReply(r.mockAPI, r.generateRailsRequest(WorkspaceUpdateTypeFull), r.generateRailsResponse(workspaceChangesFromRails))
-
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
-	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate.Name, workspaceToTerminate.Namespace, TerminationProgressTerminating, false)
-
-	// In this cycle, agent will discover that the namespace has been deleted
-	r.ensureWorkspaceIsDeletedInCluster(ctx, workspaceToTerminate)
-	r.expectRequestAndReturnError(
-		r.mockAPI,
-		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(workspaceToTerminate, TerminationProgressTerminated)),
-	)
-
-	_, err = r.runner.Run(ctx)
-	r.Error(err)
-	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate.Name, workspaceToTerminate.Namespace, TerminationProgressTerminated, false)
+	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, workspaceToTerminate.Name)
 
-	// In the next partial reconciliation, agent is expected to not find the workspace in the cluster and consequently
-	// inform Rails that the workspace has already been deleted
+	// In the next partial reconciliation, agent will report its termination progress to be Terminating.
+	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
+	// are now deleted.
+	// If WorkspaceNamespaceModeUnique, it will now delete the namespace. This in turn, will delete the
+	// inventory config maps and other objects like synced image pull secrets.
+	// If WorkspaceNamespaceModeShared, it will now delete the inventory config maps.
+	r.ensureWorkspaceIsDeletedInCluster(ctx, workspaceToTerminate, false, true)
+	r.expectRequestAndReturnReply(
+		r.mockAPI,
+		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(workspaceToTerminate, "Terminating")),
+		r.generateRailsResponse(workspaceChangesFromRails),
+	)
+	_, err = r.runner.Run(ctx)
+	r.NoError(err)
+	r.ensureWorkspaceHasTerminationDetails(workspaceToTerminate, TerminationProgressTerminated, false)
+	r.Contains(r.runner.stateTracker.persistedVersion, workspaceToTerminate.Name)
+
+	// In the next partial reconciliation, agent will discover that the workspace has been deleted and persisted in Rails.
+	// It will thus remove the workspace from all the trackers
+	r.ensureWorkspaceExists(ctx, r.runner.stateTracker, workspaceToTerminate)
+	workspaceChangesFromRails = r.generateInfoForWorkspaceChanges(workspaceToTerminate, WorkspaceStateTerminated, WorkspaceStateTerminated)
 	r.expectRequestAndReturnReply(
 		r.mockAPI,
 		r.generateRailsRequest(WorkspaceUpdateTypePartial, r.agentInfoWithTerminationProgress(workspaceToTerminate, TerminationProgressTerminated)),
-		r.generateRailsResponse(r.generateInfoForWorkspaceChanges(workspaceToTerminate.Name, WorkspaceStateTerminated, WorkspaceStateTerminated)),
+		r.generateRailsResponse(workspaceChangesFromRails),
 	)
 	_, err = r.runner.Run(ctx)
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKey)
+	r.NotContains(r.runner.stateTracker.persistedVersion, workspaceToTerminate.Name)
 }
 
 func (r *ReconcilerTestSuite) TestSerializationOfRailsRequests() {
@@ -509,10 +558,10 @@ func (r *ReconcilerTestSuite) TestSettingsReturned() {
 	}
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(name, namespace string, expectedProgress TerminationProgress, isReconciled bool) {
+func (r *ReconcilerTestSuite) ensureWorkspaceHasTerminationDetails(workspace *parsedWorkspace, expectedProgress TerminationProgress, isReconciled bool) {
 	trackerKey := terminationTrackerKey{
-		name:      name,
-		namespace: namespace,
+		name:      workspace.Name,
+		namespace: workspace.Namespace,
 	}
 
 	r.Contains(r.runner.terminationTracker, trackerKey)
@@ -539,7 +588,7 @@ func (r *ReconcilerTestSuite) updateMockWorkspaceStateInInformer(mockInformer *m
 	mockInformer.AddResource(workspace)
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTracker *persistedStateTracker, existingWorkspaceA *parsedWorkspace) {
+func (r *ReconcilerTestSuite) ensureWorkspaceExists(_ context.Context, stateTracker *persistedStateTracker, existingWorkspaceA *parsedWorkspace) {
 	if _, ok := stateTracker.persistedVersion[existingWorkspaceA.Name]; !ok {
 		stateTracker.recordVersion(&WorkspaceRailsInfo{
 			Name:                      existingWorkspaceA.Name,
@@ -547,18 +596,41 @@ func (r *ReconcilerTestSuite) ensureWorkspaceExists(ctx context.Context, stateTr
 			DeploymentResourceVersion: existingWorkspaceA.ResourceVersion,
 		})
 	}
-
-	_, err := r.mockK8sClient.Get(ctx, namespaceGVR, existingWorkspaceA.Name, existingWorkspaceA.Namespace)
-	r.NoError(err)
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace) {
+func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace, invConfigMapPresent bool, invConfigMapDataEmpty bool) {
+	// sanity check
+	if !invConfigMapPresent && !invConfigMapDataEmpty {
+		r.FailNow("If inventory config map is not present, then the count of its 'data' has to be empty")
+	}
+
 	delete(r.mockDeploymentInformer.Resources[workspace.Namespace], workspace.Name)
 
-	namespace, _ := r.mockK8sClient.Get(ctx, namespaceGVR, workspace.Namespace, workspace.Name)
+	invConfigMapName := fmt.Sprintf("%s-workspace-inventory", workspace.Name)
+	invConfigMapObj, err := r.mockK8sClient.Get(ctx, configMapGVR, workspace.Namespace, invConfigMapName)
+	r.NoError(err)
+	r.NotNilf(invConfigMapObj, "inventory config map hasn't been created yet")
+	if invConfigMapPresent && invConfigMapDataEmpty {
+		// remove the 'data' key from invConfigMapObj and update it
+		delete(invConfigMapObj.Object, "data")
+		var updatedInvConfigMapObj *unstructured.Unstructured
+		updatedInvConfigMapObj, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, workspace.Namespace, invConfigMapObj, true)
+		r.NoError(err)
+		r.Nil(updatedInvConfigMapObj.Object["data"])
+	}
 
-	if namespace != nil {
-		err := r.mockK8sClient.Delete(ctx, namespaceGVR, workspace.Namespace, workspace.Name)
+	if !invConfigMapPresent && invConfigMapDataEmpty {
+		// If WorkspaceNamespaceModeUnique, it will now delete the namespace. This will in turn delete the inventory config maps.
+		// If WorkspaceNamespaceModeShared, it will now delete the inventory config maps.
+		if r.namespaceMode == WorkspaceNamespaceModeUnique {
+			var namespaceObj *unstructured.Unstructured
+			namespaceObj, err = r.mockK8sClient.Get(ctx, namespaceGVR, "", workspace.Namespace)
+			r.NoError(err)
+			r.NotNilf(namespaceObj, "namespace hasn't been created yet")
+			err = r.mockK8sClient.Delete(ctx, namespaceGVR, "", workspace.Namespace)
+			r.NoError(err)
+		}
+		err = r.mockK8sClient.Delete(ctx, configMapGVR, workspace.Namespace, invConfigMapName)
 		r.NoError(err)
 	}
 }
@@ -566,14 +638,6 @@ func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Cont
 func (r *ReconcilerTestSuite) generateRailsResponse(infos ...*WorkspaceRailsInfo) ResponsePayload {
 	settings := newDefaultSettings()
 	return ResponsePayload{WorkspaceRailsInfos: infos, Settings: settings}
-}
-
-func (r *ReconcilerTestSuite) imagePullSecretInClient(ctx context.Context, secretName string, secretNamespace string) bool {
-	secret, err := r.mockK8sClient.Get(ctx, secretGVR, secretNamespace, secretName)
-	if secret == nil || err != nil {
-		return false
-	}
-	return true
 }
 
 func (r *ReconcilerTestSuite) expectRequestAndReturnReply(mockAPI *mock_modagent.MockAPI, expectedRequest RequestPayload, response ResponsePayload) {
@@ -653,14 +717,20 @@ func (r *ReconcilerTestSuite) generateInfoForNewWorkspace(name string, imagePull
 	}
 }
 
-func (r *ReconcilerTestSuite) generateInfoForWorkspaceChanges(name, desiredState, actualState string) *WorkspaceRailsInfo {
+func (r *ReconcilerTestSuite) generateInfoForWorkspaceChanges(workspace *parsedWorkspace, desiredState, actualState string) *WorkspaceRailsInfo {
+	configToApply := fmt.Sprintf(`
+inventory_configmap:
+    name: "%s-workspace-inventory"
+    namespace: "%s"
+`, workspace.Name, workspace.Namespace)
+
 	return &WorkspaceRailsInfo{
-		Name:                      name,
-		Namespace:                 name + "-namespace",
+		Name:                      workspace.Name,
+		Namespace:                 workspace.Namespace,
 		DeploymentResourceVersion: "1",
 		ActualState:               actualState,
 		DesiredState:              desiredState,
-		ConfigToApply:             "test",
+		ConfigToApply:             configToApply,
 	}
 }
 
@@ -725,21 +795,39 @@ func (r *ReconcilerTestSuite) agentInfoWithTerminationProgress(workspace *parsed
 	}
 }
 
-func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(name string) *parsedWorkspace {
+func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(ctx context.Context, name string) *parsedWorkspace {
+	namespace := name + "-namespace"
+
+	_, err := r.mockK8sClient.UpdateOrCreate(ctx, namespaceGVR, "", &corev1.Namespace{
+		ObjectMeta: v1.ObjectMeta{
+			Name: namespace,
+		},
+	}, true)
+	r.NoError(err)
+
+	_, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, namespace, &corev1.ConfigMap{
+		ObjectMeta: v1.ObjectMeta{
+			Name:      fmt.Sprintf("%s-workspace-inventory", name),
+			Namespace: namespace,
+		},
+		Data: map[string]string{
+			"apps_v1_Deployment": "",
+		},
+	}, true)
+	r.NoError(err)
 
 	return &parsedWorkspace{
 		Name:            name,
-		Namespace:       name + "-namespace",
+		Namespace:       namespace,
 		ResourceVersion: "1",
 		K8sDeploymentInfo: map[string]any{
 			"metadata": map[string]any{
 				"name":            name,
-				"namespace":       name + "-namespace",
+				"namespace":       namespace,
 				"resourceVersion": "1",
 			},
 		},
 	}
-
 }
 
 func (r *ReconcilerTestSuite) SetupTest() {
@@ -796,6 +884,14 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	// this may be called in cases where the reconciliation loop results in applier errors
 	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
+	var nsHandler namespaceHandler
+	switch r.namespaceMode {
+	case WorkspaceNamespaceModeUnique:
+		nsHandler = newUniqueNamespaceHandler(r.mockK8sClient, strconv.FormatInt(testhelpers.AgentID, 10))
+	case WorkspaceNamespaceModeShared:
+		nsHandler = newSharedNamespaceHandler(r.mockK8sClient)
+	}
+
 	r.runner = reconciler{
 		log:                    testlogger.New(r.T()),
 		agentID:                strconv.FormatInt(testhelpers.AgentID, 10),
@@ -807,5 +903,6 @@ func (r *ReconcilerTestSuite) SetupTest() {
 		imagePullSecretHandler: newImagePullSecretsHandler(testlogger.New(r.T()), r.mockK8sClient, r.mockSecretInformer, newImagePullSecretTracker()),
 		terminationTracker:     newTerminationTracker(),
 		errDetailsTracker:      newErrorDetailsTracker(),
+		namespaceHandler:       nsHandler,
 	}
 }

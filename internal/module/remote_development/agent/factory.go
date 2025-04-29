@@ -37,6 +37,11 @@ var (
 		Version:  "v1",
 		Resource: "deployments",
 	}
+	configMapGVR = schema.GroupVersionResource{
+		Group:    "",
+		Version:  "v1",
+		Resource: "configmaps",
+	}
 	secretGVR = schema.GroupVersionResource{
 		Group:    "",
 		Version:  "v1",
@@ -48,6 +53,10 @@ var (
 		Resource: "namespaces",
 	}
 )
+
+type WorkspacePrerequisites struct {
+	SharedNamespace string `json:"shared_namespace,omitempty"`
+}
 
 type Factory struct {
 }
@@ -86,7 +95,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	return &module{
 		log: config.Log,
 		api: config.API,
-		reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
+		reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 			agentID, err := config.API.GetAgentID(ctx)
 			if err != nil {
 				return nil, err
@@ -96,7 +105,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			deploymentInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
 				client,
 				informerResyncDuration,
-				corev1.NamespaceAll,
+				namespace,
 				func(opts *metav1.ListOptions) {
 					opts.LabelSelector = deploymentLabelSelector
 				},
@@ -127,7 +136,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			secretInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
 				client,
 				informerResyncDuration,
-				corev1.NamespaceAll,
+				namespace,
 				func(opts *metav1.ListOptions) {
 					opts.FieldSelector = secretFieldSelector
 				},
@@ -151,6 +160,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return nil, err
 			}
 
+			var namespaceHandler namespaceHandler
+			if namespace == corev1.NamespaceAll {
+				namespaceHandler = newUniqueNamespaceHandler(k8sClient, strconv.FormatInt(agentID, 10))
+			} else {
+				namespaceHandler = newSharedNamespaceHandler(k8sClient)
+			}
+
 			r := &reconciler{
 				log:                    config.Log,
 				agentID:                strconv.FormatInt(agentID, 10),
@@ -163,6 +179,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				k8sClient:              k8sClient,
 				imagePullSecretHandler: newImagePullSecretsHandler(config.Log, k8sClient, secretInformer, imagePullSecretsTracker),
 				errDetailsTracker:      newErrorDetailsTracker(),
+				namespaceHandler:       namespaceHandler,
 			}
 
 			err = r.deploymentInformer.Start(ctx)
