@@ -42,7 +42,7 @@ go_custom_test(
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/testlogger",
         "//pkg/entity",
-        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
+        "@build_buf_go_protovalidate//:protovalidate",
         "@com_github_golang_jwt_jwt_v5//:jwt",
         "@com_github_google_go_cmp//cmp/cmpopts",
         "@com_github_stretchr_testify//assert",

@@ -5,8 +5,8 @@ import (
 	"net"
 	"testing"
 
+	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
-	"github.com/bufbuild/protovalidate-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/agent"
