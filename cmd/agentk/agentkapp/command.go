@@ -244,14 +244,6 @@ func (o *options) validate() error {
 		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
 			envVarPodNamespace, envVarPodName, err)
 	}
-	// Extra validation. proto has to be backwards compatible with old agents, so server cannot enforce non-empty namespace and name.
-	// Hence, manual validation on the client side in new agents.
-	if o.agentMeta.PodNamespace == "" {
-		return fmt.Errorf("%s environment variable is required but is empty", envVarPodNamespace)
-	}
-	if o.agentMeta.PodName == "" {
-		return fmt.Errorf("%s environment variable is required but is empty", envVarPodName)
-	}
 	return nil
 }
 

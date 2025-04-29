@@ -15,9 +15,9 @@ message AgentMeta {
   // Short commit sha of the binary. (deprecated in favor of git_ref)
   string commit_id = 2 [json_name = "commit_id", (buf.validate.field).string = {max_bytes: 255}, deprecated = true];
   // Namespace of the Pod running the binary.
-  string pod_namespace = 3 [json_name = "pod_namespace", (buf.validate.field).string = {max_bytes: 63}];
+  string pod_namespace = 3 [json_name = "pod_namespace", (buf.validate.field).string = {min_len: 1, max_bytes: 63}];
   // Name of the Pod running the binary.
-  string pod_name = 4 [json_name = "pod_name", (buf.validate.field).string = {max_bytes: 255}];
+  string pod_name = 4 [json_name = "pod_name", (buf.validate.field).string = {min_len: 1, max_bytes: 255}];
   // Version of the Kubernetes cluster.
   KubernetesVersion kubernetes_version = 5 [json_name = "kubernetes_version"];
   // Git Reference of the binary. SHA, tag, or empty.
