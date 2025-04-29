@@ -397,11 +397,10 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentID int64, impCo
 
 func (p *kubernetesAPIProxy) proxyGraphAPI(auxCtx context.Context, log *slog.Logger, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	ga := graphAPIHandler{
-		log:               log,
-		api:               p.api,
-		validator:         p.validator,
-		watchGraph:        p.watchGraph,
-		allowedOriginURLs: p.allowedOriginURLs,
+		log:        log,
+		api:        p.api,
+		validator:  p.validator,
+		watchGraph: p.watchGraph,
 	}
 	ga.Handle(auxCtx, agentID, impConfig, w, r)
 }
@@ -412,7 +411,7 @@ func (p *kubernetesAPIProxy) proxyAggregatedWatch(auxCtx context.Context, log *s
 		p.api,
 		p.validator,
 		func() (watch_aggregator.WebSocketInterface, error) { //nolint:contextcheck
-			wsi, err := watch_aggregator.WebSocketAccept(w, r, p.allowedOriginURLs)
+			wsi, err := watch_aggregator.WebSocketAccept(w, r)
 			if err != nil {
 				p.requestsErrorCounter.Add(context.Background(), 1, errorTypeWatchAggregatorAcceptMetricOptions...)
 				return wsi, err

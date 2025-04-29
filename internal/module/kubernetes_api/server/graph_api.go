@@ -36,11 +36,10 @@ const (
 )
 
 type graphAPIHandler struct {
-	log               *slog.Logger
-	api               modserver.API
-	validator         protovalidate.Validator
-	watchGraph        func(ctx context.Context, agentID int64, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
-	allowedOriginURLs []string
+	log        *slog.Logger
+	api        modserver.API
+	validator  protovalidate.Validator
+	watchGraph func(ctx context.Context, agentID int64, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 }
 
 func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
@@ -76,8 +75,13 @@ func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID int64, impConfi
 
 func (h *graphAPIHandler) acceptWebSocket(w http.ResponseWriter, r *http.Request) (*websocket.Conn, error) {
 	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{
-		Subprotocols:   []string{graphAPISubprotocolName},
-		OriginPatterns: h.allowedOriginURLs,
+		Subprotocols: []string{graphAPISubprotocolName},
+		// InsecureSkipVerify is used to disable the Origin check.
+		// We enable it because:
+		// - (1) we already do the Origin check in the proxy.
+		// - (2) the websocket package doesn't implement it correctly:
+		//       see https://github.com/coder/websocket/issues/529
+		InsecureSkipVerify: true,
 	})
 	if err != nil {
 		return nil, err // no need to wrap

@@ -19,10 +19,15 @@ var (
 
 type WebSocketAcceptFunc func() (WebSocketInterface, error)
 
-func WebSocketAccept(w http.ResponseWriter, r *http.Request, allowedOrigins []string) (WebSocketInterface, error) {
+func WebSocketAccept(w http.ResponseWriter, r *http.Request) (WebSocketInterface, error) {
 	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{
-		Subprotocols:   []string{acceptedSubprotocolName},
-		OriginPatterns: allowedOrigins,
+		Subprotocols: []string{acceptedSubprotocolName},
+		// InsecureSkipVerify is used to disable the Origin check.
+		// We enable it because:
+		// - (1) we already do the Origin check in the proxy.
+		// - (2) the websocket package doesn't implement it correctly:
+		//       see https://github.com/coder/websocket/issues/529
+		InsecureSkipVerify: true,
 	})
 	if err != nil {
 		return nil, err
