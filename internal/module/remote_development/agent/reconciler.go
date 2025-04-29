@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync/atomic"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/k8s"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
@@ -19,12 +19,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	corev1 "k8s.io/api/core/v1"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
 type MessageType string
+type WorkspaceNamespaceMode string
 type WorkspaceUpdateType string
 type TerminationProgress string
 type ErrorType string
@@ -32,6 +32,9 @@ type ErrorType string
 const (
 	WorkspaceUpdateTypePartial WorkspaceUpdateType = "partial"
 	WorkspaceUpdateTypeFull    WorkspaceUpdateType = "full"
+
+	WorkspaceNamespaceModeUnique WorkspaceNamespaceMode = "unique"
+	WorkspaceNamespaceModeShared WorkspaceNamespaceMode = "shared"
 
 	WorkspaceStateTerminated string = "Terminated"
 	WorkspaceStateError      string = "Error"
@@ -61,6 +64,10 @@ type reconciler struct {
 	// indicating a full reconciliation. After the full reconciliation successfully completes, this will be
 	// indicating partial reconciliation for subsequent cycles for the same reconciler
 	hasFullReconciliationRunBefore bool
+
+	// namespaceHandler provides an abstraction for creating and terminating
+	// workspaces that may use a different namespace mode
+	namespaceHandler namespaceHandler
 
 	// terminationTracker tracks all workspaces for whom termination has been initiated or
 	// they have been terminated.  These workspaces are evicted from the tracker once a workspace
@@ -188,34 +195,14 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 	// to avoid processing/applying the workspace config
 	if workspaceRailsInfo.DesiredState == WorkspaceStateTerminated {
 		// Handle Terminated state (delete the namespace and workspace) and return
-		err := r.handleDesiredStateIsTerminated(ctx, name, namespace, workspaceRailsInfo.ActualState)
-		if err != nil {
-			errMsg := fmt.Sprintf("error when handling terminated state for workspace %s: %s", name, err.Error())
-			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
-		}
-		// we don't want to continue by creating namespace if we just terminated the workspace
-		return rdutil.ToAsync[*ErrorDetails](nil)
+		return r.handleDesiredStateIsTerminated(ctx, workspaceRailsInfo)
 	}
 
-	_, err := r.k8sClient.UpdateOrCreate(ctx, namespaceGVR, "", &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespace,
-			Labels: map[string]string{
-				api.AgentIDKey: r.agentID,
-			},
-		},
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "v1",
-			Kind:       "Namespace",
-		},
-	}, true)
-
-	if err != nil {
-		errMsg := fmt.Sprintf("failed to create/update namespace %s: %s", namespace, err.Error())
-		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
+	if err := r.namespaceHandler.Create(ctx, workspaceRailsInfo); err != nil {
+		return err
 	}
 
-	err = r.imagePullSecretHandler(ctx, r.agentID, namespace, name, workspaceRailsInfo.ImagePullSecrets)
+	err := r.imagePullSecretHandler(ctx, r.agentID, namespace, name, workspaceRailsInfo.ImagePullSecrets)
 	if err != nil {
 		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, err.Error()))
 	}
@@ -250,11 +237,6 @@ func (r *reconciler) evictReportedErrors(name string, namespace string, errorDet
 }
 
 func (r *reconciler) generateWorkspaceAgentInfos(errorDetailsSnapshot map[errorTrackerKey]operationState) []WorkspaceAgentInfo {
-
-	// unterminatedWorkspaces is a set of all workspaces in the cluster returned by the deploymentInformer
-	// it is compared with the workspaces in the terminationTracker (considered "Terminating") to determine
-	// which ones have been removed from the cluster and can be deemed "Terminated"
-	unterminatedWorkspaces := make(map[string]struct{})
 	deployments := r.deploymentInformer.ListAll()
 	parsedWorkspaces := make([]*parsedWorkspace, 0, len(deployments))
 	for _, rawWorkspace := range deployments {
@@ -264,14 +246,10 @@ func (r *reconciler) generateWorkspaceAgentInfos(errorDetailsSnapshot map[errorT
 			ResourceVersion:   rawWorkspace.GetResourceVersion(),
 			K8sDeploymentInfo: rawWorkspace.Object,
 		})
-
-		// any workspace returned by the deploymentInformer is deemed as having not been terminated irrespective of its status
-		// workspaces that have been terminated completely will be absent from this set
-		unterminatedWorkspaces[rawWorkspace.GetName()] = struct{}{}
 	}
 
 	workspaceInfos := r.collectInfoForUnpersistedWorkspaces(parsedWorkspaces)
-	r.enrichRailsPayloadWithWorkspaceTerminationProgress(workspaceInfos, unterminatedWorkspaces)
+	r.enrichRailsPayloadWithWorkspaceTerminationProgress(workspaceInfos)
 	r.enrichRailsPayloadWithErrorDetails(workspaceInfos, errorDetailsSnapshot)
 
 	// "result" is constructed by taking the values collected in workspaceInfos which in turn
@@ -341,31 +319,7 @@ func (r *reconciler) enrichRailsPayloadWithErrorDetails(payload map[workspaceInf
 	}
 }
 
-func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload map[workspaceInfoKey]WorkspaceAgentInfo, unterminatedWorkspaces map[string]struct{}) {
-	// For each workspace that has been scheduled for termination, check if it exists in the cluster
-	// If it is missing from the cluster, it can be considered as Terminated otherwise Terminating
-	for entry, currentTerminationDetails := range r.terminationTracker {
-		lastSavedProgress := currentTerminationDetails.progress
-		_, existsInCluster := unterminatedWorkspaces[entry.name]
-
-		if lastSavedProgress == TerminationProgressTerminated && existsInCluster {
-			r.log.Warn("Workspace is Terminated in tracker but exists in cluster",
-				logz.WorkspaceName(entry.name),
-				logz.WorkspaceNamespace(entry.namespace),
-			)
-		}
-
-		// only update terminationTracker if a workspace was terminating before
-		// but no longer exists in the workspace
-		if lastSavedProgress == TerminationProgressTerminating && !existsInCluster {
-			latestDetails := terminationDetails{
-				progress:     TerminationProgressTerminated,
-				isReconciled: false,
-			}
-			r.terminationTracker.set(entry.name, entry.namespace, latestDetails)
-		}
-	}
-
+func (r *reconciler) enrichRailsPayloadWithWorkspaceTerminationProgress(payload map[workspaceInfoKey]WorkspaceAgentInfo) {
 	// enrich payload with termination progress for workspaces that haven't been
 	// reconciled with Rails yet
 	for entry, latestTerminationDetails := range r.terminationTracker {
@@ -452,68 +406,113 @@ func (r *reconciler) performWorkspaceUpdateRequestToRailsAPI(
 	return responsePayload, nil
 }
 
-func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, name string, namespace string, actualState string) error {
+func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, workspaceRailsInfo *WorkspaceRailsInfo) <-chan *ErrorDetails {
+	name := workspaceRailsInfo.Name
+	namespace := workspaceRailsInfo.Namespace
+	actualState := workspaceRailsInfo.ActualState
+
+	// If the actual state of the workspaces as record by rails is Terminated,
+	// delete the record from the trackers and exit since the termination is complete and persisted in Rails.
 	if actualState == WorkspaceStateTerminated {
 		r.log.Debug("ActualState=Terminated has been persisted by Rails and hence deleting it from terminationTracker", logz.WorkspaceNamespace(namespace))
 		r.terminationTracker.delete(name, namespace)
 		r.stateTracker.delete(name)
-		return nil
+		return rdutil.ToAsync[*ErrorDetails](nil)
 	}
 
-	namespaceExists := true
-	_, err := r.k8sClient.Get(ctx, namespaceGVR, "", namespace)
-	switch {
-	case err == nil:
-	case k8serrors.IsNotFound(err):
-		namespaceExists = false
-	default:
-		return fmt.Errorf("failed to check if namespace exists: %w", err)
-	}
-
-	if !namespaceExists {
-		details := terminationDetails{
-			progress:     TerminationProgressTerminated,
-			isReconciled: false,
-		}
-		r.terminationTracker.set(name, namespace, details)
-		// nothing to do as the workspace is already absent in the cluster
-		return nil
-	}
-
-	key := terminationTrackerKey{
-		name:      name,
-		namespace: namespace,
-	}
-
-	details, exists := r.terminationTracker[key]
-	if exists {
-		// workspace is already being tracked in the terminationTracker so there
-		// is no need to try to delete the namespace again
-		r.log.Debug("Namespace termination has been attempted before so ignoring this attempt", logz.WorkspaceNamespace(namespace))
-		details.isReconciled = true
-		r.terminationTracker.set(name, namespace, details)
-
-		return nil
-	}
-
-	// Since workspace termination has not been attempted before, it will be done now
-	// and a corresponding entry will be set in the terminationTracker
-	r.log.Debug("Namespace for terminated workspace exists, so deleting the namespace", logz.WorkspaceNamespace(namespace))
-
-	// Delete may be called while a delete operation is ongoing for the same workspace
-	// This may occur in cases where a partial reconciliation cycle (with termination request) is followed by a full reconciliation
-	err = r.k8sClient.Delete(ctx, namespaceGVR, "", namespace)
+	// For all other cases, Rails will respond with
+	// the inventory config maps with empty 'data' key as the config to apply.
+	invConfigMapNames, err := r.getKubernetesObjectsNames(workspaceRailsInfo.ConfigToApply)
 	if err != nil {
-		return fmt.Errorf("failed to terminate workspace by deleting namespace: %w", err)
+		errMsg := fmt.Sprintf("failed to parse inventory config map names for workspace %s: %s", name, err)
+		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
 	}
 
-	details = terminationDetails{
-		progress:     TerminationProgressTerminating,
-		isReconciled: false,
+	invConfigMaps := make([]*unstructured.Unstructured, 0, len(invConfigMapNames))
+	for _, invConfigMapName := range invConfigMapNames {
+		var invConfigMap *unstructured.Unstructured
+		invConfigMap, err = r.k8sClient.Get(ctx, configMapGVR, namespace, invConfigMapName)
+		if err != nil {
+			if k8serrors.IsNotFound(err) {
+				continue
+			}
+			errMsg := fmt.Sprintf("failed to get inventory config map %s: %v", invConfigMapName, err)
+			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
+		}
+		invConfigMaps = append(invConfigMaps, invConfigMap)
 	}
-	r.terminationTracker.set(name, namespace, details)
 
-	return nil
+	// Workspace is marked terminated when
+	// 1. The namespace is deleted in case of WorkspaceNamespaceModeUnique
+	// 2. The inventory config maps are deleted in case of WorkspaceNamespaceModeShared
+	ok, err := r.namespaceHandler.IsTerminated(ctx, workspaceRailsInfo, invConfigMaps)
+	if err != nil {
+		return rdutil.ToAsync(newErrorDetails(ErrorTypeApplier, fmt.Sprintf("failed to check if namespace %s is terminated: %v", namespace, err)))
+	}
+	if ok {
+		r.terminationTracker.updateOrSet(name, namespace, TerminationProgressTerminated)
+		// nothing to do as the workspace is already absent in the cluster
+		return rdutil.ToAsync[*ErrorDetails](nil)
+	}
+
+	// Check if the inventory config maps in Kubernetes are tracking any objects by reading the 'data' key.
+	// If the 'data' key is not found, all the tracked objects have been deleted.
+	// If the 'data' key is found, and it is not empty, it means the objects are still present in the cluster.
+	// Thus, we should initiate their deletion by applying the config which contains
+	// only the inventory config maps with no 'data' key.
+	// This will automatically initiate the deletion of the objects tracked by the inventory config map.
+	allTrackedObjectsDeleted := true
+	errChs := make([]<-chan error, 0, len(invConfigMaps))
+	for _, invConfigMap := range invConfigMaps {
+		var found bool
+		var data map[string]string
+		data, found, err = unstructured.NestedStringMap(invConfigMap.Object, "data")
+		if err != nil {
+			errMsg := fmt.Sprintf("failed to read inventory config map for workspace %s: %s", name, err)
+			return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, errMsg))
+		}
+		if found && len(data) > 0 {
+			allTrackedObjectsDeleted = false
+			r.log.Debug("Inventory config map for terminated workspace exists and is not empty. Deleting the tracked objects.", logz.WorkspaceNamespace(namespace))
+			errCh := r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
+			errChs = append(errChs, errCh)
+		}
+	}
+
+	if allTrackedObjectsDeleted == false {
+		r.terminationTracker.updateOrSet(name, namespace, TerminationProgressTerminating)
+
+		return rdutil.RunWithAsyncResult[*ErrorDetails](func(outCh chan<- *ErrorDetails) {
+			for e := range rdutil.CombineChannels(errChs) {
+				if e != nil {
+					outCh <- newErrorDetails(ErrorTypeApplier, e.Error())
+				}
+			}
+		})
+	}
+
+	// Since all the tracked objects by the inventory config map are deleted,
+	// it is safe to delete the namespace / inventory config map
+	if err := r.namespaceHandler.Terminate(ctx, workspaceRailsInfo, invConfigMaps); err != nil {
+		return err
+	}
+
+	r.terminationTracker.updateOrSet(name, namespace, TerminationProgressTerminating)
+	return rdutil.ToAsync[*ErrorDetails](nil)
+}
+
+// getKubernetesObjectsNames extracts the metadata.name field from a list
+// of string-encoded Kubernetes resources
+func (r *reconciler) getKubernetesObjectsNames(objects string) ([]string, error) {
+	objs, err := r.k8sClient.Decode(strings.NewReader(objects))
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0)
+	for _, obj := range objs {
+		names = append(names, obj.GetName())
+	}
+	return names, nil
 }
 
 func (r *reconciler) Stop() {

@@ -108,7 +108,7 @@ func (k *K8sClient) Delete(ctx context.Context, gvr schema.GroupVersionResource,
 }
 
 func (k *K8sClient) Apply(ctx context.Context, config string) <-chan error {
-	objs, err := k.decode(strings.NewReader(config))
+	objs, err := k.Decode(strings.NewReader(config))
 	if err != nil {
 		return rdutil.ToAsync(err)
 	}
@@ -185,8 +185,8 @@ func (k *K8sClient) combineChannelsAndJoinErrors(errorChannels []<-chan error) <
 	})
 }
 
-func (k *K8sClient) decode(data io.Reader) ([]*unstructured.Unstructured, error) {
-	// 1. parse in local mode to retrieve objects.
+func (k *K8sClient) Decode(data io.Reader) ([]*unstructured.Unstructured, error) {
+	// parse in local mode to retrieve objects.
 	builder := resource.NewBuilder(k.factory).
 		ContinueOnError().
 		Flatten().

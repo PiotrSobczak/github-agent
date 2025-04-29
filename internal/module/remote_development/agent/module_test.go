@@ -99,7 +99,7 @@ func TestConfigChange(t *testing.T) {
 			mod := module{
 				log: testlogger.New(t),
 				api: newMockAPI(t),
-				reconcilerFactory: func(ctx context.Context) (remoteDevReconciler, error) {
+				reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 					return mock, nil
 				},
 			}

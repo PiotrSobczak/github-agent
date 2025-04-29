@@ -21,7 +21,7 @@ type remoteDevReconciler interface {
 type module struct {
 	log               *slog.Logger
 	api               modagent.API
-	reconcilerFactory func(ctx context.Context) (remoteDevReconciler, error)
+	reconcilerFactory func(ctx context.Context, namespace string) (remoteDevReconciler, error)
 }
 
 func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
