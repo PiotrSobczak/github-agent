@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"reflect"
 	"time"
 
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
@@ -21,6 +20,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 	corev1 "k8s.io/client-go/kubernetes/typed/core/v1"
 	"k8s.io/client-go/tools/cache"
 )
@@ -122,8 +122,8 @@ func addProjectIndex(receiverIndexer cache.Indexer) error {
 func (c *client) RunProjectReconciliation(ctx context.Context) {
 	done := ctx.Done()
 
-	wh := syncz.NewWorkerHolder[[]string](
-		func(projectsToReconcile []string) syncz.Worker {
+	wh := syncz.NewWorkerHolder[sets.Set[string]](
+		func(projectsToReconcile sets.Set[string]) syncz.Worker {
 			return syncz.WorkerFunc(func(ctx context.Context) {
 				c.reconcileProjects(ctx, projectsToReconcile)
 			})
@@ -153,7 +153,9 @@ func (c *client) RunProjectReconciliation(ctx context.Context) {
 			}
 			debounceTimer.Reset(c.reconciliationDebounceDuration)
 		case <-debounceTimer.C:
-			wh.ApplyConfig(ctx, lastProjects)
+			newProjects := sets.New(lastProjects...)
+			c.log.Debug("Reconcile project update", logz.ProjectsToReconcile(newProjects))
+			wh.ApplyConfig(ctx, newProjects)
 		}
 	}
 }
@@ -164,7 +166,6 @@ func (c *client) RunProjectReconciliation(ctx context.Context) {
 // RunProjectReconciliation.
 func (c *client) ReconcileIndexedProjects(ctx context.Context) {
 	projects := c.receiverIndexer.ListIndexFuncValues(projectReceiverIndex)
-	c.log.Debug("Reconcile project update", logz.ProjectsToReconcile(projects))
 
 	select {
 	case <-ctx.Done():
@@ -174,26 +175,17 @@ func (c *client) ReconcileIndexedProjects(ctx context.Context) {
 
 // isEqualProjectSets returns true if the given project sets are equal.
 // The order and possible duplicates don't matter.
-func isEqualProjectSets(projects1, projects2 []string) bool {
-	uniqueProjects := func(ps []string) map[string]struct{} {
-		us := make(map[string]struct{}, len(ps))
-		for _, p := range ps {
-			us[p] = struct{}{}
-		}
-		return us
-	}
-	ux := uniqueProjects(projects1)
-	uy := uniqueProjects(projects2)
-	return reflect.DeepEqual(ux, uy)
+func isEqualProjectSets(projects1, projects2 sets.Set[string]) bool {
+	return projects1.Equal(projects2)
 }
 
 // reconcileProjects makes an API call to the server to wait for reconciliation updates of a set of projects.
 // Once one of these projects is updated it triggers the associated FluxCD notification/Receiver webhook.
-func (c *client) reconcileProjects(ctx context.Context, projects []string) {
+func (c *client) reconcileProjects(ctx context.Context, projects sets.Set[string]) {
 	c.log.Debug("Started watching projects for reconciliation", logz.ProjectsToReconcile(projects))
 	defer c.log.Debug("Stopped watching projects for reconciliation", logz.ProjectsToReconcile(projects))
 
-	req := &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(projects)}
+	req := &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSet(projects)}
 
 	_ = retry.PollWithBackoff(ctx, c.pollCfgFactory(), func(ctx context.Context) (error, retry.AttemptResult) {
 		ctx, cancel := context.WithCancel(ctx)

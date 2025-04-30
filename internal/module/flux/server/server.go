@@ -101,7 +101,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	// - max connection age is reached
 	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
 	s.serverAPI.OnGitPushEvent(ageCtx, func(ctx context.Context, e *event.GitPushEvent) {
-		if _, ok := projects[e.Project.FullPath]; !ok {
+		if !projects.Has(e.Project.FullPath) {
 			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
 			// which on GitLab.com is thousands per minute.
 			return

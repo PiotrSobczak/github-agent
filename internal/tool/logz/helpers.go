@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
+	"k8s.io/apimachinery/pkg/util/sets"
 )
 
 type LogValuerFunc func() slog.Value
@@ -24,6 +25,13 @@ func Strings(key string, val []string) slog.Attr {
 	return LazyValue(key, func() slog.Value {
 		// don't expand val into a vararg. Use as a single argument to ensure spaces are added between elements.
 		return slog.StringValue(fmt.Sprint(val))
+	})
+}
+
+func StringSet(key string, val sets.Set[string]) slog.Attr {
+	return LazyValue(key, func() slog.Value {
+		// don't expand val into a vararg. Use as a single argument to ensure spaces are added between elements.
+		return slog.StringValue(fmt.Sprint(val.UnsortedList()))
 	})
 }
 
