@@ -20,7 +20,7 @@ go_library(
         "renderer.go",
         "renderer_error.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

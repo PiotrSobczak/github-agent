@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"sync"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 )
 
 // agentIDHandler wraps a slog.Handler to add agent id field if agent id is available.

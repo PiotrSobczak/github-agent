@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"strings"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
-	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/remote_development/agent/util"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent/util"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"

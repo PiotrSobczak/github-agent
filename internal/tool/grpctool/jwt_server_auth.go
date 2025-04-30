@@ -7,7 +7,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	grpc_auth "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

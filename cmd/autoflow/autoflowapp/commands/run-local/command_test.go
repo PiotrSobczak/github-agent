@@ -1,6 +1,6 @@
 package runlocal
 
-import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
+import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow"
 
 var (
 	_ flow.Builtins            = (*localFlowBuiltins)(nil)

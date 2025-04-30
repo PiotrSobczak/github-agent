@@ -8,7 +8,7 @@ import (
 	"text/template"
 
 	"buf.build/go/protovalidate"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/yaml"

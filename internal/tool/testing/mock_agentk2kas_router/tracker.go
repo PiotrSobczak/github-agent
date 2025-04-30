@@ -14,8 +14,8 @@ import (
 	reflect "reflect"
 	time "time"
 
-	router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router"
-	nettool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool"
+	router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
+	nettool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	gomock "go.uber.org/mock/gomock"
 )
 

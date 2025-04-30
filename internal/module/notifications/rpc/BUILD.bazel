@@ -15,7 +15,7 @@ go_library(
         "rpc.pb.go",
         "rpc_grpc.pb.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/rpc",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/notifications/rpc",
     visibility = ["//:__subpackages__"],
     deps = [
         "//pkg/event",

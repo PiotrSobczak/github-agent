@@ -367,7 +367,7 @@ const file_internal_tool_prototool_prototool_proto_rawDesc = "" +
 	"\vstatus_code\x18\x01 \x01(\x05R\n" +
 	"statusCode\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x128\n" +
-	"\x06header\x18\x03 \x03(\v2 .gitlab.agent.prototool.HeaderKVR\x06headerBTZRgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototoolb\x06proto3"
+	"\x06header\x18\x03 \x03(\v2 .gitlab.agent.prototool.HeaderKVR\x06headerBTZRgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/prototoolb\x06proto3"
 
 var (
 	file_internal_tool_prototool_prototool_proto_rawDescOnce sync.Once

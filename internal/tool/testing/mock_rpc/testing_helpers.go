@@ -3,7 +3,7 @@ package mock_rpc
 import (
 	"io"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testhelpers"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/proto"
 )

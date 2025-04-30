@@ -8,7 +8,7 @@ go_library(
         "plugin.go",
         "registry.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kas2agentk_tunnel/router",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel/router",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modshared",

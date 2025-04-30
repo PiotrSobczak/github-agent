@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	grpctool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+	grpctool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -77,7 +77,7 @@ const file_internal_module_gitlab_access_rpc_rpc_proto_rawDesc = "" +
 	"\vmodule_name\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\n" +
 	"moduleName2l\n" +
 	"\fGitlabAccess\x12\\\n" +
-	"\vMakeRequest\x12\".gitlab.agent.grpctool.HttpRequest\x1a#.gitlab.agent.grpctool.HttpResponse\"\x00(\x010\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/gitlab_access/rpcb\x06proto3"
+	"\vMakeRequest\x12\".gitlab.agent.grpctool.HttpRequest\x1a#.gitlab.agent.grpctool.HttpResponse\"\x00(\x010\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpcb\x06proto3"
 
 var (
 	file_internal_module_gitlab_access_rpc_rpc_proto_rawDescOnce sync.Once

@@ -19,7 +19,7 @@ go_library(
         "rpc_extra.go",
         "rpc_grpc.pb.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/managed_resources",

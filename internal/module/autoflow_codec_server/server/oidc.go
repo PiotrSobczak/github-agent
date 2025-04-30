@@ -11,9 +11,9 @@ import (
 
 	"github.com/MicahParks/keyfunc/v3"
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz"
 )
 
 const (

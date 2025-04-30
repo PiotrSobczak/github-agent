@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"go.temporal.io/sdk/activity"
 )
 

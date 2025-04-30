@@ -4,7 +4,7 @@ edition = "2023";
 
 package gitlab.agent.constraint;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraint";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraint";
 
 import "buf/validate/validate.proto";
 

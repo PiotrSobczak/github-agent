@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package gitlab.agent.gitaly;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly";
 
 // Modified copy of GitCommit from Gitaly's shared.proto.
 message GitCommitForPolling {

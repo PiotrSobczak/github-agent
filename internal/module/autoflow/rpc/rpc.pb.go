@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -135,7 +135,7 @@ const file_internal_module_autoflow_rpc_rpc_proto_rawDesc = "" +
 	"\x12CloudEventResponse2w\n" +
 	"\bAutoFlow\x12k\n" +
 	"\n" +
-	"CloudEvent\x12,.gitlab.agent.autoflow.rpc.CloudEventRequest\x1a-.gitlab.agent.autoflow.rpc.CloudEventResponse\"\x00BxZWgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/rpc\xea\x02\x1cGitlab::Agent::AutoFlow::Rpcb\x06proto3"
+	"CloudEvent\x12,.gitlab.agent.autoflow.rpc.CloudEventRequest\x1a-.gitlab.agent.autoflow.rpc.CloudEventResponse\"\x00BxZWgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/rpc\xea\x02\x1cGitlab::Agent::AutoFlow::Rpcb\x06proto3"
 
 var (
 	file_internal_module_autoflow_rpc_rpc_proto_rawDescOnce sync.Once

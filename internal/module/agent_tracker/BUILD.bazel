@@ -18,7 +18,7 @@ go_library(
         "api.go",
         "tracker.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/errz",

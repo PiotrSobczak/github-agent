@@ -168,7 +168,7 @@ const file_internal_module_flux_rpc_rpc_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x02id2\x8b\x01\n" +
 	"\n" +
 	"GitLabFlux\x12}\n" +
-	"\x11ReconcileProjects\x12/.gitlab.agent.flux.rpc.ReconcileProjectsRequest\x1a0.gitlab.agent.flux.rpc.ReconcileProjectsResponse\"\x03\x90\x02\x010\x01BUZSgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/rpcb\x06proto3"
+	"\x11ReconcileProjects\x12/.gitlab.agent.flux.rpc.ReconcileProjectsRequest\x1a0.gitlab.agent.flux.rpc.ReconcileProjectsResponse\"\x03\x90\x02\x010\x01BUZSgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/rpcb\x06proto3"
 
 var (
 	file_internal_module_flux_rpc_rpc_proto_rawDescOnce sync.Once

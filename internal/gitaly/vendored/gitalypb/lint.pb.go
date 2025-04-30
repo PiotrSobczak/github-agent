@@ -274,7 +274,7 @@ const file_lint_proto_rawDesc = "" +
 	"repository\x12\x1d.google.protobuf.FieldOptions\x18\xe2\xc8\x05 \x01(\bR\n" +
 	"repository:L\n" +
 	"\x11target_repository\x12\x1d.google.protobuf.FieldOptions\x18\xe3\xc8\x05 \x01(\bR\x10targetRepository:T\n" +
-	"\x15additional_repository\x12\x1d.google.protobuf.FieldOptions\x18\xe4\xc8\x05 \x01(\bR\x14additionalRepositoryB^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypbb\x06proto3"
+	"\x15additional_repository\x12\x1d.google.protobuf.FieldOptions\x18\xe4\xc8\x05 \x01(\bR\x14additionalRepositoryB^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypbb\x06proto3"
 
 var (
 	file_lint_proto_rawDescOnce sync.Once

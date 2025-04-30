@@ -17,7 +17,7 @@ go_library(
         "poller.go",
         "pool.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",

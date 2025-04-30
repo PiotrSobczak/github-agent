@@ -4,7 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "run-local",
     srcs = ["command.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/autoflow/autoflowapp/commands/run-local",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/autoflow/autoflowapp/commands/run-local",
     visibility = ["//visibility:public"],
     deps = [
         "//cmd",

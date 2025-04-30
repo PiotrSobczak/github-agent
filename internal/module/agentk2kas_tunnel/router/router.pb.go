@@ -110,7 +110,7 @@ const file_internal_module_agentk2kas_tunnel_router_router_proto_rawDesc = "" +
 	"\x04host\x18\x03 \x01(\tR\x04host\x12\x19\n" +
 	"\btls_host\x18\x04 \x01(\tR\atlsHost\x12\x1d\n" +
 	"\x04port\x18\x05 \x01(\rB\t\xbaH\x06*\x04\x18\xff\xff\x03R\x04port:\x8b\x01\xbaH\x87\x01\x1a\x84\x01\n" +
-	"\x0eip_or_host_set\x12\x1deither ip or host must be set\x1aS(this.host != '' && this.ip.size() == 0) || (this.host == '' && this.ip.size() > 0)BjZcgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router\x92\x03\x02\b\x02b\beditionsp\xe8\a"
+	"\x0eip_or_host_set\x12\x1deither ip or host must be set\x1aS(this.host != '' && this.ip.size() == 0) || (this.host == '' && this.ip.size() > 0)BjZcgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var (
 	file_internal_module_agentk2kas_tunnel_router_router_proto_rawDescOnce sync.Once

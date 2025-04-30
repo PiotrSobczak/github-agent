@@ -4,7 +4,7 @@ go_library(
     name = "testlogger",
     testonly = True,
     srcs = ["logger.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger",
     visibility = ["//:__subpackages__"],
     deps = ["//internal/tool/logz"],
 )

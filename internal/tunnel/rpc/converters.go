@@ -1,7 +1,7 @@
 package rpc
 
 import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool"
 	"google.golang.org/grpc/metadata"
 )
 

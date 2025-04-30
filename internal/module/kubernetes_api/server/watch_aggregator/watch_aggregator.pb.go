@@ -215,7 +215,7 @@ const file_internal_module_kubernetes_api_server_watch_aggregator_watch_aggregat
 	"\x16_allow_watch_bookmarksB\x16\n" +
 	"\x14_send_initial_eventsB\x11\n" +
 	"\x0f_field_selectorB\x11\n" +
-	"\x0f_label_selectorBsZqgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server/watch_aggregatorb\x06proto3"
+	"\x0f_label_selectorBsZqgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/server/watch_aggregatorb\x06proto3"
 
 var (
 	file_internal_module_kubernetes_api_server_watch_aggregator_watch_aggregator_proto_rawDescOnce sync.Once

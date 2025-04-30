@@ -6,12 +6,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
-	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/event_tracker"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
+	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"go.opentelemetry.io/otel/metric"
 )
 

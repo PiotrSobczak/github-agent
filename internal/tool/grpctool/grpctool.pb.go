@@ -12,8 +12,8 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
-	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/automata"
+	prototool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/prototool"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	anypb "google.golang.org/protobuf/types/known/anypb"
@@ -641,7 +641,7 @@ const file_internal_tool_grpctool_grpctool_proto_rawDesc = "" +
 	"\vUpgradeData\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04dataB\x15\n" +
 	"\amessage\x12\n" +
-	"\xbaH\x02\b\x01\x8a\xf6,\x01\x01BSZQgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctoolb\x06proto3"
+	"\xbaH\x02\b\x01\x8a\xf6,\x01\x01BSZQgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctoolb\x06proto3"
 
 var (
 	file_internal_tool_grpctool_grpctool_proto_rawDescOnce sync.Once

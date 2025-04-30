@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/automata"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -842,7 +842,7 @@ const file_internal_tool_grpctool_test_test_proto_rawDesc = "" +
 	"\x02v2\x10\x012\xd6\x01\n" +
 	"\aTesting\x12^\n" +
 	"\x0fRequestResponse\x12#.gitlab.agent.grpctool.test.Request\x1a$.gitlab.agent.grpctool.test.Response\"\x00\x12k\n" +
-	"\x18StreamingRequestResponse\x12#.gitlab.agent.grpctool.test.Request\x1a$.gitlab.agent.grpctool.test.Response\"\x00(\x010\x01BaZ_gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata/testb\x06proto3"
+	"\x18StreamingRequestResponse\x12#.gitlab.agent.grpctool.test.Request\x1a$.gitlab.agent.grpctool.test.Response\"\x00(\x010\x01BaZ_gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/automata/testb\x06proto3"
 
 var (
 	file_internal_tool_grpctool_test_test_proto_rawDescOnce sync.Once

@@ -8,7 +8,7 @@ go_library(
         "mock.go",
         "rpc.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_kubernetes_api",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_kubernetes_api",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api/rpc",

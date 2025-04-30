@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraint"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraint"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -772,7 +772,7 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\x04data\x18\x02 \x01(\fR\x04data\"N\n" +
 	"\x1bRenderedEnvironmentTemplate\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04name\x12\x12\n" +
-	"\x04data\x18\x02 \x01(\fR\x04dataBcZ\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources\x92\x03\x02\b\x02b\beditionsp\xe8\a"
+	"\x04data\x18\x02 \x01(\fR\x04dataBcZ\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var (
 	file_internal_module_managed_resources_managed_resources_proto_rawDescOnce sync.Once

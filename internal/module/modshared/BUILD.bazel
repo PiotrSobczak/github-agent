@@ -7,7 +7,7 @@ go_library(
         "rpc_api.go",
         "rpc_api_stub.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared",
     visibility = [
         "//cmd/agentk:__subpackages__",
         "//cmd/kas:__subpackages__",

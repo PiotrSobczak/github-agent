@@ -46,7 +46,7 @@ const file_pkg_constraint_constraint_proto_rawDesc = "" +
 	"\x1fpkg/constraint/constraint.proto\x12\x17gitlab.agent.constraint\x1a\x1bbuf/validate/validate.proto:\xac\x01\n" +
 	"\ris_agent_name\x12\x19.buf.validate.StringRules\x18\xea\xe3\v \x01(\bBk\xc2Hh\n" +
 	"f\n" +
-	"\x14string.is_agent_name\x12\x12invalid agent name\x1a:!rule || this.matches('^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$')R\visAgentNameBKZIgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraintb\beditionsp\xe8\a"
+	"\x14string.is_agent_name\x12\x12invalid agent name\x1a:!rule || this.matches('^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$')R\visAgentNameBKZIgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraintb\beditionsp\xe8\a"
 
 var file_pkg_constraint_constraint_proto_goTypes = []any{
 	(*validate.StringRules)(nil), // 0: buf.validate.StringRules

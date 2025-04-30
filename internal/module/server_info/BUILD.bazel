@@ -14,7 +14,7 @@ go_library(
         "api.go",
         "server_info.pb.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info",
     visibility = ["//:__subpackages__"],
     deps = [
         "@org_golang_google_protobuf//reflect/protoreflect",

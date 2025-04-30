@@ -20,7 +20,7 @@ go_library(
         "type_future.go",
         "type_receive_channel.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/httpz",

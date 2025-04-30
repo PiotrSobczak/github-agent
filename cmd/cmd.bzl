@@ -8,8 +8,8 @@ load("@rules_pkg//:pkg.bzl", "pkg_tar")
 
 # NOTE: the SSoT for the `STABLE_` values are in build/print_workspace_status.sh.
 _x_defs = {
-    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.Version": "{STABLE_BUILD_VERSION}",
-    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd.GitRef": "{STABLE_BUILD_GIT_REF}",
+    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd.Version": "{STABLE_BUILD_VERSION}",
+    "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd.GitRef": "{STABLE_BUILD_GIT_REF}",
 }
 
 # This can be overridden using command line flags. See https://docs.aspect.build/rules/rules_oci/docs/push.

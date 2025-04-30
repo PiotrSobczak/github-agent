@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.autoflow.engine;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engine";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine";
 
 import "pkg/event/event.proto";
 

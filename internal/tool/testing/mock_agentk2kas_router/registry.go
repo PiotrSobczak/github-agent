@@ -13,8 +13,8 @@ import (
 	context "context"
 	reflect "reflect"
 
-	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
-	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc"
+	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
 	gomock "go.uber.org/mock/gomock"
 	grpc "google.golang.org/grpc"
 )

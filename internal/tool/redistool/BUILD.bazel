@@ -19,7 +19,7 @@ go_library(
         "token_limiter.go",
         "transaction.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/errz",

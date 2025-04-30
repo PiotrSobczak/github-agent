@@ -4,7 +4,7 @@ go_library(
     name = "matcher",
     testonly = True,
     srcs = ["matchers.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher",
     visibility = ["//:__subpackages__"],
     deps = [
         "@build_buf_go_protovalidate//:protovalidate",

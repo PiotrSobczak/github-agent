@@ -6,7 +6,7 @@ import (
 	"net/textproto"
 	"net/url"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"sigs.k8s.io/yaml"

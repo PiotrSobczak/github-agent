@@ -4,7 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "it",
     srcs = ["api_for_mocks.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/it",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/it",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",

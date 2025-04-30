@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -247,7 +247,7 @@ const file_internal_module_agent_tracker_agent_tracker_proto_rawDesc = "" +
 	"project_id\"B\n" +
 	"\fAgentPodInfo\x12\x1a\n" +
 	"\bagent_id\x18\x01 \x01(\x03R\bagent_id\x12\x16\n" +
-	"\x06pod_id\x18\x02 \x01(\x03R\x06pod_idBZZXgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_trackerb\x06proto3"
+	"\x06pod_id\x18\x02 \x01(\x03R\x06pod_idBZZXgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_trackerb\x06proto3"
 
 var (
 	file_internal_module_agent_tracker_agent_tracker_proto_rawDescOnce sync.Once

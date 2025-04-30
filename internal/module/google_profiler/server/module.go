@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"cloud.google.com/go/profiler"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/google_profiler"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/kascfg"
 	"google.golang.org/api/option"
 )
 

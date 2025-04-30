@@ -9,7 +9,7 @@ go_library(
         "matchers.go",
         "mock.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitaly",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitaly",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",

@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	server_info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info"
+	server_info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -114,7 +114,7 @@ const file_internal_module_server_info_rpc_rpc_proto_rawDesc = "" +
 	"\x13current_server_info\x18\x01 \x01(\v2$.gitlab.agent.server_info.ServerInfoB\x06\xbaH\x03\xc8\x01\x01R\x13current_server_info2\x8b\x01\n" +
 	"\n" +
 	"ServerInfo\x12}\n" +
-	"\rGetServerInfo\x122.gitlab.agent.server_info.rpc.GetServerInfoRequest\x1a3.gitlab.agent.server_info.rpc.GetServerInfoResponse\"\x03\x90\x02\x01B\\ZZgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/rpcb\x06proto3"
+	"\rGetServerInfo\x122.gitlab.agent.server_info.rpc.GetServerInfoRequest\x1a3.gitlab.agent.server_info.rpc.GetServerInfoResponse\"\x03\x90\x02\x01B\\ZZgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info/rpcb\x06proto3"
 
 var (
 	file_internal_module_server_info_rpc_rpc_proto_rawDescOnce sync.Once

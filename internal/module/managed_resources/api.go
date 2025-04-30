@@ -3,7 +3,7 @@ package managed_resources //nolint:stylecheck
 import (
 	"fmt"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration"
 )
 
 const (

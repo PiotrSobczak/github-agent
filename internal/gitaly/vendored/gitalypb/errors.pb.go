@@ -1219,7 +1219,7 @@ const file_errors_proto_rawDesc = "" +
 	"\x0eBadObjectError\x12\x17\n" +
 	"\abad_oid\x18\x01 \x01(\fR\x06badOid\",\n" +
 	"\x14InvalidRevisionRange\x12\x14\n" +
-	"\x05range\x18\x01 \x01(\fR\x05rangeB^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypbb\x06proto3"
+	"\x05range\x18\x01 \x01(\fR\x05rangeB^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypbb\x06proto3"
 
 var (
 	file_errors_proto_rawDescOnce sync.Once

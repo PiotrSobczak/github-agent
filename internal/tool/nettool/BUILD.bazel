@@ -10,7 +10,7 @@ go_library(
         "multi_url.go",
         "once_close_listener.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/nettool",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/errz",

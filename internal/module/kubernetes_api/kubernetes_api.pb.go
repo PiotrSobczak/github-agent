@@ -155,7 +155,7 @@ const file_internal_module_kubernetes_api_kubernetes_api_proto_rawDesc = "" +
 	"\x05extra\x18\x04 \x03(\v2(.gitlab.agent.kubernetes_api.ExtraKeyValR\x05extra\"J\n" +
 	"\vExtraKeyVal\x12\x19\n" +
 	"\x03key\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x03key\x12 \n" +
-	"\x03val\x18\x02 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02 \x01R\x03valB[ZYgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_apib\x06proto3"
+	"\x03val\x18\x02 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02 \x01R\x03valB[ZYgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_apib\x06proto3"
 
 var (
 	file_internal_module_kubernetes_api_kubernetes_api_proto_rawDescOnce sync.Once

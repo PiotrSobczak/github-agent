@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.reverse_tunnel.info;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/info";
 import "buf/validate/validate.proto";
 
 message Method {

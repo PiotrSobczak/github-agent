@@ -17,7 +17,7 @@ go_library(
         "kascfg.pb.go",
         "kascfg_extra.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/kascfg",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/kascfg",
     visibility = ["//visibility:public"],
     deps = [
         "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",

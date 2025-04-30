@@ -9,7 +9,7 @@ go_library(
         "server_make_request.go",
         "server_watch_graph.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api",

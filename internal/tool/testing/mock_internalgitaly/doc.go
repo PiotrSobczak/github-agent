@@ -1,3 +1,3 @@
 package mock_internalgitaly
 
-//go:generate mockgen.sh -destination "internalgitaly.go" -package "mock_internalgitaly" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly" "PoolInterface,FetchVisitor,PathEntryVisitor,FileVisitor,PathFetcherInterface,PollerInterface"
+//go:generate mockgen.sh -destination "internalgitaly.go" -package "mock_internalgitaly" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly" "PoolInterface,FetchVisitor,PathEntryVisitor,FileVisitor,PathFetcherInterface,PollerInterface"

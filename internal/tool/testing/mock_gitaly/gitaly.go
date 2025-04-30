@@ -13,7 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
-	gitalypb "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
+	gitalypb "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypb"
 	gomock "go.uber.org/mock/gomock"
 	grpc "google.golang.org/grpc"
 )

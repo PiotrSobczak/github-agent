@@ -11,7 +11,7 @@ import (
 	sync "sync"
 	unsafe "unsafe"
 
-	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -829,7 +829,7 @@ const file_internal_module_autoflow_engine_engine_proto_rawDesc = "" +
 	"\rSignalPayload\x12\x18\n" +
 	"\apayload\x18\x01 \x01(\tR\apayload\"\x1e\n" +
 	"\x06Values\x12\x14\n" +
-	"\x05value\x18\x01 \x03(\tR\x05valueB\\ZZgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engineb\x06proto3"
+	"\x05value\x18\x01 \x03(\tR\x05valueB\\ZZgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engineb\x06proto3"
 
 var (
 	file_internal_module_autoflow_engine_engine_proto_rawDescOnce sync.Once

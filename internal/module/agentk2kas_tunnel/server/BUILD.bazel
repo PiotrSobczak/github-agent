@@ -7,7 +7,7 @@ go_library(
         "factory.go",
         "server.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/server",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/server",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agentk2kas_tunnel",

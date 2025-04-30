@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -220,7 +220,7 @@ const file_internal_module_agent_registrar_rpc_rpc_proto_rawDesc = "" +
 	"\x0eAgentRegistrar\x12v\n" +
 	"\bRegister\x121.gitlab.agent.agent_registrar.rpc.RegisterRequest\x1a2.gitlab.agent.agent_registrar.rpc.RegisterResponse\"\x03\x90\x02\x02\x12|\n" +
 	"\n" +
-	"Unregister\x123.gitlab.agent.agent_registrar.rpc.UnregisterRequest\x1a4.gitlab.agent.agent_registrar.rpc.UnregisterResponse\"\x03\x90\x02\x02B`Z^gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_registrar/rpcb\x06proto3"
+	"Unregister\x123.gitlab.agent.agent_registrar.rpc.UnregisterRequest\x1a4.gitlab.agent.agent_registrar.rpc.UnregisterResponse\"\x03\x90\x02\x02B`Z^gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpcb\x06proto3"
 
 var (
 	file_internal_module_agent_registrar_rpc_rpc_proto_rawDescOnce sync.Once

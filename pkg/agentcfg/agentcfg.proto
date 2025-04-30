@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.agentcfg;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg";
 import "buf/validate/validate.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/struct.proto";

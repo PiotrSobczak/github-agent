@@ -12,8 +12,8 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata"
-	info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/info"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/automata"
+	info "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/info"
 	status "google.golang.org/genproto/googleapis/rpc/status"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1156,7 +1156,7 @@ const file_internal_tunnel_rpc_rpc_proto_rawDesc = "" +
 	"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01H\x00R\tcloseSendB\x1b\n" +
 	"\x03msg\x12\x14\xbaH\x02\b\x01\x8a\xf6,\v\x01\xff\xff\xff\xff\xff\xff\xff\xff\xff\x012\x83\x01\n" +
 	"\rReverseTunnel\x12r\n" +
-	"\aConnect\x12/.gitlab.agent.reverse_tunnel.rpc.ConnectRequest\x1a0.gitlab.agent.reverse_tunnel.rpc.ConnectResponse\"\x00(\x010\x01BPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpcb\x06proto3"
+	"\aConnect\x12/.gitlab.agent.reverse_tunnel.rpc.ConnectRequest\x1a0.gitlab.agent.reverse_tunnel.rpc.ConnectResponse\"\x00(\x010\x01BPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpcb\x06proto3"
 
 var (
 	file_internal_tunnel_rpc_rpc_proto_rawDescOnce sync.Once

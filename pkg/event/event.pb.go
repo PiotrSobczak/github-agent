@@ -461,7 +461,7 @@ const file_pkg_event_event_proto_rawDesc = "" +
 	"ce_uri_ref\x18\x06 \x01(\tH\x00R\bceUriRef\x12?\n" +
 	"\fce_timestamp\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x00R\vceTimestampB\x06\n" +
 	"\x04attrB\x06\n" +
-	"\x04dataBFZDgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/eventb\x06proto3"
+	"\x04dataBFZDgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/eventb\x06proto3"
 
 var (
 	file_pkg_event_event_proto_rawDescOnce sync.Once
