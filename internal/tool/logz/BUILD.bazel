@@ -8,7 +8,7 @@ go_library(
         "helpers.go",
         "logz.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/fieldz",

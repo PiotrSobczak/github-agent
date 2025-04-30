@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -131,7 +131,7 @@ const file_internal_module_agent_configuration_rpc_rpc_proto_rawDesc = "" +
 	"\rconfiguration\x18\x01 \x01(\v2).gitlab.agent.agentcfg.AgentConfigurationB\x06\xbaH\x03\xc8\x01\x01R\rconfiguration\x12$\n" +
 	"\tcommit_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\bcommitId2\xa9\x01\n" +
 	"\x12AgentConfiguration\x12\x92\x01\n" +
-	"\x10GetConfiguration\x12:.gitlab.agent.agent_configuration.rpc.ConfigurationRequest\x1a;.gitlab.agent.agent_configuration.rpc.ConfigurationResponse\"\x03\x90\x02\x020\x01BdZbgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpcb\x06proto3"
+	"\x10GetConfiguration\x12:.gitlab.agent.agent_configuration.rpc.ConfigurationRequest\x1a;.gitlab.agent.agent_configuration.rpc.ConfigurationResponse\"\x03\x90\x02\x020\x01BdZbgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpcb\x06proto3"
 
 var (
 	file_internal_module_agent_configuration_rpc_rpc_proto_rawDescOnce sync.Once

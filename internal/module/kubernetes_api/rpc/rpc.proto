@@ -4,7 +4,7 @@ edition = "2023";
 
 package gitlab.agent.kubernetes_api.rpc;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc";
 option features.field_presence = IMPLICIT;
 
 import "internal/tool/grpctool/grpctool.proto";

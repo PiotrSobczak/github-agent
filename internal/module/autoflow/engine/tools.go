@@ -9,7 +9,7 @@ import (
 	"sort"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	starjson "go.starlark.net/lib/json"
 	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"

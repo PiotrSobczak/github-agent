@@ -14,10 +14,10 @@ import (
 	slog "log/slog"
 	reflect "reflect"
 
-	modserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modserver"
-	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
-	syncz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
-	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	modserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
+	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
+	syncz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
+	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	gomock "go.uber.org/mock/gomock"
 )
 

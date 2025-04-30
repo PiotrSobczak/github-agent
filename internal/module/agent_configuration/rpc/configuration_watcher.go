@@ -5,10 +5,10 @@ import (
 	"io"
 	"log/slog"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"google.golang.org/grpc"
 )
 

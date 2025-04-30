@@ -3,7 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "memz",
     srcs = ["pool.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/memz",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/memz",
     visibility = ["//:__subpackages__"],
     deps = ["@org_golang_google_grpc//mem"],
 )

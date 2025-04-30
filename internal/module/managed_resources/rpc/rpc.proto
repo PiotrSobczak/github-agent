@@ -4,7 +4,7 @@ edition = "2023";
 
 package gitlab.agent.managed_resources.rpc;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc";
 option features.field_presence = IMPLICIT;
 
 import "buf/validate/validate.proto";

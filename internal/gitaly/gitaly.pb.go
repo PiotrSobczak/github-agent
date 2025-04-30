@@ -118,7 +118,7 @@ const file_internal_gitaly_gitaly_proto_rawDesc = "" +
 	"\x13GitCommitForPolling\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"g\n" +
 	"#LastCommitForPathResponseForPolling\x12@\n" +
-	"\x06commit\x18\x01 \x01(\v2(.gitlab.agent.gitaly.GitCommitForPollingR\x06commitBLZJgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitalyb\x06proto3"
+	"\x06commit\x18\x01 \x01(\v2(.gitlab.agent.gitaly.GitCommitForPollingR\x06commitBLZJgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitalyb\x06proto3"
 
 var (
 	file_internal_gitaly_gitaly_proto_rawDescOnce sync.Once

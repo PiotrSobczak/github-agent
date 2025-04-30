@@ -13,11 +13,11 @@ import (
 	"net/url"
 
 	"buf.build/go/protovalidate"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"google.golang.org/grpc"
 	"k8s.io/kubectl/pkg/cmd/util"
 )

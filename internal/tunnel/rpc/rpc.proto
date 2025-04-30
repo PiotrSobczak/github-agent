@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.reverse_tunnel.rpc;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/rpc";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc";
 
 import "internal/tool/grpctool/automata/automata.proto";
 import "internal/tunnel/info/info.proto";

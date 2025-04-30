@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.kubernetes_api.server;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/server";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/server";
 
 import "internal/module/kubernetes_api/kubernetes_api.proto";
 import "buf/validate/validate.proto";

@@ -3,6 +3,6 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "cryptoz",
     srcs = ["cryptoz.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cryptoz",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cryptoz",
     visibility = ["//:__subpackages__"],
 )

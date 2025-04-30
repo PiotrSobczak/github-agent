@@ -7,6 +7,6 @@ go_library(
         "server.go",
         "tlstool.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/tlstool",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool",
     visibility = ["//:__subpackages__"],
 )

@@ -4,7 +4,7 @@ edition = "2023";
 
 package gitlab.agent.agentk2kas_tunnel;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agentk2kas_tunnel/router";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router";
 option features.field_presence = IMPLICIT;
 
 import "buf/validate/validate.proto";

@@ -4,7 +4,7 @@ go_library(
     name = "testproto",
     testonly = True,
     srcs = ["testproto.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testproto",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testproto",
     visibility = ["//:__subpackages__"],
     deps = ["@org_golang_google_protobuf//reflect/protoreflect"],
 )

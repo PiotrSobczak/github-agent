@@ -5,8 +5,8 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	runlocal "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/cmd/autoflow/autoflowapp/commands/run-local"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
+	runlocal "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/autoflow/autoflowapp/commands/run-local"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 )
 
 func NewCommand() *cobra.Command {

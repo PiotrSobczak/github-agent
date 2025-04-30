@@ -14,7 +14,7 @@ go_library(
         "entity.pb.go",
         "entity_extra.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity",
     visibility = ["//visibility:public"],
     deps = [
         "//internal/gitaly/vendored/gitalypb",

@@ -20,7 +20,7 @@ go_library(
         "prototool.pb.go",
         "validate.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/prototool",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool",

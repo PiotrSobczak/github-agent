@@ -1,6 +1,6 @@
 package engine
 
-import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/flow"
+import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow"
 
 func toFlowModuleSources(ms []*ModuleSource) []flow.ModuleSource {
 	fms := make([]flow.ModuleSource, len(ms))

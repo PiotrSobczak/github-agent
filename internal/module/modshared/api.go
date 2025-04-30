@@ -4,9 +4,9 @@ import (
 	"context"
 	"log/slog"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/fieldz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
 
 const (

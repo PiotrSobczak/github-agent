@@ -12,7 +12,7 @@ go_library(
         "module.go",
         "reconcile_trigger.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux/agent",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

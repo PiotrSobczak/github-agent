@@ -3,8 +3,8 @@ package api
 import (
 	"crypto/sha256"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypb"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypb"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"go.opentelemetry.io/otel/attribute"
 )
 

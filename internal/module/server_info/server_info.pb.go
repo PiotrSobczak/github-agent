@@ -82,7 +82,7 @@ const file_internal_module_server_info_server_info_proto_rawDesc = "" +
 	"\n" +
 	"ServerInfo\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x18\n" +
-	"\agit_ref\x18\x02 \x01(\tR\agit_refBXZVgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_infob\x06proto3"
+	"\agit_ref\x18\x02 \x01(\tR\agit_refBXZVgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_infob\x06proto3"
 
 var (
 	file_internal_module_server_info_server_info_proto_rawDescOnce sync.Once

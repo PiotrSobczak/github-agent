@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	kubernetes_api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api"
+	kubernetes_api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -146,7 +146,7 @@ const file_internal_module_kubernetes_api_server_server_proto_rawDesc = "" +
 	"\x1aregistered_claim_issued_at\x18\x06 \x01(\x03R\x03iat\x12#\n" +
 	"\bendpoint\x18\a \x01(\tB\a\xbaH\x04r\x02 \x01R\bendpoint\x12#\n" +
 	"\bagent_id\x18\b \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bagent_id\x12d\n" +
-	"\x14impersonation_config\x18\t \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\x14impersonation_configBbZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/serverb\x06proto3"
+	"\x14impersonation_config\x18\t \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\x14impersonation_configBbZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/serverb\x06proto3"
 
 var (
 	file_internal_module_kubernetes_api_server_server_proto_rawDescOnce sync.Once

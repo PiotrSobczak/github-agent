@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 )
 
 // IsCacheableError checks if an error is cacheable.

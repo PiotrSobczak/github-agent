@@ -1175,7 +1175,7 @@ const file_shared_proto_rawDesc = "" +
 	"\rSortDirection\x12\r\n" +
 	"\tASCENDING\x10\x00\x12\x0e\n" +
 	"\n" +
-	"DESCENDING\x10\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/gitalypbb\x06proto3"
+	"DESCENDING\x10\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypbb\x06proto3"
 
 var (
 	file_shared_proto_rawDescOnce sync.Once

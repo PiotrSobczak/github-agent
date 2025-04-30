@@ -7,7 +7,7 @@ go_library(
         "dial.go",
         "pool.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/grpc/client",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/grpc/client",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/dnsresolver",

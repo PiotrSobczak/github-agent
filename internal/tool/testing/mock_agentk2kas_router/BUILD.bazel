@@ -8,7 +8,7 @@ go_library(
         "registry.go",
         "tracker.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_agentk2kas_router",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agentk2kas_router",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

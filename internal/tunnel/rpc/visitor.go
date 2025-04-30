@@ -1,6 +1,6 @@
 package rpc
 
-import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool"
+import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 
 var (
 	GatewayResponseVisitor = grpctool.NewLazyStreamVisitor(&GatewayResponse{})

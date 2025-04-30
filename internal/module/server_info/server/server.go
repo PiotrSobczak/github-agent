@@ -3,8 +3,8 @@ package server
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info/rpc"
 )
 
 type server struct {

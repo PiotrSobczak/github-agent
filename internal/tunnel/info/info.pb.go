@@ -174,7 +174,7 @@ const file_internal_tunnel_info_info_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04name\x12B\n" +
 	"\amethods\x18\x02 \x03(\v2(.gitlab.agent.reverse_tunnel.info.MethodR\amethods\"V\n" +
 	"\rAPIDescriptor\x12E\n" +
-	"\bservices\x18\x01 \x03(\v2).gitlab.agent.reverse_tunnel.info.ServiceR\bservicesBQZOgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tunnel/infob\x06proto3"
+	"\bservices\x18\x01 \x03(\v2).gitlab.agent.reverse_tunnel.info.ServiceR\bservicesBQZOgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/infob\x06proto3"
 
 var (
 	file_internal_tunnel_info_info_proto_rawDescOnce sync.Once

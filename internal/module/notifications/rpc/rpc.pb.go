@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/event"
+	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -113,7 +113,7 @@ const file_internal_module_notifications_rpc_rpc_proto_rawDesc = "" +
 	"\x05event\x18\x01 \x01(\v2 .gitlab.agent.event.GitPushEventB\x06\xbaH\x03\xc8\x01\x01R\x05event\"\x16\n" +
 	"\x14GitPushEventResponse2\x8c\x01\n" +
 	"\rNotifications\x12{\n" +
-	"\fGitPushEvent\x123.gitlab.agent.notifications.rpc.GitPushEventRequest\x1a4.gitlab.agent.notifications.rpc.GitPushEventResponse\"\x00B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/notifications/rpcb\x06proto3"
+	"\fGitPushEvent\x123.gitlab.agent.notifications.rpc.GitPushEventRequest\x1a4.gitlab.agent.notifications.rpc.GitPushEventResponse\"\x00B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/notifications/rpcb\x06proto3"
 
 var (
 	file_internal_module_notifications_rpc_rpc_proto_rawDescOnce sync.Once

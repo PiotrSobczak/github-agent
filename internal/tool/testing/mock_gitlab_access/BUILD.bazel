@@ -8,7 +8,7 @@ go_library(
         "gitlab_access.go",
         "mock.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_gitlab_access",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab_access",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/grpctool",

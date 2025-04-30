@@ -353,7 +353,7 @@ const file_pkg_entity_entity_proto_rawDesc = "" +
 	"\x14git_object_directory\x18\x04 \x01(\tR\x14git_object_directory\x12J\n" +
 	" git_alternate_object_directories\x18\x05 \x03(\tR git_alternate_object_directories\x12-\n" +
 	"\rgl_repository\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\rgl_repository\x121\n" +
-	"\x0fgl_project_path\x18\b \x01(\tB\a\xbaH\x04r\x02 \x01R\x0fgl_project_pathBGZEgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entityb\x06proto3"
+	"\x0fgl_project_path\x18\b \x01(\tB\a\xbaH\x04r\x02 \x01R\x0fgl_project_pathBGZEgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entityb\x06proto3"
 
 var (
 	file_pkg_entity_entity_proto_rawDescOnce sync.Once

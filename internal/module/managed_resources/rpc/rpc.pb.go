@@ -12,9 +12,9 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	managed_resources "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraint"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	managed_resources "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraint"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -905,7 +905,7 @@ const file_internal_module_managed_resources_rpc_rpc_proto_rawDesc = "" +
 	"\x16GetEnvironmentTemplate\x12A.gitlab.agent.managed_resources.rpc.GetEnvironmentTemplateRequest\x1aB.gitlab.agent.managed_resources.rpc.GetEnvironmentTemplateResponse\"\x03\x90\x02\x01\x12\xad\x01\n" +
 	"\x19RenderEnvironmentTemplate\x12D.gitlab.agent.managed_resources.rpc.RenderEnvironmentTemplateRequest\x1aE.gitlab.agent.managed_resources.rpc.RenderEnvironmentTemplateResponse\"\x03\x90\x02\x01\x12\x95\x01\n" +
 	"\x11EnsureEnvironment\x12<.gitlab.agent.managed_resources.rpc.EnsureEnvironmentRequest\x1a=.gitlab.agent.managed_resources.rpc.EnsureEnvironmentResponse\"\x03\x90\x02\x02\x12\x95\x01\n" +
-	"\x11DeleteEnvironment\x12<.gitlab.agent.managed_resources.rpc.DeleteEnvironmentRequest\x1a=.gitlab.agent.managed_resources.rpc.DeleteEnvironmentResponse\"\x03\x90\x02\x02BgZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/rpc\x92\x03\x02\b\x02b\beditionsp\xe8\a"
+	"\x11DeleteEnvironment\x12<.gitlab.agent.managed_resources.rpc.DeleteEnvironmentRequest\x1a=.gitlab.agent.managed_resources.rpc.DeleteEnvironmentResponse\"\x03\x90\x02\x02BgZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var (
 	file_internal_module_managed_resources_rpc_rpc_proto_rawDescOnce sync.Once

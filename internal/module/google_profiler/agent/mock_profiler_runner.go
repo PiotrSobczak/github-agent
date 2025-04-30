@@ -12,7 +12,7 @@ package agent
 import (
 	reflect "reflect"
 
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
+	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	gomock "go.uber.org/mock/gomock"
 )
 

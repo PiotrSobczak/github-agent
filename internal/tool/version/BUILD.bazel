@@ -7,7 +7,7 @@ go_library(
         "compat.go",
         "semver.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/version",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/version",
     visibility = ["//:__subpackages__"],
 )
 

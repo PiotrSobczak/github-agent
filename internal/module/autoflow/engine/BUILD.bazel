@@ -24,7 +24,7 @@ go_library(
         "tools.go",
         "workflows.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/engine",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

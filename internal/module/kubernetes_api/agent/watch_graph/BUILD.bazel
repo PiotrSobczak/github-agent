@@ -12,7 +12,7 @@ go_library(
         "warning.go",
         "watch_graph.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/agent/watch_graph",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api/rpc",

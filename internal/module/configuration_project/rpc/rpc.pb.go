@@ -12,8 +12,8 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraint"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraint"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -201,7 +201,7 @@ const file_internal_module_configuration_project_rpc_rpc_proto_rawDesc = "" +
 	"agent_name\x18\x02 \x01(\tB\t\xbaH\x06r\x04О^\x01R\n" +
 	"agent_name2\xbf\x01\n" +
 	"\x14ConfigurationProject\x12\xa6\x01\n" +
-	"\x14ListAgentConfigFiles\x12C.gitlab.agent.configuration_project.rpc.ListAgentConfigFilesRequest\x1aD.gitlab.agent.configuration_project.rpc.ListAgentConfigFilesResponse\"\x03\x90\x02\x01BfZdgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/configuration_project/rpcb\x06proto3"
+	"\x14ListAgentConfigFiles\x12C.gitlab.agent.configuration_project.rpc.ListAgentConfigFilesRequest\x1aD.gitlab.agent.configuration_project.rpc.ListAgentConfigFilesResponse\"\x03\x90\x02\x01BfZdgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/configuration_project/rpcb\x06proto3"
 
 var (
 	file_internal_module_configuration_project_rpc_rpc_proto_rawDescOnce sync.Once

@@ -10,7 +10,7 @@ go_library(
         "visitor.go",
     ],
     embedsrcs = ["default_template.yaml"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/managed_resources/server",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/server",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",

@@ -7,7 +7,7 @@ go_library(
         "codec.go",
         "data_converter.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/autoflow/encryption",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/encryption",
     visibility = ["//:__subpackages__"],
     deps = [
         "@io_temporal_go_api//common/v1:common",

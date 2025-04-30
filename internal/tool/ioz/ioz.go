@@ -10,7 +10,7 @@ import (
 	"os"
 	"sync"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/cryptoz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cryptoz"
 	"google.golang.org/grpc/mem"
 )
 

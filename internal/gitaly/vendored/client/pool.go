@@ -3,7 +3,7 @@ package client
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/grpc/client"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/grpc/client"
 	"google.golang.org/grpc"
 )
 

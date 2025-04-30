@@ -14,7 +14,7 @@ import (
 	reflect "reflect"
 	time "time"
 
-	redistool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/redistool"
+	redistool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool"
 	gomock "go.uber.org/mock/gomock"
 )
 

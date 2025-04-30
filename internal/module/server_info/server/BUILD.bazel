@@ -7,7 +7,7 @@ go_library(
         "factory.go",
         "server.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/server_info/server",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info/server",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/modserver",

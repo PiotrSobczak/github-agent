@@ -12,9 +12,9 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/agentcfg"
-	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/constraint"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
+	_ "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/constraint"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
@@ -1653,7 +1653,7 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"client_key\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\n" +
 	"client_key\"]\n" +
 	"\x1aGetReceptiveAgentsResponse\x12?\n" +
-	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agentsBPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab/apib\x06proto3"
+	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agentsBPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/apib\x06proto3"
 
 var (
 	file_internal_gitlab_api_api_proto_rawDescOnce sync.Once

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 )
 
 const (

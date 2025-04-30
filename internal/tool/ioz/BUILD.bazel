@@ -4,7 +4,7 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "ioz",
     srcs = ["ioz.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/ioz",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/cryptoz",

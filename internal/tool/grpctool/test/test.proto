@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package gitlab.agent.grpctool.test;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/grpctool/automata/test";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/automata/test";
 
 import "internal/tool/grpctool/automata/automata.proto";
 import "buf/validate/validate.proto";

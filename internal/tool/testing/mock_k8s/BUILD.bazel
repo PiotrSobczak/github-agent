@@ -13,7 +13,7 @@ go_library(
         "resource.go",
         "workqueue.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_k8s",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_k8s",
     visibility = ["//:__subpackages__"],
     deps = [
         "@io_k8s_api//core/v1:core",

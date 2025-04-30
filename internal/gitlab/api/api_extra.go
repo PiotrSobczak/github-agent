@@ -1,7 +1,7 @@
 package api
 
 import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 )
 
 func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {

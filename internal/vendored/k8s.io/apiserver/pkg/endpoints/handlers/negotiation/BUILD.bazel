@@ -8,7 +8,7 @@ go_library(
         "errors.go",
         "negotiate.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/vendored/k8s.io/apiserver/pkg/endpoints/handlers/negotiation",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/vendored/k8s.io/apiserver/pkg/endpoints/handlers/negotiation",
     visibility = ["//:__subpackages__"],
     deps = [
         "@com_github_munnerz_goautoneg//:goautoneg",

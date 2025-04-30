@@ -12,7 +12,7 @@ import (
 	unsafe "unsafe"
 
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
-	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/pkg/entity"
+	entity "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -523,7 +523,7 @@ const file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = "" +
 	"\fAgentTracker\x12\xb4\x01\n" +
 	"\x1eGetConnectedAgentsByProjectIDs\x12E.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest\x1aF.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse\"\x03\x90\x02\x01\x12\xae\x01\n" +
 	"\x1cGetConnectedAgentsByAgentIDs\x12C.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest\x1aD.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse\"\x03\x90\x02\x01\x12\xa8\x01\n" +
-	"\x1aCountAgentsByAgentVersions\x12A.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest\x1aB.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse\"\x03\x90\x02\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_tracker/rpcb\x06proto3"
+	"\x1aCountAgentsByAgentVersions\x12A.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest\x1aB.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse\"\x03\x90\x02\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/rpcb\x06proto3"
 
 var (
 	file_internal_module_agent_tracker_rpc_rpc_proto_rawDescOnce sync.Once

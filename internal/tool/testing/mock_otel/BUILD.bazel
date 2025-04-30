@@ -7,7 +7,7 @@ go_library(
         "doc.go",
         "otel.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/mock_otel",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_otel",
     visibility = ["//:__subpackages__"],
     deps = [
         "@io_opentelemetry_go_otel_metric//:metric",

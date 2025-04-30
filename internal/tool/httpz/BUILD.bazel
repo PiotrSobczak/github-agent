@@ -11,7 +11,7 @@ go_library(
         "safe_transport.go",
         "tools.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/httpz",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/tool/syncz",

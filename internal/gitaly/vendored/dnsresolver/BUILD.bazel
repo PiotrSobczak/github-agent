@@ -8,7 +8,7 @@ go_library(
         "resolver.go",
         "target.go",
     ],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/gitaly/vendored/dnsresolver",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/dnsresolver",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/gitaly/vendored/backoff",

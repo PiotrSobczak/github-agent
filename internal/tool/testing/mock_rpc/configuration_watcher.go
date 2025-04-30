@@ -13,7 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
-	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/agent_configuration/rpc"
+	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
 	gomock "go.uber.org/mock/gomock"
 )
 
