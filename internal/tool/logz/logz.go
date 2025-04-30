@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/util/sets"
 )
 
 func NetAddressFromAddr(addr net.Addr) slog.Attr {
@@ -184,8 +185,8 @@ func NamespacedName(n string) slog.Attr {
 	return slog.String("namespaced_name", n)
 }
 
-func ProjectsToReconcile(p []string) slog.Attr {
-	return Strings("projects_to_reconcile", p)
+func ProjectsToReconcile(p sets.Set[string]) slog.Attr {
+	return StringSet("projects_to_reconcile", p)
 }
 
 func GitRepositoryURL(url string) slog.Attr {

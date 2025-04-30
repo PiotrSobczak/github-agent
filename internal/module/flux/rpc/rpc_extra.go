@@ -1,21 +1,25 @@
 package rpc
 
-func ReconcileProjectsFromSlice(projects []string) []*Project {
+import (
+	"k8s.io/apimachinery/pkg/util/sets"
+)
+
+func ReconcileProjectsFromSet(projects sets.Set[string]) []*Project {
 	ps := make([]*Project, 0, len(projects))
-	for _, p := range projects {
+	for p := range projects {
 		ps = append(ps, &Project{Id: p})
 	}
 	return ps
 }
 
-func (x *ReconcileProjectsRequest) ToProjectSet() map[string]struct{} {
+func (x *ReconcileProjectsRequest) ToProjectSet() sets.Set[string] {
 	if x == nil {
-		return map[string]struct{}{}
+		return nil
 	}
 
-	projects := make(map[string]struct{}, len(x.Project))
+	projects := make(sets.Set[string], len(x.Project))
 	for _, p := range x.Project {
-		projects[p.Id] = struct{}{}
+		projects.Insert(p.Id)
 	}
 	return projects
 }

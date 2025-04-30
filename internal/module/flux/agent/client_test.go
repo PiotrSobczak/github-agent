@@ -19,10 +19,12 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
+	"google.golang.org/protobuf/testing/protocmp"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/utils/clock"
 )
@@ -80,7 +82,7 @@ func TestClient_isEqualProjectSets(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualIsEqual := isEqualProjectSets(tc.cachedProjects, tc.projects)
+			actualIsEqual := isEqualProjectSets(sets.New(tc.cachedProjects...), sets.New(tc.projects...))
 
 			// THEN
 			assert.Equal(t, tc.expectedIsUpdateRequired, actualIsEqual)
@@ -162,9 +164,8 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 			next := make(chan struct{})
 			done := make(chan struct{})
 
-			c1r := &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(tc.cachedProjects)}
 			c1 := mockGitLabFluxClient.EXPECT().
-				ReconcileProjects(gomock.Any(), matcher.ProtoEq(nil, c1r), gomock.Any()).
+				ReconcileProjects(gomock.Any(), matchProjectsSlice(tc.cachedProjects), gomock.Any()).
 				DoAndReturn(func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.ReconcileProjectsResponse], error) {
 					close(next)
 					return nil, errors.New("just for testing, it's okay")
@@ -174,9 +175,8 @@ func TestClient_OnlyRestartReconcilingIndexedProjectsWhenNecessary(t *testing.T)
 
 			// we need this to abort the PollWithBackoff in reconcileProjects eventually
 			if tc.expectedIsUpdateRequired {
-				c3r := &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(tc.projects)}
 				c3 := mockGitLabFluxClient.EXPECT().
-					ReconcileProjects(gomock.Any(), matcher.ProtoEq(nil, c3r), gomock.Any()).
+					ReconcileProjects(gomock.Any(), matchProjectsSlice(tc.projects), gomock.Any()).
 					DoAndReturn(func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.ReconcileProjectsResponse], error) {
 						close(done)
 						return nil, errors.New("just for testing, it's okay")
@@ -240,10 +240,10 @@ func TestClient_RestartsProjectReconciliationOnProjectsUpdate(t *testing.T) {
 	// we need this to abort the PollWithBackoff in reconcileProjects eventually
 	mockAgentAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(2)
 	mockGitLabFluxClient.EXPECT().
-		ReconcileProjects(gomock.Any(), &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(firstProjects)}, gomock.Any()).
+		ReconcileProjects(gomock.Any(), matchProjectsSlice(firstProjects), gomock.Any()).
 		Return(nil, errors.New("just for testing, it's okay"))
 	mockGitLabFluxClient.EXPECT().
-		ReconcileProjects(gomock.Any(), &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(secondProjects)}, gomock.Any()).
+		ReconcileProjects(gomock.Any(), matchProjectsSlice(secondProjects), gomock.Any()).
 		DoAndReturn(func(context.Context, *rpc.ReconcileProjectsRequest, ...grpc.CallOption) (grpc.ServerStreamingClient[rpc.ReconcileProjectsResponse], error) {
 			cancel()
 			return nil, errors.New("just for testing, it's okay")
@@ -279,7 +279,7 @@ func TestClient_SuccessfullyReconcileProjects(t *testing.T) {
 	defer cancel()
 
 	// projects to reconcile
-	projects := []string{"foo", "bar"}
+	projects := sets.New("foo", "bar")
 	tokenValue := []byte("secretValue")
 	ns := "namespace"
 	secretName := "receiverSecret"
@@ -321,7 +321,7 @@ func TestClient_ReconcileProjectsWithoutAnyInIndex(t *testing.T) {
 	defer wg.Wait()
 
 	// projects to reconcile
-	projects := []string{"foo", "bar"}
+	projects := sets.New("foo", "bar")
 
 	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
@@ -350,7 +350,7 @@ func TestClient_ReconcileProjectsReceiverWithoutProjectAnnotationIsIgnored(t *te
 	defer wg.Wait()
 
 	// projects to reconcile
-	projects := []string{"foo", "bar"}
+	projects := sets.New("foo", "bar")
 
 	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
@@ -385,7 +385,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	defer wg.Wait()
 
 	// projects to reconcile
-	projects := []string{"foo", "bar"}
+	projects := sets.New("foo", "bar")
 
 	c, mockReceiverIndexer, mockReconcileTrigger, _, _ := setupClientForProjectReconciliation(t, projects, "foo")
 
@@ -414,7 +414,7 @@ func TestClient_ReconcileProjectsReceiverWithoutWebhookPathIsIgnored(t *testing.
 	<-ctx.Done()
 }
 
-func setupClientForProjectReconciliation(t *testing.T, projects []string, projectToReconcile string) (*client, *mock_k8s.MockIndexer, *MockreconcileTrigger, *mock_k8s.MockCoreV1Interface, *mock_k8s.MockSecretInterface) { //nolint:unparam
+func setupClientForProjectReconciliation(t *testing.T, projects sets.Set[string], projectToReconcile string) (*client, *mock_k8s.MockIndexer, *MockreconcileTrigger, *mock_k8s.MockCoreV1Interface, *mock_k8s.MockSecretInterface) { //nolint:unparam
 	ctrl := gomock.NewController(t)
 	mockGitLabFluxClient := NewMockGitLabFluxClient(ctrl)
 	mockRPCClient := NewMockGitLabFlux_ReconcileProjectsClient(ctrl)
@@ -435,7 +435,7 @@ func setupClientForProjectReconciliation(t *testing.T, projects []string, projec
 
 	// setup mock expectations
 	mockGitLabFluxClient.EXPECT().
-		ReconcileProjects(gomock.Any(), &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSlice(projects)}, gomock.Any()).
+		ReconcileProjects(gomock.Any(), matchProjects(projects), gomock.Any()).
 		Return(mockRPCClient, nil)
 
 	mockRPCClient.EXPECT().Recv().Return(&rpc.ReconcileProjectsResponse{Project: &rpc.Project{Id: projectToReconcile}}, nil)
@@ -452,4 +452,15 @@ func receiversToUnstructuredInterfaceSlice(t *testing.T, receivers []*notificati
 		objs[i] = &unstructured.Unstructured{Object: u}
 	}
 	return objs
+}
+
+func matchProjects(projects sets.Set[string]) gomock.Matcher {
+	req := &rpc.ReconcileProjectsRequest{Project: rpc.ReconcileProjectsFromSet(projects)}
+	return matcher.ProtoEq(nil, req, protocmp.SortRepeated(func(p1, p2 *rpc.Project) bool {
+		return p1.Id < p2.Id
+	}))
+}
+
+func matchProjectsSlice(projects []string) gomock.Matcher {
+	return matchProjects(sets.New(projects...))
 }
