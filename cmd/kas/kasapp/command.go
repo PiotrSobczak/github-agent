@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
-	"github.com/bufbuild/protovalidate-go"
 	"github.com/getsentry/sentry-go"
 	"github.com/go-logr/logr"
 	grpc_prometheus "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
-	"github.com/bufbuild/protovalidate-go"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/modshared"

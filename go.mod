@@ -4,11 +4,11 @@ go 1.23.4
 
 require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.6-20250425153114-8976f5be98c1.1
+	buf.build/go/protovalidate v0.11.0
 	cloud.google.com/go/profiler v0.4.2
 	github.com/MicahParks/jwkset v0.9.5
 	github.com/MicahParks/keyfunc/v3 v3.3.11
 	github.com/ash2k/stager v0.4.0
-	github.com/bufbuild/protovalidate-go v0.10.0
 	github.com/coder/websocket v1.8.13
 	github.com/docker/docker v28.1.1+incompatible
 	github.com/fluxcd/notification-controller/api v1.5.0

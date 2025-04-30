@@ -3,7 +3,7 @@ package agent
 import (
 	"net/url"
 
-	"github.com/bufbuild/protovalidate-go"
+	"buf.build/go/protovalidate"
 	"github.com/google/cel-go/cel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/kubernetes_api/rpc"
 	"k8s.io/client-go/rest"

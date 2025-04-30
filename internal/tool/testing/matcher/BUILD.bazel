@@ -7,7 +7,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/testing/matcher",
     visibility = ["//:__subpackages__"],
     deps = [
-        "@com_github_bufbuild_protovalidate_go//:protovalidate-go",
+        "@build_buf_go_protovalidate//:protovalidate",
         "@com_github_google_go_cmp//cmp",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
