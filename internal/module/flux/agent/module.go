@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/module/flux"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v17/internal/tool/syncz"
@@ -39,7 +40,8 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 				})
 			}
 			return syncz.WorkerFunc(func(ctx context.Context) {
-				if err := m.runner.run(ctx, config); err != nil {
+				err := m.runner.run(ctx, config)
+				if err != nil && !errz.ContextDone(err) {
 					m.log.Error("Failed to run module", logz.Error(err))
 				}
 			})
