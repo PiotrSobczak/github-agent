@@ -3,12 +3,18 @@ package watch_graph //nolint:stylecheck
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"reflect"
 
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/utils/ptr"
+)
+
+var (
+	secretGVK = corev1.SchemeGroupVersion.WithKind("Secret")
 )
 
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
@@ -35,13 +41,20 @@ func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, arcS
 }
 
 func (vx *wgObject2vertex) object2vertexData(obj *unstructured.Unstructured) (VertexData, *Error) {
+	o := *obj
+	if o.GetObjectKind().GroupVersionKind() == secretGVK {
+		// Erase the contents of Secrets.
+		o.Object = maps.Clone(o.Object)
+		delete(o.Object, "data")
+	}
+
 	var vd VertexData
 	var err error
 	if vx.info.object.JSONPath == nil { // whole object
-		vd.Object, err = json.Marshal(obj.Object) // directly marshal the object to avoid copying in obj.MarshalJSON().
+		vd.Object, err = json.Marshal(o.Object) // directly marshal the object to avoid copying in obj.MarshalJSON().
 	} else { // use JSON path
 		var results [][]reflect.Value
-		results, err = vx.info.object.JSONPath.FindResults(obj.Object)
+		results, err = vx.info.object.JSONPath.FindResults(o.Object)
 		if err != nil {
 			return VertexData{}, &Error{
 				Message: err.Error(),
