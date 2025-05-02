@@ -19,16 +19,36 @@ func (vx *wgObject2vertex) collectArcs(obj *unstructured.Unstructured) *Error {
 
 func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructured) *Error {
 	switch obj.GroupVersionKind() {
-	case clusterRoleBindingGVK:
-		return vx.collectClusterRoleBindingV1Arcs(obj)
-	case roleBindingGVK:
-		return vx.collectRoleBindingV1Arcs(obj)
+
+	// Core
+	case podGVK:
+		return vx.collectPodV1Arcs(obj)
+	case replicationControllerGVK:
+		return vx.collectReplicationControllerV1Arcs(obj)
+	case serviceAccountGVK:
+		return vx.collectServiceAccountV1Arcs(obj)
+
+	// Apps
 	case deploymentGVK:
 		return vx.collectDeploymentV1Arcs(obj)
 	case replicaSetGVK:
 		return vx.collectReplicaSetV1Arcs(obj)
-	case podGVK:
-		return vx.collectPodV1Arcs(obj)
+	case daemonSetGVK:
+		return vx.collectDaemonSetV1Arcs(obj)
+	case statefulSetGVK:
+		return vx.collectStatefulSetV1Arcs(obj)
+
+	// RBAC
+	case clusterRoleBindingGVK:
+		return vx.collectClusterRoleBindingV1Arcs(obj)
+	case roleBindingGVK:
+		return vx.collectRoleBindingV1Arcs(obj)
+
+	// Batch
+	case jobGVK:
+		return vx.collectJobV1Arcs(obj)
+	case cronJobGVK:
+		return vx.collectCronJobV1Arcs(obj)
 	}
 	return nil
 }

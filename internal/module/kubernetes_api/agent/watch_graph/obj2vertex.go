@@ -2,6 +2,7 @@ package watch_graph //nolint:stylecheck
 
 import (
 	appsv1 "k8s.io/api/apps/v1"
+	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -9,15 +10,22 @@ import (
 )
 
 var (
-	secretGVK    = corev1.SchemeGroupVersion.WithKind("Secret")
-	configMapGVK = corev1.SchemeGroupVersion.WithKind("ConfigMap")
-	podGVK       = corev1.SchemeGroupVersion.WithKind("Pod")
+	secretGVK                = corev1.SchemeGroupVersion.WithKind("Secret")
+	configMapGVK             = corev1.SchemeGroupVersion.WithKind("ConfigMap")
+	podGVK                   = corev1.SchemeGroupVersion.WithKind("Pod")
+	replicationControllerGVK = corev1.SchemeGroupVersion.WithKind("ReplicationController")
+	serviceAccountGVK        = corev1.SchemeGroupVersion.WithKind("ServiceAccount")
+
+	deploymentGVK  = appsv1.SchemeGroupVersion.WithKind("Deployment")
+	replicaSetGVK  = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
+	daemonSetGVK   = appsv1.SchemeGroupVersion.WithKind("DaemonSet")
+	statefulSetGVK = appsv1.SchemeGroupVersion.WithKind("StatefulSet")
 
 	clusterRoleBindingGVK = rbacv1.SchemeGroupVersion.WithKind("ClusterRoleBinding")
 	roleBindingGVK        = rbacv1.SchemeGroupVersion.WithKind("RoleBinding")
 
-	deploymentGVK = appsv1.SchemeGroupVersion.WithKind("Deployment")
-	replicaSetGVK = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
+	jobGVK     = batchv1.SchemeGroupVersion.WithKind("Job")
+	cronJobGVK = batchv1.SchemeGroupVersion.WithKind("CronJob")
 )
 
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
