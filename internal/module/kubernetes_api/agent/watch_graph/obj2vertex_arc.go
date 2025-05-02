@@ -1,0 +1,90 @@
+package watch_graph //nolint:stylecheck
+
+import (
+	"fmt"
+
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+)
+
+func (vx *wgObject2vertex) collectArcs(obj *unstructured.Unstructured) *Error {
+	err := vx.collectOwnerReferencesArcs(obj)
+	if err != nil {
+		return err
+	}
+	return vx.collectKindSpecificArcs(obj)
+}
+
+func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructured) *Error {
+	switch obj.GroupVersionKind() {
+	case clusterRoleBindingGVK:
+		return vx.collectClusterRoleBindingV1Arcs(obj)
+	case roleBindingGVK:
+		return vx.collectRoleBindingV1Arcs(obj)
+	case deploymentGVK:
+		return vx.collectDeploymentV1Arcs(obj)
+	case replicaSetGVK:
+		return vx.collectReplicaSetV1Arcs(obj)
+	case podGVK:
+		return vx.collectPodV1Arcs(obj)
+	}
+	return nil
+}
+
+// defaultVersion is the version to use if we didn't select any versions for that GVR.
+func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion string, arcData ArcData, arcType ArcType) {
+	gk := schema.GroupKind{Group: group, Kind: kind}
+	info := vx.gk2info(gk)
+	var emptyInfo gvrInfoLite
+	if info == emptyInfo {
+		vx.appendObjectProcessingWarning(fmt.Sprintf("unknown object group/kind: %s", gk))
+		return
+	}
+	if info.gvr.Version == "" {
+		info.gvr.Version = defaultVersion
+	}
+	ns := metav1.NamespaceNone
+	if info.namespaced { // if it's a ref to a namespaced object, then use the namespace of the object (presume same namespace).
+		ns = vx.ns
+	}
+	arc2id := ArcToID[VertexID, ArcType]{
+		To: VertexID{
+			GVR:       info.gvr,
+			Namespace: ns,
+			Name:      name,
+		},
+		ArcType: arcType,
+	}
+	vx.setArc(arc2id, arcData)
+}
+
+func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData ArcData) {
+	if vx.arcSet == nil { // allocate the map lazily, only when needed.
+		vx.arcSet = make(arcSet[VertexID, ArcType, ArcData])
+	}
+	vx.arcSet[arc2id] = arcData
+}
+
+func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
+	for i := range vals {
+		err := f(&vals[i], arcType) // avoid copying, just pass a pointer
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func unstructuredToTyped[T any](obj *unstructured.Unstructured) (*T, *Error) {
+	var o T
+	err := runtime.DefaultUnstructuredConverter.FromUnstructured(obj.Object, &o)
+	if err != nil {
+		return nil, &Error{
+			Message: err.Error(),
+			Code:    InvalidArgument,
+		}
+	}
+	return &o, nil
+}
