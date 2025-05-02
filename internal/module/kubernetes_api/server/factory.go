@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
-	"errors"
 	"net"
 	"os"
 	"slices"
@@ -54,7 +53,7 @@ const (
 )
 
 type Factory struct {
-	WebSocketTokenJWTSecretFile *string
+	WebSocketTokenJWTSecretFile string
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -107,11 +106,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 
 	// Kubernetes API proxy secret
-	if f.WebSocketTokenJWTSecretFile == nil {
-		return nil, errors.New("no WebSocket Token secret file provided")
-	}
-
-	webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile) //nolint:govet
+	webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, f.WebSocketTokenJWTSecretFile)
 	if err != nil {
 		return nil, err
 	}

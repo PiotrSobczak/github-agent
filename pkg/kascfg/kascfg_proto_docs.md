@@ -268,7 +268,7 @@ not required YET |
 | url_path_prefix | [string](#string) |  | URL path prefix to remove from the incoming request URL. Should be `/` if no prefix trimming is needed. |
 | allowed_agent_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful allowed agent lookups. /api/v4/job/allowed_agents Set to zero to disable. |
 | allowed_agent_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed allowed agent lookups. /api/v4/job/allowed_agents |
-| websocket_token_secret_file | [string](#string) | optional | Path to file containing the secret to sign and verify WebSocket tokens. NOTE: this is currently optional, until 18.0 where it should be required. This allows for the different distributions like the GitLab Helm Chart and Omnibus to support it. |
+| websocket_token_secret_file | [string](#string) |  | Path to file containing the secret to sign and verify WebSocket tokens. |
 
 
 
