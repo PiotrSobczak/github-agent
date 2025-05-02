@@ -106,21 +106,19 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	var wst *webSocketToken
-	if isFeatureFlagEnabled(kubernetes_api.WebSocketTokenFeatureFlagEnvVarName) {
-		// Kubernetes API proxy secret
-		if f.WebSocketTokenJWTSecretFile == nil {
-			return nil, errors.New("WebSocket Token feature flag is enabled but no secret file provided")
-		}
-		webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile) //nolint:govet
-		if err != nil {
-			return nil, err
-		}
-		wst = &webSocketToken{
-			validator:        config.Validator,
-			jwtSigningMethod: jwttool.SigningMethodHS3_512,
-			jwtSecret:        webSocketTokenJWTSecret,
-		}
+	// Kubernetes API proxy secret
+	if f.WebSocketTokenJWTSecretFile == nil {
+		return nil, errors.New("no WebSocket Token secret file provided")
+	}
+
+	webSocketTokenJWTSecret, err := ioz.LoadSHA3_512Base64Secret(config.Log, *f.WebSocketTokenJWTSecretFile) //nolint:govet
+	if err != nil {
+		return nil, err
+	}
+	wst := &webSocketToken{
+		validator:        config.Validator,
+		jwtSigningMethod: jwttool.SigningMethodHS3_512,
+		jwtSecret:        webSocketTokenJWTSecret,
 	}
 
 	requestsTotalCounter, err := config.Meter.Int64Counter(
