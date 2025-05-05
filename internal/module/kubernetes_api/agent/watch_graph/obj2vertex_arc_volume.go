@@ -6,9 +6,9 @@ import (
 
 func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType) *Error {
 	if v.Secret != nil {
-		vx.setArcTo(secretGVK.Group, secretGVK.Kind, v.Secret.SecretName, secretGVK.Version, nil, arcType)
+		vx.setArcTo(secretGVK.Group, secretGVK.Kind, v.Secret.SecretName, secretGVK.Version, "", nil, arcType)
 	} else if v.ConfigMap != nil {
-		vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, v.ConfigMap.Name, configMapGVK.Version, nil, arcType)
+		vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, v.ConfigMap.Name, configMapGVK.Version, "", nil, arcType)
 	}
 	return nil
 }

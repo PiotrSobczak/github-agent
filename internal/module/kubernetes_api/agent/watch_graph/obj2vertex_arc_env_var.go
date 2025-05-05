@@ -9,10 +9,10 @@ func (vx *wgObject2vertex) collectEnvVarV1Arcs(v *corev1.EnvVar, arcType ArcType
 		return nil
 	}
 	if v.ValueFrom.ConfigMapKeyRef != nil {
-		vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, v.ValueFrom.ConfigMapKeyRef.Name, configMapGVK.Version, nil, arcType)
+		vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, v.ValueFrom.ConfigMapKeyRef.Name, configMapGVK.Version, "", nil, arcType)
 	}
 	if v.ValueFrom.SecretKeyRef != nil {
-		vx.setArcTo(secretGVK.Group, secretGVK.Kind, v.ValueFrom.SecretKeyRef.Name, secretGVK.Version, nil, arcType)
+		vx.setArcTo(secretGVK.Group, secretGVK.Kind, v.ValueFrom.SecretKeyRef.Name, secretGVK.Version, "", nil, arcType)
 	}
 	return nil
 }

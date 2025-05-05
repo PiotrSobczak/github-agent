@@ -10,7 +10,7 @@ func (vx *wgObject2vertex) collectRoleBindingV1Arcs(obj *unstructured.Unstructur
 	if err != nil {
 		return err
 	}
-	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, "v1", nil, referenceArcType)
+	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, "v1", "", nil, referenceArcType)
 
 	return nil
 }

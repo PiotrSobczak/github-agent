@@ -33,7 +33,7 @@ func (vx *wgObject2vertex) ownerReference2arc(ref *metav1.OwnerReference, arcTyp
 			}
 		}
 	}
-	vx.setArcTo(gv.Group, ref.Kind, ref.Name, gv.Version, arcdata, arcType)
+	vx.setArcTo(gv.Group, ref.Kind, ref.Name, gv.Version, "", arcdata, arcType)
 
 	return nil
 }

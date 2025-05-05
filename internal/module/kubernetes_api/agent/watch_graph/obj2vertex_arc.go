@@ -27,6 +27,8 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectReplicationControllerV1Arcs(obj)
 	case serviceAccountGVK:
 		return vx.collectServiceAccountV1Arcs(obj)
+	case persistentVolumeClaimGVK:
+		return vx.collectPersistentVolumeClaimV1Arcs(obj)
 
 	// Apps
 	case deploymentGVK:
@@ -49,12 +51,19 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectJobV1Arcs(obj)
 	case cronJobGVK:
 		return vx.collectCronJobV1Arcs(obj)
+
+	// Autoscaling
+	case hpaV1GVK:
+		return vx.collectHorizontalPodAutoscalerV1Arcs(obj)
+	case hpaV2GVK:
+		return vx.collectHorizontalPodAutoscalerV2Arcs(obj)
 	}
 	return nil
 }
 
 // defaultVersion is the version to use if we didn't select any versions for that GVR.
-func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion string, arcData ArcData, arcType ArcType) {
+// TODO make it possible to detect default version from discovery.
+func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespaceOverride string, arcData ArcData, arcType ArcType) {
 	gk := schema.GroupKind{Group: group, Kind: kind}
 	info := vx.gk2info(gk)
 	var emptyInfo gvrInfoLite
@@ -66,8 +75,12 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion string, ar
 		info.gvr.Version = defaultVersion
 	}
 	ns := metav1.NamespaceNone
-	if info.namespaced { // if it's a ref to a namespaced object, then use the namespace of the object (presume same namespace).
-		ns = vx.ns
+	if info.namespaced { // if it's a ref to a namespaced object
+		if namespaceOverride != "" {
+			ns = namespaceOverride
+		} else {
+			ns = vx.ns // then use the namespace of the object (presume same namespace).
+		}
 	}
 	arc2id := ArcToID[VertexID, ArcType]{
 		To: VertexID{
