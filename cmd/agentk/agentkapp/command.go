@@ -95,6 +95,7 @@ const (
 	envVarAgentkToken        = "AGENTK_TOKEN"
 	envVarGRPCLogLevel       = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
 	envVarLogLevel           = "LOG_LEVEL"
+	envVarTelemetryPrefix    = "GITLAB_AGENT_TELEMETRY_"
 
 	getConfigurationInitBackoff   = 10 * time.Second
 	getConfigurationMaxBackoff    = 5 * time.Minute
@@ -173,12 +174,13 @@ func newOptions() *options {
 	return &options{
 		configFlags: genericclioptions.NewConfigFlags(true),
 		agentMeta: &entity.AgentMeta{
-			Version:           cmd.Version,
-			CommitId:          cmd.GitRef, // For backwards compatibility.
-			PodNamespace:      os.Getenv(envVarPodNamespace),
-			PodName:           os.Getenv(envVarPodName),
-			KubernetesVersion: &entity.KubernetesVersion{},
-			GitRef:            cmd.GitRef,
+			Version:            cmd.Version,
+			CommitId:           cmd.GitRef, // For backwards compatibility.
+			PodNamespace:       os.Getenv(envVarPodNamespace),
+			PodName:            os.Getenv(envVarPodName),
+			KubernetesVersion:  &entity.KubernetesVersion{},
+			GitRef:             cmd.GitRef,
+			ExtraTelemetryData: make(map[string]string),
 		},
 		agentID:                    syncz.NewValueHolder[int64](),
 		gitLabExternalURL:          syncz.NewValueHolder[url.URL](),
@@ -230,6 +232,8 @@ func (o *options) complete() error {
 	default:
 		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentkToken)
 	}
+
+	collectExtraTelemetryData(os.Environ(), o.agentMeta.ExtraTelemetryData)
 
 	return nil
 }
@@ -792,4 +796,18 @@ func parseHeaders(raw []string) (http.Header, error) {
 		header.Add(k, v)
 	}
 	return header, nil
+}
+
+func collectExtraTelemetryData(environ []string, out map[string]string) {
+	for _, env := range environ {
+		key, value, found := strings.Cut(env, "=")
+		if !found {
+			continue
+		}
+		if telemetryKey, found := strings.CutPrefix(key, envVarTelemetryPrefix); found {
+			if telemetryKey != "" {
+				out[telemetryKey] = value
+			}
+		}
+	}
 }
