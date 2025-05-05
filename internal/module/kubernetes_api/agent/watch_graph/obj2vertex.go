@@ -2,9 +2,13 @@ package watch_graph //nolint:stylecheck
 
 import (
 	appsv1 "k8s.io/api/apps/v1"
+	autoscalingv1 "k8s.io/api/autoscaling/v1"
+	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	storagev1 "k8s.io/api/storage/v1"
+	storagev1beta1 "k8s.io/api/storage/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -15,6 +19,8 @@ var (
 	podGVK                   = corev1.SchemeGroupVersion.WithKind("Pod")
 	replicationControllerGVK = corev1.SchemeGroupVersion.WithKind("ReplicationController")
 	serviceAccountGVK        = corev1.SchemeGroupVersion.WithKind("ServiceAccount")
+	persistentVolumeClaimGVK = corev1.SchemeGroupVersion.WithKind("PersistentVolumeClaim")
+	persistentVolumeGVK      = corev1.SchemeGroupVersion.WithKind("PersistentVolume")
 
 	deploymentGVK  = appsv1.SchemeGroupVersion.WithKind("Deployment")
 	replicaSetGVK  = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
@@ -26,6 +32,12 @@ var (
 
 	jobGVK     = batchv1.SchemeGroupVersion.WithKind("Job")
 	cronJobGVK = batchv1.SchemeGroupVersion.WithKind("CronJob")
+
+	hpaV1GVK = autoscalingv1.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
+	hpaV2GVK = autoscalingv2.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
+
+	storageClassV1GVK               = storagev1.SchemeGroupVersion.WithKind("StorageClass")
+	volumeAttributesClassV1Beta1GVK = storagev1beta1.SchemeGroupVersion.WithKind("VolumeAttributesClass")
 )
 
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
