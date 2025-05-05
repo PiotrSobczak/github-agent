@@ -11,6 +11,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -34,6 +35,11 @@ type server struct {
 	rpc.UnsafeAgentRegistrarServer
 	agentRegisterer           agent_tracker.ExpiringRegisterer
 	registerAgentEventTracker event_tracker.EventsInterface
+
+	// NOTE: this is a temporary metric to assess the impact of
+	// https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/660
+	// We expect it to remove it again before 18.0.
+	agentsWoPodNameOrNamespaceCounter otelmetric.Int64Counter
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
@@ -49,6 +55,11 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	// If GitRef is not set, use CommitId for backward compatibility
 	if req.AgentMeta.CommitId != "" && req.AgentMeta.GitRef == "" { //nolint:staticcheck,nolintlint
 		req.AgentMeta.GitRef = req.AgentMeta.CommitId //nolint:staticcheck,nolintlint
+	}
+
+	// NOTE: temporary count, see description of agentsWoPodNameOrNamespaceCounter field.
+	if req.AgentMeta.PodName == "" || req.AgentMeta.PodNamespace == "" {
+		s.agentsWoPodNameOrNamespaceCounter.Add(ctx, 1)
 	}
 
 	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{
