@@ -182,7 +182,7 @@ type kubernetesAPIProxy struct {
 	gitlabReleasesList  []string
 	httpServerTracing   bool
 	graphAPIEnabled     bool
-	webSocketToken      *webSocketToken // NOTE: If `nil` the WebSocket Token support is disabled. This acts as a temporary feature flag mechanism until the feature is completed.
+	webSocketToken      *webSocketToken
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -278,33 +278,31 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 
 	query := r.URL.Query()
 
-	if p.webSocketToken != nil {
-		// check for WebSocket token requests
-		if r.Method == http.MethodGet && isSessionCookieAuthn(creds) && query.Has(webSocketTokenRequestParamName) {
-			url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
-			token, err := p.webSocketToken.generate(url, agentID, userID, impConfig)
-			if err != nil {
-				p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err)               //nolint:contextcheck
-				p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
-					StatusCode: http.StatusInternalServerError,
-					Msg:        "Failed to generate WebSocket token",
-				})
-				return
-			}
-
-			header[httpz.ContentTypeHeader] = []string{"application/json"}
-			b, err := json.Marshal(webSocketTokenResponse{Token: token})
-			if err != nil {
-				p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
-					StatusCode: http.StatusInternalServerError,
-					Msg:        "Failed to marshal WebSocket token response",
-					Err:        err,
-				})
-				return
-			}
-			_, _ = w.Write(b) // IO errors
+	// check for WebSocket token requests
+	if r.Method == http.MethodGet && isSessionCookieAuthn(creds) && query.Has(webSocketTokenRequestParamName) {
+		url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
+		token, err := p.webSocketToken.generate(url, agentID, userID, impConfig)
+		if err != nil {
+			p.api.HandleProcessingError(ctx, log, "Failed to generate WebSocket token", err)               //nolint:contextcheck
+			p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
+				StatusCode: http.StatusInternalServerError,
+				Msg:        "Failed to generate WebSocket token",
+			})
 			return
 		}
+
+		header[httpz.ContentTypeHeader] = []string{"application/json"}
+		b, err := json.Marshal(webSocketTokenResponse{Token: token})
+		if err != nil {
+			p.writeErrorResponse(log, agentID, w, r, errorTypeWebSocketTokenMetricAttr)(&grpctool.ErrResp{ //nolint:contextcheck
+				StatusCode: http.StatusInternalServerError,
+				Msg:        "Failed to marshal WebSocket token response",
+				Err:        err,
+			})
+			return
+		}
+		_, _ = w.Write(b) // IO errors
+		return
 	}
 
 	// prepare request for proxying
@@ -830,22 +828,20 @@ func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (i
 	// For example, we may want to authenticate via session cookie with KAS but still send an Authorization header
 	// to the Kubernetes API.
 
-	if p.webSocketToken != nil {
-		if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
-			for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
-				webSocketToken, found := strings.CutPrefix(protocol, webSocketTokenSubProtocolPrefix)
-				if !found {
-					continue
-				}
-
-				url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
-				agentID, impConfig, err := p.webSocketToken.verify(webSocketToken, url)
-				if err != nil {
-					return 0, nil, err
-				}
-
-				return agentID, webSocketTokenAuthn{impConfig: impConfig}, nil
+	if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
+		for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
+			webSocketToken, found := strings.CutPrefix(protocol, webSocketTokenSubProtocolPrefix)
+			if !found {
+				continue
 			}
+
+			url := fmt.Sprintf("%s/%s", r.Host, strings.TrimPrefix(r.URL.Path, "/"))
+			agentID, impConfig, err := p.webSocketToken.verify(webSocketToken, url)
+			if err != nil {
+				return 0, nil, err
+			}
+
+			return agentID, webSocketTokenAuthn{impConfig: impConfig}, nil
 		}
 	}
 

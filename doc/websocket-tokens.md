@@ -190,14 +190,3 @@ An example JWT content may look like this:
   }
 }
 ```
-
-#### Feature Flag
-
-The current implementation
-(see https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/1967)
-is behind a feature flag called `KAS_FF_WEBSOCKET_TOKEN_ENABLED`.
-The feature can be enabled by setting the same named environment variable to `true`:
-
-```
-export KAS_FF_WEBSOCKET_TOKEN_ENABLED="true"
-```

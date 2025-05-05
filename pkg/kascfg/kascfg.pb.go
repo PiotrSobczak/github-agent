@@ -702,7 +702,7 @@ type KubernetesApiCF struct {
 	UrlPathPrefix             string                 `protobuf:"bytes,2,opt,name=url_path_prefix,proto3" json:"url_path_prefix,omitempty"`
 	AllowedAgentCacheTtl      *durationpb.Duration   `protobuf:"bytes,3,opt,name=allowed_agent_cache_ttl,proto3" json:"allowed_agent_cache_ttl,omitempty"`
 	AllowedAgentCacheErrorTtl *durationpb.Duration   `protobuf:"bytes,4,opt,name=allowed_agent_cache_error_ttl,proto3" json:"allowed_agent_cache_error_ttl,omitempty"`
-	WebsocketTokenSecretFile  *string                `protobuf:"bytes,5,opt,name=websocket_token_secret_file,proto3,oneof" json:"websocket_token_secret_file,omitempty"`
+	WebsocketTokenSecretFile  string                 `protobuf:"bytes,5,opt,name=websocket_token_secret_file,proto3" json:"websocket_token_secret_file,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -766,8 +766,8 @@ func (x *KubernetesApiCF) GetAllowedAgentCacheErrorTtl() *durationpb.Duration {
 }
 
 func (x *KubernetesApiCF) GetWebsocketTokenSecretFile() string {
-	if x != nil && x.WebsocketTokenSecretFile != nil {
-		return *x.WebsocketTokenSecretFile
+	if x != nil {
+		return x.WebsocketTokenSecretFile
 	}
 	return ""
 }
@@ -2589,14 +2589,13 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x13listen_grace_period\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x13listen_grace_period\x12Y\n" +
 	"\x15shutdown_grace_period\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x15shutdown_grace_periodB\n" +
 	"\n" +
-	"\b_network\"\xa3\x03\n" +
+	"\b_network\"\xfe\x02\n" +
 	"\x0fKubernetesApiCF\x125\n" +
 	"\x06listen\x18\x01 \x01(\v2\x1d.gitlab.agent.kascfg.ListenCFR\x06listen\x12(\n" +
 	"\x0furl_path_prefix\x18\x02 \x01(\tR\x0furl_path_prefix\x12]\n" +
 	"\x17allowed_agent_cache_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\x17allowed_agent_cache_ttl\x12i\n" +
-	"\x1dallowed_agent_cache_error_ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x1dallowed_agent_cache_error_ttl\x12E\n" +
-	"\x1bwebsocket_token_secret_file\x18\x05 \x01(\tH\x00R\x1bwebsocket_token_secret_file\x88\x01\x01B\x1e\n" +
-	"\x1c_websocket_token_secret_file\"\xbd\a\n" +
+	"\x1dallowed_agent_cache_error_ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x1dallowed_agent_cache_error_ttl\x12@\n" +
+	"\x1bwebsocket_token_secret_file\x18\x05 \x01(\tR\x1bwebsocket_token_secret_file\"\xbd\a\n" +
 	"\aAgentCF\x12:\n" +
 	"\x06listen\x18\x01 \x01(\v2\".gitlab.agent.kascfg.ListenAgentCFR\x06listen\x12O\n" +
 	"\rconfiguration\x18\x02 \x01(\v2).gitlab.agent.kascfg.AgentConfigurationCFR\rconfiguration\x12K\n" +
@@ -2895,7 +2894,6 @@ func file_pkg_kascfg_kascfg_proto_init() {
 	file_pkg_kascfg_kascfg_proto_msgTypes[4].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[5].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[8].OneofWrappers = []any{}
-	file_pkg_kascfg_kascfg_proto_msgTypes[9].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[19].OneofWrappers = []any{
 		(*RedisCF_Server)(nil),
 		(*RedisCF_Sentinel)(nil),
