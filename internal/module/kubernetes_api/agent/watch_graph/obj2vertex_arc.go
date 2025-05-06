@@ -108,7 +108,13 @@ func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData Arc
 	vx.arcSet[arc2id] = arcData
 }
 
-func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
+func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType)) {
+	for i := range vals {
+		f(&vals[i], arcType) // avoid copying, just pass a pointer
+	}
+}
+
+func collectEachErr[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
 	for i := range vals {
 		err := f(&vals[i], arcType) // avoid copying, just pass a pointer
 		if err != nil {

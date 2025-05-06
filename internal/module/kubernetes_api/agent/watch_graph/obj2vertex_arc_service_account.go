@@ -11,8 +11,8 @@ func (vx *wgObject2vertex) collectServiceAccountV1Arcs(obj *unstructured.Unstruc
 		return err
 	}
 
-	return collectEach(o.ImagePullSecrets, referenceArcType, func(ref *corev1.LocalObjectReference, arcType ArcType) *Error {
+	collectEach(o.ImagePullSecrets, referenceArcType, func(ref *corev1.LocalObjectReference, arcType ArcType) {
 		vx.setArcToSecret(ref.Name, nil, arcType)
-		return nil
 	})
+	return nil
 }

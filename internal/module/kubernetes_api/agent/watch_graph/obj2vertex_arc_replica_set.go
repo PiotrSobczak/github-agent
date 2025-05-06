@@ -12,10 +12,7 @@ func (vx *wgObject2vertex) collectReplicaSetV1Arcs(obj *unstructured.Unstructure
 	}
 
 	// ReplicaSet transitively references things in the Pod's spec. Hence, use transitive ref type.
-	err = vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, transitiveReferenceArcType)
-	if err != nil {
-		return err
-	}
+	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, transitiveReferenceArcType)
 
 	return nil
 }

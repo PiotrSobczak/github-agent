@@ -4,7 +4,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 )
 
-func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType) *Error {
+func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType) {
 	// Only a single field is set.
 	switch {
 	case v.PersistentVolumeClaim != nil:
@@ -32,7 +32,6 @@ func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType
 	case v.Ephemeral != nil:
 		vx.collectPersistentVolumeClaimSpecV1Arcs(&v.Ephemeral.VolumeClaimTemplate.Spec, transitiveReferenceArcType)
 	}
-	return nil
 }
 
 func (vx *wgObject2vertex) collectVolumeProjectionV1Arcs(p *corev1.VolumeProjection, arcType ArcType) {

@@ -11,10 +11,7 @@ func (vx *wgObject2vertex) collectPodV1Arcs(obj *unstructured.Unstructured) *Err
 		return err
 	}
 
-	err = vx.collectPodSpecV1Arcs(&o.Spec, referenceArcType)
-	if err != nil {
-		return err
-	}
+	vx.collectPodSpecV1Arcs(&o.Spec, referenceArcType)
 
 	return nil
 }
