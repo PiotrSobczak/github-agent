@@ -4,15 +4,14 @@ import (
 	corev1 "k8s.io/api/core/v1"
 )
 
-func (vx *wgObject2vertex) collectEnvVarV1Arcs(v *corev1.EnvVar, arcType ArcType) *Error {
+func (vx *wgObject2vertex) collectEnvVarV1Arcs(v *corev1.EnvVar, arcType ArcType) {
 	if v.ValueFrom == nil {
-		return nil
+		return
 	}
 	if v.ValueFrom.ConfigMapKeyRef != nil {
-		vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, v.ValueFrom.ConfigMapKeyRef.Name, configMapGVK.Version, "", nil, arcType)
+		vx.setArcToConfigMap(v.ValueFrom.ConfigMapKeyRef.Name, nil, arcType)
 	}
 	if v.ValueFrom.SecretKeyRef != nil {
-		vx.setArcTo(secretGVK.Group, secretGVK.Kind, v.ValueFrom.SecretKeyRef.Name, secretGVK.Version, "", nil, arcType)
+		vx.setArcToSecret(v.ValueFrom.SecretKeyRef.Name, nil, arcType)
 	}
-	return nil
 }

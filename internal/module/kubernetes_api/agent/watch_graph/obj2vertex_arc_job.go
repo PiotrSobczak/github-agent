@@ -12,10 +12,6 @@ func (vx *wgObject2vertex) collectJobV1Arcs(obj *unstructured.Unstructured) *Err
 	}
 
 	// Job transitively references things in the Pod's spec. Hence, use transitive ref type.
-	err = vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, transitiveReferenceArcType)
-	if err != nil {
-		return err
-	}
-
+	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, transitiveReferenceArcType)
 	return nil
 }

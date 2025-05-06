@@ -29,6 +29,10 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectServiceAccountV1Arcs(obj)
 	case persistentVolumeClaimGVK:
 		return vx.collectPersistentVolumeClaimV1Arcs(obj)
+	case persistentVolumeGVK:
+		return vx.collectPersistentVolumeV1Arcs(obj)
+	case eventGVK:
+		return vx.collectEventV1Arcs(obj)
 
 	// Apps
 	case deploymentGVK:
@@ -59,6 +63,18 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectHorizontalPodAutoscalerV2Arcs(obj)
 	}
 	return nil
+}
+
+func (vx *wgObject2vertex) setArcToConfigMap(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(configMapGVK, name, arcData, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(secretGVK, name, arcData, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcData ArcData, arcType ArcType) {
+	vx.setArcTo(gvk.Group, gvk.Kind, name, gvk.Version, "", arcData, arcType)
 }
 
 // defaultVersion is the version to use if we didn't select any versions for that GVR.
@@ -100,7 +116,13 @@ func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData Arc
 	vx.arcSet[arc2id] = arcData
 }
 
-func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
+func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType)) {
+	for i := range vals {
+		f(&vals[i], arcType) // avoid copying, just pass a pointer
+	}
+}
+
+func collectEachErr[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
 	for i := range vals {
 		err := f(&vals[i], arcType) // avoid copying, just pass a pointer
 		if err != nil {

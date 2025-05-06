@@ -11,58 +11,38 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.
 	if err != nil {
 		return err
 	}
-	vx.setArcTo(
-		persistentVolumeGVK.Group,
-		persistentVolumeGVK.Kind,
-		o.Spec.VolumeName,
-		persistentVolumeGVK.Version,
-		"",
-		nil,
-		referenceArcType,
-	)
-	if o.Spec.StorageClassName != nil {
-		vx.setArcTo(
-			storageClassV1GVK.Group,
-			storageClassV1GVK.Kind,
-			*o.Spec.StorageClassName,
-			storageClassV1GVK.Version,
-			"",
-			nil,
-			referenceArcType,
-		)
-	}
-	if o.Spec.DataSource != nil {
-		vx.setArcTo(
-			ptr.Deref(o.Spec.DataSource.APIGroup, ""),
-			o.Spec.DataSource.Kind,
-			o.Spec.DataSource.Name,
-			"v1", // v1 matches the PersistentVolumeClaim version
-			"",
-			nil,
-			referenceArcType,
-		)
-	}
-	if o.Spec.DataSourceRef != nil {
-		vx.setArcTo(
-			ptr.Deref(o.Spec.DataSourceRef.APIGroup, ""),
-			o.Spec.DataSourceRef.Kind,
-			o.Spec.DataSourceRef.Name,
-			"v1", // v1 matches the PersistentVolumeClaim version
-			ptr.Deref(o.Spec.DataSourceRef.Namespace, ""),
-			nil,
-			referenceArcType,
-		)
-	}
-	if o.Spec.VolumeAttributesClassName != nil {
-		vx.setArcTo(
-			volumeAttributesClassV1Beta1GVK.Group,
-			volumeAttributesClassV1Beta1GVK.Kind,
-			*o.Spec.VolumeAttributesClassName,
-			volumeAttributesClassV1Beta1GVK.Version,
-			"",
-			nil,
-			referenceArcType,
-		)
-	}
+	vx.collectPersistentVolumeClaimSpecV1Arcs(&o.Spec, referenceArcType)
 	return nil
+}
+
+func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) {
+	vx.setArcToGVK(persistentVolumeGVK, spec.VolumeName, nil, arcType)
+	if spec.StorageClassName != nil {
+		vx.setArcToGVK(storageClassGVK, *spec.StorageClassName, nil, arcType)
+	}
+	if spec.DataSource != nil {
+		vx.setArcTo(
+			ptr.Deref(spec.DataSource.APIGroup, ""),
+			spec.DataSource.Kind,
+			spec.DataSource.Name,
+			"v1", // v1 matches the PersistentVolumeClaim version
+			"",
+			nil,
+			arcType,
+		)
+	}
+	if spec.DataSourceRef != nil {
+		vx.setArcTo(
+			ptr.Deref(spec.DataSourceRef.APIGroup, ""),
+			spec.DataSourceRef.Kind,
+			spec.DataSourceRef.Name,
+			"v1", // v1 matches the PersistentVolumeClaim version
+			ptr.Deref(spec.DataSourceRef.Namespace, ""),
+			nil,
+			arcType,
+		)
+	}
+	if spec.VolumeAttributesClassName != nil {
+		vx.setArcToGVK(volumeAttributesClassV1Beta1GVK, *spec.VolumeAttributesClassName, nil, arcType)
+	}
 }

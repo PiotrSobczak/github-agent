@@ -5,7 +5,9 @@ import (
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	batchv1 "k8s.io/api/batch/v1"
+	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
+	eventsv1 "k8s.io/api/events/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	storagev1 "k8s.io/api/storage/v1"
 	storagev1beta1 "k8s.io/api/storage/v1beta1"
@@ -22,6 +24,8 @@ var (
 	persistentVolumeClaimGVK = corev1.SchemeGroupVersion.WithKind("PersistentVolumeClaim")
 	persistentVolumeGVK      = corev1.SchemeGroupVersion.WithKind("PersistentVolume")
 
+	eventGVK = eventsv1.SchemeGroupVersion.WithKind("Event") // use instead of corev1.Event
+
 	deploymentGVK  = appsv1.SchemeGroupVersion.WithKind("Deployment")
 	replicaSetGVK  = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
 	daemonSetGVK   = appsv1.SchemeGroupVersion.WithKind("DaemonSet")
@@ -36,8 +40,10 @@ var (
 	hpaV1GVK = autoscalingv1.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
 	hpaV2GVK = autoscalingv2.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
 
-	storageClassV1GVK               = storagev1.SchemeGroupVersion.WithKind("StorageClass")
+	storageClassGVK                 = storagev1.SchemeGroupVersion.WithKind("StorageClass")
 	volumeAttributesClassV1Beta1GVK = storagev1beta1.SchemeGroupVersion.WithKind("VolumeAttributesClass")
+
+	clusterTrustBundleV1Alpha1GVK = certificatesv1alpha1.SchemeGroupVersion.WithKind("ClusterTrustBundle")
 )
 
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.

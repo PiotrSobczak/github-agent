@@ -10,7 +10,7 @@ import (
 )
 
 func (vx *wgObject2vertex) collectOwnerReferencesArcs(obj *unstructured.Unstructured) *Error {
-	return collectEach(obj.GetOwnerReferences(), ownerReferenceArcType, vx.ownerReference2arc)
+	return collectEachErr(obj.GetOwnerReferences(), ownerReferenceArcType, vx.ownerReference2arc)
 }
 
 func (vx *wgObject2vertex) ownerReference2arc(ref *metav1.OwnerReference, arcType ArcType) *Error {
