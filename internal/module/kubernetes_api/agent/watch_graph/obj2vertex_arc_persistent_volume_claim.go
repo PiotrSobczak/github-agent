@@ -11,57 +11,61 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.
 	if err != nil {
 		return err
 	}
+	return vx.collectPersistentVolumeClaimSpecV1Arcs(&o.Spec, referenceArcType)
+}
+
+func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) *Error {
 	vx.setArcTo(
 		persistentVolumeGVK.Group,
 		persistentVolumeGVK.Kind,
-		o.Spec.VolumeName,
+		spec.VolumeName,
 		persistentVolumeGVK.Version,
 		"",
 		nil,
-		referenceArcType,
+		arcType,
 	)
-	if o.Spec.StorageClassName != nil {
+	if spec.StorageClassName != nil {
 		vx.setArcTo(
 			storageClassV1GVK.Group,
 			storageClassV1GVK.Kind,
-			*o.Spec.StorageClassName,
+			*spec.StorageClassName,
 			storageClassV1GVK.Version,
 			"",
 			nil,
-			referenceArcType,
+			arcType,
 		)
 	}
-	if o.Spec.DataSource != nil {
+	if spec.DataSource != nil {
 		vx.setArcTo(
-			ptr.Deref(o.Spec.DataSource.APIGroup, ""),
-			o.Spec.DataSource.Kind,
-			o.Spec.DataSource.Name,
+			ptr.Deref(spec.DataSource.APIGroup, ""),
+			spec.DataSource.Kind,
+			spec.DataSource.Name,
 			"v1", // v1 matches the PersistentVolumeClaim version
 			"",
 			nil,
-			referenceArcType,
+			arcType,
 		)
 	}
-	if o.Spec.DataSourceRef != nil {
+	if spec.DataSourceRef != nil {
 		vx.setArcTo(
-			ptr.Deref(o.Spec.DataSourceRef.APIGroup, ""),
-			o.Spec.DataSourceRef.Kind,
-			o.Spec.DataSourceRef.Name,
+			ptr.Deref(spec.DataSourceRef.APIGroup, ""),
+			spec.DataSourceRef.Kind,
+			spec.DataSourceRef.Name,
 			"v1", // v1 matches the PersistentVolumeClaim version
-			ptr.Deref(o.Spec.DataSourceRef.Namespace, ""),
+			ptr.Deref(spec.DataSourceRef.Namespace, ""),
 			nil,
-			referenceArcType,
+			arcType,
 		)
 	}
-	if o.Spec.VolumeAttributesClassName != nil {
+	if spec.VolumeAttributesClassName != nil {
 		vx.setArcTo(
 			volumeAttributesClassV1Beta1GVK.Group,
 			volumeAttributesClassV1Beta1GVK.Kind,
-			*o.Spec.VolumeAttributesClassName,
+			*spec.VolumeAttributesClassName,
 			volumeAttributesClassV1Beta1GVK.Version,
 			"",
 			nil,
-			referenceArcType,
+			arcType,
 		)
 	}
 	return nil
