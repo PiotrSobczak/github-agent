@@ -29,6 +29,10 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectServiceAccountV1Arcs(obj)
 	case persistentVolumeClaimGVK:
 		return vx.collectPersistentVolumeClaimV1Arcs(obj)
+	case persistentVolumeGVK:
+		return vx.collectPersistentVolumeV1Arcs(obj)
+	case eventGVK:
+		return vx.collectEventV1Arcs(obj)
 
 	// Apps
 	case deploymentGVK:

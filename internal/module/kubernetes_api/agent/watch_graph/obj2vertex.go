@@ -7,6 +7,7 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
+	eventsv1 "k8s.io/api/events/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	storagev1 "k8s.io/api/storage/v1"
 	storagev1beta1 "k8s.io/api/storage/v1beta1"
@@ -22,6 +23,8 @@ var (
 	serviceAccountGVK        = corev1.SchemeGroupVersion.WithKind("ServiceAccount")
 	persistentVolumeClaimGVK = corev1.SchemeGroupVersion.WithKind("PersistentVolumeClaim")
 	persistentVolumeGVK      = corev1.SchemeGroupVersion.WithKind("PersistentVolume")
+
+	eventGVK = eventsv1.SchemeGroupVersion.WithKind("Event") // use instead of corev1.Event
 
 	deploymentGVK  = appsv1.SchemeGroupVersion.WithKind("Deployment")
 	replicaSetGVK  = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
