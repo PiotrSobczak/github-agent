@@ -6,9 +6,8 @@
 # gem files created by `make build-gem`
 /pkg/ruby/gitlab-kas-grpc-*.gem
 
-# created by goland debugger
-go_build_agentk*
-go_build_kas*
+# directory for compiled binaries and temporary stuff
+/tmp/
 
 .DS_Store
 
