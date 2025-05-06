@@ -93,6 +93,14 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespace
 	vx.setArc(arc2id, arcData)
 }
 
+func (vx *wgObject2vertex) setArcToConfigMap(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, name, configMapGVK.Version, "", arcData, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcTo(secretGVK.Group, secretGVK.Kind, name, secretGVK.Version, "", arcData, arcType)
+}
+
 func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData ArcData) {
 	if vx.arcSet == nil { // allocate the map lazily, only when needed.
 		vx.arcSet = make(arcSet[VertexID, ArcType, ArcData])
