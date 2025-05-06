@@ -18,7 +18,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.
 func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) {
 	vx.setArcToGVK(persistentVolumeGVK, spec.VolumeName, nil, arcType)
 	if spec.StorageClassName != nil {
-		vx.setArcToGVK(storageClassV1GVK, *spec.StorageClassName, nil, arcType)
+		vx.setArcToGVK(storageClassGVK, *spec.StorageClassName, nil, arcType)
 	}
 	if spec.DataSource != nil {
 		vx.setArcTo(

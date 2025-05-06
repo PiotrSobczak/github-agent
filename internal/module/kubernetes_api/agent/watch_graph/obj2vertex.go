@@ -40,7 +40,7 @@ var (
 	hpaV1GVK = autoscalingv1.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
 	hpaV2GVK = autoscalingv2.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
 
-	storageClassV1GVK               = storagev1.SchemeGroupVersion.WithKind("StorageClass")
+	storageClassGVK                 = storagev1.SchemeGroupVersion.WithKind("StorageClass")
 	volumeAttributesClassV1Beta1GVK = storagev1beta1.SchemeGroupVersion.WithKind("VolumeAttributesClass")
 
 	clusterTrustBundleV1Alpha1GVK = certificatesv1alpha1.SchemeGroupVersion.WithKind("ClusterTrustBundle")

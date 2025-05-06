@@ -28,7 +28,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 	}
 	if spec.StorageClassName != "" {
 		vx.setArcToGVK(
-			storageClassV1GVK,
+			storageClassGVK,
 			spec.StorageClassName,
 			nil,
 			arcType,
