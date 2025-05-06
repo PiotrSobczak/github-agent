@@ -8,15 +8,7 @@ func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType
 	// Only a single field is set.
 	switch {
 	case v.PersistentVolumeClaim != nil:
-		vx.setArcTo(
-			persistentVolumeClaimGVK.Group,
-			persistentVolumeClaimGVK.Kind,
-			v.PersistentVolumeClaim.ClaimName,
-			persistentVolumeClaimGVK.Version,
-			"",
-			nil,
-			arcType,
-		)
+		vx.setArcToGVK(persistentVolumeClaimGVK, v.PersistentVolumeClaim.ClaimName, nil, arcType)
 	case v.Secret != nil:
 		vx.setArcToSecret(v.Secret.SecretName, nil, arcType)
 	case v.ConfigMap != nil:
@@ -40,15 +32,7 @@ func (vx *wgObject2vertex) collectVolumeProjectionV1Arcs(p *corev1.VolumeProject
 		vx.setArcToConfigMap(p.ConfigMap.Name, nil, arcType)
 	case p.ClusterTrustBundle != nil:
 		if p.ClusterTrustBundle.Name != nil {
-			vx.setArcTo(
-				clusterTrustBundleV1Alpha1GVK.Group,
-				clusterTrustBundleV1Alpha1GVK.Kind,
-				*p.ClusterTrustBundle.Name,
-				clusterTrustBundleV1Alpha1GVK.Version,
-				"",
-				nil,
-				arcType,
-			)
+			vx.setArcToGVK(clusterTrustBundleV1Alpha1GVK, *p.ClusterTrustBundle.Name, nil, arcType)
 		}
 	}
 }

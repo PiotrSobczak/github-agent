@@ -65,6 +65,18 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 	return nil
 }
 
+func (vx *wgObject2vertex) setArcToConfigMap(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(configMapGVK, name, arcData, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(secretGVK, name, arcData, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcData ArcData, arcType ArcType) {
+	vx.setArcTo(gvk.Group, gvk.Kind, name, gvk.Version, "", arcData, arcType)
+}
+
 // defaultVersion is the version to use if we didn't select any versions for that GVR.
 // TODO make it possible to detect default version from discovery.
 func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespaceOverride string, arcData ArcData, arcType ArcType) {
@@ -95,14 +107,6 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespace
 		ArcType: arcType,
 	}
 	vx.setArc(arc2id, arcData)
-}
-
-func (vx *wgObject2vertex) setArcToConfigMap(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
-	vx.setArcTo(configMapGVK.Group, configMapGVK.Kind, name, configMapGVK.Version, "", arcData, arcType)
-}
-
-func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
-	vx.setArcTo(secretGVK.Group, secretGVK.Kind, name, secretGVK.Version, "", arcData, arcType)
 }
 
 func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData ArcData) {

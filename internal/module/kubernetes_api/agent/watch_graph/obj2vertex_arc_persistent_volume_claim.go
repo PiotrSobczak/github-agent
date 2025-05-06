@@ -16,25 +16,9 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.
 }
 
 func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) {
-	vx.setArcTo(
-		persistentVolumeGVK.Group,
-		persistentVolumeGVK.Kind,
-		spec.VolumeName,
-		persistentVolumeGVK.Version,
-		"",
-		nil,
-		arcType,
-	)
+	vx.setArcToGVK(persistentVolumeGVK, spec.VolumeName, nil, arcType)
 	if spec.StorageClassName != nil {
-		vx.setArcTo(
-			storageClassV1GVK.Group,
-			storageClassV1GVK.Kind,
-			*spec.StorageClassName,
-			storageClassV1GVK.Version,
-			"",
-			nil,
-			arcType,
-		)
+		vx.setArcToGVK(storageClassV1GVK, *spec.StorageClassName, nil, arcType)
 	}
 	if spec.DataSource != nil {
 		vx.setArcTo(
@@ -59,14 +43,6 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.P
 		)
 	}
 	if spec.VolumeAttributesClassName != nil {
-		vx.setArcTo(
-			volumeAttributesClassV1Beta1GVK.Group,
-			volumeAttributesClassV1Beta1GVK.Kind,
-			*spec.VolumeAttributesClassName,
-			volumeAttributesClassV1Beta1GVK.Version,
-			"",
-			nil,
-			arcType,
-		)
+		vx.setArcToGVK(volumeAttributesClassV1Beta1GVK, *spec.VolumeAttributesClassName, nil, arcType)
 	}
 }

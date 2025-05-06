@@ -27,23 +27,17 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 		)
 	}
 	if spec.StorageClassName != "" {
-		vx.setArcTo(
-			storageClassV1GVK.Group,
-			storageClassV1GVK.Kind,
+		vx.setArcToGVK(
+			storageClassV1GVK,
 			spec.StorageClassName,
-			storageClassV1GVK.Version,
-			"",
 			nil,
 			arcType,
 		)
 	}
 	if spec.VolumeAttributesClassName != nil {
-		vx.setArcTo(
-			volumeAttributesClassV1Beta1GVK.Group,
-			volumeAttributesClassV1Beta1GVK.Kind,
+		vx.setArcToGVK(
+			volumeAttributesClassV1Beta1GVK,
 			*spec.VolumeAttributesClassName,
-			volumeAttributesClassV1Beta1GVK.Version,
-			"",
 			nil,
 			arcType,
 		)
