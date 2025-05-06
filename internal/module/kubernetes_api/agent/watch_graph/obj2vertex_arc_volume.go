@@ -22,9 +22,7 @@ func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType
 	case v.ConfigMap != nil:
 		vx.setArcToConfigMap(v.ConfigMap.Name, nil, arcType)
 	case v.Projected != nil:
-		for i := range v.Projected.Sources {
-			vx.collectVolumeProjectionV1Arcs(&v.Projected.Sources[i], arcType) // don't copy
-		}
+		collectEach(v.Projected.Sources, arcType, vx.collectVolumeProjectionV1Arcs)
 	case v.CSI != nil:
 		if v.CSI.NodePublishSecretRef != nil {
 			vx.setArcToSecret(v.CSI.NodePublishSecretRef.Name, nil, arcType)
