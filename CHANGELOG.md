@@ -1,8 +1,16 @@
+## 17.11.2 (2025-05-07)
+
+No changes.
+
 ## 17.11.1 (2025-04-22)
 
 No changes.
 
 ## 17.11.0 (2025-04-16)
+
+No changes.
+
+## 17.10.6 (2025-05-07)
 
 No changes.
 
@@ -31,6 +39,10 @@ No changes.
 ### Security (1 change)
 
 - [Set X-Content-Type-Options header to nosniff in proxy](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9ad808e715a05aad20c2024d6edad36bd99eea73)
+
+## 17.9.8 (2025-05-07)
+
+No changes.
 
 ## 17.9.7 (2025-04-22)
 
