@@ -13,7 +13,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_event_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
@@ -102,15 +101,10 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
 	mockAgentTracker := mock_agent_tracker.NewMockTracker(ctrl)
 	mockEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
-	mockAgentsWoPodNameOrNamespaceCounter := mock_otel.NewMockInt64Counter(ctrl)
-
-	// we don't care, because it's a temporary metric
-	mockAgentsWoPodNameOrNamespaceCounter.EXPECT().Add(gomock.Any(), int64(1)).MinTimes(0).MaxTimes(1)
 
 	s := &server{
-		agentRegisterer:                   mockAgentTracker,
-		registerAgentEventTracker:         mockEventTracker,
-		agentsWoPodNameOrNamespaceCounter: mockAgentsWoPodNameOrNamespaceCounter,
+		agentRegisterer:           mockAgentTracker,
+		registerAgentEventTracker: mockEventTracker,
 	}
 
 	req := &rpc.RegisterRequest{
