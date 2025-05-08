@@ -31,6 +31,8 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectPersistentVolumeClaimV1Arcs(obj)
 	case persistentVolumeGVK:
 		return vx.collectPersistentVolumeV1Arcs(obj)
+
+	// Events
 	case eventGVK:
 		return vx.collectEventV1Arcs(obj)
 
@@ -61,6 +63,16 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectHorizontalPodAutoscalerV1Arcs(obj)
 	case hpaV2GVK:
 		return vx.collectHorizontalPodAutoscalerV2Arcs(obj)
+
+	// Networking
+	case ingressGVK:
+		return vx.collectIngressV1Arcs(obj)
+
+	// Storage
+	case csiStorageCapacityGVK:
+		return vx.collectCSIStorageCapacityV1Arcs(obj)
+	case volumeAttachmentGVK:
+		return vx.collectVolumeAttachmentV1Arcs(obj)
 	}
 	return nil
 }
