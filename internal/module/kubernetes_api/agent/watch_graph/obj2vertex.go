@@ -8,7 +8,11 @@ import (
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
 	eventsv1 "k8s.io/api/events/v1"
+	networkingv1 "k8s.io/api/networking/v1"
+	nodev1 "k8s.io/api/node/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
+	resourcev1beta1 "k8s.io/api/resource/v1beta1"
+	schedulingv1 "k8s.io/api/scheduling/v1"
 	storagev1 "k8s.io/api/storage/v1"
 	storagev1beta1 "k8s.io/api/storage/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -19,6 +23,8 @@ var (
 	secretGVK                = corev1.SchemeGroupVersion.WithKind("Secret")
 	configMapGVK             = corev1.SchemeGroupVersion.WithKind("ConfigMap")
 	podGVK                   = corev1.SchemeGroupVersion.WithKind("Pod")
+	serviceGVK               = corev1.SchemeGroupVersion.WithKind("Service")
+	nodeGVK                  = corev1.SchemeGroupVersion.WithKind("Node")
 	replicationControllerGVK = corev1.SchemeGroupVersion.WithKind("ReplicationController")
 	serviceAccountGVK        = corev1.SchemeGroupVersion.WithKind("ServiceAccount")
 	persistentVolumeClaimGVK = corev1.SchemeGroupVersion.WithKind("PersistentVolumeClaim")
@@ -31,6 +37,7 @@ var (
 	daemonSetGVK   = appsv1.SchemeGroupVersion.WithKind("DaemonSet")
 	statefulSetGVK = appsv1.SchemeGroupVersion.WithKind("StatefulSet")
 
+	clusterRoleGVK        = rbacv1.SchemeGroupVersion.WithKind("ClusterRole")
 	clusterRoleBindingGVK = rbacv1.SchemeGroupVersion.WithKind("ClusterRoleBinding")
 	roleBindingGVK        = rbacv1.SchemeGroupVersion.WithKind("RoleBinding")
 
@@ -41,9 +48,21 @@ var (
 	hpaV2GVK = autoscalingv2.SchemeGroupVersion.WithKind("HorizontalPodAutoscaler")
 
 	storageClassGVK                 = storagev1.SchemeGroupVersion.WithKind("StorageClass")
+	csiStorageCapacityGVK           = storagev1.SchemeGroupVersion.WithKind("CSIStorageCapacity")
+	volumeAttachmentGVK             = storagev1.SchemeGroupVersion.WithKind("VolumeAttachment")
 	volumeAttributesClassV1Beta1GVK = storagev1beta1.SchemeGroupVersion.WithKind("VolumeAttributesClass")
 
 	clusterTrustBundleV1Alpha1GVK = certificatesv1alpha1.SchemeGroupVersion.WithKind("ClusterTrustBundle")
+
+	ingressGVK      = networkingv1.SchemeGroupVersion.WithKind("Ingress")
+	ingressClassGVK = networkingv1.SchemeGroupVersion.WithKind("IngressClass")
+
+	priorityClassGVK = schedulingv1.SchemeGroupVersion.WithKind("PriorityClass")
+
+	runtimeClassGVK = nodev1.SchemeGroupVersion.WithKind("RuntimeClass")
+
+	resourceClaimV1Beta1GVK         = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaim")
+	resourceClaimTemplateV1Beta1GVK = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaimTemplate")
 )
 
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
