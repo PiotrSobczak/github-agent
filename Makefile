@@ -8,6 +8,9 @@ endif
 BUILD_VERSION := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$2 }' )
 BUILD_GIT_REF := $(shell echo '$(WORKSPACE_STATUS)' | awk '{ print $$4 }' )
 
+DEFAULT_TARGET_DIRECTORY := tmp
+TARGET_DIRECTORY ?= $(DEFAULT_TARGET_DIRECTORY)
+
 # OCI Registry Information
 OCI_REGISTRY ?= registry.gitlab.com/gitlab-org/cluster-integration/gitlab-agent
 AGENTK_OCI_REPOSITORY_NAME ?= agentk
@@ -224,29 +227,32 @@ release-tag-fips-manifest: ## Release the image manifest file for the agentk FIP
 		--amend '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)-arm64'
 	docker manifest push '$(AGENTK_FIPS_IMAGE_REF_FOR_RELEASE)'
 
+$(TARGET_DIRECTORY):
+	mkdir -p '$(TARGET_DIRECTORY)'
+
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 .PHONY: gdk-install
-gdk-install: ## Install KAS for GDK
+gdk-install: $(TARGET_DIRECTORY) ## Install KAS for GDK
 	bazel run //cmd/kas:extract_kas_race
-	mv 'cmd/kas/kas_race' '$(TARGET_DIRECTORY)'
+	mv 'cmd/kas/kas_race' '$(TARGET_DIRECTORY)/'
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 # This target is used by:
 # - CNG: https://gitlab.com/gitlab-org/build/CNG/-/tree/master/gitlab-kas
 # - Omnibus: https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/master/config/software/gitlab-kas.rb
 .PHONY: kas
-kas: ## Build KAS binary
+kas: $(TARGET_DIRECTORY) ## Build KAS binary
 	go build \
 		$(GO_BUILD_FLAGS) \
-		-o '$(TARGET_DIRECTORY)' ./cmd/kas
+		-o '$(TARGET_DIRECTORY)/' ./cmd/kas
 
 # Set TARGET_DIRECTORY variable to the target directory before running this target
 # This target is used by FIPS build in this repo.
 .PHONY: agentk
-agentk: ## Build agentk binary
+agentk: $(TARGET_DIRECTORY) ## Build agentk binary
 	go build \
 		$(GO_BUILD_FLAGS) \
-		-o '$(TARGET_DIRECTORY)' ./cmd/agentk
+		-o '$(TARGET_DIRECTORY)/' ./cmd/agentk
 
 # https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies
 .PHONY: show-go-dependency-updates
@@ -256,6 +262,7 @@ show-go-dependency-updates: ## Show Go dependency updates
 
 .PHONY: delete-generated-files
 delete-generated-files: ## Delete all generated files
+	rm -rf '$(DEFAULT_TARGET_DIRECTORY)'
 	find . -name '*.pb.go' -type f -delete
 	find . \( -name '*_pb.rb' -and -not -name 'validate_pb.rb' \) -type f -delete
 	find . -name '*_proto_docs.md' -type f -delete
