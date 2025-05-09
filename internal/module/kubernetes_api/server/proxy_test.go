@@ -1380,6 +1380,12 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		"Vary":                             {"Origin"},
 		"Nel":                              {`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 		"X-Content-Type-Options":           {"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+		"Cache-Control":                    {"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+		"Surrogate-Control":                {"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+		"Cdn-Cache-Control":                {"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+		"Cloudflare-Cdn-Cache-Control":     {"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+		"Pragma":                           {"no-cache"},
+		"Expires":                          {"0"},
 	}
 	if expectSetCookie {
 		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
@@ -1627,9 +1633,15 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via":                    []string{"test-via"},
-				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Via":                          []string{"test-via"},
+				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1643,6 +1655,12 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Nel":                            []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"x-kubernetes-pf-flowschema-uid": []string{"c6536774-bf9c-4a73-8d90-39503e311cd3"},
 				"X-Content-Type-Options":         []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                  []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":              []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":              []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control":   []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                         []string{"no-cache"},
+				"Expires":                        []string{"0"},
 			},
 		},
 		{
@@ -1656,9 +1674,15 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via":                    []string{"test-via"},
-				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Via":                          []string{"test-via"},
+				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1670,10 +1694,16 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Any-Header": []string{"expected-to-see-this"},
 			},
 			expectedInboundHeaders: http.Header{
-				"Via":                    []string{"test-via"},
-				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"Any-Header":             []string{"expected-to-see-this"},
-				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Via":                          []string{"test-via"},
+				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Any-Header":                   []string{"expected-to-see-this"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1683,9 +1713,15 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Via":                    []string{"any-via", "test-via"},
-				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"X-Content-Type-Options": []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Via":                          []string{"any-via", "test-via"},
+				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1697,10 +1733,16 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Vary": []string{"Origin"},
 			},
 			expectedInboundHeaders: http.Header{
-				"Via":                    []string{"test-via"},
-				"Nel":                    []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"Vary":                   []string{"Origin", "any-vary"},
-				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Via":                          []string{"test-via"},
+				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
+				"Vary":                         []string{"Origin", "any-vary"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1708,9 +1750,15 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel":                    []string{`{"max_age": 0}`},
-				"Via":                    []string{"test-via"},
-				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Nel":                          []string{`{"max_age": 0}`},
+				"Via":                          []string{"test-via"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1720,9 +1768,15 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel":                    []string{`{"max_age": 0}`},
-				"Via":                    []string{"test-via"},
-				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Nel":                          []string{`{"max_age": 0}`},
+				"Via":                          []string{"test-via"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 		{
@@ -1733,9 +1787,38 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			},
 			inboundHeaders: http.Header{},
 			expectedInboundHeaders: http.Header{
-				"Nel":                    []string{`{"max_age": 0}`},
-				"Via":                    []string{"test-via"},
-				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Nel":                          []string{`{"max_age": 0}`},
+				"Via":                          []string{"test-via"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
+			},
+		},
+		{
+			name: "clear existing caching related headers from outbound requests and send 'disabling' caching control headers instead",
+			outboundHeaders: http.Header{
+				"Cache-Control":                []string{"max-age=9999", "private=x-content-type-options"},
+				"Surrogate-Control":            []string{"max-age=9999", "private=x-content-type-options"},
+				"Cdn-Cache-Control":            []string{"max-age=9999", "private=x-content-type-options"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=9999", "private=x-content-type-options"},
+				"Pragma":                       []string{""},
+				"Expires":                      []string{"999"},
+			},
+			inboundHeaders: http.Header{},
+			expectedInboundHeaders: http.Header{
+				"Nel":                          []string{`{"max_age": 0}`},
+				"Via":                          []string{"test-via"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
 			},
 		},
 	}

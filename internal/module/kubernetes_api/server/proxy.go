@@ -122,6 +122,26 @@ var (
 		runtime.ContentTypeCBOR,
 		"text/plain",
 	}
+
+	// disablingCacheControlDirectives contains a list of all relevant Cache-Control headers to disable caching
+	disablingCacheControlDirectives = []string{
+		"max-age=0",        // https://datatracker.ietf.org/doc/html/rfc9111#name-max-age-2
+		"must-revalidate",  // https://datatracker.ietf.org/doc/html/rfc9111#name-must-revalidate
+		"no-cache",         // https://datatracker.ietf.org/doc/html/rfc9111#name-no-cache-2
+		"no-store",         // https://datatracker.ietf.org/doc/html/rfc9111#name-no-store-2
+		"no-transform",     // https://datatracker.ietf.org/doc/html/rfc9111#name-no-transform-2
+		"proxy-revalidate", // https://datatracker.ietf.org/doc/html/rfc9111#name-proxy-revalidate
+	}
+
+	disablingPragmaDirectives = []string{
+		"no-cache", // https://datatracker.ietf.org/doc/html/rfc7234#section-5.4
+	}
+
+	immediateExpires = []string{"0"} // https://datatracker.ietf.org/doc/html/rfc7234#section-5.3
+
+	disablingSurrogateControlDirectives          = disablingCacheControlDirectives
+	disablingCDNCacheControlDirectives           = disablingCacheControlDirectives
+	disablingCloudFlareCDNCacheControlDirectives = disablingCacheControlDirectives
 )
 
 type proxyUserCacheKey struct {
@@ -660,6 +680,14 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 
 	// Prevent user agents from mime sniffing the response content type
 	inbound[httpz.XContentTypeOptionsHeader] = []string{xContentTypeOptionsNoSniff}
+
+	// Prevent response caching
+	inbound[httpz.CacheControlHeader] = disablingCacheControlDirectives
+	inbound[httpz.SurrogateControlHeader] = disablingSurrogateControlDirectives
+	inbound[httpz.CDNCacheControlHeader] = disablingCDNCacheControlDirectives
+	inbound[httpz.CloudFlareCDNCacheControlHeader] = disablingCloudFlareCDNCacheControlDirectives
+	inbound[httpz.PragmaHeader] = disablingPragmaDirectives
+	inbound[httpz.ExpiresHeader] = immediateExpires
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
 
