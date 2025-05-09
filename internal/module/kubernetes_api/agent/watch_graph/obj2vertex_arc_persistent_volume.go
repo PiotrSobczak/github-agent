@@ -20,7 +20,6 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 			persistentVolumeClaimGVK.Group,
 			persistentVolumeClaimGVK.Kind,
 			spec.ClaimRef.Name,
-			persistentVolumeClaimGVK.Version,
 			spec.ClaimRef.Namespace,
 			nil,
 			arcType,

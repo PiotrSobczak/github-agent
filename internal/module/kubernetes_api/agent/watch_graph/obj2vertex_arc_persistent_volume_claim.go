@@ -25,7 +25,6 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.P
 			ptr.Deref(spec.DataSource.APIGroup, ""),
 			spec.DataSource.Kind,
 			spec.DataSource.Name,
-			persistentVolumeClaimGVK.Version, // PVC version if that is what's used. TODO determine from discovery
 			"",
 			nil,
 			arcType,
@@ -36,7 +35,6 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.P
 			ptr.Deref(spec.DataSourceRef.APIGroup, ""),
 			spec.DataSourceRef.Kind,
 			spec.DataSourceRef.Name,
-			persistentVolumeClaimGVK.Version, // PVC version if that is what's used. TODO determine from discovery
 			ptr.Deref(spec.DataSourceRef.Namespace, ""),
 			nil,
 			arcType,

@@ -37,7 +37,6 @@ var (
 	daemonSetGVK   = appsv1.SchemeGroupVersion.WithKind("DaemonSet")
 	statefulSetGVK = appsv1.SchemeGroupVersion.WithKind("StatefulSet")
 
-	clusterRoleGVK        = rbacv1.SchemeGroupVersion.WithKind("ClusterRole")
 	clusterRoleBindingGVK = rbacv1.SchemeGroupVersion.WithKind("ClusterRoleBinding")
 	roleBindingGVK        = rbacv1.SchemeGroupVersion.WithKind("RoleBinding")
 

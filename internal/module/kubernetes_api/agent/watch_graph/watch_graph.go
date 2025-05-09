@@ -175,16 +175,10 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	var nsAddCh chan string
 	var nsDelCh chan string
 	gvrCh := make(chan gvrInfos)
-	// namespace -> GVR -> informer for the GVR
-	//var namespacedInfs map[string]map[schema.GroupVersionResource]*selectedGVR
-	// GV -> informer for the GVR. This is for cluster-scoped objects and for namespaced "all" mode informers.
 
-	if g.allNS {
-		// TODO
-	} else {
+	if !g.allNS {
 		nsAddCh = make(chan string)
 		nsDelCh = make(chan string)
-		//namespacedInfs = make(map[string]map[schema.GroupVersionResource]*selectedGVR)
 		g.wg.Start(func() {
 			wgn := wgNamespaces{
 				namespaces: g.opts.Namespaces,
@@ -242,15 +236,16 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 		if ok { // no changes, keep everything as-is, just move
 			newSelectedGVRs[gvr] = existingData
 			delete(g.selectedGVRs, gvr) // remove from current set
-		} else { // new GVR! Need to start informers for all namespaces.
-			if info.namespaced {
+		} else { // new GVR! Need to start informers for all/selected namespaces.
+			if !info.namespaced || g.allNS {
+				newSelectedGVRs[gvr] = map[string]selectedGVR{
+					metav1.NamespaceAll: g.startInformerForNamespacedGVR(ctx, info, metav1.NamespaceAll),
+				}
+			} else {
 				newSelectedGVRs[gvr] = make(map[string]selectedGVR, g.selectedNS.Len())
 				for ns := range g.selectedNS {
 					newSelectedGVRs[gvr][ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
 				}
-			} else {
-				newSelectedGVRs[gvr] = make(map[string]selectedGVR, 1)
-				// TODO
 			}
 		}
 	}
@@ -276,7 +271,6 @@ func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvr
 	if err != nil { // cannot happen, but let's handle it gracefully
 		g.opts.Log.Error("Failed to add event handler", logz.Error(err))
 		return selectedGVR{
-			//inf:  nil,
 			stop: infCancel,
 			wait: waitWg.Wait,
 		}
@@ -288,7 +282,6 @@ func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvr
 		nsInf.Run(done)
 	})
 	return selectedGVR{
-		//inf:  nil,
 		stop: infCancel,
 		wait: waitWg.Wait,
 	}

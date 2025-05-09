@@ -11,7 +11,7 @@ func (vx *wgObject2vertex) collectRoleBindingV1Arcs(obj *unstructured.Unstructur
 		return err
 	}
 	// Role or ClusterRole are both v1.
-	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, rbacv1.SchemeGroupVersion.Version, "", nil, referenceArcType)
+	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, "", nil, referenceArcType)
 
 	collectEach(o.Subjects, referenceArcType, vx.collectRBACSubjectV1Arcs)
 
@@ -21,6 +21,6 @@ func (vx *wgObject2vertex) collectRoleBindingV1Arcs(obj *unstructured.Unstructur
 func (vx *wgObject2vertex) collectRBACSubjectV1Arcs(s *rbacv1.Subject, arcType ArcType) {
 	switch s.Kind {
 	case "ServiceAccount":
-		vx.setArcTo(serviceAccountGVK.Group, serviceAccountGVK.Kind, s.Name, serviceAccountGVK.Version, s.Namespace, nil, arcType)
+		vx.setArcTo(serviceAccountGVK.Group, serviceAccountGVK.Kind, s.Name, s.Namespace, nil, arcType)
 	}
 }

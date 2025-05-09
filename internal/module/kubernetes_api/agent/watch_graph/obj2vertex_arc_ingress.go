@@ -44,14 +44,6 @@ func (vx *wgObject2vertex) collectIngressBackendV1Arcs(b *networkingv1.IngressBa
 	case b.Service != nil:
 		vx.setArcToGVK(serviceGVK, b.Service.Name, nil, arcType)
 	case b.Resource != nil:
-		vx.setArcTo(
-			ptr.Deref(b.Resource.APIGroup, ""),
-			b.Resource.Kind,
-			b.Resource.Name,
-			"v1", // TODO get from discovery
-			"",
-			nil,
-			arcType,
-		)
+		vx.setArcTo(ptr.Deref(b.Resource.APIGroup, ""), b.Resource.Kind, b.Resource.Name, "", nil, arcType)
 	}
 }
