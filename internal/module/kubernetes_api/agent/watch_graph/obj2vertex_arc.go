@@ -86,12 +86,10 @@ func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType 
 }
 
 func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcData ArcData, arcType ArcType) {
-	vx.setArcTo(gvk.Group, gvk.Kind, name, gvk.Version, "", arcData, arcType)
+	vx.setArcTo(gvk.Group, gvk.Kind, name, "", arcData, arcType)
 }
 
-// defaultVersion is the version to use if we didn't select any versions for that GVR.
-// TODO make it possible to detect default version from discovery.
-func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespaceOverride string, arcData ArcData, arcType ArcType) {
+func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcData ArcData, arcType ArcType) {
 	gk := schema.GroupKind{Group: group, Kind: kind}
 	info := vx.gk2info(gk)
 	var emptyInfo gvrInfoLite
@@ -100,7 +98,7 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, defaultVersion, namespace
 		return
 	}
 	if info.gvr.Version == "" {
-		info.gvr.Version = defaultVersion
+		return // ignoring this arc since that GVR was not selected
 	}
 	ns := metav1.NamespaceNone
 	if info.namespaced { // if it's a ref to a namespaced object

@@ -11,7 +11,7 @@ func (vx *wgObject2vertex) collectClusterRoleBindingV1Arcs(obj *unstructured.Uns
 		return err
 	}
 	// Can only reference ClusterRole, so version from that GVK.
-	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, clusterRoleGVK.Version, "", nil, referenceArcType)
+	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, "", nil, referenceArcType)
 
 	collectEach(o.Subjects, referenceArcType, vx.collectRBACSubjectV1Arcs)
 
