@@ -332,12 +332,21 @@ func (g *WatchGraph) handleNamespaceAdd(ctx context.Context, ns string) {
 }
 
 func (g *WatchGraph) handleNamespaceDel(ns string) {
+	if _, ok := g.selectedNS[ns]; !ok {
+		// we are either:
+		// - watching all namespaces, so no per-namespace informers.
+		// - not watching the namespace being deleted.
+		return
+	}
 	g.opts.Log.Debug("Unwatch namespace", logz.K8sObjectName(ns))
 	delete(g.selectedNS, ns)
 
 	waits := make([]func(), 0, len(g.selectedGVRs))
 	for _, ns2data := range g.selectedGVRs {
-		data := ns2data[ns]
+		data, ok := ns2data[ns]
+		if !ok { // This must be a cluster-scoped resource
+			continue
+		}
 		delete(ns2data, ns)
 		data.stop()
 		waits = append(waits, data.wait)
