@@ -1,3 +1,9 @@
+## 18.0.0 (2025-05-14)
+
+### Removed (1 change)
+
+- [Remove deprecated GitOps module](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9f69a1632d7185f7a399b9e2d4a87b3865ae1aed) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2385))
+
 ## 17.11.2 (2025-05-07)
 
 No changes.
