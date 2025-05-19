@@ -270,7 +270,7 @@ func (s *integrationSuite) newGraphWatcher(kas *kasHolder, req *rpc.WatchGraphWe
 	reqData, err := protojson.Marshal(req)
 	s.Require().NoError(err)
 
-	conn := s.dialWS(kas, testhelpers.AgentID)
+	conn := s.dialWS(kas, testhelpers.AgentkKey1)
 
 	err = conn.Write(s.ctx, websocket.MessageText, reqData)
 	if err != nil {

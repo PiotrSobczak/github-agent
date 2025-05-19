@@ -10,6 +10,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/test"
@@ -264,14 +265,14 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	log := testlogger.New(t)
 	querier := NewMockPollingGatewayURLQuerier[grpctool.URLTarget](ctrl)
-	api := mock_modshared.NewMockAPI(ctrl)
+	modAPI := mock_modshared.NewMockAPI(ctrl)
 	fh := NewMockFindHandle(ctrl)
 	privateAPIServerListener, err := net.Listen("tcp", "localhost:0")
 	require.NoError(t, err)
 	defer privateAPIServerListener.Close()
 
 	querier.EXPECT().
-		CachedGatewayURLs(testhelpers.AgentID)
+		CachedGatewayURLs(testhelpers.AgentkKey1)
 	factory := func(ctx context.Context, fullMethodName string) modshared.RPCAPI {
 		rpcAPI := mock_modshared.NewMockRPCAPI(ctrl)
 		return rpcAPI
@@ -295,22 +296,22 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	rp := NewMockRouterPlugin[grpctool.URLTarget](ctrl)
 	rp.EXPECT().
 		FindReadyGateway(gomock.Any(), gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[grpctool.URLTarget], *slog.Logger, int64, error) {
+		DoAndReturn(func(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[grpctool.URLTarget], *slog.Logger, api.AgentKey, error) {
 			gf := NewGatewayFinder(
 				ctx,
 				log,
 				kasPool,
 				querier,
-				api,
+				modAPI,
 				method,
 				grpctool.URLTarget("grpc://"+privateAPIServerListener.Addr().String()),
-				testhelpers.AgentID,
+				testhelpers.AgentkKey1,
 				testhelpers.NewPollConfig(time.Minute),
 				// We don't want any nondeterministic polls to other KAS
 				5*time.Second,
 			)
 			rg, err := gf.Find(ctx)
-			return rg, log, testhelpers.AgentID, status.FromContextError(err).Err() // must return status-compatible error
+			return rg, log, testhelpers.AgentkKey1, status.FromContextError(err).Err() // must return status-compatible error
 		})
 	gomock.InOrder(
 		rp.EXPECT().
@@ -341,7 +342,7 @@ func runRouterTest(t *testing.T, tunnel *MockTunnel, runTest func(client test.Te
 	})
 	routingConn := &RoutingClientConn[grpctool.URLTarget]{
 		Log:    log,
-		API:    api,
+		API:    modAPI,
 		Plugin: rp,
 	}
 	client := test.NewTestingClient(routingConn)

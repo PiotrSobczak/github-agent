@@ -9,12 +9,12 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
-	"strconv"
 	"time"
 	"unsafe"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/redis/rueidis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
@@ -166,16 +166,16 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		log.Info(msg, slogAttrs...)
 	} else {
 		// FIXME: this should be moved to capture once we do not resolve agent information implicitly for all HandleProcessError calls.
-		agentID := func() int64 {
-			if i := slices.IndexFunc(fields, func(f fieldz.Field) bool { return f.Key == fieldz.AgentIDFieldName }); i != -1 {
-				return fields[i].Value.(int64)
+		agentID := func() api.AgentKey {
+			if i := slices.IndexFunc(fields, func(f fieldz.Field) bool { return f.Key == fieldz.AgentKeyFieldName }); i != -1 {
+				return fields[i].Value.(api.AgentKey)
 			}
-			return modshared.NoAgentID
+			return modshared.NoAgentKey
 		}()
 
 		extraData := fieldz.ToMap(fields)
-		// FIXME: once we have usage data available to map agent id to agent version we don't need to send this implicitly anymore.
-		if agentID != modshared.NoAgentID {
+		// FIXME: once we have usage data available to map agent key to agent version we don't need to send this implicitly anymore.
+		if agentID != modshared.NoAgentKey {
 			if agentInfoResolver == nil {
 				panic("There is no AgentInfoResolver registered in the server api to add extra data to errors. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 			}
@@ -196,12 +196,12 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 	}
 }
 
-func capture(ctx context.Context, hub SentryHub, transaction string, agentID int64, msg string, err error, extra map[string]any) {
+func capture(ctx context.Context, hub SentryHub, transaction string, agentID api.AgentKey, msg string, err error, extra map[string]any) {
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()
-	if agentID != modshared.NoAgentID {
-		e.User.ID = strconv.FormatInt(agentID, 10)
+	if agentID != modshared.NoAgentKey {
+		e.User.ID = agentID.String()
 	}
 	e.Level = sentry.LevelError
 	e.Exception = []sentry.Exception{
@@ -239,6 +239,6 @@ type errReporterWithoutAgentInfos struct {
 }
 
 func (r *errReporterWithoutAgentInfos) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
-	// we can safely pass a nil AgentInfoResolver here, because it won't be used with NoAgentID.
+	// we can safely pass a nil AgentInfoResolver here, because it won't be used with NoAgentKey.
 	handleProcessingError(ctx, func() (SentryHub, string) { return r.hub, "" }, log, msg, err, nil, fields...)
 }

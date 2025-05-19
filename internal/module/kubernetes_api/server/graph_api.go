@@ -11,6 +11,7 @@ import (
 
 	"buf.build/go/protovalidate"
 	"github.com/coder/websocket"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
@@ -39,10 +40,10 @@ type graphAPIHandler struct {
 	log        *slog.Logger
 	api        modserver.API
 	validator  protovalidate.Validator
-	watchGraph func(ctx context.Context, agentID int64, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
+	watchGraph func(ctx context.Context, agentID api.AgentKey, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 }
 
-func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID int64, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
+func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	// 1. accept WebSocket
 	c, err := h.acceptWebSocket(w, r)
 	if err != nil {
@@ -122,7 +123,7 @@ func (h *graphAPIHandler) readRequest(auxCtx context.Context, c *websocket.Conn)
 	return req, nil
 }
 
-func (h *graphAPIHandler) establishWatch(ctx context.Context, agentID int64, impConfig *kubernetes_api.ImpersonationConfig,
+func (h *graphAPIHandler) establishWatch(ctx context.Context, agentID api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig,
 	req *rpc.WatchGraphWebSocketRequest, c *websocket.Conn) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
 	watch, err := h.watchGraph(ctx, agentID, &rpc.WatchGraphRequest{
 		ImpConfig:  impConfig,

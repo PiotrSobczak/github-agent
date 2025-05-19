@@ -8,6 +8,7 @@ import (
 
 	"buf.build/go/protovalidate"
 	"github.com/redis/rueidis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
@@ -66,9 +67,9 @@ type Config struct {
 	APIServer grpctool.GRPCServer
 	// RegisterAgentAPI allows to register a gRPC API endpoint that kas proxies to agentk.
 	RegisterAgentAPI func(*grpc.ServiceDesc)
-	// AgentConnPool returns a gRPC connection that can be used to send requests to an agentk instance.
+	// AgentConnPool returns a gRPC connection that can be used to send requests to an agent instance.
 	// Make sure module factory returns modshared.ModuleStartAfterServers if module uses this connection.
-	AgentConnPool func(agentID int64) grpc.ClientConnInterface
+	AgentConnPool func(agentID api.AgentKey) grpc.ClientConnInterface
 	// ListenerMetrics wraps a named net.Listener to collect metrics.
 	ListenerMetrics  func(l net.Listener, name string, ttl time.Duration) (net.Listener, error)
 	Gitaly           gitaly.PoolInterface
@@ -119,7 +120,7 @@ type API interface {
 }
 
 type AgentInfoResolver interface {
-	Get(ctx context.Context, agentID int64) (map[string]any, error)
+	Get(ctx context.Context, agentID api.AgentKey) (map[string]any, error)
 }
 
 type Factory interface {

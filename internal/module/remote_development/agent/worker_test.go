@@ -131,7 +131,7 @@ func TestWorker_UpdatedWorkerSettings(t *testing.T) {
 
 func newMockAPI(t *testing.T) *mock_modagent.MockAPI {
 	mockAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
-	mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
+	mockAPI.EXPECT().GetAgentKey(gomock.Any()).AnyTimes()
 	mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 	mockAPI.EXPECT().
 		MakeGitLabRequest(gomock.Any(), "/prerequisites", gomock.Any()).AnyTimes().

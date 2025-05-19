@@ -14,6 +14,7 @@ import (
 	slog "log/slog"
 	reflect "reflect"
 
+	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	modserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	syncz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
@@ -147,7 +148,7 @@ func (m *MockAgentInfoResolver) EXPECT() *MockAgentInfoResolverMockRecorder {
 }
 
 // Get mocks base method.
-func (m *MockAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]any, error) {
+func (m *MockAgentInfoResolver) Get(ctx context.Context, agentID api.AgentKey) (map[string]any, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, agentID)
 	ret0, _ := ret[0].(map[string]any)
@@ -174,13 +175,13 @@ func (c *MockAgentInfoResolverGetCall) Return(arg0 map[string]any, arg1 error) *
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentInfoResolverGetCall) Do(f func(context.Context, int64) (map[string]any, error)) *MockAgentInfoResolverGetCall {
+func (c *MockAgentInfoResolverGetCall) Do(f func(context.Context, api.AgentKey) (map[string]any, error)) *MockAgentInfoResolverGetCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentInfoResolverGetCall) DoAndReturn(f func(context.Context, int64) (map[string]any, error)) *MockAgentInfoResolverGetCall {
+func (c *MockAgentInfoResolverGetCall) DoAndReturn(f func(context.Context, api.AgentKey) (map[string]any, error)) *MockAgentInfoResolverGetCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

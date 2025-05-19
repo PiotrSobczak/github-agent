@@ -14,7 +14,10 @@ import (
 )
 
 // MUST be lowercase because the code sets map entries directly, not via setters (to avoid overhead).
-const agentIDMDKey = "kas2agentk-tunnel-agent-id"
+const (
+	agentIDMDKey   = "kas2agentk-tunnel-agent-id"
+	agentTypeMDKey = "kas2agentk-tunnel-agent-type"
+)
 
 var (
 	_ modserver.AgentRPCAPI = (*agentRPCAPI)(nil)
@@ -22,7 +25,7 @@ var (
 
 type agentRPCAPI struct {
 	modserver.AgentRPCAPI
-	expectedAgentID int64
+	expectedAgentID api.AgentKey
 }
 
 func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
@@ -30,8 +33,8 @@ func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.Age
 	if err != nil {
 		return nil, err
 	}
-	if info.ID != a.expectedAgentID {
-		return nil, status.Error(codes.Unauthenticated, "provided agent token belongs to a different agent id")
+	if info.Key != a.expectedAgentID {
+		return nil, status.Error(codes.Unauthenticated, "provided agent token belongs to a different agent key")
 	}
 	return info, nil
 }
@@ -45,7 +48,7 @@ func AgentRPCAPIFactory(delegate modserver.AgentRPCAPIFactory) modserver.AgentRP
 		expectedAgentIDStr := metadata.ValueFromIncomingContext(ctx, agentIDMDKey)
 		if len(expectedAgentIDStr) != 1 {
 			err = fmt.Errorf("expecting a single %s, got %d", agentIDMDKey, len(expectedAgentIDStr))
-			rpcAPI.HandleProcessingError(rpcAPI.Log(), "AgentID validation", err)
+			rpcAPI.HandleProcessingError(rpcAPI.Log(), "AgentKey validation", err)
 			// This is a coding mistake and shouldn't ever happen, so use the Internal error code.
 			return nil, status.Error(codes.Internal, err.Error())
 		}
@@ -53,9 +56,25 @@ func AgentRPCAPIFactory(delegate modserver.AgentRPCAPIFactory) modserver.AgentRP
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid %s", agentIDMDKey)
 		}
+
+		expectedAgentTypeStr := metadata.ValueFromIncomingContext(ctx, agentTypeMDKey)
+		if len(expectedAgentIDStr) > 1 {
+			err = fmt.Errorf("expecting a single %s, got %d", agentTypeMDKey, len(expectedAgentTypeStr))
+			rpcAPI.HandleProcessingError(rpcAPI.Log(), "AgentKey validation", err)
+			// This is a coding mistake and shouldn't ever happen, so use the Internal error code.
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+
+		expectedAgentType := api.AgentTypeKubernetes
+		if len(expectedAgentTypeStr) == 1 {
+			expectedAgentType, err = api.ParseAgentType(expectedAgentTypeStr[0])
+			if err != nil {
+				return nil, status.Error(codes.InvalidArgument, err.Error())
+			}
+		}
 		return &agentRPCAPI{
 			AgentRPCAPI:     rpcAPI,
-			expectedAgentID: expectedAgentID,
+			expectedAgentID: api.AgentKey{ID: expectedAgentID, Type: expectedAgentType},
 		}, nil
 	}
 }

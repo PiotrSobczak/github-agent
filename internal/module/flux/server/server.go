@@ -61,7 +61,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 		return err // ctx done, err may be nil but must return
 	}
 
-	log = log.With(logz.AgentID(agentInfo.ID))
+	log = log.With(logz.AgentKey(agentInfo.Key))
 
 	pipe := make(chan *event.Project, maxBufferedNotifications)
 	var wg wait.Group
@@ -69,9 +69,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	defer close(pipe)
 	wg.Start(func() {
 		for project := range pipe {
-			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.ID, project.FullPath)
+			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.Key, project.FullPath)
 			if err != nil {
-				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentID(agentInfo.ID))
+				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentKey(agentInfo.Key))
 				continue
 			}
 			if !hasAccess {
@@ -123,7 +123,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 // verifyProjectAccess verifies if the given agent has access to the given project.
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
-func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentID int64,
+func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentID api.AgentKey,
 	projectID string) (bool, error) {
 	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {
@@ -134,7 +134,7 @@ func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcA
 	case errors.Is(err, context.DeadlineExceeded):
 		err = status.Error(codes.DeadlineExceeded, err.Error())
 	default:
-		rpcAPI.HandleProcessingError(log, "VerifyProjectAccess()", err, fieldz.AgentID(agentID))
+		rpcAPI.HandleProcessingError(log, "VerifyProjectAccess()", err, fieldz.AgentKey(agentID))
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return false, err

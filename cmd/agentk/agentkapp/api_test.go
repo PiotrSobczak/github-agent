@@ -13,6 +13,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
@@ -252,7 +253,7 @@ func setupAPI(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClie
 	clientStream := mock_gitlab_access.NewMockGitlabAccess_MakeRequestClient(ctrl)
 	return &agentAPI{
 		moduleName:        moduleName,
-		agentID:           syncz.NewValueHolder[int64](),
+		agentID:           syncz.NewValueHolder[api.AgentKey](),
 		gitLabExternalURL: syncz.NewValueHolder[url.URL](),
 		client:            client,
 	}, client, clientStream

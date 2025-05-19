@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent/k8s"
 	rdutil "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent/util"
@@ -50,7 +51,7 @@ const (
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
 	log                    *slog.Logger
-	agentID                string
+	agentID                api.AgentKey
 	api                    modagent.API
 	pollConfig             retry.PollConfigFactory
 	stateTracker           *persistedStateTracker

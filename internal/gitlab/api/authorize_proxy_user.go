@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 )
 
@@ -11,7 +12,7 @@ const (
 	AuthorizeProxyUserAPIPath = "/api/v4/internal/kubernetes/authorize_proxy_user"
 )
 
-func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentID int64, accessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
+func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentID api.AgentKey, accessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
 	auth := &AuthorizeProxyUserResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
@@ -19,7 +20,7 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 			gitlab.WithPath(AuthorizeProxyUserAPIPath),
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJSONRequestBody(&AuthorizeProxyUserRequest{
-				AgentId:    agentID,
+				AgentId:    agentID.ID,
 				AccessType: accessType,
 				AccessKey:  accessKey,
 				CsrfToken:  csrfToken,

@@ -19,9 +19,11 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -210,6 +212,11 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			message: "GitLab Agent Server: Unauthorized: exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
 		},
 		{
+			name:    "cookie: missing agent ID and type header",
+			cookie:  ptr.To("the cookie"),
+			message: "GitLab Agent Server: Unauthorized: exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
+		},
+		{
 			name:          "cookie: multiple agent ID header values",
 			cookie:        ptr.To("the cookie"),
 			agentIDHeader: []string{"a", "b"},
@@ -345,9 +352,9 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 				api.EXPECT().
 					HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(),
 						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/job/allowed_agents", tc.allowedAgentsHTTPStatus)),
-						fieldz.AgentID(testhelpers.AgentID))
+						fieldz.AgentKey(testhelpers.AgentkKey1))
 			}
-			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
+			req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentkKey1.ID, jobToken))
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
@@ -432,7 +439,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 				api.EXPECT().
 					HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(),
 						matcher.ErrorEq(fmt.Sprintf("HTTP status code: %d for path /api/v4/internal/kubernetes/authorize_proxy_user with reason %s", tc.authorizeProxyUserHTTPStatus, tc.expectedErrReason)),
-						fieldz.AgentID(testhelpers.AgentID))
+						fieldz.AgentKey(testhelpers.AgentkKey1))
 			}
 			setExpectedSessionCookieParamsInHeader(req)
 			resp, err := client.Do(req)
@@ -461,7 +468,7 @@ func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 	mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 	mockRequestsErrorCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 	req.URL.Path = requestPath
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentkKey1.ID, jobToken))
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
@@ -671,7 +678,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 			mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockRequestsSuccessCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockCIAccessRequestCounter.EXPECT().Inc()
-			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
 		})
@@ -679,7 +686,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 }
 
 func setExpectedJobToken(req *http.Request) {
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentID, jobToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypeCI, testhelpers.AgentkKey1.ID, jobToken))
 }
 
 func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
@@ -693,7 +700,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 	mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 	mockRequestsSuccessCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 	mockCIAccessRequestCounter.EXPECT().Inc()
-	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, mrClient, client, req, requestCount, true, false)
 }
@@ -776,7 +783,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				t.Parallel()
 				tc.auth = proto.CloneOf(tc.auth) // clone to avoid data race
 				tc.auth.Agent = &gapi.AuthorizedAgentForUser{
-					Id:            testhelpers.AgentID,
+					Id:            testhelpers.AgentkKey1.ID,
 					ConfigProject: &gapi.ConfigProject{Id: 5},
 				}
 				tc.auth.User = &gapi.User{
@@ -787,7 +794,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 				mockRequestsSuccessCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 				mockUserAccessRequestCounter.EXPECT().Inc()
-				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 				mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, mrClient, client, req, requestCount, false, false)
 			})
@@ -799,7 +806,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 	userHandler := func(t *testing.T) func(http.ResponseWriter, *http.Request) {
 		auth := &gapi.AuthorizeProxyUserResponse{
 			Agent: &gapi.AuthorizedAgentForUser{
-				Id:            testhelpers.AgentID,
+				Id:            testhelpers.AgentkKey1.ID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},
 			},
 			User: &gapi.User{
@@ -947,11 +954,11 @@ func TestProxy_StatusResponses(t *testing.T) {
 			mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockRequestsErrorCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockUserAccessRequestCounter.EXPECT().Inc()
-			mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 			mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 			requestCount.EXPECT().Inc()
 			api.EXPECT().
-				HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), matcher.ErrorEq(tc.expectedErr), fieldz.AgentID(testhelpers.AgentID))
+				HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), matcher.ErrorEq(tc.expectedErr), fieldz.AgentKey(testhelpers.AgentkKey1))
 			contentLength := int64(len(requestPayload))
 			send := mockSendStream(t, mrClient, false,
 				&grpctool.HttpRequest{
@@ -1020,7 +1027,7 @@ func assertUserAccessCredentials(t *testing.T, req *http.Request) bool {
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, testhelpers.AgentID, auth.AgentId) &&
+		assert.Equal(t, testhelpers.AgentkKey1.ID, auth.AgentId) &&
 		assert.Equal(t, "session_cookie", auth.AccessType) &&
 		assert.Equal(t, "encrypted-session-cookie", auth.AccessKey) &&
 		assert.Equal(t, "the-csrf-token", auth.CsrfToken)
@@ -1033,7 +1040,7 @@ func setExpectedSessionCookieParamsInHeader(req *http.Request) {
 			Value: "encrypted-session-cookie",
 		},
 	)
-	req.Header[httpz.GitlabAgentIDHeader] = []string{strconv.FormatInt(testhelpers.AgentID, 10)}
+	req.Header[httpz.GitlabAgentIDHeader] = []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)}
 	req.Header[httpz.CSRFTokenHeader] = []string{"the-csrf-token"}
 }
 
@@ -1045,7 +1052,7 @@ func setExpectedSessionCookieParamsInQuery(req *http.Request) {
 		},
 	)
 	query := req.URL.Query()
-	query[httpz.GitlabAgentIDQueryParam] = []string{strconv.FormatInt(testhelpers.AgentID, 10)}
+	query[httpz.GitlabAgentIDQueryParam] = []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)}
 	query[httpz.CSRFTokenQueryParam] = []string{"the-csrf-token"}
 	req.URL.RawQuery = query.Encode()
 }
@@ -1119,7 +1126,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			tc.auth.Agent = &gapi.AuthorizedAgentForUser{
-				Id:            testhelpers.AgentID,
+				Id:            testhelpers.AgentkKey1.ID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},
 			}
 			tc.auth.User = &gapi.User{
@@ -1130,7 +1137,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 			mockRequestsTotalCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockRequestsSuccessCounter.EXPECT().Add(gomock.Any(), int64(1), gomock.Any())
 			mockPatAccessRequestCounter.EXPECT().Inc()
-			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentID)
+			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 			mockPatAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
 			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
 		})
@@ -1198,7 +1205,7 @@ func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 }
 
 func setExpectedPersonalAccessToken(req *http.Request) {
-	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypePat, testhelpers.AgentID, personalAccessToken))
+	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypePat, testhelpers.AgentkKey1.ID, personalAccessToken))
 }
 
 func configPersonalAccessTokenAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserResponse) func(http.ResponseWriter, *http.Request) {
@@ -1217,7 +1224,7 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 	auth := &gapi.AuthorizeProxyUserRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
-		assert.Equal(t, testhelpers.AgentID, auth.AgentId) &&
+		assert.Equal(t, testhelpers.AgentkKey1.ID, auth.AgentId) &&
 		assert.Equal(t, "personal_access_token", auth.AccessType) &&
 		assert.Equal(t, personalAccessToken, auth.AccessKey) &&
 		assert.Empty(t, auth.CsrfToken)
@@ -1442,7 +1449,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJob{
 			AllowedAgents: []*gapi.AllowedAgent{
 				{
-					Id: testhelpers.AgentID,
+					Id: testhelpers.AgentkKey1.ID,
 					ConfigProject: &gapi.ConfigProject{
 						Id: 5,
 					},
@@ -1507,7 +1514,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	p := kubernetesAPIProxy{
 		log: testlogger.New(t),
 		api: mockAPI,
-		makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
+		makeRequest: func(ctx context.Context, agentID api.AgentKey) (grpctool.HTTPRequestClient, error) {
 			return mrClient, nil
 		},
 		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
@@ -1750,7 +1757,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 	testcases := []struct {
 		name             string
 		givenRequest     *http.Request
-		expectedAgentID  int64
+		expectedAgentID  api.AgentKey
 		expectedErrorMsg string
 	}{
 		{
@@ -1758,7 +1765,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			givenRequest: &http.Request{
 				URL: &url.URL{},
 			},
-			expectedAgentID:  0,
+			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
 		},
 		{
@@ -1768,7 +1775,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"foobar"},
 				},
 			},
-			expectedAgentID:  0,
+			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1778,7 +1785,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=foobar", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID:  0,
+			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1788,7 +1795,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"1", "2"},
 				},
 			},
-			expectedAgentID:  0,
+			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
@@ -1798,7 +1805,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%[1]s=1&%[1]s=2", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID:  0,
+			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
@@ -1808,7 +1815,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"1"},
 				},
 			},
-			expectedAgentID: 1,
+			expectedAgentID: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		},
 		{
 			name: "valid agent id in query param",
@@ -1817,7 +1824,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=1", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID: 1,
+			expectedAgentID: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		},
 	}
 	for _, tc := range testcases {
@@ -1827,7 +1834,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 
 			// THEN
 			require.Equal(t, tc.expectedAgentID, actualAgentID)
-			if tc.expectedAgentID == 0 {
+			if tc.expectedAgentID == modshared.NoAgentKey {
 				require.Error(t, actualErr, tc.expectedErrorMsg)
 			}
 		})
@@ -2053,7 +2060,8 @@ func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kuber
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(validWebSocketTokenSecret),
 	}
-	token, err := wt.generate(path, 42, 84, impConfig)
+	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate(path, agentID, 84, impConfig)
 	require.NoError(t, err)
 	return token
 }
@@ -2063,7 +2071,8 @@ func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(invalidWebSocketTokenSecret),
 	}
-	token, err := wt.generate(path, 42, 84, nil)
+	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate(path, agentID, 84, nil)
 	require.NoError(t, err)
 	return token
 }

@@ -58,12 +58,12 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 		},
 	}
 	cfg1Req := &gapi.AgentConfigurationRequest{
-		AgentId:             agentInfo.ID,
+		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         cf,
 		AgentConfigCommitId: revision1,
 	}
 	cfg2Req := &gapi.AgentConfigurationRequest{
-		AgentId:             agentInfo.ID,
+		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         cf,
 		AgentConfigCommitId: revision2,
 	}
@@ -75,7 +75,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 				Level: agentcfg.LogLevelEnum_info,
 			},
 		},
-		AgentId:     agentInfo.ID,
+		AgentId:     agentInfo.Key.ID,
 		ProjectId:   agentInfo.ProjectID,
 		ProjectPath: agentInfo.Repository.GlProjectPath,
 	}
@@ -171,7 +171,7 @@ func TestGetConfiguration_ResumeConnectionFromRefNotFound(t *testing.T) {
 func TestGetConfiguration_RefNotFound(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
-		AgentId:             agentInfo.ID,
+		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
 		AgentConfigCommitId: "", // empty commit ID for ref not found
 	}
@@ -179,7 +179,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
-				AgentId:     agentInfo.ID,
+				AgentId:     agentInfo.Key.ID,
 				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
@@ -202,7 +202,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
-		AgentId:             agentInfo.ID,
+		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
 		AgentConfigCommitId: revision1,
 	}
@@ -210,7 +210,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
-				AgentId:     agentInfo.ID,
+				AgentId:     agentInfo.Key.ID,
 				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
@@ -242,7 +242,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 func TestGetConfiguration_EmptyRepository(t *testing.T) {
 	agentInfo := testhelpers.AgentInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
-		AgentId:             agentInfo.ID,
+		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
 		AgentConfigCommitId: "", // empty commit ID for an empty repo
 	}
@@ -250,7 +250,7 @@ func TestGetConfiguration_EmptyRepository(t *testing.T) {
 	resp.EXPECT().
 		Send(matcher.ProtoEq(t, &rpc.ConfigurationResponse{
 			Configuration: &agentcfg.AgentConfiguration{
-				AgentId:     agentInfo.ID,
+				AgentId:     agentInfo.Key.ID,
 				ProjectId:   agentInfo.ProjectID,
 				ProjectPath: agentInfo.Repository.GlProjectPath,
 			},
@@ -299,7 +299,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 					Return(nil, gitalyErr),
 				mockRPCAPI.EXPECT().
 					HandleProcessingError(gomock.Any(), "Config: failed to fetch", matcher.ErrorEq(fmt.Sprintf("agent configuration file: %v", gitalyErr)),
-						fieldz.AgentID(testhelpers.AgentID)),
+						fieldz.AgentKey(testhelpers.AgentkKey1)),
 			)
 			err := s.GetConfiguration(&rpc.ConfigurationRequest{}, resp)
 			assert.EqualError(t, err, fmt.Sprintf("rpc error: code = FailedPrecondition desc = config: agent configuration file: %v", gitalyErr))
@@ -350,7 +350,7 @@ func setupServerWithConfigCallback(t *testing.T, pollTimes int, cb func(*gapi.Ag
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		assert.Equal(t, testhelpers.AgentID, cfg.AgentId)
+		assert.Equal(t, testhelpers.AgentkKey1.ID, cfg.AgentId)
 		if !cb(cfg) {
 			w.WriteHeader(http.StatusInternalServerError)
 			return

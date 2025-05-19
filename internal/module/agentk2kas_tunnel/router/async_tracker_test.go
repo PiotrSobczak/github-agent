@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
@@ -15,14 +16,14 @@ import (
 
 func TestAsyncTrackerBatching1(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	api := mock_modshared.NewMockAPI(ctrl)
+	modAPI := mock_modshared.NewMockAPI(ctrl)
 	mp := metricnoop.NewMeterProvider().Meter("test")
 	tracker := NewMockTracker(ctrl)
 	rb := NewMockRegistrationBuilder(ctrl)
 
-	lots := make([]int64, maxBatchSize*2+3)
+	lots := make([]api.AgentKey, maxBatchSize*2+3)
 	for i := range lots {
-		lots[i] = int64(i)
+		lots[i] = api.AgentKey{ID: int64(i), Type: getAgentTypeForLot(i)}
 	}
 
 	gomock.InOrder(
@@ -43,7 +44,7 @@ func TestAsyncTrackerBatching1(t *testing.T) {
 			Do(gomock.Any()),
 	)
 
-	a, err := newAsyncTracker(testlogger.New(t), api, mp, tracker, time.Minute)
+	a, err := newAsyncTracker(testlogger.New(t), modAPI, mp, tracker, time.Minute)
 	require.NoError(t, err)
 
 	var wg wait.Group
@@ -56,14 +57,14 @@ func TestAsyncTrackerBatching1(t *testing.T) {
 
 func TestAsyncTrackerBatching2(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	api := mock_modshared.NewMockAPI(ctrl)
+	modAPI := mock_modshared.NewMockAPI(ctrl)
 	mp := metricnoop.NewMeterProvider().Meter("test")
 	tracker := NewMockTracker(ctrl)
 	rb := NewMockRegistrationBuilder(ctrl)
 
-	lots := make([]int64, maxBatchSize)
+	lots := make([]api.AgentKey, maxBatchSize)
 	for i := range lots {
-		lots[i] = int64(i)
+		lots[i] = api.AgentKey{ID: int64(i), Type: getAgentTypeForLot(i)}
 	}
 	stop := make(chan struct{})
 	gomock.InOrder(
@@ -71,21 +72,26 @@ func TestAsyncTrackerBatching2(t *testing.T) {
 			RegistrationBuilder().
 			Return(rb),
 		rb.EXPECT().
-			Register(time.Minute, testhelpers.AgentID).
-			Do(func(ttl time.Duration, agentIDs ...int64) {
+			Register(time.Minute, testhelpers.AgentkKey1).
+			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
 				<-stop // wait for the refresh() to put task into the queue so that we batch it with this registration.
 			}),
 		rb.EXPECT().
-			Refresh(time.Minute, lots[:maxBatchSize-1]),
+			Register(time.Minute, testhelpers.AgentwKey1).
+			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
+				<-stop // wait for the refresh() to put task into the queue so that we batch it with this registration.
+			}),
+		rb.EXPECT().
+			Refresh(time.Minute, lots[:maxBatchSize-2]),
 		rb.EXPECT().
 			Do(gomock.Any()),
 		rb.EXPECT().
-			Refresh(time.Minute, lots[maxBatchSize-1:]),
+			Refresh(time.Minute, lots[maxBatchSize-2:]),
 		rb.EXPECT().
 			Do(gomock.Any()),
 	)
 
-	a, err := newAsyncTracker(testlogger.New(t), api, mp, tracker, time.Minute)
+	a, err := newAsyncTracker(testlogger.New(t), modAPI, mp, tracker, time.Minute)
 	require.NoError(t, err)
 
 	var wg wait.Group
@@ -93,7 +99,18 @@ func TestAsyncTrackerBatching2(t *testing.T) {
 	defer a.done()
 	wg.Start(a.run)
 
-	a.register(testhelpers.AgentID)
+	a.register(testhelpers.AgentkKey1)
+	a.register(testhelpers.AgentwKey1)
 	a.refresh(lots)
 	close(stop)
+}
+
+func getAgentTypeForLot(i int) api.AgentType {
+	switch i % 2 {
+	case 0:
+		return api.AgentTypeKubernetes
+	case 1:
+		return api.AgentTypeWorkspace
+	}
+	return api.AgentTypeUnknown
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
@@ -30,8 +31,8 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
@@ -47,7 +48,7 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(time.Unix(42, 24)),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentID,
+				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
 			return err
@@ -55,7 +56,7 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	r := redisAgentInfoResolver{
 		agentQuerier: m,
 	}
-	data, err := r.Get(context.Background(), testhelpers.AgentID)
+	data, err := r.Get(context.Background(), testhelpers.AgentkKey1)
 	require.NoError(t, err)
 
 	b, err := json.Marshal(data)
@@ -69,14 +70,14 @@ func TestAgentFinder_AgentLastConnected_Error(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
 		Return(errors.New("dummy"))
 
 	// WHEN
 	af := agentFinder{
 		agentQuerier: m,
 	}
-	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentID)
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
 
 	// THEN
 	assert.Error(t, err)
@@ -88,14 +89,14 @@ func TestAgentFinder_AgentLastConnected_NoAgents(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
 		Return(nil)
 
 	// WHEN
 	af := agentFinder{
 		agentQuerier: m,
 	}
-	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentID)
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
 
 	// THEN
 	require.NoError(t, err)
@@ -109,8 +110,8 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
@@ -126,7 +127,7 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(expectedLastConnectedAt),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentID,
+				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
 			return err
@@ -136,7 +137,7 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 	af := agentFinder{
 		agentQuerier: m,
 	}
-	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentID)
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
 
 	// THEN
 	require.NoError(t, err)
@@ -152,8 +153,8 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+		DoAndReturn(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					Version:      "v1.0.0",
@@ -169,7 +170,7 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(pod1ConnectedAt),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentID,
+				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
 			if err != nil {
@@ -190,7 +191,7 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(pod2ConnectedAt),
 				ConnectionId: 234235,
-				AgentId:      testhelpers.AgentID,
+				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
 			return err
@@ -200,7 +201,7 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 	af := agentFinder{
 		agentQuerier: m,
 	}
-	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentID)
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
 
 	// THEN
 	require.NoError(t, err)

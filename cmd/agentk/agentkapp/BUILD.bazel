@@ -108,6 +108,7 @@ go_custom_test(
     ],
     embed = [":agentkapp"],
     deps = [
+        "//internal/api",
         "//internal/module/agent_configuration/rpc",
         "//internal/module/gitlab_access/rpc",
         "//internal/module/modagent",

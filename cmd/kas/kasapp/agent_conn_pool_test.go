@@ -25,10 +25,10 @@ func TestAgentConnPool_AddGetConnection(t *testing.T) {
 	pool := newAgentConnPool(routingConn)
 
 	newConn := mock_rpc.NewMockClientConnInterface(ctrl)
-	err := pool.Add(testhelpers.AgentID, newConn)
+	err := pool.Add(testhelpers.AgentkKey1, newConn)
 	require.NoError(t, err)
 
-	conn := pool.Get(testhelpers.AgentID)
+	conn := pool.Get(testhelpers.AgentkKey1)
 	assert.Same(t, newConn, conn)
 }
 
@@ -38,17 +38,17 @@ func TestAgentConnPool_AddRemoveGetConnection(t *testing.T) {
 	pool := newAgentConnPool(routingConn)
 
 	newConn := mock_rpc.NewMockClientConnInterface(ctrl)
-	err := pool.Add(testhelpers.AgentID, newConn)
+	err := pool.Add(testhelpers.AgentkKey1, newConn)
 	require.NoError(t, err)
 
-	pool.Remove(testhelpers.AgentID)
+	pool.Remove(testhelpers.AgentkKey1)
 
 	assertWrapper(t, pool, routingConn)
 }
 
 func assertWrapper(t *testing.T, pool *agentConnPool, delegate grpc.ClientConnInterface) {
-	conn := pool.Get(testhelpers.AgentID)
+	conn := pool.Get(testhelpers.AgentkKey1)
 	wrapper := conn.(*routingMetadataWrapper)
 	assert.Same(t, delegate, wrapper.delegate)
-	assert.Equal(t, testhelpers.AgentID, wrapper.agentID)
+	assert.Equal(t, testhelpers.AgentkKey1, wrapper.agentID)
 }

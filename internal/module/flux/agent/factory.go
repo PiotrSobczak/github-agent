@@ -104,7 +104,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				return gitRepositoryInformer, receiverInformer, receiverIndexer
 			},
 			clientFactory: func(ctx context.Context, cfgURL string, receiverIndexer cache.Indexer) (*client, error) {
-				agentID, err := config.API.GetAgentID(ctx)
+				agentID, err := config.API.GetAgentKey(ctx)
 				if err != nil {
 					return nil, err
 				}
@@ -132,7 +132,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 				)
 			},
 			controllerFactory: func(ctx context.Context, gitRepositoryInformer informers.GenericInformer, receiverInformer informers.GenericInformer, projectReconciler projectReconciler) (controller, error) {
-				agentID, err := config.API.GetAgentID(ctx)
+				agentID, err := config.API.GetAgentKey(ctx)
 				if err != nil {
 					return nil, err
 				}

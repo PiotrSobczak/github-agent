@@ -10,7 +10,7 @@ import "google/protobuf/timestamp.proto";
 import "pkg/entity/entity.proto";
 import "buf/validate/validate.proto";
 
-// ConnectedAgentInfo contains information about a connected agentk.
+// ConnectedAgentInfo contains information about a connected agent.
 message ConnectedAgentInfo {
   // Information about the agent sent by the agent.
   entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
@@ -25,7 +25,7 @@ message ConnectedAgentInfo {
   int64 project_id = 5 [json_name = "project_id"];
 }
 
-// DisconnectAgentInfo contains information about an agentk that disconnected.
+// DisconnectAgentInfo contains information about an agent that disconnected.
 message DisconnectAgentInfo {
   // Information about the agent sent by the agent.
   entity.AgentMeta agent_meta = 1 [json_name = "agent_meta"];

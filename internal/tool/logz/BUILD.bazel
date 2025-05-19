@@ -11,6 +11,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/tool/fieldz",
         "@io_k8s_apimachinery//pkg/runtime/schema",
         "@io_k8s_apimachinery//pkg/util/sets",

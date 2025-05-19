@@ -21,6 +21,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/tool/errz",
         "//internal/tool/logz",
         "//internal/tool/mathz",
@@ -46,6 +47,7 @@ go_custom_test(
     ],
     embed = [":agent_tracker"],
     deps = [
+        "//internal/api",
         "//internal/tool/redistool",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_redis",

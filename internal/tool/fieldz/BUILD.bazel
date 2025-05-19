@@ -5,4 +5,5 @@ go_library(
     srcs = ["api.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz",
     visibility = ["//:__subpackages__"],
+    deps = ["//internal/api"],
 )

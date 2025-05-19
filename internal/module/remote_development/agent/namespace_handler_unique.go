@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent/k8s"
@@ -15,10 +16,10 @@ import (
 
 type uniqueNamespaceHandler struct {
 	k8sClient k8s.Client
-	agentID   string
+	agentID   api.AgentKey
 }
 
-func newUniqueNamespaceHandler(k8sClient k8s.Client, agentID string) *uniqueNamespaceHandler {
+func newUniqueNamespaceHandler(k8sClient k8s.Client, agentID api.AgentKey) *uniqueNamespaceHandler {
 	return &uniqueNamespaceHandler{
 		k8sClient: k8sClient,
 		agentID:   agentID,
@@ -49,7 +50,7 @@ func (h *uniqueNamespaceHandler) Create(ctx context.Context, info *WorkspaceRail
 		ObjectMeta: metav1.ObjectMeta{
 			Name: info.Namespace,
 			Labels: map[string]string{
-				api.AgentIDKey: h.agentID,
+				api.AgentIDKey: strconv.FormatInt(h.agentID.ID, 10),
 			},
 		},
 		TypeMeta: metav1.TypeMeta{

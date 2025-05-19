@@ -42,7 +42,7 @@ type Handler interface {
 }
 
 type findTunnelRequest struct {
-	agentID         int64
+	agentID         api.AgentKey
 	service, method string
 	retTun          chan<- *tunserver.TunnelImpl
 }
@@ -60,32 +60,32 @@ type Registry struct {
 	tunnelTracker Querier
 	asyncTracker  *asyncTracker
 
-	mu                    sync.Mutex
-	tunsByAgentID         map[int64]agentID2tunInfo
-	findRequestsByAgentID map[int64]map[*findTunnelRequest]struct{}
+	mu                     sync.Mutex
+	tunsByAgentKey         map[api.AgentKey]agentID2tunInfo
+	findRequestsByAgentKey map[api.AgentKey]map[*findTunnelRequest]struct{}
 }
 
-func NewRegistry(log *slog.Logger, api modshared.API, tracer trace.Tracer, meter otelmetric.Meter,
+func NewRegistry(log *slog.Logger, modAPI modshared.API, tracer trace.Tracer, meter otelmetric.Meter,
 	refreshPeriod, gcPeriod, ttl time.Duration, tunnelTracker Tracker) (*Registry, error) {
 
-	at, err := newAsyncTracker(log, api, meter, tunnelTracker, ttl)
+	at, err := newAsyncTracker(log, modAPI, meter, tunnelTracker, ttl)
 	if err != nil {
 		return nil, err
 	}
 	return &Registry{
-		log:                   log,
-		api:                   api,
-		tracer:                tracer,
-		refreshPeriod:         refreshPeriod,
-		gcPeriod:              gcPeriod,
-		tunnelTracker:         tunnelTracker,
-		asyncTracker:          at,
-		tunsByAgentID:         make(map[int64]agentID2tunInfo),
-		findRequestsByAgentID: make(map[int64]map[*findTunnelRequest]struct{}),
+		log:                    log,
+		api:                    modAPI,
+		tracer:                 tracer,
+		refreshPeriod:          refreshPeriod,
+		gcPeriod:               gcPeriod,
+		tunnelTracker:          tunnelTracker,
+		asyncTracker:           at,
+		tunsByAgentKey:         make(map[api.AgentKey]agentID2tunInfo),
+		findRequestsByAgentKey: make(map[api.AgentKey]map[*findTunnelRequest]struct{}),
 	}, nil
 }
 
-func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
+func (r *Registry) FindTunnel(ctx context.Context, agentID api.AgentKey, service, method string) (bool, tunserver.FindHandle) {
 	_, span := r.tracer.Start(ctx, "Registry.FindTunnel", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
@@ -103,7 +103,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 		defer r.mu.Unlock()
 
 		// 1. Check if we have a suitable tunnel
-		for tun := range r.tunsByAgentID[agentID].tuns {
+		for tun := range r.tunsByAgentKey[agentID].tuns {
 			if !tun.Descriptor.SupportsServiceAndMethod(service, method) {
 				continue
 			}
@@ -115,10 +115,10 @@ func (r *Registry) FindTunnel(ctx context.Context, agentID int64, service, metho
 			return
 		}
 		// 2. No suitable tunnel found, add to the queue
-		findRequestsForAgentID := r.findRequestsByAgentID[agentID]
+		findRequestsForAgentID := r.findRequestsByAgentKey[agentID]
 		if findRequestsForAgentID == nil {
 			findRequestsForAgentID = make(map[*findTunnelRequest]struct{}, 1)
-			r.findRequestsByAgentID[agentID] = findRequestsForAgentID
+			r.findRequestsByAgentKey[agentID] = findRequestsForAgentID
 		}
 		findRequestsForAgentID[ftr] = struct{}{}
 	}()
@@ -155,7 +155,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		return status.Errorf(codes.InvalidArgument, "invalid oneof value type: %T", recv.Msg)
 	}
 	retErr := make(chan error, 1)
-	agentID := agentInfo.ID
+	agentID := agentInfo.Key
 	tun := &tunserver.TunnelImpl{
 		Tunnel:       server,
 		TunnelRetErr: retErr,
@@ -216,7 +216,7 @@ func (r *Registry) registerTunnel(toReg *tunserver.TunnelImpl) {
 func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 	agentID := toReg.AgentID
 	// 1. Before registering the tunnel see if there is a find tunnel request waiting for it
-	findRequestsForAgentID := r.findRequestsByAgentID[agentID]
+	findRequestsForAgentID := r.findRequestsByAgentKey[agentID]
 	for ftr := range findRequestsForAgentID {
 		if !toReg.Descriptor.SupportsServiceAndMethod(ftr.service, ftr.method) {
 			continue
@@ -224,23 +224,23 @@ func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 		// Waiting request found!
 		toReg.State = tunserver.StateFound
 		r.log.Debug("Registering agent tunnel and immediately found request to satisfy",
-			logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+			logz.AgentKey(agentID), logz.TunnelsByAgent(len(r.tunsByAgentKey[agentID].tuns)))
 
 		ftr.retTun <- toReg            // Satisfy the waiting request ASAP
 		r.deleteFindRequestLocked(ftr) // Remove it from the queue
 		return
 	}
 
-	r.log.Debug("Registering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(r.tunsByAgentID[agentID].tuns)))
+	r.log.Debug("Registering agent tunnel", logz.AgentKey(agentID), logz.TunnelsByAgent(len(r.tunsByAgentKey[agentID].tuns)))
 
 	// 2. Register the tunnel
 	toReg.State = tunserver.StateReady
-	info, ok := r.tunsByAgentID[agentID]
+	info, ok := r.tunsByAgentKey[agentID]
 	if !ok {
 		info = agentID2tunInfo{
 			tuns: make(map[*tunserver.TunnelImpl]struct{}),
 		}
-		r.tunsByAgentID[agentID] = info // not a pointer, put it in
+		r.tunsByAgentKey[agentID] = info // not a pointer, put it in
 		// First tunnel for this agentID. Register it.
 		r.asyncTracker.register(agentID)
 	}
@@ -249,16 +249,16 @@ func (r *Registry) registerTunnelLocked(toReg *tunserver.TunnelImpl) {
 
 func (r *Registry) unregisterTunnelLocked(toUnreg *tunserver.TunnelImpl) {
 	agentID := toUnreg.AgentID
-	info := r.tunsByAgentID[agentID]
+	info := r.tunsByAgentKey[agentID]
 	delete(info.tuns, toUnreg)
 
-	r.log.Debug("Unregistering agent tunnel", logz.AgentID(agentID), logz.TunnelsByAgent(len(info.tuns)))
+	r.log.Debug("Unregistering agent tunnel", logz.AgentKey(agentID), logz.TunnelsByAgent(len(info.tuns)))
 	if len(info.tuns) > 0 {
 		// There are more tunnels for this agent id, nothing to do.
 		return
 	}
 	// Last tunnel for this agentID had been used. Unregister it.
-	delete(r.tunsByAgentID, agentID)
+	delete(r.tunsByAgentKey, agentID)
 	r.asyncTracker.unregister(agentID)
 }
 
@@ -311,14 +311,14 @@ func (r *Registry) onTunnelDoneLocked(tun *tunserver.TunnelImpl) {
 }
 
 func (r *Registry) deleteFindRequestLocked(ftr *findTunnelRequest) {
-	findRequestsForAgentID := r.findRequestsByAgentID[ftr.agentID]
+	findRequestsForAgentID := r.findRequestsByAgentKey[ftr.agentID]
 	delete(findRequestsForAgentID, ftr)
 	if len(findRequestsForAgentID) == 0 {
-		delete(r.findRequestsByAgentID, ftr.agentID)
+		delete(r.findRequestsByAgentKey, ftr.agentID)
 	}
 }
 
-func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error) {
+func (r *Registry) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
 	ctx, span := r.tracer.Start(ctx, "Registry.KASURLsByAgentID", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
@@ -363,17 +363,17 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 	defer r.mu.Unlock()
 
 	// 1. Abort all waiting new stream requests
-	for _, findRequestsForAgentID := range r.findRequestsByAgentID {
+	for _, findRequestsForAgentID := range r.findRequestsByAgentKey {
 		for ftr := range findRequestsForAgentID {
 			ftr.retTun <- nil
 		}
 		abortedFtr += len(findRequestsForAgentID)
 	}
-	clear(r.findRequestsByAgentID)
+	clear(r.findRequestsByAgentKey)
 
 	// 2. Abort all tunnels
-	agentIDs := make([]int64, 0, len(r.tunsByAgentID))
-	for agentID, info := range r.tunsByAgentID {
+	agentIDs := make([]api.AgentKey, 0, len(r.tunsByAgentKey))
+	for agentID, info := range r.tunsByAgentKey {
 		for tun := range info.tuns {
 			tun.State = tunserver.StateDone
 			tun.TunnelRetErr <- nil // nil so that HandleTunnel() returns cleanly and agent immediately retries
@@ -382,7 +382,7 @@ func (r *Registry) stopInternal(ctx context.Context) (int /*stoppedTun*/, int /*
 		agentIDs = append(agentIDs, agentID)
 	}
 	r.asyncTracker.unregister(agentIDs...) //nolint:contextcheck
-	clear(r.tunsByAgentID)
+	clear(r.tunsByAgentKey)
 
 	if stoppedTun > 0 || abortedFtr > 0 {
 		r.api.HandleProcessingError(ctx, r.log, "", errors.New("stopped tunnels or aborted find tunnel requests"),
@@ -409,9 +409,9 @@ func (r *Registry) runGC() {
 	r.asyncTracker.gc(tunsToGC)
 }
 
-func (r *Registry) agentIDsLocked() []int64 {
-	ids := make([]int64, 0, len(r.tunsByAgentID))
-	for agentID := range r.tunsByAgentID {
+func (r *Registry) agentIDsLocked() []api.AgentKey {
+	ids := make([]api.AgentKey, 0, len(r.tunsByAgentKey))
+	for agentID := range r.tunsByAgentKey {
 		ids = append(ids, agentID)
 	}
 	return ids

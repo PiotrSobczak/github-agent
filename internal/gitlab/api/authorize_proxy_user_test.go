@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
@@ -16,15 +17,15 @@ import (
 func TestAuthorizeProxyUser(t *testing.T) {
 	const (
 		configProjectID int64  = 21
-		agentID         int64  = 42
 		accessType      string = "session_cookie"
 		accessKey       string = "damndeliciouscookie"
 		csrfToken       string = "token"
 	)
+	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	ctx, _ := testhelpers.CtxWithSpanContext(t)
 	response := &AuthorizeProxyUserResponse{
 		Agent: &AuthorizedAgentForUser{
-			Id:            agentID,
+			Id:            agentID.ID,
 			ConfigProject: &ConfigProject{Id: configProjectID},
 		},
 		User: &User{
@@ -57,7 +58,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 			return
 		}
 		expected := &AuthorizeProxyUserRequest{
-			AgentId:    agentID,
+			AgentId:    agentID.ID,
 			AccessType: accessType,
 			AccessKey:  accessKey,
 			CsrfToken:  csrfToken,

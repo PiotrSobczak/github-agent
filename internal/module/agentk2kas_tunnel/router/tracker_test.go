@@ -47,7 +47,7 @@ func TestRegisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
@@ -57,7 +57,7 @@ func TestRegisterConnection(t *testing.T) {
 			Do(gomock.Any()),
 	)
 	bld := r.RegistrationBuilder()
-	bld.Register(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentkKey1)
 	assert.NoError(t, bld.Do(context.Background()))
 }
 
@@ -71,24 +71,24 @@ func TestUnregisterConnection(t *testing.T) {
 			IOBuilder().
 			Return(b1),
 		b1.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()),
 		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
+			Unset([]int64{testhelpers.AgentkKey1.ID}, selfURLProto()),
 		b2.EXPECT().
 			Do(gomock.Any()),
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.Register(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.Unregister(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 }
 
@@ -101,16 +101,16 @@ func TestUnregisterConnection_Batched(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()),
 		b.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
+			Unset([]int64{testhelpers.AgentkKey1.ID}, selfURLProto()),
 		b.EXPECT().
 			Do(gomock.Any()),
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.Register(ttl, testhelpers.AgentID)
-	bld.Unregister(testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentkKey1)
+	bld.Unregister(testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 }
 
@@ -126,60 +126,60 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 			IOBuilder().
 			Return(b1),
 		b1.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()),
 		b1.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b2),
 		b2.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()),
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()),
 		b2.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b3),
 		b3.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
+			Unset([]int64{testhelpers.AgentkKey1.ID}, selfURLProto()),
 		b3.EXPECT().
 			Do(gomock.Any()),
 		hash.EXPECT().
 			IOBuilder().
 			Return(b4),
 		b4.EXPECT().
-			Unset([]int64{testhelpers.AgentID}, selfURLProto()),
+			Unset([]int64{testhelpers.AgentkKey1.ID}, selfURLProto()),
 		b4.EXPECT().
 			Do(gomock.Any()),
 	)
 
 	bld := r.RegistrationBuilder()
-	bld.Register(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.Register(ttl, testhelpers.AgentID)
+	bld.Register(ttl, testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.Unregister(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 
 	bld = r.RegistrationBuilder()
-	bld.Unregister(testhelpers.AgentID)
+	bld.Unregister(testhelpers.AgentkKey1)
 	require.NoError(t, bld.Do(context.Background()))
 }
 
 func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Scan(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 			done, err := cb(selfURLProto(), nil, nil)
 			require.NoError(t, err)
 			assert.False(t, done)
 			return nil
 		})
-	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentkKey1)
 	require.NoError(t, err)
 	assert.Equal(t, []nettool.MultiURL{selfURLMultiURL}, kasURLs)
 }
@@ -187,14 +187,14 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 func TestKASURLsByAgentID_ScanError(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentID, gomock.Any()).
+		Scan(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
 		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
 			done, err := cb("", nil, errors.New("intended error2"))
 			require.NoError(t, err)
 			assert.False(t, done)
 			return nil
 		})
-	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentID)
+	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentkKey1)
 	assert.EqualError(t, err, "intended error2")
 	assert.Empty(t, kasURLs)
 }
@@ -226,7 +226,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set([]int64{testhelpers.AgentID}, ttl, gomock.Any()).
+			Set([]int64{testhelpers.AgentkKey1.ID}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
@@ -236,7 +236,7 @@ func TestRefresh_OneAgent(t *testing.T) {
 			Do(gomock.Any()),
 	)
 	builder := r.RegistrationBuilder()
-	builder.Refresh(ttl, testhelpers.AgentID)
+	builder.Refresh(ttl, testhelpers.AgentkKey1)
 	assert.NoError(t, builder.Do(context.Background()))
 }
 
@@ -249,7 +249,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 			IOBuilder().
 			Return(b),
 		b.EXPECT().
-			Set([]int64{testhelpers.AgentID, testhelpers.AgentID + 1}, ttl, gomock.Any()).
+			Set([]int64{testhelpers.AgentkKey1.ID, testhelpers.AgentkKey2.ID}, ttl, gomock.Any()).
 			Do(func(keys []int64, ttl time.Duration, kvs ...redistool.BuilderKV[string]) {
 				require.Len(t, kvs, 1)
 				assert.Equal(t, selfURLProto(), kvs[0].HashKey)
@@ -259,7 +259,7 @@ func TestRefresh_TwoAgents(t *testing.T) {
 			Do(gomock.Any()),
 	)
 	builder := r.RegistrationBuilder()
-	builder.Refresh(ttl, testhelpers.AgentID, testhelpers.AgentID+1)
+	builder.Refresh(ttl, testhelpers.AgentkKey1, testhelpers.AgentkKey2)
 	assert.NoError(t, builder.Do(context.Background()))
 }
 

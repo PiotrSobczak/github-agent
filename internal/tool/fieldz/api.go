@@ -3,10 +3,12 @@ package fieldz
 import (
 	"encoding/json"
 	"time"
+
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 )
 
 const (
-	AgentIDFieldName         = "agent_id"
+	AgentKeyFieldName        = "agent_key"
 	LastConnectedAtFieldName = "recently_connected_at"
 	SecondsAgoFieldName      = "seconds_ago"
 	AttributesFieldName      = "attrs"
@@ -37,8 +39,8 @@ func ToMap(fields []Field) map[string]any {
 	return m
 }
 
-func AgentID(agentID int64) Field {
-	return Field{Key: AgentIDFieldName, Value: agentID}
+func AgentKey(agentKey api.AgentKey) Field {
+	return Field{Key: AgentKeyFieldName, Value: agentKey}
 }
 
 func LastConnectedAt(timestamp time.Time) Field {

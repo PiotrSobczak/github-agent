@@ -37,14 +37,14 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	mapper := newMapper()
 	srv := &server{
 		gitaly: config.Gitaly,
-		agentClient: func(agentID int64, rpcAPI modshared.RPCAPI) (dynamic.Interface, error) {
-			log := rpcAPI.Log().With(logz.AgentID(agentID))
+		agentClient: func(agentID api.AgentKey, rpcAPI modshared.RPCAPI) (dynamic.Interface, error) {
+			log := rpcAPI.Log().With(logz.AgentKey(agentID))
 			httpClient := &http.Client{
 				Transport: &grpctool.HTTPRoundTripperToOutboundGRPC{
 					HTTP2GRPC: grpctool.HTTPToOutboundGRPC{
 						Log: log,
 						HandleProcessingErrorFunc: func(msg string, err error) {
-							rpcAPI.HandleProcessingError(log, msg, err, fieldz.AgentID(agentID))
+							rpcAPI.HandleProcessingError(log, msg, err, fieldz.AgentKey(agentID))
 						},
 						CheckHeader: func(statusCode int32, header http.Header) error {
 							return nil

@@ -10,6 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_tracker",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/agent_tracker",
         "@org_uber_go_mock//gomock",
     ],

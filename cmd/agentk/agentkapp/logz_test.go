@@ -9,13 +9,14 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 )
 
 func TestAgentIDHandler(t *testing.T) {
 	b := &bytes.Buffer{}
-	agentID := syncz.NewValueHolder[int64]()
+	agentID := syncz.NewValueHolder[api.AgentKey]()
 	h := &agentIDHandler{
 		delegate: slog.NewTextHandler(b, &slog.HandlerOptions{}),
 		agentID:  agentID,
@@ -24,13 +25,13 @@ func TestAgentIDHandler(t *testing.T) {
 	err := h.Handle(context.Background(), r)
 	require.NoError(t, err)
 
-	err = agentID.Set(testhelpers.AgentID)
+	err = agentID.Set(testhelpers.AgentkKey1)
 	require.NoError(t, err)
 
 	err = h.Handle(context.Background(), r)
 	require.NoError(t, err)
 
-	expected := "level=INFO msg=test\nlevel=INFO msg=test agent_id=123\n"
+	expected := "level=INFO msg=test\nlevel=INFO msg=test agent_key=agentk:123\n"
 
 	assert.Equal(t, expected, b.String())
 }

@@ -57,6 +57,7 @@ go_custom_test(
     ],
     embed = [":api"],
     deps = [
+        "//internal/api",
         "//internal/gitaly/vendored/gitalypb",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_gitlab",

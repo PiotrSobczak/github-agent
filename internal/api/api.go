@@ -2,6 +2,7 @@ package api
 
 import (
 	"crypto/sha256"
+	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypb"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
@@ -11,6 +12,8 @@ import (
 const (
 	// TraceAgentIDAttr is tracing attribute that holds an agent id.
 	TraceAgentIDAttr attribute.Key = "agent_id"
+	// TraceAgentTypeAttr is tracing attribute that holds an agent type.
+	TraceAgentTypeAttr attribute.Key = "agent_type"
 
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
@@ -51,13 +54,61 @@ const (
 	_ uint = WebSocketMaxMessageSize - GRPCMaxMessageSize
 )
 
-// AgentToken is agentk's bearer access token.
+// AgentType is agent's type.
+type AgentType byte
+
+// NOTE: AgentTypeKubernetes should always be at the top to ensure backwards compatibility.
+const (
+	AgentTypeKubernetes AgentType = iota
+	AgentTypeWorkspace
+	AgentTypeUnknown
+)
+
+// String returns the string representation of the agent type
+func (at AgentType) String() string {
+	//nolint: exhaustive
+	switch at {
+	case AgentTypeKubernetes:
+		return "agentk"
+	case AgentTypeWorkspace:
+		return "agentw"
+	default:
+		return "unknown"
+	}
+}
+
+// ParseAgentType converts a string to an AgentType
+// When parsing an agent type, we only expect real values like `agentk`, `agentw`.
+// If we encounter any other value, we treat it as `AgentTypeUnknown` and raise an error.
+func ParseAgentType(s string) (AgentType, error) {
+	switch s {
+	case "agentk":
+		return AgentTypeKubernetes, nil
+	case "agentw":
+		return AgentTypeWorkspace, nil
+	default:
+		return AgentTypeUnknown, fmt.Errorf("unrecognized agent type: %s", s)
+	}
+}
+
+// AgentKey is agent's key consisting of type and id.
+type AgentKey struct {
+	ID   int64
+	Type AgentType
+}
+
+// String returns the string representation of the agent key
+func (a AgentKey) String() string {
+	return fmt.Sprintf("%s:%d", a.Type, a.ID)
+}
+
+// AgentToken is agent's bearer access token.
 type AgentToken string
 
-// AgentInfo contains information about an agentk.
+// AgentInfo contains information about an agent.
 type AgentInfo struct {
-	// ID is the agent's id in the database.
-	ID int64
+	// Key is the agent's type and id in the database.
+	Key AgentKey
 	// ProjectID is the id of the configuration project of the agent.
 	ProjectID int64
 

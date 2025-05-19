@@ -63,7 +63,7 @@ func NewRegistry(log *slog.Logger) *Registry {
 	}
 }
 
-func (r *Registry) FindTunnel(ctx context.Context, service, method string) (bool, tunserver.FindHandle) {
+func (r *Registry) FindTunnel(_ context.Context, service, method string) (bool, tunserver.FindHandle) {
 	// Buffer 1 to not block on send when a tunnel is found before find request is registered.
 	retTun := make(chan *tunserver.TunnelImpl, 1) // can receive nil from it if Stop() is called
 	ftr := &findTunnelRequest{
@@ -125,7 +125,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, server grpc.BidiStreamin
 	tun := &tunserver.TunnelImpl{
 		Tunnel:       server,
 		TunnelRetErr: retErr,
-		AgentID:      modshared.NoAgentID,
+		AgentID:      modshared.NoAgentKey,
 		Descriptor:   descriptor.Descriptor_.ApiDescriptor,
 		State:        tunserver.StateReady,
 		OnForward:    r.onTunnelForward,
@@ -222,7 +222,7 @@ func (r *Registry) onTunnelForward(tun *tunserver.TunnelImpl) error {
 	}
 }
 
-func (r *Registry) onTunnelDone(ctx context.Context, tun *tunserver.TunnelImpl) {
+func (r *Registry) onTunnelDone(_ context.Context, tun *tunserver.TunnelImpl) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.onTunnelDoneLocked(tun)

@@ -6,6 +6,7 @@ import (
 	"net"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel"
@@ -37,7 +38,7 @@ func (m *module) Run(ctx context.Context) error {
 		return m.agentInMemServer.Serve(m.agentInMemListener)
 	})
 	g.Go(func() error {
-		wm := syncz.NewProtoWorkerManager(m.log, logz.AgentID, m.wf)
+		wm := syncz.NewProtoWorkerManager(m.log, logz.AgentKey, m.wf)
 
 		m.runWorkers(ctx, wm)
 
@@ -56,7 +57,7 @@ func (m *module) Run(ctx context.Context) error {
 	return g.Wait()
 }
 
-func (m *module) runWorkers(ctx context.Context, wm *syncz.WorkerManager[int64, *gapi.ReceptiveAgent]) {
+func (m *module) runWorkers(ctx context.Context, wm *syncz.WorkerManager[api.AgentKey, *gapi.ReceptiveAgent]) {
 	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		resp, err := gapi.GetReceptiveAgents(ctx, m.gitLabClient)
 		if err != nil {
@@ -83,12 +84,12 @@ func (m *module) Name() string {
 	return kas2agentk_tunnel.ModuleName
 }
 
-func agentsToWorkSources(agents []*gapi.ReceptiveAgent) []syncz.WorkSource[int64, *gapi.ReceptiveAgent] {
-	cfgs := make([]syncz.WorkSource[int64, *gapi.ReceptiveAgent], 0, len(agents))
+func agentsToWorkSources(agents []*gapi.ReceptiveAgent) []syncz.WorkSource[api.AgentKey, *gapi.ReceptiveAgent] {
+	cfgs := make([]syncz.WorkSource[api.AgentKey, *gapi.ReceptiveAgent], 0, len(agents))
 
 	for _, agent := range agents {
-		cfgs = append(cfgs, syncz.WorkSource[int64, *gapi.ReceptiveAgent]{
-			ID:            agent.Id,
+		cfgs = append(cfgs, syncz.WorkSource[api.AgentKey, *gapi.ReceptiveAgent]{
+			ID:            api.AgentKey{ID: agent.Id, Type: api.AgentTypeKubernetes},
 			Configuration: agent,
 		})
 	}

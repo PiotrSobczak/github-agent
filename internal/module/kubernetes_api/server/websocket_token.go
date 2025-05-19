@@ -21,7 +21,7 @@ type webSocketToken struct {
 	jwtSecret        []byte
 }
 
-func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
+func (t *webSocketToken) generate(url string, agentID api.AgentKey, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
 	now := time.Now()
 	claims := &WebSocketTokenClaims{
 		// Registered Claims
@@ -34,7 +34,7 @@ func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *
 
 		// Custom Private Claims
 		Endpoint:            url,
-		AgentId:             agentID,
+		AgentId:             agentID.ID,
 		ImpersonationConfig: impConfig,
 	}
 	token, err := jwt.NewWithClaims(t.jwtSigningMethod, claims).SignedString(t.jwtSecret)
@@ -44,7 +44,7 @@ func (t *webSocketToken) generate(url string, agentID, userID int64, impConfig *
 	return token, nil
 }
 
-func (t *webSocketToken) verify(token string, url string) (int64 /* agent id */, *kubernetes_api.ImpersonationConfig, error) {
+func (t *webSocketToken) verify(token string, url string) (api.AgentKey, *kubernetes_api.ImpersonationConfig, error) {
 	claims := &ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
 	_, err := jwt.ParseWithClaims(
 		token,
@@ -58,8 +58,8 @@ func (t *webSocketToken) verify(token string, url string) (int64 /* agent id */,
 	)
 
 	if err != nil {
-		return 0, nil, err
+		return api.AgentKey{}, nil, err
 	}
 
-	return claims.AgentId, claims.ImpersonationConfig, nil
+	return api.AgentKey{ID: claims.AgentId, Type: api.AgentTypeKubernetes}, claims.ImpersonationConfig, nil
 }

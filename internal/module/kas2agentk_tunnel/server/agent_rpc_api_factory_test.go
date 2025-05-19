@@ -28,12 +28,12 @@ func TestAgentRPCAPIFactory_HappyPath(t *testing.T) {
 		return mockRPCAPI, nil
 	})
 	md := metadata.MD{"foo": []string{"bar"}}
-	md = prepareMetadata(testhelpers.AgentID, md)
+	md = prepareMetadata(testhelpers.AgentkKey1, md)
 	ctx := metadata.NewIncomingContext(context.Background(), md)
-	api, err := f(ctx, "/service/method")
+	rpcAPI, err := f(ctx, "/service/method")
 	require.NoError(t, err)
 
-	gotInfo, err := api.AgentInfo(context.Background(), testlogger.New(t))
+	gotInfo, err := rpcAPI.AgentInfo(context.Background(), testlogger.New(t))
 	require.NoError(t, err)
 	matcher.AssertProtoEqual(t, info, gotInfo)
 }
@@ -48,12 +48,12 @@ func TestAgentRPCAPIFactory_DelegateError(t *testing.T) {
 		return mockRPCAPI, nil
 	})
 	md := metadata.MD{"foo": []string{"bar"}}
-	md = prepareMetadata(testhelpers.AgentID, md)
+	md = prepareMetadata(testhelpers.AgentkKey1, md)
 	ctx := metadata.NewIncomingContext(context.Background(), md)
-	api, err := f(ctx, "/service/method")
+	rpcAPI, err := f(ctx, "/service/method")
 	require.NoError(t, err)
 
-	_, err = api.AgentInfo(context.Background(), testlogger.New(t))
+	_, err = rpcAPI.AgentInfo(context.Background(), testlogger.New(t))
 	assert.EqualError(t, err, "rpc error: code = Unauthenticated desc = you shall not pass!")
 }
 
@@ -65,7 +65,7 @@ func TestAgentRPCAPIFactory_MissingAgentIDMDKey(t *testing.T) {
 		Return(testlogger.New(t)).
 		MinTimes(1)
 	mockRPCAPI.EXPECT().
-		HandleProcessingError(gomock.Any(), "AgentID validation", matcher.ErrorEq("expecting a single kas2agentk-tunnel-agent-id, got 0"))
+		HandleProcessingError(gomock.Any(), "AgentKey validation", matcher.ErrorEq("expecting a single kas2agentk-tunnel-agent-id, got 0"))
 	f := AgentRPCAPIFactory(func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
 		return mockRPCAPI, nil
 	})

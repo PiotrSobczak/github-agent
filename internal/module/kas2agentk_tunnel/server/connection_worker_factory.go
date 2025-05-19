@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"buf.build/go/protovalidate"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
@@ -18,7 +19,7 @@ import (
 )
 
 var (
-	_ syncz.WorkerFactory[int64, *gapi.ReceptiveAgent] = (*connWorkerFactory)(nil)
+	_ syncz.WorkerFactory[api.AgentKey, *gapi.ReceptiveAgent] = (*connWorkerFactory)(nil)
 )
 
 type connWorkerFactory struct {
@@ -48,9 +49,9 @@ type connWorkerFactory struct {
 	grpcClientTracing bool
 }
 
-func (w *connWorkerFactory) New(src syncz.WorkSource[int64, *gapi.ReceptiveAgent]) syncz.Worker {
+func (w *connWorkerFactory) New(src syncz.WorkSource[api.AgentKey, *gapi.ReceptiveAgent]) syncz.Worker {
 	return &connWorker{
-		log:                  w.log.With(logz.AgentID(src.ID)),
+		log:                  w.log.With(logz.AgentKey(src.ID)),
 		api:                  w.api,
 		minIdleConnections:   w.minIdleConnections,
 		maxConnections:       w.maxConnections,

@@ -10,6 +10,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
 	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
@@ -97,7 +98,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 			},
 		},
 		AgentServer: agentServer,
-		AgentConnPool: func(agentID int64) grpc.ClientConnInterface {
+		AgentConnPool: func(agentID api.AgentKey) grpc.ClientConnInterface {
 			return internalServerConn
 		},
 		Validator: v,

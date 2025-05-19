@@ -66,14 +66,14 @@ func ToSlogAttr(field fieldz.Field) slog.Attr {
 
 // ToSlogAttrs converts fieldz.Field to slog.Attr
 // This function is useful to easily log all fieldz.Field.
-// The fieldz.AgentIDFieldName is ignored because
+// The fieldz.AgentKeyFieldName is ignored because
 // our loggers are already equipped with agent ids and we
 // do not want to duplicate the key in the log message.
 // Returns []any and not []slog.Attr so that the result can be used as a vararg to the logger call.
 func ToSlogAttrs(fields []fieldz.Field, extraAttrs ...slog.Attr) []any {
 	slogAttrs := make([]any, 0, len(fields)+len(extraAttrs))
 	for _, field := range fields {
-		if field.Key == fieldz.AgentIDFieldName {
+		if field.Key == fieldz.AgentKeyFieldName {
 			continue
 		}
 		if field.IsEmpty() {

@@ -74,7 +74,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
-		log := log.With(logz.AgentID(agentInfo.ID), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
+		log := log.With(logz.AgentKey(agentInfo.Key), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
 		foundCommitID := ""
 		info, err := s.poll(ctx, agentInfo)
 		if err != nil {
@@ -87,7 +87,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 				// - return an empty config to the agent so that it potentially stops using an old config.
 				// - send an empty config to rails so that it erases potentially outdated info in the DB.
 			default:
-				rpcAPI.HandleProcessingError(log, "config: repository poll failed", err, fieldz.AgentID(agentInfo.ID))
+				rpcAPI.HandleProcessingError(log, "config: repository poll failed", err, fieldz.AgentKey(agentInfo.Key))
 				return nil, retry.Backoff
 			}
 		} else {
@@ -109,7 +109,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			log.Info("Config: new commit", logz.CommitID(foundCommitID))
 			configFile, err = s.fetchConfiguration(ctx, agentInfo, foundCommitID)
 			if err != nil {
-				rpcAPI.HandleProcessingError(log, "Config: failed to fetch", err, fieldz.AgentID(agentInfo.ID))
+				rpcAPI.HandleProcessingError(log, "Config: failed to fetch", err, fieldz.AgentKey(agentInfo.Key))
 				var ue errz.UserError
 				if errors.As(err, &ue) {
 					// return the error to the client because it's a user error
@@ -128,7 +128,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			if sendCommitID == agent_configuration.RefNotFoundCommitID {
 				sendCommitID = ""
 			}
-			err = gapi.PostAgentConfiguration(ctx, s.gitLabClient, agentInfo.ID, configFile, sendCommitID)
+			err = gapi.PostAgentkConfiguration(ctx, s.gitLabClient, agentInfo.Key, configFile, sendCommitID)
 			switch {
 			case err == nil:
 			case gitlab.IsNotFound(err):
@@ -136,7 +136,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 				// to Sentry.
 				log.Debug("Failed to notify GitLab of new agent configuration. Deleted agent?", logz.Error(err))
 			default:
-				rpcAPI.HandleProcessingError(log, "Failed to notify GitLab of new agent configuration", err, fieldz.AgentID(agentInfo.ID))
+				rpcAPI.HandleProcessingError(log, "Failed to notify GitLab of new agent configuration", err, fieldz.AgentKey(agentInfo.Key))
 			}
 		}()
 		err = s.sendConfigResponse(server, agentInfo, configFile, foundCommitID)
@@ -162,7 +162,7 @@ func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.Config
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{
 			Observability:     configFile.Observability,
-			AgentId:           agentInfo.ID,
+			AgentId:           agentInfo.Key.ID,
 			ProjectId:         agentInfo.ProjectID,
 			ProjectPath:       agentInfo.Repository.GlProjectPath,
 			CiAccess:          configFile.CiAccess,

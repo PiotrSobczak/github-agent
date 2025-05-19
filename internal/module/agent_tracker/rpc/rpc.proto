@@ -33,7 +33,7 @@ message CountAgentsByAgentVersionsResponse {
   map<string, int64> agent_versions = 1 [json_name = "agent_versions"];
 }
 
-// ConnectedAgent contains information about a connected agentk.
+// ConnectedAgent contains information about a connected agent.
 message ConnectedAgent {
   // Information about the agent sent by the agent.
   entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver"
@@ -103,7 +104,7 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 	return nil
 }
 
-func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback[grpctool.URLTarget]) {
+func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, _ api.AgentKey, cb tunserver.PollGatewayURLsCallback[grpctool.URLTarget]) {
 	// wait for the field to be set and informer synced
 	select {
 	case <-ctx.Done():
@@ -119,7 +120,7 @@ func (q *GatewayURLQuerier) PollGatewayURLs(ctx context.Context, agentID int64, 
 	})
 }
 
-func (q *GatewayURLQuerier) CachedGatewayURLs(agentID int64) []grpctool.URLTarget {
+func (q *GatewayURLQuerier) CachedGatewayURLs(_ api.AgentKey) []grpctool.URLTarget {
 	// Polling is not expensive - there is no polling at all.
 	// So, we want the caller to use PollGatewayURLs() straight away.
 	return nil

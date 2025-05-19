@@ -133,7 +133,7 @@ type options struct {
 	grpcLogLevel       *slog.LevelVar
 	validator          protovalidate.Validator
 	agentMeta          *entity.AgentMeta
-	agentID            *syncz.ValueHolder[int64]
+	agentID            *syncz.ValueHolder[api.AgentKey]
 	gitLabExternalURL  *syncz.ValueHolder[url.URL]
 	serviceAccountName string
 
@@ -182,7 +182,7 @@ func newOptions() *options {
 			GitRef:             cmd.GitRef,
 			ExtraTelemetryData: make(map[string]string),
 		},
-		agentID:                    syncz.NewValueHolder[int64](),
+		agentID:                    syncz.NewValueHolder[api.AgentKey](),
 		gitLabExternalURL:          syncz.NewValueHolder[url.URL](),
 		serviceAccountName:         os.Getenv(envVarServiceAccountName),
 		apiListenNetwork:           defaultAPIListenNetwork,
@@ -286,7 +286,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			// We use agent id as part of lock name so that agentk Pods of different id don't compete with
 			// each other. Only Pods with same agent id should compete for a lock. Put differently, agentk Pods
 			// with same agent id have the same lock name but with different id have different lock name.
-			return fmt.Sprintf("agent-%d-lock", id), nil
+			return fmt.Sprintf("agent-%d-lock", id.ID), nil
 		},
 		identity:           o.agentMeta.PodName,
 		coordinationClient: kubeClient.CoordinationV1(),
@@ -527,7 +527,7 @@ func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunne
 				getConfigurationJitter,
 			)),
 			ConfigPreProcessor: func(data agent_configuration_rpc.ConfigurationData) error {
-				err := o.agentID.Set(data.Config.AgentId)
+				err := o.agentID.Set(api.AgentKey{ID: data.Config.AgentId, Type: api.AgentTypeKubernetes})
 				if err != nil {
 					return err
 				}

@@ -70,6 +70,7 @@ go_custom_test(
     ],
     embed = [":router"],
     deps = [
+        "//internal/api",
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",
         "//internal/tool/nettool",

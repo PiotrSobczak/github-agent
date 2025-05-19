@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -46,8 +47,8 @@ func IsWebSocket(isWebSocket bool) slog.Attr {
 	return slog.Bool("is_websocket", isWebSocket)
 }
 
-func AgentID(agentID int64) slog.Attr {
-	return slog.Int64(fieldz.AgentIDFieldName, agentID)
+func AgentKey(agentKey api.AgentKey) slog.Attr {
+	return slog.String(fieldz.AgentKeyFieldName, agentKey.String())
 }
 
 func CommitID(commitID string) slog.Attr {

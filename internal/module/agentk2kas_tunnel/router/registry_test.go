@@ -8,6 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modshared"
@@ -69,7 +70,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 				},
 			}, nil),
 		rb.EXPECT().
-			Register(gomock.Any(), testhelpers.AgentID),
+			Register(gomock.Any(), testhelpers.AgentkKey1),
 		rb.EXPECT().
 			Do(gomock.Any()).
 			Do(func(ctx context.Context) error {
@@ -77,7 +78,7 @@ func TestStopUnregistersAllConnections(t *testing.T) {
 				return nil
 			}),
 		rb.EXPECT().
-			Unregister(testhelpers.AgentID),
+			Unregister(testhelpers.AgentkKey1),
 		rb.EXPECT().
 			Do(gomock.Any()),
 	)
@@ -125,7 +126,7 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 			}, nil),
 		rb.EXPECT(). // HandleTunnel()
 				Register(gomock.Any(), gomock.Any()).
-				Do(func(ttl time.Duration, agentIDs ...int64) {
+				Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
 				close(reg)
 			}),
 		rb.EXPECT(). // FindTunnel()
@@ -156,13 +157,13 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 		assert.NoError(t, runErr)
 	})
 	<-reg
-	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
 	tun.Done(context.Background())
 	th.Done(context.Background())
-	found, th = r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+	found, th = r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 	assert.True(t, found)
 	tun, err = th.Get(context.Background())
 	require.NoError(t, err)
@@ -201,7 +202,7 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 	gomock.InOrder(
 		rb.EXPECT().
 			Register(gomock.Any(), gomock.Any()).
-			Do(func(ttl time.Duration, agentIDs ...int64) {
+			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
 				close(reg)
 			}),
 		rb.EXPECT().
@@ -227,7 +228,7 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 		assert.NoError(t, runErr)
 	})
 	<-reg
-	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
@@ -360,9 +361,9 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	assert.Eventually(t, func() bool {
 		r.mu.Lock()
 		defer r.mu.Unlock()
-		return len(r.tunsByAgentID[agentInfo.ID].tuns) == 2
+		return len(r.tunsByAgentKey[agentInfo.Key].tuns) == 2
 	}, time.Second, 10*time.Millisecond)
-	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
 	require.NoError(t, err)
@@ -448,7 +449,7 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 		assert.NoError(t, r.HandleTunnel(context.Background(), agentInfo, tunnel))
 	})
 	time.Sleep(50 * time.Millisecond)
-	found, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 	defer th.Done(context.Background())
 	assert.True(t, found)
 	tun, err := th.Get(context.Background())
@@ -507,7 +508,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 	time.Sleep(50 * time.Millisecond)
 	ctx2, cancel2 := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel2()
-	found, th := r.FindTunnel(context.Background(), agentInfo.ID, "missing_service", "missing_method")
+	found, th := r.FindTunnel(context.Background(), agentInfo.Key, "missing_service", "missing_method")
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err = th.Get(ctx2)
@@ -527,7 +528,7 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 		assert.NoError(t, err)
 	})
 	wg.Start(func() {
-		_, th := r.FindTunnel(context.Background(), agentInfo.ID, serviceName, methodName)
+		_, th := r.FindTunnel(context.Background(), agentInfo.Key, serviceName, methodName)
 		defer th.Done(context.Background())
 		tun, err := th.Get(context.Background())
 		if !assert.NoError(t, err) {
@@ -586,7 +587,7 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 		assert.NoError(t, runErr)
 	})
 	wg.Start(func() {
-		found, th := r.FindTunnel(context.Background(), agentInfo.ID, "missing_service", "missing_method")
+		found, th := r.FindTunnel(context.Background(), agentInfo.Key, "missing_service", "missing_method")
 		defer th.Done(context.Background())
 		assert.False(t, found)
 		_, findErr := th.Get(context.Background())
@@ -613,7 +614,7 @@ func TestFindTunnelIsUnblockedByContext(t *testing.T) {
 		Return(rb)
 	r, err := NewRegistry(testlogger.New(t), mockAPI, nt(), nm(), time.Minute, time.Minute, time.Minute, tunnelTracker)
 	require.NoError(t, err)
-	found, th := r.FindTunnel(context.Background(), testhelpers.AgentID, serviceName, methodName)
+	found, th := r.FindTunnel(context.Background(), testhelpers.AgentkKey1, serviceName, methodName)
 	defer th.Done(context.Background())
 	assert.False(t, found)
 	_, err = th.Get(ctxConn)
@@ -638,7 +639,7 @@ func TestGC(t *testing.T) {
 		Return(rb)
 	tunnelTracker.EXPECT().
 		GC(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, int64s []int64) (int, error) {
+		DoAndReturn(func(ctx context.Context, ids []api.AgentKey) (int, error) {
 			cancel()
 			return 3, nil
 		})
@@ -706,7 +707,7 @@ func TestRefreshRegistrations(t *testing.T) {
 			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
 			Refresh(gomock.Any(), gomock.Any()).
-			Do(func(tttl time.Duration, agentIDs ...int64) {
+			Do(func(tttl time.Duration, agentIDs ...api.AgentKey) {
 				cancel()
 			}),
 		rb.EXPECT().
@@ -766,9 +767,9 @@ func setupStreams(t *testing.T, expectRegisterTunnel bool) (*mock_rpc.MockServer
 			MinTimes(1)
 		gomock.InOrder(
 			rb.EXPECT().
-				Register(gomock.Any(), testhelpers.AgentID),
+				Register(gomock.Any(), testhelpers.AgentkKey1),
 			rb.EXPECT().
-				Unregister(testhelpers.AgentID),
+				Unregister(testhelpers.AgentkKey1),
 		)
 	}
 	frame := grpctool.RawFrame{}

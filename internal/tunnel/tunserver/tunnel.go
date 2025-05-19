@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/info"
@@ -63,7 +64,7 @@ type Tunnel interface {
 type TunnelImpl struct {
 	Tunnel       grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]
 	TunnelRetErr chan<- error
-	AgentID      int64
+	AgentID      api.AgentKey
 	Descriptor   *info.APIDescriptor
 	State        StateType
 

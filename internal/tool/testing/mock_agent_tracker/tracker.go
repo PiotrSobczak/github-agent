@@ -13,6 +13,7 @@ import (
 	context "context"
 	reflect "reflect"
 
+	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	agent_tracker "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	gomock "go.uber.org/mock/gomock"
 )
@@ -120,7 +121,7 @@ func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Cont
 }
 
 // GetConnectionsByAgentID mocks base method.
-func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentID, cb)
 	ret0, _ := ret[0].(error)
@@ -146,13 +147,13 @@ func (c *MockTrackerGetConnectionsByAgentIDCall) Return(arg0 error) *MockTracker
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
+func (c *MockTrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
+func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

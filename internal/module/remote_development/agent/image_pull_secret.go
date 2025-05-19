@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"strings"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
@@ -22,10 +23,10 @@ const (
 	workspaceImagePullSecretNamespaceLabel = "workspaces.gitlab.com/upstream-image-pull-secret-namespace"
 )
 
-type imagePullSecretsHandler func(ctx context.Context, agentID string, namespace string, name string, imagePullSecrets []ImagePullSecret) error
+type imagePullSecretsHandler func(ctx context.Context, agentID api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error
 
 func newImagePullSecretsHandler(logger *slog.Logger, client k8s.Client, secretInformer informer, tracker *imagePullSecretTracker) imagePullSecretsHandler {
-	return func(ctx context.Context, agentID string, namespace string, name string, imagePullSecrets []ImagePullSecret) error {
+	return func(ctx context.Context, agentID api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error {
 		for _, imagePullSecret := range imagePullSecrets {
 
 			// Read informer if failed, defer to API
@@ -96,14 +97,14 @@ func isK8sDefinedSecretType(u *unstructured.Unstructured) (bool, error) {
 	return strings.HasPrefix(secretType, "kubernetes.io/"), nil
 }
 
-func generateWorkspaceImagePullSecret(agentID string, targetNamespace string, upstreamSecret *corev1.Secret) *corev1.Secret {
+func generateWorkspaceImagePullSecret(agentID api.AgentKey, targetNamespace string, upstreamSecret *corev1.Secret) *corev1.Secret {
 	upstreamSecret = upstreamSecret.DeepCopy()
 	if upstreamSecret.Labels == nil {
 		upstreamSecret.Labels = make(map[string]string)
 	}
 	upstreamSecret.Labels[workspaceImagePullSecretNameLabel] = upstreamSecret.Name
 	upstreamSecret.Labels[workspaceImagePullSecretNamespaceLabel] = upstreamSecret.Namespace
-	upstreamSecret.Labels[api.AgentIDKey] = agentID
+	upstreamSecret.Labels[api.AgentIDKey] = strconv.FormatInt(agentID.ID, 10)
 
 	// Clean to play well with possible Apply call on the secret resource
 	delete(upstreamSecret.Annotations, "kubectl.kubernetes.io/last-applied-configuration")

@@ -3,7 +3,6 @@ package agent
 import (
 	"context"
 	"fmt"
-	"strconv"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
@@ -104,12 +103,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			jitter,
 		)),
 		reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
-			agentID, err := config.API.GetAgentID(ctx)
+			agentID, err := config.API.GetAgentKey(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			deploymentLabelSelector := fmt.Sprintf("%s=%d", api.AgentIDKey, agentID)
+			deploymentLabelSelector := fmt.Sprintf("%s=%d", api.AgentIDKey, agentID.ID)
 			deploymentInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
 				client,
 				informerResyncDuration,
@@ -161,7 +160,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 					ctx,
 					imagePullSecretsTracker,
 					k8sClient,
-					strconv.FormatInt(agentID, 10),
+					agentID,
 				),
 			)
 			if err != nil {
@@ -170,14 +169,14 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 			var namespaceHandler namespaceHandler
 			if namespace == corev1.NamespaceAll {
-				namespaceHandler = newUniqueNamespaceHandler(k8sClient, strconv.FormatInt(agentID, 10))
+				namespaceHandler = newUniqueNamespaceHandler(k8sClient, agentID)
 			} else {
 				namespaceHandler = newSharedNamespaceHandler(k8sClient)
 			}
 
 			r := &reconciler{
 				log:                    config.Log,
-				agentID:                strconv.FormatInt(agentID, 10),
+				agentID:                agentID,
 				api:                    config.API,
 				pollConfig:             pollFactory,
 				stateTracker:           newPersistedStateTracker(),

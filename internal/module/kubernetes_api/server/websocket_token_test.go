@@ -6,6 +6,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/jwttool"
 )
@@ -15,7 +16,7 @@ const anyUserID = 84
 func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
-	testAgentID := int64(42)
+	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	testImpConfig := &kubernetes_api.ImpersonationConfig{
 		Username: "any-username",
 		Groups:   []string{"any-group"},
@@ -42,7 +43,9 @@ func TestWebSocketToken_InvalidEndpoint(t *testing.T) {
 		Groups:   []string{"any-group"},
 		Uid:      "any-uid",
 	}
-	token, err := wt.generate("some-url", 42, anyUserID, testImpConfig)
+
+	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate("some-url", testAgentID, anyUserID, testImpConfig)
 	require.NoError(t, err)
 
 	// WHEN
@@ -58,7 +61,8 @@ func TestWebSocketToken_InvalidSignature(t *testing.T) {
 	wtVerify := setup(t, "another-secret")
 
 	// WHEN
-	token, err := wtGenerate.generate("any-url", 42, anyUserID, nil)
+	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wtGenerate.generate("any-url", testAgentID, anyUserID, nil)
 	require.NoError(t, err)
 	_, _, err = wtVerify.verify(token, "any-url")
 
