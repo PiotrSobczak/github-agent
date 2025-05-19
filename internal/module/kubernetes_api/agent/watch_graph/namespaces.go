@@ -30,9 +30,9 @@ var (
 type wgNamespaces struct {
 	namespaces       Namespaces
 	client           dynamic.Interface
-	nsAddCh, nsDelCh chan<- string
-	errCh            chan<- Error
-	warnCh           chan<- Warning
+	onNsAdd, onNsDel func(string)
+	onError          func(Error)
+	onWarn           func(Warning)
 }
 
 func (n *wgNamespaces) Run(ctx context.Context) {
@@ -70,20 +70,15 @@ func (n *wgNamespaces) doPollNamespaces(ctx context.Context, sent sets.Set[strin
 		case err == nil:
 			n.maybeSendNs(ctx, sent, res)
 		case k8errors.IsNotFound(err):
-			n.maybeSendDeleteNs(ctx, sent, ns)
+			n.maybeSendDeleteNs(sent, ns)
 		default:
-			gWarn := Warning{
+			n.onWarn(Warning{
 				Type:    namespaceListFailedWarnType,
 				Message: fmt.Sprintf("failed to get namespace %q: %v", ns, err),
 				Attributes: map[string]any{
 					"ns": ns,
 				},
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case n.warnCh <- gWarn:
-			}
+			})
 		}
 	}
 }
@@ -107,29 +102,21 @@ func (n *wgNamespaces) watchNamespaces(ctx context.Context) {
 			case cache.DeletedFinalStateUnknown:
 				nsUnstr = ns.Obj.(*unstructured.Unstructured)
 			default:
-				gErr := Error{
+				n.onError(Error{
 					Message: fmt.Sprintf("unexpected object type: %T", obj),
 					Code:    InternalError,
-				}
-				select {
-				case <-done:
-				case n.errCh <- gErr:
-				}
+				})
 				return
 			}
 			name := nsUnstr.GetName()
-			n.maybeSendDeleteNs(ctx, sent, name)
+			n.maybeSendDeleteNs(sent, name)
 		},
 	})
 	if err != nil { // cannot happen
-		gErr := Error{
+		n.onError(Error{
 			Message: fmt.Sprintf("nsInf.AddEventHandler: %v", err),
 			Code:    InternalError,
-		}
-		select {
-		case <-done:
-		case n.errCh <- gErr:
-		}
+		})
 		return
 	}
 	//nsInf.HasSynced() // TODO handle stuck sync
@@ -141,14 +128,10 @@ func (n *wgNamespaces) maybeSendNs(ctx context.Context, sent sets.Set[string], n
 	if n.namespaces.ObjectSelectorExpression != nil {
 		val, _, err := n.namespaces.ObjectSelectorExpression.ContextEval(ctx, objectToEvalVars(ns, nsGVR))
 		if err != nil {
-			gErr := Error{
+			n.onError(Error{
 				Message: fmt.Sprintf("namespaces: object selector expression: %v", err),
 				Code:    InvalidArgument,
-			}
-			select {
-			case <-ctx.Done():
-			case n.errCh <- gErr:
-			}
+			})
 			return
 		}
 		selectedByExpression = bool(val.(types.Bool))
@@ -156,31 +139,21 @@ func (n *wgNamespaces) maybeSendNs(ctx context.Context, sent sets.Set[string], n
 
 	name := ns.GetName()
 	has := sent.Has(name)
-	var ch chan<- string
 
 	switch {
 	case selectedByExpression && !has: // want but don't have yet - add
 		sent.Insert(name)
-		ch = n.nsAddCh
+		n.onNsAdd(name)
 	case !selectedByExpression && has: // don't want but have already - remove
 		sent.Delete(name)
-		ch = n.nsDelCh
-	default:
-		return
-	}
-	select {
-	case <-ctx.Done():
-	case ch <- name:
+		n.onNsDel(name)
 	}
 }
 
-func (n *wgNamespaces) maybeSendDeleteNs(ctx context.Context, sent sets.Set[string], name string) {
+func (n *wgNamespaces) maybeSendDeleteNs(sent sets.Set[string], name string) {
 	if !sent.Has(name) {
 		return // we never sent this namespace, no need to send del message
 	}
 	sent.Delete(name)
-	select {
-	case <-ctx.Done():
-	case n.nsDelCh <- name:
-	}
+	n.onNsDel(name)
 }

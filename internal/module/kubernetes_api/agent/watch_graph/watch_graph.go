@@ -141,8 +141,6 @@ type Opts struct {
 
 type WatchGraph struct {
 	opts      Opts
-	errCh     chan Error   // fatal errors
-	warnCh    chan Warning // warnings
 	allNS     bool
 	workqueue workqueue.TypedRateLimitingInterface[VertexID]
 	wg        wait.Group
@@ -160,10 +158,8 @@ type WatchGraph struct {
 
 func New(opts Opts) *WatchGraph {
 	return &WatchGraph{
-		opts:   opts,
-		errCh:  make(chan Error),
-		warnCh: make(chan Warning),
-		allNS:  opts.Namespaces.All(),
+		opts:  opts,
+		allNS: opts.Namespaces.All(),
 		workqueue: workqueue.NewTypedRateLimitingQueueWithConfig(
 			workqueue.DefaultTypedControllerRateLimiter[VertexID](),
 			workqueue.TypedRateLimitingQueueConfig[VertexID]{
@@ -181,10 +177,22 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
+	done := ctx.Done()
 	var nsAddCh chan string
 	var nsDelCh chan string
+	errCh := make(chan Error) // fatal errors
 	gvrCh := make(chan gvrInfos)
-
+	onError := func(err Error) {
+		select {
+		case <-done:
+		case errCh <- err:
+		}
+	}
+	onWarn := func(warn Warning) {
+		g.opts.RPCAPI.HandleProcessingError(g.opts.Log, "Graph API warning", errors.New(warn.Message),
+			fieldz.Attributes(warn.Attributes))
+		g.opts.OnWarning(warn)
+	}
 	if !g.allNS {
 		nsAddCh = make(chan string)
 		nsDelCh = make(chan string)
@@ -192,10 +200,20 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			wgn := wgNamespaces{
 				namespaces: g.opts.Namespaces,
 				client:     g.opts.Client,
-				nsAddCh:    nsAddCh,
-				nsDelCh:    nsDelCh,
-				errCh:      g.errCh,
-				warnCh:     g.warnCh,
+				onNsAdd: func(ns string) {
+					select {
+					case <-done:
+					case nsAddCh <- ns:
+					}
+				},
+				onNsDel: func(ns string) {
+					select {
+					case <-done:
+					case nsDelCh <- ns:
+					}
+				},
+				onError: onError,
+				onWarn:  onWarn,
 			}
 			wgn.Run(ctx)
 		})
@@ -206,14 +224,17 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			log:         g.opts.Log,
 			queries:     g.opts.Queries,
 			discoClient: g.opts.DiscoClient,
-			gvrCh:       gvrCh,
-			errCh:       g.errCh,
-			warnCh:      g.warnCh,
+			onDiscovery: func(infos gvrInfos) {
+				select {
+				case <-done:
+				case gvrCh <- infos:
+				}
+			},
+			onError: onError,
+			onWarn:  onWarn,
 		}
 		d.Run(ctx)
 	})
-
-	done := ctx.Done()
 
 	w := worker{
 		graph:     g.opts.Graph,
@@ -221,18 +242,8 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 		id2object: g.id2object,
 		gvr2info:  g.gvr2info,
 		gk2info:   g.gk2info,
-		onError: func(err Error) {
-			select {
-			case <-done:
-			case g.errCh <- err:
-			}
-		},
-		onWarning: func(warn Warning) {
-			select {
-			case <-done:
-			case g.warnCh <- warn:
-			}
-		},
+		onError:   onError,
+		onWarning: onWarn,
 	}
 
 	initialDiscoveryDone := false
@@ -250,12 +261,8 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 				initialDiscoveryDone = true
 				g.wg.StartWithContext(ctx, w.run) // start worker after we've got discovery info the first time
 			}
-		case err := <-g.errCh:
+		case err := <-errCh:
 			return &err
-		case warn := <-g.warnCh:
-			g.opts.RPCAPI.HandleProcessingError(g.opts.Log, "Graph API warning", errors.New(warn.Message),
-				fieldz.Attributes(warn.Attributes))
-			g.opts.OnWarning(warn)
 		}
 	}
 }

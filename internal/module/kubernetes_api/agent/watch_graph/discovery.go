@@ -33,9 +33,9 @@ type wgDiscovery struct {
 	log         *slog.Logger
 	queries     []any // Elements are QueryInclude or QueryExclude
 	discoClient discovery.AggregatedDiscoveryInterface
-	gvrCh       chan<- gvrInfos
-	errCh       chan<- Error   // fatal errors
-	warnCh      chan<- Warning // warnings
+	onDiscovery func(gvrInfos)
+	onError     func(Error)
+	onWarn      func(Warning)
 }
 
 func (d *wgDiscovery) Run(ctx context.Context) {
@@ -55,47 +55,32 @@ func (d *wgDiscovery) Run(ctx context.Context) {
 
 func (d *wgDiscovery) doDiscovery(ctx context.Context) {
 	partial := false
-	done := ctx.Done()
 	_, resources, err := discovery.ServerGroupsAndResources(d.discoClient)
 	switch err.(type) { //nolint:errorlint
 	case nil: // no error
 	case *discovery.ErrGroupDiscoveryFailed: // partial data
-		select {
-		case <-done:
-			return
-		case d.warnCh <- Warning{
+		d.onWarn(Warning{
 			Type:    discoFailedWarnType,
 			Message: fmt.Sprintf("discovery partially failed: %v", err),
-		}:
-		}
+		})
 		partial = true
 	default: // something is wrong
-		select {
-		case <-done:
-			return
-		case d.warnCh <- Warning{
+		d.onWarn(Warning{
 			Type:    discoFailedWarnType,
 			Message: fmt.Sprintf("discovery failed: %v", err),
-		}:
-		}
+		})
 		return
 	}
 
 	infos, gk2info, err := d.filterDiscoveredResources(ctx, resources)
 	if err != nil {
-		select {
-		case <-done:
-		case d.errCh <- Error{
+		d.onError(Error{
 			Message: err.Error(),
 			Code:    InvalidArgument,
-		}:
-		}
+		})
 		return
 	}
-	select {
-	case <-done:
-	case d.gvrCh <- gvrInfos{infos: infos, gk2info: gk2info, isPartial: partial}:
-	}
+	d.onDiscovery(gvrInfos{infos: infos, gk2info: gk2info, isPartial: partial})
 }
 
 // All returned errors are fatal errors.
