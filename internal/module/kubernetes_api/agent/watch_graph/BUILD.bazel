@@ -38,6 +38,7 @@ go_library(
         "resource_event_handler.go",
         "warning.go",
         "watch_graph.go",
+        "worker.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph",
     visibility = ["//:__subpackages__"],
@@ -75,6 +76,7 @@ go_library(
         "@io_k8s_client_go//dynamic",
         "@io_k8s_client_go//tools/cache",
         "@io_k8s_client_go//util/jsonpath",
+        "@io_k8s_client_go//util/workqueue",
         "@io_k8s_utils//ptr",
     ],
 )

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"sync"
-	"sync/atomic"
 
 	"github.com/google/cel-go/cel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
@@ -23,6 +22,7 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/util/jsonpath"
+	"k8s.io/client-go/util/workqueue"
 )
 
 type ArcType byte
@@ -109,7 +109,7 @@ func (n *Namespaces) All() bool {
 }
 
 type selectedGVR struct {
-	//inf  cache.SharedIndexInformer
+	inf  cache.SharedIndexInformer
 	stop context.CancelFunc
 	wait func()
 }
@@ -140,42 +140,59 @@ type Opts struct {
 }
 
 type WatchGraph struct {
-	opts    Opts
-	graphMu sync.Mutex
-	errCh   chan Error   // fatal errors
-	warnCh  chan Warning // warnings
-	allNS   bool
+	opts      Opts
+	allNS     bool
+	workqueue workqueue.TypedRateLimitingInterface[VertexID]
+	wg        wait.Group
 
 	// Fields below are mutable but are only accessed from the Run goroutine.
 
-	wg           wait.Group
+	selectedNS sets.Set[string]
+
+	// Fields below are protected with the mutex.
+
+	mu           sync.Mutex
 	selectedGVRs map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
-	selectedNS   sets.Set[string]
-	gvrInfos     atomic.Pointer[gvrInfos]
+	gvrInfos     gvrInfos
 }
 
 func New(opts Opts) *WatchGraph {
-	g := &WatchGraph{
-		opts:         opts,
-		errCh:        make(chan Error),
-		warnCh:       make(chan Warning),
-		allNS:        opts.Namespaces.All(),
-		selectedGVRs: map[schema.GroupVersionResource]map[string]selectedGVR{},
+	return &WatchGraph{
+		opts:  opts,
+		allNS: opts.Namespaces.All(),
+		workqueue: workqueue.NewTypedRateLimitingQueueWithConfig(
+			workqueue.DefaultTypedControllerRateLimiter[VertexID](),
+			workqueue.TypedRateLimitingQueueConfig[VertexID]{
+				Name: "WatchGraph",
+			},
+		),
 		selectedNS:   sets.Set[string]{},
+		selectedGVRs: map[schema.GroupVersionResource]map[string]selectedGVR{},
 	}
-	g.gvrInfos.Store(&gvrInfos{})
-	return g
 }
 
 func (g *WatchGraph) Run(ctx context.Context) *Error {
 	defer g.wg.Wait()
+	defer g.workqueue.ShutDownWithDrain()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
+	done := ctx.Done()
 	var nsAddCh chan string
 	var nsDelCh chan string
+	errCh := make(chan Error) // fatal errors
 	gvrCh := make(chan gvrInfos)
-
+	onError := func(err Error) {
+		select {
+		case <-done:
+		case errCh <- err:
+		}
+	}
+	onWarn := func(warn Warning) {
+		g.opts.RPCAPI.HandleProcessingError(g.opts.Log, "Graph API warning", errors.New(warn.Message),
+			fieldz.Attributes(warn.Attributes))
+		g.opts.OnWarning(warn)
+	}
 	if !g.allNS {
 		nsAddCh = make(chan string)
 		nsDelCh = make(chan string)
@@ -183,10 +200,20 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			wgn := wgNamespaces{
 				namespaces: g.opts.Namespaces,
 				client:     g.opts.Client,
-				nsAddCh:    nsAddCh,
-				nsDelCh:    nsDelCh,
-				errCh:      g.errCh,
-				warnCh:     g.warnCh,
+				onNsAdd: func(ns string) {
+					select {
+					case <-done:
+					case nsAddCh <- ns:
+					}
+				},
+				onNsDel: func(ns string) {
+					select {
+					case <-done:
+					case nsDelCh <- ns:
+					}
+				},
+				onError: onError,
+				onWarn:  onWarn,
 			}
 			wgn.Run(ctx)
 		})
@@ -197,14 +224,29 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			log:         g.opts.Log,
 			queries:     g.opts.Queries,
 			discoClient: g.opts.DiscoClient,
-			gvrCh:       gvrCh,
-			errCh:       g.errCh,
-			warnCh:      g.warnCh,
+			onDiscovery: func(infos gvrInfos) {
+				select {
+				case <-done:
+				case gvrCh <- infos:
+				}
+			},
+			onError: onError,
+			onWarn:  onWarn,
 		}
 		d.Run(ctx)
 	})
 
-	done := ctx.Done()
+	w := worker{
+		graph:     g.opts.Graph,
+		workqueue: g.workqueue,
+		id2object: g.id2object,
+		gvr2info:  g.gvr2info,
+		gk2info:   g.gk2info,
+		onError:   onError,
+		onWarning: onWarn,
+	}
+
+	initialDiscoveryDone := false
 	for {
 		select {
 		case <-done:
@@ -215,42 +257,89 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			g.handleNamespaceDel(ns)
 		case gvr := <-gvrCh:
 			g.handleGVRUpdate(ctx, gvr)
-		case err := <-g.errCh:
+			if !initialDiscoveryDone {
+				initialDiscoveryDone = true
+				g.wg.StartWithContext(ctx, w.run) // start worker after we've got discovery info the first time
+			}
+		case err := <-errCh:
 			return &err
-		case warn := <-g.warnCh:
-			g.opts.RPCAPI.HandleProcessingError(g.opts.Log, "Graph API warning", errors.New(warn.Message),
-				fieldz.Attributes(warn.Attributes))
-			g.opts.OnWarning(warn)
 		}
 	}
 }
 
-func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
-	// 1. Assign the field before starting any informers since the callbacks can access it.
-	g.gvrInfos.Store(&infos)
+func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
+	g.mu.Lock()
+	defer g.mu.Unlock()
 
-	// 2. Start/stop informers as necessary.
-	newSelectedGVRs := make(map[schema.GroupVersionResource]map[string]selectedGVR, len(infos.infos))
-	for gvr, info := range infos.infos {
-		existingData, ok := g.selectedGVRs[gvr]
-		if ok { // no changes, keep everything as-is, just move
-			newSelectedGVRs[gvr] = existingData
-			delete(g.selectedGVRs, gvr) // remove from current set
-		} else { // new GVR! Need to start informers for all/selected namespaces.
-			if !info.namespaced || g.allNS {
-				newSelectedGVRs[gvr] = map[string]selectedGVR{
-					metav1.NamespaceAll: g.startInformerForNamespacedGVR(ctx, info, metav1.NamespaceAll),
-				}
-			} else {
-				newSelectedGVRs[gvr] = make(map[string]selectedGVR, g.selectedNS.Len())
-				for ns := range g.selectedNS {
-					newSelectedGVRs[gvr][ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+	nsToLookup := metav1.NamespaceAll
+	if vid.Namespace != "" && !g.allNS { // it's a namespaced object and we are not watching all namespaces
+		nsToLookup = vid.Namespace
+	}
+	s, ok := g.selectedGVRs[vid.GVR][nsToLookup]
+	if !ok {
+		return nil
+	}
+	// Informers use cache.DeletionHandlingMetaNamespaceKeyFunc which uses cache.ObjectName{}.String() to construct
+	// key. So we do the same here.
+	on := cache.ObjectName{
+		Namespace: vid.Namespace,
+		Name:      vid.Name,
+	}
+	key := on.String()
+	obj, exists, err := s.inf.GetStore().GetByKey(key)
+	if err != nil || !exists {
+		return nil
+	}
+	return obj.(*unstructured.Unstructured)
+}
+
+// gvr2info returns an empty object if info was not found.
+func (g *WatchGraph) gvr2info(gvr schema.GroupVersionResource) gvrInfo {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	return g.gvrInfos.infos[gvr]
+}
+
+// gk2info returns an empty object if info was not found.
+func (g *WatchGraph) gk2info(gk schema.GroupKind) gvrInfoLite {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	return g.gvrInfos.gk2info[gk]
+}
+
+func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
+	toStop := g.selectedGVRs
+	func() {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+
+		// Start/stop informers as necessary.
+		newSelectedGVRs := make(map[schema.GroupVersionResource]map[string]selectedGVR, len(infos.infos))
+		for gvr, info := range infos.infos {
+			existingData, ok := toStop[gvr]
+			if ok { // no changes, keep everything as-is, just move
+				newSelectedGVRs[gvr] = existingData
+				delete(toStop, gvr) // remove from current set
+			} else { // new GVR! Need to start informers for all/selected namespaces.
+				if !info.namespaced || g.allNS {
+					newSelectedGVRs[gvr] = map[string]selectedGVR{
+						metav1.NamespaceAll: g.startInformerForNamespacedGVR(ctx, info, metav1.NamespaceAll),
+					}
+				} else {
+					newSelectedGVRs[gvr] = make(map[string]selectedGVR, g.selectedNS.Len())
+					for ns := range g.selectedNS {
+						newSelectedGVRs[gvr][ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+					}
 				}
 			}
 		}
-	}
+		g.gvrInfos = infos
+		g.selectedGVRs = newSelectedGVRs
+	}()
 	var waits []func()
-	for _, ns2data := range g.selectedGVRs {
+	for _, ns2data := range toStop {
 		for _, data := range ns2data {
 			data.stop()
 			waits = append(waits, data.wait)
@@ -259,63 +348,29 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 	for _, w := range waits {
 		w()
 	}
-	g.selectedGVRs = newSelectedGVRs
 }
 
 func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvrInfo, ns string) selectedGVR {
-	var waitWg sync.WaitGroup
 	infCtx, infCancel := context.WithCancel(ctx)
-	done := infCtx.Done()
 	nsInf := newInformer(g.opts.Client, info.gvr, ns, info.object.LabelSelector, info.object.FieldSelector) //nolint:contextcheck
-	_, err := nsInf.AddEventHandler(g.resourceEventHandlerForGVR(ctx, info))
-	if err != nil { // cannot happen, but let's handle it gracefully
-		g.opts.Log.Error("Failed to add event handler", logz.Error(err))
-		return selectedGVR{
-			stop: infCancel,
-			wait: waitWg.Wait,
-		}
+	_, err := nsInf.AddEventHandler(&resourceEventHandler{
+		workqueue: g.workqueue,
+		gvr:       info.gvr,
+	})
+	if err != nil { // cannot happen
+		panic(err)
 	}
 	//nsInf.HasSynced() // TODO handle stuck sync
+	var waitWg sync.WaitGroup
 	waitWg.Add(1)
 	g.wg.Start(func() {
 		defer waitWg.Done()
-		nsInf.Run(done)
+		nsInf.Run(infCtx.Done())
 	})
 	return selectedGVR{
+		inf:  nsInf,
 		stop: infCancel,
 		wait: waitWg.Wait,
-	}
-}
-
-func (g *WatchGraph) resourceEventHandlerForGVR(ctx context.Context, info gvrInfo) cache.ResourceEventHandler {
-	return &resourceEventHandler{
-		ctx:  ctx,
-		info: info,
-		setVertex: func(vid VertexID, vd VertexData, arcs arcSet[VertexID, ArcType, ArcData]) {
-			g.graphMu.Lock()
-			defer g.graphMu.Unlock()
-			g.opts.Graph.SetVertex(vid, vd, arcs)
-		},
-		deleteVertex: func(vid VertexID) {
-			g.graphMu.Lock()
-			defer g.graphMu.Unlock()
-			g.opts.Graph.DeleteVertex(vid)
-		},
-		gk2info: func(gk schema.GroupKind) gvrInfoLite {
-			return g.gvrInfos.Load().gk2info[gk]
-		},
-		emitError: func(err Error) {
-			select {
-			case <-ctx.Done():
-			case g.errCh <- err:
-			}
-		},
-		emitWarning: func(warn Warning) {
-			select {
-			case <-ctx.Done():
-			case g.warnCh <- warn:
-			}
-		},
 	}
 }
 
@@ -323,7 +378,7 @@ func (g *WatchGraph) handleNamespaceAdd(ctx context.Context, ns string) {
 	g.opts.Log.Debug("Watch namespace", logz.K8sObjectName(ns))
 	g.selectedNS[ns] = struct{}{}
 
-	for _, info := range g.gvrInfos.Load().infos {
+	for _, info := range g.gvrInfos.infos {
 		if !info.namespaced {
 			continue
 		}
