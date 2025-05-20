@@ -2,7 +2,7 @@ load("@bazel_tools//tools/build_defs/repo:cache.bzl", "DEFAULT_CANONICAL_ID_ENV"
 load("@bazel_tools//tools/build_defs/repo:utils.bzl", "update_attrs")
 
 _FETCH_BUILD_BAZEL = """
-load("@rules_proto//proto:defs.bzl", "proto_library")
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
 
 proto_library(
     name = "proto",
