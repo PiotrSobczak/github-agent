@@ -333,13 +333,14 @@ var File_pkg_entity_entity_proto protoreflect.FileDescriptor
 
 const file_pkg_entity_entity_proto_rawDesc = "" +
 	"\n" +
-	"\x17pkg/entity/entity.proto\x12\x13gitlab.agent.entity\x1a\x1bbuf/validate/validate.proto\"\xf6\x03\n" +
+	"\x17pkg/entity/entity.proto\x12\x13gitlab.agent.entity\x1a\x1bbuf/validate/validate.proto\"\xfa\x03\n" +
 	"\tAgentMeta\x12!\n" +
 	"\aversion\x18\x01 \x01(\tB\a\xbaH\x04r\x02(2R\aversion\x12(\n" +
 	"\tcommit_id\x18\x02 \x01(\tB\n" +
-	"\xbaH\x05r\x03(\xff\x01\x18\x01R\tcommit_id\x12-\n" +
-	"\rpod_namespace\x18\x03 \x01(\tB\a\xbaH\x04r\x02(?R\rpod_namespace\x12$\n" +
-	"\bpod_name\x18\x04 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\bpod_name\x12V\n" +
+	"\xbaH\x05r\x03(\xff\x01\x18\x01R\tcommit_id\x12/\n" +
+	"\rpod_namespace\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01(?R\rpod_namespace\x12&\n" +
+	"\bpod_name\x18\x04 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01(\xff\x01R\bpod_name\x12V\n" +
 	"\x12kubernetes_version\x18\x05 \x01(\v2&.gitlab.agent.entity.KubernetesVersionR\x12kubernetes_version\x12\"\n" +
 	"\agit_ref\x18\x06 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\agit_ref\x12\x83\x01\n" +
 	"\x14extra_telemetry_data\x18\a \x03(\v26.gitlab.agent.entity.AgentMeta.ExtraTelemetryDataEntryB\x17\xbaH\x14\x9a\x01\x11\x10\b\"\x06r\x04\x10\x03\x18@*\x05r\x03\x18\xff\x01R\x14extra_telemetry_data\x1aE\n" +
