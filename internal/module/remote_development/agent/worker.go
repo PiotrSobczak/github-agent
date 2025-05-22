@@ -2,19 +2,12 @@ package agent
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"log/slog"
-	"net/http"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
-	corev1 "k8s.io/api/core/v1"
 )
 
 // worker is responsible for coordinating and executing full and
@@ -22,6 +15,7 @@ import (
 type worker struct {
 	log                                  *slog.Logger
 	api                                  modagent.API
+	prerequisites                        WorkspacePrerequisites
 	partialReconciliationTimer           *time.Timer
 	fullReconciliationTimer              *time.Timer
 	currentFullReconciliationInterval    time.Duration
@@ -74,16 +68,6 @@ func (w *worker) Run(ctx context.Context) error {
 				activeReconciler.Stop()
 			}
 
-			prerequisites, err := w.getWorkspacePrerequisitesFromRailsAPI(ctx, w.log, w.api)
-			if err != nil {
-				return err
-			}
-
-			namespace := corev1.NamespaceAll
-			if prerequisites.SharedNamespace != "" {
-				namespace = prerequisites.SharedNamespace
-			}
-
 			// Full reconciliation could have been alternatively implemented by re-using a reconciler vs
 			// the current approach of destroying the existing reconciler and creating a new one
 			// This has been done for the following reasons
@@ -97,7 +81,7 @@ func (w *worker) Run(ctx context.Context) error {
 			//		mishandling of internal state, for example memory leaks that may occur due to bugs in
 			//		reconciliation logic. The current approach will be able to deal with these as the core logic
 			// 		requires teardown of the active reconciler and creation of a new one
-			activeReconciler, err = w.reconcilerFactory(ctx, namespace)
+			activeReconciler, err = w.reconcilerFactory(ctx, w.prerequisites.SharedNamespace)
 			if err != nil {
 				return err
 			}
@@ -141,39 +125,6 @@ func (w *worker) Run(ctx context.Context) error {
 			w.log.Debug("finishing partial reconciliation", logz.FullReconciliationInterval(w.currentFullReconciliationInterval), logz.PartialReconciliationInterval(w.currentPartialReconciliationInterval))
 		}
 	}
-}
-
-func (*worker) getWorkspacePrerequisitesFromRailsAPI(ctx context.Context, log *slog.Logger, api modagent.API) (responsePayload *WorkspacePrerequisites, err error) {
-	resp, err := api.MakeGitLabRequest(ctx, "/prerequisites", modagent.WithRequestMethod(http.MethodGet))
-	if err != nil {
-		return nil, fmt.Errorf("error making api request: %w", err)
-	}
-	defer errz.SafeClose(resp.Body, &err)
-	log.Debug("Made request to the Rails API for prerequisites",
-		logz.StatusCode(resp.StatusCode),
-		logz.RequestID(resp.Header.Get(httpz.RequestIDHeader)),
-	)
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
-	}
-
-	var bodyLen int
-	err = ioz.ReadAllFunc(resp.Body, func(body []byte) error {
-		bodyLen = len(body)
-		responsePayload = &WorkspacePrerequisites{SharedNamespace: ""}
-		return json.Unmarshal(body, responsePayload)
-	})
-	if err != nil {
-		return nil, fmt.Errorf("response body: %w", err)
-	}
-
-	log.Debug(
-		"Read body from the Rails API",
-		logz.PayloadSizeInBytes(bodyLen),
-		logz.WorkspaceNamespace(responsePayload.SharedNamespace),
-	)
-	return
 }
 
 func (w *worker) setFullReconciliationInterval(newFullReconciliationInterval time.Duration) bool {

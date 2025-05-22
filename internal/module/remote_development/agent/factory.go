@@ -28,7 +28,8 @@ const (
 	backoffFactor = 2.0
 	jitter        = 5.0
 
-	informerResyncDuration = 5 * time.Minute
+	informerResyncDuration       = 5 * time.Minute
+	prerequisitesPollingInterval = 1 * time.Hour
 )
 
 var (
@@ -95,6 +96,13 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 	return &module{
 		log: config.Log,
 		api: config.API,
+		prerequisitesPollCfg: retry.NewPollConfigFactory(prerequisitesPollingInterval, retry.NewExponentialBackoffFactory(
+			initBackoff,
+			prerequisitesPollingInterval*2,
+			resetDuration,
+			backoffFactor,
+			jitter,
+		)),
 		reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 			agentID, err := config.API.GetAgentID(ctx)
 			if err != nil {
