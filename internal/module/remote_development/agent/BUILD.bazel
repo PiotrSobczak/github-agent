@@ -76,6 +76,7 @@ go_custom_test(
         "//internal/api",
         "//internal/module/modagent",
         "//internal/module/remote_development/agent/util",
+        "//internal/tool/retry",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",

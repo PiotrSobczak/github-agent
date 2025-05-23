@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -57,13 +58,16 @@ func TestConfigChange(t *testing.T) {
 				{
 					RemoteDevelopment: &agentcfg.RemoteDevelopmentCF{
 						Enabled: true,
-						DnsZone: "one",
+					},
+				},
+				{
+					RemoteDevelopment: &agentcfg.RemoteDevelopmentCF{
+						Enabled: false,
 					},
 				},
 				{
 					RemoteDevelopment: &agentcfg.RemoteDevelopmentCF{
 						Enabled: true,
-						DnsZone: "two",
 					},
 				},
 			},
@@ -75,13 +79,11 @@ func TestConfigChange(t *testing.T) {
 				{
 					RemoteDevelopment: &agentcfg.RemoteDevelopmentCF{
 						Enabled: true,
-						DnsZone: "one",
 					},
 				},
 				{
 					RemoteDevelopment: &agentcfg.RemoteDevelopmentCF{
 						Enabled: true,
-						DnsZone: "one",
 					},
 				},
 			},
@@ -99,6 +101,13 @@ func TestConfigChange(t *testing.T) {
 			mod := module{
 				log: testlogger.New(t),
 				api: newMockAPI(t),
+				prerequisitesPollCfg: retry.NewPollConfigFactory(defaultFullReconciliationInterval, retry.NewExponentialBackoffFactory(
+					initBackoff,
+					defaultFullReconciliationInterval*2,
+					resetDuration,
+					backoffFactor,
+					jitter,
+				)),
 				reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
 					return mock, nil
 				},
