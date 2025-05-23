@@ -68,7 +68,10 @@ func (g *worker) processObject(ctx context.Context, vid VertexID) (bool /*succes
 	var emptyInfo gvrInfo
 	if info == emptyInfo {
 		g.graph.DeleteVertex(vid)
-		return true, nil
+		// This shouldn't happen normally. Maybe we have outdated discovery info?
+		g.onWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
+		// Reschedule since it's an unknown resource that might be known at some point.
+		return false, nil
 	}
 	add := true
 	if info.object.ObjectSelectorExpression != nil {
