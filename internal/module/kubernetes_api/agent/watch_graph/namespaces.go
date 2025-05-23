@@ -36,7 +36,7 @@ type wgNamespaces struct {
 }
 
 func (n *wgNamespaces) Run(ctx context.Context) {
-	if len(n.namespaces.Names) > 0 {
+	if n.namespaces.Names.Len() > 0 {
 		n.pollNamespaces(ctx)
 	} else {
 		n.watchNamespaces(ctx)
@@ -64,7 +64,7 @@ func (n *wgNamespaces) pollNamespaces(ctx context.Context) {
 
 func (n *wgNamespaces) doPollNamespaces(ctx context.Context, sent sets.Set[string]) {
 	nsClient := n.client.Resource(nsGVR)
-	for _, ns := range n.namespaces.Names {
+	for ns := range n.namespaces.Names {
 		res, err := nsClient.Get(ctx, ns, metav1.GetOptions{})
 		switch {
 		case err == nil:

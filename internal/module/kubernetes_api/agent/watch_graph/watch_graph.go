@@ -98,7 +98,7 @@ type QueryExclude struct {
 }
 
 type Namespaces struct {
-	Names                    []string
+	Names                    sets.Set[string]
 	LabelSelector            string
 	FieldSelector            string
 	ObjectSelectorExpression cel.Program // can be nil
@@ -106,7 +106,7 @@ type Namespaces struct {
 
 // All checks if all namespaces should be watched.
 func (n *Namespaces) All() bool {
-	return len(n.Names) == 0 && n.LabelSelector == "" && n.ObjectSelectorExpression == nil
+	return n.Names.Len() == 0 && n.LabelSelector == "" && n.ObjectSelectorExpression == nil
 }
 
 type selectedGVR struct {
