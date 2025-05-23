@@ -13,7 +13,7 @@ import (
 type worker struct {
 	graph     *ObjectGraph[VertexID, ArcType, VertexData, ArcData]
 	workqueue workqueue.TypedRateLimitingInterface[VertexID]
-	id2object func(VertexID) *unstructured.Unstructured
+	id2object func(VertexID) (*unstructured.Unstructured, *Error)
 	gvr2info  func(schema.GroupVersionResource) gvrInfo
 	gk2info   func(schema.GroupKind) gvrInfoLite
 	onError   func(Error)
@@ -56,7 +56,10 @@ func (g *worker) processItemInWorkqueue(ctx context.Context, key VertexID) {
 }
 
 func (g *worker) processObject(ctx context.Context, vid VertexID) (bool /*success*/, *Error) {
-	obj := g.id2object(vid)
+	obj, err := g.id2object(vid)
+	if err != nil {
+		return false, err
+	}
 	if obj == nil {
 		g.graph.DeleteVertex(vid)
 		return true, nil

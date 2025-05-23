@@ -3,6 +3,7 @@ package watch_graph //nolint:stylecheck
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync"
 
@@ -267,7 +268,7 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	}
 }
 
-func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
+func (g *WatchGraph) id2object(vid VertexID) (*unstructured.Unstructured, *Error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -277,7 +278,7 @@ func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
 	}
 	s, ok := g.selectedGVRs[vid.GVR][nsToLookup]
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	// Informers use cache.DeletionHandlingMetaNamespaceKeyFunc which uses cache.ObjectName{}.String() to construct
 	// key. So we do the same here.
@@ -287,10 +288,16 @@ func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
 	}
 	key := on.String()
 	obj, exists, err := s.inf.GetStore().GetByKey(key)
-	if err != nil || !exists {
-		return nil
+	if err != nil {
+		return nil, &Error{
+			Message: fmt.Sprintf("error getting object by key %s from informer: %v", key, err),
+			Code:    InternalError,
+		}
 	}
-	return obj.(*unstructured.Unstructured)
+	if !exists {
+		return nil, nil
+	}
+	return obj.(*unstructured.Unstructured), nil
 }
 
 // gvr2info returns an empty object if info was not found.
