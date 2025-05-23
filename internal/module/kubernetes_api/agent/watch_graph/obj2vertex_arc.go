@@ -1,9 +1,6 @@
 package watch_graph //nolint:stylecheck
 
 import (
-	"fmt"
-
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -90,38 +87,20 @@ func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string,
 }
 
 func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcData ArcData, arcType ArcType) {
-	gk := schema.GroupKind{Group: group, Kind: kind}
-	info := vx.gk2info(gk)
-	var emptyInfo gvrInfoLite
-	if info == emptyInfo {
-		vx.appendObjectProcessingWarning(fmt.Sprintf("unknown object group/kind: %s", gk))
-		return
-	}
-	if info.gvr.Version == "" {
-		return // ignoring this arc since that GVR was not selected
-	}
-	ns := metav1.NamespaceNone
-	if info.namespaced { // if it's a ref to a namespaced object
-		if namespaceOverride != "" {
-			ns = namespaceOverride
-		} else {
-			ns = vx.ns // then use the namespace of the object (presume same namespace).
-		}
-	}
-	arc2id := ArcToID[VertexID, ArcType]{
-		To: VertexID{
-			GVR:       info.gvr,
-			Namespace: ns,
-			Name:      name,
+	arc2id := ArcToID[vertexGKID, ArcType]{
+		To: vertexGKID{
+			GK:                schema.GroupKind{Group: group, Kind: kind},
+			NamespaceOverride: namespaceOverride,
+			Name:              name,
 		},
 		ArcType: arcType,
 	}
 	vx.setArc(arc2id, arcData)
 }
 
-func (vx *wgObject2vertex) setArc(arc2id ArcToID[VertexID, ArcType], arcData ArcData) {
+func (vx *wgObject2vertex) setArc(arc2id ArcToID[vertexGKID, ArcType], arcData ArcData) {
 	if vx.arcSet == nil { // allocate the map lazily, only when needed.
-		vx.arcSet = make(arcSet[VertexID, ArcType, ArcData])
+		vx.arcSet = make(arcSet[vertexGKID, ArcType, ArcData])
 	}
 	vx.arcSet[arc2id] = arcData
 }

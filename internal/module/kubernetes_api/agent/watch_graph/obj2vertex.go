@@ -64,20 +64,26 @@ var (
 	resourceClaimTemplateV1Beta1GVK = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaimTemplate")
 )
 
+type vertexGKID struct {
+	GK schema.GroupKind
+	// The namespace to use if object is namespaced and the source object's namespace should not be used.
+	NamespaceOverride string
+	Name              string
+}
+
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
 // Instances are not reusable.
 type wgObject2vertex struct {
-	info    gvrInfo
-	gk2info func(schema.GroupKind) gvrInfoLite // returns an empty struct if mapping was not found
+	info gvrInfo
 
 	// Fields below accumulate results for Get().
 	ns       string // empty or namespace of the object
 	name     string // name of the object
-	arcSet   arcSet[VertexID, ArcType, ArcData]
+	arcSet   arcSet[vertexGKID, ArcType, ArcData]
 	warnings []Warning
 }
 
-func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, arcSet[VertexID, ArcType, ArcData], []Warning, *Error) {
+func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, arcSet[vertexGKID, ArcType, ArcData], []Warning, *Error) {
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
 	vd, err := vx.object2vertexData(obj)
