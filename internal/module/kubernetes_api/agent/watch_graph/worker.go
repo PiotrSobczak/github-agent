@@ -17,8 +17,10 @@ type worker struct {
 	id2object func(VertexID) (*unstructured.Unstructured, *Error)
 	gvr2info  func(schema.GroupVersionResource) gvrInfo
 	gk2info   func(schema.GroupKind) gvrInfoLite // returns an empty struct if mapping was not found
-	onError   func(Error)
-	onWarning func(Warning)
+	// isFilteredOutNamespace checks if a namespace was explicitly filtered out and will not be selected.
+	isFilteredOutNamespace func(string) bool
+	onError                func(Error)
+	onWarning              func(Warning)
 }
 
 func (g *worker) run(ctx context.Context) {
@@ -136,6 +138,11 @@ func (g *worker) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType, Ar
 					continue
 				}
 				ns = vid.Namespace // then use the namespace of the object (presume same namespace).
+			}
+			filteredOut := g.isFilteredOutNamespace(ns)
+			if filteredOut {
+				// The caller is not interested in this namespace, skip the arc.
+				continue
 			}
 		}
 		newArc2id := ArcToID[VertexID, ArcType]{

@@ -109,6 +109,10 @@ func (n *Namespaces) All() bool {
 	return n.Names.Len() == 0 && n.LabelSelector == "" && n.ObjectSelectorExpression == nil
 }
 
+func (n *Namespaces) isFixedList() bool {
+	return n.Names.Len() > 0
+}
+
 type selectedGVR struct {
 	inf  cache.SharedIndexInformer
 	stop context.CancelFunc
@@ -152,9 +156,10 @@ type WatchGraph struct {
 
 	// Fields below are protected with the mutex.
 
-	mu           sync.Mutex
-	selectedGVRs map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
-	gvrInfos     gvrInfos
+	mu            sync.Mutex
+	filteredOutNs sets.Set[string]
+	selectedGVRs  map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
+	gvrInfos      gvrInfos
 }
 
 func New(opts Opts) *WatchGraph {
@@ -167,8 +172,9 @@ func New(opts Opts) *WatchGraph {
 				Name: "WatchGraph",
 			},
 		),
-		selectedNS:   sets.Set[string]{},
-		selectedGVRs: map[schema.GroupVersionResource]map[string]selectedGVR{},
+		selectedNS:    sets.Set[string]{},
+		filteredOutNs: sets.Set[string]{},
+		selectedGVRs:  map[schema.GroupVersionResource]map[string]selectedGVR{},
 	}
 }
 
@@ -194,30 +200,50 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			fieldz.Attributes(warn.Attributes))
 		g.opts.OnWarning(warn)
 	}
+	isFilteredOutNamespace := func(ns string) bool {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		return g.filteredOutNs.Has(ns)
+	}
 	if !g.allNS {
 		nsAddCh = make(chan string)
 		nsDelCh = make(chan string)
-		g.wg.Start(func() {
-			wgn := wgNamespaces{
-				namespaces: g.opts.Namespaces,
-				client:     g.opts.Client,
-				onNsAdd: func(ns string) {
-					select {
-					case <-done:
-					case nsAddCh <- ns:
-					}
-				},
-				onNsDel: func(ns string) {
-					select {
-					case <-done:
-					case nsDelCh <- ns:
-					}
-				},
-				onError: onError,
-				onWarn:  onWarn,
+		wgn := wgNamespaces{
+			namespaces: g.opts.Namespaces,
+			client:     g.opts.Client,
+			onNsAdd: func(ns string) {
+				g.mu.Lock()
+				g.filteredOutNs.Delete(ns)
+				g.mu.Unlock()
+				select {
+				case <-done:
+				case nsAddCh <- ns:
+				}
+			},
+			onNsDel: func(ns string) {
+				select {
+				case <-done:
+				case nsDelCh <- ns:
+				}
+			},
+			onFilterOut: func(ns string) {
+				g.mu.Lock()
+				defer g.mu.Unlock()
+				g.filteredOutNs.Insert(ns)
+			},
+			onError: onError,
+			onWarn:  onWarn,
+		}
+		g.wg.StartWithContext(ctx, wgn.Run)
+		if g.opts.Namespaces.isFixedList() { // do we have an explicit list?
+			isFilteredOutNamespaceCheckSet := isFilteredOutNamespace
+			isFilteredOutNamespace = func(ns string) bool {
+				if !g.opts.Namespaces.Names.Has(ns) { // Not in the select list
+					return true
+				}
+				return isFilteredOutNamespaceCheckSet(ns)
 			}
-			wgn.Run(ctx)
-		})
+		}
 	}
 
 	g.wg.Start(func() {
@@ -238,13 +264,14 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	})
 
 	w := worker{
-		graph:     g.opts.Graph,
-		workqueue: g.workqueue,
-		id2object: g.id2object,
-		gvr2info:  g.gvr2info,
-		gk2info:   g.gk2info,
-		onError:   onError,
-		onWarning: onWarn,
+		graph:                  g.opts.Graph,
+		workqueue:              g.workqueue,
+		id2object:              g.id2object,
+		gvr2info:               g.gvr2info,
+		gk2info:                g.gk2info,
+		isFilteredOutNamespace: isFilteredOutNamespace,
+		onError:                onError,
+		onWarning:              onWarn,
 	}
 
 	initialDiscoveryDone := false
