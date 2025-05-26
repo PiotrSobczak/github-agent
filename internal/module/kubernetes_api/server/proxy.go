@@ -176,13 +176,14 @@ type kubernetesAPIProxy struct {
 	serverVersion              version.Version
 	serverVia                  string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
-	urlPathPrefix       string
-	listenerGracePeriod time.Duration
-	shutdownGracePeriod time.Duration
-	gitlabReleasesList  []string
-	httpServerTracing   bool
-	graphAPIEnabled     bool
-	webSocketToken      *webSocketToken
+	urlPathPrefix             string
+	listenerGracePeriod       time.Duration
+	shutdownGracePeriod       time.Duration
+	gitlabReleasesList        []string
+	httpServerTracing         bool
+	graphAPIEnabled           bool
+	webSocketToken            *webSocketToken
+	logResponseHeadersEnabled bool
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -663,6 +664,12 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	inbound[httpz.XContentTypeOptionsHeader] = []string{xContentTypeOptionsNoSniff}
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
+
+	if p.logResponseHeadersEnabled {
+		attrs := logz.ResponseHeaders(inbound)
+		attrs = append(attrs, logz.IsResponseHeaders())
+		p.log.Info("Merged proxied response headers", attrs...)
+	}
 }
 
 func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound http.Header) {

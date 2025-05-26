@@ -141,6 +141,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 
 	graphAPIEnabled := isFeatureFlagEnabled(kubernetes_api.GraphAPIFeatureFlagEnvVarName)
+	logResponseHeadersEnabled := isFeatureFlagEnabled(kubernetes_api.LogResponseHeadersFeatureFlagEnvVarName)
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -218,6 +219,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			httpServerTracing:          config.HTTPServerTracing,
 			graphAPIEnabled:            graphAPIEnabled,
 			webSocketToken:             wst,
+			logResponseHeadersEnabled:  logResponseHeadersEnabled,
 		},
 		listener: listener,
 	}
