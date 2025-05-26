@@ -28,15 +28,15 @@ var (
 )
 
 type wgNamespaces struct {
-	namespaces       Namespaces
-	client           dynamic.Interface
-	onNsAdd, onNsDel func(string)
-	onError          func(Error)
-	onWarn           func(Warning)
+	namespaces                    Namespaces
+	client                        dynamic.Interface
+	onNsAdd, onNsDel, onFilterOut func(string)
+	onError                       func(Error)
+	onWarn                        func(Warning)
 }
 
 func (n *wgNamespaces) Run(ctx context.Context) {
-	if len(n.namespaces.Names) > 0 {
+	if n.namespaces.isFixedList() {
 		n.pollNamespaces(ctx)
 	} else {
 		n.watchNamespaces(ctx)
@@ -64,7 +64,7 @@ func (n *wgNamespaces) pollNamespaces(ctx context.Context) {
 
 func (n *wgNamespaces) doPollNamespaces(ctx context.Context, sent sets.Set[string]) {
 	nsClient := n.client.Resource(nsGVR)
-	for _, ns := range n.namespaces.Names {
+	for ns := range n.namespaces.Names {
 		res, err := nsClient.Get(ctx, ns, metav1.GetOptions{})
 		switch {
 		case err == nil:
@@ -138,19 +138,24 @@ func (n *wgNamespaces) maybeSendNs(ctx context.Context, sent sets.Set[string], n
 	}
 
 	name := ns.GetName()
-	has := sent.Has(name)
 
-	switch {
-	case selectedByExpression && !has: // want but don't have yet - add
-		sent.Insert(name)
-		n.onNsAdd(name)
-	case !selectedByExpression && has: // don't want but have already - remove
-		sent.Delete(name)
-		n.onNsDel(name)
+	if selectedByExpression {
+		n.maybeSendAddNs(sent, name)
+	} else {
+		n.maybeSendDeleteNs(sent, name)
 	}
 }
 
+func (n *wgNamespaces) maybeSendAddNs(sent sets.Set[string], name string) {
+	if sent.Has(name) {
+		return // we've sent this namespace already
+	}
+	sent.Insert(name)
+	n.onNsAdd(name)
+}
+
 func (n *wgNamespaces) maybeSendDeleteNs(sent sets.Set[string], name string) {
+	n.onFilterOut(name) // ensure we have it in the filtered out list
 	if !sent.Has(name) {
 		return // we never sent this namespace, no need to send del message
 	}

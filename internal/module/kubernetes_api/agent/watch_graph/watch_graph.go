@@ -3,6 +3,7 @@ package watch_graph //nolint:stylecheck
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync"
 
@@ -97,7 +98,7 @@ type QueryExclude struct {
 }
 
 type Namespaces struct {
-	Names                    []string
+	Names                    sets.Set[string]
 	LabelSelector            string
 	FieldSelector            string
 	ObjectSelectorExpression cel.Program // can be nil
@@ -105,7 +106,11 @@ type Namespaces struct {
 
 // All checks if all namespaces should be watched.
 func (n *Namespaces) All() bool {
-	return len(n.Names) == 0 && n.LabelSelector == "" && n.ObjectSelectorExpression == nil
+	return n.Names.Len() == 0 && n.LabelSelector == "" && n.ObjectSelectorExpression == nil
+}
+
+func (n *Namespaces) isFixedList() bool {
+	return n.Names.Len() > 0
 }
 
 type selectedGVR struct {
@@ -151,9 +156,10 @@ type WatchGraph struct {
 
 	// Fields below are protected with the mutex.
 
-	mu           sync.Mutex
-	selectedGVRs map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
-	gvrInfos     gvrInfos
+	mu            sync.Mutex
+	filteredOutNs sets.Set[string]
+	selectedGVRs  map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
+	gvrInfos      gvrInfos
 }
 
 func New(opts Opts) *WatchGraph {
@@ -166,8 +172,9 @@ func New(opts Opts) *WatchGraph {
 				Name: "WatchGraph",
 			},
 		),
-		selectedNS:   sets.Set[string]{},
-		selectedGVRs: map[schema.GroupVersionResource]map[string]selectedGVR{},
+		selectedNS:    sets.Set[string]{},
+		filteredOutNs: sets.Set[string]{},
+		selectedGVRs:  map[schema.GroupVersionResource]map[string]selectedGVR{},
 	}
 }
 
@@ -193,30 +200,50 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 			fieldz.Attributes(warn.Attributes))
 		g.opts.OnWarning(warn)
 	}
+	isFilteredOutNamespace := func(ns string) bool {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		return g.filteredOutNs.Has(ns)
+	}
 	if !g.allNS {
 		nsAddCh = make(chan string)
 		nsDelCh = make(chan string)
-		g.wg.Start(func() {
-			wgn := wgNamespaces{
-				namespaces: g.opts.Namespaces,
-				client:     g.opts.Client,
-				onNsAdd: func(ns string) {
-					select {
-					case <-done:
-					case nsAddCh <- ns:
-					}
-				},
-				onNsDel: func(ns string) {
-					select {
-					case <-done:
-					case nsDelCh <- ns:
-					}
-				},
-				onError: onError,
-				onWarn:  onWarn,
+		wgn := wgNamespaces{
+			namespaces: g.opts.Namespaces,
+			client:     g.opts.Client,
+			onNsAdd: func(ns string) {
+				g.mu.Lock()
+				g.filteredOutNs.Delete(ns)
+				g.mu.Unlock()
+				select {
+				case <-done:
+				case nsAddCh <- ns:
+				}
+			},
+			onNsDel: func(ns string) {
+				select {
+				case <-done:
+				case nsDelCh <- ns:
+				}
+			},
+			onFilterOut: func(ns string) {
+				g.mu.Lock()
+				defer g.mu.Unlock()
+				g.filteredOutNs.Insert(ns)
+			},
+			onError: onError,
+			onWarn:  onWarn,
+		}
+		g.wg.StartWithContext(ctx, wgn.Run)
+		if g.opts.Namespaces.isFixedList() { // do we have an explicit list?
+			isFilteredOutNamespaceCheckSet := isFilteredOutNamespace
+			isFilteredOutNamespace = func(ns string) bool {
+				if !g.opts.Namespaces.Names.Has(ns) { // Not in the select list
+					return true
+				}
+				return isFilteredOutNamespaceCheckSet(ns)
 			}
-			wgn.Run(ctx)
-		})
+		}
 	}
 
 	g.wg.Start(func() {
@@ -237,13 +264,14 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	})
 
 	w := worker{
-		graph:     g.opts.Graph,
-		workqueue: g.workqueue,
-		id2object: g.id2object,
-		gvr2info:  g.gvr2info,
-		gk2info:   g.gk2info,
-		onError:   onError,
-		onWarning: onWarn,
+		graph:                  g.opts.Graph,
+		workqueue:              g.workqueue,
+		id2object:              g.id2object,
+		gvr2info:               g.gvr2info,
+		gk2info:                g.gk2info,
+		isFilteredOutNamespace: isFilteredOutNamespace,
+		onError:                onError,
+		onWarning:              onWarn,
 	}
 
 	initialDiscoveryDone := false
@@ -267,7 +295,7 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 	}
 }
 
-func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
+func (g *WatchGraph) id2object(vid VertexID) (*unstructured.Unstructured, *Error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -277,7 +305,7 @@ func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
 	}
 	s, ok := g.selectedGVRs[vid.GVR][nsToLookup]
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	// Informers use cache.DeletionHandlingMetaNamespaceKeyFunc which uses cache.ObjectName{}.String() to construct
 	// key. So we do the same here.
@@ -287,10 +315,16 @@ func (g *WatchGraph) id2object(vid VertexID) *unstructured.Unstructured {
 	}
 	key := on.String()
 	obj, exists, err := s.inf.GetStore().GetByKey(key)
-	if err != nil || !exists {
-		return nil
+	if err != nil {
+		return nil, &Error{
+			Message: fmt.Sprintf("error getting object by key %s from informer: %v", key, err),
+			Code:    InternalError,
+		}
 	}
-	return obj.(*unstructured.Unstructured)
+	if !exists {
+		return nil, nil
+	}
+	return obj.(*unstructured.Unstructured), nil
 }
 
 // gvr2info returns an empty object if info was not found.

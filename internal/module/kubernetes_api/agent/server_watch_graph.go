@@ -17,6 +17,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/dynamic"
@@ -267,7 +268,7 @@ func (s *server) watchGraphConstructNamespaces(rns *rpc.Namespaces) (watch_graph
 	}
 
 	return watch_graph.Namespaces{
-		Names:                    rns.Names,
+		Names:                    sets.New(rns.Names...),
 		LabelSelector:            rns.LabelSelector,
 		FieldSelector:            rns.FieldSelector,
 		ObjectSelectorExpression: program,
