@@ -22,7 +22,10 @@ go_library(
 
 go_custom_test(
     name = "logz_test",
-    srcs = ["helpers_test.go"],
+    srcs = [
+        "helpers_test.go",
+        "logz_test.go",
+    ],
     embed = [":logz"],
     deps = ["@com_github_stretchr_testify//assert"],
 )

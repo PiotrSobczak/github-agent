@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/http"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
@@ -16,6 +17,13 @@ import (
 	"google.golang.org/protobuf/proto"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
+)
+
+const (
+	// maxResponseHeaders defines the maximum number of response headers to log.
+	maxResponseHeaders = 20
+	// responseHeaderFieldPrefix defines a prefix for all header keys when logging arbitrary headers
+	responseHeaderFieldPrefix = "header_"
 )
 
 func NetAddressFromAddr(addr net.Addr) slog.Attr {
@@ -286,4 +294,20 @@ func NumberOfEventHandlers(n int) slog.Attr {
 
 func IsScriptPrint() slog.Attr {
 	return slog.Bool("is_script_print", true)
+}
+
+func IsResponseHeaders() slog.Attr {
+	return slog.Bool("is_response_headers", true)
+}
+
+func ResponseHeaders(h http.Header) []any {
+	as := make([]any, 0, min(len(h), maxResponseHeaders))
+	for k, v := range h {
+		if len(as) >= maxResponseHeaders {
+			break
+		}
+
+		as = append(as, slog.Any(fmt.Sprintf("%s%s", responseHeaderFieldPrefix, k), v))
+	}
+	return as
 }
