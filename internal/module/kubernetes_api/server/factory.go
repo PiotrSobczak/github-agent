@@ -7,7 +7,6 @@ import (
 	"encoding/binary"
 	"net"
 	"os"
-	"slices"
 
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
@@ -140,7 +139,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	graphAPIEnabled := isFeatureFlagEnabled(kubernetes_api.GraphAPIFeatureFlagEnvVarName)
 	logResponseHeadersEnabled := isFeatureFlagEnabled(kubernetes_api.LogResponseHeadersFeatureFlagEnvVarName)
 	m := &module{
 		log: config.Log,
@@ -217,20 +215,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			shutdownGracePeriod:        listenCfg.ShutdownGracePeriod.AsDuration(),
 			gitlabReleasesList:         config.GitLabReleasesList,
 			httpServerTracing:          config.HTTPServerTracing,
-			graphAPIEnabled:            graphAPIEnabled,
 			webSocketToken:             wst,
 			logResponseHeadersEnabled:  logResponseHeadersEnabled,
 		},
 		listener: listener,
 	}
-	sd := rpc.KubernetesApi_ServiceDesc
-	if !graphAPIEnabled {
-		// Filter out the RPC from descriptor
-		sd.Streams = slices.DeleteFunc(slices.Clone(sd.Streams), func(streamDesc grpc.StreamDesc) bool {
-			return streamDesc.StreamName == "WatchGraph"
-		})
-	}
-	config.RegisterAgentAPI(&sd)
+	config.RegisterAgentAPI(&rpc.KubernetesApi_ServiceDesc)
 	return m, nil
 }
 
