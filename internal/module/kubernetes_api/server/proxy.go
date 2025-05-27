@@ -181,7 +181,6 @@ type kubernetesAPIProxy struct {
 	shutdownGracePeriod       time.Duration
 	gitlabReleasesList        []string
 	httpServerTracing         bool
-	graphAPIEnabled           bool
 	webSocketToken            *webSocketToken
 	logResponseHeadersEnabled bool
 }
@@ -333,11 +332,7 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	case watchAPIPath:
 		p.proxyAggregatedWatch(auxCtx, log, agentID, impConfig, w, r)
 	case graphAPIPath:
-		if p.graphAPIEnabled {
-			p.proxyGraphAPI(auxCtx, log, agentID, impConfig, w, r)
-			return
-		}
-		fallthrough
+		p.proxyGraphAPI(auxCtx, log, agentID, impConfig, w, r)
 	default:
 		abort := p.proxyRequest(log, agentID, impConfig, creds, w, r) //nolint:contextcheck
 		if abort {
