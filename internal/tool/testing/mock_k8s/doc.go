@@ -6,4 +6,3 @@ package mock_k8s
 //go:generate mockgen.sh -destination "dynamic.go" -package "mock_k8s" "k8s.io/client-go/dynamic" "Interface,NamespaceableResourceInterface,ResourceInterface"
 //go:generate mockgen.sh -destination "core_v1.go" -package "mock_k8s" "k8s.io/client-go/kubernetes/typed/core/v1" "CoreV1Interface,SecretInterface"
 //go:generate mockgen.sh -destination "workqueue.go" -package "mock_k8s" -mock_names "TypedRateLimitingInterface=MockRateLimitingWorkqueue" "k8s.io/client-go/util/workqueue" "TypedRateLimitingInterface"
-//go:generate mockgen.sh -destination "kubectl_cmd_util.go" -package "mock_k8s" "k8s.io/kubectl/pkg/cmd/util" "Factory"

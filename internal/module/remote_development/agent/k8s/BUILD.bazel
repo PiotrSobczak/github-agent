@@ -34,7 +34,6 @@ go_custom_test(
     srcs = ["client_test.go"],
     embed = [":k8s"],
     deps = [
-        "//internal/tool/testing/mock_k8s",
         "//internal/tool/testing/testlogger",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
@@ -42,8 +41,8 @@ go_custom_test(
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
         "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
         "@io_k8s_apimachinery//pkg/runtime",
+        "@io_k8s_kubectl//pkg/cmd/testing",
         "@io_k8s_sigs_cli_utils//pkg/common",
         "@io_k8s_sigs_cli_utils//pkg/inventory",
-        "@org_uber_go_mock//gomock",
     ],
 )
