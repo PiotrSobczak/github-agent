@@ -22,6 +22,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources"
 	managed_resources_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cryptoz"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
 	corev1 "k8s.io/api/core/v1"
@@ -75,8 +76,9 @@ type integrationSuite struct {
 	// kas->GitLab secret used to sign JWT tokens for authn.
 	gitLabAccessSecret []byte
 	// GitLab->kas secret used to sign JWT tokens for authn.
-	kasAPIServerSecret  []byte
-	kasPrivateAPISecret []byte
+	kasAPIServerSecret      []byte
+	kasPrivateAPISecret     []byte
+	kasWebsocketTokenSecret []byte
 	// Containers that were started during the test.
 	startedContainers []testcontainers.Container
 	cachedRESTMapper  func() meta.RESTMapper
@@ -156,16 +158,20 @@ func (s *integrationSuite) SetupTest() {
 	s.ctx, s.ctxCancel = context.WithTimeout(context.Background(), 5*time.Minute)
 	s.cachedRESTMapper = sync.OnceValue(s.freshRESTMapper)
 
-	s.gitLabAccessSecret = make([]byte, 32)
+	s.gitLabAccessSecret = make([]byte, cryptoz.HMACSHA256MaxKeySize)
 	_, err := rand.Read(s.gitLabAccessSecret)
 	s.Require().NoError(err)
 
-	s.kasAPIServerSecret = make([]byte, 64)
+	s.kasAPIServerSecret = make([]byte, cryptoz.HMACSHA256MaxKeySize)
 	_, err = rand.Read(s.kasAPIServerSecret)
 	s.Require().NoError(err)
 
-	s.kasPrivateAPISecret = make([]byte, 64)
+	s.kasPrivateAPISecret = make([]byte, cryptoz.HMACSHA256MaxKeySize)
 	_, err = rand.Read(s.kasPrivateAPISecret)
+	s.Require().NoError(err)
+
+	s.kasWebsocketTokenSecret = make([]byte, cryptoz.HMACSHA3_512MaxKeySize)
+	_, err = rand.Read(s.kasWebsocketTokenSecret)
 	s.Require().NoError(err)
 
 	s.ctrl = gomock.NewController(s.T())

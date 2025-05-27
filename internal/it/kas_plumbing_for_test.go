@@ -39,6 +39,7 @@ const (
 	kasGitLabAuthnSecretPath     = "/etc/kas/gitlab-authn-secret"
 	kasPrivateAPIAuthnSecretPath = "/etc/kas/private-api-authn-secret"
 	kasAPIAuthnSecretPath        = "/etc/kas/api-authn-secret"
+	kasWebsocketTokenSecretPath  = "/etc/kas/websocket-token-secret"
 
 	kasAgentServerPort = "8150"
 
@@ -111,6 +112,11 @@ func (s *integrationSuite) startKAS(opts kasOptions) *kasHolder {
 					ContainerFilePath: kasAPIAuthnSecretPath,
 					FileMode:          0o644,
 				},
+				{
+					Reader:            bytes.NewReader(base64.StdEncoding.AppendEncode(nil, s.kasWebsocketTokenSecret)),
+					ContainerFilePath: kasWebsocketTokenSecretPath,
+					FileMode:          0o644,
+				},
 			},
 			LogConsumerCfg: &testcontainers.LogConsumerConfig{
 				Consumers: []testcontainers.LogConsumer{
@@ -181,6 +187,7 @@ func (s *integrationSuite) baseKASConfig(gitLabSrv *httptest.Server) *kascfg.Con
 					Address:           ":8154",
 					ListenGracePeriod: listenGrace,
 				},
+				WebsocketTokenSecretFile: kasWebsocketTokenSecretPath,
 			},
 		},
 		Observability: &kascfg.ObservabilityCF{
