@@ -34,26 +34,31 @@ type wgDiscovery struct {
 	queries     []any // Elements are QueryInclude or QueryExclude
 	discoClient discovery.AggregatedDiscoveryInterface
 	onDiscovery func(gvrInfos)
-	onError     func(Error)
 	onWarn      func(Warning)
 }
 
-func (d *wgDiscovery) Run(ctx context.Context) {
-	d.doDiscovery(ctx)
+func (d *wgDiscovery) Run(ctx context.Context) *Error {
+	err := d.doDiscovery(ctx)
+	if err != nil {
+		return err
+	}
 	t := time.NewTicker(discoveryPollPeriod)
 	defer t.Stop()
 	done := ctx.Done()
 	for {
 		select {
 		case <-done:
-			return
+			return nil
 		case <-t.C:
-			d.doDiscovery(ctx)
+			err = d.doDiscovery(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 }
 
-func (d *wgDiscovery) doDiscovery(ctx context.Context) {
+func (d *wgDiscovery) doDiscovery(ctx context.Context) *Error {
 	partial := false
 	_, resources, err := discovery.ServerGroupsAndResources(d.discoClient)
 	switch err.(type) { //nolint:errorlint
@@ -69,18 +74,18 @@ func (d *wgDiscovery) doDiscovery(ctx context.Context) {
 			Type:    discoFailedWarnType,
 			Message: fmt.Sprintf("discovery failed: %v", err),
 		})
-		return
+		return nil
 	}
 
 	infos, gk2info, err := d.filterDiscoveredResources(ctx, resources)
 	if err != nil {
-		d.onError(Error{
+		return &Error{
 			Message: err.Error(),
 			Code:    InvalidArgument,
-		})
-		return
+		}
 	}
 	d.onDiscovery(gvrInfos{infos: infos, gk2info: gk2info, isPartial: partial})
+	return nil
 }
 
 // All returned errors are fatal errors.
