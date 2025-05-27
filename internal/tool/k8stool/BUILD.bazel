@@ -1,0 +1,9 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "k8stool",
+    srcs = ["wq_puller.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/k8stool",
+    visibility = ["//:__subpackages__"],
+    deps = ["@io_k8s_client_go//util/workqueue"],
+)
