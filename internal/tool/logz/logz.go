@@ -75,19 +75,18 @@ func TraceID(traceID trace.TraceID) slog.Attr {
 	return slog.String("trace_id", traceID.String())
 }
 
-// Use for any keys in Redis.
 func RedisKey(key []byte) slog.Attr {
 	return LazyValue("redis_key", func() slog.Value {
 		return slog.StringValue(base64.StdEncoding.EncodeToString(key))
 	})
 }
 
+// U64Count defines a counter field
 // Use for any integer counters.
 func U64Count(count uint64) slog.Attr {
 	return slog.Uint64("count", count)
 }
 
-// Use for any integer counters.
 func TokenLimit(limit uint64) slog.Attr {
 	return slog.Uint64("token_limit", limit)
 }
@@ -96,7 +95,7 @@ func RemovedHashKeys(n int) slog.Attr {
 	return slog.Int("removed_hash_keys", n)
 }
 
-// GitLab-kas or agentk module name.
+// ModuleName defines the field for logging either NGitLab-kas or agentk module name.
 func ModuleName(name string) slog.Attr {
 	return slog.String("mod_name", name)
 }

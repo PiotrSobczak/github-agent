@@ -51,6 +51,7 @@ func ErrorIs(expectedError error) gomock.Matcher {
 	}
 }
 
+// Cmp compares the given arguments
 // t may be nil
 func Cmp(t *testing.T, expected any, opts ...cmp.Option) gomock.Matcher {
 	validateProto(t, expected)
