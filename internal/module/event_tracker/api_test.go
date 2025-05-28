@@ -1,4 +1,4 @@
-package event_tracker //nolint:stylecheck
+package event_tracker //nolint:staticcheck
 
 import (
 	"fmt"

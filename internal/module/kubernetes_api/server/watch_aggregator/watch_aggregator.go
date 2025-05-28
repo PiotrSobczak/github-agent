@@ -1,4 +1,4 @@
-package watch_aggregator //nolint:stylecheck
+package watch_aggregator //nolint:staticcheck
 
 import (
 	"bytes"

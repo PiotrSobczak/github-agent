@@ -1,4 +1,4 @@
-package watch_graph //nolint:stylecheck
+package watch_graph //nolint:staticcheck
 
 import (
 	appsv1 "k8s.io/api/apps/v1"

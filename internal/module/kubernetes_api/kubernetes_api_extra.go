@@ -1,4 +1,4 @@
-package kubernetes_api //nolint:stylecheck
+package kubernetes_api //nolint:staticcheck
 
 func (x *ImpersonationConfig) GetExtraAsMap() map[string][]string {
 	extra := x.GetExtra() // nil-safe

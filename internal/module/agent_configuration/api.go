@@ -1,4 +1,4 @@
-package agent_configuration //nolint:stylecheck
+package agent_configuration //nolint:staticcheck
 
 import (
 	"fmt"

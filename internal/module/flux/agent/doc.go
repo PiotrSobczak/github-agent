@@ -16,6 +16,6 @@ import (
 //go:generate mockgen.sh -source "module.go" -destination "mock_module_for_test.go" -package "agent"
 
 // Workaround for https://github.com/uber-go/mock/issues/197.
-type GitLabFlux_ReconcileProjectsClient interface { //nolint:stylecheck
+type GitLabFlux_ReconcileProjectsClient interface { //nolint:staticcheck
 	grpc.ServerStreamingClient[rpc.ReconcileProjectsResponse]
 }
