@@ -7,7 +7,7 @@ require (
 	buf.build/go/protovalidate v0.12.0
 	cloud.google.com/go/profiler v0.4.2
 	github.com/MicahParks/jwkset v0.9.6
-	github.com/MicahParks/keyfunc/v3 v3.3.11
+	github.com/MicahParks/keyfunc/v3 v3.4.0
 	github.com/ash2k/stager v0.4.0
 	github.com/coder/websocket v1.8.13
 	github.com/docker/docker v28.1.1+incompatible
