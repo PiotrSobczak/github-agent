@@ -49,7 +49,7 @@ type Connection struct {
 }
 
 func (c *Connection) Run(attemptCtx, pollCtx context.Context) {
-	_ = retry.PollWithBackoff(pollCtx, c.PollConfig(), func(_ context.Context) (error, retry.AttemptResult) {
+	_ = retry.PollWithBackoff(pollCtx, c.PollConfig(), func(_ context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		err := c.attempt(attemptCtx)
 		if err != nil {
 			if grpctool.RequestCanceledOrTimedOut(err) {

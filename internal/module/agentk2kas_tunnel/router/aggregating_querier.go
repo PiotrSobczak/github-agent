@@ -151,7 +151,7 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollin
 	)
 	defer span.End()
 
-	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
+	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		kasURLs, err := q.delegate.KASURLsByAgentID(ctx, agentID)
 		if err != nil {
 			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentID() failed", err, fieldz.AgentID(agentID))

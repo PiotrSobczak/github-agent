@@ -57,7 +57,7 @@ func (m *module) prerequisitesPollingWorkerFactory(enabled bool) syncz.Worker {
 		wh := syncz.NewComparableWorkerHolder(m.workerFactory)
 		defer wh.StopAndWait()
 
-		_ = retry.PollWithBackoff(ctx, m.prerequisitesPollCfg(), func(ctx context.Context) (error, retry.AttemptResult) {
+		_ = retry.PollWithBackoff(ctx, m.prerequisitesPollCfg(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 			prerequisites, err := m.getWorkspacePrerequisitesFromRailsAPI(ctx)
 			if err != nil {
 				m.api.HandleProcessingError(ctx, m.log, "Error polling GitLab for prerequisites", err)

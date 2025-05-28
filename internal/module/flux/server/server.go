@@ -47,7 +47,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	var agentInfo *api.AgentInfo
 	var err error
 
-	err = rpcAPI.PollWithBackoff(s.pollCfgFactory(), func() (error, retry.AttemptResult) {
+	err = rpcAPI.PollWithBackoff(s.pollCfgFactory(), func() (error, retry.AttemptResult) { //nolint:staticcheck
 		agentInfo, err = rpcAPI.AgentInfo(ctx, log)
 		if err != nil {
 			if status.Code(err) == codes.Unavailable {

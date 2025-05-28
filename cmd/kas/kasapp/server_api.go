@@ -103,7 +103,7 @@ func (a *serverAPI) publishEvent(ctx context.Context, e proto.Message) error {
 // subscribeToEvents subscribes to the events Redis channel
 // and will dispatch each event to the registered callbacks.
 func (a *serverAPI) subscribeToEvents(ctx context.Context) {
-	_ = retry.PollWithBackoff(ctx, a.redisPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
+	_ = retry.PollWithBackoff(ctx, a.redisPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		subCmd := a.redisClient.B().Subscribe().Channel(eventsRedisChannel).Build()
 		err := a.redisClient.Receive(ctx, subCmd, func(msg rueidis.PubSubMessage) {
 			protoMessage, err := redisProtoUnmarshal(msg.Message)
