@@ -26,8 +26,8 @@ import (
 )
 
 var (
-	noInventoryFoundErr       = errors.New("no inventory found")
-	noOwningInventoryFoundErr = errors.New("no owning inventory found")
+	errNoInventoryFound       = errors.New("no inventory found")
+	errNoOwningInventoryFound = errors.New("no owning inventory found")
 )
 
 type K8sClient struct {
@@ -220,7 +220,7 @@ func (k *K8sClient) groupObjectsByInventory(objs []*unstructured.Unstructured) (
 		}
 	}
 	if len(info) == 0 {
-		return nil, noInventoryFoundErr
+		return nil, errNoInventoryFound
 	}
 
 	for _, obj := range objs {
@@ -230,7 +230,7 @@ func (k *K8sClient) groupObjectsByInventory(objs []*unstructured.Unstructured) (
 		annotations := obj.GetAnnotations()
 		key, ok := annotations[inventory.OwningInventoryKey]
 		if !ok {
-			return nil, noOwningInventoryFoundErr
+			return nil, errNoOwningInventoryFound
 		}
 		info[key].objects = append(info[key].objects, obj)
 	}

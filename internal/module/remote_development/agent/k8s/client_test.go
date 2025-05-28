@@ -96,13 +96,13 @@ func Test_groupObjectsByInventory(t *testing.T) {
 			name:           "no-inventory-provided",
 			input:          []*unstructured.Unstructured{secret1, secret2},
 			expectedOutput: nil,
-			expectedErr:    noInventoryFoundErr,
+			expectedErr:    errNoInventoryFound,
 		},
 		{
 			name:           "no-owning-inventory-found-for-objects",
 			input:          []*unstructured.Unstructured{inv1, secretNoInv},
 			expectedOutput: nil,
-			expectedErr:    noOwningInventoryFoundErr,
+			expectedErr:    errNoOwningInventoryFound,
 		},
 	}
 

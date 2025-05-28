@@ -17,8 +17,8 @@ import (
 )
 
 var (
-	// earlyExitError is a sentinel error value to make stream visitor exit early.
-	earlyExitError = errors.New("early exit sentinel error")
+	// errEarlyExit is a sentinel error value to make stream visitor exit early.
+	errEarlyExit = errors.New("early exit sentinel error")
 )
 
 type ResponseWriter interface {
@@ -74,7 +74,7 @@ func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestCli
 		}),
 		WithCallback(HTTPResponseTrailerFieldNumber, func(trailer *HttpResponse_Trailer) error {
 			if successfulUpgrade {
-				return earlyExitError
+				return errEarlyExit
 			}
 			return nil
 		}),
@@ -84,7 +84,7 @@ func (x *HTTPToOutboundGRPC) PipeOutboundToInbound(outboundClient HTTPRequestCli
 	)
 	if err != nil {
 		switch {
-		case err == earlyExitError: //nolint: errorlint
+		case err == errEarlyExit: //nolint: errorlint
 			// Return no error.
 		case writeFailed:
 			// there is likely a connection problem so the client will likely not receive this
