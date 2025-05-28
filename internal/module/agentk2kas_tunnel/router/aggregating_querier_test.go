@@ -140,7 +140,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 		}
 		count2++
 	})
-	assert.EqualValues(t, 1, count2)
+	assert.Equal(t, 1, count2)
 }
 
 func TestPollGatewayURLs_GCRemovesExpiredCache(t *testing.T) {

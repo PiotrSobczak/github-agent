@@ -26,5 +26,5 @@ func TestDoReturnsErrorOnFailedNonEmptySet(t *testing.T) {
 	assert.EqualError(t, b.Do(context.Background()), "boom")
 	assert.NoError(t, b.err)
 	assert.Empty(t, b.cmds)
-	assert.EqualValues(t, 1, cap(b.cmds))
+	assert.Equal(t, 1, cap(b.cmds))
 }

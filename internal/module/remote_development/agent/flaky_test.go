@@ -79,7 +79,7 @@ func (f *flakyTestRunnerSuite) TestSuccessInFirstAttempt() {
 		totalAttempts++
 	})
 
-	f.EqualValues(1, totalAttempts)
+	f.Equal(1, totalAttempts)
 }
 
 func (f *flakyTestRunnerSuite) TestSuccessInLastAttempt() {
@@ -92,7 +92,7 @@ func (f *flakyTestRunnerSuite) TestSuccessInLastAttempt() {
 		}
 	})
 
-	f.EqualValues(3, totalAttempts)
+	f.Equal(3, totalAttempts)
 }
 
 func (f *flakyTestRunnerSuite) TestFailureInAllAttempts() {
@@ -111,6 +111,6 @@ func (f *flakyTestRunnerSuite) TestFailureInAllAttempts() {
 	})
 	wg.Wait()
 
-	f.EqualValues(3, totalAttempts)
+	f.Equal(3, totalAttempts)
 	f.True(mockTestRunner.failed)
 }

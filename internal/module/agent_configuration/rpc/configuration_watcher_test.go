@@ -79,7 +79,7 @@ func TestConfigurationWatcher(t *testing.T) {
 		}
 		iter++
 	})
-	assert.EqualValues(t, 2, iter)
+	assert.Equal(t, 2, iter)
 }
 
 func TestConfigurationWatcher_ResumeConnection(t *testing.T) {

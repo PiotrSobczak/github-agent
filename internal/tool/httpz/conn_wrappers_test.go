@@ -70,7 +70,7 @@ func TestWriteTimeoutConn_SetsWriteDeadline(t *testing.T) {
 	}
 	n, err := tc.Write([]byte{1, 2, 3})
 	require.NoError(t, err)
-	assert.EqualValues(t, 3, n)
+	assert.Equal(t, 3, n)
 }
 
 func TestWriteTimeoutConn_ReturnsErrorFromSetWriteDeadline(t *testing.T) {

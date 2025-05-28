@@ -64,8 +64,8 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByProjectIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.EqualValues(t, agentID1, resp.Agents[0].AgentId)
-	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
+	assert.Equal(t, agentID1, resp.Agents[0].AgentId)
+	assert.Equal(t, agentID2, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
@@ -113,9 +113,9 @@ func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByProjectIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.EqualValues(t, agentID1, resp.Agents[0].AgentId)
+	assert.Equal(t, agentID1, resp.Agents[0].AgentId)
 	assert.Equal(t, "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version.", resp.Agents[0].Warnings[0].GetVersion().Message)
-	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
+	assert.Equal(t, agentID2, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
@@ -159,8 +159,8 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.EqualValues(t, agentID1, resp.Agents[0].AgentId)
-	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
+	assert.Equal(t, agentID1, resp.Agents[0].AgentId)
+	assert.Equal(t, agentID2, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
@@ -208,9 +208,9 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.EqualValues(t, agentID1, resp.Agents[0].AgentId)
+	assert.Equal(t, agentID1, resp.Agents[0].AgentId)
 	assert.Equal(t, "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version.", resp.Agents[0].Warnings[0].GetVersion().Message)
-	assert.EqualValues(t, agentID2, resp.Agents[1].AgentId)
+	assert.Equal(t, agentID2, resp.Agents[1].AgentId)
 }
 
 func TestServer_CountAgentsByAgentVersions(t *testing.T) {
