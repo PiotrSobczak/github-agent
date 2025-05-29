@@ -121,17 +121,17 @@ func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Cont
 }
 
 // GetConnectionsByAgentID mocks base method.
-func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentID, cb)
+	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentKey, cb)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // GetConnectionsByAgentID indicates an expected call of GetConnectionsByAgentID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(ctx, agentID, cb any) *MockTrackerGetConnectionsByAgentIDCall {
+func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(ctx, agentKey, cb any) *MockTrackerGetConnectionsByAgentIDCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), ctx, agentID, cb)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), ctx, agentKey, cb)
 	return &MockTrackerGetConnectionsByAgentIDCall{Call: call}
 }
 

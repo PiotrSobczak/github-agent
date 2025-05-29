@@ -47,7 +47,7 @@ type ExpiringRegisterer interface {
 }
 
 type Querier interface {
-	GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentInfoCallback) error
 	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
@@ -193,8 +193,8 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo
 	return wg.Wait()
 }
 
-func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb ConnectedAgentInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID.ID, cb)
+func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentInfoCallback) error {
+	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentKey.ID, cb)
 }
 
 func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error {

@@ -192,7 +192,7 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 	return inProgress, errs
 }
 
-func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentID api.AgentKey, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
+func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentKey api.AgentKey, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
 	// 1. GVK -> GVR
 	mapping, err := m.Mapper.RESTMapping(obj.GVK.GroupKind(), obj.GVK.Version)
 	if err != nil {
@@ -222,7 +222,7 @@ func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agent
 		}
 		origLen := len(envInfos)
 		envInfos = slices.DeleteFunc(envInfos, func(env *EnvironmentInfo) bool {
-			return env.AgentId == agentID.ID && env.ProjectId == projectID && env.EnvironmentSlug == environmentSlug
+			return env.AgentId == agentKey.ID && env.ProjectId == projectID && env.EnvironmentSlug == environmentSlug
 		})
 		switch len(envInfos) {
 		case origLen: // doesn't belong to the environment being deleted (anymore), do nothing.

@@ -19,7 +19,7 @@ func TestImagePullSecretsCloningSuccess(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := testhelpers.AgentkKey1
+	agentKey := testhelpers.AgentkKey1
 	imagePullSecrets := []ImagePullSecret{
 		{Name: upstreamSecretName, Namespace: upstreamSecretNamespace},
 	}
@@ -51,7 +51,7 @@ func TestImagePullSecretsCloningSuccess(t *testing.T) {
 			testcase.setup(client, inf)
 
 			handler := newImagePullSecretsHandler(testlogger.New(t), client, inf, tracker)
-			err := handler(context.Background(), agentID, workspaceNamespace, workspaceName, imagePullSecrets)
+			err := handler(context.Background(), agentKey, workspaceNamespace, workspaceName, imagePullSecrets)
 			assert.NoError(t, err)
 
 			// Assert tracker has registered the namespace
@@ -67,7 +67,7 @@ func TestImagePullSecretsCloningFailures(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := testhelpers.AgentkKey1
+	agentKey := testhelpers.AgentkKey1
 
 	tracker := newImagePullSecretTracker()
 	inf := newMockSecretInformer(t)
@@ -81,7 +81,7 @@ func TestImagePullSecretsCloningFailures(t *testing.T) {
 	imagePullSecrets := []ImagePullSecret{{Name: upstreamSecretName, Namespace: upstreamSecretNamespace}}
 
 	handler := newImagePullSecretsHandler(testlogger.New(t), client, inf, tracker)
-	err = handler(context.Background(), agentID, workspaceNamespace, workspaceName, imagePullSecrets)
+	err = handler(context.Background(), agentKey, workspaceNamespace, workspaceName, imagePullSecrets)
 	assert.ErrorContains(t, err, "failed to clone upstream image pull secret")
 
 	// Assert that the client did not create the secret
@@ -98,7 +98,7 @@ func TestImagePullSecretsCloningIgnored(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := testhelpers.AgentkKey1
+	agentKey := testhelpers.AgentkKey1
 	var testcases = []struct {
 		name             string
 		setup            func(client *MockClient, tracker *imagePullSecretTracker)
@@ -142,7 +142,7 @@ func TestImagePullSecretsCloningIgnored(t *testing.T) {
 			inf := newMockSecretInformer(t)
 
 			handler := newImagePullSecretsHandler(testlogger.New(t), client, inf, tracker)
-			err := handler(context.Background(), agentID, workspaceNamespace, workspaceName, testcase.imagePullSecrets)
+			err := handler(context.Background(), agentKey, workspaceNamespace, workspaceName, testcase.imagePullSecrets)
 			assert.NoError(t, err)
 
 			// Nothing was originally tracked and all updates were ignored, assert that the  workspaceNamespace is not in the tracker

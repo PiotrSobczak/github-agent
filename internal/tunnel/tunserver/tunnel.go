@@ -64,7 +64,7 @@ type Tunnel interface {
 type TunnelImpl struct {
 	Tunnel       grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]
 	TunnelRetErr chan<- error
-	AgentID      api.AgentKey
+	AgentKey     api.AgentKey
 	Descriptor   *info.APIDescriptor
 	State        StateType
 

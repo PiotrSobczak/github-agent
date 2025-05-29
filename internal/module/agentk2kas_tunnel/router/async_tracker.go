@@ -31,8 +31,8 @@ const (
 )
 
 type asyncTask struct {
-	agentIDs []api.AgentKey
-	taskType asyncTaskType
+	agentKeys []api.AgentKey
+	taskType  asyncTaskType
 }
 
 // asyncTracker performs all tunnel tracker (un)registration/refresh/GC I/O for the registry.
@@ -52,11 +52,11 @@ type asyncTracker struct {
 	submissionBatchSize otelmetric.Int64Histogram
 
 	batch RegistrationBuilder
-	// batchedAgentIDs counts for how many agent ids batch has outstanding operations.
+	// batchedAgentKeys counts for how many agent keys batch has outstanding operations.
 	// It's a coarse way to limit the size of a batch.
-	// We don't use number of operations (i.e. register/unregister/refresh) because number of agent ids per operation
+	// We don't use number of operations (i.e. register/unregister/refresh) because number of agent keys per operation
 	// can be as little as 1 or potentially very huge (thousands for refresh).
-	batchedAgentIDs int
+	batchedAgentKeys int
 }
 
 func newAsyncTracker(log *slog.Logger, api modshared.API, meter otelmetric.Meter, tunnelTracker Registerer, ttl time.Duration) (*asyncTracker, error) {
@@ -122,12 +122,12 @@ func (t *asyncTracker) run() {
 	}
 }
 
-func (t *asyncTracker) internalRefresh(agentIDs ...api.AgentKey) {
-	t.batch.Refresh(t.ttl, agentIDs...)
+func (t *asyncTracker) internalRefresh(agentKeys ...api.AgentKey) {
+	t.batch.Refresh(t.ttl, agentKeys...)
 }
 
-func (t *asyncTracker) internalRegister(agentIDs ...api.AgentKey) {
-	t.batch.Register(t.ttl, agentIDs...)
+func (t *asyncTracker) internalRegister(agentKeys ...api.AgentKey) {
+	t.batch.Register(t.ttl, agentKeys...)
 }
 
 func (t *asyncTracker) handleTask(task asyncTask) {
@@ -141,7 +141,7 @@ func (t *asyncTracker) handleTask(task asyncTask) {
 		op = t.internalRefresh
 	case asyncTaskGC:
 		t.submitBatch()
-		deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentIDs)
+		deletedKeys, err := t.tunnelTracker.GC(context.Background(), task.agentKeys)
 		if err != nil {
 			t.api.HandleProcessingError(context.Background(), t.log, "Failed to GC data", err)
 		}
@@ -153,24 +153,24 @@ func (t *asyncTracker) handleTask(task asyncTask) {
 		panic(fmt.Sprintf("unknown task type: %d", task.taskType))
 	}
 
-	for len(task.agentIDs) > 0 {
-		batch := task.agentIDs[:min(len(task.agentIDs), maxBatchSize-t.batchedAgentIDs)]
+	for len(task.agentKeys) > 0 {
+		batch := task.agentKeys[:min(len(task.agentKeys), maxBatchSize-t.batchedAgentKeys)]
 		op(batch...)
-		t.batchedAgentIDs += len(batch)
+		t.batchedAgentKeys += len(batch)
 		t.maybeSubmitBatch()
-		task.agentIDs = task.agentIDs[len(batch):]
+		task.agentKeys = task.agentKeys[len(batch):]
 	}
 }
 
 func (t *asyncTracker) maybeSubmitBatch() {
-	if t.batchedAgentIDs >= maxBatchSize {
+	if t.batchedAgentKeys >= maxBatchSize {
 		t.submitBatch()
 	}
 }
 
 func (t *asyncTracker) submitBatch() {
-	t.submissionBatchSize.Record(context.Background(), int64(t.batchedAgentIDs))
-	t.batchedAgentIDs = 0
+	t.submissionBatchSize.Record(context.Background(), int64(t.batchedAgentKeys))
+	t.batchedAgentKeys = 0
 	err := t.batch.Do(context.Background())
 	if err != nil {
 		t.api.HandleProcessingError(context.Background(), t.log, "Failed to (un)register tunnels", err)
@@ -178,43 +178,43 @@ func (t *asyncTracker) submitBatch() {
 }
 
 // register registers tunnel with the tracker.
-func (t *asyncTracker) register(agentID api.AgentKey) {
+func (t *asyncTracker) register(agentKey api.AgentKey) {
 	t.submitTask(asyncTask{
-		agentIDs: []api.AgentKey{agentID},
-		taskType: asyncTaskRegister,
+		agentKeys: []api.AgentKey{agentKey},
+		taskType:  asyncTaskRegister,
 	})
 }
 
 // unregister unregisters tunnels with the tracker.
-func (t *asyncTracker) unregister(agentIDs ...api.AgentKey) {
-	if len(agentIDs) == 0 {
+func (t *asyncTracker) unregister(agentKeys ...api.AgentKey) {
+	if len(agentKeys) == 0 {
 		return
 	}
 	t.submitTask(asyncTask{
-		agentIDs: agentIDs,
-		taskType: asyncTaskUnregister,
+		agentKeys: agentKeys,
+		taskType:  asyncTaskUnregister,
 	})
 }
 
 // GC deletes expired tunnels from the underlying storage.
-func (t *asyncTracker) gc(agentIDs []api.AgentKey) {
-	if len(agentIDs) == 0 {
+func (t *asyncTracker) gc(agentKeys []api.AgentKey) {
+	if len(agentKeys) == 0 {
 		return
 	}
 	t.submitTask(asyncTask{
-		agentIDs: agentIDs,
-		taskType: asyncTaskGC,
+		agentKeys: agentKeys,
+		taskType:  asyncTaskGC,
 	})
 }
 
 // Refresh refreshes registered tunnels in the underlying storage.
-func (t *asyncTracker) refresh(agentIDs []api.AgentKey) {
-	if len(agentIDs) == 0 {
+func (t *asyncTracker) refresh(agentKeys []api.AgentKey) {
+	if len(agentKeys) == 0 {
 		return
 	}
 	t.submitTask(asyncTask{
-		agentIDs: agentIDs,
-		taskType: asyncTaskRefresh,
+		agentKeys: agentKeys,
+		taskType:  asyncTaskRefresh,
 	})
 }
 

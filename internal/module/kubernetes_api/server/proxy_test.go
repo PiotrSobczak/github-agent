@@ -507,7 +507,7 @@ func TestProxy_ForbiddenAgentID(t *testing.T) {
 		Code:   http.StatusForbidden,
 	}
 	actualStatus := readStatus(t, resp)
-	assert.True(t, strings.HasPrefix(actualStatus.Message, "GitLab Agent Server: Forbidden: agentID is not allowed. Trace ID: "))
+	assert.True(t, strings.HasPrefix(actualStatus.Message, "GitLab Agent Server: Forbidden: agentKey is not allowed. Trace ID: "))
 	assert.Empty(t, cmp.Diff(expected, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
 }
 
@@ -1514,7 +1514,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	p := kubernetesAPIProxy{
 		log: testlogger.New(t),
 		api: mockAPI,
-		makeRequest: func(ctx context.Context, agentID api.AgentKey) (grpctool.HTTPRequestClient, error) {
+		makeRequest: func(ctx context.Context, agentKey api.AgentKey) (grpctool.HTTPRequestClient, error) {
 			return mrClient, nil
 		},
 		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
@@ -1757,7 +1757,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 	testcases := []struct {
 		name             string
 		givenRequest     *http.Request
-		expectedAgentID  api.AgentKey
+		expectedAgentKey api.AgentKey
 		expectedErrorMsg string
 	}{
 		{
@@ -1765,7 +1765,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 			givenRequest: &http.Request{
 				URL: &url.URL{},
 			},
-			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "exactly one agent id must be provided either in the \"Gitlab-Agent-Id\" header or \"gitlab-agent-id\" query parameter",
 		},
 		{
@@ -1775,7 +1775,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"foobar"},
 				},
 			},
-			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1785,7 +1785,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=foobar", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: "agent id in request: invalid value: \"foobar\"",
 		},
 		{
@@ -1795,7 +1795,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"1", "2"},
 				},
 			},
-			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
@@ -1805,7 +1805,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%[1]s=1&%[1]s=2", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID:  api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 0, Type: api.AgentTypeKubernetes},
 			expectedErrorMsg: fmt.Sprintf("%s: header must have exactly one value", httpz.GitlabAgentIDHeader),
 		},
 		{
@@ -1815,7 +1815,7 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					httpz.GitlabAgentIDHeader: {"1"},
 				},
 			},
-			expectedAgentID: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		},
 		{
 			name: "valid agent id in query param",
@@ -1824,17 +1824,17 @@ func TestGetAuthorizationInfoFromRequest(t *testing.T) {
 					RawQuery: fmt.Sprintf("%s=1", httpz.GitlabAgentIDQueryParam),
 				},
 			},
-			expectedAgentID: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
+			expectedAgentKey: api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			// WHEN
-			actualAgentID, actualErr := getAgentIDForSessionCookieRequest(tc.givenRequest)
+			actualAgentKey, actualErr := getAgentKeyForSessionCookieRequest(tc.givenRequest)
 
 			// THEN
-			require.Equal(t, tc.expectedAgentID, actualAgentID)
-			if tc.expectedAgentID == modshared.NoAgentKey {
+			require.Equal(t, tc.expectedAgentKey, actualAgentKey)
+			if tc.expectedAgentKey == modshared.NoAgentKey {
 				require.Error(t, actualErr, tc.expectedErrorMsg)
 			}
 		})
@@ -2060,8 +2060,8 @@ func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kuber
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(validWebSocketTokenSecret),
 	}
-	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wt.generate(path, agentID, 84, impConfig)
+	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate(path, agentKey, 84, impConfig)
 	require.NoError(t, err)
 	return token
 }
@@ -2071,8 +2071,8 @@ func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        []byte(invalidWebSocketTokenSecret),
 	}
-	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wt.generate(path, agentID, 84, nil)
+	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate(path, agentKey, 84, nil)
 	require.NoError(t, err)
 	return token
 }

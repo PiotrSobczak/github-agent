@@ -10,59 +10,59 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 )
 
-// agentIDHandler wraps a slog.Handler to add agent key field if agent key is available.
-type agentIDHandler struct {
+// agentKeyHandler wraps a slog.Handler to add agent key field if agent key is available.
+type agentKeyHandler struct {
 	mu       sync.Mutex
 	delegate slog.Handler
-	agentID  *syncz.ValueHolder[api.AgentKey] // if nil, agent key has been added to the delegate.
+	agentKey *syncz.ValueHolder[api.AgentKey] // if nil, agent key has been added to the delegate.
 }
 
-func (h *agentIDHandler) Enabled(ctx context.Context, level slog.Level) bool {
+func (h *agentKeyHandler) Enabled(ctx context.Context, level slog.Level) bool {
 	h.mu.Lock()
 	d := h.delegate
 	h.mu.Unlock()
 	return d.Enabled(ctx, level)
 }
 
-func (h *agentIDHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
-	d, agentID := h.tryToGetAgentID()
+func (h *agentKeyHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	d, agentKey := h.tryToGetAgentKey()
 	d = d.WithAttrs(attrs)
-	if agentID == nil { // d already has agent id attr
+	if agentKey == nil { // d already has agent key attr
 		return d
 	}
-	return &agentIDHandler{
+	return &agentKeyHandler{
 		delegate: d,
-		agentID:  h.agentID,
+		agentKey: h.agentKey,
 	}
 }
 
-func (h *agentIDHandler) WithGroup(name string) slog.Handler {
-	d, agentID := h.tryToGetAgentID()
+func (h *agentKeyHandler) WithGroup(name string) slog.Handler {
+	d, agentKey := h.tryToGetAgentKey()
 	d = d.WithGroup(name)
-	if agentID == nil { // d already has agent id attr
+	if agentKey == nil { // d already has agent key attr
 		return d
 	}
-	return &agentIDHandler{
+	return &agentKeyHandler{
 		delegate: d,
-		agentID:  h.agentID,
+		agentKey: h.agentKey,
 	}
 }
 
-func (h *agentIDHandler) Handle(ctx context.Context, r slog.Record) error {
-	d, _ := h.tryToGetAgentID()
+func (h *agentKeyHandler) Handle(ctx context.Context, r slog.Record) error {
+	d, _ := h.tryToGetAgentKey()
 	return d.Handle(ctx, r)
 }
 
-func (h *agentIDHandler) tryToGetAgentID() (slog.Handler, *syncz.ValueHolder[api.AgentKey]) {
+func (h *agentKeyHandler) tryToGetAgentKey() (slog.Handler, *syncz.ValueHolder[api.AgentKey]) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if h.agentID == nil {
+	if h.agentKey == nil {
 		return h.delegate, nil
 	}
-	agentID, ok := h.agentID.TryGet()
+	agentKey, ok := h.agentKey.TryGet()
 	if ok {
-		h.delegate = h.delegate.WithAttrs([]slog.Attr{logz.AgentKey(agentID)})
-		h.agentID = nil
+		h.delegate = h.delegate.WithAttrs([]slog.Attr{logz.AgentKey(agentKey)})
+		h.agentKey = nil
 	}
-	return h.delegate, h.agentID
+	return h.delegate, h.agentKey
 }

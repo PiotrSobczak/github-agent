@@ -24,21 +24,21 @@ const (
 )
 
 type Querier interface {
-	// KASURLsByAgentID returns the list of kas URLs for a particular agent id.
+	// KASURLsByAgentKey returns the list of kas URLs for a particular agent key.
 	// A partial list may be returned together with an error.
 	// Safe for concurrent use.
-	KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error)
+	KASURLsByAgentKey(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error)
 }
 
 // RegistrationBuilder allows batching tunnel (un)registrations.
 // Can be reused after Do is called.
 type RegistrationBuilder interface {
 	// Register registers tunnels for the given agent ids with the tracker.
-	Register(ttl time.Duration, agentIDs ...api.AgentKey)
+	Register(ttl time.Duration, agentKeys ...api.AgentKey)
 	// Unregister unregisters tunnels for the given agent ids with the tracker.
-	Unregister(agentIDs ...api.AgentKey)
+	Unregister(agentKeys ...api.AgentKey)
 	// Refresh refreshes registered tunnels in the underlying storage.
-	Refresh(ttl time.Duration, agentIDs ...api.AgentKey)
+	Refresh(ttl time.Duration, agentKeys ...api.AgentKey)
 	// Do executes the enqueued operations.
 	Do(context.Context) error
 }
@@ -49,7 +49,7 @@ type RegistrationBuilder interface {
 type Registerer interface {
 	RegistrationBuilder() RegistrationBuilder
 	// GC deletes expired tunnels from the underlying storage.
-	GC(ctx context.Context, agentIDs []api.AgentKey) (int /* keysDeleted */, error)
+	GC(ctx context.Context, agentKeys []api.AgentKey) (int /* keysDeleted */, error)
 }
 
 type Tracker interface {
@@ -61,7 +61,7 @@ type RedisTracker struct {
 	validator        protovalidate.Validator
 	ownPrivateAPIURL string //
 	clock            clock.PassiveClock
-	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentID -> kas multi URL proto -> nil
+	tunnelsByAgentID redistool.ExpiringHashAPI[int64, string] // agentKey -> kas multi URL proto -> nil
 }
 
 func NewRedisTracker(client rueidis.Client, validator protovalidate.Validator, agentKeyPrefix string, ownPrivateAPIURL nettool.MultiURL, m otelmetric.Meter) (*RedisTracker, error) {
@@ -92,10 +92,10 @@ func (t *RedisTracker) RegistrationBuilder() RegistrationBuilder {
 	}
 }
 
-func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
+func (t *RedisTracker) KASURLsByAgentKey(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error) {
 	urls := make(sets.Set[nettool.MultiURL])
 	var errs []error
-	err := t.tunnelsByAgentID.Scan(ctx, agentID.ID, func(rawHashKey string, value []byte, err error) (bool, error) {
+	err := t.tunnelsByAgentID.Scan(ctx, agentKey.ID, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			errs = append(errs, err)
 			return false, nil
@@ -143,8 +143,8 @@ func (t *RedisTracker) KASURLsByAgentID(ctx context.Context, agentID api.AgentKe
 	return urls.UnsortedList(), errors.Join(errs...)
 }
 
-func (t *RedisTracker) GC(ctx context.Context, agentIDs []api.AgentKey) (int /* keysDeleted */, error) {
-	return t.tunnelsByAgentID.GCFor(idsFromAgentIDs(agentIDs), true)(ctx)
+func (t *RedisTracker) GC(ctx context.Context, agentKeys []api.AgentKey) (int /* keysDeleted */, error) {
+	return t.tunnelsByAgentID.GCFor(idsFromAgentKeys(agentKeys), true)(ctx)
 }
 
 type redisRegistrationBuilder struct {
@@ -153,18 +153,18 @@ type redisRegistrationBuilder struct {
 	iob              redistool.IOBuilder[int64, string]
 }
 
-func (b *redisRegistrationBuilder) Register(ttl time.Duration, agentIDs ...api.AgentKey) {
+func (b *redisRegistrationBuilder) Register(ttl time.Duration, agentKeys ...api.AgentKey) {
 	exp := b.clock.Now().Add(ttl)
-	b.iob.Set(idsFromAgentIDs(agentIDs), ttl, kv(b.ownPrivateAPIURL, exp))
+	b.iob.Set(idsFromAgentKeys(agentKeys), ttl, kv(b.ownPrivateAPIURL, exp))
 }
 
-func (b *redisRegistrationBuilder) Unregister(agentIDs ...api.AgentKey) {
-	b.iob.Unset(idsFromAgentIDs(agentIDs), b.ownPrivateAPIURL)
+func (b *redisRegistrationBuilder) Unregister(agentKeys ...api.AgentKey) {
+	b.iob.Unset(idsFromAgentKeys(agentKeys), b.ownPrivateAPIURL)
 }
 
-func (b *redisRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...api.AgentKey) {
+func (b *redisRegistrationBuilder) Refresh(ttl time.Duration, agentKeys ...api.AgentKey) {
 	// Refresh is the same as registration right now, but this might change in the future.
-	b.Register(ttl, agentIDs...)
+	b.Register(ttl, agentKeys...)
 }
 
 func (b *redisRegistrationBuilder) Do(ctx context.Context) error {
@@ -181,7 +181,7 @@ func kv(key string, expiresAt time.Time) redistool.BuilderKV[string] {
 	}
 }
 
-// tunnelsByAgentIDHashKey returns a key for agentID -> (kas multi URL proto -> nil).
+// tunnelsByAgentIDHashKey returns a key for agentKey -> (kas multi URL proto -> nil).
 func tunnelsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":kas_by_agent_id3:"
 	return func(agentID int64) string {
@@ -208,9 +208,9 @@ func fromMultiURL(u nettool.MultiURL) *MultiURL {
 	}
 }
 
-func idsFromAgentIDs(agentIDs []api.AgentKey) []int64 {
-	ids := make([]int64, len(agentIDs))
-	for i, a := range agentIDs {
+func idsFromAgentKeys(agentKeys []api.AgentKey) []int64 {
+	ids := make([]int64, len(agentKeys))
+	for i, a := range agentKeys {
 		ids[i] = a.ID
 	}
 	return ids

@@ -25,7 +25,7 @@ var (
 
 type agentRPCAPI struct {
 	modserver.AgentRPCAPI
-	expectedAgentID api.AgentKey
+	expectedAgentKey api.AgentKey
 }
 
 func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
@@ -33,7 +33,7 @@ func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.Age
 	if err != nil {
 		return nil, err
 	}
-	if info.Key != a.expectedAgentID {
+	if info.Key != a.expectedAgentKey {
 		return nil, status.Error(codes.Unauthenticated, "provided agent token belongs to a different agent key")
 	}
 	return info, nil
@@ -73,8 +73,8 @@ func AgentRPCAPIFactory(delegate modserver.AgentRPCAPIFactory) modserver.AgentRP
 			}
 		}
 		return &agentRPCAPI{
-			AgentRPCAPI:     rpcAPI,
-			expectedAgentID: api.AgentKey{ID: expectedAgentID, Type: expectedAgentType},
+			AgentRPCAPI:      rpcAPI,
+			expectedAgentKey: api.AgentKey{ID: expectedAgentID, Type: expectedAgentType},
 		}, nil
 	}
 }

@@ -420,17 +420,17 @@ func (m *MockPollingGatewayURLQuerier[T]) EXPECT() *MockPollingGatewayURLQuerier
 }
 
 // CachedGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier[T]) CachedGatewayURLs(agentID api.AgentKey) []T {
+func (m *MockPollingGatewayURLQuerier[T]) CachedGatewayURLs(agentKey api.AgentKey) []T {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CachedGatewayURLs", agentID)
+	ret := m.ctrl.Call(m, "CachedGatewayURLs", agentKey)
 	ret0, _ := ret[0].([]T)
 	return ret0
 }
 
 // CachedGatewayURLs indicates an expected call of CachedGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) CachedGatewayURLs(agentID any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
+func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) CachedGatewayURLs(agentKey any) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).CachedGatewayURLs), agentID)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CachedGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).CachedGatewayURLs), agentKey)
 	return &MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]{Call: call}
 }
 
@@ -458,15 +458,15 @@ func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) DoAndReturn(f fun
 }
 
 // PollGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier[T]) PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[T]) {
+func (m *MockPollingGatewayURLQuerier[T]) PollGatewayURLs(ctx context.Context, agentKey api.AgentKey, cb PollGatewayURLsCallback[T]) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "PollGatewayURLs", ctx, agentID, cb)
+	m.ctrl.Call(m, "PollGatewayURLs", ctx, agentKey, cb)
 }
 
 // PollGatewayURLs indicates an expected call of PollGatewayURLs.
-func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) PollGatewayURLs(ctx, agentID, cb any) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
+func (mr *MockPollingGatewayURLQuerierMockRecorder[T]) PollGatewayURLs(ctx, agentKey, cb any) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).PollGatewayURLs), ctx, agentID, cb)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PollGatewayURLs", reflect.TypeOf((*MockPollingGatewayURLQuerier[T])(nil).PollGatewayURLs), ctx, agentKey, cb)
 	return &MockPollingGatewayURLQuerierPollGatewayURLsCall[T]{Call: call}
 }
 

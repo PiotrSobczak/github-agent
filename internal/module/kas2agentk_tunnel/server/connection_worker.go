@@ -45,8 +45,8 @@ var (
 )
 
 type AgentConnPool interface {
-	Add(agentID api.AgentKey, conn grpc.ClientConnInterface) error
-	Remove(agentID api.AgentKey)
+	Add(agentKey api.AgentKey, conn grpc.ClientConnInterface) error
+	Remove(agentKey api.AgentKey)
 }
 
 type connWorker struct {
@@ -76,24 +76,24 @@ type connWorker struct {
 func (w *connWorker) Run(ctx context.Context) {
 	conn, err := w.constructAgentConnection()
 	// NOTE: Receptive agents are currently only agentk.
-	//		 If we add other agents, then construct the agentID based on the type of the agent and its ID.
-	agentID := api.AgentKey{ID: w.agent.Id, Type: api.AgentTypeKubernetes}
+	//		 If we add other agents, then construct the agentKey based on the type of the agent and its ID.
+	agentKey := api.AgentKey{ID: w.agent.Id, Type: api.AgentTypeKubernetes}
 	if err != nil {
-		w.api.HandleProcessingError(ctx, w.log, "Failed to construct agent connection", err, fieldz.AgentKey(agentID))
+		w.api.HandleProcessingError(ctx, w.log, "Failed to construct agent connection", err, fieldz.AgentKey(agentKey))
 		return
 	}
 	defer func() {
 		err = conn.Close()
 		if err != nil {
-			w.api.HandleProcessingError(ctx, w.log, "Failed to close agent connection", err, fieldz.AgentKey(agentID))
+			w.api.HandleProcessingError(ctx, w.log, "Failed to close agent connection", err, fieldz.AgentKey(agentKey))
 		}
 	}()
-	err = w.agentConnPool.Add(agentID, conn)
+	err = w.agentConnPool.Add(agentKey, conn)
 	if err != nil {
-		w.api.HandleProcessingError(ctx, w.log, "Failed to add agent connection to the pool", err, fieldz.AgentKey(agentID))
+		w.api.HandleProcessingError(ctx, w.log, "Failed to add agent connection to the pool", err, fieldz.AgentKey(agentKey))
 		return
 	}
-	defer w.agentConnPool.Remove(agentID)
+	defer w.agentConnPool.Remove(agentKey)
 
 	client := rpc.NewReverseTunnelClient(conn)
 	cm := tunclient.NewConnectionManager(
@@ -121,13 +121,13 @@ func (w *connWorker) prepareMetadata(md metadata.MD) metadata.MD {
 	return prepareMetadata(api.AgentKey{ID: w.agent.Id, Type: api.AgentTypeKubernetes}, md)
 }
 
-func prepareMetadata(agentID api.AgentKey, md metadata.MD) metadata.MD {
+func prepareMetadata(agentKey api.AgentKey, md metadata.MD) metadata.MD {
 	if md == nil {
 		md = metadata.MD{}
 	}
 	// MUST override, not append so that the value cannot be spoofed!
-	md[agentIDMDKey] = []string{strconv.FormatInt(agentID.ID, 10)}
-	md[agentTypeMDKey] = []string{agentID.Type.String()}
+	md[agentIDMDKey] = []string{strconv.FormatInt(agentKey.ID, 10)}
+	md[agentTypeMDKey] = []string{agentKey.Type.String()}
 	return md
 }
 

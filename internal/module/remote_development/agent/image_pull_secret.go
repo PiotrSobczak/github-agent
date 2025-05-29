@@ -23,10 +23,10 @@ const (
 	workspaceImagePullSecretNamespaceLabel = "workspaces.gitlab.com/upstream-image-pull-secret-namespace"
 )
 
-type imagePullSecretsHandler func(ctx context.Context, agentID api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error
+type imagePullSecretsHandler func(ctx context.Context, agentKey api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error
 
 func newImagePullSecretsHandler(logger *slog.Logger, client k8s.Client, secretInformer informer, tracker *imagePullSecretTracker) imagePullSecretsHandler {
-	return func(ctx context.Context, agentID api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error {
+	return func(ctx context.Context, agentKey api.AgentKey, namespace string, name string, imagePullSecrets []ImagePullSecret) error {
 		for _, imagePullSecret := range imagePullSecrets {
 
 			// Read informer if failed, defer to API
@@ -73,7 +73,7 @@ func newImagePullSecretsHandler(logger *slog.Logger, client k8s.Client, secretIn
 				continue
 			}
 
-			secret := generateWorkspaceImagePullSecret(agentID, namespace, upstreamSecret)
+			secret := generateWorkspaceImagePullSecret(agentKey, namespace, upstreamSecret)
 			_, err = client.UpdateOrCreate(ctx, secretGVR, namespace, secret, true)
 			if err != nil {
 				return fmt.Errorf("failed to clone upstream image pull secret %s in namespace %s: %w", upstreamSecret.Name, namespace, err)
@@ -97,14 +97,14 @@ func isK8sDefinedSecretType(u *unstructured.Unstructured) (bool, error) {
 	return strings.HasPrefix(secretType, "kubernetes.io/"), nil
 }
 
-func generateWorkspaceImagePullSecret(agentID api.AgentKey, targetNamespace string, upstreamSecret *corev1.Secret) *corev1.Secret {
+func generateWorkspaceImagePullSecret(agentKey api.AgentKey, targetNamespace string, upstreamSecret *corev1.Secret) *corev1.Secret {
 	upstreamSecret = upstreamSecret.DeepCopy()
 	if upstreamSecret.Labels == nil {
 		upstreamSecret.Labels = make(map[string]string)
 	}
 	upstreamSecret.Labels[workspaceImagePullSecretNameLabel] = upstreamSecret.Name
 	upstreamSecret.Labels[workspaceImagePullSecretNamespaceLabel] = upstreamSecret.Namespace
-	upstreamSecret.Labels[api.AgentIDKey] = strconv.FormatInt(agentID.ID, 10)
+	upstreamSecret.Labels[api.AgentIDKey] = strconv.FormatInt(agentKey.ID, 10)
 
 	// Clean to play well with possible Apply call on the secret resource
 	delete(upstreamSecret.Annotations, "kubectl.kubernetes.io/last-applied-configuration")

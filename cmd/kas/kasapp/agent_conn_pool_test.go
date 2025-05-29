@@ -50,5 +50,5 @@ func assertWrapper(t *testing.T, pool *agentConnPool, delegate grpc.ClientConnIn
 	conn := pool.Get(testhelpers.AgentkKey1)
 	wrapper := conn.(*routingMetadataWrapper)
 	assert.Same(t, delegate, wrapper.delegate)
-	assert.Equal(t, testhelpers.AgentkKey1, wrapper.agentID)
+	assert.Equal(t, testhelpers.AgentkKey1, wrapper.agentKey)
 }

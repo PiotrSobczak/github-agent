@@ -148,18 +148,18 @@ func (m *MockAgentInfoResolver) EXPECT() *MockAgentInfoResolverMockRecorder {
 }
 
 // Get mocks base method.
-func (m *MockAgentInfoResolver) Get(ctx context.Context, agentID api.AgentKey) (map[string]any, error) {
+func (m *MockAgentInfoResolver) Get(ctx context.Context, agentKey api.AgentKey) (map[string]any, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", ctx, agentID)
+	ret := m.ctrl.Call(m, "Get", ctx, agentKey)
 	ret0, _ := ret[0].(map[string]any)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockAgentInfoResolverMockRecorder) Get(ctx, agentID any) *MockAgentInfoResolverGetCall {
+func (mr *MockAgentInfoResolverMockRecorder) Get(ctx, agentKey any) *MockAgentInfoResolverGetCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockAgentInfoResolver)(nil).Get), ctx, agentID)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockAgentInfoResolver)(nil).Get), ctx, agentKey)
 	return &MockAgentInfoResolverGetCall{Call: call}
 }
 

@@ -166,7 +166,7 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		log.Info(msg, slogAttrs...)
 	} else {
 		// FIXME: this should be moved to capture once we do not resolve agent information implicitly for all HandleProcessError calls.
-		agentID := func() api.AgentKey {
+		agentKey := func() api.AgentKey {
 			if i := slices.IndexFunc(fields, func(f fieldz.Field) bool { return f.Key == fieldz.AgentKeyFieldName }); i != -1 {
 				return fields[i].Value.(api.AgentKey)
 			}
@@ -175,13 +175,13 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 
 		extraData := fieldz.ToMap(fields)
 		// FIXME: once we have usage data available to map agent key to agent version we don't need to send this implicitly anymore.
-		if agentID != modshared.NoAgentKey {
+		if agentKey != modshared.NoAgentKey {
 			if agentInfoResolver == nil {
 				panic("There is no AgentInfoResolver registered in the server api to add extra data to errors. This is a programming error. Please open an issue in https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues")
 			}
 			resolverCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 1*time.Second) // preserve context values for tracing
 			defer cancel()
-			agentInfo, airErr := agentInfoResolver.Get(resolverCtx, agentID)
+			agentInfo, airErr := agentInfoResolver.Get(resolverCtx, agentKey)
 			if airErr != nil {
 				log.Error("Failed to retrieve extra agent information to send to sentry", logz.Error(airErr))
 				// we still continue here to not lose the error that we wanted to send. It'll just not contain the extra agent information.
@@ -192,16 +192,16 @@ func handleProcessingError(ctx context.Context, hub func() (SentryHub, string), 
 		log.Error(msg, slogAttrs...)
 
 		h, transaction := hub()
-		capture(ctx, h, transaction, agentID, msg, err, extraData)
+		capture(ctx, h, transaction, agentKey, msg, err, extraData)
 	}
 }
 
-func capture(ctx context.Context, hub SentryHub, transaction string, agentID api.AgentKey, msg string, err error, extra map[string]any) {
+func capture(ctx context.Context, hub SentryHub, transaction string, agentKey api.AgentKey, msg string, err error, extra map[string]any) {
 	errStr := removeRandomPort(err.Error())
 
 	e := sentry.NewEvent()
-	if agentID != modshared.NoAgentKey {
-		e.User.ID = agentID.String()
+	if agentKey != modshared.NoAgentKey {
+		e.User.ID = agentKey.String()
 	}
 	e.Level = sentry.LevelError
 	e.Exception = []sentry.Exception{

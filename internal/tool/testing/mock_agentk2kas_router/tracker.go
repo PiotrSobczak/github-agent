@@ -44,41 +44,41 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 	return m.recorder
 }
 
-// KASURLsByAgentID mocks base method.
-func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
+// KASURLsByAgentKey mocks base method.
+func (m *MockQuerier) KASURLsByAgentKey(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
+	ret := m.ctrl.Call(m, "KASURLsByAgentKey", ctx, agentKey)
 	ret0, _ := ret[0].([]nettool.MultiURL)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
-func (mr *MockQuerierMockRecorder) KASURLsByAgentID(ctx, agentID any) *MockQuerierKASURLsByAgentIDCall {
+// KASURLsByAgentKey indicates an expected call of KASURLsByAgentKey.
+func (mr *MockQuerierMockRecorder) KASURLsByAgentKey(ctx, agentKey any) *MockQuerierKASURLsByAgentKeyCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockQuerier)(nil).KASURLsByAgentID), ctx, agentID)
-	return &MockQuerierKASURLsByAgentIDCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentKey", reflect.TypeOf((*MockQuerier)(nil).KASURLsByAgentKey), ctx, agentKey)
+	return &MockQuerierKASURLsByAgentKeyCall{Call: call}
 }
 
-// MockQuerierKASURLsByAgentIDCall wrap *gomock.Call
-type MockQuerierKASURLsByAgentIDCall struct {
+// MockQuerierKASURLsByAgentKeyCall wrap *gomock.Call
+type MockQuerierKASURLsByAgentKeyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockQuerierKASURLsByAgentIDCall) Return(arg0 []nettool.MultiURL, arg1 error) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentKeyCall) Return(arg0 []nettool.MultiURL, arg1 error) *MockQuerierKASURLsByAgentKeyCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentKeyCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentKeyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentKeyCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentKeyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -146,19 +146,19 @@ func (c *MockRegistrationBuilderDoCall) DoAndReturn(f func(context.Context) erro
 }
 
 // Refresh mocks base method.
-func (m *MockRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...api.AgentKey) {
+func (m *MockRegistrationBuilder) Refresh(ttl time.Duration, agentKeys ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{ttl}
-	for _, a := range agentIDs {
+	for _, a := range agentKeys {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Refresh", varargs...)
 }
 
 // Refresh indicates an expected call of Refresh.
-func (mr *MockRegistrationBuilderMockRecorder) Refresh(ttl any, agentIDs ...any) *MockRegistrationBuilderRefreshCall {
+func (mr *MockRegistrationBuilderMockRecorder) Refresh(ttl any, agentKeys ...any) *MockRegistrationBuilderRefreshCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{ttl}, agentIDs...)
+	varargs := append([]any{ttl}, agentKeys...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockRegistrationBuilder)(nil).Refresh), varargs...)
 	return &MockRegistrationBuilderRefreshCall{Call: call}
 }
@@ -187,19 +187,19 @@ func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, .
 }
 
 // Register mocks base method.
-func (m *MockRegistrationBuilder) Register(ttl time.Duration, agentIDs ...api.AgentKey) {
+func (m *MockRegistrationBuilder) Register(ttl time.Duration, agentKeys ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{ttl}
-	for _, a := range agentIDs {
+	for _, a := range agentKeys {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Register", varargs...)
 }
 
 // Register indicates an expected call of Register.
-func (mr *MockRegistrationBuilderMockRecorder) Register(ttl any, agentIDs ...any) *MockRegistrationBuilderRegisterCall {
+func (mr *MockRegistrationBuilderMockRecorder) Register(ttl any, agentKeys ...any) *MockRegistrationBuilderRegisterCall {
 	mr.mock.ctrl.T.Helper()
-	varargs := append([]any{ttl}, agentIDs...)
+	varargs := append([]any{ttl}, agentKeys...)
 	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Register", reflect.TypeOf((*MockRegistrationBuilder)(nil).Register), varargs...)
 	return &MockRegistrationBuilderRegisterCall{Call: call}
 }
@@ -228,19 +228,19 @@ func (c *MockRegistrationBuilderRegisterCall) DoAndReturn(f func(time.Duration, 
 }
 
 // Unregister mocks base method.
-func (m *MockRegistrationBuilder) Unregister(agentIDs ...api.AgentKey) {
+func (m *MockRegistrationBuilder) Unregister(agentKeys ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{}
-	for _, a := range agentIDs {
+	for _, a := range agentKeys {
 		varargs = append(varargs, a)
 	}
 	m.ctrl.Call(m, "Unregister", varargs...)
 }
 
 // Unregister indicates an expected call of Unregister.
-func (mr *MockRegistrationBuilderMockRecorder) Unregister(agentIDs ...any) *MockRegistrationBuilderUnregisterCall {
+func (mr *MockRegistrationBuilderMockRecorder) Unregister(agentKeys ...any) *MockRegistrationBuilderUnregisterCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockRegistrationBuilder)(nil).Unregister), agentIDs...)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockRegistrationBuilder)(nil).Unregister), agentKeys...)
 	return &MockRegistrationBuilderUnregisterCall{Call: call}
 }
 
@@ -292,18 +292,18 @@ func (m *MockRegisterer) EXPECT() *MockRegistererMockRecorder {
 }
 
 // GC mocks base method.
-func (m *MockRegisterer) GC(ctx context.Context, agentIDs []api.AgentKey) (int, error) {
+func (m *MockRegisterer) GC(ctx context.Context, agentKeys []api.AgentKey) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GC", ctx, agentIDs)
+	ret := m.ctrl.Call(m, "GC", ctx, agentKeys)
 	ret0, _ := ret[0].(int)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GC indicates an expected call of GC.
-func (mr *MockRegistererMockRecorder) GC(ctx, agentIDs any) *MockRegistererGCCall {
+func (mr *MockRegistererMockRecorder) GC(ctx, agentKeys any) *MockRegistererGCCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockRegisterer)(nil).GC), ctx, agentIDs)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockRegisterer)(nil).GC), ctx, agentKeys)
 	return &MockRegistererGCCall{Call: call}
 }
 
@@ -393,18 +393,18 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 }
 
 // GC mocks base method.
-func (m *MockTracker) GC(ctx context.Context, agentIDs []api.AgentKey) (int, error) {
+func (m *MockTracker) GC(ctx context.Context, agentKeys []api.AgentKey) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GC", ctx, agentIDs)
+	ret := m.ctrl.Call(m, "GC", ctx, agentKeys)
 	ret0, _ := ret[0].(int)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // GC indicates an expected call of GC.
-func (mr *MockTrackerMockRecorder) GC(ctx, agentIDs any) *MockTrackerGCCall {
+func (mr *MockTrackerMockRecorder) GC(ctx, agentKeys any) *MockTrackerGCCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockTracker)(nil).GC), ctx, agentIDs)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockTracker)(nil).GC), ctx, agentKeys)
 	return &MockTrackerGCCall{Call: call}
 }
 
@@ -431,41 +431,41 @@ func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []api.AgentKey) 
 	return c
 }
 
-// KASURLsByAgentID mocks base method.
-func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
+// KASURLsByAgentKey mocks base method.
+func (m *MockTracker) KASURLsByAgentKey(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
+	ret := m.ctrl.Call(m, "KASURLsByAgentKey", ctx, agentKey)
 	ret0, _ := ret[0].([]nettool.MultiURL)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// KASURLsByAgentID indicates an expected call of KASURLsByAgentID.
-func (mr *MockTrackerMockRecorder) KASURLsByAgentID(ctx, agentID any) *MockTrackerKASURLsByAgentIDCall {
+// KASURLsByAgentKey indicates an expected call of KASURLsByAgentKey.
+func (mr *MockTrackerMockRecorder) KASURLsByAgentKey(ctx, agentKey any) *MockTrackerKASURLsByAgentKeyCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentID", reflect.TypeOf((*MockTracker)(nil).KASURLsByAgentID), ctx, agentID)
-	return &MockTrackerKASURLsByAgentIDCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "KASURLsByAgentKey", reflect.TypeOf((*MockTracker)(nil).KASURLsByAgentKey), ctx, agentKey)
+	return &MockTrackerKASURLsByAgentKeyCall{Call: call}
 }
 
-// MockTrackerKASURLsByAgentIDCall wrap *gomock.Call
-type MockTrackerKASURLsByAgentIDCall struct {
+// MockTrackerKASURLsByAgentKeyCall wrap *gomock.Call
+type MockTrackerKASURLsByAgentKeyCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockTrackerKASURLsByAgentIDCall) Return(arg0 []nettool.MultiURL, arg1 error) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentKeyCall) Return(arg0 []nettool.MultiURL, arg1 error) *MockTrackerKASURLsByAgentKeyCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentKeyCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentKeyCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentKeyCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentKeyCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

@@ -26,7 +26,7 @@ import (
 type server struct {
 	rpc.UnsafeProvisionerServer
 	gitaly              gitaly.PoolInterface
-	agentClient         func(agentID api.AgentKey, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
+	agentClient         func(agentKey api.AgentKey, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
 	defaultTemplate     *managed_resources.EnvironmentTemplate
 	mapper              meta.RESTMapper
 	renderer            *managed_resources.Renderer
@@ -113,7 +113,7 @@ func (s *server) GetEnvironmentTemplate(ctx context.Context, r *rpc.GetEnvironme
 
 func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnvironmentTemplateRequest) (*rpc.RenderEnvironmentTemplateResponse, error) {
 	rendered, err := s.renderer.RenderEnvironmentTemplate(r.Template, r.Info, s.processObject)
-	agentID := api.AgentKey{ID: r.Info.Agent.Id, Type: api.AgentTypeKubernetes}
+	agentKey := api.AgentKey{ID: r.Info.Agent.Id, Type: api.AgentTypeKubernetes}
 	if err != nil {
 		var re *managed_resources.RendererError
 		if errors.As(err, &re) {
@@ -125,17 +125,17 @@ func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnv
 			case managed_resources.Internal:
 				code = codes.Internal
 				rpcAPI := modshared.RPCAPIFromContext(ctx)
-				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentID))
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 			default:
 				code = codes.Unknown
 				msg = re.Error() // use the full error from re to get the code printed properly.
 				rpcAPI := modshared.RPCAPIFromContext(ctx)
-				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentID))
+				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 			}
 			return nil, status.Error(code, msg)
 		}
 		rpcAPI := modshared.RPCAPIFromContext(ctx)
-		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentID))
+		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 		return nil, status.Error(codes.Internal, err.Error()) // this shouldn't normally happen
 	}
 	return &rpc.RenderEnvironmentTemplateResponse{
@@ -151,8 +151,8 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 	}
 
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	agentID := api.AgentKey{ID: r.Info.Agent.Id, Type: api.AgentTypeKubernetes}
-	m, err := s.newObjectManager(rpcAPI, agentID, r.Info.Project.Id, r.Info.Environment.Slug)
+	agentKey := api.AgentKey{ID: r.Info.Agent.Id, Type: api.AgentTypeKubernetes}
+	m, err := s.newObjectManager(rpcAPI, agentKey, r.Info.Project.Id, r.Info.Environment.Slug)
 	if err != nil {
 		return nil, err // no wrapping
 	}
@@ -165,8 +165,8 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 
 func (s *server) DeleteEnvironment(ctx context.Context, r *rpc.DeleteEnvironmentRequest) (*rpc.DeleteEnvironmentResponse, error) {
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	agentID := api.AgentKey{ID: r.AgentId, Type: api.AgentTypeKubernetes}
-	m, err := s.newObjectManager(rpcAPI, agentID, r.ProjectId, r.EnvironmentSlug)
+	agentKey := api.AgentKey{ID: r.AgentId, Type: api.AgentTypeKubernetes}
+	m, err := s.newObjectManager(rpcAPI, agentKey, r.ProjectId, r.EnvironmentSlug)
 	if err != nil {
 		return nil, err // no wrapping
 	}
@@ -182,11 +182,11 @@ func (s *server) DeleteEnvironment(ctx context.Context, r *rpc.DeleteEnvironment
 	}, nil
 }
 
-func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentID api.AgentKey, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
-	dc, err := s.agentClient(agentID, rpcAPI)
+func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentKey api.AgentKey, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
+	dc, err := s.agentClient(agentKey, rpcAPI)
 	if err != nil { // shouldn't happen
-		log := rpcAPI.Log().With(logz.AgentKey(agentID))
-		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentKey(agentID))
+		log := rpcAPI.Log().With(logz.AgentKey(agentKey))
+		rpcAPI.HandleProcessingError(log, "AgentClient", err, fieldz.AgentKey(agentKey))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &managed_resources.ObjectManager{
@@ -199,7 +199,7 @@ func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentID api.AgentKey,
 		// This includes labels and annotations the renderer adds to identify to which environment(s) the object belongs.
 		// "Last one wins" is not the semantics we want, we want corresponding objects, including their annotations and labels, to be merged.
 		// Format here somewhat matches renderer's annotation/label key for consistency.
-		FieldManager: fmt.Sprintf("%s/%s-%d-%d", s.fieldManager, environmentSlug, projectID, agentID.ID),
+		FieldManager: fmt.Sprintf("%s/%s-%d-%d", s.fieldManager, environmentSlug, projectID, agentKey.ID),
 	}, nil
 }
 

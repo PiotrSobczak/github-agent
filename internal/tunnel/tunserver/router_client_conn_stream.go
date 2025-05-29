@@ -25,7 +25,7 @@ type routingStream struct {
 	log               *slog.Logger
 	api               modshared.API
 	ro                routingOpts
-	agentID           api.AgentKey
+	agentKey          api.AgentKey
 	destination       grpc.ClientStream
 	destinationCancel context.CancelFunc
 	codec             encoding.CodecV2
@@ -157,5 +157,5 @@ func (s *routingStream) setHeader(m metadata.MD) {
 }
 
 func (s *routingStream) reportError(err error) {
-	s.api.HandleProcessingError(context.Background(), s.log, "Routing error", err, fieldz.AgentKey(s.agentID))
+	s.api.HandleProcessingError(context.Background(), s.log, "Routing error", err, fieldz.AgentKey(s.agentKey))
 }

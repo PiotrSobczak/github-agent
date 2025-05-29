@@ -51,7 +51,7 @@ const (
 // one cycle of reconciliation when reconciler.Run() is invoked
 type reconciler struct {
 	log                    *slog.Logger
-	agentID                api.AgentKey
+	agentKey               api.AgentKey
 	api                    modagent.API
 	pollConfig             retry.PollConfigFactory
 	stateTracker           *persistedStateTracker
@@ -203,7 +203,7 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 		return err
 	}
 
-	err := r.imagePullSecretHandler(ctx, r.agentID, namespace, name, workspaceRailsInfo.ImagePullSecrets)
+	err := r.imagePullSecretHandler(ctx, r.agentKey, namespace, name, workspaceRailsInfo.ImagePullSecrets)
 	if err != nil {
 		return rdutil.ToAsync[*ErrorDetails](newErrorDetails(ErrorTypeKubernetes, err.Error()))
 	}

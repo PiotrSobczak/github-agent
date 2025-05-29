@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// ValueHolder holds agent id of this agentk.
+// ValueHolder holds agent key of an agent.
 type ValueHolder[T comparable] struct {
 	value T
 	setC  chan struct{}

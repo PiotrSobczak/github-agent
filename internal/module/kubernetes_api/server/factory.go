@@ -146,12 +146,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		proxy: kubernetesAPIProxy{
 			log: config.Log,
 			api: config.API,
-			makeRequest: func(ctx context.Context, agentID api.AgentKey) (grpctool.HTTPRequestClient, error) {
-				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
+			makeRequest: func(ctx context.Context, agentKey api.AgentKey) (grpctool.HTTPRequestClient, error) {
+				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentKey)).
 					MakeRequest(ctx, grpc.WaitForReady(true))
 			},
-			watchGraph: func(ctx context.Context, agentID api.AgentKey, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
-				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
+			watchGraph: func(ctx context.Context, agentKey api.AgentKey, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
+				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentKey)).
 					WatchGraph(ctx, r, grpc.WaitForReady(true))
 			},
 			gitLabClient:      config.GitLabClient,
@@ -238,7 +238,7 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		// Use delimiters between fields to ensure hash of "ab" + "c" is different from "a" + "bc".
 		h := sha256.New()
 		id := make([]byte, 8)
-		binary.LittleEndian.PutUint64(id, uint64(key.agentID.ID)) //nolint: gosec
+		binary.LittleEndian.PutUint64(id, uint64(key.agentKey.ID)) //nolint: gosec
 		h.Write(id)
 		// Don't need a delimiter here because id is fixed size in bytes
 		h.Write([]byte(key.accessType))

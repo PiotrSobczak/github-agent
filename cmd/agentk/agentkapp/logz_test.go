@@ -14,18 +14,18 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 )
 
-func TestAgentIDHandler(t *testing.T) {
+func TestAgentKeyHandler(t *testing.T) {
 	b := &bytes.Buffer{}
-	agentID := syncz.NewValueHolder[api.AgentKey]()
-	h := &agentIDHandler{
+	agentKey := syncz.NewValueHolder[api.AgentKey]()
+	h := &agentKeyHandler{
 		delegate: slog.NewTextHandler(b, &slog.HandlerOptions{}),
-		agentID:  agentID,
+		agentKey: agentKey,
 	}
 	r := slog.NewRecord(time.Time{}, slog.LevelInfo, "test", 0)
 	err := h.Handle(context.Background(), r)
 	require.NoError(t, err)
 
-	err = agentID.Set(testhelpers.AgentkKey1)
+	err = agentKey.Set(testhelpers.AgentkKey1)
 	require.NoError(t, err)
 
 	err = h.Handle(context.Background(), r)

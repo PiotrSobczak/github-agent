@@ -893,7 +893,7 @@ func (r *ReconcilerTestSuite) SetupTest() {
 
 	r.runner = reconciler{
 		log:                    testlogger.New(r.T()),
-		agentID:                testhelpers.AgentkKey1,
+		agentKey:               testhelpers.AgentkKey1,
 		api:                    r.mockAPI,
 		pollConfig:             testhelpers.NewPollConfig(time.Second),
 		stateTracker:           newPersistedStateTracker(),

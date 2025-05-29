@@ -13,7 +13,7 @@ const (
 	AgentConfigurationAPIPath = "/api/v4/internal/kubernetes/agent_configuration"
 )
 
-func PostAgentkConfiguration(ctx context.Context, client gitlab.ClientInterface, agentID api.AgentKey,
+func PostAgentkConfiguration(ctx context.Context, client gitlab.ClientInterface, agentKey api.AgentKey,
 	config *agentcfg.ConfigurationFile, configCommitID string, opts ...gitlab.DoOption) error {
 	return client.Do(ctx,
 		joinOpts(opts,
@@ -21,7 +21,7 @@ func PostAgentkConfiguration(ctx context.Context, client gitlab.ClientInterface,
 			gitlab.WithPath(AgentConfigurationAPIPath),
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJSONRequestBody(&AgentConfigurationRequest{
-				AgentId:             agentID.ID,
+				AgentId:             agentKey.ID,
 				AgentConfig:         config,
 				AgentConfigCommitId: configCommitID,
 			}),

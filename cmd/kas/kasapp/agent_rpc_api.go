@@ -20,10 +20,10 @@ import (
 
 type serverAgentRPCAPI struct {
 	modshared.RPCAPI
-	Token           api.AgentToken
-	GitLabClient    gitlab.ClientInterface
-	AgentInfoCache  *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
-	agentIDAttrOnce sync.Once
+	Token            api.AgentToken
+	GitLabClient     gitlab.ClientInterface
+	AgentInfoCache   *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
+	agentKeyAttrOnce sync.Once
 }
 
 func (a *serverAgentRPCAPI) AgentToken() api.AgentToken {
@@ -34,7 +34,7 @@ func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*a
 	agentInfo, err := a.getAgentInfoCached(ctx)
 	switch {
 	case err == nil:
-		a.agentIDAttrOnce.Do(func() {
+		a.agentKeyAttrOnce.Do(func() {
 			trace.SpanFromContext(ctx).SetAttributes(
 				api.TraceAgentIDAttr.Int64(agentInfo.Key.ID),
 				api.TraceAgentTypeAttr.String(agentInfo.Key.Type.String()),

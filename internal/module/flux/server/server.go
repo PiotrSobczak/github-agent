@@ -123,7 +123,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 // verifyProjectAccess verifies if the given agent has access to the given project.
 // If this is not the case `false` is returned, otherwise `true`.
 // If the error has the code Unavailable a caller my retry.
-func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentID api.AgentKey,
+func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentKey api.AgentKey,
 	projectID string) (bool, error) {
 	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
 	switch {
@@ -134,7 +134,7 @@ func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcA
 	case errors.Is(err, context.DeadlineExceeded):
 		err = status.Error(codes.DeadlineExceeded, err.Error())
 	default:
-		rpcAPI.HandleProcessingError(log, "VerifyProjectAccess()", err, fieldz.AgentKey(agentID))
+		rpcAPI.HandleProcessingError(log, "VerifyProjectAccess()", err, fieldz.AgentKey(agentKey))
 		err = status.Error(codes.Unavailable, "unavailable")
 	}
 	return false, err

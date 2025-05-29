@@ -126,7 +126,7 @@ func TestTunnelDoneRegistersUnusedTunnel(t *testing.T) {
 			}, nil),
 		rb.EXPECT(). // HandleTunnel()
 				Register(gomock.Any(), gomock.Any()).
-				Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
+				Do(func(ttl time.Duration, agentKeys ...api.AgentKey) {
 				close(reg)
 			}),
 		rb.EXPECT(). // FindTunnel()
@@ -202,7 +202,7 @@ func TestTunnelDoneDonePanics(t *testing.T) {
 	gomock.InOrder(
 		rb.EXPECT().
 			Register(gomock.Any(), gomock.Any()).
-			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
+			Do(func(ttl time.Duration, agentKeys ...api.AgentKey) {
 				close(reg)
 			}),
 		rb.EXPECT().
@@ -288,7 +288,7 @@ func TestHandleTunnelIsUnblockedByContext(t *testing.T) {
 	cancel()
 }
 
-// Two tunnels with the same agent id. Both register. Then one of them is retrieved via FindTunnel()
+// Two tunnels with the same agent key. Both register. Then one of them is retrieved via FindTunnel()
 // and then its context is canceled. If this test gets stuck, we have a problem.
 // Reproducer for https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/183.
 func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
@@ -707,7 +707,7 @@ func TestRefreshRegistrations(t *testing.T) {
 			Register(gomock.Any(), gomock.Any()),
 		rb.EXPECT().
 			Refresh(gomock.Any(), gomock.Any()).
-			Do(func(tttl time.Duration, agentIDs ...api.AgentKey) {
+			Do(func(tttl time.Duration, agentKeys ...api.AgentKey) {
 				cancel()
 			}),
 		rb.EXPECT().

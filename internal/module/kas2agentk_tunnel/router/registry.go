@@ -125,7 +125,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, server grpc.BidiStreamin
 	tun := &tunserver.TunnelImpl{
 		Tunnel:       server,
 		TunnelRetErr: retErr,
-		AgentID:      modshared.NoAgentKey,
+		AgentKey:     modshared.NoAgentKey,
 		Descriptor:   descriptor.Descriptor_.ApiDescriptor,
 		State:        tunserver.StateReady,
 		OnForward:    r.onTunnelForward,
