@@ -1,0 +1,35 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.UserAccessAsAgentCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "User Access As AgentCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessAsCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsAgentCF.jsonschema.json"
+        },
+        "user": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsUserCF.jsonschema.json"
+        }
+      },
+      "title": "User Access AsCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessAsUserCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "User Access As UserCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.UserAccessAsCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

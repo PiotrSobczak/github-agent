@@ -1,0 +1,34 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.ObservabilityListenCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "type": "string"
+        },
+        "key_file": {
+          "type": "string"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "Observability ListenCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.ObservabilityListenCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.ObservabilityListenCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

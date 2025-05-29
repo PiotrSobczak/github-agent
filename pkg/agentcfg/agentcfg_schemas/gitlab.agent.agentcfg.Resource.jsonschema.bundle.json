@@ -1,0 +1,27 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.Resource.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "default": "",
+          "type": "string"
+        },
+        "ephemeral_storage": {
+          "default": "",
+          "type": "string"
+        },
+        "memory": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Resource",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.Resource.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.Resource.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

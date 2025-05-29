@@ -1,0 +1,61 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.GitalyCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "global_api_rate_limit": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.TokenBucketRateLimitCF.jsonschema.json"
+        },
+        "per_server_api_rate_limit": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.TokenBucketRateLimitCF.jsonschema.json"
+        }
+      },
+      "title": "GitalyCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.TokenBucketRateLimitCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "bucket_size": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "refill_rate_per_second": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "enum": [
+                "Infinity"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0
+        }
+      },
+      "title": "Token Bucket Rate LimitCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.GitalyCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.GitalyCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

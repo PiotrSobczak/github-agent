@@ -1,0 +1,33 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.RedisSentinelCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "master_name": {
+          "default": "",
+          "type": "string"
+        },
+        "sentinel_password_file": {
+          "default": "",
+          "type": "string"
+        },
+        "username": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Redis SentinelCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.RedisSentinelCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.RedisSentinelCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

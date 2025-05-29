@@ -3,7 +3,7 @@ load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
 load("@rules_proto_grpc_doc//:defs.bzl", "doc_markdown_compile")
 load("@rules_proto_grpc_go//:defs.bzl", "go_proto_compile")
-load("//build:proto_def.bzl", "go_grpc_compile")
+load("//build:proto_def.bzl", "go_grpc_compile", "jsonschema_compile")
 
 def _common(src, deps):
     proto_library(
@@ -33,7 +33,7 @@ def _create_extract_target(extract_targets):
         visibility = ["//visibility:public"],
     )
 
-def go_proto_generate(src, deps = [], with_md_docs = False):
+def go_proto_generate(src, deps = [], with_md_docs = False, jsonschema = []):
     extract_targets = _common(src, deps)
 
     if with_md_docs:
@@ -43,6 +43,19 @@ def go_proto_generate(src, deps = [], with_md_docs = False):
             protos = [":proto"],
         )
         extract_targets[filename + ".md"] = ":" + filename
+
+    if len(jsonschema) > 0:
+        name = paths.split_extension(src)[0]
+        filename = name + "_schemas"
+        jsonschema_compile(
+            name = filename,
+            target = "json-bundle",
+            protos = [":proto"],
+        )
+        # TODO copy only the requested file. The below snipped doesn't work for some reason.
+        # for file in jsonschema:
+        #     extract_targets[file] = ":" + filename + "/" + file
+        extract_targets[filename] = ":" + filename
 
     _create_extract_target(extract_targets)
 

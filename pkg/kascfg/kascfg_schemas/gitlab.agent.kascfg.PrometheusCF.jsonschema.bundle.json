@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.PrometheusCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "PrometheusCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.PrometheusCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.PrometheusCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

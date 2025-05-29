@@ -40,6 +40,45 @@ ruby_grpc_compile = rule(
     toolchains = proto_compile_toolchains,
 )
 
+_jsonschema_proto_plugin = Label("//build:protoc_gen_jsonschema_proto_plugin")
+
+_jsonschema_compile = rule(
+    implementation = proto_compile_impl,
+    attrs = dict(
+        proto_compile_attrs,
+        _plugins = attr.label_list(
+            providers = [ProtoPluginInfo],
+            default = [
+                _jsonschema_proto_plugin,
+            ],
+            doc = "List of protoc plugins to apply",
+        ),
+    ),
+    toolchains = proto_compile_toolchains,
+)
+
+def _jsonschema_compile_macro_impl(target, **kwargs):
+    options = {}
+    if target != "":
+        options[str(_jsonschema_proto_plugin)] = ["target=" + target]
+
+    _jsonschema_compile(
+        options = options,
+        **kwargs
+    )
+
+jsonschema_compile = macro(
+    inherit_attrs = _jsonschema_compile,
+    attrs = dict(
+        target = attr.string(
+            doc = "Target mode. See plugin docs",
+            configurable = False,
+        ),
+        options = None,
+    ),
+    implementation = _jsonschema_compile_macro_impl,
+)
+
 ruby_proto_compile = rule(
     implementation = proto_compile_impl,
     attrs = dict(

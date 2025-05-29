@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.KubernetesApiCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_agent_cache_error_ttl": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "allowed_agent_cache_ttl": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "listen": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.ListenCF.jsonschema.json"
+        },
+        "url_path_prefix": {
+          "default": "",
+          "type": "string"
+        },
+        "websocket_token_secret_file": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Kubernetes ApiCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.ListenCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "key_file": {
+          "default": "",
+          "type": "string"
+        },
+        "listen_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        },
+        "shutdown_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        }
+      },
+      "title": "ListenCF",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.KubernetesApiCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.KubernetesApiCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

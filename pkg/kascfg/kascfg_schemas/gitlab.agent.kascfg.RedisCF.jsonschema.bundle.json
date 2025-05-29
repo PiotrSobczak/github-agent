@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.RedisCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "database_index": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 2147483648,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^-?[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "dial_timeout": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "idle_timeout": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "key_prefix": {
+          "default": "",
+          "type": "string"
+        },
+        "network": {
+          "default": "",
+          "enum": [
+            "",
+            "tcp",
+            "unix"
+          ],
+          "type": "string"
+        },
+        "password": {
+          "default": "",
+          "type": "string"
+        },
+        "password_file": {
+          "default": "",
+          "type": "string"
+        },
+        "pipeline_multiplex": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "pool_size": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "read_timeout": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "sentinel": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.RedisSentinelCF.jsonschema.json"
+        },
+        "server": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.RedisServerCF.jsonschema.json"
+        },
+        "tls": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.RedisTLSCF.jsonschema.json"
+        },
+        "username": {
+          "default": "",
+          "type": "string"
+        },
+        "write_timeout": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        }
+      },
+      "title": "RedisCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.RedisSentinelCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "master_name": {
+          "default": "",
+          "type": "string"
+        },
+        "sentinel_password_file": {
+          "default": "",
+          "type": "string"
+        },
+        "username": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Redis SentinelCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.RedisServerCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Redis ServerCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.RedisTLSCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "ca_certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "key_file": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "RedisTLSCF",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.RedisCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.RedisCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

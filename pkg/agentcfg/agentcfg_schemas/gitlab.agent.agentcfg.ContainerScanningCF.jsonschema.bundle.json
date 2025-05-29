@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.ContainerScanningCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cadence": {
+          "default": "",
+          "type": "string"
+        },
+        "delete_report_artifact": {
+          "type": "boolean"
+        },
+        "persist_ocs_status": {
+          "type": "boolean"
+        },
+        "report_max_size": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "resource_requirements": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.ResourceRequirements.jsonschema.json"
+        },
+        "scanner_timeout": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "trivy_k8s_wrapper_image": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.TrivyK8sWrapperImage.jsonschema.json"
+        },
+        "vulnerability_report": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.VulnerabilityReport.jsonschema.json"
+        }
+      },
+      "title": "Container ScanningCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ContainerScanningFilter.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "containers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kinds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "namespaces": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Container Scanning Filter",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.Resource.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "default": "",
+          "type": "string"
+        },
+        "ephemeral_storage": {
+          "default": "",
+          "type": "string"
+        },
+        "memory": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Resource",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ResourceRequirements.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.Resource.jsonschema.json"
+        },
+        "requests": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.Resource.jsonschema.json"
+        }
+      },
+      "title": "Resource Requirements",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.TrivyK8sWrapperImage.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "default": "",
+          "type": "string"
+        },
+        "tag": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Trivy K8s Wrapper Image",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.VulnerabilityReport.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.ContainerScanningFilter.jsonschema.json"
+          },
+          "type": "array"
+        },
+        "namespaces": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resource_types": {
+          "items": {
+            "enum": [
+              "Pod",
+              "ReplicaSet",
+              "ReplicationController",
+              "StatefulSet",
+              "DaemonSet",
+              "CronJob",
+              "Job",
+              "Deployment"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Vulnerability Report",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.ContainerScanningCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.ContainerScanningCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

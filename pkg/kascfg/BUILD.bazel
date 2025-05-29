@@ -4,6 +4,7 @@ load("//build:proto.bzl", "go_proto_generate")
 
 go_proto_generate(
     src = "kascfg.proto",
+    jsonschema = ["gitlab.agent.kascfg.ConfigurationFile.jsonschema.bundle.json"],
     with_md_docs = True,
     deps = [
         "@protobuf//:duration_proto",

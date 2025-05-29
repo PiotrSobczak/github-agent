@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "User Access ProjectCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

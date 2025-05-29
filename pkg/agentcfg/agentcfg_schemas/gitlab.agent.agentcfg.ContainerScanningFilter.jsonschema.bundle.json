@@ -1,0 +1,39 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.ContainerScanningFilter.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "containers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kinds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "namespaces": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Container Scanning Filter",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.ContainerScanningFilter.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.ContainerScanningFilter.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

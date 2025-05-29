@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.GitLabWorkspacesProxy.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Git Lab Workspaces Proxy",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.GitLabWorkspacesProxy.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.GitLabWorkspacesProxy.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

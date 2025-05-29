@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.LivenessProbeCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Liveness ProbeCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.LivenessProbeCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.LivenessProbeCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

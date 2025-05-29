@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.CiAccessAsImpersonateCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "extra": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.ExtraKeyValCF.jsonschema.json"
+          },
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uid": {
+          "default": "",
+          "type": "string"
+        },
+        "username": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Ci Access As ImpersonateCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ExtraKeyValCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "default": "",
+          "type": "string"
+        },
+        "val": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Extra Key ValCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.CiAccessAsImpersonateCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessAsImpersonateCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

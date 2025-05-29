@@ -1,0 +1,213 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.AutoFlowCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "http_client": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.HTTPClientCF.jsonschema.json"
+        },
+        "project_info_cache_error_ttl": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "project_info_cache_ttl": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "temporal": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.TemporalCF.jsonschema.json"
+        },
+        "workflows_per_project_id_event_type_per_minute": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        }
+      },
+      "required": [
+        "temporal"
+      ],
+      "title": "Auto FlowCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.CodecServerCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "authorized_user_emails": {
+          "items": {
+            "format": "email",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "listen": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.ListenCF.jsonschema.json"
+        },
+        "temporal_oidc_url": {
+          "default": "",
+          "pattern": "^(?:(?:[a-zA-Z][a-zA-Z\\d+\\-.]*):)?(?://(?:[A-Za-z0-9\\-\\.]+(?::\\d+)?))?(/[^\\?#]*)?(?:\\?([^\\#]*))?(?:\\#(.*))?$",
+          "type": "string"
+        },
+        "temporal_web_ui_url": {
+          "default": "",
+          "pattern": "^(?:(?:[a-zA-Z][a-zA-Z\\d+\\-.]*):)?(?://(?:[A-Za-z0-9\\-\\.]+(?::\\d+)?))?(/[^\\?#]*)?(?:\\?([^\\#]*))?(?:\\#(.*))?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "listen"
+      ],
+      "title": "Codec ServerCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.HTTPClientCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_ip_cidrs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "allowed_ips": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "allowed_ports": {
+          "items": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 65535,
+                "type": "integer"
+              },
+              {
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "blocked_ip_cidrs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "blocked_ips": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "HTTP ClientCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.ListenCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "key_file": {
+          "default": "",
+          "type": "string"
+        },
+        "listen_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        },
+        "shutdown_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        }
+      },
+      "title": "ListenCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.TemporalCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "ca_certificate_file": {
+          "type": "string"
+        },
+        "certificate_file": {
+          "type": "string"
+        },
+        "enable_tls": {
+          "default": false,
+          "type": "boolean"
+        },
+        "host_port": {
+          "default": "",
+          "type": "string"
+        },
+        "key_file": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "workflow_data_encryption": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.WorkflowDataEncryptionCF.jsonschema.json"
+        }
+      },
+      "title": "TemporalCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.WorkflowDataEncryptionCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "codec_server": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.CodecServerCF.jsonschema.json"
+        },
+        "secret_key_file": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "codec_server"
+      ],
+      "title": "Workflow Data EncryptionCF",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.AutoFlowCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.AutoFlowCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
