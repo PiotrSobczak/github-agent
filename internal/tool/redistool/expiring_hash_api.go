@@ -143,7 +143,7 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcForTransactional(ctx context.Context, k
 		deleted, err := h.gcHashTransactional(ctx, key, client)
 		deletedKeys += deleted
 		switch err {
-		case nil, attemptsExceeded: //nolint:errorlint
+		case nil, errAttemptsExceeded: //nolint:errorlint
 			// Try to GC next key on conflicts
 		default:
 			return deletedKeys, err

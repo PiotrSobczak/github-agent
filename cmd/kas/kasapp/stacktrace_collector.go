@@ -63,7 +63,7 @@ func (s *stacktraceCollector) capture() {
 		}
 	}
 
-	delayedBySec := time.Since(s.start) / time.Second
+	delayedBySec := time.Since(s.start) / time.Second //nolint:staticcheck
 	s.log.Warn("Capturing goroutines because of delayed shutdown",
 		slog.Time("start", s.start),
 		slog.Int64("delayed_by_sec", int64(delayedBySec)),

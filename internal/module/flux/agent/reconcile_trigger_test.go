@@ -130,7 +130,7 @@ func TestReconcileTrigger_HMACSignatureIsSHA256(t *testing.T) {
 			x := strings.Split(r.Header["X-Signature"][0], "=")
 			return x[0], x[1]
 		}()
-		return sha256Regex.MatchString(hashValue) && "sha256" == hashType
+		return sha256Regex.MatchString(hashValue) && hashType == "sha256"
 	})).Return(&http.Response{StatusCode: http.StatusOK, Body: http.NoBody}, nil).Times(1)
 
 	// WHEN

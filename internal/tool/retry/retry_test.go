@@ -27,7 +27,7 @@ func TestRetry_PollWithBackoff_Poke(t *testing.T) {
 	go func() {
 		cfg.Poke()
 	}()
-	err := PollWithBackoff(ctx, cfg, func(ctx context.Context) (error, AttemptResult) {
+	err := PollWithBackoff(ctx, cfg, func(ctx context.Context) (error, AttemptResult) { //nolint:staticcheck
 		if isInitCall {
 			// PollWithBackoff does an initial call, so to test if a poke interrupts
 			// the interval correctly, we have to adhere for that initial call.

@@ -105,7 +105,7 @@ func TestProxy_CORSPreflight(t *testing.T) {
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
-	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 	assertCORSHeaders(t, resp.Header)
 	assertCORSPreflightHeaders(t, resp.Header)
@@ -136,7 +136,7 @@ func TestProxy_OriginIsNotAllowed(t *testing.T) {
 			require.NoError(t, err)
 			defer resp.Body.Close()
 
-			assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
+			assert.Equal(t, http.StatusForbidden, resp.StatusCode)
 		})
 	}
 }
@@ -287,7 +287,7 @@ func TestProxy_AuthorizationErrors(t *testing.T) {
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
-			assert.EqualValues(t, http.StatusUnauthorized, resp.StatusCode)
+			assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 			expected := metav1.Status{
 				TypeMeta: metav1.TypeMeta{
 					Kind:       "Status",
@@ -351,7 +351,7 @@ func TestProxy_AllowedAgentsError(t *testing.T) {
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
-			assert.EqualValues(t, tc.expectedHTTPStatus, resp.StatusCode)
+			assert.Equal(t, tc.expectedHTTPStatus, resp.StatusCode)
 			expected := metav1.Status{
 				TypeMeta: metav1.TypeMeta{
 					Kind:       "Status",
@@ -438,7 +438,7 @@ func TestProxy_AuthorizeProxyUserError(t *testing.T) {
 			resp, err := client.Do(req)
 			require.NoError(t, err)
 			defer resp.Body.Close()
-			assert.EqualValues(t, tc.expectedHTTPStatus, resp.StatusCode)
+			assert.Equal(t, tc.expectedHTTPStatus, resp.StatusCode)
 			expected := metav1.Status{
 				TypeMeta: metav1.TypeMeta{
 					Kind:       "Status",
@@ -465,7 +465,7 @@ func TestProxy_NoExpectedURLPathPrefix(t *testing.T) {
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
-	assert.EqualValues(t, http.StatusBadRequest, resp.StatusCode)
+	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	expected := metav1.Status{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       "Status",
@@ -489,7 +489,7 @@ func TestProxy_ForbiddenAgentID(t *testing.T) {
 	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
-	assert.EqualValues(t, http.StatusForbidden, resp.StatusCode)
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
 	expected := metav1.Status{
 		TypeMeta: metav1.TypeMeta{
 			Kind:       "Status",
@@ -996,7 +996,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 			defer func() {
 				assert.NoError(t, resp.Body.Close())
 			}()
-			assert.EqualValues(t, tc.expectedStatusCode, resp.StatusCode)
+			assert.Equal(t, tc.expectedStatusCode, resp.StatusCode)
 			actualStatus := readStatus(t, resp)
 			assert.True(t, strings.HasPrefix(actualStatus.Message, tc.expectedMessagePrefix), actualStatus.Message)
 			assert.Empty(t, cmp.Diff(tc.expectedStatus, actualStatus, cmpopts.IgnoreFields(metav1.Status{}, "Message")))
@@ -1361,7 +1361,7 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	defer func() {
 		assert.NoError(t, resp.Body.Close())
 	}()
-	assert.EqualValues(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	assert.JSONEq(t, responsePayload, string(readAll(t, resp.Body)))
 	delete(resp.Header, "Date")
 	expectedHeader := http.Header{
@@ -1958,7 +1958,7 @@ func TestProxy_WarningHeaderForOutdatedAgents_InvalidAgentVersion(t *testing.T) 
 	proxy.addWarningHeaderIfOutdatedAgent(outbound, inbound)
 
 	// THEN
-	assert.Equal(t, "", inbound.Get(httpz.WarningHeader))
+	assert.Empty(t, inbound.Get(httpz.WarningHeader))
 }
 
 func TestProxy_resolveStatusCodeClassMetricOptions(t *testing.T) {

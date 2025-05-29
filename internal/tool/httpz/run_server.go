@@ -22,7 +22,7 @@ func RunServer(ctx context.Context, srv *http.Server, listener net.Listener, lis
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), shutdownTimeout)
 		defer shutdownCancel()
 		if srv.Shutdown(shutdownCtx) != nil {
-			srv.Close() //nolint: errcheck,gas,gosec
+			srv.Close() //nolint: errcheck,gosec
 			// unhandled error above, but we are terminating anyway
 		}
 	})

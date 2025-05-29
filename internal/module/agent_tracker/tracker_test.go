@@ -1,4 +1,4 @@
-package agent_tracker //nolint:stylecheck
+package agent_tracker //nolint:staticcheck
 
 import (
 	"context"
@@ -81,7 +81,7 @@ func TestGC_HappyPath(t *testing.T) {
 			}),
 	)
 
-	assert.EqualValues(t, 1+2+3+4+5, r.runGC(context.Background()))
+	assert.Equal(t, 1+2+3+4+5, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
@@ -160,7 +160,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_version Redis hash", errors.Join(err4, err5)),
 	)
 
-	assert.EqualValues(t, 1+2+3+4+5, r.runGC(context.Background()))
+	assert.Equal(t, 1+2+3+4+5, r.runGC(context.Background()))
 	assert.True(t, wasCalled1)
 	assert.True(t, wasCalled2)
 	assert.True(t, wasCalled3)
@@ -188,7 +188,7 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, cbCalled)
+	assert.Equal(t, 1, cbCalled)
 }
 
 func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
@@ -259,7 +259,7 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 		return false, nil
 	})
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, cbCalled)
+	assert.Equal(t, 1, cbCalled)
 }
 
 func TestGetConnectionsByAgentID_ScanError(t *testing.T) {

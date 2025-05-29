@@ -24,6 +24,7 @@ const (
 	gitlabTokenVarName   = "gitlab_token"
 )
 
+// EventHandlerContext defines an interface for DSL functionalities
 // TODO: eventually abstract starlark types away ... maybe?!
 type EventHandlerContext interface {
 	HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*HTTPResponse, error)

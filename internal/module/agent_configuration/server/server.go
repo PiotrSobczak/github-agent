@@ -60,7 +60,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 	defer wh.StopAndWait()
 
 	lastProcessedCommitID := req.CommitId
-	return rpcAPI.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) {
+	return rpcAPI.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) { //nolint:staticcheck
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid
 		// - repository location in Gitaly might have changed

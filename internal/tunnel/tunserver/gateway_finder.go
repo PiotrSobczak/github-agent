@@ -38,8 +38,8 @@ var (
 		ClientStreams: true,
 	}
 
-	// tunnelReadySentinelError is a sentinel error value to make stream visitor exit early.
-	tunnelReadySentinelError = errors.New("")
+	// errTunnelReadySentinel is a sentinel error value to make stream visitor exit early.
+	errTunnelReadySentinel = errors.New("")
 )
 
 type Target interface {
@@ -217,7 +217,7 @@ func (f *gatewayFinder[T]) tryGatewayLocked(gatewayURL T) {
 func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.CancelFunc, gatewayURL T) {
 	log := f.log.With(logz.GatewayURL(gatewayURL.String()))
 	noTunnelSent := false
-	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
+	_ = retry.PollWithBackoff(ctx, f.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		success := false
 
 		// 1. Dial another gateway tunserver
@@ -269,7 +269,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 			}),
 			grpctool.WithCallback(tunnelReadyFieldNumber, func(tunnelReady *rpc.GatewayResponse_TunnelReady) error { //nolint:contextcheck
 				trace.SpanFromContext(gatewayStream.Context()).AddEvent("Ready")
-				return tunnelReadySentinelError
+				return errTunnelReadySentinel
 			}),
 			grpctool.WithNotExpectingToGet(codes.Internal, headerFieldNumber, messageFieldNumber, trailerFieldNumber, errorFieldNumber),
 		)
@@ -278,7 +278,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 			// Gateway tunserver closed the connection cleanly.
 			// Perhaps it's been open for too long or the server is shutting down.
 			return nil, retry.ContinueImmediately
-		case tunnelReadySentinelError: //nolint:errorlint
+		case errTunnelReadySentinel: //nolint:errorlint
 			// fallthrough
 		default:
 			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentID(f.agentID))

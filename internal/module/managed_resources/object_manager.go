@@ -1,4 +1,4 @@
-package managed_resources //nolint:stylecheck
+package managed_resources //nolint:staticcheck
 
 import (
 	"context"

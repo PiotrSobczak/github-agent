@@ -146,7 +146,7 @@ func TestDoWithPath(t *testing.T) {
 							return err
 						}
 						defer resp.Body.Close()
-						assert.EqualValues(t, http.StatusOK, resp.StatusCode)
+						assert.Equal(t, http.StatusOK, resp.StatusCode)
 						// Do nothing
 						return nil
 					},
@@ -175,7 +175,7 @@ func TestDoWithSlashAndSlashBackendPath(t *testing.T) {
 					return err
 				}
 				defer resp.Body.Close()
-				assert.EqualValues(t, http.StatusOK, resp.StatusCode)
+				assert.Equal(t, http.StatusOK, resp.StatusCode)
 				// Do nothing
 				return nil
 			},

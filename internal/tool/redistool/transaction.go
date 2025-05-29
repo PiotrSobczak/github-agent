@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	attemptsExceeded = errors.New("failed to execute Redis transaction too many times")
+	errAttemptsExceeded = errors.New("failed to execute Redis transaction too many times")
 )
 
 // Optimistic locking pattern.
@@ -68,5 +68,5 @@ func transaction(ctx context.Context, maxAttempts int, c rueidis.DedicatedClient
 			return execErr
 		}
 	}
-	return attemptsExceeded
+	return errAttemptsExceeded
 }

@@ -38,7 +38,7 @@ on_event(
 
 	// THEN
 	assert.Len(t, handlers, 1)
-	assert.Equal(t, "", handlers[0])
+	assert.Empty(t, handlers[0])
 }
 
 func TestRuntime_EvaluateHandlerIDs_ForSingleEventHandler_StaticNamedHandler(t *testing.T) {

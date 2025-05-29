@@ -1,4 +1,4 @@
-package watch_graph //nolint:stylecheck
+package watch_graph //nolint:staticcheck
 
 import (
 	rbacv1 "k8s.io/api/rbac/v1"

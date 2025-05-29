@@ -127,10 +127,8 @@ func ReadProtoJSONRequest(t *testing.T, r *http.Request, m proto.Message) bool {
 		return false
 	}
 	err = protovalidate.Validate(m)
-	if !assert.NoError(t, err) {
-		return false
-	}
-	return true
+
+	return assert.NoError(t, err)
 }
 
 func CtxWithSpanContext(t *testing.T) (context.Context, trace.TraceID) {

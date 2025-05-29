@@ -64,7 +64,7 @@ func TestFullReconciliationExecution(t *testing.T) {
 		// so full reconciliation call counter must be subtracted to get partial reconciliations
 		partialReconciliationCallCounter := mock.timesCalled - fullReconciliationCallCounter
 
-		require.EqualValues(t, expectedPartialReconciliationCount, partialReconciliationCallCounter, "partial reconciliation call count: %d", partialReconciliationCallCounter)
+		require.Equal(t, expectedPartialReconciliationCount, partialReconciliationCallCounter, "partial reconciliation call count: %d", partialReconciliationCallCounter)
 	})
 }
 
@@ -123,8 +123,8 @@ func TestWorker_UpdatedWorkerSettings(t *testing.T) {
 			err := w.Run(ctx)
 
 			require.NoError(t, err)
-			require.EqualValues(t, tt.expectedFinishingFullReconciliationInterval, w.currentFullReconciliationInterval)
-			require.EqualValues(t, tt.expectedFinishingPartialReconciliationInterval, w.currentPartialReconciliationInterval)
+			require.Equal(t, tt.expectedFinishingFullReconciliationInterval, w.currentFullReconciliationInterval)
+			require.Equal(t, tt.expectedFinishingPartialReconciliationInterval, w.currentPartialReconciliationInterval)
 		})
 	}
 }

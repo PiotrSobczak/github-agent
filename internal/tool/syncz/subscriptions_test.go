@@ -22,11 +22,11 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 	rec1 := make(chan struct{})
 	rec2 := make(chan struct{})
 	subscriber1 := func(_ context.Context, e int) {
-		assert.EqualValues(t, x, e)
+		assert.Equal(t, x, e)
 		close(rec1)
 	}
 	subscriber2 := func(_ context.Context, e int) {
-		assert.EqualValues(t, x, e)
+		assert.Equal(t, x, e)
 		close(rec2)
 	}
 

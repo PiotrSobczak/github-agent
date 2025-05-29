@@ -1,4 +1,4 @@
-package configuration_project //nolint:stylecheck
+package configuration_project //nolint:staticcheck
 
 const (
 	ModuleName = "configuration_project"

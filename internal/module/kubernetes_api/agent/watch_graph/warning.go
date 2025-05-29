@@ -1,4 +1,4 @@
-package watch_graph //nolint:stylecheck
+package watch_graph //nolint:staticcheck
 import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )

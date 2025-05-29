@@ -56,7 +56,7 @@ func TestExpiringHash_GC_for_SetEX(t *testing.T) {
 
 	keysDeleted, err := hash.GC()(context.Background())
 	require.NoError(t, err)
-	assert.EqualValues(t, expectedKeysDeleted, keysDeleted)
+	assert.Equal(t, expectedKeysDeleted, keysDeleted)
 
 	equalHash(t, client, key, 321, value)
 }
@@ -168,7 +168,7 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 
 	deleted, err := hash.GC()(context.Background())
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, deleted)
+	assert.Equal(t, 1, deleted)
 }
 
 func matchCmd(cmd string) gomock.Matcher {
@@ -307,7 +307,7 @@ func TestTransactionConflict_AttemptsExceeded(t *testing.T) {
 			client.B().Hset().Key(key).FieldValue().FieldValue("1", "123").Build(),
 		}, nil
 	}, key)
-	require.Same(t, attemptsExceeded, err)
+	require.Same(t, errAttemptsExceeded, err)
 	v1, err := client.Do(context.Background(), client.B().Hget().Key(key).Field("1").Build()).ToString()
 	require.NoError(t, err)
 	assert.Equal(t, "xxxxxx", v1)

@@ -57,7 +57,7 @@ func (m *module) Run(ctx context.Context) error {
 }
 
 func (m *module) runWorkers(ctx context.Context, wm *syncz.WorkerManager[int64, *gapi.ReceptiveAgent]) {
-	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) {
+	_ = retry.PollWithBackoff(ctx, m.getAgentsPollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		resp, err := gapi.GetReceptiveAgents(ctx, m.gitLabClient)
 		if err != nil {
 			if gitlab.IsNotFound(err) {

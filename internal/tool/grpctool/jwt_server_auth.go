@@ -19,7 +19,7 @@ type JWTAuther struct {
 	keyFunc           jwt.Keyfunc
 }
 
-// NewHMACJWTAuther
+// NewHMACJWTAuther creates a new JWT auth for HMAC signatures
 // issuer may be empty to disable validation
 // audience may be empty to disable validation
 func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {
@@ -36,7 +36,7 @@ func NewHMACJWTAuther(secret []byte, issuer, audience string, loggerFromContext 
 	}
 }
 
-// NewEdDSAJWTAuther
+// NewEdDSAJWTAuther creates a new JWT auth for EdDSA signatures
 // issuer may be empty to disable validation
 // audience may be empty to disable validation
 func NewEdDSAJWTAuther(publicKey ed25519.PublicKey, issuer, audience string, loggerFromContext func(context.Context) *slog.Logger) *JWTAuther {

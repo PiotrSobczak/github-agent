@@ -479,7 +479,7 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, workspa
 		}
 	}
 
-	if allTrackedObjectsDeleted == false {
+	if !allTrackedObjectsDeleted {
 		r.terminationTracker.updateOrSet(name, namespace, TerminationProgressTerminating)
 
 		return rdutil.RunWithAsyncResult[*ErrorDetails](func(outCh chan<- *ErrorDetails) {
