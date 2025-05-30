@@ -45,7 +45,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.36.0
 	go.opentelemetry.io/otel/sdk/metric v1.36.0
 	go.opentelemetry.io/otel/trace v1.36.0
-	go.starlark.net v0.0.0-20250417143717-f57e51f710eb
+	go.starlark.net v0.0.0-20250530210732-c81913c6f2e2
 	go.temporal.io/api v1.49.1
 	go.temporal.io/sdk v1.34.0
 	go.temporal.io/sdk/contrib/opentelemetry v0.6.0
