@@ -11,7 +11,7 @@ require (
 	github.com/ash2k/stager v0.4.0
 	github.com/bufbuild/protoschema-plugins v0.5.0
 	github.com/coder/websocket v1.8.13
-	github.com/docker/docker v28.2.1+incompatible
+	github.com/docker/docker v28.2.2+incompatible
 	github.com/fluxcd/notification-controller/api v1.5.0
 	github.com/fluxcd/pkg/apis/meta v1.10.0
 	github.com/fluxcd/source-controller/api v1.5.0
