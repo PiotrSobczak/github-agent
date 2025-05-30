@@ -1,0 +1,55 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.HTTPClientCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_ip_cidrs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "allowed_ips": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "allowed_ports": {
+          "items": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 65535,
+                "type": "integer"
+              },
+              {
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "blocked_ip_cidrs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "blocked_ips": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "HTTP ClientCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.HTTPClientCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.HTTPClientCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

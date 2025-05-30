@@ -2,8 +2,11 @@ load("@rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 load("//build:proto.bzl", "go_proto_generate")
 
+# Don't forget to update JSON schema store if file location changes!
+# See https://github.com/SchemaStore/schemastore/pull/3578.
 go_proto_generate(
     src = "agentcfg.proto",
+    jsonschema = ["gitlab.agent.agentcfg.ConfigurationFile.jsonschema.bundle.json"],
     with_md_docs = True,
     deps = [
         "@protobuf//:duration_proto",

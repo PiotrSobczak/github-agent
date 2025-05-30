@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.ResourceManagementCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "title": "Resource ManagementCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.ResourceManagementCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.ResourceManagementCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

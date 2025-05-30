@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.ListenPrivateApiCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "authentication_secret_file": {
+          "default": "",
+          "type": "string"
+        },
+        "ca_certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "key_file": {
+          "default": "",
+          "type": "string"
+        },
+        "listen_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "max_connection_age": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "Listen Private ApiCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.PrivateApiCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "listen": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.ListenPrivateApiCF.jsonschema.json"
+        }
+      },
+      "required": [
+        "listen"
+      ],
+      "title": "Private ApiCF",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.PrivateApiCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.PrivateApiCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

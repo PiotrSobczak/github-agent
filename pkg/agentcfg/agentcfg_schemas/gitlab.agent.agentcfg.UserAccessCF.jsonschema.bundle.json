@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.UserAccessAsAgentCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "User Access As AgentCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessAsCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsAgentCF.jsonschema.json"
+        },
+        "user": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsUserCF.jsonschema.json"
+        }
+      },
+      "title": "User Access AsCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessAsUserCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "User Access As UserCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "access_as": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessAsCF.jsonschema.json"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessGroupCF.jsonschema.json"
+          },
+          "type": "array"
+        },
+        "projects": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json"
+          },
+          "type": "array"
+        }
+      },
+      "title": "User AccessCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessGroupCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "User Access GroupCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "User Access ProjectCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.UserAccessCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

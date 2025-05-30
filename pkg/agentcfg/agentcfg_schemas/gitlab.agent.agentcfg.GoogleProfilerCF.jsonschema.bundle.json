@@ -1,0 +1,31 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.GoogleProfilerCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "credentials_file": {
+          "default": "",
+          "type": "string"
+        },
+        "debug_logging": {
+          "default": false,
+          "type": "boolean"
+        },
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "project_id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Google ProfilerCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.GoogleProfilerCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.GoogleProfilerCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

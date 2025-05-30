@@ -1,0 +1,41 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.Resource.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "default": "",
+          "type": "string"
+        },
+        "ephemeral_storage": {
+          "default": "",
+          "type": "string"
+        },
+        "memory": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Resource",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ResourceRequirements.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.Resource.jsonschema.json"
+        },
+        "requests": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.Resource.jsonschema.json"
+        }
+      },
+      "title": "Resource Requirements",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.ResourceRequirements.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.ResourceRequirements.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

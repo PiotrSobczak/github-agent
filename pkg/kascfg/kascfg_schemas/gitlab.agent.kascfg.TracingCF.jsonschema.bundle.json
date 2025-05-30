@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.TracingCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "grpc_client_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "grpc_server_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "http_client_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "http_server_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "otlp_ca_certificate_file": {
+          "type": "string"
+        },
+        "otlp_endpoint": {
+          "default": "",
+          "type": "string"
+        },
+        "otlp_token_secret_file": {
+          "type": "string"
+        },
+        "redis_enabled": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "title": "TracingCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.TracingCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.TracingCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

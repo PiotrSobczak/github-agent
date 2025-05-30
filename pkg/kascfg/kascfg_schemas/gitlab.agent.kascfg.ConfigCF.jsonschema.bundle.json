@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.ConfigCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "ConfigCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.ConfigCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.ConfigCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

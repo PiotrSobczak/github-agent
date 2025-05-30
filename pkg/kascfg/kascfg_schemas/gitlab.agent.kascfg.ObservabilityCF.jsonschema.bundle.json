@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.GoogleProfilerCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "credentials_file": {
+          "default": "",
+          "type": "string"
+        },
+        "debug_logging": {
+          "default": false,
+          "type": "boolean"
+        },
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "project_id": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Google ProfilerCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.LivenessProbeCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Liveness ProbeCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.LoggingCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "grpc_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "info",
+                "debug",
+                "warn",
+                "error"
+              ],
+              "type": "string"
+            },
+            {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            }
+          ],
+          "title": "log_level_enum"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "pattern": "^info$",
+              "type": "string"
+            },
+            {
+              "enum": [
+                "debug",
+                "warn",
+                "error"
+              ],
+              "type": "string"
+            },
+            {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            }
+          ],
+          "default": 0,
+          "title": "log_level_enum"
+        }
+      },
+      "title": "LoggingCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.ObservabilityCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "event_reporting_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "google_profiler": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.GoogleProfilerCF.jsonschema.json"
+        },
+        "listen": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.ObservabilityListenCF.jsonschema.json"
+        },
+        "liveness_probe": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.LivenessProbeCF.jsonschema.json"
+        },
+        "logging": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.LoggingCF.jsonschema.json"
+        },
+        "prometheus": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.PrometheusCF.jsonschema.json"
+        },
+        "readiness_probe": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.ReadinessProbeCF.jsonschema.json"
+        },
+        "sentry": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.SentryCF.jsonschema.json"
+        },
+        "tracing": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.TracingCF.jsonschema.json"
+        },
+        "usage_reporting_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        }
+      },
+      "title": "ObservabilityCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.ObservabilityListenCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "type": "string"
+        },
+        "key_file": {
+          "type": "string"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        }
+      },
+      "title": "Observability ListenCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.PrometheusCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "PrometheusCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.ReadinessProbeCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Readiness ProbeCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.SentryCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "dsn": {
+          "default": "",
+          "type": "string"
+        },
+        "environment": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "SentryCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.TracingCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "grpc_client_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "grpc_server_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "http_client_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "http_server_enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "otlp_ca_certificate_file": {
+          "type": "string"
+        },
+        "otlp_endpoint": {
+          "default": "",
+          "type": "string"
+        },
+        "otlp_token_secret_file": {
+          "type": "string"
+        },
+        "redis_enabled": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "title": "TracingCF",
+      "type": "object"
+    },
+    "google.protobuf.Duration.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "format": "duration",
+      "title": "Duration",
+      "type": "string"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.ObservabilityCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.ObservabilityCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

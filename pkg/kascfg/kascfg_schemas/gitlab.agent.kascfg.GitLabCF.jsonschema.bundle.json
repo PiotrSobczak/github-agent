@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.GitLabCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "pattern": "^(?:(?:[a-zA-Z][a-zA-Z\\d+\\-.]*):)?(?://(?:[A-Za-z0-9\\-\\.]+(?::\\d+)?))?(/[^\\?#]*)?(?:\\?([^\\#]*))?(?:\\#(.*))?$",
+          "type": "string"
+        },
+        "api_rate_limit": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.TokenBucketRateLimitCF.jsonschema.json"
+        },
+        "authentication_secret_file": {
+          "default": "",
+          "type": "string"
+        },
+        "ca_certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "external_url": {
+          "pattern": "^(?:(?:[a-zA-Z][a-zA-Z\\d+\\-.]*):)?(?://(?:[A-Za-z0-9\\-\\.]+(?::\\d+)?))?(/[^\\?#]*)?(?:\\?([^\\#]*))?(?:\\#(.*))?$",
+          "type": "string"
+        }
+      },
+      "title": "Git LabCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.TokenBucketRateLimitCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "bucket_size": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            }
+          ],
+          "default": 0
+        },
+        "refill_rate_per_second": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "enum": [
+                "Infinity"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0
+        }
+      },
+      "title": "Token Bucket Rate LimitCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.GitLabCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.GitLabCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

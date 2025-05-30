@@ -1,0 +1,31 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.RedisTLSCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "ca_certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "certificate_file": {
+          "default": "",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        },
+        "key_file": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "RedisTLSCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.RedisTLSCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.RedisTLSCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

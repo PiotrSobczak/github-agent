@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.CiAccessAsAgentCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Ci Access As AgentCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.CiAccessAsCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessAsAgentCF.jsonschema.json"
+        },
+        "ci_job": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessAsCiJobCF.jsonschema.json"
+        },
+        "impersonate": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessAsImpersonateCF.jsonschema.json"
+        }
+      },
+      "title": "Ci Access AsCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.CiAccessAsCiJobCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Ci Access As Ci JobCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.CiAccessAsImpersonateCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "extra": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.ExtraKeyValCF.jsonschema.json"
+          },
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "uid": {
+          "default": "",
+          "type": "string"
+        },
+        "username": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Ci Access As ImpersonateCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.CiAccessGroupCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "access_as": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessAsCF.jsonschema.json"
+        },
+        "annotations": {
+          "$ref": "#/$defs/google.protobuf.Struct.jsonschema.json"
+        },
+        "default_namespace": {
+          "default": "",
+          "type": "string"
+        },
+        "environments": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "default": "",
+          "type": "string"
+        },
+        "protected_branches_only": {
+          "default": false,
+          "type": "boolean"
+        },
+        "resource_management": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.ResourceManagementCF.jsonschema.json"
+        }
+      },
+      "title": "Ci Access GroupCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ExtraKeyValCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "default": "",
+          "type": "string"
+        },
+        "val": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Extra Key ValCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.ResourceManagementCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "title": "Resource ManagementCF",
+      "type": "object"
+    },
+    "google.protobuf.Struct.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Struct",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.CiAccessGroupCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.CiAccessGroupCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

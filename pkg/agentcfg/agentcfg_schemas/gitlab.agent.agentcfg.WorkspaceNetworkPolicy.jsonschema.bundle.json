@@ -1,0 +1,42 @@
+{
+  "$defs": {
+    "gitlab.agent.agentcfg.WorkspaceNetworkPolicy.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "egress": {
+          "items": {
+            "$ref": "#/$defs/gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress.jsonschema.json"
+          },
+          "type": "array"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "title": "Workspace Network Policy",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": "",
+          "type": "string"
+        },
+        "except": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Workspace Network Policy Egress",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.agentcfg.WorkspaceNetworkPolicy.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.agentcfg.WorkspaceNetworkPolicy.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

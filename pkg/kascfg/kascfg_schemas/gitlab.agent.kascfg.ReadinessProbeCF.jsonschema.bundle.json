@@ -1,0 +1,19 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.ReadinessProbeCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "url_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "Readiness ProbeCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.ReadinessProbeCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.ReadinessProbeCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

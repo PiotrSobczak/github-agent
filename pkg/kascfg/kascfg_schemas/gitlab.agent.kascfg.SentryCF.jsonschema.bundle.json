@@ -1,0 +1,23 @@
+{
+  "$defs": {
+    "gitlab.agent.kascfg.SentryCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "dsn": {
+          "default": "",
+          "type": "string"
+        },
+        "environment": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "title": "SentryCF",
+      "type": "object"
+    }
+  },
+  "$id": "gitlab.agent.kascfg.SentryCF.jsonschema.bundle.json",
+  "$ref": "#/$defs/gitlab.agent.kascfg.SentryCF.jsonschema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
