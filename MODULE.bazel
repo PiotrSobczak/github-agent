@@ -53,6 +53,7 @@ use_repo(
     "com_github_ash2k_stager",
     "com_github_bufbuild_protoschema_plugins",
     "com_github_coder_websocket",
+    "com_github_containerd_errdefs",
     "com_github_docker_docker",
     "com_github_fluxcd_notification_controller_api",
     "com_github_fluxcd_pkg_apis_meta",
