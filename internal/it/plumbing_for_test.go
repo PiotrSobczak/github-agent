@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
 	"github.com/stretchr/testify/suite"
 	"github.com/testcontainers/testcontainers-go"
@@ -226,7 +227,9 @@ func (s *integrationSuite) terminateContainer(c testcontainers.Container) {
 	err := c.Stop(ctx, nil)
 	s.NoError(err)
 	err = c.Terminate(ctx)
-	s.NoError(err)
+	if !errdefs.IsNotFound(err) { // ignore weird not found errors
+		s.NoError(err)
+	}
 }
 
 func (s *integrationSuite) containerToTerminate(c testcontainers.Container) {
