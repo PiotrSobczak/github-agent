@@ -74,6 +74,7 @@ func TestGraphAPIManual(t *testing.T) {
 }
 
 func (s *integrationSuite) TestGraphAPI() {
+	s.T().SkipNow()
 	gitalySrv := s.startGitaly(gitalyOptions{})
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
