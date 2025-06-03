@@ -3,6 +3,7 @@ package it
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"testing"
 	"time"
 
@@ -16,6 +17,8 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/utils/ptr"
 )
 
@@ -65,7 +68,7 @@ func TestGraphAPIManual(t *testing.T) {
 
 	for {
 		//ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		a := gw.nextAction(ctx)
+		a := gw.NextAction(ctx)
 		aBytes, err := json.Marshal(a)
 		require.NoError(t, err)
 		t.Log(string(aBytes))
@@ -74,7 +77,6 @@ func TestGraphAPIManual(t *testing.T) {
 }
 
 func (s *integrationSuite) TestGraphAPI() {
-	s.T().SkipNow()
 	gitalySrv := s.startGitaly(gitalyOptions{})
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
@@ -101,27 +103,30 @@ func (s *integrationSuite) TestGraphAPI() {
 		ns:     s.ns,
 	})
 
+	cmaps := s.k8s.CoreV1().ConfigMaps(s.ns)
 	s.Run("create,delete,owner references,whole object,namespace by label", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
 			Queries: []*rpc.Query{
-				{
+				{ // Want configmaps with a certain label, nothing else
 					Query: &rpc.Query_Include_{
 						Include: &rpc.Query_Include{
 							ResourceSelectorExpression: "group == '' && version == 'v1' && resource == 'configmaps'",
 							Object: &rpc.Query_IncludeObject{
-								LabelSelector: "ls=test-cm1",
+								LabelSelector: "ls=test1",
 							},
 						},
 					},
 				},
 			},
 			Namespaces: &rpc.Namespaces{
-				LabelSelector: "ls=" + nsLabel,
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
 			},
 		})
 		defer gw.Close()
+		expectedG := newObjectGraph()
 
-		_, err := s.k8s.CoreV1().ConfigMaps(s.ns).Create(s.ctx, &corev1.ConfigMap{
+		// 1. Setup ConfigMap 1
+		cm1 := &corev1.ConfigMap{
 			TypeMeta: metav1.TypeMeta{
 				Kind:       "ConfigMap",
 				APIVersion: "v1",
@@ -130,7 +135,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				Name:      "cm1",
 				Namespace: s.ns,
 				Labels: map[string]string{
-					"ls": "test-cm1",
+					"ls": "test1",
 				},
 				OwnerReferences: []metav1.OwnerReference{
 					{
@@ -142,100 +147,23 @@ func (s *integrationSuite) TestGraphAPI() {
 					},
 				},
 			},
-			Data: map[string]string{
-				"key": "value",
-			},
-		}, metav1.CreateOptions{})
+		}
+		cm1Obj, err := cmaps.Create(s.ctx, cm1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 
-		a := gw.nextAction(s.ctx)
-		cmVx := vertex{
+		cm1Unstr := s.toUnstructured(cm1)
+		cm1Vx := vertex{
 			Group:     "",
 			Version:   "v1",
 			Resource:  "configmaps",
-			Namespace: s.ns,
-			Name:      "cm1",
+			Namespace: cm1Obj.Namespace,
+			Name:      cm1Obj.Name,
 		}
-		s.assertEqualSetVertex(a, &jsonSetVertex{
-			Vertex: cmVx,
-			Object: map[string]any{
-				"apiVersion": "v1",
-				"kind":       "ConfigMap",
-				"metadata": map[string]any{
-					"name":      "cm1",
-					"namespace": s.ns,
-					"labels": map[string]any{
-						"ls": "test-cm1",
-					},
-					"ownerReferences": []any{
-						map[string]any{
-							"apiVersion": "v1",
-							"kind":       "Namespace",
-							"name":       s.ns,
-							"uid":        string(s.nsObj.UID),
-							"controller": true,
-						},
-					},
-				},
-				"data": map[string]any{
-					"key": "value",
-				},
-			},
-		})
+		expectedG.SetVertex(cm1Vx, cm1Unstr, nil)
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 
-		owArc := Arc{
-			Source: cmVx,
-			Destination: vertex{
-				Group:    "",
-				Version:  "v1",
-				Resource: "namespaces",
-				Name:     s.ns,
-			},
-			Type: "or",
-		}
-		a = gw.nextAction(s.ctx)
-		s.assertEqualSetArc(a, &jsonSetArc{
-			Arc: owArc,
-			Attributes: map[string]any{
-				"c": true,
-			},
-		})
-
-		err = s.k8s.CoreV1().ConfigMaps(s.ns).Delete(s.ctx, "cm1", metav1.DeleteOptions{})
-		s.Require().NoError(err)
-
-		a = gw.nextAction(s.ctx)
-		s.assertEqualDeleteArc(a, &jsonDeleteArc{
-			Arc: owArc,
-		})
-
-		a = gw.nextAction(s.ctx)
-		s.assertEqualDeleteVertex(a, &jsonDeleteVertex{
-			Vertex: cmVx,
-		})
-	})
-	s.Run("create,JSON path,namespace by name", func() {
-		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
-			Queries: []*rpc.Query{
-				{
-					Query: &rpc.Query_Include_{
-						Include: &rpc.Query_Include{
-							ResourceSelectorExpression: "group == '' && version == 'v1' && resource == 'configmaps'",
-							Object: &rpc.Query_IncludeObject{
-								LabelSelector: "ls=test-cm2",
-								JsonPath:      "['metadata.name', 'metadata.namespace']",
-							},
-						},
-					},
-				},
-			},
-			Namespaces: &rpc.Namespaces{
-				Names: []string{s.ns},
-			},
-		})
-		defer gw.Close()
-
-		_, err := s.k8s.CoreV1().ConfigMaps(s.ns).Create(s.ctx, &corev1.ConfigMap{
+		// 2. Setup ConfigMap 2
+		cm2 := &corev1.ConfigMap{
 			TypeMeta: metav1.TypeMeta{
 				Kind:       "ConfigMap",
 				APIVersion: "v1",
@@ -244,25 +172,91 @@ func (s *integrationSuite) TestGraphAPI() {
 				Name:      "cm2",
 				Namespace: s.ns,
 				Labels: map[string]string{
-					"ls": "test-cm2",
+					"ls": "test1",
+				},
+				OwnerReferences: []metav1.OwnerReference{
+					{
+						APIVersion: "v1",
+						Kind:       "ConfigMap",
+						Name:       cm1Obj.Name,
+						UID:        cm1Obj.UID,
+					},
 				},
 			},
-		}, metav1.CreateOptions{})
+		}
+		cm2Obj, err := cmaps.Create(s.ctx, cm2, metav1.CreateOptions{})
 		s.Require().NoError(err)
+		cm2Unstr := s.toUnstructured(cm2)
+		cm2Vx := vertex{
+			Group:     "",
+			Version:   "v1",
+			Resource:  "configmaps",
+			Namespace: cm2Obj.Namespace,
+			Name:      cm2Obj.Name,
+		}
+		expectedG.SetVertex(cm2Vx, cm2Unstr, nil)
+		expectedG.SetArc(cm2Vx, cm1Vx, "or", nil)
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 
-		a := gw.nextAction(s.ctx)
-		s.assertEqualSetVertex(a, &jsonSetVertex{
-			Vertex: vertex{
-				Group:     "",
-				Version:   "v1",
-				Resource:  "configmaps",
-				Namespace: s.ns,
-				Name:      "cm2",
+		// 3. Delete ConfigMap 2
+		expectedG.DeleteVertexAndArcs(cm2Vx)
+		err = cmaps.Delete(s.ctx, cm2Obj.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+
+		// 4. Delete ConfigMap 1
+		expectedG.DeleteVertex(cm1Vx)
+		err = cmaps.Delete(s.ctx, cm1Obj.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+	})
+
+	s.Run("create,JSON path,namespace by name", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{ // Want configmaps with a certain label, nothing else
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "group == '' && version == 'v1' && resource == 'configmaps'",
+							Object: &rpc.Query_IncludeObject{
+								LabelSelector: "ls=test2",
+								JsonPath:      "['metadata.name', 'metadata.namespace']", // only want these fields
+							},
+						},
+					},
+				},
 			},
-			JSONPath: []any{
-				"cm2", s.ns,
+			Namespaces: &rpc.Namespaces{
+				Names: []string{s.ns}, // only this namespace
 			},
 		})
+		defer gw.Close()
+		expectedG := newObjectGraph()
+
+		cm1 := &corev1.ConfigMap{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       "ConfigMap",
+				APIVersion: "v1",
+			},
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "cm1",
+				Namespace: s.ns,
+				Labels: map[string]string{
+					"ls": "test2",
+				},
+			},
+		}
+		cm1Obj, err := cmaps.Create(s.ctx, cm1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+		cm1Vx := vertex{
+			Group:     "",
+			Version:   "v1",
+			Resource:  "configmaps",
+			Namespace: cm1Obj.Namespace,
+			Name:      cm1Obj.Name,
+		}
+		expectedG.SetVertex(cm1Vx, nil, []any{cm1Obj.Name, cm1Obj.Namespace})
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 	})
 }
 
@@ -283,43 +277,32 @@ func (s *integrationSuite) newGraphWatcher(kas *kasHolder, req *rpc.WatchGraphWe
 		conn:    conn,
 		require: s.Require(),
 		assert:  s.Assert(),
+		graph:   newObjectGraph(),
 	}
 }
 
-func (s *integrationSuite) assertEqualSetVertex(a jsonWatchGraphAction, sv *jsonSetVertex) {
-	if a.SetVertex != nil && a.SetVertex.Object != nil {
-		md := a.SetVertex.Object["metadata"].(map[string]any)
-		delete(md, "creationTimestamp")
-		delete(md, "managedFields")
-		delete(md, "resourceVersion")
-		delete(md, "uid")
+func (s *integrationSuite) toUnstructured(o runtime.Object) map[string]any {
+	ou, err := runtime.DefaultUnstructuredConverter.ToUnstructured(o)
+	s.Require().NoError(err)
+
+	ct, ok, err := unstructured.NestedFieldNoCopy(ou, "metadata", "creationTimestamp")
+	s.Require().NoError(err)
+	if ok && ct == nil { // remote metadata.creationTimestamp if it is `nil`.
+		unstructured.RemoveNestedField(ou, "metadata", "creationTimestamp")
 	}
-	s.assertEmptyDiff(a, jsonWatchGraphAction{
-		SetVertex: sv,
-	})
+
+	return ou
 }
 
-func (s *integrationSuite) assertEqualDeleteVertex(a jsonWatchGraphAction, sv *jsonDeleteVertex) {
-	s.assertEmptyDiff(a, jsonWatchGraphAction{
-		DeleteVertex: sv,
-	})
-}
-
-func (s *integrationSuite) assertEqualSetArc(a jsonWatchGraphAction, sa *jsonSetArc) {
-	s.assertEmptyDiff(a, jsonWatchGraphAction{
-		SetArc: sa,
-	})
-}
-
-func (s *integrationSuite) assertEqualDeleteArc(a jsonWatchGraphAction, da *jsonDeleteArc) {
-	s.assertEmptyDiff(a, jsonWatchGraphAction{
-		DeleteArc: da,
-	})
-}
-
-func (s *integrationSuite) assertEmptyDiff(a, b any) {
-	s.T().Helper()
-	s.Empty(cmp.Diff(a, b))
+func (s *integrationSuite) isEqualGraph(expectedG *objectGraph) func(*objectGraph) bool {
+	return func(g *objectGraph) bool {
+		d := cmp.Diff(expectedG, g)
+		if d == "" {
+			return true
+		}
+		s.T().Log(d)
+		return false
+	}
 }
 
 type graphWatcher struct {
@@ -327,6 +310,7 @@ type graphWatcher struct {
 	conn    *websocket.Conn
 	require *require.Assertions
 	assert  *assert.Assertions
+	graph   *objectGraph
 	resp    jsonWatchGraphResponse
 }
 
@@ -335,7 +319,17 @@ func (w *graphWatcher) Close() {
 	w.assert.NoError(err)
 }
 
-func (w *graphWatcher) nextAction(ctx context.Context) jsonWatchGraphAction {
+func (w *graphWatcher) WatchUntil(ctx context.Context, f func(*objectGraph) bool) {
+	for {
+		a := w.NextAction(ctx)
+		w.applyAction(a)
+		if f(w.graph) {
+			return
+		}
+	}
+}
+
+func (w *graphWatcher) NextAction(ctx context.Context) jsonWatchGraphAction {
 	for {
 		if len(w.resp.Actions) > 0 {
 			a := w.resp.Actions[0]
@@ -352,6 +346,30 @@ func (w *graphWatcher) nextAction(ctx context.Context) jsonWatchGraphAction {
 			w.require.NoError(err)
 			w.t.Log(string(warnData))
 		}
+	}
+}
+
+func (w *graphWatcher) applyAction(a jsonWatchGraphAction) {
+	switch {
+	case a.SetVertex != nil:
+		sv := a.SetVertex
+		w.t.Log("SetVertex", sv.Vertex)
+		removeVolatileMetadata(sv.Object)
+		w.graph.SetVertex(sv.Vertex, sv.Object, sv.JSONPath)
+	case a.SetArc != nil:
+		sa := a.SetArc
+		w.t.Log("SetArc", sa.Source, "->", sa.Destination, sa.Type)
+		w.graph.SetArc(sa.Source, sa.Destination, sa.Type, sa.Attributes)
+	case a.DeleteVertex != nil:
+		dv := a.DeleteVertex
+		w.t.Log("DeleteVertex", dv.Vertex)
+		w.graph.DeleteVertex(dv.Vertex)
+	case a.DeleteArc != nil:
+		da := a.DeleteArc
+		w.t.Log("DeleteArc", da.Source, "->", da.Destination, da.Type)
+		w.graph.DeleteArc(da.Source, da.Destination, da.Type)
+	default:
+		w.t.Fatalf("unknown action: %T", a)
 	}
 }
 
@@ -375,6 +393,15 @@ type vertex struct {
 	Name      string `json:"n"`
 }
 
+func (v vertex) String() string {
+	return fmt.Sprintf("%s/%s/%s ns=%s n=%s", v.Group, v.Version, v.Resource, v.Namespace, v.Name)
+}
+
+type vertexData struct {
+	Object   map[string]any
+	JSONPath []any
+}
+
 type jsonSetVertex struct {
 	Vertex   vertex         `json:"vx"`
 	Object   map[string]any `json:"o,omitempty"`
@@ -385,15 +412,19 @@ type jsonDeleteVertex struct {
 	Vertex vertex `json:"vx"`
 }
 
+type arcType string
+
+type arcAttrs map[string]any
+
 type Arc struct {
-	Source      vertex `json:"s"`
-	Destination vertex `json:"d"`
-	Type        string `json:"t"`
+	Source      vertex  `json:"s"`
+	Destination vertex  `json:"d"`
+	Type        arcType `json:"t"`
 }
 
 type jsonSetArc struct {
 	Arc
-	Attributes map[string]any `json:"a,omitempty"`
+	Attributes arcAttrs `json:"a,omitempty"`
 }
 
 type jsonDeleteArc struct {
@@ -404,4 +435,90 @@ type jsonWatchGraphWarning struct {
 	Type       string         `json:"t"`
 	Message    string         `json:"m"`
 	Attributes map[string]any `json:"a,omitempty"`
+}
+
+type arcToVertex struct {
+	To      vertex
+	ArcType arcType
+}
+
+type objectGraph struct {
+	ID2vertex map[vertex]vertexData
+	ID2arcSet map[vertex]map[arcToVertex]arcAttrs
+}
+
+func newObjectGraph() *objectGraph {
+	return &objectGraph{
+		ID2vertex: make(map[vertex]vertexData),
+		ID2arcSet: make(map[vertex]map[arcToVertex]arcAttrs),
+	}
+}
+
+func (g *objectGraph) SetVertex(vertex vertex, object map[string]any, jsonPath []any) {
+	g.ID2vertex[vertex] = vertexData{
+		Object:   object,
+		JSONPath: jsonPath,
+	}
+}
+
+func (g *objectGraph) SetArc(source, destination vertex, arcType arcType, attributes arcAttrs) {
+	if _, ok := g.ID2vertex[source]; !ok {
+		panic(fmt.Sprintf("source vertex %s not found in graph", source))
+	}
+	if _, ok := g.ID2vertex[destination]; !ok {
+		panic(fmt.Sprintf("destination vertex %s not found in graph", destination))
+	}
+	arcSet := g.ID2arcSet[source]
+	if arcSet == nil {
+		arcSet = make(map[arcToVertex]arcAttrs)
+		g.ID2arcSet[source] = arcSet
+	}
+	toV := arcToVertex{
+		To:      destination,
+		ArcType: arcType,
+	}
+	arcSet[toV] = attributes
+}
+
+func (g *objectGraph) deleteVertexInternal(vertex vertex) {
+	if _, ok := g.ID2vertex[vertex]; !ok {
+		panic(fmt.Sprintf("vertex %s not found in graph", vertex))
+	}
+	delete(g.ID2vertex, vertex)
+}
+
+func (g *objectGraph) DeleteVertex(vertex vertex) {
+	g.deleteVertexInternal(vertex)
+	if arcSet, ok := g.ID2arcSet[vertex]; ok {
+		panic(fmt.Sprintf("still have arcs, but not expected to have them for %s: %v", vertex, arcSet))
+	}
+}
+
+func (g *objectGraph) DeleteVertexAndArcs(vertex vertex) {
+	g.deleteVertexInternal(vertex)
+	delete(g.ID2arcSet, vertex)
+}
+
+func (g *objectGraph) DeleteArc(source, destination vertex, arcType arcType) {
+	arcSet := g.ID2arcSet[source]
+	toV := arcToVertex{
+		To:      destination,
+		ArcType: arcType,
+	}
+	delete(arcSet, toV)
+	if len(arcSet) == 0 {
+		delete(g.ID2arcSet, source)
+	}
+}
+
+// nil-safe
+func removeVolatileMetadata(obj map[string]any) {
+	md, ok := obj["metadata"].(map[string]any)
+	if !ok {
+		return
+	}
+	delete(md, "creationTimestamp")
+	delete(md, "managedFields")
+	delete(md, "resourceVersion")
+	delete(md, "uid")
 }
