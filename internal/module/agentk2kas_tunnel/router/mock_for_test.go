@@ -14,6 +14,7 @@ import (
 	reflect "reflect"
 	time "time"
 
+	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	nettool "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	tunserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver"
 	gomock "go.uber.org/mock/gomock"
@@ -44,7 +45,7 @@ func (m *MockAgentFinder) EXPECT() *MockAgentFinderMockRecorder {
 }
 
 // AgentLastConnected mocks base method.
-func (m *MockAgentFinder) AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error) {
+func (m *MockAgentFinder) AgentLastConnected(ctx context.Context, agentID api.AgentKey) (time.Time, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "AgentLastConnected", ctx, agentID)
 	ret0, _ := ret[0].(time.Time)
@@ -71,13 +72,13 @@ func (c *MockAgentFinderAgentLastConnectedCall) Return(arg0 time.Time, arg1 erro
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentFinderAgentLastConnectedCall) Do(f func(context.Context, int64) (time.Time, error)) *MockAgentFinderAgentLastConnectedCall {
+func (c *MockAgentFinderAgentLastConnectedCall) Do(f func(context.Context, api.AgentKey) (time.Time, error)) *MockAgentFinderAgentLastConnectedCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentFinderAgentLastConnectedCall) DoAndReturn(f func(context.Context, int64) (time.Time, error)) *MockAgentFinderAgentLastConnectedCall {
+func (c *MockAgentFinderAgentLastConnectedCall) DoAndReturn(f func(context.Context, api.AgentKey) (time.Time, error)) *MockAgentFinderAgentLastConnectedCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -107,7 +108,7 @@ func (m *MockTunnelFinder) EXPECT() *MockTunnelFinderMockRecorder {
 }
 
 // FindTunnel mocks base method.
-func (m *MockTunnelFinder) FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle) {
+func (m *MockTunnelFinder) FindTunnel(ctx context.Context, agentID api.AgentKey, service, method string) (bool, tunserver.FindHandle) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindTunnel", ctx, agentID, service, method)
 	ret0, _ := ret[0].(bool)
@@ -134,13 +135,13 @@ func (c *MockTunnelFinderFindTunnelCall) Return(arg0 bool, arg1 tunserver.FindHa
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTunnelFinderFindTunnelCall) Do(f func(context.Context, int64, string, string) (bool, tunserver.FindHandle)) *MockTunnelFinderFindTunnelCall {
+func (c *MockTunnelFinderFindTunnelCall) Do(f func(context.Context, api.AgentKey, string, string) (bool, tunserver.FindHandle)) *MockTunnelFinderFindTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTunnelFinderFindTunnelCall) DoAndReturn(f func(context.Context, int64, string, string) (bool, tunserver.FindHandle)) *MockTunnelFinderFindTunnelCall {
+func (c *MockTunnelFinderFindTunnelCall) DoAndReturn(f func(context.Context, api.AgentKey, string, string) (bool, tunserver.FindHandle)) *MockTunnelFinderFindTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -170,7 +171,7 @@ func (m *MockTracker) EXPECT() *MockTrackerMockRecorder {
 }
 
 // GC mocks base method.
-func (m *MockTracker) GC(ctx context.Context, agentIDs []int64) (int, error) {
+func (m *MockTracker) GC(ctx context.Context, agentIDs []api.AgentKey) (int, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GC", ctx, agentIDs)
 	ret0, _ := ret[0].(int)
@@ -197,19 +198,19 @@ func (c *MockTrackerGCCall) Return(arg0 int, arg1 error) *MockTrackerGCCall {
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerGCCall) Do(f func(context.Context, []int64) (int, error)) *MockTrackerGCCall {
+func (c *MockTrackerGCCall) Do(f func(context.Context, []api.AgentKey) (int, error)) *MockTrackerGCCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []int64) (int, error)) *MockTrackerGCCall {
+func (c *MockTrackerGCCall) DoAndReturn(f func(context.Context, []api.AgentKey) (int, error)) *MockTrackerGCCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error) {
+func (m *MockTracker) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
 	ret0, _ := ret[0].([]nettool.MultiURL)
@@ -236,13 +237,13 @@ func (c *MockTrackerKASURLsByAgentIDCall) Return(arg0 []nettool.MultiURL, arg1 e
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentIDCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
+func (c *MockTrackerKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockTrackerKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -348,7 +349,7 @@ func (c *MockRegistrationBuilderDoCall) DoAndReturn(f func(context.Context) erro
 }
 
 // Refresh mocks base method.
-func (m *MockRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...int64) {
+func (m *MockRegistrationBuilder) Refresh(ttl time.Duration, agentIDs ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{ttl}
 	for _, a := range agentIDs {
@@ -377,19 +378,19 @@ func (c *MockRegistrationBuilderRefreshCall) Return() *MockRegistrationBuilderRe
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRegistrationBuilderRefreshCall) Do(f func(time.Duration, ...int64)) *MockRegistrationBuilderRefreshCall {
+func (c *MockRegistrationBuilderRefreshCall) Do(f func(time.Duration, ...api.AgentKey)) *MockRegistrationBuilderRefreshCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, ...int64)) *MockRegistrationBuilderRefreshCall {
+func (c *MockRegistrationBuilderRefreshCall) DoAndReturn(f func(time.Duration, ...api.AgentKey)) *MockRegistrationBuilderRefreshCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Register mocks base method.
-func (m *MockRegistrationBuilder) Register(ttl time.Duration, agentIDs ...int64) {
+func (m *MockRegistrationBuilder) Register(ttl time.Duration, agentIDs ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{ttl}
 	for _, a := range agentIDs {
@@ -418,19 +419,19 @@ func (c *MockRegistrationBuilderRegisterCall) Return() *MockRegistrationBuilderR
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRegistrationBuilderRegisterCall) Do(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterCall {
+func (c *MockRegistrationBuilderRegisterCall) Do(f func(time.Duration, ...api.AgentKey)) *MockRegistrationBuilderRegisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRegistrationBuilderRegisterCall) DoAndReturn(f func(time.Duration, ...int64)) *MockRegistrationBuilderRegisterCall {
+func (c *MockRegistrationBuilderRegisterCall) DoAndReturn(f func(time.Duration, ...api.AgentKey)) *MockRegistrationBuilderRegisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Unregister mocks base method.
-func (m *MockRegistrationBuilder) Unregister(agentIDs ...int64) {
+func (m *MockRegistrationBuilder) Unregister(agentIDs ...api.AgentKey) {
 	m.ctrl.T.Helper()
 	varargs := []any{}
 	for _, a := range agentIDs {
@@ -458,13 +459,13 @@ func (c *MockRegistrationBuilderUnregisterCall) Return() *MockRegistrationBuilde
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRegistrationBuilderUnregisterCall) Do(f func(...int64)) *MockRegistrationBuilderUnregisterCall {
+func (c *MockRegistrationBuilderUnregisterCall) Do(f func(...api.AgentKey)) *MockRegistrationBuilderUnregisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRegistrationBuilderUnregisterCall) DoAndReturn(f func(...int64)) *MockRegistrationBuilderUnregisterCall {
+func (c *MockRegistrationBuilderUnregisterCall) DoAndReturn(f func(...api.AgentKey)) *MockRegistrationBuilderUnregisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -494,7 +495,7 @@ func (m *MockQuerier) EXPECT() *MockQuerierMockRecorder {
 }
 
 // KASURLsByAgentID mocks base method.
-func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID int64) ([]nettool.MultiURL, error) {
+func (m *MockQuerier) KASURLsByAgentID(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "KASURLsByAgentID", ctx, agentID)
 	ret0, _ := ret[0].([]nettool.MultiURL)
@@ -521,13 +522,13 @@ func (c *MockQuerierKASURLsByAgentIDCall) Return(arg0 []nettool.MultiURL, arg1 e
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, int64) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentIDCall) Do(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, int64) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
+func (c *MockQuerierKASURLsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey) ([]nettool.MultiURL, error)) *MockQuerierKASURLsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

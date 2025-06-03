@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
@@ -24,7 +25,7 @@ type routingStream struct {
 	log               *slog.Logger
 	api               modshared.API
 	ro                routingOpts
-	agentID           int64
+	agentID           api.AgentKey
 	destination       grpc.ClientStream
 	destinationCancel context.CancelFunc
 	codec             encoding.CodecV2
@@ -156,5 +157,5 @@ func (s *routingStream) setHeader(m metadata.MD) {
 }
 
 func (s *routingStream) reportError(err error) {
-	s.api.HandleProcessingError(context.Background(), s.log, "Routing error", err, fieldz.AgentID(s.agentID))
+	s.api.HandleProcessingError(context.Background(), s.log, "Routing error", err, fieldz.AgentKey(s.agentID))
 }

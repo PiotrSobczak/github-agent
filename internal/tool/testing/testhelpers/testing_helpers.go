@@ -36,10 +36,28 @@ const (
 	jwtRequestHeader  = "Gitlab-Kas-Api-Request"
 	jwtGitLabAudience = "gitlab"
 
-	AgentID         int64 = 123
 	ProjectID       int64 = 321
 	UserID          int64 = 456
 	ConfigProjectID int64 = 5
+)
+
+var (
+	AgentkKey1 = api.AgentKey{
+		ID:   123,
+		Type: api.AgentTypeKubernetes,
+	}
+	AgentkKey2 = api.AgentKey{
+		ID:   456,
+		Type: api.AgentTypeKubernetes,
+	}
+	AgentwKey1 = api.AgentKey{
+		ID:   1123,
+		Type: api.AgentTypeWorkspace,
+	}
+	AgentwKey2 = api.AgentKey{
+		ID:   1456,
+		Type: api.AgentTypeWorkspace,
+	}
 )
 
 // RespondWithJSON marshals response into JSON and writes it into w.
@@ -152,7 +170,7 @@ func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trac
 
 func AgentInfoObj() *api.AgentInfo {
 	return &api.AgentInfo{
-		ID:        AgentID,
+		Key:       AgentkKey1,
 		ProjectID: ProjectID,
 		Name:      "agent1",
 		GitalyInfo: &entity.GitalyInfo{

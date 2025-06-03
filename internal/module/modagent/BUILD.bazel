@@ -22,6 +22,7 @@ go_library(
         "//internal/tool/testing/mock_modagent:__subpackages__",
     ],
     deps = [
+        "//internal/api",
         "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/httpz",

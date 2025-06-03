@@ -9,6 +9,7 @@ import (
 	"time"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -37,8 +38,12 @@ const (
 	routingHopPrefix = "kas-hop-"
 	// routingAgentIDMetadataKey is used to pass destination agent id in request metadata
 	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
-	// that is forwarding the request to an agentk.
+	// that is forwarding the request to an agent.
 	routingAgentIDMetadataKey = routingHopPrefix + "routing-agent-id"
+	// routingAgentTypeMetadataKey is used to pass destination agent type in request metadata
+	// from the routing kas instance, that is handling the incoming request, to the gateway kas instance,
+	// that is forwarding the request to an agent.
+	routingAgentTypeMetadataKey = routingHopPrefix + "routing-agent-type"
 
 	routingDurationMetricName                = "tunnel_routing_duration"
 	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently_total"
@@ -53,15 +58,15 @@ var (
 )
 
 type AgentFinder interface {
-	AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error)
+	AgentLastConnected(ctx context.Context, agentID api.AgentKey) (time.Time, error)
 }
 
 type TunnelFinder interface {
-	FindTunnel(ctx context.Context, agentID int64, service, method string) (bool, tunserver.FindHandle)
+	FindTunnel(ctx context.Context, agentID api.AgentKey, service, method string) (bool, tunserver.FindHandle)
 }
 
 // gatewayFinderFactory proves an indirection point for testing.
-type gatewayFinderFactory func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL]
+type gatewayFinderFactory func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL]
 
 type Plugin struct {
 	api                                       modshared.API
@@ -77,7 +82,7 @@ type Plugin struct {
 }
 
 func NewPlugin(
-	api modshared.API,
+	modAPI modshared.API,
 	kasPool grpctool.PoolInterface[nettool.MultiURL],
 	gatewayQuerier tunserver.PollingGatewayURLQuerier[nettool.MultiURL],
 	agentFinder AgentFinder,
@@ -90,20 +95,20 @@ func NewPlugin(
 	tunnelFindTimeout time.Duration,
 ) (*Plugin, error) {
 	return newPlugin(
-		api,
+		modAPI,
 		agentFinder,
 		tunnelRegistry,
 		tracer,
 		meter,
 		tunnelFindTimeout,
 		clock.RealClock{},
-		func(outgoingCtx context.Context, log *slog.Logger, method string, agentID int64) tunserver.GatewayFinder[nettool.MultiURL] {
+		func(outgoingCtx context.Context, log *slog.Logger, method string, agentID api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
 			return tunserver.NewGatewayFinder[nettool.MultiURL](
 				outgoingCtx,
 				log,
 				kasPool,
 				gatewayQuerier,
-				api,
+				modAPI,
 				method,
 				ownPrivateAPIURL,
 				agentID,
@@ -142,20 +147,20 @@ func newPlugin(
 	}, nil
 }
 
-func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[nettool.MultiURL], *slog.Logger, int64, error) {
+func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[nettool.MultiURL], *slog.Logger, api.AgentKey, error) {
 	startRouting := p.clock.Now()
 	findCtx, span := p.tracer.Start(ctx, "router.findReadyGateway", trace.WithSpanKind(trace.SpanKindInternal))
 	defer span.End()
 
 	md, _ := metadata.FromOutgoingContext(ctx)
-	agentID, err := agentIDFromMeta(md.Get(routingAgentIDMetadataKey))
+	agentID, err := agentKeyFromMeta(md.Get(routingAgentIDMetadataKey), md.Get(routingAgentTypeMetadataKey))
 	if err != nil {
 		span.SetStatus(otelcodes.Error, "")
 		span.RecordError(err)
-		return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, err // returns gRPC status error
+		return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, err // returns gRPC status error
 	}
 
-	log = log.With(logz.AgentID(agentID))
+	log = log.With(logz.AgentKey(agentID))
 	gf := p.gwFactory(ctx, log, method, agentID)
 	findCtx, findCancel := context.WithTimeout(findCtx, p.tunnelFindTimeout)
 	defer findCancel()
@@ -171,7 +176,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 			)
 			span.SetStatus(otelcodes.Error, "Aborted")
 			span.RecordError(ctx.Err())
-			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, grpctool.StatusErrorFromContext(ctx, "request aborted")
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			findCtxErr := findCtx.Err()
 
@@ -182,7 +187,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 			// We have the chance here to correlate the error with the data from the agent registration.
 			lastConnected, lastConnErr := p.agentFinder.AgentLastConnected(errCtx, agentID)
 			if lastConnErr != nil {
-				p.api.HandleProcessingError(findCtx, log, "Unable to correlate tunnel timeout error with agent registration data", lastConnErr, fieldz.AgentID(agentID))
+				p.api.HandleProcessingError(findCtx, log, "Unable to correlate tunnel timeout error with agent registration data", lastConnErr, fieldz.AgentKey(agentID))
 				// we can continue here as we still want to report the original error.
 			} else if lastConnected != (time.Time{}) {
 				// we determined that the agent is registered and should be connected, but yet we failed to find the gateway for it.
@@ -192,21 +197,21 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 
 				lastConnAgo := p.clock.Since(lastConnected) / time.Second
 				p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out", errors.New("agent was recently connected"),
-					fieldz.AgentID(agentID), fieldz.LastConnectedAt(lastConnected), fieldz.SecondsAgo(lastConnAgo))
-				return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. Agent last connected %d second(s) ago", lastConnAgo)
+					fieldz.AgentKey(agentID), fieldz.LastConnectedAt(lastConnected), fieldz.SecondsAgo(lastConnAgo))
+				return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, status.Errorf(codes.DeadlineExceeded, "finding tunnel timed out. Agent last connected %d second(s) ago", lastConnAgo)
 			}
 			p.routingTimeoutNotConnectedRecentlyCounter.Add(context.Background(), 1) //nolint: contextcheck
 			span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
 			span.RecordError(findCtxErr)
 
-			p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentID(agentID))
-			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
+			p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentKey(agentID))
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
 			span.RecordError(err)
 
-			p.api.HandleProcessingError(findCtx, log, "Finding tunnel failed", err, fieldz.AgentID(agentID))
-			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, 0, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
+			p.api.HandleProcessingError(findCtx, log, "Finding tunnel failed", err, fieldz.AgentKey(agentID))
+			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
 	p.routingDuration.Record( //nolint: contextcheck
@@ -220,13 +225,16 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 
 func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *slog.Logger, tunserver.FindHandle, error) {
 	ctx := stream.Context()
-	agentID, err := agentIDFromMeta(metadata.ValueFromIncomingContext(ctx, routingAgentIDMetadataKey))
+	agentID, err := agentKeyFromMeta(
+		metadata.ValueFromIncomingContext(ctx, routingAgentIDMetadataKey),
+		metadata.ValueFromIncomingContext(ctx, routingAgentTypeMetadataKey),
+	)
 	if err != nil {
 		return false, nil, nil, err
 	}
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGRPCMethod(sts.Method())
-	log := rpcAPI.Log().With(logz.AgentID(agentID))
+	log := rpcAPI.Log().With(logz.AgentKey(agentID))
 	found, handle := p.tunnelRegistry.FindTunnel(ctx, agentID, service, method)
 	return found, log, handle, nil
 }
@@ -251,15 +259,30 @@ func removeHopMeta(md metadata.MD) {
 	}
 }
 
-func SetRoutingMetadata(md metadata.MD, agentID int64) metadata.MD {
+func SetRoutingMetadata(md metadata.MD, agentID api.AgentKey) metadata.MD {
 	if md == nil {
 		md = metadata.MD{}
 	}
-	md[routingAgentIDMetadataKey] = []string{strconv.FormatInt(agentID, 10)}
+	md[routingAgentIDMetadataKey] = []string{strconv.FormatInt(agentID.ID, 10)}
+	md[routingAgentTypeMetadataKey] = []string{agentID.Type.String()}
 	return md
 }
 
-// agentIDFromMeta returns agent ID or an gRPC status error.
+// agentKeyFromMeta returns agent key or an gRPC status error.
+func agentKeyFromMeta(idVal []string, typeVal []string) (api.AgentKey, error) {
+	agentID, err := agentIDFromMeta(idVal)
+	if err != nil {
+		return api.AgentKey{}, err
+	}
+	agentType, err := agentTypeFromMeta(typeVal)
+	if err != nil {
+		return api.AgentKey{}, err
+	}
+
+	return api.AgentKey{ID: agentID, Type: agentType}, nil
+}
+
+// agentIDFromMeta returns agent id or an gRPC status error.
 func agentIDFromMeta(val []string) (int64, error) {
 	if len(val) != 1 {
 		return 0, status.Errorf(codes.InvalidArgument, "expecting a single %s, got %d", routingAgentIDMetadataKey, len(val))
@@ -268,7 +291,28 @@ func agentIDFromMeta(val []string) (int64, error) {
 	if err != nil {
 		return 0, status.Errorf(codes.InvalidArgument, "invalid %s", routingAgentIDMetadataKey)
 	}
+
 	return agentID, nil
+}
+
+// agentTypeFromMeta returns agent type or an gRPC status error.
+func agentTypeFromMeta(val []string) (api.AgentType, error) {
+	if len(val) > 1 {
+		return api.AgentTypeUnknown, status.Errorf(codes.InvalidArgument, "expecting a single %s, got %d", routingAgentTypeMetadataKey, len(val))
+	}
+	agentType := api.AgentTypeKubernetes
+	if len(val) == 1 {
+		var err error
+		agentType, err = api.ParseAgentType(val[0])
+		if err != nil {
+			return agentType, status.Error(codes.InvalidArgument, err.Error())
+		}
+	}
+	if agentType == api.AgentTypeUnknown {
+		return api.AgentTypeUnknown, status.Errorf(codes.InvalidArgument, "invalid %s", routingAgentTypeMetadataKey)
+	}
+
+	return agentType, nil
 }
 
 func constructRoutingMetrics(dm otelmetric.Meter) (otelmetric.Float64Histogram, otelmetric.Int64Counter, otelmetric.Int64Counter, error) {

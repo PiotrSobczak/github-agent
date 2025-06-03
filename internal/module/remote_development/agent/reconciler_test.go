@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -879,7 +878,7 @@ func (r *ReconcilerTestSuite) SetupTest() {
 
 	// this should ideally be called once per run
 	//  however, since each test may have multiple runs, this is just put here for simplicity
-	r.mockAPI.EXPECT().GetAgentID(gomock.Any()).AnyTimes()
+	r.mockAPI.EXPECT().GetAgentKey(gomock.Any()).AnyTimes()
 
 	// this may be called in cases where the reconciliation loop results in applier errors
 	r.mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
@@ -887,14 +886,14 @@ func (r *ReconcilerTestSuite) SetupTest() {
 	var nsHandler namespaceHandler
 	switch r.namespaceMode {
 	case WorkspaceNamespaceModeUnique:
-		nsHandler = newUniqueNamespaceHandler(r.mockK8sClient, strconv.FormatInt(testhelpers.AgentID, 10))
+		nsHandler = newUniqueNamespaceHandler(r.mockK8sClient, testhelpers.AgentkKey1)
 	case WorkspaceNamespaceModeShared:
 		nsHandler = newSharedNamespaceHandler(r.mockK8sClient)
 	}
 
 	r.runner = reconciler{
 		log:                    testlogger.New(r.T()),
-		agentID:                strconv.FormatInt(testhelpers.AgentID, 10),
+		agentID:                testhelpers.AgentkKey1,
 		api:                    r.mockAPI,
 		pollConfig:             testhelpers.NewPollConfig(time.Second),
 		stateTracker:           newPersistedStateTracker(),

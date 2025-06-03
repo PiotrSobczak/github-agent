@@ -4,13 +4,14 @@ import (
 	"context"
 	"log/slog"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
 
-const (
-	NoAgentID int64 = 0
+var (
+	NoAgentKey = api.AgentKey{ID: 0, Type: api.AgentTypeUnknown}
 )
 
 type Factory interface {

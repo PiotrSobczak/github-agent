@@ -45,8 +45,8 @@ var (
 )
 
 type AgentConnPool interface {
-	Add(agentID int64, conn grpc.ClientConnInterface) error
-	Remove(agentID int64)
+	Add(agentID api.AgentKey, conn grpc.ClientConnInterface) error
+	Remove(agentID api.AgentKey)
 }
 
 type connWorker struct {
@@ -75,22 +75,25 @@ type connWorker struct {
 
 func (w *connWorker) Run(ctx context.Context) {
 	conn, err := w.constructAgentConnection()
+	// NOTE: Receptive agents are currently only agentk.
+	//		 If we add other agents, then construct the agentID based on the type of the agent and its ID.
+	agentID := api.AgentKey{ID: w.agent.Id, Type: api.AgentTypeKubernetes}
 	if err != nil {
-		w.api.HandleProcessingError(ctx, w.log, "Failed to construct agent connection", err, fieldz.AgentID(w.agent.Id))
+		w.api.HandleProcessingError(ctx, w.log, "Failed to construct agent connection", err, fieldz.AgentKey(agentID))
 		return
 	}
 	defer func() {
 		err = conn.Close()
 		if err != nil {
-			w.api.HandleProcessingError(ctx, w.log, "Failed to close agent connection", err, fieldz.AgentID(w.agent.Id))
+			w.api.HandleProcessingError(ctx, w.log, "Failed to close agent connection", err, fieldz.AgentKey(agentID))
 		}
 	}()
-	err = w.agentConnPool.Add(w.agent.Id, conn)
+	err = w.agentConnPool.Add(agentID, conn)
 	if err != nil {
-		w.api.HandleProcessingError(ctx, w.log, "Failed to add agent connection to the pool", err, fieldz.AgentID(w.agent.Id))
+		w.api.HandleProcessingError(ctx, w.log, "Failed to add agent connection to the pool", err, fieldz.AgentKey(agentID))
 		return
 	}
-	defer w.agentConnPool.Remove(w.agent.Id)
+	defer w.agentConnPool.Remove(agentID)
 
 	client := rpc.NewReverseTunnelClient(conn)
 	cm := tunclient.NewConnectionManager(
@@ -115,15 +118,16 @@ func (w *connWorker) Run(ctx context.Context) {
 }
 
 func (w *connWorker) prepareMetadata(md metadata.MD) metadata.MD {
-	return prepareMetadata(w.agent.Id, md)
+	return prepareMetadata(api.AgentKey{ID: w.agent.Id, Type: api.AgentTypeKubernetes}, md)
 }
 
-func prepareMetadata(agentID int64, md metadata.MD) metadata.MD {
+func prepareMetadata(agentID api.AgentKey, md metadata.MD) metadata.MD {
 	if md == nil {
 		md = metadata.MD{}
 	}
 	// MUST override, not append so that the value cannot be spoofed!
-	md[agentIDMDKey] = []string{strconv.FormatInt(agentID, 10)}
+	md[agentIDMDKey] = []string{strconv.FormatInt(agentID.ID, 10)}
+	md[agentTypeMDKey] = []string{agentID.Type.String()}
 	return md
 }
 

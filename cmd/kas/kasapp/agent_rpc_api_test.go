@@ -95,7 +95,7 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 func TestRPCHandleProcessingError_UserError(t *testing.T) {
 	_, log, _, rpcAPI, _, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errz.NewUserError("boom")
-	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
@@ -105,15 +105,15 @@ func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
 			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
-			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, testhelpers.AgentkKey1.String(), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
 
-	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID)
-	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentkKey1)
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
@@ -123,16 +123,16 @@ func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
 			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
-			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, testhelpers.AgentkKey1.String(), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
-			assert.Equal(t, map[string]any{"foo": "bar", "any": 2, fieldz.AgentIDFieldName: testhelpers.AgentID}, event.Extra)
+			assert.Equal(t, map[string]any{"foo": "bar", "any": 2, fieldz.AgentKeyFieldName: testhelpers.AgentkKey1}, event.Extra)
 			return nil
 		})
 
-	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]any{"foo": "bar", "any": 2}, nil)
-	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentkKey1).Return(map[string]any{"foo": "bar", "any": 2}, nil)
+	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {

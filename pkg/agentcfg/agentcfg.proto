@@ -229,7 +229,7 @@ message AgentConfiguration {
 
   ObservabilityCF observability = 2;
   reserved 3;
-  // GitLab-wide unique id of the agent.
+  // GitLab-wide unique id of the agent for the given agent_type.
   int64 agent_id = 4;
   // Id of the configuration project.
   int64 project_id = 5;

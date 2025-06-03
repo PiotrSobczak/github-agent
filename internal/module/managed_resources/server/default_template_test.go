@@ -52,7 +52,7 @@ func TestDefaultTemplateRendering(t *testing.T) {
 		},
 		&managed_resources.TemplatingInfo{
 			Agent: &managed_resources.Agent{
-				Id:   testhelpers.AgentID,
+				Id:   testhelpers.AgentkKey1.ID,
 				Name: "my-agent",
 				Url:  "https://gitlab.example.com/agents/my-agent",
 			},

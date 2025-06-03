@@ -85,10 +85,12 @@ go_custom_test(
     ],
     embed = [":server"],
     deps = [
+        "//internal/api",
         "//internal/gitlab/api",
         "//internal/module/kubernetes_api",
         "//internal/module/kubernetes_api/rpc",
         "//internal/module/modserver",
+        "//internal/module/modshared",
         "//internal/tool/cache",
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",

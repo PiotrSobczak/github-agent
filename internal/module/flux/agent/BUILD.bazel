@@ -81,6 +81,7 @@ go_custom_test(
         "//internal/tool/testing/mock_k8s",
         "//internal/tool/testing/mock_modagent",
         "//internal/tool/testing/mock_stdlib",
+        "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",
         "//pkg/agentcfg",
         "@com_github_fluxcd_notification_controller_api//v1:api",

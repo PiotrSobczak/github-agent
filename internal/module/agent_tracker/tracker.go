@@ -11,6 +11,7 @@ import (
 
 	"buf.build/go/protovalidate"
 	"github.com/redis/rueidis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/mathz"
@@ -46,7 +47,7 @@ type ExpiringRegisterer interface {
 }
 
 type Querier interface {
-	GetConnectionsByAgentID(ctx context.Context, agentID int64, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb ConnectedAgentInfoCallback) error
 	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
@@ -192,8 +193,8 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo
 	return wg.Wait()
 }
 
-func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentID int64, cb ConnectedAgentInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID, cb)
+func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentID api.AgentKey, cb ConnectedAgentInfoCallback) error {
+	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID.ID, cb)
 }
 
 func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error {

@@ -42,18 +42,18 @@ type AggregatingQuerier struct {
 	gcPeriod   time.Duration
 
 	mu        sync.Mutex
-	listeners map[int64]*pollingContext
+	listeners map[api.AgentKey]*pollingContext
 }
 
-func NewAggregatingQuerier(log *slog.Logger, delegate Querier, api modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
+func NewAggregatingQuerier(log *slog.Logger, delegate Querier, modAPI modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
 	return &AggregatingQuerier{
 		log:        log,
 		delegate:   delegate,
-		api:        api,
+		api:        modAPI,
 		tracer:     tracer,
 		pollConfig: pollConfig,
 		gcPeriod:   gcPeriod,
-		listeners:  make(map[int64]*pollingContext),
+		listeners:  make(map[api.AgentKey]*pollingContext),
 	}
 }
 
@@ -83,7 +83,7 @@ func (q *AggregatingQuerier) runGC() {
 	}
 }
 
-func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64, cb tunserver.PollGatewayURLsCallback[nettool.MultiURL]) {
+func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb tunserver.PollGatewayURLsCallback[nettool.MultiURL]) {
 	listen := q.maybeStartPolling(ctx, agentID)
 	defer q.maybeStopPolling(agentID)
 
@@ -92,7 +92,7 @@ func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID int64,
 	})
 }
 
-func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []nettool.MultiURL {
+func (q *AggregatingQuerier) CachedGatewayURLs(agentID api.AgentKey) []nettool.MultiURL {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	pc := q.listeners[agentID]
@@ -102,7 +102,7 @@ func (q *AggregatingQuerier) CachedGatewayURLs(agentID int64) []nettool.MultiURL
 	return pc.kasURLs
 }
 
-func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int64) syncz.Listen[[]nettool.MultiURL] {
+func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID api.AgentKey) syncz.Listen[[]nettool.MultiURL] {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	pc := q.listeners[agentID]
@@ -123,7 +123,7 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID int6
 	return listen
 }
 
-func (q *AggregatingQuerier) maybeStopPolling(agentID int64) {
+func (q *AggregatingQuerier) maybeStopPolling(agentID api.AgentKey) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
@@ -144,17 +144,20 @@ func (q *AggregatingQuerier) maybeStopPolling(agentID int64) {
 	}
 }
 
-func (q *AggregatingQuerier) poll(ctx context.Context, agentID int64, pc *pollingContext) {
+func (q *AggregatingQuerier) poll(ctx context.Context, agentID api.AgentKey, pc *pollingContext) {
 	ctx, span := q.tracer.Start(ctx, "AggregatingQuerier.poll",
 		trace.WithSpanKind(trace.SpanKindInternal),
-		trace.WithAttributes(api.TraceAgentIDAttr.Int64(agentID)),
+		trace.WithAttributes(
+			api.TraceAgentIDAttr.Int64(agentID.ID),
+			api.TraceAgentTypeAttr.String(agentID.Type.String()),
+		),
 	)
 	defer span.End()
 
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		kasURLs, err := q.delegate.KASURLsByAgentID(ctx, agentID)
 		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentID() failed", err, fieldz.AgentID(agentID))
+			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentID() failed", err, fieldz.AgentKey(agentID))
 			// fallthrough
 		}
 		if len(kasURLs) > 0 {

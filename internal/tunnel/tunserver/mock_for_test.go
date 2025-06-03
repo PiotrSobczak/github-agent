@@ -14,6 +14,7 @@ import (
 	slog "log/slog"
 	reflect "reflect"
 
+	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	modshared "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
 	gomock "go.uber.org/mock/gomock"
@@ -419,7 +420,7 @@ func (m *MockPollingGatewayURLQuerier[T]) EXPECT() *MockPollingGatewayURLQuerier
 }
 
 // CachedGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier[T]) CachedGatewayURLs(agentID int64) []T {
+func (m *MockPollingGatewayURLQuerier[T]) CachedGatewayURLs(agentID api.AgentKey) []T {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CachedGatewayURLs", agentID)
 	ret0, _ := ret[0].([]T)
@@ -445,19 +446,19 @@ func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) Return(arg0 []T) 
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) Do(f func(int64) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
+func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) Do(f func(api.AgentKey) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) DoAndReturn(f func(int64) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
+func (c *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T]) DoAndReturn(f func(api.AgentKey) []T) *MockPollingGatewayURLQuerierCachedGatewayURLsCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // PollGatewayURLs mocks base method.
-func (m *MockPollingGatewayURLQuerier[T]) PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[T]) {
+func (m *MockPollingGatewayURLQuerier[T]) PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[T]) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "PollGatewayURLs", ctx, agentID, cb)
 }
@@ -481,13 +482,13 @@ func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) Return() *MockPolli
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) Do(f func(context.Context, int64, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
+func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) Do(f func(context.Context, api.AgentKey, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) DoAndReturn(f func(context.Context, int64, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
+func (c *MockPollingGatewayURLQuerierPollGatewayURLsCall[T]) DoAndReturn(f func(context.Context, api.AgentKey, PollGatewayURLsCallback[T])) *MockPollingGatewayURLQuerierPollGatewayURLsCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -517,12 +518,12 @@ func (m *MockRouterPlugin[T]) EXPECT() *MockRouterPluginMockRecorder[T] {
 }
 
 // FindReadyGateway mocks base method.
-func (m *MockRouterPlugin[T]) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, int64, error) {
+func (m *MockRouterPlugin[T]) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, api.AgentKey, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "FindReadyGateway", ctx, log, method)
 	ret0, _ := ret[0].(ReadyGateway[T])
 	ret1, _ := ret[1].(*slog.Logger)
-	ret2, _ := ret[2].(int64)
+	ret2, _ := ret[2].(api.AgentKey)
 	ret3, _ := ret[3].(error)
 	return ret0, ret1, ret2, ret3
 }
@@ -540,19 +541,19 @@ type MockRouterPluginFindReadyGatewayCall[T Target] struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockRouterPluginFindReadyGatewayCall[T]) Return(arg0 ReadyGateway[T], arg1 *slog.Logger, arg2 int64, arg3 error) *MockRouterPluginFindReadyGatewayCall[T] {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) Return(arg0 ReadyGateway[T], arg1 *slog.Logger, arg2 api.AgentKey, arg3 error) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.Return(arg0, arg1, arg2, arg3)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockRouterPluginFindReadyGatewayCall[T]) Do(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall[T] {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) Do(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, api.AgentKey, error)) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockRouterPluginFindReadyGatewayCall[T]) DoAndReturn(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, int64, error)) *MockRouterPluginFindReadyGatewayCall[T] {
+func (c *MockRouterPluginFindReadyGatewayCall[T]) DoAndReturn(f func(context.Context, *slog.Logger, string) (ReadyGateway[T], *slog.Logger, api.AgentKey, error)) *MockRouterPluginFindReadyGatewayCall[T] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

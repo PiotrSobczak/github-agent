@@ -129,7 +129,7 @@ func TestGatewayURLQuerier(t *testing.T) {
 
 	pollCtx, pollCancel := context.WithCancel(context.Background())
 	defer pollCancel()
-	q.PollGatewayURLs(pollCtx, testhelpers.AgentID, func(gatewayURLs []grpctool.URLTarget) {
+	q.PollGatewayURLs(pollCtx, testhelpers.AgentkKey1, func(gatewayURLs []grpctool.URLTarget) {
 		slices.Sort(gatewayURLs)
 		expectedURLs := []grpctool.URLTarget{"grpc://1.0.0.2:80", "grpc://2.0.0.1:80", "grpc://[fa01:c056:2d1a:9a9c:9d25:2199:dd8a:0b42]:80"}
 		assert.Equal(t, expectedURLs, gatewayURLs)

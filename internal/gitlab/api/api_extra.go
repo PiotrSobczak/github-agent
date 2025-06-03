@@ -6,7 +6,10 @@ import (
 
 func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 	return &api.AgentInfo{
-		ID:            a.AgentId,
+		Key: api.AgentKey{
+			ID:   a.AgentId,
+			Type: api.AgentTypeKubernetes,
+		},
 		ProjectID:     a.ProjectId,
 		Name:          a.AgentName,
 		GitalyInfo:    a.GitalyInfo,

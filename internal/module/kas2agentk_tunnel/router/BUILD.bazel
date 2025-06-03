@@ -11,6 +11,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel/router",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/retry",

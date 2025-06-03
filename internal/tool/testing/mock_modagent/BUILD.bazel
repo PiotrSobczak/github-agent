@@ -10,6 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modagent",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/modagent",
         "//internal/tool/fieldz",
         "//pkg/agentcfg",

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware/v2"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
@@ -34,7 +35,7 @@ type Plugin struct {
 	TunnelFindTimeout     time.Duration
 }
 
-func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[grpctool.URLTarget], *slog.Logger, int64 /* agentID */, error) {
+func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (tunserver.ReadyGateway[grpctool.URLTarget], *slog.Logger, api.AgentKey, error) {
 	gf := tunserver.NewGatewayFinder(
 		ctx,
 		log,
@@ -43,7 +44,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 		p.API,
 		method,
 		p.OwnPrivateAPIURL,
-		modshared.NoAgentID,
+		modshared.NoAgentKey,
 		p.PollConfig,
 		p.TryNewGatewayInterval,
 	)
@@ -54,16 +55,16 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 	if err != nil {
 		switch { // Order is important here.
 		case ctx.Err() != nil: // Incoming stream canceled.
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, grpctool.StatusErrorFromContext(ctx, "request aborted")
+			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, modshared.NoAgentKey, grpctool.StatusErrorFromContext(ctx, "request aborted")
 		case findCtx.Err() != nil: // Find tunnel timed out.
 			p.API.HandleProcessingError(findCtx, log, "Finding tunnel timed out", errors.New(findCtx.Err().Error()))
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, status.Error(codes.DeadlineExceeded, "finding tunnel timed out")
+			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, modshared.NoAgentKey, status.Error(codes.DeadlineExceeded, "finding tunnel timed out")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			p.API.HandleProcessingError(findCtx, log, "Finding tunnel failed", err)
-			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, 0, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
+			return tunserver.ReadyGateway[grpctool.URLTarget]{}, nil, modshared.NoAgentKey, status.Errorf(codes.Unavailable, "find tunnel failed: %v", err)
 		}
 	}
-	return rg, log, modshared.NoAgentID, nil
+	return rg, log, modshared.NoAgentKey, nil
 }
 
 func (p *Plugin) FindTunnel(stream grpc.ServerStream, rpcAPI modshared.RPCAPI) (bool, *slog.Logger, tunserver.FindHandle, error) {

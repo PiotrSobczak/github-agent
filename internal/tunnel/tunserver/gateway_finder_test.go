@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool/test"
@@ -26,7 +27,7 @@ const (
 func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, api, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, modAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -39,15 +40,15 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
+		modAPI.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentID),
+			CachedGatewayURLs(testhelpers.AgentkKey1),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+			Do(func(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
 				cb([]grpctool.URLTarget{kasURLPipe})
 				cb([]grpctool.URLTarget{kasURLPipe}) // same thing two times
 				wg.Wait()
@@ -63,8 +64,8 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
+		modAPI.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 
 	_, err := tf.Find(ctx)
@@ -77,7 +78,7 @@ func TestGatewayFinder_PollStartsSingleGoroutineForURL(t *testing.T) {
 func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, api, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, modAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(3)
@@ -90,15 +91,15 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
+		modAPI.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentID),
+			CachedGatewayURLs(testhelpers.AgentkKey1),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+			Do(func(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
 				cb([]grpctool.URLTarget{kasURLPipe, "grpc://pipe2"})
 				wg.Wait()
 				cancel()
@@ -119,8 +120,8 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 			<-ctx.Done() // block to simulate a long running dial
 			return nil, ctx.Err()
 		})
-	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)).
+	modAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1)).
 		Times(2)
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
@@ -133,7 +134,7 @@ func TestGatewayFinder_PollStartsGoroutineForEachURL(t *testing.T) {
 func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	tf, querier, api, kasPool := setupGatewayFinder(ctx, t)
+	tf, querier, modAPI, kasPool := setupGatewayFinder(ctx, t)
 
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -146,15 +147,15 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 				<-ctx.Done() // block to simulate a long running dial
 				return nil, ctx.Err()
 			}),
-		api.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID)),
+		modAPI.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 	gomock.InOrder(
 		querier.EXPECT().
-			CachedGatewayURLs(testhelpers.AgentID),
+			CachedGatewayURLs(testhelpers.AgentkKey1),
 		querier.EXPECT().
-			PollGatewayURLs(gomock.Any(), testhelpers.AgentID, gomock.Any()).
-			Do(func(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
+			PollGatewayURLs(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
+			Do(func(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[grpctool.URLTarget]) {
 				cb([]grpctool.URLTarget{kasURLPipe})
 				wg.Wait()
 				cancel()
@@ -170,8 +171,8 @@ func TestGatewayFinder_StopTryingAbsentKASURL(t *testing.T) {
 			tf.gatewayURLs = nil // remove kasURLPipe from the list
 			return nil, errors.New("boom")
 		})
-	api.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentID(testhelpers.AgentID))
+	modAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), fieldz.AgentKey(testhelpers.AgentkKey1))
 	_, err := tf.Find(ctx)
 	assert.Same(t, context.Canceled, err)
 	assert.Len(t, tf.connections, 1)
@@ -182,7 +183,7 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder[grpct
 	t.Parallel()
 	ctrl := gomock.NewController(t)
 	querier := NewMockPollingGatewayURLQuerier[grpctool.URLTarget](ctrl)
-	api := mock_modshared.NewMockAPI(ctrl)
+	modAPI := mock_modshared.NewMockAPI(ctrl)
 	kasPool := mock_rpc.NewMockPoolInterface[grpctool.URLTarget](ctrl)
 
 	tf := NewGatewayFinder[grpctool.URLTarget](
@@ -190,12 +191,12 @@ func setupGatewayFinder(ctx context.Context, t *testing.T) (*gatewayFinder[grpct
 		testlogger.New(t),
 		kasPool,
 		querier,
-		api,
+		modAPI,
 		test.Testing_RequestResponse_FullMethodName,
 		selfAddr,
-		testhelpers.AgentID,
+		testhelpers.AgentkKey1,
 		testhelpers.NewPollConfig(100*time.Millisecond),
 		10*time.Millisecond,
 	).(*gatewayFinder[grpctool.URLTarget])
-	return tf, querier, api, kasPool
+	return tf, querier, modAPI, kasPool
 }

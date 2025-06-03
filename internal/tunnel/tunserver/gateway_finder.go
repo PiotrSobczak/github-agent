@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -62,8 +63,8 @@ type ReadyGateway[T Target] struct {
 type PollGatewayURLsCallback[T Target] func(gatewayURLs []T)
 
 type PollingGatewayURLQuerier[T Target] interface {
-	PollGatewayURLs(ctx context.Context, agentID int64, cb PollGatewayURLsCallback[T])
-	CachedGatewayURLs(agentID int64) []T
+	PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[T])
+	CachedGatewayURLs(agentID api.AgentKey) []T
 }
 
 type GatewayFinder[T Target] interface {
@@ -78,7 +79,7 @@ type gatewayFinder[T Target] struct {
 	api                   modshared.API
 	fullMethod            string // /service/method
 	ownPrivateAPIURL      T
-	agentID               int64
+	agentID               api.AgentKey
 	pollConfig            retry.PollConfigFactory
 	foundGateway          chan ReadyGateway[T]
 	noTunnel              chan struct{}
@@ -93,14 +94,14 @@ type gatewayFinder[T Target] struct {
 }
 
 func NewGatewayFinder[T Target](outgoingCtx context.Context, log *slog.Logger, gatewayPool grpctool.PoolInterface[T],
-	gatewayQuerier PollingGatewayURLQuerier[T], api modshared.API, fullMethod string,
-	ownPrivateAPIURL T, agentID int64, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder[T] {
+	gatewayQuerier PollingGatewayURLQuerier[T], modAPI modshared.API, fullMethod string,
+	ownPrivateAPIURL T, agentID api.AgentKey, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder[T] {
 	return &gatewayFinder[T]{
 		outgoingCtx:           outgoingCtx,
 		log:                   log,
 		gatewayPool:           gatewayPool,
 		gatewayQuerier:        gatewayQuerier,
-		api:                   api,
+		api:                   modAPI,
 		fullMethod:            fullMethod,
 		ownPrivateAPIURL:      ownPrivateAPIURL,
 		agentID:               agentID,
@@ -231,7 +232,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 		}()
 		gatewayConn, err := f.gatewayPool.Dial(gatewayURL)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentID(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentKey(f.agentID))
 			return nil, retry.Backoff
 		}
 		defer func() {
@@ -248,7 +249,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 			grpc.WaitForReady(true),
 		)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, "Failed to open a new stream to gateway tunserver", err, fieldz.AgentID(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to open a new stream to gateway tunserver", err, fieldz.AgentKey(f.agentID))
 			return nil, retry.Backoff
 		}
 
@@ -281,7 +282,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 		case errTunnelReadySentinel: //nolint:errorlint
 			// fallthrough
 		default:
-			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentID(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentKey(f.agentID))
 			return nil, retry.Backoff
 		}
 
@@ -299,7 +300,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
-			f.api.HandleProcessingError(attemptCtx, log, "SendMsg(StartStreaming)", err, fieldz.AgentID(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "SendMsg(StartStreaming)", err, fieldz.AgentKey(f.agentID))
 			return nil, retry.Backoff
 		}
 		f.done = true

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
@@ -22,6 +23,7 @@ type RegisterAgentEvent struct {
 	Architecture       string            `json:"architecture"`
 	ConnectionID       int64             `json:"-"`
 	AgentID            int64             `json:"agent_id"`
+	AgentType          api.AgentType     `json:"agent_type"`
 	KubernetesVersion  string            `json:"kubernetes_version"`
 	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
 }
@@ -55,14 +57,14 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		AgentMeta:    req.AgentMeta,
 		ConnectedAt:  timestamppb.Now(),
 		ConnectionId: req.InstanceId,
-		AgentId:      agentInfo.ID,
+		AgentId:      agentInfo.Key.ID,
 		ProjectId:    agentInfo.ProjectID,
 	}
 
 	// Register agent
 	err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
 	if err != nil {
-		rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentID(agentInfo.ID))
+		rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentKey(agentInfo.Key))
 		return nil, status.Error(codes.Unavailable, "failed to register agent")
 	}
 
@@ -71,7 +73,8 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		AgentVersion:       req.AgentMeta.Version,
 		Architecture:       extractArch(req.AgentMeta.KubernetesVersion.Platform),
 		ConnectionID:       req.InstanceId,
-		AgentID:            agentInfo.ID,
+		AgentID:            agentInfo.Key.ID,
+		AgentType:          agentInfo.Key.Type,
 		KubernetesVersion:  fmt.Sprintf("%s.%s", req.AgentMeta.KubernetesVersion.Major, req.AgentMeta.KubernetesVersion.Minor),
 		ExtraTelemetryData: req.AgentMeta.ExtraTelemetryData,
 	}
@@ -92,14 +95,14 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 	disconnectAgentInfo := &agent_tracker.DisconnectAgentInfo{
 		AgentMeta:    req.AgentMeta,
 		ConnectionId: req.InstanceId,
-		AgentId:      agentInfo.ID,
+		AgentId:      agentInfo.Key.ID,
 		ProjectId:    agentInfo.ProjectID,
 	}
 
 	// Register agent
 	err = s.agentRegisterer.Unregister(ctx, disconnectAgentInfo)
 	if err != nil {
-		rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentID(agentInfo.ID))
+		rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentKey(agentInfo.Key))
 		return nil, status.Error(codes.Unavailable, "failed to unregister agent")
 	}
 

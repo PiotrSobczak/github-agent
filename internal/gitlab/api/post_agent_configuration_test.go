@@ -41,13 +41,13 @@ func TestPostAgentConfiguration(t *testing.T) {
 			return
 		}
 		expected := &AgentConfigurationRequest{
-			AgentId:             testhelpers.AgentID,
+			AgentId:             testhelpers.AgentkKey1.ID,
 			AgentConfig:         config,
 			AgentConfigCommitId: "any-commit-id",
 		}
 		matcher.AssertProtoEqual(t, expected, actual)
 		w.WriteHeader(http.StatusNoContent)
 	})
-	err := PostAgentConfiguration(ctx, c, testhelpers.AgentID, config, "any-commit-id")
+	err := PostAgentkConfiguration(ctx, c, testhelpers.AgentkKey1, config, "any-commit-id")
 	require.NoError(t, err)
 }

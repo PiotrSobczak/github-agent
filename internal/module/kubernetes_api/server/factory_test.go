@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 )
 
 func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
@@ -11,7 +12,7 @@ func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
 
 	redisKeys := map[string]struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentID:    1,
+		agentID:    api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		accessType: "any",
 		accessKey:  "any",
 		csrfToken:  "any",
@@ -21,12 +22,12 @@ func Test_GetAuthorizedProxyUserCacheKeyFunc_AllFieldsUsed(t *testing.T) {
 		accessKey:  "any",
 	})] = struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentID:   1,
+		agentID:   api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		accessKey: "any",
 		csrfToken: "any",
 	})] = struct{}{}
 	redisKeys[keyFunc(proxyUserCacheKey{
-		agentID:    1,
+		agentID:    api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes},
 		accessType: "any",
 		csrfToken:  "any",
 	})] = struct{}{}

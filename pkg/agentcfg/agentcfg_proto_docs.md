@@ -65,7 +65,7 @@ additional config for kas.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | observability | [ObservabilityCF](#gitlab-agent-agentcfg-ObservabilityCF) |  |  |
-| agent_id | [int64](#int64) |  | GitLab-wide unique id of the agent. |
+| agent_id | [int64](#int64) |  | GitLab-wide unique id of the agent for the given agent_type. |
 | project_id | [int64](#int64) |  | Id of the configuration project. |
 | ci_access | [CiAccessCF](#gitlab-agent-agentcfg-CiAccessCF) |  |  |
 | container_scanning | [ContainerScanningCF](#gitlab-agent-agentcfg-ContainerScanningCF) |  |  |

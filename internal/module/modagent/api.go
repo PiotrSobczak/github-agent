@@ -13,6 +13,7 @@ import (
 	"net/url"
 
 	"buf.build/go/protovalidate"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
@@ -73,8 +74,8 @@ type API interface {
 	//
 	// // Use resp - check HTTP response status, header, read body, etc.
 	MakeGitLabRequest(ctx context.Context, path string, opts ...GitLabRequestOption) (*GitLabResponse, error)
-	GetAgentID(ctx context.Context) (int64, error)
-	TryGetAgentID() (int64, bool)
+	GetAgentKey(ctx context.Context) (api.AgentKey, error)
+	TryGetAgentKey() (api.AgentKey, bool)
 	GetGitLabExternalURL(ctx context.Context) (url.URL, error)
 }
 

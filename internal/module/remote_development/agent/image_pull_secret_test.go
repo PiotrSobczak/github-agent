@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
 	v1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -18,7 +19,7 @@ func TestImagePullSecretsCloningSuccess(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := "1"
+	agentID := testhelpers.AgentkKey1
 	imagePullSecrets := []ImagePullSecret{
 		{Name: upstreamSecretName, Namespace: upstreamSecretNamespace},
 	}
@@ -66,7 +67,7 @@ func TestImagePullSecretsCloningFailures(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := "1"
+	agentID := testhelpers.AgentkKey1
 
 	tracker := newImagePullSecretTracker()
 	inf := newMockSecretInformer(t)
@@ -97,7 +98,7 @@ func TestImagePullSecretsCloningIgnored(t *testing.T) {
 	upstreamSecretNamespace := "secret-namespace"
 	workspaceName := "test-workspace"
 	workspaceNamespace := "test-workspace-namespace"
-	agentID := "1"
+	agentID := testhelpers.AgentkKey1
 	var testcases = []struct {
 		name             string
 		setup            func(client *MockClient, tracker *imagePullSecretTracker)

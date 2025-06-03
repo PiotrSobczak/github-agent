@@ -36,7 +36,7 @@ func TestRegister(t *testing.T) {
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentInfo) error {
-			assert.Equal(t, testhelpers.AgentID, connectedAgentInfo.AgentId)
+			assert.Equal(t, testhelpers.AgentkKey1.ID, connectedAgentInfo.AgentId)
 			assert.Equal(t, testhelpers.ProjectID, connectedAgentInfo.ProjectId)
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
@@ -46,7 +46,8 @@ func TestRegister(t *testing.T) {
 		AgentVersion:       "v17.1.0",
 		Architecture:       "amd64",
 		ConnectionID:       123456789,
-		AgentID:            testhelpers.AgentID,
+		AgentID:            testhelpers.AgentkKey1.ID,
+		AgentType:          testhelpers.AgentkKey1.Type,
 		KubernetesVersion:  "1.30",
 		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
 	}
@@ -87,7 +88,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)
 	mockRPCAPI.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), expectedErr, fieldz.AgentID(testhelpers.AgentID))
+		HandleProcessingError(gomock.Any(), gomock.Any(), expectedErr, fieldz.AgentKey(testhelpers.AgentkKey1))
 
 	resp, err := s.Register(ctx, req)
 	assert.Nil(t, resp)

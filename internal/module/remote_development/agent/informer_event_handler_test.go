@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -16,7 +17,7 @@ import (
 func TestUpstreamChangesUpdatesWorkspaceImagePullSecret(t *testing.T) {
 	client := NewMockClient()
 	tracker := newImagePullSecretTracker()
-	agentID := "1"
+	agentID := api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes}
 	handler := secretEventHandler(testlogger.New(t), context.Background(), tracker, client, agentID)
 	sourceSecretName := "source-secret"
 	sourceSecretNamespace := "source-secret-namespace"
@@ -58,7 +59,7 @@ func TestUpstreamChangesUpdatesWorkspaceImagePullSecret(t *testing.T) {
 		map[string]string{
 			workspaceImagePullSecretNameLabel:      sourceSecretName,
 			workspaceImagePullSecretNamespaceLabel: sourceSecretNamespace,
-			api.AgentIDKey:                         agentID,
+			api.AgentIDKey:                         strconv.FormatInt(agentID.ID, 10),
 		},
 		map[string][]byte{"data": {0, 1, 1}},
 	)
@@ -74,14 +75,14 @@ func TestUpstreamChangesUpdatesWorkspaceImagePullSecret(t *testing.T) {
 func TestCertainUpdatesToImagePullSecretAreIgnored(t *testing.T) {
 	sourceSecretName := "source-secret"
 	sourceSecretNamespace := "source-secret-namespace"
-	agentID := "1"
+	agentID := api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes}
 	var testcases = []struct {
 		name      string
 		oldSecret *unstructured.Unstructured
 		newSecret *unstructured.Unstructured
 	}{
 		{
-			name: "when an agentID is present it signifes this is a secret we manage",
+			name: "when an agentID is present it signifies this is a secret we manage",
 			oldSecret: toUnstructuredSecret(t, generateImagePullSecret(
 				sourceSecretName,
 				sourceSecretNamespace,
@@ -217,7 +218,7 @@ func TestCertainUpdatesToImagePullSecretAreIgnored(t *testing.T) {
 func TestUpstreamDeletionDeletesWorkspaceImagePullSecret(t *testing.T) {
 	client := NewMockClient()
 	tracker := newImagePullSecretTracker()
-	agentID := "1"
+	agentID := api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes}
 	handler := secretEventHandler(testlogger.New(t), context.Background(), tracker, client, agentID)
 	sourceSecretName := "source-secret"
 	sourceSecretNamespace := "source-secret-namespace"
@@ -255,7 +256,7 @@ func TestUpstreamDeletionDeletesWorkspaceImagePullSecret(t *testing.T) {
 func TestMissedUpstreamDeletionDeletesWorkspaceImagePullSecret(t *testing.T) {
 	client := NewMockClient()
 	tracker := newImagePullSecretTracker()
-	agentID := "1"
+	agentID := api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes}
 	handler := secretEventHandler(testlogger.New(t), context.Background(), tracker, client, agentID)
 	sourceSecretName := "source-secret"
 	sourceSecretNamespace := "source-secret-namespace"
@@ -297,13 +298,13 @@ func TestMissedUpstreamDeletionDeletesWorkspaceImagePullSecret(t *testing.T) {
 func TestCertainDeletionsOfImagePullSecretAreIgnored(t *testing.T) {
 	sourceSecretName := "source-secret"
 	sourceSecretNamespace := "source-secret-namespace"
-	agentID := "1"
+	agentID := api.AgentKey{ID: 1, Type: api.AgentTypeKubernetes}
 	var testcases = []struct {
 		name   string
 		secret *unstructured.Unstructured
 	}{
 		{
-			name: "when an agentID is present it signifes this is a secret we manage",
+			name: "when an agentID is present it signifies this is a secret we manage",
 			secret: toUnstructuredSecret(t, generateImagePullSecret(
 				sourceSecretName,
 				sourceSecretNamespace,

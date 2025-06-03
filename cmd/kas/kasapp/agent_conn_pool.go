@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -14,33 +15,33 @@ type agentConnPool struct {
 	routingConn grpc.ClientConnInterface
 
 	mu      sync.Mutex
-	id2conn map[int64]grpc.ClientConnInterface
+	id2conn map[api.AgentKey]grpc.ClientConnInterface
 }
 
 func newAgentConnPool(routingConn grpc.ClientConnInterface) *agentConnPool {
 	return &agentConnPool{
 		routingConn: routingConn,
-		id2conn:     make(map[int64]grpc.ClientConnInterface),
+		id2conn:     make(map[api.AgentKey]grpc.ClientConnInterface),
 	}
 }
 
-func (p *agentConnPool) Add(agentID int64, conn grpc.ClientConnInterface) error {
+func (p *agentConnPool) Add(agentID api.AgentKey, conn grpc.ClientConnInterface) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if _, ok := p.id2conn[agentID]; ok {
-		return fmt.Errorf("connection for agent id %d is already registered", agentID)
+		return fmt.Errorf("connection for agent key %s is already registered", agentID)
 	}
 	p.id2conn[agentID] = conn
 	return nil
 }
 
-func (p *agentConnPool) Remove(agentID int64) {
+func (p *agentConnPool) Remove(agentID api.AgentKey) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	delete(p.id2conn, agentID)
 }
 
-func (p *agentConnPool) Get(agentID int64) grpc.ClientConnInterface {
+func (p *agentConnPool) Get(agentID api.AgentKey) grpc.ClientConnInterface {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	conn, ok := p.id2conn[agentID]
@@ -59,7 +60,7 @@ var (
 
 type routingMetadataWrapper struct {
 	delegate grpc.ClientConnInterface
-	agentID  int64
+	agentID  api.AgentKey
 }
 
 func (w *routingMetadataWrapper) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {

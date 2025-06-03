@@ -1,6 +1,7 @@
 package server
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,26 +10,34 @@ import (
 )
 
 func TestPrepareMetadata_HandlesNilMD(t *testing.T) {
-	md := prepareMetadata(testhelpers.AgentID, nil)
-	assert.Equal(t, metadata.MD{agentIDMDKey: []string{"123"}}, md)
+	md := prepareMetadata(testhelpers.AgentkKey1, nil)
+	assert.Equal(t, metadata.MD{
+		agentIDMDKey:   []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)},
+		agentTypeMDKey: []string{testhelpers.AgentkKey1.Type.String()},
+	}, md)
 }
 
 func TestPrepareMetadata_HandlesEmptyMD(t *testing.T) {
-	md := prepareMetadata(testhelpers.AgentID, metadata.MD{})
-	assert.Equal(t, metadata.MD{agentIDMDKey: []string{"123"}}, md)
+	md := prepareMetadata(testhelpers.AgentkKey1, metadata.MD{})
+	assert.Equal(t, metadata.MD{
+		agentIDMDKey:   []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)},
+		agentTypeMDKey: []string{testhelpers.AgentkKey1.Type.String()},
+	}, md)
 }
 
 func TestPrepareMetadata_HappyPath(t *testing.T) {
-	md := prepareMetadata(testhelpers.AgentID, metadata.MD{"some-key": []string{"abc"}})
+	md := prepareMetadata(testhelpers.AgentkKey1, metadata.MD{"some-key": []string{"abc"}})
 	assert.Equal(t, metadata.MD{
-		"some-key":   []string{"abc"},
-		agentIDMDKey: []string{"123"},
+		"some-key":     []string{"abc"},
+		agentIDMDKey:   []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)},
+		agentTypeMDKey: []string{testhelpers.AgentkKey1.Type.String()},
 	}, md)
 }
 
 func TestPrepareMetadata_OverwritesRougeKey(t *testing.T) {
-	md := prepareMetadata(testhelpers.AgentID, metadata.MD{agentIDMDKey: []string{"333"}})
+	md := prepareMetadata(testhelpers.AgentkKey1, metadata.MD{agentIDMDKey: []string{"333"}})
 	assert.Equal(t, metadata.MD{
-		agentIDMDKey: []string{"123"},
+		agentIDMDKey:   []string{strconv.FormatInt(testhelpers.AgentkKey1.ID, 10)},
+		agentTypeMDKey: []string{testhelpers.AgentkKey1.Type.String()},
 	}, md)
 }

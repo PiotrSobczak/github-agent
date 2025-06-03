@@ -8,6 +8,7 @@ go_custom_test(
         "reverse_tunnel_test.go",
     ],
     deps = [
+        "//internal/api",
         "//internal/module/agentk2kas_tunnel/agent",
         "//internal/module/agentk2kas_tunnel/router",
         "//internal/module/agentk2kas_tunnel/server",

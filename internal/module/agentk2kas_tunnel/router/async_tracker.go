@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"time"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	otelmetric "go.opentelemetry.io/otel/metric"
@@ -30,7 +31,7 @@ const (
 )
 
 type asyncTask struct {
-	agentIDs []int64
+	agentIDs []api.AgentKey
 	taskType asyncTaskType
 }
 
@@ -121,16 +122,16 @@ func (t *asyncTracker) run() {
 	}
 }
 
-func (t *asyncTracker) internalRefresh(agentIDs ...int64) {
+func (t *asyncTracker) internalRefresh(agentIDs ...api.AgentKey) {
 	t.batch.Refresh(t.ttl, agentIDs...)
 }
 
-func (t *asyncTracker) internalRegister(agentIDs ...int64) {
+func (t *asyncTracker) internalRegister(agentIDs ...api.AgentKey) {
 	t.batch.Register(t.ttl, agentIDs...)
 }
 
 func (t *asyncTracker) handleTask(task asyncTask) {
-	var op func(...int64)
+	var op func(...api.AgentKey)
 	switch task.taskType {
 	case asyncTaskRegister:
 		op = t.internalRegister
@@ -177,15 +178,15 @@ func (t *asyncTracker) submitBatch() {
 }
 
 // register registers tunnel with the tracker.
-func (t *asyncTracker) register(agentID int64) {
+func (t *asyncTracker) register(agentID api.AgentKey) {
 	t.submitTask(asyncTask{
-		agentIDs: []int64{agentID},
+		agentIDs: []api.AgentKey{agentID},
 		taskType: asyncTaskRegister,
 	})
 }
 
 // unregister unregisters tunnels with the tracker.
-func (t *asyncTracker) unregister(agentIDs ...int64) {
+func (t *asyncTracker) unregister(agentIDs ...api.AgentKey) {
 	if len(agentIDs) == 0 {
 		return
 	}
@@ -196,7 +197,7 @@ func (t *asyncTracker) unregister(agentIDs ...int64) {
 }
 
 // GC deletes expired tunnels from the underlying storage.
-func (t *asyncTracker) gc(agentIDs []int64) {
+func (t *asyncTracker) gc(agentIDs []api.AgentKey) {
 	if len(agentIDs) == 0 {
 		return
 	}
@@ -207,7 +208,7 @@ func (t *asyncTracker) gc(agentIDs []int64) {
 }
 
 // Refresh refreshes registered tunnels in the underlying storage.
-func (t *asyncTracker) refresh(agentIDs []int64) {
+func (t *asyncTracker) refresh(agentIDs []api.AgentKey) {
 	if len(agentIDs) == 0 {
 		return
 	}

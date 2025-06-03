@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
@@ -12,7 +13,7 @@ const (
 	AgentConfigurationAPIPath = "/api/v4/internal/kubernetes/agent_configuration"
 )
 
-func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, agentID int64,
+func PostAgentkConfiguration(ctx context.Context, client gitlab.ClientInterface, agentID api.AgentKey,
 	config *agentcfg.ConfigurationFile, configCommitID string, opts ...gitlab.DoOption) error {
 	return client.Do(ctx,
 		joinOpts(opts,
@@ -20,7 +21,7 @@ func PostAgentConfiguration(ctx context.Context, client gitlab.ClientInterface, 
 			gitlab.WithPath(AgentConfigurationAPIPath),
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJSONRequestBody(&AgentConfigurationRequest{
-				AgentId:             agentID,
+				AgentId:             agentID.ID,
 				AgentConfig:         config,
 				AgentConfigCommitId: configCommitID,
 			}),

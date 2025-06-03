@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"strconv"
 	"testing"
 
 	notificationv1 "github.com/fluxcd/notification-controller/api/v1"
@@ -12,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_k8s"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	v1 "k8s.io/api/core/v1"
@@ -189,14 +191,14 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 		log:               testlogger.New(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentID:           1,
+		agentID:           testhelpers.AgentkKey1,
 	}
 
 	// Secret
 	mockSecretsAPIClient.EXPECT().Get(gomock.Any(), gomock.Any(), gomock.Any()).Return(&v1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
 			Annotations: map[string]string{
-				api.AgentIDKey: "1",
+				api.AgentIDKey: strconv.FormatInt(testhelpers.AgentkKey1.ID, 10),
 			},
 		},
 	}, nil)
@@ -215,7 +217,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 		log:               testlogger.New(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentID:           1,
+		agentID:           testhelpers.AgentkKey1,
 	}
 
 	// Secret

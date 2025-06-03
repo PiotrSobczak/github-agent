@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"strconv"
 	"testing"
 
 	"github.com/getsentry/sentry-go"
@@ -31,7 +30,7 @@ var (
 func TestHandleProcessingError_UserError(t *testing.T) {
 	ctx, log, _, apiObj, _, _ := setupAPI(t)
 	err := errz.NewUserError("boom")
-	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
@@ -41,15 +40,15 @@ func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
 			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
-			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, testhelpers.AgentkKey1.String(), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
 			return nil
 		})
 
-	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID)
-	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentkKey1)
+	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
@@ -59,16 +58,16 @@ func TestHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) 
 		CaptureEvent(gomock.Any()).
 		Do(func(event *sentry.Event) *sentry.EventID {
 			assert.Equal(t, traceID.String(), event.Tags[modserver.SentryFieldTraceID])
-			assert.Equal(t, strconv.FormatInt(testhelpers.AgentID, 10), event.User.ID)
+			assert.Equal(t, testhelpers.AgentkKey1.String(), event.User.ID)
 			assert.Equal(t, sentry.LevelError, event.Level)
 			assert.Equal(t, "*errors.errorString", event.Exception[0].Type)
 			assert.Equal(t, "Bla: boom", event.Exception[0].Value)
-			assert.Equal(t, map[string]any{"foo": "bar", "any": 2, fieldz.AgentIDFieldName: testhelpers.AgentID}, event.Extra)
+			assert.Equal(t, map[string]any{"foo": "bar", "any": 2, fieldz.AgentKeyFieldName: testhelpers.AgentkKey1}, event.Extra)
 			return nil
 		})
 
-	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentID).Return(map[string]any{"foo": "bar", "any": 2}, nil)
-	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentID(testhelpers.AgentID))
+	agentInfoResolver.EXPECT().Get(gomock.Any(), testhelpers.AgentkKey1).Return(map[string]any{"foo": "bar", "any": 2}, nil)
+	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
 func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {

@@ -15,7 +15,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 )
 
-func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePullSecretTracker, k8sClient k8s.Client, agentID string) cache.ResourceEventHandlerFuncs {
+func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePullSecretTracker, k8sClient k8s.Client, agentID api.AgentKey) cache.ResourceEventHandlerFuncs {
 	// the imagePullSecretTracker is populated during a full reconciliation where the secret gets created/updated.
 	// the informer gets started before the reconciliation happens.
 	// any events that get handled here before the tracker is populated will not affect us

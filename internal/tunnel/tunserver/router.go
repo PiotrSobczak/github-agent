@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"google.golang.org/grpc"
 )
@@ -21,7 +22,7 @@ type FindHandle interface {
 type RouterPlugin[T Target] interface {
 	// FindReadyGateway finds a ready gateway tunserver to route the request through.
 	// It returns an error, compatible with gRPC status package.
-	FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, int64 /* agentID */, error)
+	FindReadyGateway(ctx context.Context, log *slog.Logger, method string) (ReadyGateway[T], *slog.Logger, api.AgentKey, error)
 	// FindTunnel starts searching for a tunnel to a matching tunclient.
 	// Tunnel found boolean indicates whether a suitable tunnel is immediately available from the
 	// returned FindHandle object.

@@ -41,7 +41,7 @@ func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyRecept
 		Do(func(w http.ResponseWriter, r *http.Request) {
 			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetAgentInfoResponse{
 				ProjectId:        testhelpers.ProjectID,
-				AgentId:          testhelpers.AgentID,
+				AgentId:          testhelpers.AgentkKey1.ID,
 				AgentName:        agentName,
 				GitalyInfo:       gitalyInfo,
 				GitalyRepository: gitalyRepository,
@@ -58,7 +58,7 @@ func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyRecept
 			testhelpers.RespondWithJSON(s.T(), w, &gapi.AllowedAgentsForJob{
 				AllowedAgents: []*gapi.AllowedAgent{
 					{
-						Id: testhelpers.AgentID,
+						Id: testhelpers.AgentkKey1.ID,
 						ConfigProject: &gapi.ConfigProject{
 							Id: testhelpers.ProjectID,
 						},
@@ -97,7 +97,7 @@ func (s *integrationSuite) setupGitLabMocksForReceptiveAgents(agentk *agentkHold
 			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetReceptiveAgentsResponse{
 				Agents: []*gapi.ReceptiveAgent{
 					{
-						Id:  testhelpers.AgentID,
+						Id:  testhelpers.AgentkKey1.ID,
 						Url: agentk.receptiveURL,
 						AuthConfig: &gapi.ReceptiveAgent_Jwt{
 							Jwt: &gapi.ReceptiveAgentJWTAuth{

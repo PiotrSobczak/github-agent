@@ -937,7 +937,7 @@ type otelErrorHandler struct {
 
 func (h *otelErrorHandler) Handle(err error) {
 	h.log.LogAttrs(context.Background(), slog.LevelError, "OpenTelemetry error", logz.Error(err))
-	capture(context.Background(), h.hub, "", modshared.NoAgentID, "OpenTelemetry error", err, nil)
+	capture(context.Background(), h.hub, "", modshared.NoAgentKey, "OpenTelemetry error", err, nil)
 }
 
 type obsTools struct {
@@ -1008,7 +1008,7 @@ type redisAgentInfoResolver struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (r redisAgentInfoResolver) Get(ctx context.Context, agentID int64) (map[string]any, error) {
+func (r redisAgentInfoResolver) Get(ctx context.Context, agentID api.AgentKey) (map[string]any, error) {
 	var infos []*connectedAgentInfoMarshaler
 	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
 		infos = append(infos, (*connectedAgentInfoMarshaler)(i))
@@ -1031,7 +1031,7 @@ type agentFinder struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (a *agentFinder) AgentLastConnected(ctx context.Context, agentID int64) (time.Time, error) {
+func (a *agentFinder) AgentLastConnected(ctx context.Context, agentID api.AgentKey) (time.Time, error) {
 	lastConnectedAt := time.Time{}
 	err := a.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
 		if t := i.ConnectedAt.AsTime(); t.After(lastConnectedAt) {

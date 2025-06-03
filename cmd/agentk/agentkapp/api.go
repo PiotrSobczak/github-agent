@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"sync"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
@@ -34,12 +35,12 @@ func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Lo
 // agentAPI is an implementation of modagent.API.
 type agentAPI struct {
 	moduleName        string
-	agentID           *syncz.ValueHolder[int64]
+	agentID           *syncz.ValueHolder[api.AgentKey]
 	gitLabExternalURL *syncz.ValueHolder[url.URL]
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
-func (a *agentAPI) GetAgentID(ctx context.Context) (int64, error) {
+func (a *agentAPI) GetAgentKey(ctx context.Context) (api.AgentKey, error) {
 	return a.agentID.Get(ctx)
 }
 
@@ -47,7 +48,7 @@ func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
 	return a.gitLabExternalURL.Get(ctx)
 }
 
-func (a *agentAPI) TryGetAgentID() (int64, bool) {
+func (a *agentAPI) TryGetAgentKey() (api.AgentKey, bool) {
 	return a.agentID.TryGet()
 }
 
@@ -210,7 +211,7 @@ func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeReq
 	return nil
 }
 
-func handleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) { //nolint:unparam
+func handleProcessingError(_ context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	if grpctool.RequestCanceledOrTimedOut(err) {
 		// An error caused by context signaling done
 		return

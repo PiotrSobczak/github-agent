@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
@@ -145,11 +146,11 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		proxy: kubernetesAPIProxy{
 			log: config.Log,
 			api: config.API,
-			makeRequest: func(ctx context.Context, agentID int64) (grpctool.HTTPRequestClient, error) {
+			makeRequest: func(ctx context.Context, agentID api.AgentKey) (grpctool.HTTPRequestClient, error) {
 				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
 					MakeRequest(ctx, grpc.WaitForReady(true))
 			},
-			watchGraph: func(ctx context.Context, agentID int64, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
+			watchGraph: func(ctx context.Context, agentID api.AgentKey, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
 				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentID)).
 					WatchGraph(ctx, r, grpc.WaitForReady(true))
 			},
@@ -237,7 +238,7 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		// Use delimiters between fields to ensure hash of "ab" + "c" is different from "a" + "bc".
 		h := sha256.New()
 		id := make([]byte, 8)
-		binary.LittleEndian.PutUint64(id, uint64(key.agentID)) //nolint: gosec
+		binary.LittleEndian.PutUint64(id, uint64(key.agentID.ID)) //nolint: gosec
 		h.Write(id)
 		// Don't need a delimiter here because id is fixed size in bytes
 		h.Write([]byte(key.accessType))

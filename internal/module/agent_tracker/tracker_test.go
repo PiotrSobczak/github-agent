@@ -9,6 +9,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_redis"
@@ -253,7 +254,11 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 			return nil
 		})
 	var cbCalled int
-	err = r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	agentID := api.AgentKey{
+		ID:   info.AgentId,
+		Type: api.AgentTypeKubernetes,
+	}
+	err = r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
 		matcher.AssertProtoEqual(t, i, info)
 		return false, nil
@@ -279,7 +284,11 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan", matcher.ErrorEq("intended error")),
 	)
-	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	agentID := api.AgentKey{
+		ID:   info.AgentId,
+		Type: api.AgentTypeKubernetes,
+	}
+	err := r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -301,7 +310,11 @@ func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 		Return("connections_by_agent_id")
 	rep.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error))
-	err := r.GetConnectionsByAgentID(context.Background(), info.AgentId, func(i *ConnectedAgentInfo) (done bool, err error) {
+	agentID := api.AgentKey{
+		ID:   info.AgentId,
+		Type: api.AgentTypeKubernetes,
+	}
+	err := r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -341,13 +354,13 @@ func TestRedisTracker_Unregister(t *testing.T) {
 			Version: testAgentVersion,
 		},
 		ConnectionId: testConnectionID,
-		AgentId:      testhelpers.AgentID,
+		AgentId:      testhelpers.AgentkKey1.ID,
 		ProjectId:    testhelpers.ProjectID,
 	}
 
 	// EXPECTS
-	connectedAgents.EXPECT().DelEX(gomock.Any(), connectedAgentsKey, testhelpers.AgentID)
-	connectionsByAgentID.EXPECT().DelEX(gomock.Any(), testhelpers.AgentID, testConnectionID)
+	connectedAgents.EXPECT().DelEX(gomock.Any(), connectedAgentsKey, testhelpers.AgentkKey1.ID)
+	connectionsByAgentID.EXPECT().DelEX(gomock.Any(), testhelpers.AgentkKey1.ID, testConnectionID)
 	connectionsByProjectID.EXPECT().DelEX(gomock.Any(), testhelpers.ProjectID, testConnectionID)
 	agentVersions.EXPECT().DelEX(gomock.Any(), agentVersionKey, testAgentVersion)
 	connectionsByAgentVersion.EXPECT().DelEX(gomock.Any(), testAgentVersion, testConnectionID)

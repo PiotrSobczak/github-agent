@@ -15,6 +15,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/module/modshared",
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",
@@ -46,6 +47,7 @@ go_custom_test(
     ],
     embed = [":tunserver"],
     deps = [
+        "//internal/api",
         "//internal/module/modshared",
         "//internal/tool/fieldz",
         "//internal/tool/grpctool",

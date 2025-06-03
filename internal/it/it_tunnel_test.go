@@ -53,7 +53,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
 		ns:     s.ns,
 	})
 
-	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentID)
+	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 
@@ -90,7 +90,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk()
 		ns:     s.ns,
 	})
 
-	k8sClient := s.k8sClientForAgentID(kas2, testhelpers.AgentID)
+	k8sClient := s.k8sClientForAgentID(kas2, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 
@@ -123,7 +123,7 @@ func (s *integrationSuite) TestKasConnectsToAgentk_Simple() {
 
 	s.waitForAgentToRegister(kas)
 
-	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentID)
+	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 
@@ -151,7 +151,7 @@ func templatingInfo() *managed_resources.TemplatingInfo {
 	n := rand.N(int64(10000))
 	return &managed_resources.TemplatingInfo{
 		Agent: &managed_resources.Agent{
-			Id:   testhelpers.AgentID,
+			Id:   testhelpers.AgentkKey1.ID,
 			Name: agentName,
 			Url:  "https://gitlab.example.com/agent",
 		},

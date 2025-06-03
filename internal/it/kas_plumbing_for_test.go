@@ -253,7 +253,7 @@ func (s *integrationSuite) waitForAgentToRegister(kas *kasHolder) {
 	apiClient := agent_tracker_rpc.NewAgentTrackerClient(s.clientForKASAPI(kas))
 	s.Require().Eventually(func() bool {
 		resp, err := apiClient.GetConnectedAgentsByAgentIDs(s.ctx, &agent_tracker_rpc.GetConnectedAgentsByAgentIDsRequest{
-			AgentIds: []int64{testhelpers.AgentID},
+			AgentIds: []int64{testhelpers.AgentkKey1.ID},
 		})
 		s.Require().NoError(err)
 		return len(resp.Agents) == 1
@@ -291,10 +291,10 @@ func (s *integrationSuite) k8sProxyURL(kas *kasHolder) string {
 	return k8sAPIURL
 }
 
-func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID int64) kubernetes.Interface {
+func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID api.AgentKey) kubernetes.Interface {
 	c, err := kubernetes.NewForConfig(&rest.Config{
 		Host:        s.k8sProxyURL(kas),
-		BearerToken: fmt.Sprintf("ci:%d:%s", agentID, ciJobToken1),
+		BearerToken: fmt.Sprintf("ci:%d:%s", agentID.ID, ciJobToken1),
 		QPS:         -1,
 		Burst:       -1,
 	})
@@ -302,9 +302,9 @@ func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID int64) ku
 	return c
 }
 
-func (s *integrationSuite) dialWS(kas *kasHolder, agentID int64) *websocket.Conn {
+func (s *integrationSuite) dialWS(kas *kasHolder, agentID api.AgentKey) *websocket.Conn {
 	conn, err := dialWS(s.ctx, s.k8sProxyURL(kas)+"/graph",
-		fmt.Sprintf("Bearer ci:%d:%s", agentID, ciJobToken1), "gitlab-agent-graph-api")
+		fmt.Sprintf("Bearer ci:%d:%s", agentID.ID, ciJobToken1), "gitlab-agent-graph-api")
 	s.Require().NoError(err)
 	return conn
 }

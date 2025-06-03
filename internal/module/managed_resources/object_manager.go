@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sync"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	k8serrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -37,7 +38,7 @@ type ObjectError struct {
 }
 
 type DeleteOpts struct {
-	AgentID         int64
+	AgentKey        api.AgentKey
 	ProjectID       int64
 	EnvironmentSlug string
 	Objects         []Object
@@ -153,7 +154,7 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 
 	deleteObjectAsync := func(obj Object) {
 		wg.Start(func() {
-			isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentID, opts.ProjectID, opts.EnvironmentSlug)
+			isInProgress, err := m.maybeDeleteObject(ctx, obj, opts.AgentKey, opts.ProjectID, opts.EnvironmentSlug)
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {
@@ -191,7 +192,7 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 	return inProgress, errs
 }
 
-func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentID, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
+func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentID api.AgentKey, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
 	// 1. GVK -> GVR
 	mapping, err := m.Mapper.RESTMapping(obj.GVK.GroupKind(), obj.GVK.Version)
 	if err != nil {
@@ -221,7 +222,7 @@ func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agent
 		}
 		origLen := len(envInfos)
 		envInfos = slices.DeleteFunc(envInfos, func(env *EnvironmentInfo) bool {
-			return env.AgentId == agentID && env.ProjectId == projectID && env.EnvironmentSlug == environmentSlug
+			return env.AgentId == agentID.ID && env.ProjectId == projectID && env.EnvironmentSlug == environmentSlug
 		})
 		switch len(envInfos) {
 		case origLen: // doesn't belong to the environment being deleted (anymore), do nothing.
