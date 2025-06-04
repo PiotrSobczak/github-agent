@@ -33,7 +33,7 @@ func TestHandleProcessingError_UserError(t *testing.T) {
 	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
+func TestHandleProcessingError_NonUserError_AgentKey(t *testing.T) {
 	ctx, log, hub, apiObj, traceID, agentInfoResolver := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -51,7 +51,7 @@ func TestHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
+func TestHandleProcessingError_NonUserError_AgentKey_WithExtraData(t *testing.T) {
 	ctx, log, hub, apiObj, traceID, agentInfoResolver := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -70,7 +70,7 @@ func TestHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) 
 	apiObj.HandleProcessingError(ctx, log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestHandleProcessingError_NonUserError_NoAgentId_NoTraceID(t *testing.T) {
+func TestHandleProcessingError_NonUserError_NoAgentKey_NoTraceID(t *testing.T) {
 	_, log, hub, apiObj, _, _ := setupAPI(t)
 	err := errors.New("boom")
 	hub.EXPECT().

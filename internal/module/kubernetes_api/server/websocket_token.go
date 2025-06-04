@@ -21,7 +21,7 @@ type webSocketToken struct {
 	jwtSecret        []byte
 }
 
-func (t *webSocketToken) generate(url string, agentID api.AgentKey, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
+func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
 	now := time.Now()
 	claims := &WebSocketTokenClaims{
 		// Registered Claims
@@ -34,7 +34,7 @@ func (t *webSocketToken) generate(url string, agentID api.AgentKey, userID int64
 
 		// Custom Private Claims
 		Endpoint:            url,
-		AgentId:             agentID.ID,
+		AgentId:             agentKey.ID,
 		ImpersonationConfig: impConfig,
 	}
 	token, err := jwt.NewWithClaims(t.jwtSigningMethod, claims).SignedString(t.jwtSecret)

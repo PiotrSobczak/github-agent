@@ -14,43 +14,43 @@ import (
 type agentConnPool struct {
 	routingConn grpc.ClientConnInterface
 
-	mu      sync.Mutex
-	id2conn map[api.AgentKey]grpc.ClientConnInterface
+	mu       sync.Mutex
+	key2conn map[api.AgentKey]grpc.ClientConnInterface
 }
 
 func newAgentConnPool(routingConn grpc.ClientConnInterface) *agentConnPool {
 	return &agentConnPool{
 		routingConn: routingConn,
-		id2conn:     make(map[api.AgentKey]grpc.ClientConnInterface),
+		key2conn:    make(map[api.AgentKey]grpc.ClientConnInterface),
 	}
 }
 
-func (p *agentConnPool) Add(agentID api.AgentKey, conn grpc.ClientConnInterface) error {
+func (p *agentConnPool) Add(agentKey api.AgentKey, conn grpc.ClientConnInterface) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if _, ok := p.id2conn[agentID]; ok {
-		return fmt.Errorf("connection for agent key %s is already registered", agentID)
+	if _, ok := p.key2conn[agentKey]; ok {
+		return fmt.Errorf("connection for agent key %s is already registered", agentKey)
 	}
-	p.id2conn[agentID] = conn
+	p.key2conn[agentKey] = conn
 	return nil
 }
 
-func (p *agentConnPool) Remove(agentID api.AgentKey) {
+func (p *agentConnPool) Remove(agentKey api.AgentKey) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	delete(p.id2conn, agentID)
+	delete(p.key2conn, agentKey)
 }
 
-func (p *agentConnPool) Get(agentID api.AgentKey) grpc.ClientConnInterface {
+func (p *agentConnPool) Get(agentKey api.AgentKey) grpc.ClientConnInterface {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	conn, ok := p.id2conn[agentID]
+	conn, ok := p.key2conn[agentKey]
 	if ok {
 		return conn
 	}
 	return &routingMetadataWrapper{
 		delegate: p.routingConn,
-		agentID:  agentID,
+		agentKey: agentKey,
 	}
 }
 
@@ -60,7 +60,7 @@ var (
 
 type routingMetadataWrapper struct {
 	delegate grpc.ClientConnInterface
-	agentID  api.AgentKey
+	agentKey api.AgentKey
 }
 
 func (w *routingMetadataWrapper) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {
@@ -73,6 +73,6 @@ func (w *routingMetadataWrapper) NewStream(ctx context.Context, desc *grpc.Strea
 
 func (w *routingMetadataWrapper) setRoutingMetadata(ctx context.Context) context.Context {
 	md, _ := metadata.FromOutgoingContext(ctx)
-	md = agentk2kas_tunnel_router.SetRoutingMetadata(md, w.agentID)
+	md = agentk2kas_tunnel_router.SetRoutingMetadata(md, w.agentKey)
 	return metadata.NewOutgoingContext(ctx, md)
 }

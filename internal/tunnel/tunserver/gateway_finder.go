@@ -59,12 +59,12 @@ type ReadyGateway[T Target] struct {
 	Codec        encoding.CodecV2
 }
 
-// PollGatewayURLsCallback is called periodically with found gateway tunserver URLs for a particular agent id.
+// PollGatewayURLsCallback is called periodically with found gateway tunserver URLs for a particular agent key.
 type PollGatewayURLsCallback[T Target] func(gatewayURLs []T)
 
 type PollingGatewayURLQuerier[T Target] interface {
-	PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb PollGatewayURLsCallback[T])
-	CachedGatewayURLs(agentID api.AgentKey) []T
+	PollGatewayURLs(ctx context.Context, agentKey api.AgentKey, cb PollGatewayURLsCallback[T])
+	CachedGatewayURLs(agentKey api.AgentKey) []T
 }
 
 type GatewayFinder[T Target] interface {
@@ -79,7 +79,7 @@ type gatewayFinder[T Target] struct {
 	api                   modshared.API
 	fullMethod            string // /service/method
 	ownPrivateAPIURL      T
-	agentID               api.AgentKey
+	agentKey              api.AgentKey
 	pollConfig            retry.PollConfigFactory
 	foundGateway          chan ReadyGateway[T]
 	noTunnel              chan struct{}
@@ -89,13 +89,13 @@ type gatewayFinder[T Target] struct {
 
 	mu          sync.Mutex        // protects the fields below
 	connections map[T]connAttempt // gateway tunserver URL -> conn info
-	gatewayURLs []T               // currently known gateway tunserver URLs for the agent id
+	gatewayURLs []T               // currently known gateway tunserver URLs for the agent key
 	done        bool              // successfully done searching
 }
 
 func NewGatewayFinder[T Target](outgoingCtx context.Context, log *slog.Logger, gatewayPool grpctool.PoolInterface[T],
 	gatewayQuerier PollingGatewayURLQuerier[T], modAPI modshared.API, fullMethod string,
-	ownPrivateAPIURL T, agentID api.AgentKey, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder[T] {
+	ownPrivateAPIURL T, agentKey api.AgentKey, pollConfig retry.PollConfigFactory, tryNewGatewayInterval time.Duration) GatewayFinder[T] {
 	return &gatewayFinder[T]{
 		outgoingCtx:           outgoingCtx,
 		log:                   log,
@@ -104,7 +104,7 @@ func NewGatewayFinder[T Target](outgoingCtx context.Context, log *slog.Logger, g
 		api:                   modAPI,
 		fullMethod:            fullMethod,
 		ownPrivateAPIURL:      ownPrivateAPIURL,
-		agentID:               agentID,
+		agentKey:              agentKey,
 		pollConfig:            pollConfig,
 		tryNewGatewayInterval: tryNewGatewayInterval,
 		foundGateway:          make(chan ReadyGateway[T]),
@@ -134,7 +134,7 @@ func (f *gatewayFinder[T]) Find(ctx context.Context) (ReadyGateway[T], error) {
 	t := time.NewTimer(f.tryNewGatewayInterval)
 	defer t.Stop()
 	gatewayURLsC := make(chan []T)
-	f.gatewayURLs = f.gatewayQuerier.CachedGatewayURLs(f.agentID)
+	f.gatewayURLs = f.gatewayQuerier.CachedGatewayURLs(f.agentKey)
 	done := ctx.Done()
 
 	// Timer must have been stopped or has fired when this function is called
@@ -151,7 +151,7 @@ func (f *gatewayFinder[T]) Find(ctx context.Context) (ReadyGateway[T], error) {
 				// No more cached instances, start polling for gateway tunserver instances.
 				f.wg.Start(func() {
 					pollDone := pollCtx.Done()
-					f.gatewayQuerier.PollGatewayURLs(pollCtx, f.agentID, func(gatewayURLs []T) {
+					f.gatewayQuerier.PollGatewayURLs(pollCtx, f.agentKey, func(gatewayURLs []T) {
 						select {
 						case <-pollDone:
 						case gatewayURLsC <- gatewayURLs:
@@ -232,7 +232,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 		}()
 		gatewayConn, err := f.gatewayPool.Dial(gatewayURL)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentKey(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to dial gateway tunserver", err, fieldz.AgentKey(f.agentKey))
 			return nil, retry.Backoff
 		}
 		defer func() {
@@ -249,7 +249,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 			grpc.WaitForReady(true),
 		)
 		if err != nil {
-			f.api.HandleProcessingError(attemptCtx, log, "Failed to open a new stream to gateway tunserver", err, fieldz.AgentKey(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "Failed to open a new stream to gateway tunserver", err, fieldz.AgentKey(f.agentKey))
 			return nil, retry.Backoff
 		}
 
@@ -282,7 +282,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 		case errTunnelReadySentinel: //nolint:errorlint
 			// fallthrough
 		default:
-			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentKey(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "RecvMsg(GatewayResponse)", err, fieldz.AgentKey(f.agentKey))
 			return nil, retry.Backoff
 		}
 
@@ -300,7 +300,7 @@ func (f *gatewayFinder[T]) tryGatewayAsync(ctx context.Context, cancel context.C
 				var frame grpctool.RawFrame
 				err = gatewayStream.RecvMsg(&frame) // get the real error
 			}
-			f.api.HandleProcessingError(attemptCtx, log, "SendMsg(StartStreaming)", err, fieldz.AgentKey(f.agentID))
+			f.api.HandleProcessingError(attemptCtx, log, "SendMsg(StartStreaming)", err, fieldz.AgentKey(f.agentKey))
 			return nil, retry.Backoff
 		}
 		f.done = true

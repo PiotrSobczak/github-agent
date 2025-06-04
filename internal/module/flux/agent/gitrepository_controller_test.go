@@ -191,7 +191,7 @@ func TestGitRepositoryController_DeleteDeprecatedReceiverSecret(t *testing.T) {
 		log:               testlogger.New(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentID:           testhelpers.AgentkKey1,
+		agentKey:          testhelpers.AgentkKey1,
 	}
 
 	// Secret
@@ -217,7 +217,7 @@ func TestGitRepositoryController_IgnoreUnmanagedDeprecatedReceiverSecret(t *test
 		log:               testlogger.New(t),
 		corev1APIClient:   mockCoreV1APIClient,
 		gitLabExternalURL: url.URL{Scheme: "https", Host: "gitlab.example.com:8080"},
-		agentID:           testhelpers.AgentkKey1,
+		agentKey:          testhelpers.AgentkKey1,
 	}
 
 	// Secret

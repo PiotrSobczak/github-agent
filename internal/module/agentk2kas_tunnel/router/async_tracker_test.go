@@ -73,12 +73,12 @@ func TestAsyncTrackerBatching2(t *testing.T) {
 			Return(rb),
 		rb.EXPECT().
 			Register(time.Minute, testhelpers.AgentkKey1).
-			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
+			Do(func(ttl time.Duration, agentKeys ...api.AgentKey) {
 				<-stop // wait for the refresh() to put task into the queue so that we batch it with this registration.
 			}),
 		rb.EXPECT().
 			Register(time.Minute, testhelpers.AgentwKey1).
-			Do(func(ttl time.Duration, agentIDs ...api.AgentKey) {
+			Do(func(ttl time.Duration, agentKeys ...api.AgentKey) {
 				<-stop // wait for the refresh() to put task into the queue so that we batch it with this registration.
 			}),
 		rb.EXPECT().

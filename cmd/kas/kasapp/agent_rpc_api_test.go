@@ -98,7 +98,7 @@ func TestRPCHandleProcessingError_UserError(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
+func TestRPCHandleProcessingError_NonUserError_AgentKey(t *testing.T) {
 	_, log, hub, rpcAPI, traceID, agentInfoResolver := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -116,7 +116,7 @@ func TestRPCHandleProcessingError_NonUserError_AgentID(t *testing.T) {
 	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.T) {
+func TestRPCHandleProcessingError_NonUserError_AgentKey_WithExtraData(t *testing.T) {
 	_, log, hub, rpcAPI, traceID, agentInfoResolver := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().
@@ -135,7 +135,7 @@ func TestRPCHandleProcessingError_NonUserError_AgentID_WithExtraData(t *testing.
 	rpcAPI.HandleProcessingError(log, "Bla", err, fieldz.AgentKey(testhelpers.AgentkKey1))
 }
 
-func TestRPCHandleProcessingError_NonUserError_NoAgentID(t *testing.T) {
+func TestRPCHandleProcessingError_NonUserError_NoAgentKey(t *testing.T) {
 	_, log, hub, rpcAPI, traceID, _ := setupAgentRPCAPI(t, http.StatusInternalServerError)
 	err := errors.New("boom")
 	hub.EXPECT().

@@ -53,7 +53,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
 		ns:     s.ns,
 	})
 
-	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentkKey1)
+	k8sClient := s.k8sClientForAgentKey(kas, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 
@@ -90,7 +90,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk()
 		ns:     s.ns,
 	})
 
-	k8sClient := s.k8sClientForAgentID(kas2, testhelpers.AgentkKey1)
+	k8sClient := s.k8sClientForAgentKey(kas2, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 
@@ -123,7 +123,7 @@ func (s *integrationSuite) TestKasConnectsToAgentk_Simple() {
 
 	s.waitForAgentToRegister(kas)
 
-	k8sClient := s.k8sClientForAgentID(kas, testhelpers.AgentkKey1)
+	k8sClient := s.k8sClientForAgentKey(kas, testhelpers.AgentkKey1)
 	s.loadTest(k8sClient, 5, 10, 10*time.Millisecond)
 }
 

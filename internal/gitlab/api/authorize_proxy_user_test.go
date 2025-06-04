@@ -21,11 +21,11 @@ func TestAuthorizeProxyUser(t *testing.T) {
 		accessKey       string = "damndeliciouscookie"
 		csrfToken       string = "token"
 	)
-	agentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	ctx, _ := testhelpers.CtxWithSpanContext(t)
 	response := &AuthorizeProxyUserResponse{
 		Agent: &AuthorizedAgentForUser{
-			Id:            agentID.ID,
+			Id:            agentKey.ID,
 			ConfigProject: &ConfigProject{Id: configProjectID},
 		},
 		User: &User{
@@ -58,7 +58,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 			return
 		}
 		expected := &AuthorizeProxyUserRequest{
-			AgentId:    agentID.ID,
+			AgentId:    agentKey.ID,
 			AccessType: accessType,
 			AccessKey:  accessKey,
 			CsrfToken:  csrfToken,
@@ -68,7 +68,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 
-	auth, err := AuthorizeProxyUser(ctx, gitLabClient, agentID, accessType, accessKey, csrfToken)
+	auth, err := AuthorizeProxyUser(ctx, gitLabClient, agentKey, accessType, accessKey, csrfToken)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.Agent.Id, auth.Agent.Id)

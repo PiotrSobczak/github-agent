@@ -40,10 +40,10 @@ type graphAPIHandler struct {
 	log        *slog.Logger
 	api        modserver.API
 	validator  protovalidate.Validator
-	watchGraph func(ctx context.Context, agentID api.AgentKey, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
+	watchGraph func(ctx context.Context, agentKey api.AgentKey, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 }
 
-func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
+func (h *graphAPIHandler) Handle(auxCtx context.Context, agentKey api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	// 1. accept WebSocket
 	c, err := h.acceptWebSocket(w, r)
 	if err != nil {
@@ -64,7 +64,7 @@ func (h *graphAPIHandler) Handle(auxCtx context.Context, agentID api.AgentKey, i
 	// 4. establish a watch RPC to agentk
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel() // ensure RPC is canceled on return
-	watch, err := h.establishWatch(ctx, agentID, impConfig, req, c)
+	watch, err := h.establishWatch(ctx, agentKey, impConfig, req, c)
 	if err != nil {
 		h.log.Error("GraphAPI: WatchGraph failed", logz.Error(err))
 		return
@@ -123,9 +123,9 @@ func (h *graphAPIHandler) readRequest(auxCtx context.Context, c *websocket.Conn)
 	return req, nil
 }
 
-func (h *graphAPIHandler) establishWatch(ctx context.Context, agentID api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig,
+func (h *graphAPIHandler) establishWatch(ctx context.Context, agentKey api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig,
 	req *rpc.WatchGraphWebSocketRequest, c *websocket.Conn) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
-	watch, err := h.watchGraph(ctx, agentID, &rpc.WatchGraphRequest{
+	watch, err := h.watchGraph(ctx, agentKey, &rpc.WatchGraphRequest{
 		ImpConfig:  impConfig,
 		Queries:    req.Queries,
 		Namespaces: req.Namespaces,

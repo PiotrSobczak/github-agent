@@ -65,7 +65,7 @@ func (c *RoutingClientConn[T]) NewStream(ctx context.Context, desc *grpc.StreamD
 	}
 
 	// 1. find a ready, suitable gateway tunserver
-	rg, log, agentID, err := c.Plugin.FindReadyGateway(ctx, c.Log, method)
+	rg, log, agentKey, err := c.Plugin.FindReadyGateway(ctx, c.Log, method)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +75,7 @@ func (c *RoutingClientConn[T]) NewStream(ctx context.Context, desc *grpc.StreamD
 		log:               log.With(logz.GatewayURL(rg.URL.String())),
 		api:               c.API,
 		ro:                ro,
-		agentID:           agentID,
+		agentKey:          agentKey,
 		destination:       rg.Stream,
 		destinationCancel: rg.StreamCancel,
 		codec:             rg.Codec,

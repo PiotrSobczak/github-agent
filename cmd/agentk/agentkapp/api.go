@@ -35,13 +35,13 @@ func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Lo
 // agentAPI is an implementation of modagent.API.
 type agentAPI struct {
 	moduleName        string
-	agentID           *syncz.ValueHolder[api.AgentKey]
+	agentKey          *syncz.ValueHolder[api.AgentKey]
 	gitLabExternalURL *syncz.ValueHolder[url.URL]
 	client            gitlab_access_rpc.GitlabAccessClient
 }
 
 func (a *agentAPI) GetAgentKey(ctx context.Context) (api.AgentKey, error) {
-	return a.agentID.Get(ctx)
+	return a.agentKey.Get(ctx)
 }
 
 func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
@@ -49,7 +49,7 @@ func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
 }
 
 func (a *agentAPI) TryGetAgentKey() (api.AgentKey, bool) {
-	return a.agentID.TryGet()
+	return a.agentKey.TryGet()
 }
 
 func (a *agentAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {

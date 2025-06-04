@@ -169,7 +169,7 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 	require.NoError(t, bld.Do(context.Background()))
 }
 
-func TestKASURLsByAgentID_HappyPath(t *testing.T) {
+func TestKASURLsByAgentKey_HappyPath(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
 		Scan(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
@@ -179,12 +179,12 @@ func TestKASURLsByAgentID_HappyPath(t *testing.T) {
 			assert.False(t, done)
 			return nil
 		})
-	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentkKey1)
+	kasURLs, err := r.KASURLsByAgentKey(context.Background(), testhelpers.AgentkKey1)
 	require.NoError(t, err)
 	assert.Equal(t, []nettool.MultiURL{selfURLMultiURL}, kasURLs)
 }
 
-func TestKASURLsByAgentID_ScanError(t *testing.T) {
+func TestKASURLsByAgentKey_ScanError(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
 		Scan(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
@@ -194,7 +194,7 @@ func TestKASURLsByAgentID_ScanError(t *testing.T) {
 			assert.False(t, done)
 			return nil
 		})
-	kasURLs, err := r.KASURLsByAgentID(context.Background(), testhelpers.AgentkKey1)
+	kasURLs, err := r.KASURLsByAgentKey(context.Background(), testhelpers.AgentkKey1)
 	assert.EqualError(t, err, "intended error2")
 	assert.Empty(t, kasURLs)
 }

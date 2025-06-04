@@ -52,7 +52,7 @@ func TestPlugin_FindReadyGateway_Timeout_ConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(modAPI, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentKey api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)
@@ -89,7 +89,7 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(modAPI, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentKey api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)
@@ -129,7 +129,7 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 	tr := noop.NewTracerProvider().Tracer("test")
 	m := metricnoop.NewMeterProvider().Meter("test")
 	p, err := newPlugin(modAPI, af, tf, tr, m, time.Millisecond, clk,
-		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentID api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
+		func(outgoingCtx context.Context, log *slog.Logger, fullMethod string, agentKey api.AgentKey) tunserver.GatewayFinder[nettool.MultiURL] {
 			return gf
 		})
 	require.NoError(t, err)

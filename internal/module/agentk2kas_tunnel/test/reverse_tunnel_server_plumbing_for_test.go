@@ -98,7 +98,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 			},
 		},
 		AgentServer: agentServer,
-		AgentConnPool: func(agentID api.AgentKey) grpc.ClientConnInterface {
+		AgentConnPool: func(agentKey api.AgentKey) grpc.ClientConnInterface {
 			return internalServerConn
 		},
 		Validator: v,

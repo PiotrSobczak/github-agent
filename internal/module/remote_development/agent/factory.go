@@ -103,12 +103,12 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 			jitter,
 		)),
 		reconcilerFactory: func(ctx context.Context, namespace string) (remoteDevReconciler, error) {
-			agentID, err := config.API.GetAgentKey(ctx)
+			agentKey, err := config.API.GetAgentKey(ctx)
 			if err != nil {
 				return nil, err
 			}
 
-			deploymentLabelSelector := fmt.Sprintf("%s=%d", api.AgentIDKey, agentID.ID)
+			deploymentLabelSelector := fmt.Sprintf("%s=%d", api.AgentIDKey, agentKey.ID)
 			deploymentInformerFactory := dynamicinformer.NewFilteredDynamicSharedInformerFactory(
 				client,
 				informerResyncDuration,
@@ -160,7 +160,7 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 					ctx,
 					imagePullSecretsTracker,
 					k8sClient,
-					agentID,
+					agentKey,
 				),
 			)
 			if err != nil {
@@ -169,14 +169,14 @@ func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
 
 			var namespaceHandler namespaceHandler
 			if namespace == corev1.NamespaceAll {
-				namespaceHandler = newUniqueNamespaceHandler(k8sClient, agentID)
+				namespaceHandler = newUniqueNamespaceHandler(k8sClient, agentKey)
 			} else {
 				namespaceHandler = newSharedNamespaceHandler(k8sClient)
 			}
 
 			r := &reconciler{
 				log:                    config.Log,
-				agentID:                agentID,
+				agentKey:               agentKey,
 				api:                    config.API,
 				pollConfig:             pollFactory,
 				stateTracker:           newPersistedStateTracker(),

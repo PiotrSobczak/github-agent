@@ -1008,9 +1008,9 @@ type redisAgentInfoResolver struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (r redisAgentInfoResolver) Get(ctx context.Context, agentID api.AgentKey) (map[string]any, error) {
+func (r redisAgentInfoResolver) Get(ctx context.Context, agentKey api.AgentKey) (map[string]any, error) {
 	var infos []*connectedAgentInfoMarshaler
-	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
+	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentKey, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
 		infos = append(infos, (*connectedAgentInfoMarshaler)(i))
 		return false, nil
 	})
@@ -1031,9 +1031,9 @@ type agentFinder struct {
 	agentQuerier agent_tracker.Querier
 }
 
-func (a *agentFinder) AgentLastConnected(ctx context.Context, agentID api.AgentKey) (time.Time, error) {
+func (a *agentFinder) AgentLastConnected(ctx context.Context, agentKey api.AgentKey) (time.Time, error) {
 	lastConnectedAt := time.Time{}
-	err := a.agentQuerier.GetConnectionsByAgentID(ctx, agentID, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
+	err := a.agentQuerier.GetConnectionsByAgentID(ctx, agentKey, func(i *agent_tracker.ConnectedAgentInfo) (bool, error) {
 		if t := i.ConnectedAt.AsTime(); t.After(lastConnectedAt) {
 			lastConnectedAt = t
 		}

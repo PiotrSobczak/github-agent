@@ -254,11 +254,11 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 			return nil
 		})
 	var cbCalled int
-	agentID := api.AgentKey{
+	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err = r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err = r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentInfo) (done bool, err error) {
 		cbCalled++
 		matcher.AssertProtoEqual(t, i, info)
 		return false, nil
@@ -284,11 +284,11 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan", matcher.ErrorEq("intended error")),
 	)
-	agentID := api.AgentKey{
+	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
@@ -310,11 +310,11 @@ func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 		Return("connections_by_agent_id")
 	rep.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(ConnectedAgentInfo)", matcher.ErrorIs(proto.Error))
-	agentID := api.AgentKey{
+	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetConnectionsByAgentID(context.Background(), agentID, func(i *ConnectedAgentInfo) (done bool, err error) {
+	err := r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})

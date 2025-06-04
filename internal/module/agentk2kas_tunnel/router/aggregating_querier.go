@@ -76,39 +76,39 @@ func (q *AggregatingQuerier) runGC() {
 	before := time.Now().Add(-q.gcPeriod)
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	for agentID, pc := range q.listeners {
+	for agentKey, pc := range q.listeners {
 		if pc.isExpired(before) {
-			delete(q.listeners, agentID)
+			delete(q.listeners, agentKey)
 		}
 	}
 }
 
-func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentID api.AgentKey, cb tunserver.PollGatewayURLsCallback[nettool.MultiURL]) {
-	listen := q.maybeStartPolling(ctx, agentID)
-	defer q.maybeStopPolling(agentID)
+func (q *AggregatingQuerier) PollGatewayURLs(ctx context.Context, agentKey api.AgentKey, cb tunserver.PollGatewayURLsCallback[nettool.MultiURL]) {
+	listen := q.maybeStartPolling(ctx, agentKey)
+	defer q.maybeStopPolling(agentKey)
 
 	listen(func(ctx context.Context, kasURLs []nettool.MultiURL) {
 		cb(kasURLs)
 	})
 }
 
-func (q *AggregatingQuerier) CachedGatewayURLs(agentID api.AgentKey) []nettool.MultiURL {
+func (q *AggregatingQuerier) CachedGatewayURLs(agentKey api.AgentKey) []nettool.MultiURL {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	pc := q.listeners[agentID]
+	pc := q.listeners[agentKey]
 	if pc == nil { // no existing context
 		return nil
 	}
 	return pc.kasURLs
 }
 
-func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID api.AgentKey) syncz.Listen[[]nettool.MultiURL] {
+func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentKey api.AgentKey) syncz.Listen[[]nettool.MultiURL] {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	pc := q.listeners[agentID]
+	pc := q.listeners[agentKey]
 	if pc == nil { // no existing context
 		pc = &pollingContext{}
-		q.listeners[agentID] = pc
+		q.listeners[agentKey] = pc
 	}
 
 	// Subscribe for notifications. Must be done before starting a goroutine, so we don't miss any notifications.
@@ -117,17 +117,17 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentID api.
 	if pc.consumers == 0 { // first consumer, start polling
 		pollCtx, cancel := context.WithCancel(context.Background())
 		pc.cancel = cancel
-		go q.poll(pollCtx, agentID, pc) //nolint: contextcheck
+		go q.poll(pollCtx, agentKey, pc) //nolint: contextcheck
 	}
 	pc.consumers++
 	return listen
 }
 
-func (q *AggregatingQuerier) maybeStopPolling(agentID api.AgentKey) {
+func (q *AggregatingQuerier) maybeStopPolling(agentKey api.AgentKey) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	pc := q.listeners[agentID]
+	pc := q.listeners[agentKey]
 	pc.consumers--
 	if pc.consumers > 0 {
 		// There are still consumers, no need to stop polling
@@ -140,24 +140,24 @@ func (q *AggregatingQuerier) maybeStopPolling(agentID api.AgentKey) {
 	pc.stoppedAt = time.Now()
 	if len(pc.kasURLs) == 0 {
 		// No point in keeping this pollingContext around if it doesn't have any cached URLs.
-		delete(q.listeners, agentID)
+		delete(q.listeners, agentKey)
 	}
 }
 
-func (q *AggregatingQuerier) poll(ctx context.Context, agentID api.AgentKey, pc *pollingContext) {
+func (q *AggregatingQuerier) poll(ctx context.Context, agentKey api.AgentKey, pc *pollingContext) {
 	ctx, span := q.tracer.Start(ctx, "AggregatingQuerier.poll",
 		trace.WithSpanKind(trace.SpanKindInternal),
 		trace.WithAttributes(
-			api.TraceAgentIDAttr.Int64(agentID.ID),
-			api.TraceAgentTypeAttr.String(agentID.Type.String()),
+			api.TraceAgentIDAttr.Int64(agentKey.ID),
+			api.TraceAgentTypeAttr.String(agentKey.Type.String()),
 		),
 	)
 	defer span.End()
 
 	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
-		kasURLs, err := q.delegate.KASURLsByAgentID(ctx, agentID)
+		kasURLs, err := q.delegate.KASURLsByAgentKey(ctx, agentKey)
 		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentID() failed", err, fieldz.AgentKey(agentID))
+			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentKey() failed", err, fieldz.AgentKey(agentKey))
 			// fallthrough
 		}
 		if len(kasURLs) > 0 {

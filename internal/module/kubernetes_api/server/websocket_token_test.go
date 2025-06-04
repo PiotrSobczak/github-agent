@@ -16,7 +16,7 @@ const anyUserID = 84
 func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	// GIVEN
 	wt := setup(t, "test")
-	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	testAgentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	testImpConfig := &kubernetes_api.ImpersonationConfig{
 		Username: "any-username",
 		Groups:   []string{"any-group"},
@@ -24,13 +24,13 @@ func TestWebSocketToken_SuccessfulGenerateVerify(t *testing.T) {
 	}
 
 	// WHEN
-	token, err := wt.generate("any-url", testAgentID, anyUserID, testImpConfig)
+	token, err := wt.generate("any-url", testAgentKey, anyUserID, testImpConfig)
 	require.NoError(t, err)
-	agentID, impConfig, err := wt.verify(token, "any-url")
+	agentKey, impConfig, err := wt.verify(token, "any-url")
 	require.NoError(t, err)
 
 	// THEN
-	assert.Equal(t, testAgentID, agentID)
+	assert.Equal(t, testAgentKey, agentKey)
 	assert.EqualExportedValues(t, testImpConfig, impConfig)
 }
 
@@ -44,8 +44,8 @@ func TestWebSocketToken_InvalidEndpoint(t *testing.T) {
 		Uid:      "any-uid",
 	}
 
-	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wt.generate("some-url", testAgentID, anyUserID, testImpConfig)
+	testAgentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wt.generate("some-url", testAgentKey, anyUserID, testImpConfig)
 	require.NoError(t, err)
 
 	// WHEN
@@ -61,8 +61,8 @@ func TestWebSocketToken_InvalidSignature(t *testing.T) {
 	wtVerify := setup(t, "another-secret")
 
 	// WHEN
-	testAgentID := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wtGenerate.generate("any-url", testAgentID, anyUserID, nil)
+	testAgentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
+	token, err := wtGenerate.generate("any-url", testAgentKey, anyUserID, nil)
 	require.NoError(t, err)
 	_, _, err = wtVerify.verify(token, "any-url")
 

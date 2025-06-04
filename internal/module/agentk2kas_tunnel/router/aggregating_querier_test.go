@@ -27,7 +27,7 @@ func TestPollGatewayURLs_OnlyStartsSinglePoll(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := NewMockQuerier(ctrl)
 	q.EXPECT().
-		KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1)
+		KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(testlogger.New(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
@@ -44,7 +44,7 @@ func TestPollGatewayURLs_PollingCycle(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := NewMockQuerier(ctrl)
 	q.EXPECT().
-		KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
+		KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
 		Return([]nettool.MultiURL{url1, url2}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	aq := NewAggregatingQuerier(testlogger.New(t), q, api, nt(), testhelpers.NewPollConfig(time.Minute), time.Minute)
@@ -67,10 +67,10 @@ func TestPollGatewayURLs_CacheAfterStopped(t *testing.T) {
 	q := NewMockQuerier(ctrl)
 	gomock.InOrder(
 		q.EXPECT().
-			KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
+			KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
 			Return([]nettool.MultiURL{url1}, nil),
 		q.EXPECT().
-			KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
+			KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
 			Return([]nettool.MultiURL{url2}, nil),
 	)
 	api := mock_modshared.NewMockAPI(ctrl)
@@ -97,16 +97,16 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 	start1 := make(chan struct{})
 	gomock.InOrder(
 		q.EXPECT().
-			KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
+			KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
 			Return([]nettool.MultiURL{url1}, nil),
 		q.EXPECT().
-			KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
-			DoAndReturn(func(ctx context.Context, agentID api.AgentKey) ([]nettool.MultiURL, error) {
+			KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
+			DoAndReturn(func(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error) {
 				close(start1)                      // start concurrent query
 				assert.Eventually(t, func() bool { // wait for aq.PollGatewayURLs() to register second callback
 					aq.mu.Lock()
 					defer aq.mu.Unlock()
-					return aq.listeners[agentID].subs.Len() == 2
+					return aq.listeners[agentKey].subs.Len() == 2
 				}, time.Second, 10*time.Millisecond)
 				return []nettool.MultiURL{url2}, nil
 			}),
@@ -148,7 +148,7 @@ func TestPollGatewayURLs_GCRemovesExpiredCache(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	q := NewMockQuerier(ctrl)
 	q.EXPECT().
-		KASURLsByAgentID(gomock.Any(), testhelpers.AgentkKey1).
+		KASURLsByAgentKey(gomock.Any(), testhelpers.AgentkKey1).
 		Return([]nettool.MultiURL{url1}, nil)
 	api := mock_modshared.NewMockAPI(ctrl)
 	gcPeriod := time.Second

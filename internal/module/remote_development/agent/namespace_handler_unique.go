@@ -16,13 +16,13 @@ import (
 
 type uniqueNamespaceHandler struct {
 	k8sClient k8s.Client
-	agentID   api.AgentKey
+	agentKey  api.AgentKey
 }
 
-func newUniqueNamespaceHandler(k8sClient k8s.Client, agentID api.AgentKey) *uniqueNamespaceHandler {
+func newUniqueNamespaceHandler(k8sClient k8s.Client, agentKey api.AgentKey) *uniqueNamespaceHandler {
 	return &uniqueNamespaceHandler{
 		k8sClient: k8sClient,
-		agentID:   agentID,
+		agentKey:  agentKey,
 	}
 }
 
@@ -50,7 +50,7 @@ func (h *uniqueNamespaceHandler) Create(ctx context.Context, info *WorkspaceRail
 		ObjectMeta: metav1.ObjectMeta{
 			Name: info.Namespace,
 			Labels: map[string]string{
-				api.AgentIDKey: strconv.FormatInt(h.agentID.ID, 10),
+				api.AgentIDKey: strconv.FormatInt(h.agentKey.ID, 10),
 			},
 		},
 		TypeMeta: metav1.TypeMeta{

@@ -291,10 +291,10 @@ func (s *integrationSuite) k8sProxyURL(kas *kasHolder) string {
 	return k8sAPIURL
 }
 
-func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID api.AgentKey) kubernetes.Interface {
+func (s *integrationSuite) k8sClientForAgentKey(kas *kasHolder, agentKey api.AgentKey) kubernetes.Interface {
 	c, err := kubernetes.NewForConfig(&rest.Config{
 		Host:        s.k8sProxyURL(kas),
-		BearerToken: fmt.Sprintf("ci:%d:%s", agentID.ID, ciJobToken1),
+		BearerToken: fmt.Sprintf("ci:%d:%s", agentKey.ID, ciJobToken1),
 		QPS:         -1,
 		Burst:       -1,
 	})
@@ -302,9 +302,9 @@ func (s *integrationSuite) k8sClientForAgentID(kas *kasHolder, agentID api.Agent
 	return c
 }
 
-func (s *integrationSuite) dialWS(kas *kasHolder, agentID api.AgentKey) *websocket.Conn {
+func (s *integrationSuite) dialWS(kas *kasHolder, agentKey api.AgentKey) *websocket.Conn {
 	conn, err := dialWS(s.ctx, s.k8sProxyURL(kas)+"/graph",
-		fmt.Sprintf("Bearer ci:%d:%s", agentID.ID, ciJobToken1), "gitlab-agent-graph-api")
+		fmt.Sprintf("Bearer ci:%d:%s", agentKey.ID, ciJobToken1), "gitlab-agent-graph-api")
 	s.Require().NoError(err)
 	return conn
 }

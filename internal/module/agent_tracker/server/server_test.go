@@ -27,8 +27,8 @@ var (
 func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
 
-	agentID1 := testhelpers.AgentkKey1
-	agentID2 := testhelpers.AgentkKey2
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey2
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
 	req := &rpc.GetConnectedAgentsByProjectIDsRequest{
@@ -44,7 +44,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
-				AgentId:      agentID1.ID,
+				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
 			require.NoError(t, err)
@@ -55,7 +55,7 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
-				AgentId:      agentID2.ID,
+				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
 			require.NoError(t, err)
@@ -65,15 +65,15 @@ func TestServer_GetConnectedAgentsByProjectIDs(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByProjectIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.Equal(t, agentID1.ID, resp.Agents[0].AgentId)
-	assert.Equal(t, agentID2.ID, resp.Agents[1].AgentId)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
 	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
 
-	agentID1 := testhelpers.AgentkKey1
-	agentID2 := testhelpers.AgentkKey1
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey1
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
 	req := &rpc.GetConnectedAgentsByProjectIDsRequest{
@@ -93,7 +93,7 @@ func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
 					Version: "13.0.0",
 				},
 				ConnectionId: 123123123,
-				AgentId:      agentID1.ID,
+				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
 			require.NoError(t, err)
@@ -104,7 +104,7 @@ func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
 		Do(func(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
-				AgentId:      agentID2.ID,
+				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
 			require.NoError(t, err)
@@ -114,20 +114,20 @@ func TestServer_GetConnectedAgentsByProjectIDs_WithAgentWarning(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByProjectIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.Equal(t, agentID1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
 	assert.Equal(t, "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version.", resp.Agents[0].Warnings[0].GetVersion().Message)
-	assert.Equal(t, agentID2.ID, resp.Agents[1].AgentId)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
 
-	agentID1 := testhelpers.AgentkKey1
-	agentID2 := testhelpers.AgentkKey1
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey1
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
 	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
-		AgentIds: []int64{agentID1.ID, agentID2.ID},
+		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
 	mockRPCAPI.EXPECT().
@@ -135,22 +135,22 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		Return(testlogger.New(t))
 
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentID1, gomock.Any()).
-		Do(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(ctx, agentKey1, gomock.Any()).
+		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 123123123,
-				AgentId:      agentID1.ID,
+				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
 			require.NoError(t, err)
 			return err
 		})
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentID2, gomock.Any()).
-		Do(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(ctx, agentKey2, gomock.Any()).
+		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
-				AgentId:      agentID2.ID,
+				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
 			require.NoError(t, err)
@@ -160,19 +160,19 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.Equal(t, agentID1.ID, resp.Agents[0].AgentId)
-	assert.Equal(t, agentID2.ID, resp.Agents[1].AgentId)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
 
-	agentID1 := testhelpers.AgentkKey1
-	agentID2 := testhelpers.AgentkKey1
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey1
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
 	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
-		AgentIds: []int64{agentID1.ID, agentID2.ID},
+		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
 	mockRPCAPI.EXPECT().
@@ -180,26 +180,26 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 		Return(testlogger.New(t))
 
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentID1, gomock.Any()).
-		Do(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(ctx, agentKey1, gomock.Any()).
+		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				AgentMeta: &entity.AgentMeta{
 					// This is a major version higher than the server
 					Version: "13.0.0",
 				},
 				ConnectionId: 123123123,
-				AgentId:      agentID1.ID,
+				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
 			require.NoError(t, err)
 			return err
 		})
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentID2, gomock.Any()).
-		Do(func(ctx context.Context, agentID api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+		GetConnectionsByAgentID(ctx, agentKey2, gomock.Any()).
+		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentInfo{
 				ConnectionId: 456456456,
-				AgentId:      agentID2.ID,
+				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
 			require.NoError(t, err)
@@ -209,9 +209,9 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
-	assert.Equal(t, agentID1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
 	assert.Equal(t, "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version.", resp.Agents[0].Warnings[0].GetVersion().Message)
-	assert.Equal(t, agentID2.ID, resp.Agents[1].AgentId)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
 }
 
 func TestServer_CountAgentsByAgentVersions(t *testing.T) {

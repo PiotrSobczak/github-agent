@@ -15,7 +15,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 )
 
-func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePullSecretTracker, k8sClient k8s.Client, agentID api.AgentKey) cache.ResourceEventHandlerFuncs {
+func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePullSecretTracker, k8sClient k8s.Client, agentKey api.AgentKey) cache.ResourceEventHandlerFuncs {
 	// the imagePullSecretTracker is populated during a full reconciliation where the secret gets created/updated.
 	// the informer gets started before the reconciliation happens.
 	// any events that get handled here before the tracker is populated will not affect us
@@ -71,7 +71,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 			namespacesToUpdate := tracker.get(newU.GetNamespace(), newU.GetName())
 			for _, namespace := range namespacesToUpdate {
 				log.Debug("Updating workspace image pull secret", logz.K8sObjectNamespace(namespace), logz.K8sObjectName(newU.GetName()))
-				secret := generateWorkspaceImagePullSecret(agentID, namespace, upstreamSecret)
+				secret := generateWorkspaceImagePullSecret(agentKey, namespace, upstreamSecret)
 				_, err = k8sClient.UpdateOrCreate(ctx, secretGVR, namespace, secret, true)
 				if err != nil {
 					log.Error("Error updating secret",
