@@ -22,6 +22,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/tool/errz",
         "//internal/tool/logz",
         "@com_github_redis_rueidis//:rueidis",

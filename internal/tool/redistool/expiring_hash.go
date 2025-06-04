@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/redis/rueidis"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
@@ -129,4 +130,8 @@ func (h *RedisExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int 
 
 func PrefixedInt64Key(prefix string, key int64) string {
 	return prefix + strconv.FormatInt(key, 32)
+}
+
+func PrefixedAgentKey(prefix string, agentKey api.AgentKey) string {
+	return prefix + agentKey.Type.String() + ":" + strconv.FormatInt(agentKey.ID, 32)
 }
