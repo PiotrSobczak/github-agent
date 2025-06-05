@@ -13,6 +13,7 @@ import (
 	rmock "github.com/redis/rueidis/mock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_otel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 	metricnoop "go.opentelemetry.io/otel/metric/noop"
@@ -354,11 +355,28 @@ func BenchmarkPrefixedInt64Key(b *testing.B) {
 	_ = sink
 }
 
+func BenchmarkPrefixedAgentKey(b *testing.B) {
+	b.ReportAllocs()
+	const prefix = "pref"
+	var sink string
+	for i := range b.N {
+		sink = PrefixedAgentKey(prefix, api.AgentKey{ID: int64(i)})
+	}
+	_ = sink
+}
+
 func TestPrefixedInt64Key(t *testing.T) {
 	const prefix = "pref"
 	key := PrefixedInt64Key(prefix, 0x1122334455667788)
 
 	assert.Equal(t, prefix+"128hj8hamcts8", key)
+}
+
+func TestPrefixedAgentKey(t *testing.T) {
+	const prefix = "pref"
+	key := PrefixedAgentKey(prefix, api.AgentKey{ID: 0x1122334455667788})
+
+	assert.Equal(t, prefix+"agentk:128hj8hamcts8", key)
 }
 
 func setupHash(t *testing.T) (rueidis.Client, *RedisExpiringHash[string, int64], string, []byte, *mock_otel.MockInt64Counter) {

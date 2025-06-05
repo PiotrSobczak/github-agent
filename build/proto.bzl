@@ -52,6 +52,7 @@ def go_proto_generate(src, deps = [], with_md_docs = False, jsonschema = []):
             target = "json-bundle",
             protos = [":proto"],
         )
+
         # TODO copy only the requested file. The below snipped doesn't work for some reason.
         # for file in jsonschema:
         #     extract_targets[file] = ":" + filename + "/" + file
