@@ -2,9 +2,9 @@ module(name = "gitlab_k8s_agent")
 
 rules_proto_grpc_ver = "5.1.0"
 
-bazel_dep(name = "rules_go", version = "0.54.1")
+bazel_dep(name = "rules_go", version = "0.55.0")
 bazel_dep(name = "gazelle", version = "0.43.0")
-bazel_dep(name = "aspect_bazel_lib", version = "2.17.0")
+bazel_dep(name = "aspect_bazel_lib", version = "2.17.1")
 bazel_dep(name = "bazel_skylib", version = "1.7.1")
 bazel_dep(name = "rules_oci", version = "2.2.6")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
@@ -21,7 +21,7 @@ bazel_dep(name = "rules_proto_grpc", version = rules_proto_grpc_ver, dev_depende
 bazel_dep(name = "rules_proto_grpc_go", version = rules_proto_grpc_ver, dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_doc", version = rules_proto_grpc_ver, dev_dependency = True)
 bazel_dep(name = "rules_multirun", version = "0.12.0", dev_dependency = True)
-bazel_dep(name = "rules_buf", version = "0.3.0", dev_dependency = True)
+bazel_dep(name = "rules_buf", version = "0.4.0", dev_dependency = True)
 
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 
@@ -123,7 +123,7 @@ oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
 # nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/static-debian12
 oci.pull(
     name = "distroless_static_nonroot",
-    digest = "sha256:188ddfb9e497f861177352057cb21913d840ecae6c843d39e00d44fa64daa51c",
+    digest = "sha256:d9f9472a8f4541368192d714a995eb1a99bab1f7071fc8bde261d7eda3b667d8",
     image = "gcr.io/distroless/static-debian12",
     platforms = [
         "linux/amd64",
@@ -135,7 +135,7 @@ oci.pull(
 # debug-nonroot from https://console.cloud.google.com/gcr/images/distroless/GLOBAL/base-debian12
 oci.pull(
     name = "distroless_base_debug_nonroot",
-    digest = "sha256:5baa38c4513f1eeb010c1f6c6bbc5b2c244b40afce7d4100142be22024a48630",
+    digest = "sha256:cef75d12148305c54ef5769e6511a5ac3c820f39bf5c8a4fbfd5b76b4b8da843",
     image = "gcr.io/distroless/base-debian12",
     platforms = [
         "linux/amd64",
