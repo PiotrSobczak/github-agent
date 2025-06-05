@@ -1821,6 +1821,24 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Expires":                      []string{"0"},
 			},
 		},
+		{
+			name: "remove nginx internal redirect header",
+			outboundHeaders: http.Header{
+				"X-Accel-Redirect": []string{"some-value"},
+			},
+			inboundHeaders: http.Header{},
+			expectedInboundHeaders: http.Header{
+				"Nel":                          []string{`{"max_age": 0}`},
+				"Via":                          []string{"test-via"},
+				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cdn-Cache-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
+				"Pragma":                       []string{"no-cache"},
+				"Expires":                      []string{"0"},
+			},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

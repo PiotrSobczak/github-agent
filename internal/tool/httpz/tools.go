@@ -59,6 +59,7 @@ const (
 	SurrogateControlHeader              = "Surrogate-Control"            // https://www.rfc-editor.org/rfc/rfc4229.html#section-2.1.102
 	CloudFlareCDNCacheControlHeader     = "Cloudflare-Cdn-Cache-Control" // https://developers.cloudflare.com/cache/concepts/cdn-cache-control/
 	CDNCacheControlHeader               = "Cdn-Cache-Control"            // https://datatracker.ietf.org/doc/html/draft-cdn-control-header-00
+	XAccelRedirectHeader                = "X-Accel-Redirect"             // https://nginx.org/en/docs/http/ngx_http_proxy_module.html
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"

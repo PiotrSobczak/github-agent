@@ -689,6 +689,9 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	inbound[httpz.PragmaHeader] = disablingPragmaDirectives
 	inbound[httpz.ExpiresHeader] = immediateExpires
 
+	// Disable nginx internal redirects
+	inbound.Del(httpz.XAccelRedirectHeader)
+
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
 
 	if p.logResponseHeadersEnabled {
