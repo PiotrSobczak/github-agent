@@ -13,7 +13,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/google_profiler",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/logz",
         "//internal/tool/prototool",
         "//pkg/agentcfg",
@@ -29,7 +29,7 @@ go_custom_test(
     srcs = ["module_test.go"],
     embed = [":agent"],
     deps = [
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/testlogger",
         "//pkg/agentcfg",

@@ -36,6 +36,7 @@ import (
 	kas2agentk_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel/router"
 	kubernetes_api_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	observability_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/agent"
 	remote_development_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent"
@@ -301,7 +302,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	var apiServerStart func(stager.Stage)
 	var privateAPIServerStart func(stager.Stage)
 	var registerKASAPI func(*grpc.ServiceDesc)
-	var tunnelFactory modagent.Factory
+	var tunnelFactory modagentk.Factory
 	var runQuerier func(ctx context.Context) error
 
 	if o.kasAddress == "" {
@@ -419,25 +420,27 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	instanceID := rand.Int64() //nolint: gosec
 	runner := o.newModuleRunner(kasConn)
 	accessClient := gitlab_access_rpc.NewGitlabAccessClient(kasConn)
-	configForFactory := func(name string) *modagent.Config {
-		return &modagent.Config{
-			Log:        o.log.With(logz.ModuleName(name)),
-			InstanceID: instanceID,
-			AgentMeta:  o.agentMeta,
-			API: &agentAPI{
-				moduleName:        name,
-				agentKey:          o.agentKey,
-				gitLabExternalURL: o.gitLabExternalURL,
-				client:            accessClient,
+	configForFactory := func(name string) *modagentk.Config {
+		return &modagentk.Config{
+			Config: modagent.Config{
+				Log:        o.log.With(logz.ModuleName(name)),
+				InstanceID: instanceID,
+				AgentMeta:  o.agentMeta,
+				API: &agentAPI{
+					moduleName:        name,
+					agentKey:          o.agentKey,
+					gitLabExternalURL: o.gitLabExternalURL,
+					client:            accessClient,
+				},
+				KASConn:          kasConn,
+				APIServer:        apiServer,
+				RegisterKASAPI:   registerKASAPI,
+				AgentName:        agentName,
+				AgentNameVersion: fmt.Sprintf("%s/%s/%s", agentName, o.agentMeta.Version, o.agentMeta.GitRef),
+				Validator:        o.validator,
 			},
 			K8sUtilFactory:     k8sFactory,
-			KASConn:            kasConn,
-			APIServer:          apiServer,
-			RegisterKASAPI:     registerKASAPI,
-			AgentName:          agentName,
-			AgentNameVersion:   fmt.Sprintf("%s/%s/%s", agentName, o.agentMeta.Version, o.agentMeta.GitRef),
 			ServiceAccountName: o.serviceAccountName,
-			Validator:          o.validator,
 		}
 	}
 
@@ -451,12 +454,12 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		syncz.SiblingLayers{
 			// Start querier. Tunnel routing depends on it so it should stop after servers.
 			syncz.LayerGoFunc(runQuerier),
-			&factoriesLayer{
+			&factoriesLayer[*modagentk.Config, *agentcfg.AgentConfiguration]{
 				log:    o.log,
 				config: configForFactory,
 				lr:     lr,
 				mr:     runner,
-				factories: []modagent.Factory{
+				factories: []modagentk.Factory{
 					&agent_configuration_agent.Factory{},
 					&gitlab_access_agent.Factory{},
 					&google_profiler_agent.Factory{},
@@ -482,12 +485,12 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			privateAPIServerStart(stage)
 			apiServerStart(stage)
 		}),
-		&factoriesLayer{
+		&factoriesLayer[*modagentk.Config, *agentcfg.AgentConfiguration]{
 			log:    o.log,
 			config: configForFactory,
 			lr:     lr,
 			mr:     runner,
-			factories: []modagent.Factory{
+			factories: []modagentk.Factory{
 				// Uses kas connection.
 				&agent_registrar_agent.Factory{},
 				// Uses kas connection.

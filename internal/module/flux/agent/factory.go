@@ -11,7 +11,7 @@ import (
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -49,7 +49,7 @@ func (f *Factory) IsProducingLeaderModules() bool {
 	return true
 }
 
-func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
+func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 	restConfig, err := config.K8sUtilFactory.ToRESTConfig()
 	if err != nil {
 		return nil, err

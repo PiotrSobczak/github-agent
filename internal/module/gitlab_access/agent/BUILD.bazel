@@ -8,6 +8,6 @@ go_library(
     deps = [
         "//internal/module/gitlab_access",
         "//internal/module/gitlab_access/rpc",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
     ],
 )

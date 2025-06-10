@@ -8,6 +8,6 @@ go_library(
     deps = [
         "//internal/module/agent_configuration",
         "//internal/module/agent_configuration/rpc",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
     ],
 )

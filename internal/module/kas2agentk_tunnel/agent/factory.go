@@ -3,7 +3,7 @@ package agent
 import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel/router"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
 )
 
@@ -15,7 +15,7 @@ func (f *Factory) IsProducingLeaderModules() bool {
 	return false
 }
 
-func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
+func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 	rpc.RegisterReverseTunnelServer(config.APIServer, &server{
 		registry: f.Registry,
 	})

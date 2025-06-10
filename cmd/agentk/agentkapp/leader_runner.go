@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -64,7 +64,7 @@ func newLeaderRunner(leaderElector LeaderElector) *leaderRunner {
 	}
 }
 
-func (r *leaderRunner) WrapModule(m modagent.Module) modagent.Module {
+func (r *leaderRunner) WrapModule(m modagentk.Module) modagentk.Module {
 	return newLeaderModuleWrapper(m, r)
 }
 

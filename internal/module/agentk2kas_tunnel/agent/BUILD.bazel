@@ -11,7 +11,7 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agentk2kas_tunnel",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/retry",
         "//internal/tunnel/info",
         "//internal/tunnel/rpc",
@@ -26,5 +26,5 @@ go_custom_test(
     name = "agent_test",
     srcs = ["module_test.go"],
     embed = [":agent"],
-    deps = ["//internal/module/modagent"],
+    deps = ["//internal/module/modagentk"],
 )

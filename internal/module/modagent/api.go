@@ -17,10 +17,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"google.golang.org/grpc"
-	"k8s.io/kubectl/pkg/cmd/util"
 )
 
 // Config holds configuration for a Module.
@@ -28,12 +26,10 @@ type Config struct {
 	// Log can be used for logging from the module.
 	// It should not be used for logging from gRPC API methods. Use modshared.RPCAPIFromContext(ctx) instead.
 	Log *slog.Logger
-	// InstanceID can be used to distinguish agentk Pods from each other.
+	// InstanceID can be used to distinguish agent processes from each other.
 	InstanceID int64
 	AgentMeta  *entity.AgentMeta
 	API        API
-	// K8sUtilFactory provides means to interact with the Kubernetes cluster agentk is running in.
-	K8sUtilFactory util.Factory
 	// KASConn is the gRPC connection to gitlab-kas.
 	// Modules that use this field must use modshared.ModuleStartAfterServers start phase.
 	KASConn grpc.ClientConnInterface
@@ -47,9 +43,7 @@ type Config struct {
 	AgentName string
 	// AgentName is a string "gitlab-agent/<version>/<git sha>". Can be used as a user agent, server name, service name, etc.
 	AgentNameVersion string
-	// ServiceAccountName is a string defined by default as "gitlab-agent".
-	ServiceAccountName string
-	Validator          protovalidate.Validator
+	Validator        protovalidate.Validator
 }
 
 type GitLabResponse struct {
@@ -79,17 +73,21 @@ type API interface {
 	GetGitLabExternalURL(ctx context.Context) (url.URL, error)
 }
 
-type Factory interface {
+// Factory creates agent modules.
+//
+// CF = Config for Factory.
+// CM = Config for Module.
+type Factory[CF, CM any] interface {
 	modshared.Factory
 	// IsProducingLeaderModules returns if the modules that this Factory produces are leader modules or not.
 	// A leader module must only be run once across all agent replicas.
 	IsProducingLeaderModules() bool
 	// New creates a new instance of a Module.
 	// Can return nil if no module is necessary.
-	New(*Config) (Module, error)
+	New(CF) (Module[CM], error)
 }
 
-type Module interface {
+type Module[CM any] interface {
 	// Run runs the module.
 	// Run must block until the context signals done or the cfg channel is closed. Run must not return before that.
 	// If the Run method returns before any of the stop signals is received the module runner will panic.
@@ -100,11 +98,11 @@ type Module interface {
 	// cfg only provides the latest available configuration, intermediate configuration states are discarded.
 	// Run is responsible that it acts according to the received configuration, even if that is just to wait for
 	// a new one.
-	Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error
+	Run(ctx context.Context, cfg <-chan CM) error
 	// DefaultAndValidateConfiguration applies defaults and validates the passed configuration.
 	// It is called each time on configuration update before sending it via the channel passed to Run().
 	// cfg is a shared instance, module can mutate only the part of it that it owns and only inside of this method.
-	DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error
+	DefaultAndValidateConfiguration(cfg CM) error
 	// Name returns module's name.
 	Name() string
 }

@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 )
@@ -16,7 +16,7 @@ var (
 )
 
 var (
-	_ modagent.Module = &module{}
+	_ modagentk.Module = &module{}
 )
 
 func TestModule_DefaultAndValidateConfiguration_WithoutFluxConfig(t *testing.T) {

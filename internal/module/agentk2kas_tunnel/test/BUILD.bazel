@@ -13,6 +13,7 @@ go_custom_test(
         "//internal/module/agentk2kas_tunnel/router",
         "//internal/module/agentk2kas_tunnel/server",
         "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/module/modserver",
         "//internal/module/modshared",
         "//internal/tool/fieldz",

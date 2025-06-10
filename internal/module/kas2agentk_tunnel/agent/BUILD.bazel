@@ -11,7 +11,7 @@ go_library(
     deps = [
         "//internal/module/kas2agentk_tunnel",
         "//internal/module/kas2agentk_tunnel/router",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/grpctool",
         "//internal/tunnel/rpc",
         "@org_golang_google_grpc//:grpc",

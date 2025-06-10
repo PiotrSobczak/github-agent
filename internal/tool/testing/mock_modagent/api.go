@@ -18,7 +18,6 @@ import (
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	modagent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
-	agentcfg "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -249,31 +248,31 @@ func (c *MockAPITryGetAgentKeyCall) DoAndReturn(f func() (api.AgentKey, bool)) *
 }
 
 // MockFactory is a mock of Factory interface.
-type MockFactory struct {
+type MockFactory[CF any, CM any] struct {
 	ctrl     *gomock.Controller
-	recorder *MockFactoryMockRecorder
+	recorder *MockFactoryMockRecorder[CF, CM]
 	isgomock struct{}
 }
 
 // MockFactoryMockRecorder is the mock recorder for MockFactory.
-type MockFactoryMockRecorder struct {
-	mock *MockFactory
+type MockFactoryMockRecorder[CF any, CM any] struct {
+	mock *MockFactory[CF, CM]
 }
 
 // NewMockFactory creates a new mock instance.
-func NewMockFactory(ctrl *gomock.Controller) *MockFactory {
-	mock := &MockFactory{ctrl: ctrl}
-	mock.recorder = &MockFactoryMockRecorder{mock}
+func NewMockFactory[CF any, CM any](ctrl *gomock.Controller) *MockFactory[CF, CM] {
+	mock := &MockFactory[CF, CM]{ctrl: ctrl}
+	mock.recorder = &MockFactoryMockRecorder[CF, CM]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockFactory) EXPECT() *MockFactoryMockRecorder {
+func (m *MockFactory[CF, CM]) EXPECT() *MockFactoryMockRecorder[CF, CM] {
 	return m.recorder
 }
 
 // IsProducingLeaderModules mocks base method.
-func (m *MockFactory) IsProducingLeaderModules() bool {
+func (m *MockFactory[CF, CM]) IsProducingLeaderModules() bool {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "IsProducingLeaderModules")
 	ret0, _ := ret[0].(bool)
@@ -281,37 +280,37 @@ func (m *MockFactory) IsProducingLeaderModules() bool {
 }
 
 // IsProducingLeaderModules indicates an expected call of IsProducingLeaderModules.
-func (mr *MockFactoryMockRecorder) IsProducingLeaderModules() *MockFactoryIsProducingLeaderModulesCall {
+func (mr *MockFactoryMockRecorder[CF, CM]) IsProducingLeaderModules() *MockFactoryIsProducingLeaderModulesCall[CF, CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsProducingLeaderModules", reflect.TypeOf((*MockFactory)(nil).IsProducingLeaderModules))
-	return &MockFactoryIsProducingLeaderModulesCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsProducingLeaderModules", reflect.TypeOf((*MockFactory[CF, CM])(nil).IsProducingLeaderModules))
+	return &MockFactoryIsProducingLeaderModulesCall[CF, CM]{Call: call}
 }
 
 // MockFactoryIsProducingLeaderModulesCall wrap *gomock.Call
-type MockFactoryIsProducingLeaderModulesCall struct {
+type MockFactoryIsProducingLeaderModulesCall[CF any, CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockFactoryIsProducingLeaderModulesCall) Return(arg0 bool) *MockFactoryIsProducingLeaderModulesCall {
+func (c *MockFactoryIsProducingLeaderModulesCall[CF, CM]) Return(arg0 bool) *MockFactoryIsProducingLeaderModulesCall[CF, CM] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockFactoryIsProducingLeaderModulesCall) Do(f func() bool) *MockFactoryIsProducingLeaderModulesCall {
+func (c *MockFactoryIsProducingLeaderModulesCall[CF, CM]) Do(f func() bool) *MockFactoryIsProducingLeaderModulesCall[CF, CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockFactoryIsProducingLeaderModulesCall) DoAndReturn(f func() bool) *MockFactoryIsProducingLeaderModulesCall {
+func (c *MockFactoryIsProducingLeaderModulesCall[CF, CM]) DoAndReturn(f func() bool) *MockFactoryIsProducingLeaderModulesCall[CF, CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Name mocks base method.
-func (m *MockFactory) Name() string {
+func (m *MockFactory[CF, CM]) Name() string {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Name")
 	ret0, _ := ret[0].(string)
@@ -319,100 +318,100 @@ func (m *MockFactory) Name() string {
 }
 
 // Name indicates an expected call of Name.
-func (mr *MockFactoryMockRecorder) Name() *MockFactoryNameCall {
+func (mr *MockFactoryMockRecorder[CF, CM]) Name() *MockFactoryNameCall[CF, CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockFactory)(nil).Name))
-	return &MockFactoryNameCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockFactory[CF, CM])(nil).Name))
+	return &MockFactoryNameCall[CF, CM]{Call: call}
 }
 
 // MockFactoryNameCall wrap *gomock.Call
-type MockFactoryNameCall struct {
+type MockFactoryNameCall[CF any, CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockFactoryNameCall) Return(arg0 string) *MockFactoryNameCall {
+func (c *MockFactoryNameCall[CF, CM]) Return(arg0 string) *MockFactoryNameCall[CF, CM] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockFactoryNameCall) Do(f func() string) *MockFactoryNameCall {
+func (c *MockFactoryNameCall[CF, CM]) Do(f func() string) *MockFactoryNameCall[CF, CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockFactoryNameCall) DoAndReturn(f func() string) *MockFactoryNameCall {
+func (c *MockFactoryNameCall[CF, CM]) DoAndReturn(f func() string) *MockFactoryNameCall[CF, CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // New mocks base method.
-func (m *MockFactory) New(arg0 *modagent.Config) (modagent.Module, error) {
+func (m *MockFactory[CF, CM]) New(arg0 CF) (modagent.Module[CM], error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "New", arg0)
-	ret0, _ := ret[0].(modagent.Module)
+	ret0, _ := ret[0].(modagent.Module[CM])
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // New indicates an expected call of New.
-func (mr *MockFactoryMockRecorder) New(arg0 any) *MockFactoryNewCall {
+func (mr *MockFactoryMockRecorder[CF, CM]) New(arg0 any) *MockFactoryNewCall[CF, CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockFactory)(nil).New), arg0)
-	return &MockFactoryNewCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "New", reflect.TypeOf((*MockFactory[CF, CM])(nil).New), arg0)
+	return &MockFactoryNewCall[CF, CM]{Call: call}
 }
 
 // MockFactoryNewCall wrap *gomock.Call
-type MockFactoryNewCall struct {
+type MockFactoryNewCall[CF any, CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockFactoryNewCall) Return(arg0 modagent.Module, arg1 error) *MockFactoryNewCall {
+func (c *MockFactoryNewCall[CF, CM]) Return(arg0 modagent.Module[CM], arg1 error) *MockFactoryNewCall[CF, CM] {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockFactoryNewCall) Do(f func(*modagent.Config) (modagent.Module, error)) *MockFactoryNewCall {
+func (c *MockFactoryNewCall[CF, CM]) Do(f func(CF) (modagent.Module[CM], error)) *MockFactoryNewCall[CF, CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockFactoryNewCall) DoAndReturn(f func(*modagent.Config) (modagent.Module, error)) *MockFactoryNewCall {
+func (c *MockFactoryNewCall[CF, CM]) DoAndReturn(f func(CF) (modagent.Module[CM], error)) *MockFactoryNewCall[CF, CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // MockModule is a mock of Module interface.
-type MockModule struct {
+type MockModule[CM any] struct {
 	ctrl     *gomock.Controller
-	recorder *MockModuleMockRecorder
+	recorder *MockModuleMockRecorder[CM]
 	isgomock struct{}
 }
 
 // MockModuleMockRecorder is the mock recorder for MockModule.
-type MockModuleMockRecorder struct {
-	mock *MockModule
+type MockModuleMockRecorder[CM any] struct {
+	mock *MockModule[CM]
 }
 
 // NewMockModule creates a new mock instance.
-func NewMockModule(ctrl *gomock.Controller) *MockModule {
-	mock := &MockModule{ctrl: ctrl}
-	mock.recorder = &MockModuleMockRecorder{mock}
+func NewMockModule[CM any](ctrl *gomock.Controller) *MockModule[CM] {
+	mock := &MockModule[CM]{ctrl: ctrl}
+	mock.recorder = &MockModuleMockRecorder[CM]{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockModule) EXPECT() *MockModuleMockRecorder {
+func (m *MockModule[CM]) EXPECT() *MockModuleMockRecorder[CM] {
 	return m.recorder
 }
 
 // DefaultAndValidateConfiguration mocks base method.
-func (m *MockModule) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
+func (m *MockModule[CM]) DefaultAndValidateConfiguration(cfg CM) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "DefaultAndValidateConfiguration", cfg)
 	ret0, _ := ret[0].(error)
@@ -420,37 +419,37 @@ func (m *MockModule) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfigur
 }
 
 // DefaultAndValidateConfiguration indicates an expected call of DefaultAndValidateConfiguration.
-func (mr *MockModuleMockRecorder) DefaultAndValidateConfiguration(cfg any) *MockModuleDefaultAndValidateConfigurationCall {
+func (mr *MockModuleMockRecorder[CM]) DefaultAndValidateConfiguration(cfg any) *MockModuleDefaultAndValidateConfigurationCall[CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DefaultAndValidateConfiguration", reflect.TypeOf((*MockModule)(nil).DefaultAndValidateConfiguration), cfg)
-	return &MockModuleDefaultAndValidateConfigurationCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DefaultAndValidateConfiguration", reflect.TypeOf((*MockModule[CM])(nil).DefaultAndValidateConfiguration), cfg)
+	return &MockModuleDefaultAndValidateConfigurationCall[CM]{Call: call}
 }
 
 // MockModuleDefaultAndValidateConfigurationCall wrap *gomock.Call
-type MockModuleDefaultAndValidateConfigurationCall struct {
+type MockModuleDefaultAndValidateConfigurationCall[CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockModuleDefaultAndValidateConfigurationCall) Return(arg0 error) *MockModuleDefaultAndValidateConfigurationCall {
+func (c *MockModuleDefaultAndValidateConfigurationCall[CM]) Return(arg0 error) *MockModuleDefaultAndValidateConfigurationCall[CM] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockModuleDefaultAndValidateConfigurationCall) Do(f func(*agentcfg.AgentConfiguration) error) *MockModuleDefaultAndValidateConfigurationCall {
+func (c *MockModuleDefaultAndValidateConfigurationCall[CM]) Do(f func(CM) error) *MockModuleDefaultAndValidateConfigurationCall[CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockModuleDefaultAndValidateConfigurationCall) DoAndReturn(f func(*agentcfg.AgentConfiguration) error) *MockModuleDefaultAndValidateConfigurationCall {
+func (c *MockModuleDefaultAndValidateConfigurationCall[CM]) DoAndReturn(f func(CM) error) *MockModuleDefaultAndValidateConfigurationCall[CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Name mocks base method.
-func (m *MockModule) Name() string {
+func (m *MockModule[CM]) Name() string {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Name")
 	ret0, _ := ret[0].(string)
@@ -458,37 +457,37 @@ func (m *MockModule) Name() string {
 }
 
 // Name indicates an expected call of Name.
-func (mr *MockModuleMockRecorder) Name() *MockModuleNameCall {
+func (mr *MockModuleMockRecorder[CM]) Name() *MockModuleNameCall[CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockModule)(nil).Name))
-	return &MockModuleNameCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*MockModule[CM])(nil).Name))
+	return &MockModuleNameCall[CM]{Call: call}
 }
 
 // MockModuleNameCall wrap *gomock.Call
-type MockModuleNameCall struct {
+type MockModuleNameCall[CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockModuleNameCall) Return(arg0 string) *MockModuleNameCall {
+func (c *MockModuleNameCall[CM]) Return(arg0 string) *MockModuleNameCall[CM] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockModuleNameCall) Do(f func() string) *MockModuleNameCall {
+func (c *MockModuleNameCall[CM]) Do(f func() string) *MockModuleNameCall[CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockModuleNameCall) DoAndReturn(f func() string) *MockModuleNameCall {
+func (c *MockModuleNameCall[CM]) DoAndReturn(f func() string) *MockModuleNameCall[CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // Run mocks base method.
-func (m *MockModule) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
+func (m *MockModule[CM]) Run(ctx context.Context, cfg <-chan CM) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Run", ctx, cfg)
 	ret0, _ := ret[0].(error)
@@ -496,31 +495,31 @@ func (m *MockModule) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfigur
 }
 
 // Run indicates an expected call of Run.
-func (mr *MockModuleMockRecorder) Run(ctx, cfg any) *MockModuleRunCall {
+func (mr *MockModuleMockRecorder[CM]) Run(ctx, cfg any) *MockModuleRunCall[CM] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockModule)(nil).Run), ctx, cfg)
-	return &MockModuleRunCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Run", reflect.TypeOf((*MockModule[CM])(nil).Run), ctx, cfg)
+	return &MockModuleRunCall[CM]{Call: call}
 }
 
 // MockModuleRunCall wrap *gomock.Call
-type MockModuleRunCall struct {
+type MockModuleRunCall[CM any] struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockModuleRunCall) Return(arg0 error) *MockModuleRunCall {
+func (c *MockModuleRunCall[CM]) Return(arg0 error) *MockModuleRunCall[CM] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockModuleRunCall) Do(f func(context.Context, <-chan *agentcfg.AgentConfiguration) error) *MockModuleRunCall {
+func (c *MockModuleRunCall[CM]) Do(f func(context.Context, <-chan CM) error) *MockModuleRunCall[CM] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockModuleRunCall) DoAndReturn(f func(context.Context, <-chan *agentcfg.AgentConfiguration) error) *MockModuleRunCall {
+func (c *MockModuleRunCall[CM]) DoAndReturn(f func(context.Context, <-chan CM) error) *MockModuleRunCall[CM] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

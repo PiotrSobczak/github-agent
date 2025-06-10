@@ -9,22 +9,29 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
 var (
-	_ syncz.Layer = (*factoriesLayer)(nil)
+	_ syncz.Layer = (*factoriesLayer[int, int])(nil)
 )
 
-type factoriesLayer struct {
-	log       *slog.Logger
-	config    func(name string) *modagent.Config
-	lr        *leaderRunner
-	mr        *moduleRunner
-	factories []modagent.Factory
+type LeaderRunner[CM any] interface {
+	WrapModule(modagent.Module[CM]) modagent.Module[CM]
 }
 
-func (l *factoriesLayer) ToStageFuncs() ([]stager.StageFunc, error) {
+type ModuleRunner[CM any] interface {
+	RegisterModules(...modagent.Module[CM]) []stager.StageFunc
+}
+
+type factoriesLayer[CF, CM any] struct {
+	log       *slog.Logger
+	config    func(name string) CF
+	lr        LeaderRunner[CM]
+	mr        ModuleRunner[CM]
+	factories []modagent.Factory[CF, CM]
+}
+
+func (l *factoriesLayer[CF, CM]) ToStageFuncs() ([]stager.StageFunc, error) {
 	modules, err := l.constructModules()
 	if err != nil {
 		return nil, err
@@ -48,8 +55,8 @@ func (l *factoriesLayer) ToStageFuncs() ([]stager.StageFunc, error) {
 // - it may mutate a gRPC server (register an API) and that can only be done before Serve() is called on the server.
 // - we want anything that can fail to fail early, before starting any modules.
 // Do not move into stager.StageFunc() below.
-func (l *factoriesLayer) constructModules() ([]modagent.Module, error) {
-	modules := make([]modagent.Module, 0, len(l.factories))
+func (l *factoriesLayer[CF, CM]) constructModules() ([]modagent.Module[CM], error) {
+	modules := make([]modagent.Module[CM], 0, len(l.factories))
 	for _, factory := range l.factories {
 		name := factory.Name()
 		log := l.log.With(logz.ModuleName(name))
@@ -61,7 +68,7 @@ func (l *factoriesLayer) constructModules() ([]modagent.Module, error) {
 			log.Debug("Module is not started, because the factory did not create it")
 			continue
 		}
-		module = &loggingModuleWrapper{
+		module = &loggingModuleWrapper[CM]{
 			Module: module,
 			log:    log,
 		}
@@ -73,12 +80,12 @@ func (l *factoriesLayer) constructModules() ([]modagent.Module, error) {
 	return modules, nil
 }
 
-type loggingModuleWrapper struct {
-	modagent.Module
+type loggingModuleWrapper[CM any] struct {
+	modagent.Module[CM]
 	log *slog.Logger
 }
 
-func (w *loggingModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
+func (w *loggingModuleWrapper[CM]) Run(ctx context.Context, cfg <-chan CM) error {
 	w.log.Info("Starting")
 	err := w.Module.Run(ctx, cfg)
 	if err != nil {
