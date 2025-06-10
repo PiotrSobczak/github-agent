@@ -170,9 +170,7 @@ golangci-lint:
   tags:
     - saas-linux-large-amd64
   script:
-    # Write the code coverage report to gl-code-quality-report.json
-    # and print linting issues to stdout in the format: path/to/file:line description
-    - golangci-lint run --show-stats=false --output.code-climate.path=stdout | tee gl-code-quality-report.json | jq -r '.[] | "\(.location.path):\(.location.lines.begin) \(.description)"'
+    - golangci-lint run --show-stats=false --output.code-climate.path=gl-code-quality-report.json
   artifacts:
     reports:
       codequality: gl-code-quality-report.json

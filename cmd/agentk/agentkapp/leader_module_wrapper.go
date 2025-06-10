@@ -133,7 +133,7 @@ func (w *leaderModuleWrapper[CM]) Run(ctx context.Context, cfg <-chan CM) (retEr
 	for {
 		select {
 		case initialCfg := <-requestStartCh: // case #1
-			w.start() //nolint:contextcheck
+			w.start()
 
 			// Enabling case #4 in order to send initial config to the started module.
 			config = initialCfg
