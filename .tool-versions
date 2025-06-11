@@ -1,7 +1,6 @@
-golang 1.24.3
-ruby 3.3.7
-yq 4.44.2
+golang 1.24.4
+ruby 3.3.8
 bazel 8.2.1
-cosign 2.4.1
-crane 0.20.2
+cosign 2.5.0
+crane 0.20.5
 golangci-lint 2.1.6
