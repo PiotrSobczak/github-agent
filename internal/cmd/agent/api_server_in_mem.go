@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"errors"
@@ -14,14 +14,14 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-// inMemAPIServer represents agentk API that kas can talk to when running in agentk->kas tunnel mode.
-type inMemAPIServer struct {
-	server        *grpc.Server
-	inMemConn     *grpc.ClientConn
-	inMemListener net.Listener
+// InMemAPIServer represents agentk API that kas can talk to when running in agentk->kas tunnel mode.
+type InMemAPIServer struct {
+	Server        *grpc.Server
+	InMemConn     *grpc.ClientConn
+	InMemListener net.Listener
 }
 
-func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v protovalidate.Validator) (*inMemAPIServer, error) {
+func NewInMemAPIServer(ot *ObsTools, factory modshared.RPCAPIFactory, v protovalidate.Validator) (*InMemAPIServer, error) {
 	// In-mem gRPC client->listener pipe
 	listener := grpctool.NewDialListener()
 
@@ -35,46 +35,46 @@ func newInMemAPIServer(ot *obsTools, factory modshared.RPCAPIFactory, v protoval
 	if err != nil {
 		return nil, err
 	}
-	return &inMemAPIServer{
-		server: grpc.NewServer(
+	return &InMemAPIServer{
+		Server: grpc.NewServer(
 			grpc.StatsHandler(otelgrpc.NewServerHandler(
-				otelgrpc.WithTracerProvider(ot.tp),
-				otelgrpc.WithMeterProvider(ot.mp),
-				otelgrpc.WithPropagators(ot.p),
+				otelgrpc.WithTracerProvider(ot.TP),
+				otelgrpc.WithMeterProvider(ot.MP),
+				otelgrpc.WithPropagators(ot.P),
 				otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 			)),
 			grpc.StatsHandler(grpctool.ServerNoopMaxConnAgeStatsHandler{}),
 			grpc.SharedWriteBuffer(true),
 			grpc.ChainStreamInterceptor(
-				ot.streamProm, // 1. measure all invocations
+				ot.StreamProm, // 1. measure all invocations
 				modshared.StreamRPCAPIInterceptor(factory),    // 2. inject RPC API
 				grpctool.StreamServerValidatingInterceptor(v), // x. wrap with validator
 			),
 			grpc.ChainUnaryInterceptor(
-				ot.unaryProm, // 1. measure all invocations
+				ot.UnaryProm, // 1. measure all invocations
 				modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
 				grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
 			),
 			grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 		),
-		inMemConn:     conn,
-		inMemListener: listener,
+		InMemConn:     conn,
+		InMemListener: listener,
 	}, nil
 }
 
-func (s *inMemAPIServer) Start(stage stager.Stage) {
-	grpctool.StartServer(stage, s.server,
+func (s *InMemAPIServer) Start(stage stager.Stage) {
+	grpctool.StartServer(stage, s.Server,
 		func() (net.Listener, error) {
-			return s.inMemListener, nil
+			return s.InMemListener, nil
 		},
 		func() {},
 		func() {},
 	)
 }
 
-func (s *inMemAPIServer) Close() error {
+func (s *InMemAPIServer) Close() error {
 	return errors.Join(
-		s.inMemConn.Close(),     // first close the client
-		s.inMemListener.Close(), // then close the listener (if not closed already)
+		s.InMemConn.Close(),     // first close the client
+		s.InMemListener.Close(), // then close the listener (if not closed already)
 	)
 }

@@ -1,17 +1,12 @@
-package agentkapp
+package agent
 
 import (
 	"context"
 	"fmt"
-	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
-	coordinationv1 "k8s.io/client-go/kubernetes/typed/coordination/v1"
-	"k8s.io/client-go/tools/leaderelection"
-	"k8s.io/client-go/tools/leaderelection/resourcelock"
 )
 
 type electorStatus byte
@@ -26,7 +21,7 @@ type LeaderElector interface {
 	Run(ctx context.Context, onStartedLeading, onStoppedLeading func())
 }
 
-type leaderRunner struct {
+type LeaderRunner[CM any] struct {
 	leaderElector    LeaderElector
 	status           electorStatus
 	onStartedLeading chan struct{}
@@ -34,44 +29,44 @@ type leaderRunner struct {
 
 	// nextModuleRegistrationID specifies the registration id that can be used for the next module to register
 	nextModuleRegistrationID int32
-	// modules is an invetory map of all currently registered leaderModule
-	modules map[int32]*leaderModule
+	// modules is an invetory map of all currently registered LeaderModule
+	modules map[int32]*LeaderModule
 	// addModule is an internal channel to register a new leader module .
-	// The RunWhenLeader method must be used to send a leaderModule to this channel.
-	addModule chan *leaderModule
+	// The RunWhenLeader method must be used to send a LeaderModule to this channel.
+	addModule chan *LeaderModule
 	// removeModule is an internal channel to unregister a previously registered leader module.
 	// The CancelRunWhenLeaderFunc returned by the RunWhenLeader method must be used
 	// to send a module registration id to this channel.
 	removeModule chan int32
 }
 
-type leaderModule struct {
+type LeaderModule struct {
 	start        ModuleStartFunc
 	stop         ModuleStopFunc
 	registeredID *syncz.ValueHolder[int32]
 }
 
-func newLeaderRunner(leaderElector LeaderElector) *leaderRunner {
-	return &leaderRunner{
+func NewLeaderRunner[CM any](leaderElector LeaderElector) *LeaderRunner[CM] {
+	return &LeaderRunner[CM]{
 		leaderElector:    leaderElector,
 		status:           notRunning,
 		onStartedLeading: make(chan struct{}),
 		onStoppedLeading: make(chan struct{}),
 
-		modules:      make(map[int32]*leaderModule),
-		addModule:    make(chan *leaderModule),
+		modules:      make(map[int32]*LeaderModule),
+		addModule:    make(chan *LeaderModule),
 		removeModule: make(chan int32),
 	}
 }
 
-func (r *leaderRunner) WrapModule(m modagentk.Module) modagentk.Module {
+func (r *LeaderRunner[CM]) WrapModule(m modagent.Module[CM]) modagent.Module[CM] {
 	return newLeaderModuleWrapper(m, r)
 }
 
 // RunWhenLeader registers a module start and stop function with the leader runner.
 // The function that is returned must be used to unregister the leader module.
-func (r *leaderRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFunc, stopFn ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
-	m := &leaderModule{
+func (r *LeaderRunner[CM]) RunWhenLeader(ctx context.Context, startFn ModuleStartFunc, stopFn ModuleStopFunc) (CancelRunWhenLeaderFunc, error) {
+	m := &LeaderModule{
 		start:        startFn,
 		stop:         stopFn,
 		registeredID: syncz.NewValueHolder[int32](),
@@ -83,7 +78,7 @@ func (r *leaderRunner) RunWhenLeader(ctx context.Context, startFn ModuleStartFun
 }
 
 // Run starts the leader election process and starts and stops the modules depending on if it is the leader or not.
-func (r *leaderRunner) Run(ctx context.Context) { //nolint:contextcheck
+func (r *LeaderRunner[CM]) Run(ctx context.Context) { //nolint:contextcheck
 	if r.status != notRunning {
 		panic(fmt.Errorf("the leader runner can only be started once; status is %d", r.status))
 	}
@@ -142,7 +137,7 @@ func (r *leaderRunner) Run(ctx context.Context) { //nolint:contextcheck
 			// If we receive it, we expect that the app already properly stopped and unregistered all modules.
 
 			if len(r.modules) > 0 {
-				// This can only happen if leaderRunner is misused.
+				// This can only happen if LeaderRunner is misused.
 				// All modules must be stopped before the context can signal done.
 				panic(fmt.Errorf("%d modules still want to run; status is %d", len(r.modules), r.status))
 			}
@@ -227,63 +222,4 @@ func (r *leaderRunner) Run(ctx context.Context) { //nolint:contextcheck
 			r.status = runningButNotLeader
 		}
 	}
-}
-
-type leaseLeaderElector struct {
-	// Namespace is the namespace of the Lease lock object.
-	namespace string
-	// name returns name of the Lease lock object or an error if context signals done.
-	name func(context.Context) (string, error)
-
-	// Identity is the unique string identifying a lease holder across
-	// all participants in an election.
-	identity string
-
-	coordinationClient coordinationv1.CoordinationV1Interface
-	eventRecorder      resourcelock.EventRecorder
-}
-
-// Run runs the leader election
-// Run triggers the onStartedLeading function when this instance acquired the lease.
-// Run triggers the onStoppedLeading function when:
-// 1. it had the lease acquired and lost it again
-// 2. ctx is canceled, no matter if it held the lease or not
-// The (2) bullet point above is due to the outrageous behavior of the client-go leaderelection implementation
-// that ALWAYS calls the OnStoppedLeading callback NO MATTER if it held the lease or not when its ctx is canceled.
-func (l *leaseLeaderElector) Run(ctx context.Context, onStartedLeading, onStoppedLeading func()) {
-	name, err := l.name(ctx)
-	if err != nil {
-		// NOTE: we need to call onStoppedLeading explicitly here to guarantee a consistent interface for the caller
-		// of this Run method - that is expecting that a onStoppedLeading callback is triggered whenever the
-		// context is canceled and therefore the leader election is asked to be stopped.
-		onStoppedLeading()
-		return // ctx done
-	}
-	elector, err := leaderelection.NewLeaderElector(leaderelection.LeaderElectionConfig{
-		Lock: &resourcelock.LeaseLock{
-			LeaseMeta: metav1.ObjectMeta{
-				Namespace: l.namespace,
-				Name:      name,
-			},
-			Client: l.coordinationClient,
-			LockConfig: resourcelock.ResourceLockConfig{
-				Identity:      l.identity,
-				EventRecorder: l.eventRecorder,
-			},
-		},
-		LeaseDuration: 15 * time.Second,
-		RenewDeadline: 10 * time.Second,
-		RetryPeriod:   2 * time.Second,
-		Callbacks: leaderelection.LeaderCallbacks{
-			OnStartedLeading: func(ctx context.Context) { onStartedLeading() },
-			OnStoppedLeading: onStoppedLeading,
-		},
-		ReleaseOnCancel: true,
-		Name:            "module-runner",
-	})
-	if err != nil {
-		// This can only happen if config is incorrect. It is hard-coded here, so should never happen.
-		panic(err)
-	}
-	wait.UntilWithContext(ctx, elector.Run, time.Millisecond)
 }

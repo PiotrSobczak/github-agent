@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -25,44 +25,44 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
-type agentSharedAPI struct {
+type AgentSharedAPI struct {
 }
 
-func (a *agentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *AgentSharedAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(ctx, log, msg, err, fields...)
 }
 
-// agentAPI is an implementation of modagent.API.
-type agentAPI struct {
-	moduleName        string
-	agentKey          *syncz.ValueHolder[api.AgentKey]
-	gitLabExternalURL *syncz.ValueHolder[url.URL]
-	client            gitlab_access_rpc.GitlabAccessClient
+// AgentAPI is an implementation of modagent.API.
+type AgentAPI struct {
+	ModuleName        string
+	AgentKey          *syncz.ValueHolder[api.AgentKey]
+	GitLabExternalURL *syncz.ValueHolder[url.URL]
+	Client            gitlab_access_rpc.GitlabAccessClient
 }
 
-func (a *agentAPI) GetAgentKey(ctx context.Context) (api.AgentKey, error) {
-	return a.agentKey.Get(ctx)
+func (a *AgentAPI) GetAgentKey(ctx context.Context) (api.AgentKey, error) {
+	return a.AgentKey.Get(ctx)
 }
 
-func (a *agentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
-	return a.gitLabExternalURL.Get(ctx)
+func (a *AgentAPI) GetGitLabExternalURL(ctx context.Context) (url.URL, error) {
+	return a.GitLabExternalURL.Get(ctx)
 }
 
-func (a *agentAPI) TryGetAgentKey() (api.AgentKey, bool) {
-	return a.agentKey.TryGet()
+func (a *AgentAPI) TryGetAgentKey() (api.AgentKey, bool) {
+	return a.AgentKey.TryGet()
 }
 
-func (a *agentAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
+func (a *AgentAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
 	handleProcessingError(ctx, log, msg, err, fields...)
 }
 
-func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
+func (a *AgentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...modagent.GitLabRequestOption) (*modagent.GitLabResponse, error) {
 	config, err := modagent.ApplyRequestOptions(opts)
 	if err != nil {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	client, errReq := a.client.MakeRequest(ctx)
+	client, errReq := a.Client.MakeRequest(ctx)
 	if errReq != nil {
 		cancel()
 		if config.Body != nil {
@@ -122,7 +122,7 @@ func (a *agentAPI) MakeGitLabRequest(ctx context.Context, path string, opts ...m
 	return resp, nil
 }
 
-func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, path string, config *modagent.GitLabRequestConfig) (retErr error) {
+func (a *AgentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, path string, config *modagent.GitLabRequestConfig) (retErr error) {
 	var body io.ReadCloser
 	if config.Body != nil {
 		body = &ioz.OnceReadCloser{
@@ -131,7 +131,7 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 		defer errz.SafeClose(body, &retErr)
 	}
 	extra, err := anypb.New(&gitlab_access_rpc.HeaderExtra{
-		ModuleName: a.moduleName,
+		ModuleName: a.ModuleName,
 	})
 	if err != nil {
 		return err
@@ -179,7 +179,7 @@ func (a *agentAPI) makeRequest(client gitlab_access_rpc.GitlabAccess_MakeRequest
 	return nil
 }
 
-func (a *agentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, body io.ReadCloser) (retErr error) {
+func (a *AgentAPI) sendRequestBody(client gitlab_access_rpc.GitlabAccess_MakeRequestClient, body io.ReadCloser) (retErr error) {
 	defer errz.SafeClose(body, &retErr) // close ASAP
 	bp := memz.Get32k()
 	defer memz.Put32k(bp)

@@ -1,4 +1,4 @@
-package agentkapp
+package agentk
 
 import (
 	"context"

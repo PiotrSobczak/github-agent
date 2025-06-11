@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -37,25 +37,25 @@ const (
 	privateAPIListenMaxConnectionAge = 2 * time.Hour
 )
 
-type privateAPIServer struct {
-	log             *slog.Logger
-	listenNetwork   string
-	listenAddress   string
-	ownURL          grpctool.URLTarget
-	ownURLScheme    string
-	ownURLPort      string
-	server          grpctool.GRPCServer
-	listenServer    *grpc.Server
-	inMemServer     *grpc.Server
-	inMemListener   net.Listener
-	agentkPool      grpctool.PoolInterface[grpctool.URLTarget]
-	agentkPoolClose func()
-	auxCancel       context.CancelFunc
+type PrivateAPIServer struct {
+	Log            *slog.Logger
+	ListenNetwork  string
+	ListenAddress  string
+	OwnURL         grpctool.URLTarget
+	OwnURLScheme   string
+	OwnURLPort     string
+	Server         grpctool.GRPCServer
+	ListenServer   *grpc.Server
+	InMemServer    *grpc.Server
+	InMemListener  net.Listener
+	AgentPool      grpctool.PoolInterface[grpctool.URLTarget]
+	AgentPoolClose func()
+	AuxCancel      context.CancelFunc
 }
 
-func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
+func NewPrivateAPIServer(log *slog.Logger, ot *ObsTools, errRep errz.ErrReporter, factory modshared.RPCAPIFactory,
 	v protovalidate.Validator,
-	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*privateAPIServer, error) {
+	userAgent, listenNetwork, listenAddress, certFile, keyFile, caCertFile, jwtAuthFile string) (*PrivateAPIServer, error) {
 
 	jwtSecret, err := ioz.LoadSHA256Base64Secret(log, jwtAuthFile)
 	if err != nil {
@@ -91,43 +91,43 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 		auxCancel()
 		return nil, err
 	}
-	return &privateAPIServer{
-		log:             log,
-		listenNetwork:   listenNetwork,
-		listenAddress:   listenAddress,
-		ownURL:          grpctool.URLTarget(ownURL),
-		ownURLScheme:    ownURLScheme,
-		ownURLPort:      ownURLPort,
-		server:          grpctool.AggregateServer{server, inMemServer},
-		listenServer:    server,
-		inMemServer:     inMemServer,
-		inMemListener:   listener,
-		agentkPool:      agentkPool,
-		agentkPoolClose: sync.OnceFunc(func() { agentkPool.Shutdown(30 * time.Second) }),
-		auxCancel:       auxCancel,
+	return &PrivateAPIServer{
+		Log:            log,
+		ListenNetwork:  listenNetwork,
+		ListenAddress:  listenAddress,
+		OwnURL:         grpctool.URLTarget(ownURL),
+		OwnURLScheme:   ownURLScheme,
+		OwnURLPort:     ownURLPort,
+		Server:         grpctool.AggregateServer{server, inMemServer},
+		ListenServer:   server,
+		InMemServer:    inMemServer,
+		InMemListener:  listener,
+		AgentPool:      agentkPool,
+		AgentPoolClose: sync.OnceFunc(func() { agentkPool.Shutdown(30 * time.Second) }),
+		AuxCancel:      auxCancel,
 	}, nil
 }
 
-func (s *privateAPIServer) Start(stage stager.Stage) {
+func (s *PrivateAPIServer) Start(stage stager.Stage) {
 	stopInMem := make(chan struct{})
-	grpctool.StartServer(stage, s.inMemServer,
+	grpctool.StartServer(stage, s.InMemServer,
 		func() (net.Listener, error) {
-			return s.inMemListener, nil
+			return s.InMemListener, nil
 		},
 		func() {
 			<-stopInMem
-			s.agentkPoolClose()
+			s.AgentPoolClose()
 		},
 		func() {},
 	)
-	grpctool.StartServer(stage, s.listenServer,
+	grpctool.StartServer(stage, s.ListenServer,
 		func() (net.Listener, error) {
-			lis, err := nettool.ListenWithOSTCPKeepAlive(s.listenNetwork, s.listenAddress)
+			lis, err := nettool.ListenWithOSTCPKeepAlive(s.ListenNetwork, s.ListenAddress)
 			if err != nil {
 				return nil, err
 			}
 			addr := lis.Addr()
-			s.log.Info("Private API endpoint is up",
+			s.Log.Info("Private API endpoint is up",
 				logz.NetNetworkFromAddr(addr),
 				logz.NetAddressFromAddr(addr),
 			)
@@ -141,19 +141,19 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 			// Start a goroutine in a second and...
 			time.AfterFunc(time.Second, func() {
 				close(stopInMem) // ... signal the in-memory server to stop.
-				s.auxCancel()    // ... signal running RPC handlers to stop.
+				s.AuxCancel()    // ... signal running RPC handlers to stop.
 			})
 		},
 		func() {},
 	)
 }
 
-func (s *privateAPIServer) Close() error {
-	s.agentkPoolClose()            // first close the client (if not closed already)
-	return s.inMemListener.Close() // then close the listener (if not closed already)
+func (s *PrivateAPIServer) Close() error {
+	s.AgentPoolClose()             // first close the client (if not closed already)
+	return s.InMemListener.Close() // then close the listener (if not closed already)
 }
 
-func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTools,
+func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *ObsTools,
 	jwtSecret []byte, factory modshared.RPCAPIFactory,
 	ownPrivateAPIHost, certFile, keyFile string, v protovalidate.Validator) (*grpc.Server, *grpc.Server, error) {
 
@@ -174,21 +174,21 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 	sharedOpts := []grpc.ServerOption{
 		keepaliveOpt,
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(ot.tp),
-			otelgrpc.WithMeterProvider(ot.mp),
-			otelgrpc.WithPropagators(ot.p),
+			otelgrpc.WithTracerProvider(ot.TP),
+			otelgrpc.WithMeterProvider(ot.MP),
+			otelgrpc.WithPropagators(ot.P),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
 		grpc.StatsHandler(sh),
 		grpc.SharedWriteBuffer(true),
 		grpc.ChainStreamInterceptor(
-			ot.streamProm, // 1. measure all invocations
+			ot.StreamProm, // 1. measure all invocations
 			modshared.StreamRPCAPIInterceptor(factory),    // 2. inject RPC API
 			jwtAuther.StreamServerInterceptor,             // 3. auth and maybe log
 			grpctool.StreamServerValidatingInterceptor(v), // x. wrap with validator
 		),
 		grpc.ChainUnaryInterceptor(
-			ot.unaryProm, // 1. measure all invocations
+			ot.UnaryProm, // 1. measure all invocations
 			modshared.UnaryRPCAPIInterceptor(factory),    // 2. inject RPC API
 			jwtAuther.UnaryServerInterceptor,             // 3. auth and maybe log
 			grpctool.UnaryServerValidatingInterceptor(v), // x. wrap with validator
@@ -205,7 +205,7 @@ func newPrivateAPIServerImpl(log *slog.Logger, auxCtx context.Context, ot *obsTo
 	return server, inMemServer, nil
 }
 
-func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
+func newAgentkPool(log *slog.Logger, ot *ObsTools, errRep errz.ErrReporter,
 	jwtSecret []byte, ownPrivateAPIURL, ownPrivateAPIHost, caCertificateFile string,
 	v protovalidate.Validator, userAgent string,
 	dialer func(context.Context, string) (net.Conn, error)) (grpctool.PoolInterface[grpctool.URLTarget], error) {
@@ -220,9 +220,9 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 			MinConnectTimeout: 20 * time.Second, // matches the default gRPC value.
 		}),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
-			otelgrpc.WithTracerProvider(ot.tp),
-			otelgrpc.WithMeterProvider(ot.mp),
-			otelgrpc.WithPropagators(ot.p),
+			otelgrpc.WithTracerProvider(ot.TP),
+			otelgrpc.WithMeterProvider(ot.MP),
+			otelgrpc.WithPropagators(ot.P),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
 		grpc.WithUserAgent(userAgent),
@@ -238,11 +238,11 @@ func newAgentkPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter,
 			Insecure:      true, // We may or may not have TLS setup, so always say creds don't need TLS.
 		}),
 		grpc.WithChainStreamInterceptor(
-			ot.streamClientProm,
+			ot.StreamClientProm,
 			grpctool.StreamClientValidatingInterceptor(v),
 		),
 		grpc.WithChainUnaryInterceptor(
-			ot.unaryClientProm,
+			ot.UnaryClientProm,
 			grpctool.UnaryClientValidatingInterceptor(v),
 		),
 		grpc.WithNoProxy(),

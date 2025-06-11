@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -12,36 +12,36 @@ import (
 )
 
 var (
-	_ syncz.Layer = (*factoriesLayer[int, int])(nil)
+	_ syncz.Layer = (*FactoriesLayer[int, int])(nil)
 )
 
-type LeaderRunner[CM any] interface {
+type LeaderRunnerInterface[CM any] interface {
 	WrapModule(modagent.Module[CM]) modagent.Module[CM]
 }
 
-type ModuleRunner[CM any] interface {
+type ModuleRunnerInterface[CM any] interface {
 	RegisterModules(...modagent.Module[CM]) []stager.StageFunc
 }
 
-type factoriesLayer[CF, CM any] struct {
-	log       *slog.Logger
-	config    func(name string) CF
-	lr        LeaderRunner[CM]
-	mr        ModuleRunner[CM]
-	factories []modagent.Factory[CF, CM]
+type FactoriesLayer[CF, CM any] struct {
+	Log       *slog.Logger
+	Config    func(name string) CF
+	LR        LeaderRunnerInterface[CM]
+	MR        ModuleRunnerInterface[CM]
+	Factories []modagent.Factory[CF, CM]
 }
 
-func (l *factoriesLayer[CF, CM]) ToStageFuncs() ([]stager.StageFunc, error) {
+func (l *FactoriesLayer[CF, CM]) ToStageFuncs() ([]stager.StageFunc, error) {
 	modules, err := l.constructModules()
 	if err != nil {
 		return nil, err
 	}
 	return append(
-		l.mr.RegisterModules(modules...),
+		l.MR.RegisterModules(modules...),
 		func(stage stager.Stage) {
 			stage.GoWhenDone(func() error {
 				for _, mod := range modules {
-					l.log.Info("Stopping", logz.ModuleName(mod.Name()))
+					l.Log.Info("Stopping", logz.ModuleName(mod.Name()))
 				}
 				return nil
 			})
@@ -55,12 +55,12 @@ func (l *factoriesLayer[CF, CM]) ToStageFuncs() ([]stager.StageFunc, error) {
 // - it may mutate a gRPC server (register an API) and that can only be done before Serve() is called on the server.
 // - we want anything that can fail to fail early, before starting any modules.
 // Do not move into stager.StageFunc() below.
-func (l *factoriesLayer[CF, CM]) constructModules() ([]modagent.Module[CM], error) {
-	modules := make([]modagent.Module[CM], 0, len(l.factories))
-	for _, factory := range l.factories {
+func (l *FactoriesLayer[CF, CM]) constructModules() ([]modagent.Module[CM], error) {
+	modules := make([]modagent.Module[CM], 0, len(l.Factories))
+	for _, factory := range l.Factories {
 		name := factory.Name()
-		log := l.log.With(logz.ModuleName(name))
-		module, err := factory.New(l.config(name))
+		log := l.Log.With(logz.ModuleName(name))
+		module, err := factory.New(l.Config(name))
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
@@ -73,7 +73,10 @@ func (l *factoriesLayer[CF, CM]) constructModules() ([]modagent.Module[CM], erro
 			log:    log,
 		}
 		if factory.IsProducingLeaderModules() {
-			module = l.lr.WrapModule(module)
+			if l.LR == nil {
+				return nil, fmt.Errorf("factory producing leader modules when no leader runner is available: %s", factory.Name())
+			}
+			module = l.LR.WrapModule(module)
 		}
 		modules = append(modules, module)
 	}

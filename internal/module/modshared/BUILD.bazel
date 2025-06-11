@@ -9,8 +9,9 @@ go_library(
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared",
     visibility = [
-        "//cmd/agentk:__subpackages__",
         "//cmd/kas:__subpackages__",
+        "//internal/cmd/agent:__subpackages__",
+        "//internal/cmd/agentk:__subpackages__",
         "//internal/module/agent_configuration/agent:__subpackages__",
         "//internal/module/agent_configuration/rpc:__subpackages__",
         "//internal/module/agent_configuration/server:__subpackages__",

@@ -7,7 +7,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/autoflow/autoflowapp/commands/run-local",
     visibility = ["//visibility:public"],
     deps = [
-        "//cmd",
+        "//internal/cmd",
         "//internal/module/autoflow/engine",
         "//internal/module/autoflow/flow",
         "//internal/tool/httpz",

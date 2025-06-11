@@ -6,7 +6,8 @@ go_library(
     srcs = ["api.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent",
     visibility = [
-        "//cmd/agentk:__subpackages__",
+        "//internal/cmd/agent:__subpackages__",
+        "//internal/cmd/agentk:__subpackages__",
         "//internal/module/agent_configuration/agent:__subpackages__",
         "//internal/module/agent_registrar/agent:__subpackages__",
         "//internal/module/agentk2kas_tunnel/agent:__subpackages__",
