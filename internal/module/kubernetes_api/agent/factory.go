@@ -3,7 +3,7 @@ package agent
 import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"k8s.io/client-go/rest"
 )
 
@@ -14,7 +14,7 @@ func (f *Factory) IsProducingLeaderModules() bool {
 	return false
 }
 
-func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
+func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 	restConfig, err := config.K8sUtilFactory.ToRESTConfig()
 	if err != nil {
 		return nil, err

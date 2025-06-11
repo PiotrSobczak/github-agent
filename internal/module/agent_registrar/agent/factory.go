@@ -6,7 +6,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
 
@@ -29,7 +29,7 @@ func (f *Factory) Name() string {
 	return agent_registrar.ModuleName
 }
 
-func (f *Factory) New(config *modagent.Config) (modagent.Module, error) {
+func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 	kubeClientset, err := config.K8sUtilFactory.KubernetesClientSet()
 	if err != nil {
 		return nil, fmt.Errorf("could not create kubernetes clientset: %w", err)

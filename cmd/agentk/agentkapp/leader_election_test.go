@@ -344,10 +344,10 @@ func TestLeaderElection_NotLeader_OneModule_NewConfig_Shutdown(t *testing.T) {
 	cancel()
 }
 
-func setup(t *testing.T) (*leaderRunner, *leaderModuleWrapper, *MockLeaderElector, *mock_modagent.MockModule) {
+func setup(t *testing.T) (*leaderRunner, *leaderModuleWrapper[*agentcfg.AgentConfiguration], *MockLeaderElector, *mock_modagent.MockModule[*agentcfg.AgentConfiguration]) {
 	ctrl := gomock.NewController(t)
 
-	mockModule := mock_modagent.NewMockModule(ctrl)
+	mockModule := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	mockElector := NewMockLeaderElector(ctrl)
 	lr := newLeaderRunner(mockElector)
 	lmw := newLeaderModuleWrapper(mockModule, lr)

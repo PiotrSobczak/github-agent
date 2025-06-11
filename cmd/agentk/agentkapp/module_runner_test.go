@@ -37,7 +37,7 @@ func TestConfigurationIsApplied(t *testing.T) {
 	defer cancel()
 	ctrl := gomock.NewController(t)
 	watcher := mock_rpc.NewMockConfigurationWatcherInterface(ctrl)
-	m := mock_modagent.NewMockModule(ctrl)
+	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	ctx1, cancel1 := context.WithCancel(context.Background())
 	defer cancel1()
 	ctx2, cancel2 := context.WithCancel(context.Background())
@@ -98,7 +98,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 	defer cancel()
 	ctrl := gomock.NewController(t)
 	watcher := mock_rpc.NewMockConfigurationWatcherInterface(ctrl)
-	m := mock_modagent.NewMockModule(ctrl)
+	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	ctx1, cancel1 := context.WithCancel(context.Background())
 	defer cancel1()
 	m.EXPECT().
@@ -144,7 +144,7 @@ func TestConfigurationIsSquashed(t *testing.T) {
 func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
 	// NOTE: we cannot use the module runner to test this behavior, because the panic happens in a goroutine that we cannot recover from or assert.
 	ctrl := gomock.NewController(t)
-	m := mock_modagent.NewMockModule(ctrl)
+	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	m.EXPECT().
 		Run(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
@@ -167,7 +167,7 @@ func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
 
 func TestModule_ModuleTerminatesDueToConfigChannelClosed(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	m := mock_modagent.NewMockModule(ctrl)
+	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	m.EXPECT().
 		Run(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {

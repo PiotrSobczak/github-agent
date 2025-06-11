@@ -1,8 +1,10 @@
 package agent
 
-import "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+import (
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+)
 
 var (
-	_ modagent.Module  = (*module)(nil)
-	_ modagent.Factory = (*Factory)(nil)
+	_ modagentk.Module  = (*module)(nil)
+	_ modagentk.Factory = (*Factory)(nil)
 )

@@ -7,14 +7,14 @@ import (
 
 	"github.com/ash2k/stager"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
 type moduleHolder struct {
-	module      modagent.Module
+	module      modagentk.Module
 	cfg2pipe    chan *agentcfg.AgentConfiguration
 	pipe2module chan *agentcfg.AgentConfiguration
 }
@@ -70,7 +70,7 @@ type moduleRunner struct {
 }
 
 // RegisterModules registers modules with the runner. It returns staged functions to run modules.
-func (r *moduleRunner) RegisterModules(modules ...modagent.Module) []stager.StageFunc {
+func (r *moduleRunner) RegisterModules(modules ...modagentk.Module) []stager.StageFunc {
 	holders := make([]moduleHolder, 0, len(modules))
 	for _, module := range modules {
 		holder := moduleHolder{

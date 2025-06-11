@@ -28,6 +28,7 @@ go_library(
     deps = [
         "//internal/api",
         "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/module/remote_development",
         "//internal/module/remote_development/agent/k8s",
         "//internal/module/remote_development/agent/util",
@@ -75,6 +76,7 @@ go_custom_test(
     deps = [
         "//internal/api",
         "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/module/remote_development/agent/util",
         "//internal/tool/retry",
         "//internal/tool/testing/mock_modagent",

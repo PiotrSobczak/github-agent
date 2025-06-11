@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
@@ -33,12 +34,14 @@ func agentConstructComponents(ctx context.Context, t *testing.T, kasConn grpc.Cl
 	f := agentk2kas_tunnel_agent.Factory{
 		APIServerConn: apiServerConn,
 	}
-	config := &modagent.Config{
-		Log:       log,
-		API:       agentAPI,
-		KASConn:   kasConn,
-		APIServer: apiServer,
-		Validator: v,
+	config := &modagentk.Config{
+		Config: modagent.Config{
+			Log:       log,
+			API:       agentAPI,
+			KASConn:   kasConn,
+			APIServer: apiServer,
+			Validator: v,
+		},
 	}
 	m, err := f.New(config)
 	require.NoError(t, err)

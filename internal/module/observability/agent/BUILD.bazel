@@ -10,7 +10,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/agent",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/module/modshared",
         "//internal/module/observability",
         "//internal/tool/logz",
@@ -26,5 +26,5 @@ go_custom_test(
     name = "agent_test",
     srcs = ["module_test.go"],
     embed = [":agent"],
-    deps = ["//internal/module/modagent"],
+    deps = ["//internal/module/modagentk"],
 )

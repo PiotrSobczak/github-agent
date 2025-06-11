@@ -15,7 +15,7 @@ go_library(
         "//internal/module/kubernetes_api",
         "//internal/module/kubernetes_api/agent/watch_graph",
         "//internal/module/kubernetes_api/rpc",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/httpz",
@@ -43,7 +43,7 @@ go_custom_test(
     embed = [":agent"],
     deps = [
         "//internal/module/kubernetes_api",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "@com_github_stretchr_testify//assert",
         "@com_github_stretchr_testify//require",
         "@io_k8s_client_go//rest",

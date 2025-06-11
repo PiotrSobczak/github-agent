@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
@@ -26,14 +25,14 @@ type Runner interface {
 	RunWhenLeader(ctx context.Context, startFn ModuleStartFunc, stopFunc ModuleStopFunc) (CancelRunWhenLeaderFunc, error)
 }
 
-type leaderModuleWrapper struct {
-	module modagent.Module
+type leaderModuleWrapper[CM any] struct {
+	module modagent.Module[CM]
 	runner Runner
 
 	// cfg2module is a bridge channels for agent configurations that is opened once the leader runner actually
 	// starts the module.
 	// This channel must be closed in order for the Module Run to properly shutdown.
-	cfg2module chan *agentcfg.AgentConfiguration
+	cfg2module chan CM
 	// maybeErrFromModuleRun is a channel where the return value from a Module Run call is sent to.
 	// It must be consumed when the module is shut down explicitly and watched in case of an expected
 	// shutdown of the module, e.g. in case of an actual error.
@@ -49,30 +48,30 @@ type leaderModuleWrapper struct {
 	cancelRunWhenLeaderFunc CancelRunWhenLeaderFunc
 }
 
-func newLeaderModuleWrapper(module modagent.Module, runner Runner) *leaderModuleWrapper {
-	return &leaderModuleWrapper{
+func newLeaderModuleWrapper[CM any](module modagent.Module[CM], runner Runner) *leaderModuleWrapper[CM] {
+	return &leaderModuleWrapper[CM]{
 		module:  module,
 		runner:  runner,
 		runWait: func() {},
 	}
 }
 
-func (w *leaderModuleWrapper) DefaultAndValidateConfiguration(cfg *agentcfg.AgentConfiguration) error {
+func (w *leaderModuleWrapper[CM]) DefaultAndValidateConfiguration(cfg CM) error {
 	return w.module.DefaultAndValidateConfiguration(cfg)
 }
 
-func (w *leaderModuleWrapper) Name() string {
+func (w *leaderModuleWrapper[CM]) Name() string {
 	return w.module.Name()
 }
 
-func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) (retErr error) {
+func (w *leaderModuleWrapper[CM]) Run(ctx context.Context, cfg <-chan CM) (retErr error) {
 	var (
-		nilableCfg chan<- *agentcfg.AgentConfiguration
-		config     *agentcfg.AgentConfiguration
+		nilableCfg chan<- CM
+		config     CM
 	)
 
 	// This channel is used to initiate a start of this module with a given configuration.
-	requestStartCh := make(chan *agentcfg.AgentConfiguration)
+	requestStartCh := make(chan CM)
 	// This channel is used to initiate a stop of a previously started module.
 	requestStopCh := make(chan chan struct{})
 
@@ -134,7 +133,7 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 	for {
 		select {
 		case initialCfg := <-requestStartCh: // case #1
-			w.start() //nolint:contextcheck
+			w.start()
 
 			// Enabling case #4 in order to send initial config to the started module.
 			config = initialCfg
@@ -168,7 +167,8 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 			}
 		case nilableCfg <- config: // case #4
 			// Disabling case #4 so that this config isn't sent multiple times.
-			config = nil
+			var emptyCfg CM
+			config = emptyCfg
 			nilableCfg = nil
 		case err := <-w.maybeErrFromModuleRun: // case #5
 			// The module returned without an explicit stop,
@@ -189,7 +189,7 @@ func (w *leaderModuleWrapper) Run(ctx context.Context, cfg <-chan *agentcfg.Agen
 	}
 }
 
-func (w *leaderModuleWrapper) registerAsRunnableLeaderModule(ctx context.Context, requestStartCh chan<- *agentcfg.AgentConfiguration, requestStopCh chan<- chan struct{}, initialCfg *agentcfg.AgentConfiguration) error {
+func (w *leaderModuleWrapper[CM]) registerAsRunnableLeaderModule(ctx context.Context, requestStartCh chan<- CM, requestStopCh chan<- chan struct{}, initialCfg CM) error {
 	unregisterFunc, err := w.runner.RunWhenLeader(
 		ctx,
 		func() { requestStartCh <- initialCfg },
@@ -218,14 +218,14 @@ func (w *leaderModuleWrapper) registerAsRunnableLeaderModule(ctx context.Context
 	return nil
 }
 
-func (w *leaderModuleWrapper) unregisterAsRunnableLeaderModule() {
+func (w *leaderModuleWrapper[CM]) unregisterAsRunnableLeaderModule() {
 	if w.cancelRunWhenLeaderFunc != nil {
 		w.cancelRunWhenLeaderFunc()
 		w.cancelRunWhenLeaderFunc = nil
 	}
 }
 
-func (w *leaderModuleWrapper) isRunning() bool {
+func (w *leaderModuleWrapper[CM]) isRunning() bool {
 	return w.runCancel != nil
 }
 
@@ -235,11 +235,11 @@ func (w *leaderModuleWrapper) isRunning() bool {
 // are stored in the leaderModuleWrapper to control the module Run lifetime using the main loop
 // in the leaderModuleWrapper.Run method and the stop method.
 // The return value from the module Run method is sent to an error channel.
-func (w *leaderModuleWrapper) start() {
+func (w *leaderModuleWrapper[CM]) start() {
 	var runCtx context.Context
 	runCtx, w.runCancel = context.WithCancel(context.Background())
 
-	w.cfg2module = make(chan *agentcfg.AgentConfiguration)
+	w.cfg2module = make(chan CM)
 	w.maybeErrFromModuleRun = make(chan error, 1)
 
 	var wg wait.Group
@@ -254,7 +254,7 @@ func (w *leaderModuleWrapper) start() {
 // its config channel.
 // stop waits until the Run method finished, and it will consume the return value it produced
 // and returns it.
-func (w *leaderModuleWrapper) stop() error {
+func (w *leaderModuleWrapper[CM]) stop() error {
 	if !w.isRunning() {
 		return nil
 	}

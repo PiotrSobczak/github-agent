@@ -19,6 +19,7 @@ go_library(
         "//internal/module/flux",
         "//internal/module/flux/rpc",
         "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/cryptoz",
         "//internal/tool/errz",
         "//internal/tool/fieldz",
@@ -75,7 +76,7 @@ go_custom_test(
     deps = [
         "//internal/api",
         "//internal/module/flux/rpc",
-        "//internal/module/modagent",
+        "//internal/module/modagentk",
         "//internal/tool/retry",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_k8s",

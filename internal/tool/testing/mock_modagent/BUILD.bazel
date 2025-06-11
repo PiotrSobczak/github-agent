@@ -13,7 +13,6 @@ go_library(
         "//internal/api",
         "//internal/module/modagent",
         "//internal/tool/fieldz",
-        "//pkg/agentcfg",
         "@org_uber_go_mock//gomock",
     ],
 )

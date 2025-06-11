@@ -15,7 +15,7 @@ import (
 )
 
 var (
-	_ modagent.Module = (*leaderModuleWrapper)(nil)
+	_ modagent.Module[int] = (*leaderModuleWrapper[int])(nil)
 )
 
 func TestLMW_DefaultAndValidateConfiguration_IsDelegated(t *testing.T) {
@@ -224,9 +224,9 @@ func TestLMW_Run_EarlyReturnError(t *testing.T) {
 	assert.False(t, w.isRunning())
 }
 
-func setupLMW(t *testing.T) (*leaderModuleWrapper, *MockRunner, *mock_modagent.MockModule) {
+func setupLMW(t *testing.T) (*leaderModuleWrapper[*agentcfg.AgentConfiguration], *MockRunner, *mock_modagent.MockModule[*agentcfg.AgentConfiguration]) {
 	ctrl := gomock.NewController(t)
-	m := mock_modagent.NewMockModule(ctrl)
+	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
 	r := NewMockRunner(ctrl)
 	w := newLeaderModuleWrapper(m, r)
 	return w, r, m
