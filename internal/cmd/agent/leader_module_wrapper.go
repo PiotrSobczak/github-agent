@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -90,9 +90,9 @@ func (w *leaderModuleWrapper[CM]) Run(ctx context.Context, cfg <-chan CM) (retEr
 	// The for-select block below is the main loop of the leader module wrapper, with the following responsibilities:
 	// case #1:
 	// - receiving a request to start the module with a given initial configuration.
-	// - the request message is sent by the start function registered with the leaderRunner.RunWhenLeader (see case #3).
+	// - the request message is sent by the start function registered with the LeaderRunner.RunWhenLeader (see case #3).
 	// - the initial configuration must be set to the internal config bridge (via nilableCfg and config variables)
-	//   in order to not block the mian loop in case the module doesn't consume the config directly (the channel is unbuffered).
+	//   in order to not block the main loop in case the module doesn't consume the config directly (the channel is unbuffered).
 	//
 	// case #2:
 	// - receiving a request to stop the module.

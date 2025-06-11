@@ -5,6 +5,7 @@ package logz
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net"
@@ -168,6 +169,16 @@ func ProtoJSONValue(key string, value proto.Message) slog.Attr {
 		data, err := protojson.Marshal(value)
 		if err != nil {
 			return slog.StringValue(fmt.Sprintf("failed to marshal proto: %v", err))
+		}
+		return slog.StringValue(string(data))
+	})
+}
+
+func JSONValue(key string, value interface{}) slog.Attr {
+	return LazyValue(key, func() slog.Value {
+		data, err := json.Marshal(value)
+		if err != nil {
+			return slog.StringValue(fmt.Sprintf("json.Marshal: %v", err))
 		}
 		return slog.StringValue(string(data))
 	})

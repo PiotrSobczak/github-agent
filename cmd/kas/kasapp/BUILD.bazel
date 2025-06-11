@@ -25,8 +25,8 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/kas/kasapp",
     visibility = ["//visibility:public"],
     deps = [
-        "//cmd",
         "//internal/api",
+        "//internal/cmd",
         "//internal/gitaly",
         "//internal/gitaly/vendored/client",
         "//internal/gitlab",

@@ -37,8 +37,8 @@ GEM_NAME = gitlab-kas-grpc
 GCI_VERSION := v0.13.6
 
 # Go compiler configuration
-LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd.Version=$(BUILD_VERSION)"
-LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd.GitRef=$(BUILD_GIT_REF)"
+LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd.Version=$(BUILD_VERSION)"
+LDFLAGS += -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd.GitRef=$(BUILD_GIT_REF)"
 GO_BUILD_FLAGS = -ldflags '$(LDFLAGS)'
 ifeq ($(FIPS_MODE), 1)
 	GO_BUILD_FLAGS += -tags fips
@@ -85,8 +85,8 @@ regenerate-proto: internal-regenerate-proto fmt gazelle
 .PHONY: internal-regenerate-mocks
 internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate directly to regenerate mocks
 	PATH="${PATH}:$(shell pwd)/build" go generate -x -v \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/agentk/agentkapp" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/kas/kasapp" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agent" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow" \

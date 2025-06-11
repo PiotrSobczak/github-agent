@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -26,33 +26,33 @@ const (
 	apiListenMaxConnectionAge = 2 * time.Hour
 )
 
-// listenAPIServer represents agentk API that kas can talk to.
+// ListenAPIServer represents agentk API that kas can talk to.
 // It can be either:
 // - in-memory. This is the case when agentk connects to kas.
 // - exposed on an address. This is the case when kas connects to agentk.
-type listenAPIServer struct {
-	log                          *slog.Logger
-	listenNetwork, listenAddress string
-	certFile, keyFile            string
+type ListenAPIServer struct {
+	Log                          *slog.Logger
+	ListenNetwork, ListenAddress string
+	CertFile, KeyFile            string
 
-	auxCancel context.CancelFunc
-	server    *grpc.Server
+	AuxCancel context.CancelFunc
+	Server    *grpc.Server
 }
 
-func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPIFactory,
+func NewListenAPIServer(log *slog.Logger, ot *ObsTools, factory modshared.RPCAPIFactory,
 	listenNetwork, listenAddress, certFile, keyFile,
 	jwtSecretFile, jwtIssuer, jwtAudience,
 	mtlsClientCAFile string, mtlsEnabled bool,
-	v protovalidate.Validator) (*listenAPIServer, error) {
+	v protovalidate.Validator) (*ListenAPIServer, error) {
 
 	var credsOpt []grpc.ServerOption
 
 	stream := []grpc.StreamServerInterceptor{
-		ot.streamProm, // 1. measure all invocations
+		ot.StreamProm, // 1. measure all invocations
 		modshared.StreamRPCAPIInterceptor(factory), // 2. inject RPC API
 	}
 	unary := []grpc.UnaryServerInterceptor{
-		ot.unaryProm, // 1. measure all invocations
+		ot.UnaryProm, // 1. measure all invocations
 		modshared.UnaryRPCAPIInterceptor(factory), // 2. inject RPC API
 
 	}
@@ -91,9 +91,9 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 	opts := []grpc.ServerOption{
 		keepaliveOpt,
 		grpc.StatsHandler(otelgrpc.NewServerHandler(
-			otelgrpc.WithTracerProvider(ot.tp),
-			otelgrpc.WithMeterProvider(ot.mp),
-			otelgrpc.WithPropagators(ot.p),
+			otelgrpc.WithTracerProvider(ot.TP),
+			otelgrpc.WithMeterProvider(ot.MP),
+			otelgrpc.WithPropagators(ot.P),
 			otelgrpc.WithMessageEvents(otelgrpc.ReceivedEvents, otelgrpc.SentEvents),
 		)),
 		grpc.StatsHandler(sh),
@@ -111,26 +111,26 @@ func newListenAPIServer(log *slog.Logger, ot *obsTools, factory modshared.RPCAPI
 		grpc.MaxRecvMsgSize(api.GRPCMaxMessageSize),
 	}
 	opts = append(opts, credsOpt...)
-	return &listenAPIServer{
-		log:           log,
-		listenNetwork: listenNetwork,
-		listenAddress: listenAddress,
-		certFile:      certFile,
-		keyFile:       keyFile,
-		server:        grpc.NewServer(opts...),
-		auxCancel:     auxCancel,
+	return &ListenAPIServer{
+		Log:           log,
+		ListenNetwork: listenNetwork,
+		ListenAddress: listenAddress,
+		CertFile:      certFile,
+		KeyFile:       keyFile,
+		Server:        grpc.NewServer(opts...),
+		AuxCancel:     auxCancel,
 	}, nil
 }
 
-func (s *listenAPIServer) Start(stage stager.Stage) {
-	grpctool.StartServer(stage, s.server,
+func (s *ListenAPIServer) Start(stage stager.Stage) {
+	grpctool.StartServer(stage, s.Server,
 		func() (net.Listener, error) {
-			lis, err := nettool.ListenWithOSTCPKeepAlive(s.listenNetwork, s.listenAddress)
+			lis, err := nettool.ListenWithOSTCPKeepAlive(s.ListenNetwork, s.ListenAddress)
 			if err != nil {
 				return nil, err
 			}
 			addr := lis.Addr()
-			s.log.Info("API endpoint is up",
+			s.Log.Info("API endpoint is up",
 				logz.NetNetworkFromAddr(addr),
 				logz.NetAddressFromAddr(addr),
 			)
@@ -143,7 +143,7 @@ func (s *listenAPIServer) Start(stage stager.Stage) {
 			// See https://github.com/grpc/grpc-go/issues/6830 for more background.
 			// Start a goroutine in a second and...
 			time.AfterFunc(time.Second, func() {
-				s.auxCancel() // ... signal running RPC handlers to stop.
+				s.AuxCancel() // ... signal running RPC handlers to stop.
 			})
 		},
 		func() {},

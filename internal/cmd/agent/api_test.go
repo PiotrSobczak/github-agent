@@ -1,4 +1,4 @@
-package agentkapp
+package agent
 
 import (
 	"context"
@@ -30,8 +30,8 @@ import (
 )
 
 var (
-	_ modagent.API  = (*agentAPI)(nil)
-	_ modshared.API = (*agentSharedAPI)(nil)
+	_ modagent.API  = (*AgentAPI)(nil)
+	_ modshared.API = (*AgentSharedAPI)(nil)
 )
 
 const (
@@ -239,7 +239,7 @@ func TestMakeGitLabRequest_LateRecvError(t *testing.T) {
 	assert.EqualError(t, err, "expected error")
 }
 
-func setupAPIWithStream(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
+func setupAPIWithStream(t *testing.T) (*AgentAPI, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
 	api, client, clientStream := setupAPI(t)
 	client.EXPECT().
 		MakeRequest(gomock.Any()).
@@ -247,15 +247,15 @@ func setupAPIWithStream(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlab
 	return api, clientStream
 }
 
-func setupAPI(t *testing.T) (*agentAPI, *mock_gitlab_access.MockGitlabAccessClient, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
+func setupAPI(t *testing.T) (*AgentAPI, *mock_gitlab_access.MockGitlabAccessClient, *mock_gitlab_access.MockGitlabAccess_MakeRequestClient) {
 	ctrl := gomock.NewController(t)
 	client := mock_gitlab_access.NewMockGitlabAccessClient(ctrl)
 	clientStream := mock_gitlab_access.NewMockGitlabAccess_MakeRequestClient(ctrl)
-	return &agentAPI{
-		moduleName:        moduleName,
-		agentKey:          syncz.NewValueHolder[api.AgentKey](),
-		gitLabExternalURL: syncz.NewValueHolder[url.URL](),
-		client:            client,
+	return &AgentAPI{
+		ModuleName:        moduleName,
+		AgentKey:          syncz.NewValueHolder[api.AgentKey](),
+		GitLabExternalURL: syncz.NewValueHolder[url.URL](),
+		Client:            client,
 	}, client, clientStream
 }
 
