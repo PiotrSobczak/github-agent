@@ -1,3 +1,7 @@
+## 18.0.2 (2025-06-11)
+
+No changes.
+
 ## 18.0.1 (2025-05-21)
 
 No changes.
@@ -7,6 +11,10 @@ No changes.
 ### Removed (1 change)
 
 - [Remove deprecated GitOps module](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/9f69a1632d7185f7a399b9e2d4a87b3865ae1aed) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2385))
+
+## 17.11.4 (2025-06-11)
+
+No changes.
 
 ## 17.11.3 (2025-05-21)
 
@@ -21,6 +29,10 @@ No changes.
 No changes.
 
 ## 17.11.0 (2025-04-16)
+
+No changes.
+
+## 17.10.8 (2025-06-11)
 
 No changes.
 
