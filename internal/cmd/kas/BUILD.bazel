@@ -2,7 +2,7 @@ load("@rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
 
 go_library(
-    name = "kasapp",
+    name = "kas",
     srcs = [
         "agent_conn_pool.go",
         "agent_rpc_api.go",
@@ -22,8 +22,8 @@ go_library(
         "stacktrace_collector.go",
     ],
     embedsrcs = ["vendored/releases_info.txt"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/kas/kasapp",
-    visibility = ["//visibility:public"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/kas",
+    visibility = ["//:__subpackages__"],
     deps = [
         "//internal/api",
         "//internal/cmd",
@@ -122,7 +122,7 @@ go_library(
 )
 
 go_custom_test(
-    name = "kasapp_test",
+    name = "kas_test",
     srcs = [
         "agent_conn_pool_test.go",
         "agent_rpc_api_test.go",
@@ -134,7 +134,7 @@ go_custom_test(
         "server_api_test.go",
     ],
     data = ["//:VERSION"],
-    embed = [":kasapp"],
+    embed = [":kas"],
     rundir = ".",
     deps = [
         "//internal/api",

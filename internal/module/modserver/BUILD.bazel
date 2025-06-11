@@ -8,7 +8,7 @@ go_library(
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver",
     visibility = [
-        "//cmd/kas:__subpackages__",
+        "//internal/cmd/kas:__subpackages__",
         "//internal/module/agent_configuration/server:__subpackages__",
         "//internal/module/agent_registrar/server:__subpackages__",
         "//internal/module/agent_tracker/server:__subpackages__",
