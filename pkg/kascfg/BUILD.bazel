@@ -37,7 +37,7 @@ go_custom_test(
     data = ["kascfg_defaults.yaml"],
     embed = [":kascfg"],
     deps = [
-        "//cmd/kas/kasapp",
+        "//internal/cmd/kas",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testproto",

@@ -85,8 +85,8 @@ regenerate-proto: internal-regenerate-proto fmt gazelle
 .PHONY: internal-regenerate-mocks
 internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate directly to regenerate mocks
 	PATH="${PATH}:$(shell pwd)/build" go generate -x -v \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/kas/kasapp" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agent" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/kas" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow" \
