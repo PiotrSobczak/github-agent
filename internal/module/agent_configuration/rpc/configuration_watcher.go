@@ -17,13 +17,6 @@ type ConfigurationData struct {
 	Config   *agentcfg.AgentConfiguration
 }
 
-type ConfigurationCallback func(context.Context, ConfigurationData)
-
-// ConfigurationWatcherInterface abstracts ConfigurationWatcher.
-type ConfigurationWatcherInterface interface {
-	Watch(context.Context, ConfigurationCallback)
-}
-
 type ConfigurationWatcher struct {
 	Log                *slog.Logger
 	Client             AgentConfigurationClient
@@ -31,7 +24,7 @@ type ConfigurationWatcher struct {
 	ConfigPreProcessor func(ConfigurationData) error
 }
 
-func (w *ConfigurationWatcher) Watch(ctx context.Context, callback ConfigurationCallback) {
+func (w *ConfigurationWatcher) Watch(ctx context.Context, callback func(context.Context, ConfigurationData)) {
 	var lastProcessedCommitID string
 	_ = retry.PollWithBackoff(ctx, w.PollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		ctx, cancel := context.WithCancel(ctx)

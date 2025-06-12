@@ -10,8 +10,6 @@ import (
 
 //go:generate mockgen.sh -source "../../../module/agent_configuration/rpc/rpc_grpc.pb.go" -destination "agent_configuration.go" -package "mock_rpc"
 
-//go:generate mockgen.sh -source "../../../module/agent_configuration/rpc/configuration_watcher.go" -destination "configuration_watcher.go" -package "mock_rpc"
-
 //go:generate mockgen.sh -destination "gitlab_access.go" -package "mock_rpc" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc" "GitlabAccess_MakeRequestServer"
 
 //go:generate mockgen.sh -destination "grpctool.go" -package "mock_rpc" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool" "InboundGRPCToOutboundHTTPStream,PoolConn,PoolInterface,ServerErrorReporter"

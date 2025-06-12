@@ -1,4 +1,4 @@
-package agentk
+package agent
 
 import (
 	"context"
@@ -6,20 +6,18 @@ import (
 	"log/slog"
 
 	"github.com/ash2k/stager"
-	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
-type moduleHolder struct {
-	module      modagentk.Module
-	cfg2pipe    chan *agentcfg.AgentConfiguration
-	pipe2module chan *agentcfg.AgentConfiguration
+type moduleHolder[CM any] struct {
+	module      modagent.Module[CM]
+	cfg2pipe    chan CM
+	pipe2module chan CM
 }
 
-func (h moduleHolder) runModule(ctx context.Context) error {
+func (h moduleHolder[CM]) runModule(ctx context.Context) error {
 	context.AfterFunc(ctx, func() {
 		// This doesn't race with writing in runPipe() because stager orders context cancellation:
 		// runPipe's context is canceled and method exits before the context in this method is canceled.
@@ -40,10 +38,10 @@ func (h moduleHolder) runModule(ctx context.Context) error {
 	return nil
 }
 
-func (h moduleHolder) runPipe(ctx context.Context) error {
+func (h moduleHolder[CM]) runPipe(ctx context.Context) error {
 	var (
-		nilablePipe2module chan<- *agentcfg.AgentConfiguration
-		cfgToSend          *agentcfg.AgentConfiguration
+		nilablePipe2module chan<- CM
+		cfgToSend          CM
 	)
 	// The loop consumes the incoming items from the configuration channel (cfg2pipe) and only sends the last
 	// received item to the module (pipe2module). This allows to skip configuration changes that happened while the module was handling the
@@ -57,26 +55,33 @@ func (h moduleHolder) runPipe(ctx context.Context) error {
 			nilablePipe2module = h.pipe2module // enable case #3
 		case nilablePipe2module <- cfgToSend: // case #3, disabled when nilablePipe2module == nil i.e. when there is nothing to send
 			// config sent
-			cfgToSend = nil          // help GC
+			var zero CM
+			cfgToSend = zero         // help GC
 			nilablePipe2module = nil // disable case #3
 		}
 	}
 }
 
-type moduleRunner struct {
-	log                  *slog.Logger
-	configurationWatcher agent_configuration_rpc.ConfigurationWatcherInterface
-	holders              []moduleHolder
+// ConfigurationWatcher provides a mechanism to receive new configuration objects.
+type ConfigurationWatcher[CD any] interface {
+	Watch(context.Context, func(context.Context, CD))
+}
+
+type ModuleRunner[CD, CM any] struct {
+	Log         *slog.Logger
+	Watcher     ConfigurationWatcher[CD]
+	Data2Config func(CD) (CM, []any) // second return value is extra attributes for the logger
+	holders     []moduleHolder[CM]
 }
 
 // RegisterModules registers modules with the runner. It returns staged functions to run modules.
-func (r *moduleRunner) RegisterModules(modules ...modagentk.Module) []stager.StageFunc {
-	holders := make([]moduleHolder, 0, len(modules))
+func (r *ModuleRunner[CD, CM]) RegisterModules(modules ...modagent.Module[CM]) []stager.StageFunc {
+	holders := make([]moduleHolder[CM], 0, len(modules))
 	for _, module := range modules {
-		holder := moduleHolder{
+		holder := moduleHolder[CM]{
 			module:      module,
-			cfg2pipe:    make(chan *agentcfg.AgentConfiguration),
-			pipe2module: make(chan *agentcfg.AgentConfiguration),
+			cfg2pipe:    make(chan CM),
+			pipe2module: make(chan CM),
 		}
 		holders = append(holders, holder)
 		r.holders = append(r.holders, holder)
@@ -95,12 +100,13 @@ func (r *moduleRunner) RegisterModules(modules ...modagentk.Module) []stager.Sta
 	}
 }
 
-func (r *moduleRunner) RunConfigurationRefresh(ctx context.Context) error {
-	r.configurationWatcher.Watch(ctx, func(ctx context.Context, data agent_configuration_rpc.ConfigurationData) {
-		err := r.applyConfiguration(data.CommitID, data.Config)
+func (r *ModuleRunner[CD, CM]) RunConfigurationRefresh(ctx context.Context) error {
+	r.Watcher.Watch(ctx, func(ctx context.Context, data CD) {
+		config, attrs := r.Data2Config(data)
+		err := r.applyConfiguration(config, attrs)
 		if err != nil {
 			if !errz.ContextDone(err) {
-				r.log.Error("Failed to apply configuration", logz.CommitID(data.CommitID), logz.Error(err))
+				r.Log.With(attrs...).Error("Failed to apply configuration", logz.AnyJSONValue(logz.AgentConfig, config), logz.Error(err))
 			}
 			return
 		}
@@ -108,8 +114,8 @@ func (r *moduleRunner) RunConfigurationRefresh(ctx context.Context) error {
 	return nil
 }
 
-func (r *moduleRunner) applyConfiguration(commitID string, config *agentcfg.AgentConfiguration) error {
-	r.log.Debug("Applying configuration", logz.CommitID(commitID), logz.ProtoJSONValue(logz.AgentConfig, config))
+func (r *ModuleRunner[CD, CM]) applyConfiguration(config CM, attrs []any) error {
+	r.Log.With(attrs...).Debug("Applying configuration", logz.AnyJSONValue(logz.AgentConfig, config))
 	// Default and validate before setting for use.
 	for _, holder := range r.holders {
 		err := holder.module.DefaultAndValidateConfiguration(config)

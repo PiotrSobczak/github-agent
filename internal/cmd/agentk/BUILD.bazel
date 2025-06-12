@@ -1,12 +1,10 @@
 load("@rules_go//go:def.bzl", "go_library")
-load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "agentk",
     srcs = [
         "command.go",
         "leader_elector.go",
-        "module_runner.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agentk",
     visibility = ["//visibility:public"],
@@ -58,25 +56,5 @@ go_library(
         "@io_opentelemetry_go_otel//:otel",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//grpclog",
-    ],
-)
-
-go_custom_test(
-    name = "agentk_test",
-    srcs = ["module_runner_test.go"],
-    embed = [":agentk"],
-    deps = [
-        "//internal/module/agent_configuration/rpc",
-        "//internal/tool/testing/matcher",
-        "//internal/tool/testing/mock_modagent",
-        "//internal/tool/testing/mock_rpc",
-        "//internal/tool/testing/testlogger",
-        "//pkg/agentcfg",
-        "@com_github_ash2k_stager//:stager",
-        "@com_github_stretchr_testify//assert",
-        "@com_github_stretchr_testify//require",
-        "@io_k8s_apimachinery//pkg/util/wait",
-        "@org_golang_x_sync//errgroup",
-        "@org_uber_go_mock//gomock",
     ],
 )

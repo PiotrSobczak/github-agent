@@ -164,17 +164,25 @@ func WorkspaceDataCount(count int) slog.Attr {
 	return slog.Int("workspace_data_count", count)
 }
 
+func AnyJSONValue(key string, value any) slog.Attr {
+	if pr, ok := value.(proto.Message); ok {
+		return ProtoJSONValue(key, pr)
+	}
+
+	return JSONValue(key, value)
+}
+
 func ProtoJSONValue(key string, value proto.Message) slog.Attr {
 	return LazyValue(key, func() slog.Value {
 		data, err := protojson.Marshal(value)
 		if err != nil {
-			return slog.StringValue(fmt.Sprintf("failed to marshal proto: %v", err))
+			return slog.StringValue(fmt.Sprintf("protojson.Marshal: %v", err))
 		}
 		return slog.StringValue(string(data))
 	})
 }
 
-func JSONValue(key string, value interface{}) slog.Attr {
+func JSONValue(key string, value any) slog.Attr {
 	return LazyValue(key, func() slog.Value {
 		data, err := json.Marshal(value)
 		if err != nil {
