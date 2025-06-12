@@ -33,7 +33,7 @@ func TestModule_Run(t *testing.T) {
 
 	m := &module{
 		Log:         testlogger.New(t),
-		AgentMeta:   &entity.AgentMeta{KubernetesVersion: &entity.KubernetesVersion{}},
+		AgentMeta:   &entity.AgentkMeta{KubernetesVersion: &entity.KubernetesVersion{}},
 		InstanceID:  rand.Int64(),
 		PollConfig:  testhelpers.NewPollConfig(0),
 		Client:      client,

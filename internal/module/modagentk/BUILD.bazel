@@ -24,6 +24,7 @@ go_library(
     deps = [
         "//internal/module/modagent",
         "//pkg/agentcfg",
+        "//pkg/entity",
         "@io_k8s_kubectl//pkg/cmd/util",
     ],
 )

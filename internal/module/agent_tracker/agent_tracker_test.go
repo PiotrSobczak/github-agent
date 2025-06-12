@@ -12,8 +12,8 @@ import (
 )
 
 func TestConnectedAgentInfoSize(t *testing.T) {
-	infoBytes, err := proto.Marshal(&ConnectedAgentInfo{
-		AgentMeta: &entity.AgentMeta{
+	infoBytes, err := proto.Marshal(&ConnectedAgentkInfo{
+		AgentMeta: &entity.AgentkMeta{
 			Version:      "v1.0.0",
 			GitRef:       "0123456789abcdef0123456789abcdef00000000",
 			PodNamespace: "gitlab-agent",

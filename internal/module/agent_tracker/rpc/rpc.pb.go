@@ -115,7 +115,7 @@ func (x *GetConnectedAgentsByAgentIDsRequest) GetAgentIds() []int64 {
 
 type GetConnectedAgentsByProjectIDsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Agents        []*ConnectedAgent      `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
+	Agents        []*ConnectedAgentk     `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -150,7 +150,7 @@ func (*GetConnectedAgentsByProjectIDsResponse) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GetConnectedAgentsByProjectIDsResponse) GetAgents() []*ConnectedAgent {
+func (x *GetConnectedAgentsByProjectIDsResponse) GetAgents() []*ConnectedAgentk {
 	if x != nil {
 		return x.Agents
 	}
@@ -159,7 +159,7 @@ func (x *GetConnectedAgentsByProjectIDsResponse) GetAgents() []*ConnectedAgent {
 
 type GetConnectedAgentsByAgentIDsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Agents        []*ConnectedAgent      `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
+	Agents        []*ConnectedAgentk     `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,7 +194,7 @@ func (*GetConnectedAgentsByAgentIDsResponse) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetConnectedAgentsByAgentIDsResponse) GetAgents() []*ConnectedAgent {
+func (x *GetConnectedAgentsByAgentIDsResponse) GetAgents() []*ConnectedAgentk {
 	if x != nil {
 		return x.Agents
 	}
@@ -203,6 +203,7 @@ func (x *GetConnectedAgentsByAgentIDsResponse) GetAgents() []*ConnectedAgent {
 
 type CountAgentsByAgentVersionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	AgentType     int32                  `protobuf:"varint,1,opt,name=agent_type,json=agentType,proto3" json:"agent_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -235,6 +236,13 @@ func (x *CountAgentsByAgentVersionsRequest) ProtoReflect() protoreflect.Message 
 // Deprecated: Use CountAgentsByAgentVersionsRequest.ProtoReflect.Descriptor instead.
 func (*CountAgentsByAgentVersionsRequest) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CountAgentsByAgentVersionsRequest) GetAgentType() int32 {
+	if x != nil {
+		return x.AgentType
+	}
+	return 0
 }
 
 type CountAgentsByAgentVersionsResponse struct {
@@ -281,9 +289,9 @@ func (x *CountAgentsByAgentVersionsResponse) GetAgentVersions() map[string]int64
 	return nil
 }
 
-type ConnectedAgent struct {
+type ConnectedAgentk struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentMeta     *entity.AgentMeta      `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
+	AgentMeta     *entity.AgentkMeta     `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
 	ConnectedAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=connected_at,proto3" json:"connected_at,omitempty"`
 	ConnectionId  int64                  `protobuf:"varint,3,opt,name=connection_id,proto3" json:"connection_id,omitempty"`
 	AgentId       int64                  `protobuf:"varint,4,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
@@ -293,20 +301,20 @@ type ConnectedAgent struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ConnectedAgent) Reset() {
-	*x = ConnectedAgent{}
+func (x *ConnectedAgentk) Reset() {
+	*x = ConnectedAgentk{}
 	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ConnectedAgent) String() string {
+func (x *ConnectedAgentk) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ConnectedAgent) ProtoMessage() {}
+func (*ConnectedAgentk) ProtoMessage() {}
 
-func (x *ConnectedAgent) ProtoReflect() protoreflect.Message {
+func (x *ConnectedAgentk) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -318,47 +326,47 @@ func (x *ConnectedAgent) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ConnectedAgent.ProtoReflect.Descriptor instead.
-func (*ConnectedAgent) Descriptor() ([]byte, []int) {
+// Deprecated: Use ConnectedAgentk.ProtoReflect.Descriptor instead.
+func (*ConnectedAgentk) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *ConnectedAgent) GetAgentMeta() *entity.AgentMeta {
+func (x *ConnectedAgentk) GetAgentMeta() *entity.AgentkMeta {
 	if x != nil {
 		return x.AgentMeta
 	}
 	return nil
 }
 
-func (x *ConnectedAgent) GetConnectedAt() *timestamppb.Timestamp {
+func (x *ConnectedAgentk) GetConnectedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ConnectedAt
 	}
 	return nil
 }
 
-func (x *ConnectedAgent) GetConnectionId() int64 {
+func (x *ConnectedAgentk) GetConnectionId() int64 {
 	if x != nil {
 		return x.ConnectionId
 	}
 	return 0
 }
 
-func (x *ConnectedAgent) GetAgentId() int64 {
+func (x *ConnectedAgentk) GetAgentId() int64 {
 	if x != nil {
 		return x.AgentId
 	}
 	return 0
 }
 
-func (x *ConnectedAgent) GetProjectId() int64 {
+func (x *ConnectedAgentk) GetProjectId() int64 {
 	if x != nil {
 		return x.ProjectId
 	}
 	return 0
 }
 
-func (x *ConnectedAgent) GetWarnings() []*AgentWarning {
+func (x *ConnectedAgentk) GetWarnings() []*AgentWarning {
 	if x != nil {
 		return x.Warnings
 	}
@@ -492,20 +500,22 @@ const file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = "" +
 	"\vproject_ids\x18\x01 \x03(\x03R\n" +
 	"projectIds\"B\n" +
 	"#GetConnectedAgentsByAgentIDsRequest\x12\x1b\n" +
-	"\tagent_ids\x18\x01 \x03(\x03R\bagentIds\"p\n" +
-	"&GetConnectedAgentsByProjectIDsResponse\x12F\n" +
-	"\x06agents\x18\x01 \x03(\v2..gitlab.agent.agent_tracker.rpc.ConnectedAgentR\x06agents\"n\n" +
-	"$GetConnectedAgentsByAgentIDsResponse\x12F\n" +
-	"\x06agents\x18\x01 \x03(\v2..gitlab.agent.agent_tracker.rpc.ConnectedAgentR\x06agents\"#\n" +
-	"!CountAgentsByAgentVersionsRequest\"\xe5\x01\n" +
+	"\tagent_ids\x18\x01 \x03(\x03R\bagentIds\"q\n" +
+	"&GetConnectedAgentsByProjectIDsResponse\x12G\n" +
+	"\x06agents\x18\x01 \x03(\v2/.gitlab.agent.agent_tracker.rpc.ConnectedAgentkR\x06agents\"o\n" +
+	"$GetConnectedAgentsByAgentIDsResponse\x12G\n" +
+	"\x06agents\x18\x01 \x03(\v2/.gitlab.agent.agent_tracker.rpc.ConnectedAgentkR\x06agents\"M\n" +
+	"!CountAgentsByAgentVersionsRequest\x12(\n" +
+	"\n" +
+	"agent_type\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x040\x000\x01R\tagentType\"\xe5\x01\n" +
 	"\"CountAgentsByAgentVersionsResponse\x12}\n" +
 	"\x0eagent_versions\x18\x01 \x03(\v2U.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntryR\x0eagent_versions\x1a@\n" +
 	"\x12AgentVersionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x03R\x05value:\x028\x01\"\xce\x02\n" +
-	"\x0eConnectedAgent\x12F\n" +
+	"\x05value\x18\x02 \x01(\x03R\x05value:\x028\x01\"\xd0\x02\n" +
+	"\x0fConnectedAgentk\x12G\n" +
 	"\n" +
-	"agent_meta\x18\x01 \x01(\v2\x1e.gitlab.agent.entity.AgentMetaB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"agent_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentkMetaB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"agent_meta\x12H\n" +
 	"\fconnected_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02*\x00R\fconnected_at\x12$\n" +
 	"\rconnection_id\x18\x03 \x01(\x03R\rconnection_id\x12\x1a\n" +
@@ -545,20 +555,20 @@ var file_internal_module_agent_tracker_rpc_rpc_proto_goTypes = []any{
 	(*GetConnectedAgentsByAgentIDsResponse)(nil),   // 3: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse
 	(*CountAgentsByAgentVersionsRequest)(nil),      // 4: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest
 	(*CountAgentsByAgentVersionsResponse)(nil),     // 5: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse
-	(*ConnectedAgent)(nil),                         // 6: gitlab.agent.agent_tracker.rpc.ConnectedAgent
+	(*ConnectedAgentk)(nil),                        // 6: gitlab.agent.agent_tracker.rpc.ConnectedAgentk
 	(*AgentWarning)(nil),                           // 7: gitlab.agent.agent_tracker.rpc.AgentWarning
 	(*AgentWarningVersion)(nil),                    // 8: gitlab.agent.agent_tracker.rpc.AgentWarningVersion
 	nil,                                            // 9: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
-	(*entity.AgentMeta)(nil),                       // 10: gitlab.agent.entity.AgentMeta
+	(*entity.AgentkMeta)(nil),                      // 10: gitlab.agent.entity.AgentkMeta
 	(*timestamppb.Timestamp)(nil),                  // 11: google.protobuf.Timestamp
 }
 var file_internal_module_agent_tracker_rpc_rpc_proto_depIdxs = []int32{
-	6,  // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgent
-	6,  // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgent
+	6,  // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgentk
+	6,  // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgentk
 	9,  // 2: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.agent_versions:type_name -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
-	10, // 3: gitlab.agent.agent_tracker.rpc.ConnectedAgent.agent_meta:type_name -> gitlab.agent.entity.AgentMeta
-	11, // 4: gitlab.agent.agent_tracker.rpc.ConnectedAgent.connected_at:type_name -> google.protobuf.Timestamp
-	7,  // 5: gitlab.agent.agent_tracker.rpc.ConnectedAgent.warnings:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarning
+	10, // 3: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.agent_meta:type_name -> gitlab.agent.entity.AgentkMeta
+	11, // 4: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.connected_at:type_name -> google.protobuf.Timestamp
+	7,  // 5: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.warnings:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarning
 	8,  // 6: gitlab.agent.agent_tracker.rpc.AgentWarning.version:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarningVersion
 	0,  // 7: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIDs:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest
 	1,  // 8: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIDs:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest

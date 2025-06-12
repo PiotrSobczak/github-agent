@@ -32,9 +32,9 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
 		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentInfo{
-				AgentMeta: &entity.AgentMeta{
+		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
@@ -111,9 +111,9 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
 		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentInfo{
-				AgentMeta: &entity.AgentMeta{
+		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
@@ -154,9 +154,9 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
 		GetConnectionsByAgentID(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentInfo{
-				AgentMeta: &entity.AgentMeta{
+		DoAndReturn(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",
@@ -176,8 +176,8 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			_, err = cb(&agent_tracker.ConnectedAgentInfo{
-				AgentMeta: &entity.AgentMeta{
+			_, err = cb(&agent_tracker.ConnectedAgentkInfo{
+				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
 					PodNamespace: "agentk-pod-namespace",

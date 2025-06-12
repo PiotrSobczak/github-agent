@@ -18,7 +18,7 @@ import (
 
 type module struct {
 	Log         *slog.Logger
-	AgentMeta   *entity.AgentMeta
+	AgentMeta   *entity.AgentkMeta
 	InstanceID  int64
 	PollConfig  retry.PollConfigFactory
 	Client      rpc.AgentRegistrarClient
@@ -34,7 +34,9 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		unregisterCtx, unregisterCancel := context.WithTimeout(context.WithoutCancel(ctx), 1*time.Second)
 		defer unregisterCancel()
 		_, err := m.Client.Unregister(unregisterCtx, &rpc.UnregisterRequest{
-			AgentMeta:  agentMeta,
+			Meta: &rpc.UnregisterRequest_AgentkMeta{
+				AgentkMeta: agentMeta,
+			},
 			InstanceId: m.InstanceID,
 		})
 		if err != nil {
@@ -55,7 +57,9 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 		}
 
 		_, err = m.Client.Register(ctx, &rpc.RegisterRequest{
-			AgentMeta:  agentMeta,
+			Meta: &rpc.RegisterRequest_AgentkMeta{
+				AgentkMeta: agentMeta,
+			},
 			InstanceId: m.InstanceID,
 		})
 		if err != nil {

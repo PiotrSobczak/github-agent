@@ -34,21 +34,21 @@ const (
 	gcPeriodJitterPercentage = 5
 )
 
-type ConnectedAgentInfoCallback func(*ConnectedAgentInfo) (done bool, err error)
+type ConnectedAgentkInfoCallback func(*ConnectedAgentkInfo) (done bool, err error)
 
 type ExpiringRegisterer interface {
 	// RegisterExpiring registers connection with the tracker.
 	// Registration will expire if not refreshed using this method.
-	RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error
+	RegisterExpiring(ctx context.Context, info *ConnectedAgentkInfo) error
 	// Unregister unregisters connection with the tracker.
 	// This may be called to intentionally unregister the agent,
 	// even though it may eventually expire.
-	Unregister(ctx context.Context, info *DisconnectAgentInfo) error
+	Unregister(ctx context.Context, info *DisconnectAgentkInfo) error
 }
 
 type Querier interface {
-	GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentInfoCallback) error
-	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error
+	GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentkInfoCallback) error
+	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentkInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
 }
@@ -133,11 +133,11 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 	}
 }
 
-func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentInfo) error {
+func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentkInfo) error {
 	err := t.validator.Validate(info)
 	if err != nil {
 		// This should never happen
-		return fmt.Errorf("invalid ConnectedAgentInfo: %w", err)
+		return fmt.Errorf("invalid ConnectedAgentkInfo: %w", err)
 	}
 	infoBytes, err := proto.Marshal(info)
 	if err != nil {
@@ -173,7 +173,7 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 	return wg.Wait()
 }
 
-func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo) error {
+func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInfo) error {
 	var wg errgroup.Group
 	wg.Go(func() error {
 		return t.connectionsByProjectID.DelEX(ctx, info.ProjectId, info.ConnectionId)
@@ -193,11 +193,11 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentInfo
 	return wg.Wait()
 }
 
-func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentInfoCallback) error {
+func (t *RedisTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb ConnectedAgentkInfoCallback) error {
 	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentKey.ID, cb)
 }
 
-func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentInfoCallback) error {
+func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentkInfoCallback) error {
 	return t.getConnectionsByKey(ctx, t.connectionsByProjectID, projectID, cb)
 }
 
@@ -272,21 +272,21 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 	return keysDeleted
 }
 
-func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentInfoCallback) error {
+func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentkInfoCallback) error {
 	err := hash.Scan(ctx, key, func(rawHashKey string, value []byte, err error) (bool, error) {
 		if err != nil {
 			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", hash.GetName()), err)
 			return false, nil
 		}
-		var info ConnectedAgentInfo
+		var info ConnectedAgentkInfo
 		err = proto.Unmarshal(value, &info)
 		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentInfo)", hash.GetName()), err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentkInfo)", hash.GetName()), err)
 			return false, nil
 		}
 		err = t.validator.Validate(&info)
 		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentInfo", hash.GetName()), err)
+			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentkInfo", hash.GetName()), err)
 			return false, nil
 		}
 		return cb(&info)
@@ -318,7 +318,7 @@ func (t *RedisTracker) getAgentVersions(ctx context.Context) ([]string, error) {
 	return agentVersions, err
 }
 
-// connectionsByAgentIDHashKey returns a key for agentID -> (connectionId -> marshaled ConnectedAgentInfo).
+// connectionsByAgentIDHashKey returns a key for agentID -> (connectionId -> marshaled ConnectedAgentkInfo).
 func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_agent_id:"
 	return func(agentID int64) string {
@@ -326,7 +326,7 @@ func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[
 	}
 }
 
-// connectionsByProjectIDHashKey returns a key for projectID -> (agentID ->marshaled ConnectedAgentInfo).
+// connectionsByProjectIDHashKey returns a key for projectID -> (agentID ->marshaled ConnectedAgentkInfo).
 func connectionsByProjectIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
 	prefix := agentKeyPrefix + ":conn_by_project_id:"
 	return func(projectID int64) string {
@@ -356,9 +356,9 @@ func agentVersionsHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] 
 	}
 }
 
-type ConnectedAgentInfoCollector []*ConnectedAgentInfo
+type ConnectedAgentkInfoCollector []*ConnectedAgentkInfo
 
-func (c *ConnectedAgentInfoCollector) Collect(info *ConnectedAgentInfo) (bool, error) {
+func (c *ConnectedAgentkInfoCollector) Collect(info *ConnectedAgentkInfo) (bool, error) {
 	*c = append(*c, info)
 	return false, nil
 }

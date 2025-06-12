@@ -121,7 +121,7 @@ func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Cont
 }
 
 // GetConnectionsByAgentID mocks base method.
-func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentKey, cb)
 	ret0, _ := ret[0].(error)
@@ -147,19 +147,19 @@ func (c *MockTrackerGetConnectionsByAgentIDCall) Return(arg0 error) *MockTracker
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
+func (c *MockTrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
+func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // GetConnectionsByProjectID mocks base method.
-func (m *MockTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentInfoCallback) error {
+func (m *MockTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetConnectionsByProjectID", ctx, projectID, cb)
 	ret0, _ := ret[0].(error)
@@ -185,19 +185,19 @@ func (c *MockTrackerGetConnectionsByProjectIDCall) Return(arg0 error) *MockTrack
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerGetConnectionsByProjectIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByProjectIDCall {
+func (c *MockTrackerGetConnectionsByProjectIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByProjectIDCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentInfoCallback) error) *MockTrackerGetConnectionsByProjectIDCall {
+func (c *MockTrackerGetConnectionsByProjectIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByProjectIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // RegisterExpiring mocks base method.
-func (m *MockTracker) RegisterExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentInfo) error {
+func (m *MockTracker) RegisterExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentkInfo) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "RegisterExpiring", ctx, info)
 	ret0, _ := ret[0].(error)
@@ -223,13 +223,13 @@ func (c *MockTrackerRegisterExpiringCall) Return(arg0 error) *MockTrackerRegiste
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerRegisterExpiringCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerRegisterExpiringCall {
+func (c *MockTrackerRegisterExpiringCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterExpiringCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerRegisterExpiringCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentInfo) error) *MockTrackerRegisterExpiringCall {
+func (c *MockTrackerRegisterExpiringCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterExpiringCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -273,7 +273,7 @@ func (c *MockTrackerRunCall) DoAndReturn(f func(context.Context) error) *MockTra
 }
 
 // Unregister mocks base method.
-func (m *MockTracker) Unregister(ctx context.Context, info *agent_tracker.DisconnectAgentInfo) error {
+func (m *MockTracker) Unregister(ctx context.Context, info *agent_tracker.DisconnectAgentkInfo) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Unregister", ctx, info)
 	ret0, _ := ret[0].(error)
@@ -299,13 +299,13 @@ func (c *MockTrackerUnregisterCall) Return(arg0 error) *MockTrackerUnregisterCal
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerUnregisterCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentInfo) error) *MockTrackerUnregisterCall {
+func (c *MockTrackerUnregisterCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerUnregisterCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentInfo) error) *MockTrackerUnregisterCall {
+func (c *MockTrackerUnregisterCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

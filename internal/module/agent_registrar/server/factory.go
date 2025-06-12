@@ -15,8 +15,8 @@ type Factory struct {
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	rpc.RegisterAgentRegistrarServer(config.AgentServer, &server{
-		agentRegisterer:           f.AgentRegisterer,
-		registerAgentEventTracker: config.EventTracker.RegisterEvent(registerAgentEventName),
+		agentRegisterer:            f.AgentRegisterer,
+		registerAgentkEventTracker: config.EventTracker.RegisterEvent(registerAgentEventName),
 	})
 
 	return nil, nil

@@ -25,9 +25,9 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type ConnectedAgentInfo struct {
+type ConnectedAgentkInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentMeta     *entity.AgentMeta      `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
+	AgentMeta     *entity.AgentkMeta     `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
 	ConnectedAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=connected_at,proto3" json:"connected_at,omitempty"`
 	ConnectionId  int64                  `protobuf:"varint,3,opt,name=connection_id,proto3" json:"connection_id,omitempty"`
 	AgentId       int64                  `protobuf:"varint,4,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
@@ -36,20 +36,20 @@ type ConnectedAgentInfo struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ConnectedAgentInfo) Reset() {
-	*x = ConnectedAgentInfo{}
+func (x *ConnectedAgentkInfo) Reset() {
+	*x = ConnectedAgentkInfo{}
 	mi := &file_internal_module_agent_tracker_agent_tracker_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ConnectedAgentInfo) String() string {
+func (x *ConnectedAgentkInfo) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ConnectedAgentInfo) ProtoMessage() {}
+func (*ConnectedAgentkInfo) ProtoMessage() {}
 
-func (x *ConnectedAgentInfo) ProtoReflect() protoreflect.Message {
+func (x *ConnectedAgentkInfo) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_module_agent_tracker_agent_tracker_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -61,49 +61,49 @@ func (x *ConnectedAgentInfo) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ConnectedAgentInfo.ProtoReflect.Descriptor instead.
-func (*ConnectedAgentInfo) Descriptor() ([]byte, []int) {
+// Deprecated: Use ConnectedAgentkInfo.ProtoReflect.Descriptor instead.
+func (*ConnectedAgentkInfo) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_agent_tracker_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ConnectedAgentInfo) GetAgentMeta() *entity.AgentMeta {
+func (x *ConnectedAgentkInfo) GetAgentMeta() *entity.AgentkMeta {
 	if x != nil {
 		return x.AgentMeta
 	}
 	return nil
 }
 
-func (x *ConnectedAgentInfo) GetConnectedAt() *timestamppb.Timestamp {
+func (x *ConnectedAgentkInfo) GetConnectedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ConnectedAt
 	}
 	return nil
 }
 
-func (x *ConnectedAgentInfo) GetConnectionId() int64 {
+func (x *ConnectedAgentkInfo) GetConnectionId() int64 {
 	if x != nil {
 		return x.ConnectionId
 	}
 	return 0
 }
 
-func (x *ConnectedAgentInfo) GetAgentId() int64 {
+func (x *ConnectedAgentkInfo) GetAgentId() int64 {
 	if x != nil {
 		return x.AgentId
 	}
 	return 0
 }
 
-func (x *ConnectedAgentInfo) GetProjectId() int64 {
+func (x *ConnectedAgentkInfo) GetProjectId() int64 {
 	if x != nil {
 		return x.ProjectId
 	}
 	return 0
 }
 
-type DisconnectAgentInfo struct {
+type DisconnectAgentkInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentMeta     *entity.AgentMeta      `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
+	AgentMeta     *entity.AgentkMeta     `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
 	ConnectionId  int64                  `protobuf:"varint,2,opt,name=connection_id,proto3" json:"connection_id,omitempty"`
 	AgentId       int64                  `protobuf:"varint,3,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
 	ProjectId     int64                  `protobuf:"varint,4,opt,name=project_id,proto3" json:"project_id,omitempty"`
@@ -111,20 +111,20 @@ type DisconnectAgentInfo struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DisconnectAgentInfo) Reset() {
-	*x = DisconnectAgentInfo{}
+func (x *DisconnectAgentkInfo) Reset() {
+	*x = DisconnectAgentkInfo{}
 	mi := &file_internal_module_agent_tracker_agent_tracker_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DisconnectAgentInfo) String() string {
+func (x *DisconnectAgentkInfo) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DisconnectAgentInfo) ProtoMessage() {}
+func (*DisconnectAgentkInfo) ProtoMessage() {}
 
-func (x *DisconnectAgentInfo) ProtoReflect() protoreflect.Message {
+func (x *DisconnectAgentkInfo) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_module_agent_tracker_agent_tracker_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -136,33 +136,33 @@ func (x *DisconnectAgentInfo) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DisconnectAgentInfo.ProtoReflect.Descriptor instead.
-func (*DisconnectAgentInfo) Descriptor() ([]byte, []int) {
+// Deprecated: Use DisconnectAgentkInfo.ProtoReflect.Descriptor instead.
+func (*DisconnectAgentkInfo) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_tracker_agent_tracker_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *DisconnectAgentInfo) GetAgentMeta() *entity.AgentMeta {
+func (x *DisconnectAgentkInfo) GetAgentMeta() *entity.AgentkMeta {
 	if x != nil {
 		return x.AgentMeta
 	}
 	return nil
 }
 
-func (x *DisconnectAgentInfo) GetConnectionId() int64 {
+func (x *DisconnectAgentkInfo) GetConnectionId() int64 {
 	if x != nil {
 		return x.ConnectionId
 	}
 	return 0
 }
 
-func (x *DisconnectAgentInfo) GetAgentId() int64 {
+func (x *DisconnectAgentkInfo) GetAgentId() int64 {
 	if x != nil {
 		return x.AgentId
 	}
 	return 0
 }
 
-func (x *DisconnectAgentInfo) GetProjectId() int64 {
+func (x *DisconnectAgentkInfo) GetProjectId() int64 {
 	if x != nil {
 		return x.ProjectId
 	}
@@ -225,20 +225,20 @@ var File_internal_module_agent_tracker_agent_tracker_proto protoreflect.FileDesc
 
 const file_internal_module_agent_tracker_agent_tracker_proto_rawDesc = "" +
 	"\n" +
-	"1internal/module/agent_tracker/agent_tracker.proto\x12\x1agitlab.agent.agent_tracker\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"\x88\x02\n" +
-	"\x12ConnectedAgentInfo\x12F\n" +
+	"1internal/module/agent_tracker/agent_tracker.proto\x12\x1agitlab.agent.agent_tracker\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"\x8a\x02\n" +
+	"\x13ConnectedAgentkInfo\x12G\n" +
 	"\n" +
-	"agent_meta\x18\x01 \x01(\v2\x1e.gitlab.agent.entity.AgentMetaB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"agent_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentkMetaB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"agent_meta\x12H\n" +
 	"\fconnected_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02*\x00R\fconnected_at\x12$\n" +
 	"\rconnection_id\x18\x03 \x01(\x03R\rconnection_id\x12\x1a\n" +
 	"\bagent_id\x18\x04 \x01(\x03R\bagent_id\x12\x1e\n" +
 	"\n" +
 	"project_id\x18\x05 \x01(\x03R\n" +
-	"project_id\"\xb7\x01\n" +
-	"\x13DisconnectAgentInfo\x12>\n" +
+	"project_id\"\xb9\x01\n" +
+	"\x14DisconnectAgentkInfo\x12?\n" +
 	"\n" +
-	"agent_meta\x18\x01 \x01(\v2\x1e.gitlab.agent.entity.AgentMetaR\n" +
+	"agent_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentkMetaR\n" +
 	"agent_meta\x12$\n" +
 	"\rconnection_id\x18\x02 \x01(\x03R\rconnection_id\x12\x1a\n" +
 	"\bagent_id\x18\x03 \x01(\x03R\bagent_id\x12\x1e\n" +
@@ -263,16 +263,16 @@ func file_internal_module_agent_tracker_agent_tracker_proto_rawDescGZIP() []byte
 
 var file_internal_module_agent_tracker_agent_tracker_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_internal_module_agent_tracker_agent_tracker_proto_goTypes = []any{
-	(*ConnectedAgentInfo)(nil),    // 0: gitlab.agent.agent_tracker.ConnectedAgentInfo
-	(*DisconnectAgentInfo)(nil),   // 1: gitlab.agent.agent_tracker.DisconnectAgentInfo
+	(*ConnectedAgentkInfo)(nil),   // 0: gitlab.agent.agent_tracker.ConnectedAgentkInfo
+	(*DisconnectAgentkInfo)(nil),  // 1: gitlab.agent.agent_tracker.DisconnectAgentkInfo
 	(*AgentPodInfo)(nil),          // 2: gitlab.agent.agent_tracker.AgentPodInfo
-	(*entity.AgentMeta)(nil),      // 3: gitlab.agent.entity.AgentMeta
+	(*entity.AgentkMeta)(nil),     // 3: gitlab.agent.entity.AgentkMeta
 	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
 }
 var file_internal_module_agent_tracker_agent_tracker_proto_depIdxs = []int32{
-	3, // 0: gitlab.agent.agent_tracker.ConnectedAgentInfo.agent_meta:type_name -> gitlab.agent.entity.AgentMeta
-	4, // 1: gitlab.agent.agent_tracker.ConnectedAgentInfo.connected_at:type_name -> google.protobuf.Timestamp
-	3, // 2: gitlab.agent.agent_tracker.DisconnectAgentInfo.agent_meta:type_name -> gitlab.agent.entity.AgentMeta
+	3, // 0: gitlab.agent.agent_tracker.ConnectedAgentkInfo.agent_meta:type_name -> gitlab.agent.entity.AgentkMeta
+	4, // 1: gitlab.agent.agent_tracker.ConnectedAgentkInfo.connected_at:type_name -> google.protobuf.Timestamp
+	3, // 2: gitlab.agent.agent_tracker.DisconnectAgentkInfo.agent_meta:type_name -> gitlab.agent.entity.AgentkMeta
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name

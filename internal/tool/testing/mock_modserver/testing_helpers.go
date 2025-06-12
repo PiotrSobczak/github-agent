@@ -26,8 +26,8 @@ func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
 	return ctx
 }
 
-func AgentMeta() *entity.AgentMeta {
-	return &entity.AgentMeta{
+func AgentMeta() *entity.AgentkMeta {
+	return &entity.AgentkMeta{
 		Version:      "v17.1.0",
 		GitRef:       "0123456789abcdef0123456789abcdef00000000",
 		PodNamespace: "ns1",

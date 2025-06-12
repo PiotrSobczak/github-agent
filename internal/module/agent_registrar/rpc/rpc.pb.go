@@ -25,8 +25,12 @@ const (
 )
 
 type RegisterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentMeta     *entity.AgentMeta      `protobuf:"bytes,1,opt,name=agent_meta,json=agentMeta,proto3" json:"agent_meta,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Meta:
+	//
+	//	*RegisterRequest_AgentkMeta
+	//	*RegisterRequest_AgentwMeta
+	Meta          isRegisterRequest_Meta `protobuf_oneof:"meta"`
 	InstanceId    int64                  `protobuf:"varint,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -62,9 +66,27 @@ func (*RegisterRequest) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_registrar_rpc_rpc_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *RegisterRequest) GetAgentMeta() *entity.AgentMeta {
+func (x *RegisterRequest) GetMeta() isRegisterRequest_Meta {
 	if x != nil {
-		return x.AgentMeta
+		return x.Meta
+	}
+	return nil
+}
+
+func (x *RegisterRequest) GetAgentkMeta() *entity.AgentkMeta {
+	if x != nil {
+		if x, ok := x.Meta.(*RegisterRequest_AgentkMeta); ok {
+			return x.AgentkMeta
+		}
+	}
+	return nil
+}
+
+func (x *RegisterRequest) GetAgentwMeta() *entity.AgentwMeta {
+	if x != nil {
+		if x, ok := x.Meta.(*RegisterRequest_AgentwMeta); ok {
+			return x.AgentwMeta
+		}
 	}
 	return nil
 }
@@ -75,6 +97,22 @@ func (x *RegisterRequest) GetInstanceId() int64 {
 	}
 	return 0
 }
+
+type isRegisterRequest_Meta interface {
+	isRegisterRequest_Meta()
+}
+
+type RegisterRequest_AgentkMeta struct {
+	AgentkMeta *entity.AgentkMeta `protobuf:"bytes,1,opt,name=agentk_meta,json=agentkMeta,proto3,oneof"`
+}
+
+type RegisterRequest_AgentwMeta struct {
+	AgentwMeta *entity.AgentwMeta `protobuf:"bytes,3,opt,name=agentw_meta,json=agentwMeta,proto3,oneof"`
+}
+
+func (*RegisterRequest_AgentkMeta) isRegisterRequest_Meta() {}
+
+func (*RegisterRequest_AgentwMeta) isRegisterRequest_Meta() {}
 
 type RegisterResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -113,9 +151,13 @@ func (*RegisterResponse) Descriptor() ([]byte, []int) {
 }
 
 type UnregisterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentMeta     *entity.AgentMeta      `protobuf:"bytes,1,opt,name=agent_meta,json=agentMeta,proto3" json:"agent_meta,omitempty"`
-	InstanceId    int64                  `protobuf:"varint,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Meta:
+	//
+	//	*UnregisterRequest_AgentkMeta
+	//	*UnregisterRequest_AgentwMeta
+	Meta          isUnregisterRequest_Meta `protobuf_oneof:"meta"`
+	InstanceId    int64                    `protobuf:"varint,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -150,9 +192,27 @@ func (*UnregisterRequest) Descriptor() ([]byte, []int) {
 	return file_internal_module_agent_registrar_rpc_rpc_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *UnregisterRequest) GetAgentMeta() *entity.AgentMeta {
+func (x *UnregisterRequest) GetMeta() isUnregisterRequest_Meta {
 	if x != nil {
-		return x.AgentMeta
+		return x.Meta
+	}
+	return nil
+}
+
+func (x *UnregisterRequest) GetAgentkMeta() *entity.AgentkMeta {
+	if x != nil {
+		if x, ok := x.Meta.(*UnregisterRequest_AgentkMeta); ok {
+			return x.AgentkMeta
+		}
+	}
+	return nil
+}
+
+func (x *UnregisterRequest) GetAgentwMeta() *entity.AgentwMeta {
+	if x != nil {
+		if x, ok := x.Meta.(*UnregisterRequest_AgentwMeta); ok {
+			return x.AgentwMeta
+		}
 	}
 	return nil
 }
@@ -163,6 +223,22 @@ func (x *UnregisterRequest) GetInstanceId() int64 {
 	}
 	return 0
 }
+
+type isUnregisterRequest_Meta interface {
+	isUnregisterRequest_Meta()
+}
+
+type UnregisterRequest_AgentkMeta struct {
+	AgentkMeta *entity.AgentkMeta `protobuf:"bytes,1,opt,name=agentk_meta,json=agentkMeta,proto3,oneof"`
+}
+
+type UnregisterRequest_AgentwMeta struct {
+	AgentwMeta *entity.AgentwMeta `protobuf:"bytes,3,opt,name=agentw_meta,json=agentwMeta,proto3,oneof"`
+}
+
+func (*UnregisterRequest_AgentkMeta) isUnregisterRequest_Meta() {}
+
+func (*UnregisterRequest_AgentwMeta) isUnregisterRequest_Meta() {}
 
 type UnregisterResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -204,18 +280,24 @@ var File_internal_module_agent_registrar_rpc_rpc_proto protoreflect.FileDescript
 
 const file_internal_module_agent_registrar_rpc_rpc_proto_rawDesc = "" +
 	"\n" +
-	"-internal/module/agent_registrar/rpc/rpc.proto\x12 gitlab.agent.agent_registrar.rpc\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"y\n" +
-	"\x0fRegisterRequest\x12E\n" +
-	"\n" +
-	"agent_meta\x18\x01 \x01(\v2\x1e.gitlab.agent.entity.AgentMetaB\x06\xbaH\x03\xc8\x01\x01R\tagentMeta\x12\x1f\n" +
+	"-internal/module/agent_registrar/rpc/rpc.proto\x12 gitlab.agent.agent_registrar.rpc\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"\xc9\x01\n" +
+	"\x0fRegisterRequest\x12B\n" +
+	"\vagentk_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentkMetaH\x00R\n" +
+	"agentkMeta\x12B\n" +
+	"\vagentw_meta\x18\x03 \x01(\v2\x1f.gitlab.agent.entity.AgentwMetaH\x00R\n" +
+	"agentwMeta\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\x03R\n" +
-	"instanceId\"\x12\n" +
-	"\x10RegisterResponse\"{\n" +
-	"\x11UnregisterRequest\x12E\n" +
-	"\n" +
-	"agent_meta\x18\x01 \x01(\v2\x1e.gitlab.agent.entity.AgentMetaB\x06\xbaH\x03\xc8\x01\x01R\tagentMeta\x12\x1f\n" +
+	"instanceIdB\r\n" +
+	"\x04meta\x12\x05\xbaH\x02\b\x01\"\x12\n" +
+	"\x10RegisterResponse\"\xcb\x01\n" +
+	"\x11UnregisterRequest\x12B\n" +
+	"\vagentk_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentkMetaH\x00R\n" +
+	"agentkMeta\x12B\n" +
+	"\vagentw_meta\x18\x03 \x01(\v2\x1f.gitlab.agent.entity.AgentwMetaH\x00R\n" +
+	"agentwMeta\x12\x1f\n" +
 	"\vinstance_id\x18\x02 \x01(\x03R\n" +
-	"instanceId\"\x14\n" +
+	"instanceIdB\r\n" +
+	"\x04meta\x12\x05\xbaH\x02\b\x01\"\x14\n" +
 	"\x12UnregisterResponse2\x86\x02\n" +
 	"\x0eAgentRegistrar\x12v\n" +
 	"\bRegister\x121.gitlab.agent.agent_registrar.rpc.RegisterRequest\x1a2.gitlab.agent.agent_registrar.rpc.RegisterResponse\"\x03\x90\x02\x02\x12|\n" +
@@ -240,26 +322,37 @@ var file_internal_module_agent_registrar_rpc_rpc_proto_goTypes = []any{
 	(*RegisterResponse)(nil),   // 1: gitlab.agent.agent_registrar.rpc.RegisterResponse
 	(*UnregisterRequest)(nil),  // 2: gitlab.agent.agent_registrar.rpc.UnregisterRequest
 	(*UnregisterResponse)(nil), // 3: gitlab.agent.agent_registrar.rpc.UnregisterResponse
-	(*entity.AgentMeta)(nil),   // 4: gitlab.agent.entity.AgentMeta
+	(*entity.AgentkMeta)(nil),  // 4: gitlab.agent.entity.AgentkMeta
+	(*entity.AgentwMeta)(nil),  // 5: gitlab.agent.entity.AgentwMeta
 }
 var file_internal_module_agent_registrar_rpc_rpc_proto_depIdxs = []int32{
-	4, // 0: gitlab.agent.agent_registrar.rpc.RegisterRequest.agent_meta:type_name -> gitlab.agent.entity.AgentMeta
-	4, // 1: gitlab.agent.agent_registrar.rpc.UnregisterRequest.agent_meta:type_name -> gitlab.agent.entity.AgentMeta
-	0, // 2: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Register:input_type -> gitlab.agent.agent_registrar.rpc.RegisterRequest
-	2, // 3: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Unregister:input_type -> gitlab.agent.agent_registrar.rpc.UnregisterRequest
-	1, // 4: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Register:output_type -> gitlab.agent.agent_registrar.rpc.RegisterResponse
-	3, // 5: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Unregister:output_type -> gitlab.agent.agent_registrar.rpc.UnregisterResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 0: gitlab.agent.agent_registrar.rpc.RegisterRequest.agentk_meta:type_name -> gitlab.agent.entity.AgentkMeta
+	5, // 1: gitlab.agent.agent_registrar.rpc.RegisterRequest.agentw_meta:type_name -> gitlab.agent.entity.AgentwMeta
+	4, // 2: gitlab.agent.agent_registrar.rpc.UnregisterRequest.agentk_meta:type_name -> gitlab.agent.entity.AgentkMeta
+	5, // 3: gitlab.agent.agent_registrar.rpc.UnregisterRequest.agentw_meta:type_name -> gitlab.agent.entity.AgentwMeta
+	0, // 4: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Register:input_type -> gitlab.agent.agent_registrar.rpc.RegisterRequest
+	2, // 5: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Unregister:input_type -> gitlab.agent.agent_registrar.rpc.UnregisterRequest
+	1, // 6: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Register:output_type -> gitlab.agent.agent_registrar.rpc.RegisterResponse
+	3, // 7: gitlab.agent.agent_registrar.rpc.AgentRegistrar.Unregister:output_type -> gitlab.agent.agent_registrar.rpc.UnregisterResponse
+	6, // [6:8] is the sub-list for method output_type
+	4, // [4:6] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_internal_module_agent_registrar_rpc_rpc_proto_init() }
 func file_internal_module_agent_registrar_rpc_rpc_proto_init() {
 	if File_internal_module_agent_registrar_rpc_rpc_proto != nil {
 		return
+	}
+	file_internal_module_agent_registrar_rpc_rpc_proto_msgTypes[0].OneofWrappers = []any{
+		(*RegisterRequest_AgentkMeta)(nil),
+		(*RegisterRequest_AgentwMeta)(nil),
+	}
+	file_internal_module_agent_registrar_rpc_rpc_proto_msgTypes[2].OneofWrappers = []any{
+		(*UnregisterRequest_AgentkMeta)(nil),
+		(*UnregisterRequest_AgentwMeta)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -28,7 +28,6 @@ go_library(
         "//internal/module/modshared",
         "//internal/tool/grpctool",
         "//internal/tool/httpz",
-        "//pkg/entity",
         "@build_buf_go_protovalidate//:protovalidate",
         "@org_golang_google_grpc//:grpc",
     ],
