@@ -5,7 +5,6 @@ go_library(
     testonly = True,
     srcs = [
         "agent_configuration.go",
-        "configuration_watcher.go",
         "doc.go",
         "gitlab_access.go",
         "grpc.go",

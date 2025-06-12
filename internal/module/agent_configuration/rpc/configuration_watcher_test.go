@@ -20,10 +20,6 @@ const (
 	revision2 = "rev123412341"
 )
 
-var (
-	_ rpc.ConfigurationWatcherInterface = &rpc.ConfigurationWatcher{}
-)
-
 func TestConfigurationWatcher(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

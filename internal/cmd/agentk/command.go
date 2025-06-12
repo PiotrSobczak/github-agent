@@ -391,10 +391,10 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunner {
-	return &moduleRunner{
-		log: o.Log,
-		configurationWatcher: &agent_configuration_rpc.ConfigurationWatcher{
+func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *agent.ModuleRunner[agent_configuration_rpc.ConfigurationData, *agentcfg.AgentConfiguration] {
+	return &agent.ModuleRunner[agent_configuration_rpc.ConfigurationData, *agentcfg.AgentConfiguration]{
+		Log: o.Log,
+		Watcher: &agent_configuration_rpc.ConfigurationWatcher{
 			Log:    o.Log,
 			Client: agent_configuration_rpc.NewAgentConfigurationClient(kasConn),
 			PollConfig: retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
@@ -415,6 +415,9 @@ func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *moduleRunne
 				}
 				return o.GitLabExternalURL.Set(*u)
 			},
+		},
+		Data2Config: func(data agent_configuration_rpc.ConfigurationData) (*agentcfg.AgentConfiguration, []any) {
+			return data.Config, []any{logz.CommitID(data.CommitID)}
 		},
 	}
 }

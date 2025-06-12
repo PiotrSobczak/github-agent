@@ -1,4 +1,4 @@
-package agentk
+package agent
 
 import (
 	"context"
@@ -8,70 +8,59 @@ import (
 	"github.com/ash2k/stager"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_cmd_agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 	"golang.org/x/sync/errgroup"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
-const (
-	revision1 = "rev12341234_1"
-	revision2 = "rev12341234_2"
-)
-
 func TestConfigurationIsApplied(t *testing.T) {
-	cfg1 := &agentcfg.AgentConfiguration{}
-	cfg2 := &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			Logging: &agentcfg.LoggingCF{
-				Level: agentcfg.LogLevelEnum_info,
-			},
-		},
-	}
+	var cfg1 int64 = 1
+	var cfg2 int64 = 2
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	ctrl := gomock.NewController(t)
-	watcher := mock_rpc.NewMockConfigurationWatcherInterface(ctrl)
-	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
+	watcher := mock_cmd_agent.NewMockConfigurationWatcher[int64](ctrl)
+	m := mock_modagent.NewMockModule[int32](ctrl)
 	ctx1, cancel1 := context.WithCancel(context.Background())
 	defer cancel1()
 	ctx2, cancel2 := context.WithCancel(context.Background())
 	defer cancel2()
 	m.EXPECT().
 		Run(gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
+		Do(func(ctx context.Context, cfg <-chan int32) error {
 			c := <-cfg
 			cancel1()
-			matcher.AssertProtoEqual(t, c, cfg1)
+			assert.EqualValues(t, cfg1, c)
 			c = <-cfg
 			cancel2()
-			matcher.AssertProtoEqual(t, c, cfg2)
+			assert.EqualValues(t, cfg2, c)
 			<-ctx.Done()
 			return nil
 		})
 	gomock.InOrder(
 		watcher.EXPECT().
 			Watch(gomock.Any(), gomock.Any()).
-			Do(func(ctx context.Context, callback rpc.ConfigurationCallback) {
-				callback(ctx, rpc.ConfigurationData{CommitID: revision1, Config: cfg1})
+			Do(func(ctx context.Context, callback func(context.Context, int64)) {
+				callback(ctx, cfg1)
 				<-ctx1.Done()
-				callback(ctx, rpc.ConfigurationData{CommitID: revision2, Config: cfg2})
+				callback(ctx, cfg2)
 				<-ctx2.Done()
 				cancel()
 			}),
 		m.EXPECT().
-			DefaultAndValidateConfiguration(cfg1),
+			DefaultAndValidateConfiguration(int32(cfg1)),
 		m.EXPECT().
-			DefaultAndValidateConfiguration(cfg2),
+			DefaultAndValidateConfiguration(int32(cfg2)),
 	)
-	a := moduleRunner{
-		log:                  testlogger.New(t),
-		configurationWatcher: watcher,
+	a := ModuleRunner[int64, int32]{
+		Log:     testlogger.New(t),
+		Watcher: watcher,
+		Data2Config: func(data int64) (int32, []any) {
+			return int32(data), nil
+		},
 	}
 	stages := a.RegisterModules(m)
 	g, ctx := errgroup.WithContext(ctx)
@@ -86,48 +75,45 @@ func TestConfigurationIsApplied(t *testing.T) {
 }
 
 func TestConfigurationIsSquashed(t *testing.T) {
-	cfg1 := &agentcfg.AgentConfiguration{}
-	cfg2 := &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			Logging: &agentcfg.LoggingCF{
-				Level: agentcfg.LogLevelEnum_info,
-			},
-		},
-	}
+	var cfg1 int64 = 1
+	var cfg2 int64 = 2
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	ctrl := gomock.NewController(t)
-	watcher := mock_rpc.NewMockConfigurationWatcherInterface(ctrl)
-	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
+	watcher := mock_cmd_agent.NewMockConfigurationWatcher[int64](ctrl)
+	m := mock_modagent.NewMockModule[int32](ctrl)
 	ctx1, cancel1 := context.WithCancel(context.Background())
 	defer cancel1()
 	m.EXPECT().
 		Run(gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
+		Do(func(ctx context.Context, cfg <-chan int32) error {
 			<-ctx1.Done()
 			c := <-cfg
 			cancel()
-			matcher.AssertProtoEqual(t, c, cfg2)
+			assert.EqualValues(t, cfg2, c)
 			<-ctx.Done()
 			return nil
 		})
 	gomock.InOrder(
 		watcher.EXPECT().
 			Watch(gomock.Any(), gomock.Any()).
-			Do(func(ctx context.Context, callback rpc.ConfigurationCallback) {
-				callback(ctx, rpc.ConfigurationData{CommitID: revision1, Config: cfg1})
-				callback(ctx, rpc.ConfigurationData{CommitID: revision2, Config: cfg2})
+			Do(func(ctx context.Context, callback func(context.Context, int64)) {
+				callback(ctx, cfg1)
+				callback(ctx, cfg2)
 				cancel1()
 				<-ctx.Done()
 			}),
 		m.EXPECT().
-			DefaultAndValidateConfiguration(cfg1),
+			DefaultAndValidateConfiguration(int32(cfg1)),
 		m.EXPECT().
-			DefaultAndValidateConfiguration(cfg2),
+			DefaultAndValidateConfiguration(int32(cfg2)),
 	)
-	a := moduleRunner{
-		log:                  testlogger.New(t),
-		configurationWatcher: watcher,
+	a := ModuleRunner[int64, int32]{
+		Log:     testlogger.New(t),
+		Watcher: watcher,
+		Data2Config: func(data int64) (int32, []any) {
+			return int32(data), nil
+		},
 	}
 	stages := a.RegisterModules(m)
 	g, ctx := errgroup.WithContext(ctx)
@@ -144,18 +130,14 @@ func TestConfigurationIsSquashed(t *testing.T) {
 func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
 	// NOTE: we cannot use the module runner to test this behavior, because the panic happens in a goroutine that we cannot recover from or assert.
 	ctrl := gomock.NewController(t)
-	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
-	m.EXPECT().
-		Run(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
-			return nil
-		})
+	m := mock_modagent.NewMockModule[int32](ctrl)
+	m.EXPECT().Run(gomock.Any(), gomock.Any())
 	m.EXPECT().Name().Return("test-module")
 
-	a := moduleHolder{
+	a := moduleHolder[int32]{
 		module:      m,
-		cfg2pipe:    make(chan *agentcfg.AgentConfiguration),
-		pipe2module: make(chan *agentcfg.AgentConfiguration),
+		cfg2pipe:    make(chan int32),
+		pipe2module: make(chan int32),
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -167,18 +149,18 @@ func TestModule_ModuleTerminatesWithoutStop(t *testing.T) {
 
 func TestModule_ModuleTerminatesDueToConfigChannelClosed(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	m := mock_modagent.NewMockModule[*agentcfg.AgentConfiguration](ctrl)
+	m := mock_modagent.NewMockModule[int32](ctrl)
 	m.EXPECT().
 		Run(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctxm context.Context, cfgm <-chan *agentcfg.AgentConfiguration) error {
+		DoAndReturn(func(ctxm context.Context, cfgm <-chan int32) error {
 			<-cfgm // wait for config channel, not for context
 			return nil
 		})
 	m.EXPECT().Name().Return("test-module").AnyTimes()
-	a := moduleHolder{
+	a := moduleHolder[int32]{
 		module:      m,
-		cfg2pipe:    make(chan *agentcfg.AgentConfiguration),
-		pipe2module: make(chan *agentcfg.AgentConfiguration),
+		cfg2pipe:    make(chan int32),
+		pipe2module: make(chan int32),
 	}
 
 	ctxPipe, cancelPipe := context.WithCancel(context.Background())
