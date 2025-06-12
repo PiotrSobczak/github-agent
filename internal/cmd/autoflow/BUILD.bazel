@@ -1,0 +1,13 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "autoflow",
+    srcs = ["command.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/autoflow",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/cmd/autoflow/commands/run-local",
+        "//internal/tool/logz",
+        "@com_github_spf13_cobra//:cobra",
+    ],
+)

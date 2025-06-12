@@ -6,8 +6,8 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/autoflow",
     visibility = ["//visibility:private"],
     deps = [
-        "//cmd/autoflow/autoflowapp",
         "//internal/cmd",
+        "//internal/cmd/autoflow",
     ],
 )
 
