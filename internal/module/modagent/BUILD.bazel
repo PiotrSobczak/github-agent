@@ -10,6 +10,7 @@ go_library(
         "//internal/cmd/agentk:__subpackages__",
         "//internal/module/agent_configuration/agent:__subpackages__",
         "//internal/module/agent_registrar/agent:__subpackages__",
+        "//internal/module/agent_registrar/agentk:__subpackages__",
         "//internal/module/agentk2kas_tunnel/agent:__subpackages__",
         "//internal/module/agentk2kas_tunnel/test:__subpackages__",
         "//internal/module/flux/agent:__subpackages__",
