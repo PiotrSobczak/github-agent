@@ -16,7 +16,7 @@ multirun(
         "//internal/module/agent_registrar/rpc:extract_generated",
         "//internal/module/agent_tracker/rpc:extract_generated",
         "//internal/module/agent_tracker:extract_generated",
-        "//internal/module/agentk2kas_tunnel/router:extract_generated",
+        "//internal/module/agent2kas_tunnel/router:extract_generated",
         "//internal/module/autoflow/engine:extract_generated",
         "//internal/module/autoflow/rpc:extract_generated",
         "//internal/module/configuration_project/rpc:extract_generated",

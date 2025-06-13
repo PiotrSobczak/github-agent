@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
-	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
+	agent2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -73,6 +73,6 @@ func (w *routingMetadataWrapper) NewStream(ctx context.Context, desc *grpc.Strea
 
 func (w *routingMetadataWrapper) setRoutingMetadata(ctx context.Context) context.Context {
 	md, _ := metadata.FromOutgoingContext(ctx)
-	md = agentk2kas_tunnel_router.SetRoutingMetadata(md, w.agentKey)
+	md = agent2kas_tunnel_router.SetRoutingMetadata(md, w.agentKey)
 	return metadata.NewOutgoingContext(ctx, md)
 }

@@ -11,15 +11,15 @@ import (
 	"github.com/ash2k/stager"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
-	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/server"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router"
+	agent2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agentk2kas_router"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
@@ -56,7 +56,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 
-	rb := mock_agentk2kas_router.NewMockRegistrationBuilder(ctrl)
+	rb := mock_agent2kas_router.NewMockRegistrationBuilder(ctrl)
 	rb.EXPECT().
 		Register(gomock.Any(), gomock.Any()).
 		AnyTimes() // may be 0 if incoming connections arrive before tunnel connections
@@ -66,7 +66,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	rb.EXPECT().
 		Do(gomock.Any()).
 		AnyTimes()
-	tunnelTracker := mock_agentk2kas_router.NewMockTracker(ctrl)
+	tunnelTracker := mock_agent2kas_router.NewMockTracker(ctrl)
 	tunnelTracker.EXPECT().
 		RegistrationBuilder().
 		Return(rb)
@@ -84,7 +84,7 @@ func serverConstructComponents(ctx context.Context, t *testing.T) (func(context.
 	internalServerConn, err := serverConstructInternalServerConn(t, internalListener.DialContext)
 	require.NoError(t, err)
 
-	serverFactory := agentk2kas_tunnel_server.Factory{
+	serverFactory := agent2kas_tunnel_server.Factory{
 		TunnelHandler: tunnelRegistry,
 	}
 

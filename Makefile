@@ -87,7 +87,7 @@ internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate 
 	PATH="${PATH}:$(shell pwd)/build" go generate -x -v \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agent" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/kas" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow_codec_server/server" \
@@ -99,7 +99,7 @@ internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate 
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_registrar" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_tracker" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agentk2kas_router" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent2kas_router" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_cache" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_cmd_agent" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_event_tracker" \

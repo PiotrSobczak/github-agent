@@ -10,7 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agentk2kas_router"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent2kas_router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tunnel_rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
@@ -27,7 +27,7 @@ var (
 
 func TestConnectAllowsValidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	h := mock_agentk2kas_router.NewMockHandler(ctrl)
+	h := mock_agent2kas_router.NewMockHandler(ctrl)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
@@ -58,7 +58,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 
 func TestConnectRejectsInvalidToken(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	h := mock_agentk2kas_router.NewMockHandler(ctrl)
+	h := mock_agent2kas_router.NewMockHandler(ctrl)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 1)
 	mockRPCAPI.EXPECT().
 		Log().
@@ -84,7 +84,7 @@ func TestConnectRejectsInvalidToken(t *testing.T) {
 
 func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	h := mock_agentk2kas_router.NewMockHandler(ctrl)
+	h := mock_agent2kas_router.NewMockHandler(ctrl)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPIWithMockPoller(ctrl, 2)
 	mockRPCAPI.EXPECT().
 		Log().

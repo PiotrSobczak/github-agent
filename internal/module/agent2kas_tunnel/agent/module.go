@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunclient"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
@@ -22,5 +22,5 @@ func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfigura
 }
 
 func (m *module) Name() string {
-	return agentk2kas_tunnel.ModuleName
+	return agent2kas_tunnel.ModuleName
 }
