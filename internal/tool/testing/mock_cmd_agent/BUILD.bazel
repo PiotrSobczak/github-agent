@@ -2,6 +2,7 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "mock_cmd_agent",
+    testonly = True,
     srcs = [
         "agent.go",
         "doc.go",

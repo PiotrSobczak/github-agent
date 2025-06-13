@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "agentwcfg.proto",
+    with_md_docs = True,
+)
+
+go_library(
+    name = "agentwcfg",
+    srcs = ["agentwcfg.pb.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentwcfg",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+    ],
+)
+
+go_custom_test(
+    name = "agentwcfg_test",
+    srcs = ["validation_test.go"],
+    embed = [":agentwcfg"],
+    deps = ["//internal/tool/testing/testhelpers"],
+)
