@@ -2,17 +2,14 @@ package agent
 
 import (
 	"context"
-	"math/rand/v2"
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_registrar"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
-	"k8s.io/client-go/kubernetes/fake"
 )
 
 func TestModule_Run(t *testing.T) {
@@ -31,13 +28,16 @@ func TestModule_Run(t *testing.T) {
 		client.EXPECT().Unregister(gomock.Any(), gomock.Any()),
 	)
 
-	m := &module{
-		Log:         testlogger.New(t),
-		AgentMeta:   &entity.AgentkMeta{KubernetesVersion: &entity.KubernetesVersion{}},
-		InstanceID:  rand.Int64(),
-		PollConfig:  testhelpers.NewPollConfig(0),
-		Client:      client,
-		KubeVersion: fake.NewSimpleClientset().Discovery(),
+	m := &Module[int32]{
+		Log:        testlogger.New(t),
+		PollConfig: testhelpers.NewPollConfig(0),
+		Client:     client,
+		RegisterRequest: func() *rpc.RegisterRequest {
+			return &rpc.RegisterRequest{}
+		},
+		UnregisterRequest: func() *rpc.UnregisterRequest {
+			return &rpc.UnregisterRequest{}
+		},
 	}
 	_ = m.Run(ctx, nil)
 }

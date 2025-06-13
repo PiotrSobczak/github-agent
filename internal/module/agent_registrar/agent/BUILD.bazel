@@ -12,14 +12,9 @@ go_library(
     deps = [
         "//internal/module/agent_registrar",
         "//internal/module/agent_registrar/rpc",
-        "//internal/module/modagentk",
         "//internal/tool/grpctool",
         "//internal/tool/logz",
         "//internal/tool/retry",
-        "//pkg/agentcfg",
-        "//pkg/entity",
-        "@io_k8s_client_go//discovery",
-        "@org_golang_google_protobuf//proto",
     ],
 )
 
@@ -32,8 +27,6 @@ go_custom_test(
         "//internal/tool/testing/mock_agent_registrar",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",
-        "//pkg/entity",
-        "@io_k8s_client_go//kubernetes/fake",
         "@org_golang_google_grpc//:grpc",
         "@org_uber_go_mock//gomock",
     ],
