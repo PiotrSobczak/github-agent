@@ -17,7 +17,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"google.golang.org/grpc"
 )
 
@@ -28,7 +27,6 @@ type Config struct {
 	Log *slog.Logger
 	// InstanceID can be used to distinguish agent processes from each other.
 	InstanceID int64
-	AgentMeta  *entity.AgentMeta
 	API        API
 	// KASConn is the gRPC connection to gitlab-kas.
 	// Modules that use this field must use modshared.ModuleStartAfterServers start phase.

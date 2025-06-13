@@ -29,7 +29,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/wstunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	noop2 "go.opentelemetry.io/otel/metric/noop"
@@ -54,9 +53,8 @@ const (
 	DefaultObservabilityListenNetwork                       = "tcp"
 	DefaultObservabilityListenAddress                       = ":8080"
 
-	envVarGRPCLogLevel    = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
-	envVarLogLevel        = "LOG_LEVEL"
-	envVarTelemetryPrefix = "GITLAB_AGENT_TELEMETRY_"
+	envVarGRPCLogLevel = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
+	envVarLogLevel     = "LOG_LEVEL"
 )
 
 type ObsTools struct {
@@ -76,7 +74,6 @@ type Options struct {
 	GRPCHandler       slog.Handler
 	GRPCLogLevel      *slog.LevelVar
 	Validator         protovalidate.Validator
-	AgentMeta         *entity.AgentMeta
 	AgentKey          *syncz.ValueHolder[api.AgentKey]
 	GitLabExternalURL *syncz.ValueHolder[url.URL]
 
@@ -95,7 +92,7 @@ type Options struct {
 	AgentToken api.AgentToken
 }
 
-func (o *Options) ConstructKASConnection(ot *ObsTools) (*grpc.ClientConn, error) {
+func (o *Options) ConstructKASConnection(ot *ObsTools, userAgent string) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.ClientConfigWithCACert(o.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -110,7 +107,6 @@ func (o *Options) ConstructKASConnection(ot *ObsTools) (*grpc.ClientConn, error)
 	if err != nil {
 		return nil, err
 	}
-	userAgent := o.AgentNameVersion()
 	opts := []grpc.DialOption{
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(
 			otelgrpc.WithTracerProvider(ot.TP),
@@ -264,11 +260,6 @@ func (o *Options) ConstructObservabilityTools() (*ObsTools, func() error, error)
 	return ot, stop, nil
 }
 
-// AgentNameVersion return a string to use as User-Agent or Server HTTP header.
-func (o *Options) AgentNameVersion() string {
-	return fmt.Sprintf("%s/%s/%s", AgentName, o.AgentMeta.Version, o.AgentMeta.GitRef)
-}
-
 func (o *Options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
 	l := os.Getenv(envVar)
 	if l == "" {
@@ -329,8 +320,6 @@ func (o *Options) Complete(envVarAgentToken string) error {
 		return fmt.Errorf("agent token not set. Please set either token file or %s environment variable", envVarAgentToken)
 	}
 
-	collectExtraTelemetryData(os.Environ(), o.AgentMeta.ExtraTelemetryData)
-
 	return nil
 }
 
@@ -342,20 +331,6 @@ func (o *Options) NewRPCAPIFactory() modshared.RPCAPIFactory {
 				Logger:    o.Log.With(logz.TraceIDFromContext(ctx), logz.GRPCService(service), logz.GRPCMethod(method)),
 				StreamCtx: ctx,
 			},
-		}
-	}
-}
-
-func collectExtraTelemetryData(environ []string, out map[string]string) {
-	for _, env := range environ {
-		key, value, found := strings.Cut(env, "=")
-		if !found {
-			continue
-		}
-		if telemetryKey, found := strings.CutPrefix(key, envVarTelemetryPrefix); found {
-			if telemetryKey != "" {
-				out[telemetryKey] = value
-			}
 		}
 	}
 }

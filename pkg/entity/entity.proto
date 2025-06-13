@@ -8,8 +8,8 @@ option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/
 
 import "buf/validate/validate.proto";
 
-// AgentMeta contains information about agentk.
-message AgentMeta {
+// AgentkMeta contains information about agentk.
+message AgentkMeta {
   // Version of the binary.
   string version = 1 [json_name = "version", (buf.validate.field).string = {max_bytes: 50}];
   // Short commit sha of the binary. (deprecated in favor of git_ref)
@@ -22,8 +22,31 @@ message AgentMeta {
   KubernetesVersion kubernetes_version = 5 [json_name = "kubernetes_version"];
   // Git Reference of the binary. SHA, tag, or empty.
   string git_ref = 6 [json_name = "git_ref", (buf.validate.field).string = {max_bytes: 255}];
-  // Extra telemetry data to report to GitLab
+  // Extra telemetry data to report to GitLab.
   map<string, string> extra_telemetry_data = 7 [
+    json_name = "extra_telemetry_data",
+    (buf.validate.field).map.max_pairs = 8,
+    (buf.validate.field).map.keys = {
+      string: {
+        min_len: 3
+        max_len: 64
+      }
+    },
+    (buf.validate.field).map.values = {
+      string: {
+        max_len: 255
+      }
+    }
+  ];
+}
+
+message AgentwMeta {
+  // Version of the binary.
+  string version = 1 [json_name = "version", (buf.validate.field).string = {max_bytes: 50}];
+  // Git Reference of the binary. SHA, tag, or empty.
+  string git_ref = 2 [json_name = "git_ref", (buf.validate.field).string = {max_bytes: 255}];
+  // Extra telemetry data to report to GitLab.
+  map<string, string> extra_telemetry_data = 3 [
     json_name = "extra_telemetry_data",
     (buf.validate.field).map.max_pairs = 8,
     (buf.validate.field).map.keys = {

@@ -10,9 +10,14 @@ import "pkg/entity/entity.proto";
 import "buf/validate/validate.proto";
 
 message RegisterRequest {
-  entity.AgentMeta agent_meta = 1 [(buf.validate.field).required = true];
-  // Uniquely identifies a particular agentk Pod.
-  // Randomly generated when agentk Pod starts up.
+  oneof meta {
+    option (buf.validate.oneof).required = true;
+
+    entity.AgentkMeta agentk_meta = 1;
+    entity.AgentwMeta agentw_meta = 3;
+  }
+  // Uniquely identifies a particular agent process.
+  // Randomly generated when agent process starts up.
   int64 instance_id = 2;
 }
 
@@ -20,9 +25,15 @@ message RegisterResponse {
 }
 
 message UnregisterRequest {
-  entity.AgentMeta agent_meta = 1 [(buf.validate.field).required = true];
-  // Uniquely identifies a particular agentk Pod.
-  // Randomly generated when agentk Pod starts up.
+  oneof meta {
+    option (buf.validate.oneof).required = true;
+
+    entity.AgentkMeta agentk_meta = 1;
+    entity.AgentwMeta agentw_meta = 3;
+  }
+
+  // Uniquely identifies a particular agent process.
+  // Randomly generated when agent process starts up.
   int64 instance_id = 2;
 }
 

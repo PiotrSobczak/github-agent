@@ -78,6 +78,7 @@ const (
 type options struct {
 	agent.Options
 
+	agentMeta          *entity.AgentkMeta
 	configFlags        *genericclioptions.ConfigFlags
 	serviceAccountName string
 
@@ -104,19 +105,19 @@ type options struct {
 func newOptions() *options {
 	return &options{
 		Options: agent.Options{
-			AgentMeta: &entity.AgentMeta{
-				Version:            cmd.Version,
-				CommitId:           cmd.GitRef, // For backwards compatibility.
-				PodNamespace:       os.Getenv(envVarPodNamespace),
-				PodName:            os.Getenv(envVarPodName),
-				KubernetesVersion:  &entity.KubernetesVersion{},
-				GitRef:             cmd.GitRef,
-				ExtraTelemetryData: make(map[string]string),
-			},
 			AgentKey:                   syncz.NewValueHolder[api.AgentKey](),
 			GitLabExternalURL:          syncz.NewValueHolder[url.URL](),
 			ObservabilityListenNetwork: agent.DefaultObservabilityListenNetwork,
 			ObservabilityListenAddress: agent.DefaultObservabilityListenAddress,
+		},
+		agentMeta: &entity.AgentkMeta{
+			Version:            cmd.Version,
+			CommitId:           cmd.GitRef, // For backwards compatibility.
+			PodNamespace:       os.Getenv(envVarPodNamespace),
+			PodName:            os.Getenv(envVarPodName),
+			KubernetesVersion:  &entity.KubernetesVersion{},
+			GitRef:             cmd.GitRef,
+			ExtraTelemetryData: agent.CollectExtraTelemetryData(os.Environ()),
 		},
 		configFlags:             genericclioptions.NewConfigFlags(true),
 		serviceAccountName:      os.Getenv(envVarServiceAccountName),
@@ -127,7 +128,7 @@ func newOptions() *options {
 }
 
 func (o *options) validate() error {
-	err := o.Validator.Validate(o.AgentMeta) // validate the constraints in the proto
+	err := o.Validator.Validate(o.agentMeta) // validate the constraints in the proto
 	if err != nil {
 		return fmt.Errorf("invalid agent metadata. Make sure to set %s and %s environment variables correctly: %w",
 			envVarPodNamespace, envVarPodName, err)
@@ -165,7 +166,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 
 	// Construct leader runner
 	lr := agent.NewLeaderRunner[*agentcfg.AgentConfiguration](&leaseLeaderElector{
-		namespace: o.AgentMeta.PodNamespace,
+		namespace: o.agentMeta.PodNamespace,
 		name: func(ctx context.Context) (string, error) {
 			agentKey, err := o.AgentKey.Get(ctx)
 			if err != nil {
@@ -176,7 +177,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			// with same agent id have the same lock name but with different id have different lock name.
 			return fmt.Sprintf("agent-%d-lock", agentKey.ID), nil
 		},
-		identity:           o.AgentMeta.PodName,
+		identity:           o.agentMeta.PodName,
 		coordinationClient: kubeClient.CoordinationV1(),
 		eventRecorder:      eventRecorder,
 	})
@@ -214,7 +215,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			modshared.APIToErrReporter(sharedAPI),
 			rpcAPIFactory,
 			o.Validator,
-			o.AgentNameVersion(),
+			o.agentNameVersion(),
 			o.privateAPIListenNetwork, o.privateAPIListenAddress,
 			o.privateAPICertFile, o.privateAPIKeyFile, o.privateAPICACertFile,
 			o.privateAPIJWTFile,
@@ -226,10 +227,10 @@ func (o *options) run(ctx context.Context) (retErr error) {
 
 		podLabelSelector := os.Getenv(envVarPodLabelSelector)
 		o.Log.Info("Using Pod label selector to find agentk Pods within the namespace",
-			logz.PodNamespace(o.AgentMeta.PodNamespace), logz.LabelSelector(podLabelSelector))
+			logz.PodNamespace(o.agentMeta.PodNamespace), logz.LabelSelector(podLabelSelector))
 		gq := kas2agentk_tunnel_router.NewGatewayURLQuerier(
 			kubeClient,
-			o.AgentMeta.PodNamespace,
+			o.agentMeta.PodNamespace,
 			podLabelSelector,
 			privateSrv.OwnURLScheme,
 			privateSrv.OwnURLPort,
@@ -271,7 +272,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	} else {
 		var err error
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := o.ConstructKASConnection(ot)
+		realKASConn, err := o.ConstructKASConnection(ot, o.agentNameVersion())
 		if err != nil {
 			return err
 		}
@@ -312,7 +313,6 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			Config: modagent.Config{
 				Log:        o.Log.With(logz.ModuleName(name)),
 				InstanceID: instanceID,
-				AgentMeta:  o.AgentMeta,
 				API: &agent.AgentAPI{
 					ModuleName:        name,
 					AgentKey:          o.AgentKey,
@@ -323,9 +323,10 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				APIServer:        apiServer,
 				RegisterKASAPI:   registerKASAPI,
 				AgentName:        agent.AgentName,
-				AgentNameVersion: o.AgentNameVersion(),
+				AgentNameVersion: o.agentNameVersion(),
 				Validator:        o.Validator,
 			},
+			AgentMeta:          o.agentMeta,
 			K8sUtilFactory:     k8sFactory,
 			ServiceAccountName: o.serviceAccountName,
 		}
@@ -420,6 +421,11 @@ func (o *options) newModuleRunner(kasConn grpc.ClientConnInterface) *agent.Modul
 			return data.Config, []any{logz.CommitID(data.CommitID)}
 		},
 	}
+}
+
+// agentNameVersion return a string to use as User-Agent or Server HTTP header.
+func (o *options) agentNameVersion() string {
+	return fmt.Sprintf("%s/%s/%s", agent.AgentName, o.agentMeta.Version, o.agentMeta.GitRef)
 }
 
 func NewCommand() *cobra.Command {

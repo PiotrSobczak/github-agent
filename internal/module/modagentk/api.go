@@ -3,12 +3,14 @@ package modagentk
 import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"k8s.io/kubectl/pkg/cmd/util"
 )
 
 // Config holds configuration for a Module.
 type Config struct {
 	modagent.Config
+	AgentMeta *entity.AgentkMeta
 	// K8sUtilFactory provides means to interact with the Kubernetes cluster agentk is running in.
 	K8sUtilFactory util.Factory
 	// ServiceAccountName is a string defined by default as "gitlab-agent".

@@ -10,10 +10,10 @@ import "google/protobuf/timestamp.proto";
 import "pkg/entity/entity.proto";
 import "buf/validate/validate.proto";
 
-// ConnectedAgentInfo contains information about a connected agent.
-message ConnectedAgentInfo {
+// ConnectedAgentkInfo contains information about a connected agentk.
+message ConnectedAgentkInfo {
   // Information about the agent sent by the agent.
-  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
+  entity.AgentkMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
   // When the connection was established.
   google.protobuf.Timestamp connected_at = 2 [json_name = "connected_at", (buf.validate.field).timestamp.gt = {}];
   // Uniquely identifies a particular agentk->kas connection.
@@ -25,10 +25,10 @@ message ConnectedAgentInfo {
   int64 project_id = 5 [json_name = "project_id"];
 }
 
-// DisconnectAgentInfo contains information about an agent that disconnected.
-message DisconnectAgentInfo {
+// DisconnectAgentkInfo contains information about an agentk that disconnected.
+message DisconnectAgentkInfo {
   // Information about the agent sent by the agent.
-  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta"];
+  entity.AgentkMeta agent_meta = 1 [json_name = "agent_meta"];
   // Uniquely identifies a particular agentk->kas connection.
   // Randomly generated when an agent connects.
   int64 connection_id = 2 [json_name = "connection_id"];

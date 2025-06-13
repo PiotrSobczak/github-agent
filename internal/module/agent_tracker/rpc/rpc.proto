@@ -19,24 +19,28 @@ message GetConnectedAgentsByAgentIDsRequest {
 }
 
 message GetConnectedAgentsByProjectIDsResponse {
-  repeated ConnectedAgent agents = 1 [json_name = "agents"];
+  repeated ConnectedAgentk agents = 1 [json_name = "agents"];
 }
 
 message GetConnectedAgentsByAgentIDsResponse {
-  repeated ConnectedAgent agents = 1 [json_name = "agents"];
+  repeated ConnectedAgentk agents = 1 [json_name = "agents"];
 }
 
 message CountAgentsByAgentVersionsRequest {
+  int32 agent_type = 1 [
+    (buf.validate.field).int32.in = 0, // agentk
+    (buf.validate.field).int32.in = 1 // agentw
+  ];
 }
 
 message CountAgentsByAgentVersionsResponse {
   map<string, int64> agent_versions = 1 [json_name = "agent_versions"];
 }
 
-// ConnectedAgent contains information about a connected agent.
-message ConnectedAgent {
+// ConnectedAgentk contains information about a connected agentk.
+message ConnectedAgentk {
   // Information about the agent sent by the agent.
-  entity.AgentMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
+  entity.AgentkMeta agent_meta = 1 [json_name = "agent_meta", (buf.validate.field).required = true];
   // When the connection was established.
   google.protobuf.Timestamp connected_at = 2 [json_name = "connected_at", (buf.validate.field).timestamp.gt = {}];
   // Uniquely identifies a particular agentk->kas connection.
@@ -69,15 +73,15 @@ message AgentWarningVersion {
 }
 
 service AgentTracker {
-  // Get connected agents for a list of project ids.
+  // Get connected agentks for a list of project ids.
   rpc GetConnectedAgentsByProjectIDs (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
-  // Get connected agents for a list of agent ids.
+  // Get connected agentks for a list of agent ids.
   rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
-  // Count agents by agent versions.
+  // Count agents by agent versions for a specific agent type.
   rpc CountAgentsByAgentVersions (CountAgentsByAgentVersionsRequest) returns (CountAgentsByAgentVersionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }

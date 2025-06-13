@@ -25,7 +25,7 @@ type server struct {
 func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
-	var infos agent_tracker.ConnectedAgentInfoCollector
+	var infos agent_tracker.ConnectedAgentkInfoCollector
 	for _, projectID := range req.ProjectIds {
 		err := s.agentQuerier.GetConnectionsByProjectID(ctx, projectID, infos.Collect)
 		if err != nil {
@@ -42,7 +42,7 @@ func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.Ge
 func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
-	var infos agent_tracker.ConnectedAgentInfoCollector
+	var infos agent_tracker.ConnectedAgentkInfoCollector
 	for _, agentID := range req.AgentIds {
 		err := s.agentQuerier.GetConnectionsByAgentID(ctx, api.AgentKey{ID: agentID, Type: api.AgentTypeKubernetes}, infos.Collect)
 		if err != nil {
@@ -70,10 +70,10 @@ func (s *server) CountAgentsByAgentVersions(ctx context.Context, _ *rpc.CountAge
 	}, nil
 }
 
-func (s *server) constructFromAgentTrackerConnectedAgentInfos(infos []*agent_tracker.ConnectedAgentInfo) []*rpc.ConnectedAgent {
-	cas := make([]*rpc.ConnectedAgent, len(infos))
+func (s *server) constructFromAgentTrackerConnectedAgentInfos(infos []*agent_tracker.ConnectedAgentkInfo) []*rpc.ConnectedAgentk {
+	cas := make([]*rpc.ConnectedAgentk, len(infos))
 	for i, info := range infos {
-		cas[i] = &rpc.ConnectedAgent{
+		cas[i] = &rpc.ConnectedAgentk{
 			AgentMeta:    info.AgentMeta,
 			ConnectedAt:  info.ConnectedAt,
 			ConnectionId: info.ConnectionId,
@@ -85,7 +85,7 @@ func (s *server) constructFromAgentTrackerConnectedAgentInfos(infos []*agent_tra
 	return cas
 }
 
-func (s *server) getAgentsWarnings(info *agent_tracker.ConnectedAgentInfo) []*rpc.AgentWarning {
+func (s *server) getAgentsWarnings(info *agent_tracker.ConnectedAgentkInfo) []*rpc.AgentWarning {
 	// Currently only a warning for the agent version is implemented.
 	if info.AgentMeta == nil {
 		return nil

@@ -17,7 +17,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-type RegisterAgentEvent struct {
+type RegisterAgentkEvent struct {
 	ProjectID          int64             `json:"project_id"`
 	AgentVersion       string            `json:"agent_version"`
 	Architecture       string            `json:"architecture"`
@@ -28,14 +28,14 @@ type RegisterAgentEvent struct {
 	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
 }
 
-func (e RegisterAgentEvent) DeduplicateKey() string {
+func (e RegisterAgentkEvent) DeduplicateKey() string {
 	return strconv.FormatInt(e.ConnectionID, 10)
 }
 
 type server struct {
 	rpc.UnsafeAgentRegistrarServer
-	agentRegisterer           agent_tracker.ExpiringRegisterer
-	registerAgentEventTracker event_tracker.EventsInterface
+	agentRegisterer            agent_tracker.ExpiringRegisterer
+	registerAgentkEventTracker event_tracker.EventsInterface
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
@@ -48,37 +48,44 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		return nil, err
 	}
 
-	// If GitRef is not set, use CommitId for backward compatibility
-	if req.AgentMeta.CommitId != "" && req.AgentMeta.GitRef == "" { //nolint:staticcheck,nolintlint
-		req.AgentMeta.GitRef = req.AgentMeta.CommitId //nolint:staticcheck,nolintlint
-	}
+	switch meta := req.Meta.(type) {
+	case *rpc.RegisterRequest_AgentkMeta:
+		// If GitRef is not set, use CommitId for backward compatibility
+		if meta.AgentkMeta.GitRef == "" { //nolint:staticcheck,nolintlint
+			meta.AgentkMeta.GitRef = meta.AgentkMeta.CommitId //nolint:staticcheck,nolintlint
+		}
 
-	connectedAgentInfo := &agent_tracker.ConnectedAgentInfo{
-		AgentMeta:    req.AgentMeta,
-		ConnectedAt:  timestamppb.Now(),
-		ConnectionId: req.InstanceId,
-		AgentId:      agentInfo.Key.ID,
-		ProjectId:    agentInfo.ProjectID,
-	}
+		connectedAgentInfo := &agent_tracker.ConnectedAgentkInfo{
+			AgentMeta:    meta.AgentkMeta,
+			ConnectedAt:  timestamppb.Now(),
+			ConnectionId: req.InstanceId,
+			AgentId:      agentInfo.Key.ID,
+			ProjectId:    agentInfo.ProjectID,
+		}
 
-	// Register agent
-	err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
-	if err != nil {
-		rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentKey(agentInfo.Key))
-		return nil, status.Error(codes.Unavailable, "failed to register agent")
-	}
+		// Register agent
+		err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
+		if err != nil {
+			rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentKey(agentInfo.Key))
+			return nil, status.Error(codes.Unavailable, "failed to register agent")
+		}
 
-	event := RegisterAgentEvent{
-		ProjectID:          agentInfo.ProjectID,
-		AgentVersion:       req.AgentMeta.Version,
-		Architecture:       extractArch(req.AgentMeta.KubernetesVersion.Platform),
-		ConnectionID:       req.InstanceId,
-		AgentID:            agentInfo.Key.ID,
-		AgentType:          agentInfo.Key.Type,
-		KubernetesVersion:  fmt.Sprintf("%s.%s", req.AgentMeta.KubernetesVersion.Major, req.AgentMeta.KubernetesVersion.Minor),
-		ExtraTelemetryData: req.AgentMeta.ExtraTelemetryData,
+		event := RegisterAgentkEvent{
+			ProjectID:          agentInfo.ProjectID,
+			AgentVersion:       meta.AgentkMeta.Version,
+			Architecture:       extractArch(meta.AgentkMeta.KubernetesVersion.Platform),
+			ConnectionID:       req.InstanceId,
+			AgentID:            agentInfo.Key.ID,
+			AgentType:          agentInfo.Key.Type,
+			KubernetesVersion:  fmt.Sprintf("%s.%s", meta.AgentkMeta.KubernetesVersion.Major, meta.AgentkMeta.KubernetesVersion.Minor),
+			ExtraTelemetryData: meta.AgentkMeta.ExtraTelemetryData,
+		}
+		s.registerAgentkEventTracker.EmitEvent(event)
+	case *rpc.RegisterRequest_AgentwMeta:
+		// TODO
+	default:
+		return nil, status.Error(codes.Internal, fmt.Sprintf("unknown meta type: %T", req.Meta))
 	}
-	s.registerAgentEventTracker.EmitEvent(event)
 	return &rpc.RegisterResponse{}, nil
 }
 
@@ -92,18 +99,25 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 		return nil, err
 	}
 
-	disconnectAgentInfo := &agent_tracker.DisconnectAgentInfo{
-		AgentMeta:    req.AgentMeta,
-		ConnectionId: req.InstanceId,
-		AgentId:      agentInfo.Key.ID,
-		ProjectId:    agentInfo.ProjectID,
-	}
+	switch meta := req.Meta.(type) {
+	case *rpc.UnregisterRequest_AgentkMeta:
+		disconnectAgentInfo := &agent_tracker.DisconnectAgentkInfo{
+			AgentMeta:    meta.AgentkMeta,
+			ConnectionId: req.InstanceId,
+			AgentId:      agentInfo.Key.ID,
+			ProjectId:    agentInfo.ProjectID,
+		}
 
-	// Register agent
-	err = s.agentRegisterer.Unregister(ctx, disconnectAgentInfo)
-	if err != nil {
-		rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentKey(agentInfo.Key))
-		return nil, status.Error(codes.Unavailable, "failed to unregister agent")
+		// Unregister agent
+		err = s.agentRegisterer.Unregister(ctx, disconnectAgentInfo)
+		if err != nil {
+			rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentKey(agentInfo.Key))
+			return nil, status.Error(codes.Unavailable, "failed to unregister agent")
+		}
+	case *rpc.UnregisterRequest_AgentwMeta:
+		// TODO
+	default:
+		return nil, status.Error(codes.Internal, fmt.Sprintf("unknown meta type: %T", req.Meta))
 	}
 
 	return &rpc.UnregisterResponse{}, nil

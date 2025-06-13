@@ -35,13 +35,13 @@ func TestRegister(t *testing.T) {
 		Return(testhelpers.AgentInfoObj(), nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
-		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentInfo) error {
+		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentkInfo) error {
 			assert.Equal(t, testhelpers.AgentkKey1.ID, connectedAgentInfo.AgentId)
 			assert.Equal(t, testhelpers.ProjectID, connectedAgentInfo.ProjectId)
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})
-	expectedEvent := RegisterAgentEvent{
+	expectedEvent := RegisterAgentkEvent{
 		ProjectID:          testhelpers.ProjectID,
 		AgentVersion:       "v17.1.0",
 		Architecture:       "amd64",
@@ -104,12 +104,14 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 	mockEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
 
 	s := &server{
-		agentRegisterer:           mockAgentTracker,
-		registerAgentEventTracker: mockEventTracker,
+		agentRegisterer:            mockAgentTracker,
+		registerAgentkEventTracker: mockEventTracker,
 	}
 
 	req := &rpc.RegisterRequest{
-		AgentMeta:  mock_modserver.AgentMeta(),
+		Meta: &rpc.RegisterRequest_AgentkMeta{
+			AgentkMeta: mock_modserver.AgentMeta(),
+		},
 		InstanceId: 123456789,
 	}
 
