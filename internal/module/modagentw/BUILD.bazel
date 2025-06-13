@@ -1,0 +1,13 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "modagentw",
+    srcs = ["api.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentw",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/modagent",
+        "//pkg/agentwcfg",
+        "//pkg/entity",
+    ],
+)
