@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -12,20 +11,24 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/prototool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
-type module struct {
-	log                 *slog.Logger
-	logLevel            *slog.LevelVar
-	grpcLogLevel        *slog.LevelVar
-	defaultGRPCLogLevel agentcfg.LogLevelEnum
-	api                 modshared.API
-	gatherer            prometheus.Gatherer
-	registerer          prometheus.Registerer
-	listener            func() (net.Listener, error)
-	serverName          string
+type ModuleCfg struct {
+	LogLevel     string
+	GRPCLogLevel string
+}
+
+type Module[CM any] struct {
+	Log                                     *slog.Logger
+	LogLevel                                *slog.LevelVar
+	GRPCLogLevel                            *slog.LevelVar
+	API                                     modshared.API
+	Gatherer                                prometheus.Gatherer
+	Registerer                              prometheus.Registerer
+	Listener                                func() (net.Listener, error)
+	ServerName                              string
+	CfgAccessor                             func(CM) *ModuleCfg
+	DefaultAndValidateConfigurationCallback func(CM) error
 }
 
 const (
@@ -34,7 +37,7 @@ const (
 	readinessProbeURLPath = "/readiness"
 )
 
-func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
+func (m *Module[CM]) Run(ctx context.Context, cmCh <-chan CM) error {
 	return stager.RunStages(ctx,
 		func(stage stager.Stage) {
 			// Listen for config changes and apply to logger
@@ -44,13 +47,14 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 					select {
 					case <-done:
 						return nil
-					case config, ok := <-cfg:
+					case cm, ok := <-cmCh:
 						if !ok {
 							return nil
 						}
-						err := m.setConfigurationLogging(config.Observability.Logging)
+						config := m.CfgAccessor(cm)
+						err := m.setConfigurationLogging(config)
 						if err != nil {
-							m.log.Error("Failed to apply logging configuration", logz.Error(err))
+							m.Log.Error("Failed to apply logging configuration", logz.Error(err))
 							continue
 						}
 					}
@@ -58,7 +62,7 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 			})
 			// Start metrics server
 			stage.Go(func(ctx context.Context) error {
-				lis, err := m.listener()
+				lis, err := m.Listener()
 				if err != nil {
 					return fmt.Errorf("observability listener failed to start: %w", err)
 				}
@@ -66,21 +70,21 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 				// a second close always produces an error.
 				defer lis.Close() //nolint:errcheck
 
-				m.log.Info("Observability endpoint is up",
+				m.Log.Info("Observability endpoint is up",
 					logz.NetNetworkFromAddr(lis.Addr()),
 					logz.NetAddressFromAddr(lis.Addr()),
 				)
 
 				metricSrv := observability.MetricServer{
-					Log:                   m.log,
-					API:                   m.api,
-					Name:                  m.serverName,
+					Log:                   m.Log,
+					API:                   m.API,
+					Name:                  m.ServerName,
 					Listener:              lis,
 					PrometheusURLPath:     prometheusURLPath,
 					LivenessProbeURLPath:  livenessProbeURLPath,
 					ReadinessProbeURLPath: readinessProbeURLPath,
-					Gatherer:              m.gatherer,
-					Registerer:            m.registerer,
+					Gatherer:              m.Gatherer,
+					Registerer:            m.Registerer,
 					ProbeRegistry:         observability.NewProbeRegistry(),
 				}
 
@@ -90,44 +94,22 @@ func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguratio
 	)
 }
 
-func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfiguration) error {
-	prototool.NotNil(&config.Observability)
-	prototool.NotNil(&config.Observability.Logging)
-	err := m.defaultAndValidateLogging(config.Observability.Logging)
-	if err != nil {
-		return fmt.Errorf("logging: %w", err)
-	}
-	return nil
+func (m *Module[CM]) DefaultAndValidateConfiguration(cm CM) error {
+	return m.DefaultAndValidateConfigurationCallback(cm)
 }
 
-func (m *module) Name() string {
+func (m *Module[CM]) Name() string {
 	return observability.ModuleName
 }
 
-func (m *module) defaultAndValidateLogging(logging *agentcfg.LoggingCF) error {
-	if logging.GrpcLevel == nil {
-		logging.GrpcLevel = &m.defaultGRPCLogLevel
-	}
-	return errors.Join(
-		validateLogLevel(logging.Level),
-		validateLogLevel(*logging.GrpcLevel),
-	)
-}
-
-func (m *module) setConfigurationLogging(logging *agentcfg.LoggingCF) error {
-	err := setLogLevel(m.logLevel, logging.Level)
+func (m *Module[CM]) setConfigurationLogging(config *ModuleCfg) error {
+	err := setLogLevel(m.LogLevel, config.LogLevel)
 	if err != nil {
 		return err
 	}
-
-	return setLogLevel(m.grpcLogLevel, *logging.GrpcLevel) // not nil after defaulting
+	return setLogLevel(m.GRPCLogLevel, config.GRPCLogLevel) // not nil after defaulting
 }
 
-func setLogLevel(logLevel *slog.LevelVar, val agentcfg.LogLevelEnum) error {
-	return logLevel.UnmarshalText([]byte(val.String()))
-}
-
-func validateLogLevel(val agentcfg.LogLevelEnum) error {
-	var l slog.Level
-	return l.UnmarshalText([]byte(val.String()))
+func setLogLevel(logLevel *slog.LevelVar, val string) error {
+	return logLevel.UnmarshalText([]byte(val))
 }

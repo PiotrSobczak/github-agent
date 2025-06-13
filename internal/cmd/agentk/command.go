@@ -29,6 +29,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	observability_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/agent"
+	observability_agentk "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/agentk"
 	remote_development_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/remote_development/agent"
 	starboard_vulnerability "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/starboard_vulnerability/agent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
@@ -352,16 +353,18 @@ func (o *options) run(ctx context.Context) (retErr error) {
 					&gitlab_access_agent.Factory{},
 					&google_profiler_agent.Factory{},
 					&kubernetes_api_agent.Factory{},
-					&observability_agent.Factory{
-						LogLevel:            o.LogLevel,
-						GRPCLogLevel:        o.GRPCLogLevel,
+					&observability_agentk.Factory{
+						Factory: observability_agent.Factory{
+							LogLevel:      o.LogLevel,
+							GRPCLogLevel:  o.GRPCLogLevel,
+							Gatherer:      ot.Reg,
+							Registerer:    ot.Reg,
+							ListenNetwork: o.ObservabilityListenNetwork,
+							ListenAddress: o.ObservabilityListenAddress,
+							CertFile:      o.ObservabilityCertFile,
+							KeyFile:       o.ObservabilityKeyFile,
+						},
 						DefaultGRPCLogLevel: agent.DefaultGRPCLogLevel,
-						Gatherer:            ot.Reg,
-						Registerer:          ot.Reg,
-						ListenNetwork:       o.ObservabilityListenNetwork,
-						ListenAddress:       o.ObservabilityListenAddress,
-						CertFile:            o.ObservabilityCertFile,
-						KeyFile:             o.ObservabilityKeyFile,
 					},
 					&remote_development_agent.Factory{},
 					&starboard_vulnerability.Factory{},
