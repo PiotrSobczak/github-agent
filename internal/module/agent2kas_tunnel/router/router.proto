@@ -2,9 +2,9 @@ edition = "2023";
 
 // If you make any changes make sure you run: make regenerate-proto
 
-package gitlab.agent.agentk2kas_tunnel;
+package gitlab.agent.agent2kas_tunnel;
 
-option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router";
+option go_package = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router";
 option features.field_presence = IMPLICIT;
 
 import "buf/validate/validate.proto";

@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
@@ -37,5 +37,5 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 }
 
 func (f *Factory) Name() string {
-	return agentk2kas_tunnel.ModuleName
+	return agent2kas_tunnel.ModuleName
 }

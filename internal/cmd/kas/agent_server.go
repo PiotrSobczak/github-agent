@@ -13,7 +13,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
-	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
+	agent2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
@@ -41,7 +41,7 @@ type agentServer struct {
 	listenCfg      *kascfg.ListenAgentCF
 	listenMetric   *nettool.ListenerMetrics
 	tlsConfig      *tls.Config
-	tunnelRegistry *agentk2kas_tunnel_router.Registry
+	tunnelRegistry *agent2kas_tunnel_router.Registry
 	ready          func()
 
 	server grpctool.GRPCServer
@@ -64,11 +64,11 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 		return nil, err
 	}
 	// Tunnel registry
-	tracker, err := agentk2kas_tunnel_router.NewRedisTracker(redisClient, v, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, ot.meter)
+	tracker, err := agent2kas_tunnel_router.NewRedisTracker(redisClient, v, cfg.Redis.KeyPrefix+":tunnel_tracker2", ownPrivateAPIURL, ot.meter)
 	if err != nil {
 		return nil, err
 	}
-	tunnelRegistry, err := agentk2kas_tunnel_router.NewRegistry(
+	tunnelRegistry, err := agent2kas_tunnel_router.NewRegistry(
 		log,
 		srvAPI,
 		ot.tracer,

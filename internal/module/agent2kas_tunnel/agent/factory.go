@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/info"
@@ -73,5 +73,5 @@ func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 }
 
 func (f *Factory) Name() string {
-	return agentk2kas_tunnel.ModuleName
+	return agent2kas_tunnel.ModuleName
 }

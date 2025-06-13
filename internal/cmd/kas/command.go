@@ -33,13 +33,13 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/client"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
+	agent2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router"
+	agent2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/server"
 	agent_configuration_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar"
 	agent_registrar_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	agent_tracker_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/server"
-	agentk2kas_tunnel_router "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/router"
-	agentk2kas_tunnel_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/server"
 	autoflow_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/server"
 	autoflow_codec_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow_codec_server/server"
 	configuration_project_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/configuration_project/server"
@@ -271,8 +271,8 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := agentk2kas_tunnel_router.NewAggregatingQuerier(o.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
-	routerPlugin, err := agentk2kas_tunnel_router.NewPlugin(
+	gatewayQuerier := agent2kas_tunnel_router.NewAggregatingQuerier(o.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	routerPlugin, err := agent2kas_tunnel_router.NewPlugin(
 		srvAPI,
 		privateAPISrv.kasPool,
 		gatewayQuerier,
@@ -380,7 +380,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				&agent_configuration_server.Factory{},
 				&agent_registrar_server.Factory{AgentRegisterer: agentTracker},
 				&agent_tracker_server.Factory{AgentQuerier: agentTracker},
-				&agentk2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
+				&agent2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
 				&configuration_project_server.Factory{},
 				&managed_resources_server.Factory{},
 				&event_tracker_server.Factory{EventTracker: eventTracker},

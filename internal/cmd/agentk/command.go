@@ -14,10 +14,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agent"
+	agent2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agent"
 	agent_configuration_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/agent"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
 	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentk"
-	agentk2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agentk2kas_tunnel/agent"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent"
 	gitlab_access_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agent"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
@@ -290,7 +290,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		registerKASAPI = func(desc *grpc.ServiceDesc) {}
 		apiServerStart = apiSrv.Start
 		privateAPIServerStart = func(stage stager.Stage) {}
-		tunnelFactory = &agentk2kas_tunnel_agent.Factory{
+		tunnelFactory = &agent2kas_tunnel_agent.Factory{
 			APIServerConn: apiSrv.InMemConn,
 		}
 		runQuerier = func(ctx context.Context) error {
