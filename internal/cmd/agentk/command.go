@@ -438,7 +438,7 @@ func NewCommand() *cobra.Command {
 		SilenceUsage:  true,
 	}
 
-	cmd.LogAndExitOnError(o.Log, agent.AddCommonFlagsToCommand(c, &o.Options))
+	agent.AddCommonFlagsToCommand(c, &o.Options)
 
 	f := c.Flags()
 
