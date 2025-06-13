@@ -6,29 +6,30 @@ import (
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
 type Factory struct {
-	LogLevel            *slog.LevelVar
-	GRPCLogLevel        *slog.LevelVar
-	DefaultGRPCLogLevel agentcfg.LogLevelEnum
-	Gatherer            prometheus.Gatherer
-	Registerer          prometheus.Registerer
-	ListenNetwork       string
-	ListenAddress       string
-	CertFile            string
-	KeyFile             string
+	LogLevel      *slog.LevelVar
+	GRPCLogLevel  *slog.LevelVar
+	Gatherer      prometheus.Gatherer
+	Registerer    prometheus.Registerer
+	ListenNetwork string
+	ListenAddress string
+	CertFile      string
+	KeyFile       string
 }
 
 func (f *Factory) IsProducingLeaderModules() bool {
 	return false
 }
 
-func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
+func (f *Factory) Name() string {
+	return observability.ModuleName
+}
+
+func (f *Factory) GetListenerFn() (func() (net.Listener, error), error) {
 	tlsConfig, err := tlstool.MaybeServerConfig(f.CertFile, f.KeyFile)
 	if err != nil {
 		return nil, err
@@ -43,19 +44,10 @@ func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 			return net.Listen(f.ListenNetwork, f.ListenAddress)
 		}
 	}
-	return &module{
-		log:                 config.Log,
-		logLevel:            f.LogLevel,
-		grpcLogLevel:        f.GRPCLogLevel,
-		defaultGRPCLogLevel: f.DefaultGRPCLogLevel,
-		api:                 config.API,
-		gatherer:            f.Gatherer,
-		registerer:          f.Registerer,
-		listener:            listener,
-		serverName:          config.AgentNameVersion,
-	}, nil
+	return listener, nil
 }
 
-func (f *Factory) Name() string {
-	return observability.ModuleName
+func ValidateLogLevel(val string) error {
+	var l slog.Level
+	return l.UnmarshalText([]byte(val))
 }

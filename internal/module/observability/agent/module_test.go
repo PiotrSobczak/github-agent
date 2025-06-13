@@ -1,9 +1,9 @@
 package agent
 
 import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 )
 
 var (
-	_ modagentk.Module = &module{}
+	_ modagent.Module[int] = &Module[int]{}
 )
