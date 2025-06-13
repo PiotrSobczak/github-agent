@@ -360,7 +360,7 @@ func collectExtraTelemetryData(environ []string, out map[string]string) {
 	}
 }
 
-func AddCommonFlagsToCommand(c *cobra.Command, o *Options) error {
+func AddCommonFlagsToCommand(c *cobra.Command, o *Options) {
 	f := c.Flags()
 
 	f.StringVar(&o.KASAddress, "kas-address", o.KASAddress, "GitLab Kubernetes Agent Server address")
@@ -377,7 +377,4 @@ func AddCommonFlagsToCommand(c *cobra.Command, o *Options) error {
 	f.StringVar(&o.TokenFile, "token-file", o.TokenFile, "File with access token")
 
 	c.MarkFlagsRequiredTogether("observability-cert-file", "observability-key-file")
-	err := c.MarkFlagRequired("kas-address")
-
-	return err
 }
