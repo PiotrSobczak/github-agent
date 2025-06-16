@@ -19,7 +19,7 @@ import (
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
 	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentk"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent"
-	gitlab_access_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agent"
+	gitlab_access_agentk "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agentk"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
 	google_profiler_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler/agent"
 	kas2agentk_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kas2agentk_tunnel/agent"
@@ -350,7 +350,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				MR:     runner,
 				Factories: []modagentk.Factory{
 					&agent_configuration_agent.Factory{},
-					&gitlab_access_agent.Factory{},
+					&gitlab_access_agentk.Factory{},
 					&google_profiler_agent.Factory{},
 					&kubernetes_api_agent.Factory{},
 					&observability_agentk.Factory{
