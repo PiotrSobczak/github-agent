@@ -47,7 +47,6 @@ func TestRegister(t *testing.T) {
 		Architecture:       "amd64",
 		ConnectionID:       123456789,
 		AgentID:            testhelpers.AgentkKey1.ID,
-		AgentType:          testhelpers.AgentkKey1.Type,
 		KubernetesVersion:  "1.30",
 		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
 	}

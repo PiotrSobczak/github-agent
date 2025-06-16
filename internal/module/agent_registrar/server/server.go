@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
@@ -23,7 +22,6 @@ type RegisterAgentkEvent struct {
 	Architecture       string            `json:"architecture"`
 	ConnectionID       int64             `json:"-"`
 	AgentID            int64             `json:"agent_id"`
-	AgentType          api.AgentType     `json:"agent_type"`
 	KubernetesVersion  string            `json:"kubernetes_version"`
 	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
 }
@@ -76,7 +74,6 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 			Architecture:       extractArch(meta.AgentkMeta.KubernetesVersion.Platform),
 			ConnectionID:       req.InstanceId,
 			AgentID:            agentInfo.Key.ID,
-			AgentType:          agentInfo.Key.Type,
 			KubernetesVersion:  fmt.Sprintf("%s.%s", meta.AgentkMeta.KubernetesVersion.Major, meta.AgentkMeta.KubernetesVersion.Minor),
 			ExtraTelemetryData: meta.AgentkMeta.ExtraTelemetryData,
 		}
