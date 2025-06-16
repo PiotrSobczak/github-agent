@@ -5,9 +5,5 @@ go_library(
     srcs = ["factory.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agent",
     visibility = ["//:__subpackages__"],
-    deps = [
-        "//internal/module/gitlab_access",
-        "//internal/module/gitlab_access/rpc",
-        "//internal/module/modagentk",
-    ],
+    deps = ["//internal/module/gitlab_access"],
 )
