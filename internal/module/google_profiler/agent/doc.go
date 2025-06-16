@@ -1,3 +1,3 @@
 package agent
 
-//go:generate mockgen.sh -source "module.go" -destination "mock_profiler_runner.go" -package "agent" "profilerRunner"
+//go:generate mockgen.sh -source "profiler_runner.go" -destination "mock_profiler_runner_test.go" -package "agent" "ProfilerRunner"

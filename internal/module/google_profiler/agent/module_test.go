@@ -7,42 +7,36 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"go.uber.org/mock/gomock"
 )
 
+type mockCM struct {
+	enabled      bool
+	debugLogging bool
+}
+
 var (
-	_ modagentk.Module  = &module{}
-	_ modagentk.Factory = &Factory{}
+	_ modagent.Module[mockCM] = &Module[mockCM]{}
 )
 
 func TestModule_Run_NoStartWhenNotEnabled(t *testing.T) {
 	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockProfilerRunner := NewMockprofilerRunner(ctrl)
-	m := module{
-		log:    testlogger.New(t),
-		runner: mockProfilerRunner,
-	}
+	mockProfilerRunner, m, _ := setup(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	cfg := make(chan *agentcfg.AgentConfiguration, 1)
-
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: &agentcfg.GoogleProfilerCF{
-				Enabled: false,
-			},
-		},
+	cfg := make(chan *mockCM, 1)
+	profilerCfg := &mockCM{
+		enabled: false,
 	}
+	cfg <- profilerCfg
 	close(cfg)
 
 	// THEN
-	mockProfilerRunner.EXPECT().start(gomock.Any()).Times(0)
+	mockProfilerRunner.EXPECT().Start(gomock.Any()).Times(0)
 
 	// WHEN
 	err := m.Run(ctx, cfg)
@@ -51,29 +45,20 @@ func TestModule_Run_NoStartWhenNotEnabled(t *testing.T) {
 
 func TestModule_Run_StartWhenEnabled(t *testing.T) {
 	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockProfilerRunner := NewMockprofilerRunner(ctrl)
-	m := module{
-		log:    testlogger.New(t),
-		runner: mockProfilerRunner,
-	}
+	mockProfilerRunner, m, cfgAccessor := setup(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	cfg := make(chan *agentcfg.AgentConfiguration, 1)
+	cfg := make(chan *mockCM, 1)
 
-	profilerCfg := &agentcfg.GoogleProfilerCF{
-		Enabled: true,
+	profilerCfg := &mockCM{
+		enabled: true,
 	}
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: profilerCfg,
-		},
-	}
+	cfg <- profilerCfg
 	close(cfg)
 
 	// THEN
-	mockProfilerRunner.EXPECT().start(matcher.ProtoEq(t, profilerCfg)).Times(1)
+	mockProfilerRunner.EXPECT().Start(matcher.ProtoEq(t, cfgAccessor(profilerCfg).ProfilerCfg)).Times(1)
 
 	// WHEN
 	err := m.Run(ctx, cfg)
@@ -82,39 +67,26 @@ func TestModule_Run_StartWhenEnabled(t *testing.T) {
 
 func TestModule_Run_StartWhenEnabledAndNotStartedAgain(t *testing.T) {
 	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockProfilerRunner := NewMockprofilerRunner(ctrl)
-	m := module{
-		log:    testlogger.New(t),
-		runner: mockProfilerRunner,
-	}
+	mockProfilerRunner, m, cfgAccessor := setup(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	cfg := make(chan *agentcfg.AgentConfiguration, 2)
+	cfg := make(chan *mockCM, 2)
 
-	profilerCfg1 := &agentcfg.GoogleProfilerCF{
-		Enabled: true,
+	profilerCfg1 := &mockCM{
+		enabled: true,
 	}
-	profilerCfg2 := &agentcfg.GoogleProfilerCF{
-		Enabled:      true,
-		DebugLogging: true,
+	profilerCfg2 := &mockCM{
+		enabled:      true,
+		debugLogging: true,
 	}
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: profilerCfg1,
-		},
-	}
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: profilerCfg2,
-		},
-	}
+	cfg <- profilerCfg1
+	cfg <- profilerCfg2
 	close(cfg)
 
 	// THEN
-	mockProfilerRunner.EXPECT().start(matcher.ProtoEq(t, profilerCfg1)).Times(1)
-	mockProfilerRunner.EXPECT().start(matcher.ProtoEq(t, profilerCfg2)).Times(0)
+	mockProfilerRunner.EXPECT().Start(matcher.ProtoEq(t, cfgAccessor(profilerCfg1).ProfilerCfg)).Times(1)
+	mockProfilerRunner.EXPECT().Start(matcher.ProtoEq(t, cfgAccessor(profilerCfg2).ProfilerCfg)).Times(0)
 
 	// WHEN
 	err := m.Run(ctx, cfg)
@@ -123,41 +95,46 @@ func TestModule_Run_StartWhenEnabledAndNotStartedAgain(t *testing.T) {
 
 func TestModule_Run_StartWhenEnabledAfterPreviousStartFailure(t *testing.T) {
 	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockProfilerRunner := NewMockprofilerRunner(ctrl)
-	m := module{
-		log:    testlogger.New(t),
-		runner: mockProfilerRunner,
-	}
-
+	mockProfilerRunner, m, cfgAccessor := setup(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	cfg := make(chan *agentcfg.AgentConfiguration, 2)
+	cfg := make(chan *mockCM, 2)
 
-	profilerCfgFails := &agentcfg.GoogleProfilerCF{
-		Enabled: true,
+	profilerCfgFails := &mockCM{
+		enabled: true,
 	}
-	profilerCfgSucceeds := &agentcfg.GoogleProfilerCF{
-		Enabled:      true,
-		DebugLogging: true,
+	profilerCfgSucceeds := &mockCM{
+		enabled:      true,
+		debugLogging: true,
 	}
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: profilerCfgFails,
-		},
-	}
-	cfg <- &agentcfg.AgentConfiguration{
-		Observability: &agentcfg.ObservabilityCF{
-			GoogleProfiler: profilerCfgSucceeds,
-		},
-	}
+	cfg <- profilerCfgFails
+	cfg <- profilerCfgSucceeds
 	close(cfg)
 
 	// THEN
-	mockProfilerRunner.EXPECT().start(matcher.ProtoEq(t, profilerCfgFails)).Return(errors.New("dummy error"))
-	mockProfilerRunner.EXPECT().start(matcher.ProtoEq(t, profilerCfgSucceeds)).Times(1)
+	mockProfilerRunner.EXPECT().Start(matcher.ProtoEq(t, cfgAccessor(profilerCfgFails).ProfilerCfg)).Return(errors.New("dummy error"))
+	mockProfilerRunner.EXPECT().Start(matcher.ProtoEq(t, cfgAccessor(profilerCfgSucceeds).ProfilerCfg)).Times(1)
 
 	// WHEN
 	err := m.Run(ctx, cfg)
 	require.NoError(t, err)
+}
+
+func setup(t *testing.T) (*MockProfilerRunner, Module[*mockCM], func(cfg *mockCM) *ModuleCfg) {
+	ctrl := gomock.NewController(t)
+	mockProfilerRunner := NewMockProfilerRunner(ctrl)
+	cfgAccessor := func(cfg *mockCM) *ModuleCfg {
+		return &ModuleCfg{
+			ProfilerCfg: ProfilerCfg{
+				Enabled:      cfg.enabled,
+				DebugLogging: cfg.debugLogging,
+			},
+		}
+	}
+	m := Module[*mockCM]{
+		Log:         testlogger.New(t),
+		Runner:      mockProfilerRunner,
+		CfgAccessor: cfgAccessor,
+	}
+	return mockProfilerRunner, m, cfgAccessor
 }
