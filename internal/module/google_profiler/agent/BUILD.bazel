@@ -6,33 +6,30 @@ go_library(
     srcs = [
         "doc.go",
         "factory.go",
-        "mock_profiler_runner.go",
         "module.go",
+        "profiler_runner.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler/agent",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/google_profiler",
-        "//internal/module/modagentk",
         "//internal/tool/logz",
-        "//internal/tool/prototool",
-        "//pkg/agentcfg",
         "@com_google_cloud_go_profiler//:profiler",
         "@org_golang_google_api//option",
-        "@org_golang_google_protobuf//proto",
-        "@org_uber_go_mock//gomock",
     ],
 )
 
 go_custom_test(
     name = "agent_test",
-    srcs = ["module_test.go"],
+    srcs = [
+        "mock_profiler_runner_test.go",
+        "module_test.go",
+    ],
     embed = [":agent"],
     deps = [
-        "//internal/module/modagentk",
+        "//internal/module/modagent",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/testlogger",
-        "//pkg/agentcfg",
         "@com_github_stretchr_testify//require",
         "@org_uber_go_mock//gomock",
     ],
