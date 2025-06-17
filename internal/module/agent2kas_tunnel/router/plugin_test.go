@@ -81,9 +81,6 @@ func TestPlugin_FindReadyGateway_Timeout_NotConnectedRecently(t *testing.T) {
 		af.EXPECT().
 			AgentLastConnected(gomock.Any(), testhelpers.AgentkKey1).
 			Return(time.Time{}, nil),
-		modAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Finding tunnel timed out. Agent hasn't connected recently",
-				matcher.ErrorEq("context deadline exceeded"), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 	clk := clock_testing.NewFakePassiveClock(time.Unix(2, 0))
 	tr := noop.NewTracerProvider().Tracer("test")
@@ -121,9 +118,6 @@ func TestPlugin_FindReadyGateway_Timeout_LastConnectedError(t *testing.T) {
 		modAPI.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Unable to correlate tunnel timeout error with agent registration data",
 				matcher.ErrorEq("boom"), fieldz.AgentKey(testhelpers.AgentkKey1)),
-		modAPI.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Finding tunnel timed out. Agent hasn't connected recently",
-				matcher.ErrorEq("context deadline exceeded"), fieldz.AgentKey(testhelpers.AgentkKey1)),
 	)
 	clk := clock_testing.NewFakePassiveClock(time.Unix(2, 0))
 	tr := noop.NewTracerProvider().Tracer("test")
