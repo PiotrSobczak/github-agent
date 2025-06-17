@@ -4,8 +4,8 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 )
 
-func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
-	return &api.AgentInfo{
+func (a *GetAgentkInfoResponse) ToAPIAgentInfo() *api.AgentkInfo {
+	return &api.AgentkInfo{
 		Key: api.AgentKey{
 			ID:   a.AgentId,
 			Type: api.AgentTypeKubernetes,
@@ -15,6 +15,15 @@ func (a *GetAgentInfoResponse) ToAPIAgentInfo() *api.AgentInfo {
 		GitalyInfo:    a.GitalyInfo,
 		Repository:    a.GitalyRepository.ToGitalyRepository(),
 		DefaultBranch: a.DefaultBranch,
+	}
+}
+
+func (a *GetAgentwInfoResponse) ToAPIAgentInfo() *api.AgentwInfo {
+	return &api.AgentwInfo{
+		Key: api.AgentKey{
+			ID:   a.AgentId,
+			Type: api.AgentTypeWorkspace,
+		},
 	}
 }
 

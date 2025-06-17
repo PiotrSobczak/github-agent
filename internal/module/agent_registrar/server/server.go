@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/event_tracker"
@@ -41,7 +42,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 	log := rpcAPI.Log()
 
 	// Get agent info
-	agentInfo, err := rpcAPI.AgentInfo(ctx, log)
+	a, err := rpcAPI.AgentInfo(ctx, log)
 	if err != nil {
 		return nil, err
 	}
@@ -51,6 +52,11 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		// If GitRef is not set, use CommitId for backward compatibility
 		if meta.AgentkMeta.GitRef == "" { //nolint:staticcheck,nolintlint
 			meta.AgentkMeta.GitRef = meta.AgentkMeta.CommitId //nolint:staticcheck,nolintlint
+		}
+
+		agentInfo, ok := a.(*api.AgentkInfo)
+		if !ok {
+			return nil, status.Error(codes.InvalidArgument, "expected agentk details to register agent")
 		}
 
 		connectedAgentInfo := &agent_tracker.ConnectedAgentkInfo{
@@ -91,13 +97,18 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 	log := rpcAPI.Log()
 
 	// Get agent info
-	agentInfo, err := rpcAPI.AgentInfo(ctx, log)
+	a, err := rpcAPI.AgentInfo(ctx, log)
 	if err != nil {
 		return nil, err
 	}
 
 	switch meta := req.Meta.(type) {
 	case *rpc.UnregisterRequest_AgentkMeta:
+		agentInfo, ok := a.(*api.AgentkInfo)
+		if !ok {
+			return nil, status.Error(codes.InvalidArgument, "expected agentk details to unregister agent")
+		}
+
 		disconnectAgentInfo := &agent_tracker.DisconnectAgentkInfo{
 			AgentMeta:    meta.AgentkMeta,
 			ConnectionId: req.InstanceId,

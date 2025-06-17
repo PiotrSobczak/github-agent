@@ -165,11 +165,11 @@ message AgentCF {
   // Configuration for agent's configuration repository.
   AgentConfigurationCF configuration = 2 [json_name = "configuration"];
   // TTL for successful agent info lookups.
-  // /api/v4/internal/kubernetes/agent_info
+  // /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum.
   // Set to zero to disable.
   google.protobuf.Duration info_cache_ttl = 4 [json_name = "info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
   // TTL for failed agent info lookups.
-  // /api/v4/internal/kubernetes/agent_info
+  // /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum.
   google.protobuf.Duration info_cache_error_ttl = 5 [json_name = "info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // TTL for information about connected agents, stored in Redis.
   google.protobuf.Duration redis_conn_info_ttl = 7 [json_name = "redis_conn_info_ttl"];

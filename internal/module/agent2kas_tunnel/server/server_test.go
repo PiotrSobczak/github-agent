@@ -37,7 +37,7 @@ func TestConnectAllowsValidToken(t *testing.T) {
 		tunnelHandler:          h,
 		getAgentInfoPollConfig: retry.NewPollConfigFactory(0, defaultRetry()),
 	}
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	ctx := grpctool.AddMaxConnectionAgeContext(context.Background(), context.Background())
 	ctx = modserver.InjectAgentRPCAPI(ctx, mockRPCAPI)
 	connectServer := mock_tunnel_rpc.NewMockReverseTunnel_ConnectServer(ctrl)
@@ -101,7 +101,7 @@ func TestConnectRetriesFailedAgentInfo(t *testing.T) {
 		Context().
 		Return(ctx).
 		MinTimes(1)
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	gomock.InOrder(
 		mockRPCAPI.EXPECT().
 			AgentInfo(gomock.Any(), gomock.Any()).

@@ -13,7 +13,7 @@ import (
 
 func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
 	agentTokenWithType := api.AgentTokenWithType{
-		Token: testhelpers.AgentkToken,
+		Token: testhelpers.AgentToken,
 		Type:  api.AgentTypeKubernetes,
 	}
 	rpcAPI.EXPECT().

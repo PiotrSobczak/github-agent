@@ -24,7 +24,7 @@ type serverAgentRPCAPI struct {
 	modshared.RPCAPI
 	TokenWithType    api.AgentTokenWithType
 	GitLabClient     gitlab.ClientInterface
-	AgentInfoCache   *cache.CacheWithErr[api.AgentTokenWithType, *api.AgentInfo]
+	AgentInfoCache   *cache.CacheWithErr[api.AgentTokenWithType, api.AgentInfo]
 	agentKeyAttrOnce sync.Once
 }
 
@@ -32,14 +32,15 @@ func (a *serverAgentRPCAPI) AgentTokenWithType() api.AgentTokenWithType {
 	return a.TokenWithType
 }
 
-func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
+func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (api.AgentInfo, error) {
 	agentInfo, err := a.getAgentInfoCached(ctx)
 	switch {
 	case err == nil:
+		agentKey := agentInfo.GetAgentKey()
 		a.agentKeyAttrOnce.Do(func() {
 			trace.SpanFromContext(ctx).SetAttributes(
-				api.TraceAgentIDAttr.Int64(agentInfo.Key.ID),
-				api.TraceAgentTypeAttr.String(agentInfo.Key.Type.String()),
+				api.TraceAgentIDAttr.Int64(agentKey.ID),
+				api.TraceAgentTypeAttr.String(agentKey.Type.String()),
 			)
 		})
 		return agentInfo, nil
@@ -60,8 +61,8 @@ func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*a
 	return nil, err
 }
 
-func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentInfo, error) {
-	return a.AgentInfoCache.GetItem(ctx, a.TokenWithType, func() (*api.AgentInfo, error) {
+func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (api.AgentInfo, error) {
+	return a.AgentInfoCache.GetItem(ctx, a.TokenWithType, func() (api.AgentInfo, error) {
 		return gapi.GetAgentInfo(ctx, a.GitLabClient, a.TokenWithType, gitlab.WithoutRetries())
 	})
 }
@@ -69,7 +70,7 @@ func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentI
 type serverAgentRPCAPIFactory struct {
 	rpcAPIFactory  modshared.RPCAPIFactory
 	gitLabClient   gitlab.ClientInterface
-	agentInfoCache *cache.CacheWithErr[api.AgentTokenWithType, *api.AgentInfo]
+	agentInfoCache *cache.CacheWithErr[api.AgentTokenWithType, api.AgentInfo]
 }
 
 func (f *serverAgentRPCAPIFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {

@@ -44,7 +44,7 @@ func (m *MockHandler) EXPECT() *MockHandlerMockRecorder {
 }
 
 // HandleTunnel mocks base method.
-func (m *MockHandler) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
+func (m *MockHandler) HandleTunnel(ageCtx context.Context, agentInfo api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "HandleTunnel", ageCtx, agentInfo, server)
 	ret0, _ := ret[0].(error)
@@ -70,13 +70,13 @@ func (c *MockHandlerHandleTunnelCall) Return(arg0 error) *MockHandlerHandleTunne
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockHandlerHandleTunnelCall) Do(f func(context.Context, *api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
+func (c *MockHandlerHandleTunnelCall) Do(f func(context.Context, api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockHandlerHandleTunnelCall) DoAndReturn(f func(context.Context, *api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
+func (c *MockHandlerHandleTunnelCall) DoAndReturn(f func(context.Context, api.AgentInfo, grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error) *MockHandlerHandleTunnelCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

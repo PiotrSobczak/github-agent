@@ -28,7 +28,7 @@ import (
 
 const (
 	KASUserAgent                 = "kas/v0.1-blabla/asdwd"
-	AgentkToken   api.AgentToken = "123123"
+	AgentToken    api.AgentToken = "123123"
 	AuthSecretKey                = "blablabla"
 
 	// Copied from gitlab client package because we don't want to export them
@@ -104,7 +104,7 @@ func AssertGetJSONRequest(t *testing.T, r *http.Request) {
 }
 
 func AssertAgentToken(t *testing.T, r *http.Request, agentToken api.AgentToken) {
-	assert.EqualValues(t, agentToken, r.Header.Get(gitlab.AgentkTokenHeader))
+	assert.EqualValues(t, agentToken, r.Header.Get(gitlab.AgentTokenHeader))
 }
 
 func AssertGetJSONRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
@@ -114,7 +114,7 @@ func AssertGetJSONRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.
 
 func AssertGetRequestIsCorrect(t *testing.T, r *http.Request, traceID trace.TraceID) {
 	AssertRequestMethod(t, r, http.MethodGet)
-	AssertAgentToken(t, r, AgentkToken)
+	AssertAgentToken(t, r, AgentToken)
 	assert.Empty(t, r.Header[httpz.ContentTypeHeader])
 	AssertCommonRequestParams(t, r, traceID)
 	AssertJWTSignature(t, r)
@@ -168,8 +168,8 @@ func InjectSpanContext(t *testing.T, ctx context.Context) (context.Context, trac
 	return ctx, traceID
 }
 
-func AgentInfoObj() *api.AgentInfo {
-	return &api.AgentInfo{
+func AgentkInfoObj() *api.AgentkInfo {
+	return &api.AgentkInfo{
 		Key:       AgentkKey1,
 		ProjectID: ProjectID,
 		Name:      "agent1",

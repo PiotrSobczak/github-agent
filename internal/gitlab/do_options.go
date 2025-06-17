@@ -18,6 +18,7 @@ import (
 
 const (
 	AgentkTokenHeader = "Gitlab-Agentk-Api-Request" //nolint: gosec
+	AgentTokenHeader  = "Gitlab-Agent-Api-Request"  //nolint: gosec
 )
 
 type ResponseHandler interface {
@@ -120,7 +121,9 @@ func WithJWT(withJWT bool) DoOption {
 func WithAgentToken(agentToken api.AgentToken) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
+		// TODO: Remove in 18.3 - https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/711
 		config.header[AgentkTokenHeader] = []string{string(agentToken)}
+		config.header[AgentTokenHeader] = []string{string(agentToken)}
 		return nil
 	}
 }

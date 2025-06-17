@@ -49,7 +49,7 @@ var (
 )
 
 func TestGetConfiguration_HappyPath(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	cf := &agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
 			Logging: &agentcfg.LoggingCF{
@@ -127,7 +127,7 @@ func TestGetConfiguration_HappyPath(t *testing.T) {
 }
 
 func TestGetConfiguration_ResumeConnection(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
@@ -148,7 +148,7 @@ func TestGetConfiguration_ResumeConnection(t *testing.T) {
 }
 
 func TestGetConfiguration_ResumeConnectionFromRefNotFound(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	s, ctrl, gitalyPool, resp, _ := setupServer(t, agentInfo, 1)
 	p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 	configFileName := agent_configuration.FileForAgent(agentInfo.Name)
@@ -169,7 +169,7 @@ func TestGetConfiguration_ResumeConnectionFromRefNotFound(t *testing.T) {
 }
 
 func TestGetConfiguration_RefNotFound(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
 		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
@@ -200,7 +200,7 @@ func TestGetConfiguration_RefNotFound(t *testing.T) {
 }
 
 func TestGetConfiguration_ConfigNotFound(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
 		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
@@ -240,7 +240,7 @@ func TestGetConfiguration_ConfigNotFound(t *testing.T) {
 }
 
 func TestGetConfiguration_EmptyRepository(t *testing.T) {
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 	cfg1Req := &gapi.AgentConfigurationRequest{
 		AgentId:             agentInfo.Key.ID,
 		AgentConfig:         &agentcfg.ConfigurationFile{},
@@ -277,7 +277,7 @@ func TestGetConfiguration_UserErrors(t *testing.T) {
 	}
 	for _, gitalyErr := range gitalyErrs {
 		t.Run(gitalyErr.(*gitaly.Error).Code.String(), func(t *testing.T) { //nolint: errorlint
-			agentInfo := testhelpers.AgentInfoObj()
+			agentInfo := testhelpers.AgentkInfoObj()
 			s, ctrl, gitalyPool, resp, mockRPCAPI := setupServer(t, agentInfo, 1)
 			p := mock_internalgitaly.NewMockPollerInterface(ctrl)
 			pf := mock_internalgitaly.NewMockPathFetcherInterface(ctrl)
@@ -376,7 +376,7 @@ func setupServerWithConfigCallback(t *testing.T, pollTimes int, cb func(*gapi.Ag
 	return s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI
 }
 
-func setupServer(t *testing.T, agentInfo *api.AgentInfo, pollTimes int, expectedCfgs ...*gapi.AgentConfigurationRequest) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
+func setupServer(t *testing.T, agentInfo api.AgentInfo, pollTimes int, expectedCfgs ...*gapi.AgentConfigurationRequest) (*server, *gomock.Controller, *mock_internalgitaly.MockPoolInterface, *mock_rpc.MockAgentConfiguration_GetConfigurationServer, *mock_modserver.MockAgentRPCAPI) {
 	var mu sync.Mutex
 	s, ctrl, gitalyPool, resp, mockRPCAPI, mockAPI := setupServerWithConfigCallback(t, pollTimes, func(r *gapi.AgentConfigurationRequest) bool {
 		mu.Lock()

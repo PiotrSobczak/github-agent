@@ -459,7 +459,7 @@ func (o *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 	fAgent := serverAgentRPCAPIFactory{
 		rpcAPIFactory: f.New,
 		gitLabClient:  gitLabClient,
-		agentInfoCache: cache.NewWithError[api.AgentTokenWithType, *api.AgentInfo](
+		agentInfoCache: cache.NewWithError[api.AgentTokenWithType, api.AgentInfo](
 			aCfg.InfoCacheTtl.AsDuration(),
 			aCfg.InfoCacheErrorTtl.AsDuration(),
 			&redistool.ErrCacher[api.AgentTokenWithType]{

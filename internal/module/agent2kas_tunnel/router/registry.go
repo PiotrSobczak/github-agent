@@ -38,7 +38,7 @@ type Handler interface {
 	// It registers the tunnel and blocks, waiting for a request to proxy through the tunnel.
 	// The method returns the error value to return to gRPC framework.
 	// ageCtx can be used to unblock the method if the tunnel is not being used already.
-	HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error
+	HandleTunnel(ageCtx context.Context, agentInfo api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error
 }
 
 type findTunnelRequest struct {
@@ -141,7 +141,7 @@ func (r *Registry) FindTunnel(ctx context.Context, agentKey api.AgentKey, servic
 	}
 }
 
-func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
+func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo api.AgentInfo, server grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]) error {
 	ctx := server.Context()
 	_, span := r.tracer.Start(ctx, "Registry.HandleTunnel", trace.WithSpanKind(trace.SpanKindServer))
 	defer span.End() // we don't add the returned error to the span as it's added by the gRPC OTEL stats handler already.
@@ -155,7 +155,7 @@ func (r *Registry) HandleTunnel(ageCtx context.Context, agentInfo *api.AgentInfo
 		return status.Errorf(codes.InvalidArgument, "invalid oneof value type: %T", recv.Msg)
 	}
 	retErr := make(chan error, 1)
-	agentKey := agentInfo.Key
+	agentKey := agentInfo.GetAgentKey()
 	tun := &tunserver.TunnelImpl{
 		Tunnel:       server,
 		TunnelRetErr: retErr,

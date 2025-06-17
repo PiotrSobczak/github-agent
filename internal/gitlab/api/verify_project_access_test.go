@@ -24,7 +24,7 @@ func TestVerifyProjectAccess_Success(t *testing.T) {
 	})
 
 	// WHEN
-	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
+	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
 
 	// THEN
 	require.NoError(t, err)
@@ -48,7 +48,7 @@ func TestVerifyProjectAccess_NoAccessFailure(t *testing.T) {
 			})
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
 
 			// THEN
 			require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestVerifyProjectAccess_ApiFailure(t *testing.T) {
 			})
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
 
 			// THEN
 			require.Error(t, err)
