@@ -6,7 +6,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk",
     visibility = [
         "//internal/cmd/agentk:__subpackages__",
-        "//internal/module/agent2kas_tunnel/agent:__subpackages__",
+        "//internal/module/agent2kas_tunnel/agentk:__subpackages__",
         "//internal/module/agent2kas_tunnel/test:__subpackages__",
         "//internal/module/agent_configuration/agent:__subpackages__",
         "//internal/module/agent_registrar/agentk:__subpackages__",

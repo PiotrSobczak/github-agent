@@ -11,12 +11,11 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/agent2kas_tunnel",
-        "//internal/module/modagentk",
+        "//internal/tool/grpctool",
         "//internal/tool/retry",
         "//internal/tunnel/info",
         "//internal/tunnel/rpc",
         "//internal/tunnel/tunclient",
-        "//pkg/agentcfg",
         "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//metadata",
     ],
@@ -26,5 +25,5 @@ go_custom_test(
     name = "agent_test",
     srcs = ["module_test.go"],
     embed = [":agent"],
-    deps = ["//internal/module/modagentk"],
+    deps = ["//internal/module/modagent"],
 )

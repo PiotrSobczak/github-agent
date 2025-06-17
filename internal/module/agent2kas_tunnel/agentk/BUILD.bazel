@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "agentk",
+    srcs = ["factory.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agentk",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/agent2kas_tunnel/agent",
+        "//internal/module/modagentk",
+        "//pkg/agentcfg",
+    ],
+)
+
+go_custom_test(
+    name = "agentk_test",
+    srcs = ["factory_test.go"],
+    embed = [":agentk"],
+    deps = ["//internal/module/modagentk"],
+)
