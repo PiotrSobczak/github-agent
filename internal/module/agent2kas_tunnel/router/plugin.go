@@ -204,7 +204,7 @@ func (p *Plugin) FindReadyGateway(ctx context.Context, log *slog.Logger, method 
 			span.SetStatus(otelcodes.Error, "Timed out, agent not connected recently")
 			span.RecordError(findCtxErr)
 
-			p.api.HandleProcessingError(findCtx, log, "Finding tunnel timed out. Agent hasn't connected recently", errors.New(findCtxErr.Error()), fieldz.AgentKey(agentKey))
+			log.Debug("Finding tunnel timed out. Agent hasn't connected recently", logz.Error(findCtxErr), logz.AgentKey(agentKey))
 			return tunserver.ReadyGateway[nettool.MultiURL]{}, nil, api.AgentKey{}, status.Error(codes.DeadlineExceeded, "finding tunnel timed out. Agent hasn't connected recently. Make sure the agent is connected and up to date")
 		default: // This should never happen, but let's handle a non-ctx error for completeness and future-proofing.
 			span.SetStatus(otelcodes.Error, "Failed")
