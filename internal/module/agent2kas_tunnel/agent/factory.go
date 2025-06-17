@@ -1,11 +1,12 @@
 package agent
 
 import (
+	"log/slog"
 	"sync"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagentk"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/info"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
@@ -36,8 +37,12 @@ func (f *Factory) IsProducingLeaderModules() bool {
 	return false
 }
 
-func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
-	rtClient := rpc.NewReverseTunnelClient(config.KASConn)
+func (f *Factory) Name() string {
+	return agent2kas_tunnel.ModuleName
+}
+
+func (f *Factory) GetConnectionManager(log *slog.Logger, kasConn grpc.ClientConnInterface, apiServer grpctool.GRPCServer) *tunclient.ConnectionManager {
+	rtClient := rpc.NewReverseTunnelClient(kasConn)
 	pollConfig := retry.NewPollConfigFactory(0, retry.NewExponentialBackoffFactory(
 		connectionInitBackoff,
 		connectionMaxBackoff,
@@ -46,32 +51,26 @@ func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 		connectionJitter,
 	))
 	descriptor := sync.OnceValue(func() *info.APIDescriptor {
-		return tunclient.APIDescriptor(config.APIServer)
+		return tunclient.APIDescriptor(apiServer)
 	})
-	return &module{
-		cm: tunclient.NewConnectionManager(
-			minIdleConnections,
-			maxConnections,
-			scaleUpStep,
-			maxIdleTime,
-			func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
-				return &tunclient.Connection{
-					Log:           config.Log,
-					Descriptor:    descriptor(),
-					Client:        rtClient,
-					OwnServerConn: f.APIServerConn,
-					PollConfig:    pollConfig,
-					OnActive:      onActive,
-					OnIdle:        onIdle,
-					PrepareMetadata: func(md metadata.MD) metadata.MD {
-						return md
-					},
-				}
-			},
-		),
-	}, nil
-}
-
-func (f *Factory) Name() string {
-	return agent2kas_tunnel.ModuleName
+	return tunclient.NewConnectionManager(
+		minIdleConnections,
+		maxConnections,
+		scaleUpStep,
+		maxIdleTime,
+		func(onActive, onIdle func(c tunclient.ConnectionInterface)) tunclient.ConnectionInterface {
+			return &tunclient.Connection{
+				Log:           log,
+				Descriptor:    descriptor(),
+				Client:        rtClient,
+				OwnServerConn: f.APIServerConn,
+				PollConfig:    pollConfig,
+				OnActive:      onActive,
+				OnIdle:        onIdle,
+				PrepareMetadata: func(md metadata.MD) metadata.MD {
+					return md
+				},
+			}
+		},
+	)
 }

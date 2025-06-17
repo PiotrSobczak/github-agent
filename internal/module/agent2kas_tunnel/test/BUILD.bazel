@@ -10,6 +10,7 @@ go_custom_test(
     deps = [
         "//internal/api",
         "//internal/module/agent2kas_tunnel/agent",
+        "//internal/module/agent2kas_tunnel/agentk",
         "//internal/module/agent2kas_tunnel/router",
         "//internal/module/agent2kas_tunnel/server",
         "//internal/module/modagent",

@@ -5,22 +5,21 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunclient"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
-type module struct {
-	cm *tunclient.ConnectionManager
+type Module[CM any] struct {
+	ConnManager *tunclient.ConnectionManager
 }
 
-func (m *module) Run(ctx context.Context, cfg <-chan *agentcfg.AgentConfiguration) error {
-	m.cm.Run(ctx)
+func (m *Module[CM]) Run(ctx context.Context, _ <-chan CM) error {
+	m.ConnManager.Run(ctx)
 	return nil
 }
 
-func (m *module) DefaultAndValidateConfiguration(config *agentcfg.AgentConfiguration) error {
+func (m *Module[CM]) DefaultAndValidateConfiguration(_ CM) error {
 	return nil
 }
 
-func (m *module) Name() string {
+func (m *Module[CM]) Name() string {
 	return agent2kas_tunnel.ModuleName
 }
