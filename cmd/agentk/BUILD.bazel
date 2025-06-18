@@ -1,5 +1,5 @@
 load("@rules_go//go:def.bzl", "go_library")
-load("//cmd:cmd.bzl", "define_command_targets")
+load("//internal/cmd:cmd.bzl", "define_command_targets")
 
 go_library(
     name = "agentk_lib",
