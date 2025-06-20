@@ -125,7 +125,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 // If the error has the code Unavailable a caller my retry.
 func (s *server) verifyProjectAccess(ctx context.Context, log *slog.Logger, rpcAPI modserver.AgentRPCAPI, agentKey api.AgentKey,
 	projectID string) (bool, error) {
-	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentToken(), projectID)
+	hasAccess, err := s.projectAccessClient.VerifyProjectAccess(ctx, rpcAPI.AgentTokenWithType().Token, projectID)
 	switch {
 	case err == nil:
 		return hasAccess, nil

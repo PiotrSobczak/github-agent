@@ -13,21 +13,23 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
 type serverAgentRPCAPI struct {
 	modshared.RPCAPI
-	Token            api.AgentToken
+	TokenWithType    api.AgentTokenWithType
 	GitLabClient     gitlab.ClientInterface
-	AgentInfoCache   *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
+	AgentInfoCache   *cache.CacheWithErr[api.AgentTokenWithType, *api.AgentInfo]
 	agentKeyAttrOnce sync.Once
 }
 
-func (a *serverAgentRPCAPI) AgentToken() api.AgentToken {
-	return a.Token
+func (a *serverAgentRPCAPI) AgentTokenWithType() api.AgentTokenWithType {
+	return a.TokenWithType
 }
 
 func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
@@ -59,15 +61,15 @@ func (a *serverAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*a
 }
 
 func (a *serverAgentRPCAPI) getAgentInfoCached(ctx context.Context) (*api.AgentInfo, error) {
-	return a.AgentInfoCache.GetItem(ctx, a.Token, func() (*api.AgentInfo, error) {
-		return gapi.GetAgentInfo(ctx, a.GitLabClient, a.Token, gitlab.WithoutRetries())
+	return a.AgentInfoCache.GetItem(ctx, a.TokenWithType, func() (*api.AgentInfo, error) {
+		return gapi.GetAgentInfo(ctx, a.GitLabClient, a.TokenWithType, gitlab.WithoutRetries())
 	})
 }
 
 type serverAgentRPCAPIFactory struct {
 	rpcAPIFactory  modshared.RPCAPIFactory
 	gitLabClient   gitlab.ClientInterface
-	agentInfoCache *cache.CacheWithErr[api.AgentToken, *api.AgentInfo]
+	agentInfoCache *cache.CacheWithErr[api.AgentTokenWithType, *api.AgentInfo]
 }
 
 func (f *serverAgentRPCAPIFactory) New(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
@@ -75,10 +77,26 @@ func (f *serverAgentRPCAPIFactory) New(ctx context.Context, fullMethodName strin
 	if err != nil {
 		return nil, err
 	}
+	agentType, err := agentTypeFromMD(ctx)
+	if err != nil {
+		return nil, err
+	}
 	return &serverAgentRPCAPI{
-		RPCAPI:         f.rpcAPIFactory(ctx, fullMethodName),
-		Token:          api.AgentToken(token),
+		RPCAPI: f.rpcAPIFactory(ctx, fullMethodName),
+		TokenWithType: api.AgentTokenWithType{
+			Token: api.AgentToken(token),
+			Type:  agentType,
+		},
 		GitLabClient:   f.gitLabClient,
 		AgentInfoCache: f.agentInfoCache,
 	}, nil
+}
+
+// agentTypeFromMD is a helper function for extracting the agent type from the gRPC metadata of the request.
+func agentTypeFromMD(ctx context.Context) (api.AgentType, error) {
+	vals := metadata.ValueFromIncomingContext(ctx, grpctool.MetadataAgentType)
+	if len(vals) == 0 {
+		return api.AgentTypeKubernetes, nil
+	}
+	return api.ParseAgentType(vals[0])
 }

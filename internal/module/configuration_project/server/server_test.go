@@ -90,7 +90,11 @@ func TestAsClient(t *testing.T) {
 	agentToken, err := os.ReadFile(agentTokenFile)
 	require.NoError(t, err)
 
-	agentInfo, err := gapi.GetAgentInfo(context.TODO(), gitLabC, api.AgentToken(agentToken))
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: api.AgentToken(agentToken),
+		Type:  api.AgentTypeKubernetes,
+	}
+	agentInfo, err := gapi.GetAgentInfo(context.TODO(), gitLabC, agentTokenWithType)
 	require.NoError(t, err)
 
 	kasC := rpc.NewConfigurationProjectClient(conn)

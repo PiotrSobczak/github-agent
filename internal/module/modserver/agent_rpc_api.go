@@ -20,8 +20,8 @@ const (
 // It should be used only by modules, that handle requests from agents.
 type AgentRPCAPI interface {
 	modshared.RPCAPI
-	// AgentToken returns the token of an agent making the RPC.
-	AgentToken() api.AgentToken
+	// AgentTokenWithType returns the token and type of the agent making the RPC.
+	AgentTokenWithType() api.AgentTokenWithType
 	// AgentInfo returns information about the agent making the RPC.
 	// Returns a gRPC-compatible error.
 	// Returns an error with the Unavailable code if there was a retriable error.

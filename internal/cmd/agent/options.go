@@ -92,7 +92,7 @@ type Options struct {
 	AgentToken api.AgentToken
 }
 
-func (o *Options) ConstructKASConnection(ot *ObsTools, userAgent string) (*grpc.ClientConn, error) {
+func (o *Options) ConstructKASConnection(ot *ObsTools, userAgent string, agentType api.AgentType) (*grpc.ClientConn, error) {
 	tlsConfig, err := tlstool.ClientConfigWithCACert(o.KASCACertFile)
 	if err != nil {
 		return nil, err
@@ -199,7 +199,7 @@ func (o *Options) ConstructKASConnection(ot *ObsTools, userAgent string) (*grpc.
 	if !secure {
 		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
-	opts = append(opts, grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(o.AgentToken, !secure)))
+	opts = append(opts, grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(o.AgentToken, agentType, !secure)))
 	conn, err := grpc.NewClient(addressToDial, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("gRPC.dial: %w", err)

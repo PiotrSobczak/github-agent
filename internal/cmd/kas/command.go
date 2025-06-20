@@ -459,16 +459,16 @@ func (o *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient g
 	fAgent := serverAgentRPCAPIFactory{
 		rpcAPIFactory: f.New,
 		gitLabClient:  gitLabClient,
-		agentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](
+		agentInfoCache: cache.NewWithError[api.AgentTokenWithType, *api.AgentInfo](
 			aCfg.InfoCacheTtl.AsDuration(),
 			aCfg.InfoCacheErrorTtl.AsDuration(),
-			&redistool.ErrCacher[api.AgentToken]{
+			&redistool.ErrCacher[api.AgentTokenWithType]{
 				Log:          o.log,
 				ErrRep:       errRep,
 				Client:       redisClient,
 				ErrMarshaler: prototool.ProtoErrMarshaler{},
-				KeyToRedisKey: func(key api.AgentToken) string {
-					tokenHash := api.AgentToken2key(key)
+				KeyToRedisKey: func(key api.AgentTokenWithType) string {
+					tokenHash := api.AgentToken2key(key.Token)
 					tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
 					return o.configuration.Redis.KeyPrefix + ":agent_info_errs:" + tokenHashStr
 				},
@@ -1087,7 +1087,7 @@ func (a *tokenLimiterAPI) HandleProcessingError(msg string, err error) {
 }
 
 func (a *tokenLimiterAPI) RequestKey() []byte {
-	return api.AgentToken2key(a.rpcAPI.AgentToken())
+	return api.AgentToken2key(a.rpcAPI.AgentTokenWithType().Token)
 }
 
 var (
