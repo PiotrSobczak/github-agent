@@ -156,7 +156,7 @@ test-ci-fips: ## Run FIPS unit tests in CI
 .PHONY: verify-ci
 verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Verify that all generated assets are up to date
 	git add .
-	git diff --cached --quiet ':(exclude).bazelrc' || (echo "Error: uncommitted changes detected:" && git --no-pager diff --cached && exit 1)
+	git diff --cached --quiet ':(exclude).bazelrc' || (echo "Error: uncommitted changes detected:" && git --no-pager diff --cached ':(exclude).bazelrc' && exit 1)
 
 .PHONY: quick-test
 quick-test: ## Run unit tests but quickly :)
