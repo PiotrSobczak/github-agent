@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
@@ -11,9 +12,13 @@ import (
 )
 
 func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: testhelpers.AgentkToken,
+		Type:  api.AgentTypeKubernetes,
+	}
 	rpcAPI.EXPECT().
-		AgentToken().
-		Return(testhelpers.AgentkToken).
+		AgentTokenWithType().
+		Return(agentTokenWithType).
 		AnyTimes()
 	rpcAPI.EXPECT().
 		Log().

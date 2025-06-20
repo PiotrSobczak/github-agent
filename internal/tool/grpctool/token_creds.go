@@ -9,12 +9,14 @@ import (
 
 const (
 	MetadataAuthorization = "authorization"
+	MetadataAgentType     = "gitlab-agent-type"
 )
 
-func NewTokenCredentials(token api.AgentToken, insecure bool) credentials.PerRPCCredentials {
+func NewTokenCredentials(token api.AgentToken, agentType api.AgentType, insecure bool) credentials.PerRPCCredentials {
 	return &tokenCredentials{
 		metadata: map[string]string{
 			MetadataAuthorization: "Bearer " + string(token),
+			MetadataAgentType:     agentType.String(),
 		},
 		insecure: insecure,
 	}

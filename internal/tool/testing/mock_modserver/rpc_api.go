@@ -83,40 +83,40 @@ func (c *MockAgentRPCAPIAgentInfoCall) DoAndReturn(f func(context.Context, *slog
 	return c
 }
 
-// AgentToken mocks base method.
-func (m *MockAgentRPCAPI) AgentToken() api.AgentToken {
+// AgentTokenWithType mocks base method.
+func (m *MockAgentRPCAPI) AgentTokenWithType() api.AgentTokenWithType {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AgentToken")
-	ret0, _ := ret[0].(api.AgentToken)
+	ret := m.ctrl.Call(m, "AgentTokenWithType")
+	ret0, _ := ret[0].(api.AgentTokenWithType)
 	return ret0
 }
 
-// AgentToken indicates an expected call of AgentToken.
-func (mr *MockAgentRPCAPIMockRecorder) AgentToken() *MockAgentRPCAPIAgentTokenCall {
+// AgentTokenWithType indicates an expected call of AgentTokenWithType.
+func (mr *MockAgentRPCAPIMockRecorder) AgentTokenWithType() *MockAgentRPCAPIAgentTokenWithTypeCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentToken", reflect.TypeOf((*MockAgentRPCAPI)(nil).AgentToken))
-	return &MockAgentRPCAPIAgentTokenCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AgentTokenWithType", reflect.TypeOf((*MockAgentRPCAPI)(nil).AgentTokenWithType))
+	return &MockAgentRPCAPIAgentTokenWithTypeCall{Call: call}
 }
 
-// MockAgentRPCAPIAgentTokenCall wrap *gomock.Call
-type MockAgentRPCAPIAgentTokenCall struct {
+// MockAgentRPCAPIAgentTokenWithTypeCall wrap *gomock.Call
+type MockAgentRPCAPIAgentTokenWithTypeCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAgentRPCAPIAgentTokenCall) Return(arg0 api.AgentToken) *MockAgentRPCAPIAgentTokenCall {
+func (c *MockAgentRPCAPIAgentTokenWithTypeCall) Return(arg0 api.AgentTokenWithType) *MockAgentRPCAPIAgentTokenWithTypeCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIAgentTokenCall) Do(f func() api.AgentToken) *MockAgentRPCAPIAgentTokenCall {
+func (c *MockAgentRPCAPIAgentTokenWithTypeCall) Do(f func() api.AgentTokenWithType) *MockAgentRPCAPIAgentTokenWithTypeCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIAgentTokenCall) DoAndReturn(f func() api.AgentToken) *MockAgentRPCAPIAgentTokenCall {
+func (c *MockAgentRPCAPIAgentTokenWithTypeCall) DoAndReturn(f func() api.AgentTokenWithType) *MockAgentRPCAPIAgentTokenWithTypeCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

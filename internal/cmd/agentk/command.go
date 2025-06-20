@@ -244,7 +244,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			GatewayQuerier:   gq,
 			API:              sharedAPI,
 			OwnPrivateAPIURL: privateSrv.OwnURL,
-			Creds:            grpctool.NewTokenCredentials(o.AgentToken, true),
+			Creds:            grpctool.NewTokenCredentials(o.AgentToken, api.AgentTypeKubernetes, true),
 			PollConfig: retry.NewPollConfigFactory(routingAttemptInterval, retry.NewExponentialBackoffFactory(
 				routingInitBackoff,
 				routingMaxBackoff,
@@ -274,7 +274,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	} else {
 		var err error
 		// Construct gRPC connection to gitlab-kas
-		realKASConn, err := o.ConstructKASConnection(ot, o.agentNameVersion())
+		realKASConn, err := o.ConstructKASConnection(ot, o.agentNameVersion(), api.AgentTypeKubernetes)
 		if err != nil {
 			return err
 		}

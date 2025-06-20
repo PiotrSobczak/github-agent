@@ -156,7 +156,7 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *slog.Logg
 	ctrl := gomock.NewController(t)
 	hub := NewMockSentryHub(ctrl)
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)
-	errCacher := mock_cache.NewMockErrCacher[api.AgentToken](ctrl)
+	errCacher := mock_cache.NewMockErrCacher[api.AgentTokenWithType](ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
@@ -176,10 +176,13 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *slog.Logg
 	sra.sentryHub = hub
 
 	rpcAPI := &serverAgentRPCAPI{
-		RPCAPI:       sra,
-		Token:        testhelpers.AgentkToken,
+		RPCAPI: sra,
+		TokenWithType: api.AgentTokenWithType{
+			Token: testhelpers.AgentkToken,
+			Type:  api.AgentTypeKubernetes,
+		},
 		GitLabClient: gitLabClient,
-		AgentInfoCache: cache.NewWithError[api.AgentToken, *api.AgentInfo](0, 0, errCacher,
+		AgentInfoCache: cache.NewWithError[api.AgentTokenWithType, *api.AgentInfo](0, 0, errCacher,
 			noop.NewTracerProvider().Tracer(kasTracerName),
 			func(err error) bool { return false }), // no cache!
 	}

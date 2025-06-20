@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
@@ -38,7 +39,11 @@ func TestGetAgentInfo(t *testing.T) {
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
-	agentInfo, err := GetAgentInfo(ctx, c, testhelpers.AgentkToken)
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: testhelpers.AgentkToken,
+		Type:  api.AgentTypeKubernetes,
+	}
+	agentInfo, err := GetAgentInfo(ctx, c, agentTokenWithType)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.ProjectId, agentInfo.ProjectID)

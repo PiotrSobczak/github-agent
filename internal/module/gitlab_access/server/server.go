@@ -56,7 +56,7 @@ func (s *server) httpDo(ctx context.Context, header *grpctool.HttpRequest_Header
 		resp, err = gapi.MakeModuleRequest( //nolint: bodyclose
 			ctx,
 			s.gitLabClient,
-			modserver.AgentRPCAPIFromContext(ctx).AgentToken(),
+			modserver.AgentRPCAPIFromContext(ctx).AgentTokenWithType(),
 			extra.ModuleName,
 			header.Request.Method,
 			header.Request.UrlPath,

@@ -105,6 +105,12 @@ func (a AgentKey) String() string {
 // AgentToken is agent's bearer access token.
 type AgentToken string
 
+// AgentTokenWithType is agent's token and type
+type AgentTokenWithType struct {
+	Token AgentToken
+	Type  AgentType
+}
+
 // AgentInfo contains information about an agent.
 type AgentInfo struct {
 	// Key is the agent's type and id in the database.

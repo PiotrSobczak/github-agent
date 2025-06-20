@@ -173,7 +173,7 @@ func serverConstructKASConnection(t *testing.T, dialContext func(ctx context.Con
 	return grpc.NewClient("passthrough:conn-to-kas",
 		grpc.WithContextDialer(dialContext),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(testhelpers.AgentkToken, true)),
+		grpc.WithPerRPCCredentials(grpctool.NewTokenCredentials(testhelpers.AgentkToken, api.AgentTypeKubernetes, true)),
 		grpc.WithChainStreamInterceptor(
 			grpctool.StreamClientValidatingInterceptor(v),
 		),
