@@ -30,10 +30,10 @@ variables:
   # CI image for all KAS and agentk builds
   # Image built using https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent-ci-image
   # and pushed into https://hub.docker.com/repository/docker/gitlab/gitlab-agent-ci-image
-  BUILD_IMAGE_NAME: "gitlab/gitlab-agent-ci-image"
+  BUILD_IMAGE_NAME: "us-east1-docker.pkg.dev/deploy-stage-shared-i-e55e01cb/gitlab-agent-ci-images/gitlab-agent-ci-image"
   # must use image digest to invalidate cache if image is updated.
-  BUILD_IMAGE_SHA: "latest@sha256:1c6af5c7c71c609209f886d0ab931410706592870c52803eccc53cc51bea5997"
-  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:8e64e690060d771925fdf8d1d755f7d3f74bff784979db7eb1b3369448b27ffe"
+  BUILD_IMAGE_SHA: "latest@sha256:de726658463563d18b89303616f2b6c0a5feb1e7d4f3f6892e10394142769f70"
+  FIPS_BUILD_IMAGE_SHA: "latest-fips@sha256:99cd138eb5a6a9700a86b2a8b9a6895f714c8793162cf2b0392e3cacc91ffb14"
 
   # DIND configuration
   DOCKER_VERSION: "28.2.2" # https://hub.docker.com/_/docker
