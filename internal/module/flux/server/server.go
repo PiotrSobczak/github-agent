@@ -44,7 +44,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	ctx := server.Context()
 	rpcAPI := modserver.AgentRPCAPIFromContext(ctx)
 	log := rpcAPI.Log()
-	var agentInfo *api.AgentInfo
+	var agentInfo api.AgentInfo
 	var err error
 
 	err = rpcAPI.PollWithBackoff(s.pollCfgFactory(), func() (error, retry.AttemptResult) { //nolint:staticcheck
@@ -61,7 +61,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 		return err // ctx done, err may be nil but must return
 	}
 
-	log = log.With(logz.AgentKey(agentInfo.Key))
+	log = log.With(logz.AgentKey(agentInfo.GetAgentKey()))
 
 	pipe := make(chan *event.Project, maxBufferedNotifications)
 	var wg wait.Group
@@ -69,9 +69,9 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	defer close(pipe)
 	wg.Start(func() {
 		for project := range pipe {
-			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.Key, project.FullPath)
+			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.GetAgentKey(), project.FullPath)
 			if err != nil {
-				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentKey(agentInfo.Key))
+				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentKey(agentInfo.GetAgentKey()))
 				continue
 			}
 			if !hasAccess {

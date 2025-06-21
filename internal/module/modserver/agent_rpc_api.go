@@ -26,7 +26,7 @@ type AgentRPCAPI interface {
 	// Returns a gRPC-compatible error.
 	// Returns an error with the Unavailable code if there was a retriable error.
 	// If there was an error, it takes care of tracking it via HandleProcessingError().
-	AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error)
+	AgentInfo(ctx context.Context, log *slog.Logger) (api.AgentInfo, error)
 }
 
 type AgentRPCAPIFactory func(ctx context.Context, fullMethodName string) (AgentRPCAPI, error)

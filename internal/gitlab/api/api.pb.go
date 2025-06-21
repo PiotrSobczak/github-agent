@@ -470,7 +470,7 @@ func (x *Environment) GetTier() string {
 	return ""
 }
 
-type GetAgentInfoResponse struct {
+type GetAgentkInfoResponse struct {
 	state            protoimpl.MessageState   `protogen:"open.v1"`
 	ProjectId        int64                    `protobuf:"varint,1,opt,name=project_id,proto3" json:"project_id,omitempty"`
 	AgentId          int64                    `protobuf:"varint,2,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
@@ -482,20 +482,20 @@ type GetAgentInfoResponse struct {
 	sizeCache        protoimpl.SizeCache
 }
 
-func (x *GetAgentInfoResponse) Reset() {
-	*x = GetAgentInfoResponse{}
+func (x *GetAgentkInfoResponse) Reset() {
+	*x = GetAgentkInfoResponse{}
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentInfoResponse) String() string {
+func (x *GetAgentkInfoResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAgentInfoResponse) ProtoMessage() {}
+func (*GetAgentkInfoResponse) ProtoMessage() {}
 
-func (x *GetAgentInfoResponse) ProtoReflect() protoreflect.Message {
+func (x *GetAgentkInfoResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -507,51 +507,95 @@ func (x *GetAgentInfoResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAgentInfoResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentInfoResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetAgentkInfoResponse.ProtoReflect.Descriptor instead.
+func (*GetAgentkInfoResponse) Descriptor() ([]byte, []int) {
 	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *GetAgentInfoResponse) GetProjectId() int64 {
+func (x *GetAgentkInfoResponse) GetProjectId() int64 {
 	if x != nil {
 		return x.ProjectId
 	}
 	return 0
 }
 
-func (x *GetAgentInfoResponse) GetAgentId() int64 {
+func (x *GetAgentkInfoResponse) GetAgentId() int64 {
 	if x != nil {
 		return x.AgentId
 	}
 	return 0
 }
 
-func (x *GetAgentInfoResponse) GetAgentName() string {
+func (x *GetAgentkInfoResponse) GetAgentName() string {
 	if x != nil {
 		return x.AgentName
 	}
 	return ""
 }
 
-func (x *GetAgentInfoResponse) GetGitalyInfo() *entity.GitalyInfo {
+func (x *GetAgentkInfoResponse) GetGitalyInfo() *entity.GitalyInfo {
 	if x != nil {
 		return x.GitalyInfo
 	}
 	return nil
 }
 
-func (x *GetAgentInfoResponse) GetGitalyRepository() *entity.GitalyRepository {
+func (x *GetAgentkInfoResponse) GetGitalyRepository() *entity.GitalyRepository {
 	if x != nil {
 		return x.GitalyRepository
 	}
 	return nil
 }
 
-func (x *GetAgentInfoResponse) GetDefaultBranch() string {
+func (x *GetAgentkInfoResponse) GetDefaultBranch() string {
 	if x != nil {
 		return x.DefaultBranch
 	}
 	return ""
+}
+
+type GetAgentwInfoResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AgentId       int64                  `protobuf:"varint,1,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentwInfoResponse) Reset() {
+	*x = GetAgentwInfoResponse{}
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentwInfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentwInfoResponse) ProtoMessage() {}
+
+func (x *GetAgentwInfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentwInfoResponse.ProtoReflect.Descriptor instead.
+func (*GetAgentwInfoResponse) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetAgentwInfoResponse) GetAgentId() int64 {
+	if x != nil {
+		return x.AgentId
+	}
+	return 0
 }
 
 type GetProjectInfoResponse struct {
@@ -566,7 +610,7 @@ type GetProjectInfoResponse struct {
 
 func (x *GetProjectInfoResponse) Reset() {
 	*x = GetProjectInfoResponse{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[10]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -578,7 +622,7 @@ func (x *GetProjectInfoResponse) String() string {
 func (*GetProjectInfoResponse) ProtoMessage() {}
 
 func (x *GetProjectInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[10]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -591,7 +635,7 @@ func (x *GetProjectInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProjectInfoResponse.ProtoReflect.Descriptor instead.
 func (*GetProjectInfoResponse) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{10}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetProjectInfoResponse) GetProjectId() int64 {
@@ -634,7 +678,7 @@ type GetRepositoryInfoResponse struct {
 
 func (x *GetRepositoryInfoResponse) Reset() {
 	*x = GetRepositoryInfoResponse{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[11]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -646,7 +690,7 @@ func (x *GetRepositoryInfoResponse) String() string {
 func (*GetRepositoryInfoResponse) ProtoMessage() {}
 
 func (x *GetRepositoryInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[11]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,7 +703,7 @@ func (x *GetRepositoryInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRepositoryInfoResponse.ProtoReflect.Descriptor instead.
 func (*GetRepositoryInfoResponse) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{11}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetRepositoryInfoResponse) GetProjectId() int64 {
@@ -704,7 +748,7 @@ type AllowedAgentsForJob struct {
 
 func (x *AllowedAgentsForJob) Reset() {
 	*x = AllowedAgentsForJob{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -716,7 +760,7 @@ func (x *AllowedAgentsForJob) String() string {
 func (*AllowedAgentsForJob) ProtoMessage() {}
 
 func (x *AllowedAgentsForJob) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -729,7 +773,7 @@ func (x *AllowedAgentsForJob) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllowedAgentsForJob.ProtoReflect.Descriptor instead.
 func (*AllowedAgentsForJob) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{12}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AllowedAgentsForJob) GetAllowedAgents() []*AllowedAgent {
@@ -786,7 +830,7 @@ type AuthorizeProxyUserRequest struct {
 
 func (x *AuthorizeProxyUserRequest) Reset() {
 	*x = AuthorizeProxyUserRequest{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -798,7 +842,7 @@ func (x *AuthorizeProxyUserRequest) String() string {
 func (*AuthorizeProxyUserRequest) ProtoMessage() {}
 
 func (x *AuthorizeProxyUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -811,7 +855,7 @@ func (x *AuthorizeProxyUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorizeProxyUserRequest.ProtoReflect.Descriptor instead.
 func (*AuthorizeProxyUserRequest) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{13}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AuthorizeProxyUserRequest) GetAgentId() int64 {
@@ -853,7 +897,7 @@ type AuthorizeProxyUserResponse struct {
 
 func (x *AuthorizeProxyUserResponse) Reset() {
 	*x = AuthorizeProxyUserResponse{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -865,7 +909,7 @@ func (x *AuthorizeProxyUserResponse) String() string {
 func (*AuthorizeProxyUserResponse) ProtoMessage() {}
 
 func (x *AuthorizeProxyUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -878,7 +922,7 @@ func (x *AuthorizeProxyUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorizeProxyUserResponse.ProtoReflect.Descriptor instead.
 func (*AuthorizeProxyUserResponse) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{14}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AuthorizeProxyUserResponse) GetAgent() *AuthorizedAgentForUser {
@@ -912,7 +956,7 @@ type AuthorizedAgentForUser struct {
 
 func (x *AuthorizedAgentForUser) Reset() {
 	*x = AuthorizedAgentForUser{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[15]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -924,7 +968,7 @@ func (x *AuthorizedAgentForUser) String() string {
 func (*AuthorizedAgentForUser) ProtoMessage() {}
 
 func (x *AuthorizedAgentForUser) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[15]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -937,7 +981,7 @@ func (x *AuthorizedAgentForUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthorizedAgentForUser.ProtoReflect.Descriptor instead.
 func (*AuthorizedAgentForUser) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{15}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AuthorizedAgentForUser) GetId() int64 {
@@ -967,7 +1011,7 @@ type AccessAsProxyAuthorization struct {
 
 func (x *AccessAsProxyAuthorization) Reset() {
 	*x = AccessAsProxyAuthorization{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[16]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -979,7 +1023,7 @@ func (x *AccessAsProxyAuthorization) String() string {
 func (*AccessAsProxyAuthorization) ProtoMessage() {}
 
 func (x *AccessAsProxyAuthorization) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[16]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -992,7 +1036,7 @@ func (x *AccessAsProxyAuthorization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessAsProxyAuthorization.ProtoReflect.Descriptor instead.
 func (*AccessAsProxyAuthorization) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{16}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AccessAsProxyAuthorization) GetAccessAs() isAccessAsProxyAuthorization_AccessAs {
@@ -1044,7 +1088,7 @@ type AccessAsAgentAuthorization struct {
 
 func (x *AccessAsAgentAuthorization) Reset() {
 	*x = AccessAsAgentAuthorization{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[17]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1056,7 +1100,7 @@ func (x *AccessAsAgentAuthorization) String() string {
 func (*AccessAsAgentAuthorization) ProtoMessage() {}
 
 func (x *AccessAsAgentAuthorization) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[17]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1069,7 +1113,7 @@ func (x *AccessAsAgentAuthorization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessAsAgentAuthorization.ProtoReflect.Descriptor instead.
 func (*AccessAsAgentAuthorization) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{17}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{18}
 }
 
 type AccessAsUserAuthorization struct {
@@ -1082,7 +1126,7 @@ type AccessAsUserAuthorization struct {
 
 func (x *AccessAsUserAuthorization) Reset() {
 	*x = AccessAsUserAuthorization{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[18]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1094,7 +1138,7 @@ func (x *AccessAsUserAuthorization) String() string {
 func (*AccessAsUserAuthorization) ProtoMessage() {}
 
 func (x *AccessAsUserAuthorization) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[18]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1107,7 +1151,7 @@ func (x *AccessAsUserAuthorization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccessAsUserAuthorization.ProtoReflect.Descriptor instead.
 func (*AccessAsUserAuthorization) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{18}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AccessAsUserAuthorization) GetProjects() []*ProjectAccessCF {
@@ -1134,7 +1178,7 @@ type ProjectAccessCF struct {
 
 func (x *ProjectAccessCF) Reset() {
 	*x = ProjectAccessCF{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[19]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1190,7 @@ func (x *ProjectAccessCF) String() string {
 func (*ProjectAccessCF) ProtoMessage() {}
 
 func (x *ProjectAccessCF) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[19]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +1203,7 @@ func (x *ProjectAccessCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectAccessCF.ProtoReflect.Descriptor instead.
 func (*ProjectAccessCF) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{19}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ProjectAccessCF) GetId() int64 {
@@ -1186,7 +1230,7 @@ type GroupAccessCF struct {
 
 func (x *GroupAccessCF) Reset() {
 	*x = GroupAccessCF{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[20]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1198,7 +1242,7 @@ func (x *GroupAccessCF) String() string {
 func (*GroupAccessCF) ProtoMessage() {}
 
 func (x *GroupAccessCF) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[20]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1211,7 +1255,7 @@ func (x *GroupAccessCF) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupAccessCF.ProtoReflect.Descriptor instead.
 func (*GroupAccessCF) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{20}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GroupAccessCF) GetId() int64 {
@@ -1239,7 +1283,7 @@ type AgentConfigurationRequest struct {
 
 func (x *AgentConfigurationRequest) Reset() {
 	*x = AgentConfigurationRequest{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[21]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1251,7 +1295,7 @@ func (x *AgentConfigurationRequest) String() string {
 func (*AgentConfigurationRequest) ProtoMessage() {}
 
 func (x *AgentConfigurationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[21]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1264,7 +1308,7 @@ func (x *AgentConfigurationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentConfigurationRequest.ProtoReflect.Descriptor instead.
 func (*AgentConfigurationRequest) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{21}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AgentConfigurationRequest) GetAgentId() int64 {
@@ -1305,7 +1349,7 @@ type ReceptiveAgent struct {
 
 func (x *ReceptiveAgent) Reset() {
 	*x = ReceptiveAgent{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[22]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1361,7 @@ func (x *ReceptiveAgent) String() string {
 func (*ReceptiveAgent) ProtoMessage() {}
 
 func (x *ReceptiveAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[22]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1374,7 @@ func (x *ReceptiveAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceptiveAgent.ProtoReflect.Descriptor instead.
 func (*ReceptiveAgent) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{22}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ReceptiveAgent) GetId() int64 {
@@ -1411,7 +1455,7 @@ type ReceptiveAgentJWTAuth struct {
 
 func (x *ReceptiveAgentJWTAuth) Reset() {
 	*x = ReceptiveAgentJWTAuth{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1423,7 +1467,7 @@ func (x *ReceptiveAgentJWTAuth) String() string {
 func (*ReceptiveAgentJWTAuth) ProtoMessage() {}
 
 func (x *ReceptiveAgentJWTAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[23]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1436,7 +1480,7 @@ func (x *ReceptiveAgentJWTAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceptiveAgentJWTAuth.ProtoReflect.Descriptor instead.
 func (*ReceptiveAgentJWTAuth) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{23}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ReceptiveAgentJWTAuth) GetPrivateKey() string {
@@ -1456,7 +1500,7 @@ type ReceptiveAgentMutualTLSAuth struct {
 
 func (x *ReceptiveAgentMutualTLSAuth) Reset() {
 	*x = ReceptiveAgentMutualTLSAuth{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1468,7 +1512,7 @@ func (x *ReceptiveAgentMutualTLSAuth) String() string {
 func (*ReceptiveAgentMutualTLSAuth) ProtoMessage() {}
 
 func (x *ReceptiveAgentMutualTLSAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[24]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1481,7 +1525,7 @@ func (x *ReceptiveAgentMutualTLSAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceptiveAgentMutualTLSAuth.ProtoReflect.Descriptor instead.
 func (*ReceptiveAgentMutualTLSAuth) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{24}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ReceptiveAgentMutualTLSAuth) GetClientCert() string {
@@ -1507,7 +1551,7 @@ type GetReceptiveAgentsResponse struct {
 
 func (x *GetReceptiveAgentsResponse) Reset() {
 	*x = GetReceptiveAgentsResponse{}
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1519,7 +1563,7 @@ func (x *GetReceptiveAgentsResponse) String() string {
 func (*GetReceptiveAgentsResponse) ProtoMessage() {}
 
 func (x *GetReceptiveAgentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_gitlab_api_api_proto_msgTypes[25]
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1532,7 +1576,7 @@ func (x *GetReceptiveAgentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReceptiveAgentsResponse.ProtoReflect.Descriptor instead.
 func (*GetReceptiveAgentsResponse) Descriptor() ([]byte, []int) {
-	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{25}
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetReceptiveAgentsResponse) GetAgents() []*ReceptiveAgent {
@@ -1570,8 +1614,8 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"\busername\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\busername\"G\n" +
 	"\vEnvironment\x12\x1b\n" +
 	"\x04slug\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04slug\x12\x1b\n" +
-	"\x04tier\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04tier\"\xe8\x02\n" +
-	"\x14GetAgentInfoResponse\x12'\n" +
+	"\x04tier\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04tier\"\xe9\x02\n" +
+	"\x15GetAgentkInfoResponse\x12'\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
 	"project_id\x12#\n" +
@@ -1581,7 +1625,9 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"agent_name\x12I\n" +
 	"\vgitaly_info\x18\x04 \x01(\v2\x1f.gitlab.agent.entity.GitalyInfoB\x06\xbaH\x03\xc8\x01\x01R\vgitaly_info\x12[\n" +
 	"\x11gitaly_repository\x18\x05 \x01(\v2%.gitlab.agent.entity.GitalyRepositoryB\x06\xbaH\x03\xc8\x01\x01R\x11gitaly_repository\x12/\n" +
-	"\x0edefault_branch\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"\x9a\x02\n" +
+	"\x0edefault_branch\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"<\n" +
+	"\x15GetAgentwInfoResponse\x12#\n" +
+	"\bagent_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bagent_id\"\x9a\x02\n" +
 	"\x16GetProjectInfoResponse\x12'\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
@@ -1667,7 +1713,7 @@ func file_internal_gitlab_api_api_proto_rawDescGZIP() []byte {
 	return file_internal_gitlab_api_api_proto_rawDescData
 }
 
-var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_internal_gitlab_api_api_proto_goTypes = []any{
 	(*Configuration)(nil),               // 0: gitlab.agent.gitlab.api.Configuration
 	(*AllowedAgent)(nil),                // 1: gitlab.agent.gitlab.api.AllowedAgent
@@ -1678,57 +1724,58 @@ var file_internal_gitlab_api_api_proto_goTypes = []any{
 	(*Job)(nil),                         // 6: gitlab.agent.gitlab.api.Job
 	(*User)(nil),                        // 7: gitlab.agent.gitlab.api.User
 	(*Environment)(nil),                 // 8: gitlab.agent.gitlab.api.Environment
-	(*GetAgentInfoResponse)(nil),        // 9: gitlab.agent.gitlab.api.GetAgentInfoResponse
-	(*GetProjectInfoResponse)(nil),      // 10: gitlab.agent.gitlab.api.GetProjectInfoResponse
-	(*GetRepositoryInfoResponse)(nil),   // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
-	(*AllowedAgentsForJob)(nil),         // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
-	(*AuthorizeProxyUserRequest)(nil),   // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
-	(*AuthorizeProxyUserResponse)(nil),  // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
-	(*AuthorizedAgentForUser)(nil),      // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	(*AccessAsProxyAuthorization)(nil),  // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
-	(*AccessAsAgentAuthorization)(nil),  // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	(*AccessAsUserAuthorization)(nil),   // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	(*ProjectAccessCF)(nil),             // 19: gitlab.agent.gitlab.api.ProjectAccessCF
-	(*GroupAccessCF)(nil),               // 20: gitlab.agent.gitlab.api.GroupAccessCF
-	(*AgentConfigurationRequest)(nil),   // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
-	(*ReceptiveAgent)(nil),              // 22: gitlab.agent.gitlab.api.ReceptiveAgent
-	(*ReceptiveAgentJWTAuth)(nil),       // 23: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
-	(*ReceptiveAgentMutualTLSAuth)(nil), // 24: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
-	(*GetReceptiveAgentsResponse)(nil),  // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
-	(*agentcfg.CiAccessAsCF)(nil),       // 26: gitlab.agent.agentcfg.CiAccessAsCF
-	(*entity.GitalyInfo)(nil),           // 27: gitlab.agent.entity.GitalyInfo
-	(*entity.GitalyRepository)(nil),     // 28: gitlab.agent.entity.GitalyRepository
-	(*agentcfg.ConfigurationFile)(nil),  // 29: gitlab.agent.agentcfg.ConfigurationFile
+	(*GetAgentkInfoResponse)(nil),       // 9: gitlab.agent.gitlab.api.GetAgentkInfoResponse
+	(*GetAgentwInfoResponse)(nil),       // 10: gitlab.agent.gitlab.api.GetAgentwInfoResponse
+	(*GetProjectInfoResponse)(nil),      // 11: gitlab.agent.gitlab.api.GetProjectInfoResponse
+	(*GetRepositoryInfoResponse)(nil),   // 12: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
+	(*AllowedAgentsForJob)(nil),         // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob
+	(*AuthorizeProxyUserRequest)(nil),   // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
+	(*AuthorizeProxyUserResponse)(nil),  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
+	(*AuthorizedAgentForUser)(nil),      // 16: gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	(*AccessAsProxyAuthorization)(nil),  // 17: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	(*AccessAsAgentAuthorization)(nil),  // 18: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	(*AccessAsUserAuthorization)(nil),   // 19: gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	(*ProjectAccessCF)(nil),             // 20: gitlab.agent.gitlab.api.ProjectAccessCF
+	(*GroupAccessCF)(nil),               // 21: gitlab.agent.gitlab.api.GroupAccessCF
+	(*AgentConfigurationRequest)(nil),   // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest
+	(*ReceptiveAgent)(nil),              // 23: gitlab.agent.gitlab.api.ReceptiveAgent
+	(*ReceptiveAgentJWTAuth)(nil),       // 24: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	(*ReceptiveAgentMutualTLSAuth)(nil), // 25: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	(*GetReceptiveAgentsResponse)(nil),  // 26: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
+	(*agentcfg.CiAccessAsCF)(nil),       // 27: gitlab.agent.agentcfg.CiAccessAsCF
+	(*entity.GitalyInfo)(nil),           // 28: gitlab.agent.entity.GitalyInfo
+	(*entity.GitalyRepository)(nil),     // 29: gitlab.agent.entity.GitalyRepository
+	(*agentcfg.ConfigurationFile)(nil),  // 30: gitlab.agent.agentcfg.ConfigurationFile
 }
 var file_internal_gitlab_api_api_proto_depIdxs = []int32{
-	26, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	27, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
 	2,  // 1: gitlab.agent.gitlab.api.AllowedAgent.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
 	0,  // 2: gitlab.agent.gitlab.api.AllowedAgent.configuration:type_name -> gitlab.agent.gitlab.api.Configuration
 	5,  // 3: gitlab.agent.gitlab.api.Project.groups:type_name -> gitlab.agent.gitlab.api.Group
-	27, // 4: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	28, // 5: gitlab.agent.gitlab.api.GetAgentInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	27, // 6: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	28, // 7: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	27, // 8: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	28, // 9: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	28, // 4: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	29, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	28, // 6: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	29, // 7: gitlab.agent.gitlab.api.GetProjectInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	28, // 8: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	29, // 9: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
 	1,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
 	6,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
 	3,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
 	4,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob.project:type_name -> gitlab.agent.gitlab.api.Project
 	7,  // 14: gitlab.agent.gitlab.api.AllowedAgentsForJob.user:type_name -> gitlab.agent.gitlab.api.User
 	8,  // 15: gitlab.agent.gitlab.api.AllowedAgentsForJob.environment:type_name -> gitlab.agent.gitlab.api.Environment
-	15, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	16, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
 	7,  // 17: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.user:type_name -> gitlab.agent.gitlab.api.User
-	16, // 18: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	17, // 18: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
 	2,  // 19: gitlab.agent.gitlab.api.AuthorizedAgentForUser.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
-	17, // 20: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.agent:type_name -> gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	18, // 21: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	19, // 22: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
-	20, // 23: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
-	29, // 24: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
-	23, // 25: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
-	24, // 26: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
-	22, // 27: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
+	18, // 20: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.agent:type_name -> gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	19, // 21: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	20, // 22: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
+	21, // 23: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
+	30, // 24: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
+	24, // 25: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	25, // 26: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	23, // 27: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
 	28, // [28:28] is the sub-list for method output_type
 	28, // [28:28] is the sub-list for method input_type
 	28, // [28:28] is the sub-list for extension type_name
@@ -1741,11 +1788,11 @@ func file_internal_gitlab_api_api_proto_init() {
 	if File_internal_gitlab_api_api_proto != nil {
 		return
 	}
-	file_internal_gitlab_api_api_proto_msgTypes[16].OneofWrappers = []any{
+	file_internal_gitlab_api_api_proto_msgTypes[17].OneofWrappers = []any{
 		(*AccessAsProxyAuthorization_Agent)(nil),
 		(*AccessAsProxyAuthorization_User)(nil),
 	}
-	file_internal_gitlab_api_api_proto_msgTypes[22].OneofWrappers = []any{
+	file_internal_gitlab_api_api_proto_msgTypes[23].OneofWrappers = []any{
 		(*ReceptiveAgent_Jwt)(nil),
 		(*ReceptiveAgent_Mtls)(nil),
 	}
@@ -1755,7 +1802,7 @@ func file_internal_gitlab_api_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_gitlab_api_api_proto_rawDesc), len(file_internal_gitlab_api_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

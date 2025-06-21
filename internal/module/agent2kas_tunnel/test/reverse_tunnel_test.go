@@ -278,7 +278,7 @@ func runTest(t *testing.T, ats test.TestingServer, f func(context.Context, *test
 
 	agentAPI := mock_modagent.NewMockAPI(gomock.NewController(t))
 	runAgent, agentAPIServer := agentConstructComponents(ctx, t, kasConn, agentAPI)
-	agentInfo := testhelpers.AgentInfoObj()
+	agentInfo := testhelpers.AgentkInfoObj()
 
 	serverRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).

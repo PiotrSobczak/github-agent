@@ -64,12 +64,18 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 		// This call is made on each poll because:
 		// - it checks that the agent's token is still valid
 		// - repository location in Gitaly might have changed
-		agentInfo, err := rpcAPI.AgentInfo(ctx, log)
+		a, err := rpcAPI.AgentInfo(ctx, log)
 		if err != nil {
 			if status.Code(err) == codes.Unavailable {
 				return nil, retry.Backoff
 			}
 			return err, retry.Done
+		}
+		agentInfo, ok := a.(*api.AgentkInfo)
+		if !ok {
+			return status.Errorf(
+				codes.InvalidArgument, "expected agentk info to fetch agent configuration, received: %T", a,
+			), retry.Done
 		}
 
 		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
@@ -148,7 +154,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 	})
 }
 
-func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo) (*gitaly.PollInfo, error) {
+func (s *server) poll(ctx context.Context, agentInfo *api.AgentkInfo) (*gitaly.PollInfo, error) {
 	p, err := s.gitaly.Poller(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, err
@@ -158,7 +164,7 @@ func (s *server) poll(ctx context.Context, agentInfo *api.AgentInfo) (*gitaly.Po
 }
 
 func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.ConfigurationResponse],
-	agentInfo *api.AgentInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
+	agentInfo *api.AgentkInfo, configFile *agentcfg.ConfigurationFile, commitID string) error {
 	return server.Send(&rpc.ConfigurationResponse{
 		Configuration: &agentcfg.AgentConfiguration{
 			Observability:     configFile.Observability,
@@ -178,7 +184,7 @@ func (s *server) sendConfigResponse(server grpc.ServerStreamingServer[rpc.Config
 // fetchConfiguration fetches agent's configuration from a corresponding repository.
 // Assumes configuration is stored in ".gitlab/agents/<agent id>/config.yaml" file.
 // fetchConfiguration returns a wrapped context.Canceled, context.DeadlineExceeded or gRPC error if ctx signals done and interrupts a running gRPC call.
-func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentInfo, commitID string) (*agentcfg.ConfigurationFile, error) {
+func (s *server) fetchConfiguration(ctx context.Context, agentInfo *api.AgentkInfo, commitID string) (*agentcfg.ConfigurationFile, error) {
 	pf, err := s.gitaly.PathFetcher(ctx, agentInfo.GitalyInfo)
 	if err != nil {
 		return nil, fmt.Errorf("PathFetcher: %w", err) // wrap

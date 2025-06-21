@@ -111,13 +111,17 @@ type AgentTokenWithType struct {
 	Type  AgentType
 }
 
-// AgentInfo contains information about an agent.
-type AgentInfo struct {
+// AgentInfo is an interface to represent information about different types of agent.
+type AgentInfo interface {
+	GetAgentKey() AgentKey
+}
+
+// AgentkInfo contains information about an agentk.
+type AgentkInfo struct {
 	// Key is the agent's type and id in the database.
 	Key AgentKey
 	// ProjectID is the id of the configuration project of the agent.
 	ProjectID int64
-
 	// Name is the agent's name.
 	// Can contain only /a-z\d-/
 	Name       string
@@ -125,6 +129,20 @@ type AgentInfo struct {
 	Repository *gitalypb.Repository
 	// DefaultBranch is the name of the default branch in the agent's configuration repository.
 	DefaultBranch string
+}
+
+func (a *AgentkInfo) GetAgentKey() AgentKey {
+	return a.Key
+}
+
+// AgentwInfo contains information about an agentw.
+type AgentwInfo struct {
+	// Key is the agent's type and id in the database.
+	Key AgentKey
+}
+
+func (a *AgentwInfo) GetAgentKey() AgentKey {
+	return a.Key
 }
 
 type ProjectInfo struct {

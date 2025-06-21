@@ -28,12 +28,12 @@ type agentRPCAPI struct {
 	expectedAgentKey api.AgentKey
 }
 
-func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
+func (a *agentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (api.AgentInfo, error) {
 	info, err := a.AgentRPCAPI.AgentInfo(ctx, log)
 	if err != nil {
 		return nil, err
 	}
-	if info.Key != a.expectedAgentKey {
+	if info.GetAgentKey() != a.expectedAgentKey {
 		return nil, status.Error(codes.Unauthenticated, "provided agent token belongs to a different agent key")
 	}
 	return info, nil

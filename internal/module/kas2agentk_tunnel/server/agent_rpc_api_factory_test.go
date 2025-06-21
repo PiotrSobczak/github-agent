@@ -20,7 +20,7 @@ import (
 func TestAgentRPCAPIFactory_HappyPath(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
-	info := testhelpers.AgentInfoObj()
+	info := testhelpers.AgentkInfoObj()
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(info, nil)

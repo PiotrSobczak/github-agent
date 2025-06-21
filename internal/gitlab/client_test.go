@@ -29,7 +29,7 @@ func TestRequestOptions(t *testing.T) {
 	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, "CUSTOM_METHOD")
 		testhelpers.AssertRequestAccept(t, r, "Bla")
-		testhelpers.AssertAgentToken(t, r, testhelpers.AgentkToken)
+		testhelpers.AssertAgentToken(t, r, testhelpers.AgentToken)
 		assert.Empty(t, r.Header[httpz.ContentTypeHeader])
 		testhelpers.AssertCommonRequestParams(t, r, traceID)
 		testhelpers.AssertJWTSignature(t, r)
@@ -48,7 +48,7 @@ func TestRequestOptions(t *testing.T) {
 		gitlab.WithHeader(http.Header{
 			"h1": []string{"val2"},
 		}),
-		gitlab.WithAgentToken(testhelpers.AgentkToken),
+		gitlab.WithAgentToken(testhelpers.AgentToken),
 		gitlab.WithJWT(true),
 		gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
 			AcceptHeader: "Bla",

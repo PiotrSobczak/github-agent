@@ -45,10 +45,10 @@ func (m *MockAgentRPCAPI) EXPECT() *MockAgentRPCAPIMockRecorder {
 }
 
 // AgentInfo mocks base method.
-func (m *MockAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (*api.AgentInfo, error) {
+func (m *MockAgentRPCAPI) AgentInfo(ctx context.Context, log *slog.Logger) (api.AgentInfo, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "AgentInfo", ctx, log)
-	ret0, _ := ret[0].(*api.AgentInfo)
+	ret0, _ := ret[0].(api.AgentInfo)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -66,19 +66,19 @@ type MockAgentRPCAPIAgentInfoCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAgentRPCAPIAgentInfoCall) Return(arg0 *api.AgentInfo, arg1 error) *MockAgentRPCAPIAgentInfoCall {
+func (c *MockAgentRPCAPIAgentInfoCall) Return(arg0 api.AgentInfo, arg1 error) *MockAgentRPCAPIAgentInfoCall {
 	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAgentRPCAPIAgentInfoCall) Do(f func(context.Context, *slog.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
+func (c *MockAgentRPCAPIAgentInfoCall) Do(f func(context.Context, *slog.Logger) (api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAgentRPCAPIAgentInfoCall) DoAndReturn(f func(context.Context, *slog.Logger) (*api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
+func (c *MockAgentRPCAPIAgentInfoCall) DoAndReturn(f func(context.Context, *slog.Logger) (api.AgentInfo, error)) *MockAgentRPCAPIAgentInfoCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

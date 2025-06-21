@@ -32,7 +32,7 @@ func TestRegister(t *testing.T) {
 		Return(testlogger.New(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(testhelpers.AgentInfoObj(), nil)
+		Return(testhelpers.AgentkInfoObj(), nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentkInfo) error {
@@ -82,7 +82,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		Return(testlogger.New(t))
 	mockRPCAPI.EXPECT().
 		AgentInfo(gomock.Any(), gomock.Any()).
-		Return(testhelpers.AgentInfoObj(), nil)
+		Return(testhelpers.AgentkInfoObj(), nil)
 	mockAgentTracker.EXPECT().
 		RegisterExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)

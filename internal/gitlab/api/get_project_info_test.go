@@ -43,7 +43,7 @@ func TestGetProjectInfo(t *testing.T) {
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 
-	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentkToken, projectID)
+	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentToken, projectID)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.ProjectId, projInfo.ProjectID)

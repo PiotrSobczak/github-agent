@@ -12,11 +12,11 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 )
 
-func TestGetAgentInfo(t *testing.T) {
+func TestGetAgentInfo_Agentk(t *testing.T) {
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	response := &GetAgentInfoResponse{
+	response := &GetAgentkInfoResponse{
 		ProjectId: 234,
-		AgentId:   555,
+		AgentId:   testhelpers.AgentkKey1.ID,
 		AgentName: "agent-x",
 		GitalyInfo: &entity.GitalyInfo{
 			Address: "example.com",
@@ -35,22 +35,46 @@ func TestGetAgentInfo(t *testing.T) {
 		},
 		DefaultBranch: "main",
 	}
-	c := mock_gitlab.SetupClient(t, AgentInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, AgentkInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
 	agentTokenWithType := api.AgentTokenWithType{
-		Token: testhelpers.AgentkToken,
+		Token: testhelpers.AgentToken,
 		Type:  api.AgentTypeKubernetes,
 	}
-	agentInfo, err := GetAgentInfo(ctx, c, agentTokenWithType)
+	a, err := GetAgentInfo(ctx, c, agentTokenWithType)
 	require.NoError(t, err)
+
+	agentInfo, ok := a.(*api.AgentkInfo)
+	require.True(t, ok)
 
 	assert.Equal(t, response.ProjectId, agentInfo.ProjectID)
 	assert.Equal(t, response.AgentId, agentInfo.Key.ID)
 	assert.Equal(t, response.AgentName, agentInfo.Name)
-
 	AssertGitalyInfo(t, response.GitalyInfo, agentInfo.GitalyInfo)
 	AssertGitalyRepository(t, response.GitalyRepository, agentInfo.Repository)
 	assert.Equal(t, response.DefaultBranch, agentInfo.DefaultBranch)
+}
+
+func TestGetAgentInfo_Agentw(t *testing.T) {
+	ctx, traceID := testhelpers.CtxWithSpanContext(t)
+	response := &GetAgentwInfoResponse{
+		AgentId: testhelpers.AgentwKey1.ID,
+	}
+	c := mock_gitlab.SetupClient(t, AgentwInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
+		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
+		testhelpers.RespondWithJSON(t, w, response)
+	})
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: testhelpers.AgentToken,
+		Type:  api.AgentTypeWorkspace,
+	}
+	a, err := GetAgentInfo(ctx, c, agentTokenWithType)
+	require.NoError(t, err)
+
+	agentInfo, ok := a.(*api.AgentwInfo)
+	require.True(t, ok)
+
+	assert.Equal(t, response.AgentId, agentInfo.Key.ID)
 }

@@ -15,7 +15,7 @@ type gitLabOptions struct {
 
 func (s *integrationSuite) startGitLab(opts gitLabOptions) *httptest.Server {
 	mux := http.NewServeMux()
-	mux.Handle("GET "+gapi.AgentInfoAPIPath, http.HandlerFunc(s.gitLabM.GetAgentInfo))
+	mux.Handle("GET "+gapi.AgentkInfoAPIPath, http.HandlerFunc(s.gitLabM.GetAgentInfo))
 	mux.Handle("POST "+gapi.AgentConfigurationAPIPath, http.HandlerFunc(s.gitLabM.PostAgentConfiguration))
 	mux.Handle("GET "+gapi.AllowedAgentsAPIPath, http.HandlerFunc(s.gitLabM.GetAllowedAgents))
 	mux.Handle("GET "+gapi.ReceptiveAgentsAPIPath, http.HandlerFunc(s.gitLabM.GetReceptiveAgents))
@@ -39,7 +39,7 @@ func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyRecept
 	s.gitLabM.EXPECT().
 		GetAgentInfo(gomock.Any(), gomock.Any()).
 		Do(func(w http.ResponseWriter, r *http.Request) {
-			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetAgentInfoResponse{
+			testhelpers.RespondWithJSON(s.T(), w, &gapi.GetAgentkInfoResponse{
 				ProjectId:        testhelpers.ProjectID,
 				AgentId:          testhelpers.AgentkKey1.ID,
 				AgentName:        agentName,
