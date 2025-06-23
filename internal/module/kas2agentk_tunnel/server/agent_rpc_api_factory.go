@@ -58,7 +58,7 @@ func AgentRPCAPIFactory(delegate modserver.AgentRPCAPIFactory) modserver.AgentRP
 		}
 
 		expectedAgentTypeStr := metadata.ValueFromIncomingContext(ctx, agentTypeMDKey)
-		if len(expectedAgentIDStr) > 1 {
+		if len(expectedAgentTypeStr) > 1 {
 			err = fmt.Errorf("expecting a single %s, got %d", agentTypeMDKey, len(expectedAgentTypeStr))
 			rpcAPI.HandleProcessingError(rpcAPI.Log(), "AgentKey validation", err)
 			// This is a coding mistake and shouldn't ever happen, so use the Internal error code.

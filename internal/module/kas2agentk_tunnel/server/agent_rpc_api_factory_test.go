@@ -100,3 +100,61 @@ func TestAgentIDMDKeyIsLowercase_Get(t *testing.T) {
 	got := md.Get(agentIDMDKey)
 	assert.Equal(t, []string{"abc"}, got)
 }
+
+func TestAgentRPCAPIFactory_MissingAgentTypeMDKey(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	info := testhelpers.AgentkInfoObj()
+	mockRPCAPI.EXPECT().
+		AgentInfo(gomock.Any(), gomock.Any()).
+		Return(info, nil)
+	f := AgentRPCAPIFactory(func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
+		return mockRPCAPI, nil
+	})
+	md := metadata.MD{"foo": []string{"bar"}}
+	md = prepareMetadata(testhelpers.AgentkKey1, md)
+	delete(md, agentTypeMDKey)
+	ctx := metadata.NewIncomingContext(context.Background(), md)
+	rpcAPI, err := f(ctx, "/service/method")
+	require.NoError(t, err)
+
+	gotInfo, err := rpcAPI.AgentInfo(context.Background(), testlogger.New(t))
+	require.NoError(t, err)
+	matcher.AssertProtoEqual(t, info, gotInfo)
+	// assert the agent type should be agentk if the type is missing
+	assert.Equal(t, testhelpers.AgentkKey1.Type, gotInfo.GetAgentKey().Type)
+}
+
+func TestAgentRPCAPIFactory_ExtraAgentTypeMDKey(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	mockRPCAPI.EXPECT().
+		Log().
+		Return(testlogger.New(t)).
+		MinTimes(1)
+	mockRPCAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), "AgentKey validation", matcher.ErrorEq("expecting a single kas2agentk-tunnel-agent-type, got 2"))
+	f := AgentRPCAPIFactory(func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
+		return mockRPCAPI, nil
+	})
+	md := metadata.MD{"foo": []string{"bar"}}
+	md = prepareMetadata(testhelpers.AgentkKey1, md)
+	md[agentTypeMDKey] = append(md[agentTypeMDKey], testhelpers.AgentkKey1.Type.String())
+	ctx := metadata.NewIncomingContext(context.Background(), md)
+	_, err := f(ctx, "/service/method")
+	assert.EqualError(t, err, "rpc error: code = Internal desc = expecting a single kas2agentk-tunnel-agent-type, got 2")
+}
+
+func TestAgentRPCAPIFactory_UnknownAgentTypeMDKey(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	f := AgentRPCAPIFactory(func(ctx context.Context, fullMethodName string) (modserver.AgentRPCAPI, error) {
+		return mockRPCAPI, nil
+	})
+	md := metadata.MD{"foo": []string{"bar"}}
+	md = prepareMetadata(testhelpers.AgentkKey1, md)
+	md[agentTypeMDKey] = []string{"agentrandom"}
+	ctx := metadata.NewIncomingContext(context.Background(), md)
+	_, err := f(ctx, "/service/method")
+	assert.EqualError(t, err, "rpc error: code = InvalidArgument desc = unrecognized agent type: agentrandom")
+}
