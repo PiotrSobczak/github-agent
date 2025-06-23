@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "server",
+    srcs = [
+        "factory.go",
+        "module.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/modserver",
+        "//internal/module/workspaces",
+    ],
+)
