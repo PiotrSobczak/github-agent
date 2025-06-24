@@ -9,6 +9,7 @@ import (
 )
 
 const (
+	ProjectIDQueryParam        = "id"
 	VerifyProjectAccessAPIPath = "/api/v4/internal/kubernetes/verify_project_access"
 )
 
