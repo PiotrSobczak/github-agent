@@ -16,20 +16,20 @@ const (
 func GetAgentInfo(ctx context.Context, client gitlab.ClientInterface, agentTokenWithType api.AgentTokenWithType, opts ...gitlab.DoOption) (api.AgentInfo, error) {
 	switch agentTokenWithType.Type { //nolint:exhaustive
 	case api.AgentTypeKubernetes:
-		return getAgentkInfo(ctx, client, agentTokenWithType.Token, opts...)
+		return getAgentkInfo(ctx, client, agentTokenWithType, opts...)
 	case api.AgentTypeWorkspace:
-		return getAgentwInfo(ctx, client, agentTokenWithType.Token, opts...)
+		return getAgentwInfo(ctx, client, agentTokenWithType, opts...)
 	default:
 		return nil, fmt.Errorf("unknown agent token type while fetching agent info: %v", agentTokenWithType.Type)
 	}
 }
 
-func getAgentkInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, opts ...gitlab.DoOption) (*api.AgentkInfo, error) {
+func getAgentkInfo(ctx context.Context, client gitlab.ClientInterface, agentTokenWithType api.AgentTokenWithType, opts ...gitlab.DoOption) (*api.AgentkInfo, error) {
 	response := &GetAgentkInfoResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithPath(AgentkInfoAPIPath),
-			gitlab.WithAgentToken(agentToken),
+			gitlab.WithAgentTokenAndType(agentTokenWithType),
 			gitlab.WithJWT(true),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(response)),
 		)...,
@@ -40,12 +40,12 @@ func getAgentkInfo(ctx context.Context, client gitlab.ClientInterface, agentToke
 	return response.ToAPIAgentInfo(), nil
 }
 
-func getAgentwInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, opts ...gitlab.DoOption) (*api.AgentwInfo, error) {
+func getAgentwInfo(ctx context.Context, client gitlab.ClientInterface, agentTokenWithType api.AgentTokenWithType, opts ...gitlab.DoOption) (*api.AgentwInfo, error) {
 	response := &GetAgentwInfoResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithPath(AgentwInfoAPIPath),
-			gitlab.WithAgentToken(agentToken),
+			gitlab.WithAgentTokenAndType(agentTokenWithType),
 			gitlab.WithJWT(true),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(response)),
 		)...,

@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
@@ -42,8 +43,12 @@ func TestGetProjectInfo(t *testing.T) {
 
 		testhelpers.RespondWithJSON(t, w, response)
 	})
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: testhelpers.AgentToken,
+		Type:  api.AgentTypeKubernetes,
+	}
 
-	projInfo, err := GetProjectInfo(ctx, gitLabClient, testhelpers.AgentToken, projectID)
+	projInfo, err := GetProjectInfo(ctx, gitLabClient, agentTokenWithType, projectID)
 	require.NoError(t, err)
 
 	assert.Equal(t, response.ProjectId, projInfo.ProjectID)

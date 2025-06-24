@@ -12,14 +12,14 @@ const (
 	VerifyProjectAccessAPIPath = "/api/v4/internal/kubernetes/verify_project_access"
 )
 
-func VerifyProjectAccess(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, projectID string, opts ...gitlab.DoOption) (bool, error) {
+func VerifyProjectAccess(ctx context.Context, client gitlab.ClientInterface, agentTokenWithType api.AgentTokenWithType, projectID string, opts ...gitlab.DoOption) (bool, error) {
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithPath(VerifyProjectAccessAPIPath),
 			gitlab.WithQuery(url.Values{
 				ProjectIDQueryParam: []string{projectID},
 			}),
-			gitlab.WithAgentToken(agentToken),
+			gitlab.WithAgentTokenAndType(agentTokenWithType),
 			gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
 			gitlab.WithJWT(true),
 		)...,

@@ -13,7 +13,7 @@ const (
 	ProjectIDQueryParam = "id"
 )
 
-func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentToken api.AgentToken, projectID string, opts ...gitlab.DoOption) (*api.ProjectInfo, error) {
+func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentTokenWithType api.AgentTokenWithType, projectID string, opts ...gitlab.DoOption) (*api.ProjectInfo, error) {
 	response := &GetProjectInfoResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
@@ -21,7 +21,7 @@ func GetProjectInfo(ctx context.Context, client gitlab.ClientInterface, agentTok
 			gitlab.WithQuery(url.Values{
 				ProjectIDQueryParam: []string{projectID},
 			}),
-			gitlab.WithAgentToken(agentToken),
+			gitlab.WithAgentTokenAndType(agentTokenWithType),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandler(response)),
 			gitlab.WithJWT(true),
 		)...,
