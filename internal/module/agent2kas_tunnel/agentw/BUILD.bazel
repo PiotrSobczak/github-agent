@@ -7,9 +7,9 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agentw",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/agentwcfg",
         "//internal/module/agent2kas_tunnel/agent",
         "//internal/module/modagentw",
-        "//pkg/agentwcfg",
     ],
 )
 

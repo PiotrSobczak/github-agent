@@ -1,8 +1,8 @@
 package modagentw
 
 import (
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/agentwcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentwcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 )
 

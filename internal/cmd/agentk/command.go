@@ -18,7 +18,7 @@ import (
 	agent2kas_tunnel_agentk "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agentk"
 	agent_configuration_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/agent"
 	agent_configuration_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
-	agent_registrar_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentk"
+	agent_registrar_agentk "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentk"
 	flux_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent"
 	gitlab_access_agentk "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agentk"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
@@ -55,6 +55,9 @@ import (
 )
 
 const (
+	defaultLogLevel     agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
+	defaultGRPCLogLevel                       = agentcfg.LogLevelEnum_error
+
 	envVarPodNamespace       = "POD_NAMESPACE"
 	envVarPodName            = "POD_NAME"
 	envVarPodLabelSelector   = "POD_SELECTOR_LABELS"
@@ -367,7 +370,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 							CertFile:      o.ObservabilityCertFile,
 							KeyFile:       o.ObservabilityKeyFile,
 						},
-						DefaultGRPCLogLevel: agent.DefaultGRPCLogLevel,
+						DefaultGRPCLogLevel: defaultGRPCLogLevel,
 					},
 					&remote_development_agent.Factory{},
 					&starboard_vulnerability.Factory{},
@@ -386,7 +389,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			MR:     runner,
 			Factories: []modagentk.Factory{
 				// Uses kas connection.
-				&agent_registrar_agent.Factory{},
+				&agent_registrar_agentk.Factory{},
 				// Uses kas connection.
 				&flux_agent.Factory{},
 				// Uses kas connection.
@@ -441,7 +444,7 @@ func NewCommand() *cobra.Command {
 		Short: "GitLab Agent for Kubernetes",
 		Args:  cobra.NoArgs,
 		Run: func(c *cobra.Command, args []string) {
-			cmd.LogAndExitOnError(o.Log, o.Complete(envVarAgentToken))
+			cmd.LogAndExitOnError(o.Log, o.Complete(envVarAgentToken, defaultLogLevel.String(), defaultGRPCLogLevel.String()))
 			cmd.LogAndExitOnError(o.Log, o.validate())
 			o.setGlobals()
 			cmd.LogAndExitOnError(o.Log, o.run(c.Context()))

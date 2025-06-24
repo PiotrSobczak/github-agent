@@ -7,12 +7,12 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentw",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/agentwcfg",
         "//internal/module/agent_registrar",
         "//internal/module/agent_registrar/agent",
         "//internal/module/agent_registrar/rpc",
         "//internal/module/modagentw",
         "//internal/tool/retry",
-        "//pkg/agentwcfg",
     ],
 )
 

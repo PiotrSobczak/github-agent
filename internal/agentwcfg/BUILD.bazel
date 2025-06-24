@@ -10,7 +10,7 @@ go_proto_generate(
 go_library(
     name = "agentwcfg",
     srcs = ["agentwcfg.pb.go"],
-    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentwcfg",
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/agentwcfg",
     visibility = ["//visibility:public"],
     deps = [
         "@org_golang_google_protobuf//reflect/protoreflect",

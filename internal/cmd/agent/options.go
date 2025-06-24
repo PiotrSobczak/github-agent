@@ -28,7 +28,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/wstunnel"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	noop2 "go.opentelemetry.io/otel/metric/noop"
@@ -44,14 +43,12 @@ import (
 )
 
 const (
-	AgentName                                               = "gitlab-agent"
-	DefaultLogLevel                   agentcfg.LogLevelEnum = 0 // whatever is 0 is the default value
-	DefaultGRPCLogLevel                                     = agentcfg.LogLevelEnum_error
-	DefaultAPIListenNetwork                                 = "tcp"
-	DefaultPrivateAPIListenNetwork                          = "tcp"
-	DefaultPrivateAPIListenAddress                          = ":8081"
-	DefaultObservabilityListenNetwork                       = "tcp"
-	DefaultObservabilityListenAddress                       = ":8080"
+	AgentName                         = "gitlab-agent"
+	DefaultAPIListenNetwork           = "tcp"
+	DefaultPrivateAPIListenNetwork    = "tcp"
+	DefaultPrivateAPIListenAddress    = ":8081"
+	DefaultObservabilityListenNetwork = "tcp"
+	DefaultObservabilityListenAddress = ":8080"
 
 	envVarGRPCLogLevel = "GRPC_GO_LOG_SEVERITY_LEVEL" // intentionally the same name as gRPC uses
 	envVarLogLevel     = "LOG_LEVEL"
@@ -260,10 +257,10 @@ func (o *Options) ConstructObservabilityTools() (*ObsTools, func() error, error)
 	return ot, stop, nil
 }
 
-func (o *Options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
+func (o *Options) logHandler(envVar, level string, writer io.Writer) (slog.Handler, *slog.LevelVar, error) {
 	l := os.Getenv(envVar)
 	if l == "" {
-		l = levelEnum.String()
+		l = level
 	}
 	levelVar := &slog.LevelVar{}
 	err := levelVar.UnmarshalText([]byte(l))
@@ -280,16 +277,16 @@ func (o *Options) logHandler(envVar string, levelEnum agentcfg.LogLevelEnum, wri
 	return handler, levelVar, nil
 }
 
-func (o *Options) Complete(envVarAgentToken string) error {
+func (o *Options) Complete(envVarAgentToken, defaultLogLevel, defaultGRPCLogLevel string) error {
 	stderr := &logz.LockedWriter{Writer: os.Stderr}
-	handler, logLevel, err := o.logHandler(envVarLogLevel, DefaultLogLevel, stderr)
+	handler, logLevel, err := o.logHandler(envVarLogLevel, defaultLogLevel, stderr)
 	if err != nil {
 		return err
 	}
 	o.Log = slog.New(handler)
 	o.LogLevel = logLevel
 
-	o.GRPCHandler, o.GRPCLogLevel, err = o.logHandler(envVarGRPCLogLevel, DefaultGRPCLogLevel, stderr)
+	o.GRPCHandler, o.GRPCLogLevel, err = o.logHandler(envVarGRPCLogLevel, defaultGRPCLogLevel, stderr)
 	if err != nil {
 		return err
 	}

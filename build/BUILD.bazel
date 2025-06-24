@@ -8,6 +8,7 @@ exports_files([
 multirun(
     name = "extract_generated_proto",
     commands = [
+        "//internal/agentwcfg:extract_generated",
         "//internal/gitaly/vendored/gitalypb:extract_generated",
         "//internal/gitaly:extract_generated",
         "//internal/gitlab/api:extract_generated",
@@ -39,7 +40,6 @@ multirun(
         "//internal/tunnel/info:extract_generated",
         "//internal/tunnel/rpc:extract_generated",
         "//pkg/agentcfg:extract_generated",
-        "//pkg/agentwcfg:extract_generated",
         "//pkg/constraint:extract_generated",
         "//pkg/entity:extract_generated",
         "//pkg/event:extract_generated",
