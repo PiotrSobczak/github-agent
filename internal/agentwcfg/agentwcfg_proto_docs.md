@@ -3,17 +3,22 @@
 
 ## Table of Contents
 
-- [pkg/agentwcfg/agentwcfg.proto](#pkg_agentwcfg_agentwcfg-proto)
+- [internal/agentwcfg/agentwcfg.proto](#internal_agentwcfg_agentwcfg-proto)
     - [AgentConfiguration](#gitlab-agent-agentwcfg-AgentConfiguration)
+    - [GoogleProfiler](#gitlab-agent-agentwcfg-GoogleProfiler)
+    - [Logging](#gitlab-agent-agentwcfg-Logging)
+    - [Observability](#gitlab-agent-agentwcfg-Observability)
+  
+    - [log_level_enum](#gitlab-agent-agentwcfg-log_level_enum)
   
 - [Scalar Value Types](#scalar-value-types)
 
 
 
-<a name="pkg_agentwcfg_agentwcfg-proto"></a>
+<a name="internal_agentwcfg_agentwcfg-proto"></a>
 <p align="right"><a href="#top">Top</a></p>
 
-## pkg/agentwcfg/agentwcfg.proto
+## internal/agentwcfg/agentwcfg.proto
 
 
 
@@ -23,10 +28,80 @@
 AgentConfiguration represents configuration for agentw.
 
 
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| agent_id | [int64](#int64) |  | GitLab-wide unique id of the agent for the given agent_type. |
+| observability | [Observability](#gitlab-agent-agentwcfg-Observability) |  | Configuration related to all things observability. This is about the agent itself. |
+
+
+
+
+
+
+<a name="gitlab-agent-agentwcfg-GoogleProfiler"></a>
+
+### GoogleProfiler
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| enabled | [bool](#bool) |  |  |
+| project_id | [string](#string) |  |  |
+| credentials_file | [string](#string) |  |  |
+| debug_logging | [bool](#bool) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentwcfg-Logging"></a>
+
+### Logging
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| level | [log_level_enum](#gitlab-agent-agentwcfg-log_level_enum) |  |  |
+| grpc_level | [log_level_enum](#gitlab-agent-agentwcfg-log_level_enum) | optional | optional to be able to tell when not set and use a different default value. |
+
+
+
+
+
+
+<a name="gitlab-agent-agentwcfg-Observability"></a>
+
+### Observability
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| logging | [Logging](#gitlab-agent-agentwcfg-Logging) |  |  |
+| google_profiler | [GoogleProfiler](#gitlab-agent-agentwcfg-GoogleProfiler) |  |  |
+
+
 
 
 
  
+
+
+<a name="gitlab-agent-agentwcfg-log_level_enum"></a>
+
+### log_level_enum
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| info | 0 | default value must be 0 |
+| debug | 1 |  |
+| warn | 2 |  |
+| error | 3 |  |
+
 
  
 

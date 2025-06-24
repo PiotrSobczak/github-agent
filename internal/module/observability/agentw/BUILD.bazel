@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "agentw",
+    srcs = ["factory.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/agentw",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/agentwcfg",
+        "//internal/module/modagentw",
+        "//internal/module/observability/agent",
+        "//internal/tool/prototool",
+    ],
+)
