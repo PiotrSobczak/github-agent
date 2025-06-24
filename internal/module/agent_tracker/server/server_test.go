@@ -6,7 +6,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
@@ -135,8 +134,8 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		Return(testlogger.New(t))
 
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentKey1, gomock.Any()).
-		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+		GetAgentkConnectionsByID(ctx, agentKey1.ID, gomock.Any()).
+		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 123123123,
 				AgentId:      agentKey1.ID,
@@ -146,8 +145,8 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 			return err
 		})
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentKey2, gomock.Any()).
-		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+		GetAgentkConnectionsByID(ctx, agentKey2.ID, gomock.Any()).
+		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 456456456,
 				AgentId:      agentKey2.ID,
@@ -180,8 +179,8 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 		Return(testlogger.New(t))
 
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentKey1, gomock.Any()).
-		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+		GetAgentkConnectionsByID(ctx, agentKey1.ID, gomock.Any()).
+		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					// This is a major version higher than the server
@@ -195,8 +194,8 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 			return err
 		})
 	mockTracker.EXPECT().
-		GetConnectionsByAgentID(ctx, agentKey2, gomock.Any()).
-		Do(func(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+		GetAgentkConnectionsByID(ctx, agentKey2.ID, gomock.Any()).
+		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
 			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 456456456,
 				AgentId:      agentKey2.ID,

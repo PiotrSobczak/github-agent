@@ -13,7 +13,6 @@ import (
 	context "context"
 	reflect "reflect"
 
-	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	agent_tracker "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	gomock "go.uber.org/mock/gomock"
 )
@@ -81,6 +80,44 @@ func (c *MockTrackerCountAgentsByAgentVersionsCall) DoAndReturn(f func(context.C
 	return c
 }
 
+// GetAgentkConnectionsByID mocks base method.
+func (m *MockTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAgentkConnectionsByID", ctx, agentID, cb)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// GetAgentkConnectionsByID indicates an expected call of GetAgentkConnectionsByID.
+func (mr *MockTrackerMockRecorder) GetAgentkConnectionsByID(ctx, agentID, cb any) *MockTrackerGetAgentkConnectionsByIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentkConnectionsByID", reflect.TypeOf((*MockTracker)(nil).GetAgentkConnectionsByID), ctx, agentID, cb)
+	return &MockTrackerGetAgentkConnectionsByIDCall{Call: call}
+}
+
+// MockTrackerGetAgentkConnectionsByIDCall wrap *gomock.Call
+type MockTrackerGetAgentkConnectionsByIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerGetAgentkConnectionsByIDCall) Return(arg0 error) *MockTrackerGetAgentkConnectionsByIDCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerGetAgentkConnectionsByIDCall) Do(f func(context.Context, int64, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetAgentkConnectionsByIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerGetAgentkConnectionsByIDCall) DoAndReturn(f func(context.Context, int64, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetAgentkConnectionsByIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetConnectedAgentsCount mocks base method.
 func (m *MockTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
 	m.ctrl.T.Helper()
@@ -116,44 +153,6 @@ func (c *MockTrackerGetConnectedAgentsCountCall) Do(f func(context.Context) (int
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Context) (int64, error)) *MockTrackerGetConnectedAgentsCountCall {
-	c.Call = c.Call.DoAndReturn(f)
-	return c
-}
-
-// GetConnectionsByAgentID mocks base method.
-func (m *MockTracker) GetConnectionsByAgentID(ctx context.Context, agentKey api.AgentKey, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetConnectionsByAgentID", ctx, agentKey, cb)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// GetConnectionsByAgentID indicates an expected call of GetConnectionsByAgentID.
-func (mr *MockTrackerMockRecorder) GetConnectionsByAgentID(ctx, agentKey, cb any) *MockTrackerGetConnectionsByAgentIDCall {
-	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetConnectionsByAgentID", reflect.TypeOf((*MockTracker)(nil).GetConnectionsByAgentID), ctx, agentKey, cb)
-	return &MockTrackerGetConnectionsByAgentIDCall{Call: call}
-}
-
-// MockTrackerGetConnectionsByAgentIDCall wrap *gomock.Call
-type MockTrackerGetConnectionsByAgentIDCall struct {
-	*gomock.Call
-}
-
-// Return rewrite *gomock.Call.Return
-func (c *MockTrackerGetConnectionsByAgentIDCall) Return(arg0 error) *MockTrackerGetConnectionsByAgentIDCall {
-	c.Call = c.Call.Return(arg0)
-	return c
-}
-
-// Do rewrite *gomock.Call.Do
-func (c *MockTrackerGetConnectionsByAgentIDCall) Do(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
-	c.Call = c.Call.Do(f)
-	return c
-}
-
-// DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerGetConnectionsByAgentIDCall) DoAndReturn(f func(context.Context, api.AgentKey, agent_tracker.ConnectedAgentkInfoCallback) error) *MockTrackerGetConnectionsByAgentIDCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

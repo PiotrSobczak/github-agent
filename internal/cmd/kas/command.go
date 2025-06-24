@@ -1010,12 +1010,21 @@ type redisAgentInfoResolver struct {
 
 func (r redisAgentInfoResolver) Get(ctx context.Context, agentKey api.AgentKey) (map[string]any, error) {
 	var infos []*connectedAgentInfoMarshaler
-	err := r.agentQuerier.GetConnectionsByAgentID(ctx, agentKey, func(i *agent_tracker.ConnectedAgentkInfo) (bool, error) {
-		infos = append(infos, (*connectedAgentInfoMarshaler)(i))
-		return false, nil
-	})
-	if err != nil {
-		return nil, err
+
+	//nolint:exhaustive
+	switch agentKey.Type {
+	case api.AgentTypeKubernetes:
+		err := r.agentQuerier.GetAgentkConnectionsByID(ctx, agentKey.ID, func(i *agent_tracker.ConnectedAgentkInfo) (bool, error) {
+			infos = append(infos, (*connectedAgentInfoMarshaler)(i))
+			return false, nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	case api.AgentTypeWorkspace:
+		// TODO: Implement
+	default:
+		return nil, errors.New("unknown agent type")
 	}
 
 	return map[string]any{
@@ -1033,14 +1042,23 @@ type agentFinder struct {
 
 func (a *agentFinder) AgentLastConnected(ctx context.Context, agentKey api.AgentKey) (time.Time, error) {
 	lastConnectedAt := time.Time{}
-	err := a.agentQuerier.GetConnectionsByAgentID(ctx, agentKey, func(i *agent_tracker.ConnectedAgentkInfo) (bool, error) {
-		if t := i.ConnectedAt.AsTime(); t.After(lastConnectedAt) {
-			lastConnectedAt = t
+
+	//nolint:exhaustive
+	switch agentKey.Type {
+	case api.AgentTypeKubernetes:
+		err := a.agentQuerier.GetAgentkConnectionsByID(ctx, agentKey.ID, func(i *agent_tracker.ConnectedAgentkInfo) (bool, error) {
+			if t := i.ConnectedAt.AsTime(); t.After(lastConnectedAt) {
+				lastConnectedAt = t
+			}
+			return false, nil
+		})
+		if err != nil {
+			return time.Time{}, err
 		}
-		return false, nil
-	})
-	if err != nil {
-		return time.Time{}, err
+	case api.AgentTypeWorkspace:
+		// TODO: Implement
+	default:
+		return time.Time{}, errors.New("unknown agent type")
 	}
 
 	return lastConnectedAt, nil
