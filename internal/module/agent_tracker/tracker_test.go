@@ -3,6 +3,7 @@ package agent_tracker //nolint:staticcheck
 import (
 	"context"
 	"errors"
+	"iter"
 	"testing"
 	"time"
 
@@ -68,11 +69,12 @@ func TestGC_HappyPath(t *testing.T) {
 				return 4, nil
 			}),
 		agentVersions.EXPECT().
-			Scan(gomock.Any(), agentVersionKey, gomock.Any()).
-			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-				wasCalled4 = true
-				_, err := cb("v16.9.0", nil, nil)
-				return err
+			Scan(gomock.Any(), agentVersionKey).
+			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+				return func(yield func(redistool.ScanEntry, error) bool) {
+					wasCalled4 = true
+					yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil)
+				}
 			}),
 		connectionsByAgentVersion.EXPECT().
 			GCFor([]string{"v16.9.0"}).
@@ -144,21 +146,26 @@ func TestGC_AllCalledOnError(t *testing.T) {
 				return 4, nil
 			}),
 		agentVersions.EXPECT().
-			Scan(gomock.Any(), agentVersionKey, gomock.Any()).
-			DoAndReturn(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-				wasCalled4 = true
-				_, _ = cb("v16.9.0", nil, nil)
-				return err4
+			Scan(gomock.Any(), agentVersionKey).
+			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+				return func(yield func(redistool.ScanEntry, error) bool) {
+					wasCalled4 = true
+					if !yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil) {
+						return
+					}
+					yield(redistool.ScanEntry{}, err4)
+				}
 			}),
+		rep.EXPECT().
+			HandleProcessingError(gomock.Any(), gomock.Any(), "getAgentVersions: failed to scan redis hash", err4),
 		connectionsByAgentVersion.EXPECT().
 			GCFor([]string{"v16.9.0"}).
 			Return(func(_ context.Context) (int, error) {
 				wasCalled5 = true
 				return 5, err5
 			}),
-
 		rep.EXPECT().
-			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_version Redis hash", errors.Join(err4, err5)),
+			HandleProcessingError(gomock.Any(), gomock.Any(), "Failed to GC data in connections_by_agent_version Redis hash", err5),
 	)
 
 	assert.Equal(t, 1+2+3+4+5, r.runGC(context.Background()))
@@ -175,12 +182,12 @@ func TestGetConnectionsByProjectID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byProjectID.EXPECT().
-		Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			done, cbErr := cb("k2", infoBytes, nil)
-			require.NoError(t, cbErr)
-			assert.False(t, done)
-			return nil
+		Scan(gomock.Any(), info.ProjectId).
+		DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+			return func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
+				assert.True(t, keepGoing)
+			}
 		})
 	var cbCalled int
 	err = r.GetConnectionsByProjectID(context.Background(), info.ProjectId, func(i *ConnectedAgentkInfo) (done bool, err error) {
@@ -196,12 +203,12 @@ func TestGetConnectionsByProjectID_ScanError(t *testing.T) {
 	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-				done, err := cb("", nil, errors.New("intended error"))
-				require.NoError(t, err)
-				assert.False(t, done)
-				return nil
+			Scan(gomock.Any(), info.ProjectId).
+			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+				return func(yield func(redistool.ScanEntry, error) bool) {
+					keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
+					assert.True(t, keepGoing) // ignores error to keep going
+				}
 			}),
 		byProjectID.EXPECT().
 			GetName().
@@ -220,12 +227,12 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 	r, _, _, byProjectID, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byProjectID.EXPECT().
-			Scan(gomock.Any(), info.ProjectId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-				done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
-				require.NoError(t, err)                     // ignores error to keep going
-				assert.False(t, done)
-				return nil
+			Scan(gomock.Any(), info.ProjectId).
+			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+				return func(yield func(redistool.ScanEntry, error) bool) {
+					keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
+					assert.True(t, keepGoing)                                                              // ignores error to keep going
+				}
 			}),
 		byProjectID.EXPECT().
 			GetName().
@@ -245,13 +252,12 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
 	byAgentID.EXPECT().
-		Scan(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			var done bool
-			done, err = cb("k2", infoBytes, nil)
-			require.NoError(t, err)
-			assert.False(t, done)
-			return nil
+		Scan(gomock.Any(), info.AgentId).
+		DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+			return func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
+				assert.True(t, keepGoing)
+			}
 		})
 	var cbCalled int
 	agentKey := api.AgentKey{
@@ -271,12 +277,12 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
-			Scan(gomock.Any(), info.AgentId, gomock.Any()).
-			Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-				done, err := cb("", nil, errors.New("intended error"))
-				require.NoError(t, err)
-				assert.False(t, done)
-				return nil
+			Scan(gomock.Any(), info.AgentId).
+			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+				return func(yield func(redistool.ScanEntry, error) bool) {
+					keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
+					assert.True(t, keepGoing) // ignores error to keep going
+				}
 			}),
 		byAgentID.EXPECT().
 			GetName().
@@ -298,12 +304,13 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
-		Scan(gomock.Any(), info.AgentId, gomock.Any()).
-		Do(func(ctx context.Context, key int64, cb redistool.ScanCallback) error {
-			done, err := cb("k2", []byte{1, 2, 3}, nil) // invalid bytes
-			require.NoError(t, err)                     // ignores error to keep going
-			assert.False(t, done)
-			return nil
+		Scan(gomock.Any(), info.AgentId).
+		DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
+			return func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
+				assert.True(t, keepGoing)                                                              // ignores error to keep going
+
+			}
 		})
 	byAgentID.EXPECT().
 		GetName().

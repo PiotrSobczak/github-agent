@@ -94,23 +94,23 @@ func (t *RedisTracker) RegistrationBuilder() RegistrationBuilder {
 func (t *RedisTracker) KASURLsByAgentKey(ctx context.Context, agentKey api.AgentKey) ([]nettool.MultiURL, error) {
 	urls := make(sets.Set[nettool.MultiURL])
 	var errs []error
-	err := t.tunnelsByAgentKey.Scan(ctx, agentKey, func(rawHashKey string, value []byte, err error) (bool, error) {
+	for se, err := range t.tunnelsByAgentKey.Scan(ctx, agentKey) {
 		if err != nil {
 			errs = append(errs, err)
-			return false, nil
+			continue
 		}
 		var mu MultiURL
 		// Avoid creating a temporary copy
-		rawHashKeyBytes := unsafe.Slice(unsafe.StringData(rawHashKey), len(rawHashKey)) //nolint: gosec
+		rawHashKeyBytes := unsafe.Slice(unsafe.StringData(se.RawHashKey), len(se.RawHashKey)) //nolint: gosec
 		err = proto.Unmarshal(rawHashKeyBytes, &mu)
 		if err != nil {
 			errs = append(errs, err)
-			return false, nil
+			continue
 		}
 		err = t.validator.Validate(&mu) // validate just in case. We don't fully trust the stuff from Redis.
 		if err != nil {
 			errs = append(errs, err)
-			return false, nil
+			continue
 		}
 
 		var x nettool.MultiURL
@@ -123,7 +123,7 @@ func (t *RedisTracker) KASURLsByAgentKey(ctx context.Context, agentKey api.Agent
 				netIP, ok := netip.AddrFromSlice(ip)
 				if !ok {
 					errs = append(errs, fmt.Errorf("invalid IP: 0x%x", ip))
-					return false, nil
+					continue
 				}
 				addrs = append(addrs, netIP.Unmap()) // unmap just in case. We don't fully trust the stuff from Redis.
 			}
@@ -131,13 +131,9 @@ func (t *RedisTracker) KASURLsByAgentKey(ctx context.Context, agentKey api.Agent
 		default:
 			// this shouldn't happen - we validate the proto above
 			errs = append(errs, errors.New("neither host or IP provided"))
-			return false, nil
+			continue
 		}
 		urls.Insert(x)
-		return false, nil
-	})
-	if err != nil {
-		errs = append(errs, err)
 	}
 	return urls.UnsortedList(), errors.Join(errs...)
 }

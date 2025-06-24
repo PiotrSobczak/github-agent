@@ -22,15 +22,18 @@ const (
 	expiringHashNameKey     attribute.Key = "expiring_hash_name"
 )
 
+type ScanEntry struct {
+	RawHashKey string
+	Value      []byte
+}
+
 // ExpiringHashAPI represents a low-level API to work with a two-level hash: key K1 -> hashKey K2 -> value []byte.
 // key identifies the hash; hashKey identifies the key in the hash; value is the value for the hashKey.
 type ExpiringHashAPI[K1 any, K2 any] interface {
 	IOBuilder() IOBuilder[K1, K2]
-	Scan(ctx context.Context, key K1, cb ScanCallback) error
+	Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error]
 	GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error)
 }
-
-type ScanCallback func(rawHashKey string, value []byte, err error) (bool /* done */, error)
 
 type RedisExpiringHashAPI[K1 any, K2 any] struct {
 	client         rueidis.Client
@@ -77,32 +80,32 @@ func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
 	}
 }
 
-func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) error {
-	now := time.Now().Unix()
-	for se, err := range scan(ctx, h.key1ToRedisKey(key), h.client) {
-		if err != nil {
-			return err
-		}
-		var msg ExpiringValue
-		// Avoid creating a temporary copy
-		vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
-		err = proto.Unmarshal(vBytes, &msg)
-		if err != nil {
-			done, err := cb(se.key, nil, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", se.key, err)) //nolint: govet
-			if err != nil || done {
-				return err
+func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error] {
+	return func(yield func(ScanEntry, error) bool) {
+		now := time.Now().Unix()
+		for se, err := range scan(ctx, h.key1ToRedisKey(key), h.client) {
+			if err != nil {
+				yield(ScanEntry{}, err)
+				return
 			}
-			continue
-		}
-		if msg.ExpiresAt < now { // skip expired entry
-			continue
-		}
-		done, err := cb(se.key, msg.Value, nil)
-		if err != nil || done {
-			return err
+			var msg ExpiringValue
+			// Avoid creating a temporary copy
+			vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
+			err = proto.Unmarshal(vBytes, &msg)
+			if err != nil {
+				if !yield(ScanEntry{}, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", se.key, err)) {
+					return
+				}
+				continue
+			}
+			if msg.ExpiresAt < now { // skip expired entry
+				continue
+			}
+			if !yield(ScanEntry{RawHashKey: se.key, Value: msg.Value}, nil) {
+				return
+			}
 		}
 	}
-	return nil
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error) {

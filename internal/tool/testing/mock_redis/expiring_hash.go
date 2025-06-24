@@ -11,6 +11,7 @@ package mock_redis
 
 import (
 	context "context"
+	iter "iter"
 	reflect "reflect"
 	time "time"
 
@@ -234,17 +235,17 @@ func (c *MockExpiringHashLenCall[K1, K2]) DoAndReturn(f func(context.Context, K1
 }
 
 // Scan mocks base method.
-func (m *MockExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb redistool.ScanCallback) error {
+func (m *MockExpiringHash[K1, K2]) Scan(ctx context.Context, key K1) iter.Seq2[redistool.ScanEntry, error] {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Scan", ctx, key, cb)
-	ret0, _ := ret[0].(error)
+	ret := m.ctrl.Call(m, "Scan", ctx, key)
+	ret0, _ := ret[0].(iter.Seq2[redistool.ScanEntry, error])
 	return ret0
 }
 
 // Scan indicates an expected call of Scan.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) Scan(ctx, key, cb any) *MockExpiringHashScanCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) Scan(ctx, key any) *MockExpiringHashScanCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Scan", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Scan), ctx, key, cb)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Scan", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).Scan), ctx, key)
 	return &MockExpiringHashScanCall[K1, K2]{Call: call}
 }
 
@@ -254,19 +255,19 @@ type MockExpiringHashScanCall[K1 any, K2 any] struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockExpiringHashScanCall[K1, K2]) Return(arg0 error) *MockExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) Return(arg0 iter.Seq2[redistool.ScanEntry, error]) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockExpiringHashScanCall[K1, K2]) Do(f func(context.Context, K1, redistool.ScanCallback) error) *MockExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) Do(f func(context.Context, K1) iter.Seq2[redistool.ScanEntry, error]) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockExpiringHashScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1, redistool.ScanCallback) error) *MockExpiringHashScanCall[K1, K2] {
+func (c *MockExpiringHashScanCall[K1, K2]) DoAndReturn(f func(context.Context, K1) iter.Seq2[redistool.ScanEntry, error]) *MockExpiringHashScanCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
