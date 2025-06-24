@@ -11,7 +11,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/mathz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver"
 	"go.opentelemetry.io/otel/trace"
@@ -38,20 +37,20 @@ type AggregatingQuerier struct {
 	delegate   Querier
 	api        modshared.API
 	tracer     trace.Tracer
-	pollConfig retry.PollConfigFactory
+	pollPeriod time.Duration
 	gcPeriod   time.Duration
 
 	mu        sync.Mutex
 	listeners map[api.AgentKey]*pollingContext
 }
 
-func NewAggregatingQuerier(log *slog.Logger, delegate Querier, modAPI modshared.API, tracer trace.Tracer, pollConfig retry.PollConfigFactory, gcPeriod time.Duration) *AggregatingQuerier {
+func NewAggregatingQuerier(log *slog.Logger, delegate Querier, modAPI modshared.API, tracer trace.Tracer, pollPeriod, gcPeriod time.Duration) *AggregatingQuerier {
 	return &AggregatingQuerier{
 		log:        log,
 		delegate:   delegate,
 		api:        modAPI,
 		tracer:     tracer,
-		pollConfig: pollConfig,
+		pollPeriod: pollPeriod,
 		gcPeriod:   gcPeriod,
 		listeners:  make(map[api.AgentKey]*pollingContext),
 	}
@@ -154,23 +153,31 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentKey api.AgentKey, pc
 	)
 	defer span.End()
 
-	_ = retry.PollWithBackoff(ctx, q.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
-		kasURLs, err := q.delegate.KASURLsByAgentKey(ctx, agentKey)
-		if err != nil {
-			q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentKey() failed", err, fieldz.AgentKey(agentKey))
-			// fallthrough
+	t := time.NewTimer(0) // run immediately
+	defer t.Stop()
+	done := ctx.Done()
+	for {
+		select {
+		case <-done:
+			return
+		case <-t.C:
+			kasURLs, err := q.delegate.KASURLsByAgentKey(ctx, agentKey)
+			if err != nil {
+				q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentKey() failed", err, fieldz.AgentKey(agentKey))
+				// fallthrough
+			}
+			if len(kasURLs) > 0 {
+				pc.subs.Dispatch(ctx, kasURLs)
+			}
+			if err != nil && len(kasURLs) == 0 {
+				// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
+				// cache. So, no-op here.
+			} else {
+				q.mu.Lock()
+				pc.kasURLs = kasURLs
+				q.mu.Unlock()
+			}
+			t.Reset(q.pollPeriod) // re-arm the timer
 		}
-		if len(kasURLs) > 0 {
-			pc.subs.Dispatch(ctx, kasURLs)
-		}
-		if err != nil && len(kasURLs) == 0 {
-			// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
-			// cache. So, no-op here.
-		} else {
-			q.mu.Lock()
-			pc.kasURLs = kasURLs
-			q.mu.Unlock()
-		}
-		return nil, retry.Continue
-	})
+	}
 }
