@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"time"
 	"unsafe"
 
@@ -78,19 +79,30 @@ func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
 
 func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) error {
 	now := time.Now().Unix()
-	return scan(ctx, h.key1ToRedisKey(key), h.client, func(k, v string) (bool /*done*/, error) {
+	for se, err := range scan(ctx, h.key1ToRedisKey(key), h.client) {
+		if err != nil {
+			return err
+		}
 		var msg ExpiringValue
 		// Avoid creating a temporary copy
-		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
-		err := proto.Unmarshal(vBytes, &msg)
+		vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
+		err = proto.Unmarshal(vBytes, &msg)
 		if err != nil {
-			return cb(k, nil, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", k, err))
+			done, err := cb(se.key, nil, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", se.key, err)) //nolint: govet
+			if err != nil || done {
+				return err
+			}
+			continue
 		}
 		if msg.ExpiresAt < now { // skip expired entry
-			return false, nil
+			continue
 		}
-		return cb(k, msg.Value, nil)
-	})
+		done, err := cb(se.key, msg.Value, nil)
+		if err != nil || done {
+			return err
+		}
+	}
+	return nil
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) GCFor(keys []K1, transactional bool) func(context.Context) (int /* keysDeleted */, error) {
@@ -183,54 +195,59 @@ func (h *RedisExpiringHashAPI[K1, K2]) getKeysToGC(ctx context.Context, redisKey
 	var errs []error
 	var keysToDelete []string
 	now := time.Now().Unix()
-	err := scan(ctx, redisKey, c, func(k, v string) (bool /*done*/, error) {
+	for se, err := range scan(ctx, redisKey, c) {
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
 		var msg ExpiringValueTimestamp
 		// Avoid creating a temporary copy
-		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
-		err := proto.UnmarshalOptions{
+		vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
+		err = proto.UnmarshalOptions{
 			DiscardUnknown: true, // We know there is one more field, but we don't need it
 		}.Unmarshal(vBytes, &msg)
 		if err != nil {
 			errs = append(errs, err)
-			return false, nil
+			continue
 		}
 
 		if msg.ExpiresAt < now {
-			keysToDelete = append(keysToDelete, k)
+			keysToDelete = append(keysToDelete, se.key)
 		}
-		return false, nil
-	})
-	if err != nil {
-		errs = append(errs, err)
 	}
 	return keysToDelete, errs
 }
 
-type scanCb func(k, v string) (bool /*done*/, error)
+type hscanEntry struct {
+	key   string
+	value string
+}
 
-// scan iterates all keys of a hash and calls the given callback for each key.
+// scan iterates all keys of a hash and calls the yields key and value for each entry.
 // see https://redis.io/commands/scan
-func scan(ctx context.Context, redisKey string, c rueidis.CoreClient, cb scanCb) error {
-	var se rueidis.ScanEntry
-	var err error
-	for more := true; more; more = se.Cursor != 0 {
-		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Count(scanCount).Build()
-		se, err = c.Do(ctx, hscanCmd).AsScanEntry()
-		if err != nil {
-			return err
-		}
-		if len(se.Elements)%2 != 0 {
-			// This shouldn't happen
-			return errors.New("invalid Redis reply")
-		}
-		for i := 0; i < len(se.Elements); i += 2 {
-			k := se.Elements[i]
-			v := se.Elements[i+1]
-			done, err := cb(k, v)
-			if err != nil || done {
-				return err
+func scan(ctx context.Context, redisKey string, c rueidis.CoreClient) iter.Seq2[hscanEntry, error] {
+	return func(yield func(hscanEntry, error) bool) {
+		var se rueidis.ScanEntry
+		var err error
+		for more := true; more; more = se.Cursor != 0 {
+			hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Count(scanCount).Build()
+			se, err = c.Do(ctx, hscanCmd).AsScanEntry()
+			if err != nil {
+				yield(hscanEntry{}, err)
+				return
+			}
+			if len(se.Elements)%2 != 0 {
+				// This shouldn't happen
+				yield(hscanEntry{}, errors.New("invalid Redis reply"))
+				return
+			}
+			for i := 0; i < len(se.Elements); i += 2 {
+				k := se.Elements[i]
+				v := se.Elements[i+1]
+				if !yield(hscanEntry{key: k, value: v}, nil) {
+					return
+				}
 			}
 		}
 	}
-	return nil
 }
