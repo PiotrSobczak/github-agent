@@ -271,7 +271,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 		routingBackoffFactor,
 		routingJitter,
 	))
-	gatewayQuerier := agent2kas_tunnel_router.NewAggregatingQuerier(o.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, pollConfig, routingCachePeriod)
+	gatewayQuerier := agent2kas_tunnel_router.NewAggregatingQuerier(o.log, agentSrv.tunnelRegistry, srvAPI, ot.tracer, routingAttemptInterval, routingCachePeriod)
 	routerPlugin, err := agent2kas_tunnel_router.NewPlugin(
 		srvAPI,
 		privateAPISrv.kasPool,
