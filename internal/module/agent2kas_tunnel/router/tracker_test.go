@@ -3,6 +3,7 @@ package router
 import (
 	"context"
 	"errors"
+	"iter"
 	"net/netip"
 	"sync"
 	"testing"
@@ -173,12 +174,12 @@ func TestUnregisterConnection_TwoConnections(t *testing.T) {
 func TestKASURLsByAgentKey_HappyPath(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
-		Do(func(ctx context.Context, key api.AgentKey, cb redistool.ScanCallback) error {
-			done, err := cb(selfURLProto(), nil, nil)
-			require.NoError(t, err)
-			assert.False(t, done)
-			return nil
+		Scan(gomock.Any(), testhelpers.AgentkKey1).
+		DoAndReturn(func(ctx context.Context, key api.AgentKey) iter.Seq2[redistool.ScanEntry, error] {
+			return func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{RawHashKey: selfURLProto()}, nil)
+				assert.True(t, keepGoing)
+			}
 		})
 	kasURLs, err := r.KASURLsByAgentKey(context.Background(), testhelpers.AgentkKey1)
 	require.NoError(t, err)
@@ -188,12 +189,12 @@ func TestKASURLsByAgentKey_HappyPath(t *testing.T) {
 func TestKASURLsByAgentKey_ScanError(t *testing.T) {
 	r, hash, _ := setupTracker(t)
 	hash.EXPECT().
-		Scan(gomock.Any(), testhelpers.AgentkKey1, gomock.Any()).
-		Do(func(ctx context.Context, key api.AgentKey, cb redistool.ScanCallback) error {
-			done, err := cb("", nil, errors.New("intended error2"))
-			require.NoError(t, err)
-			assert.False(t, done)
-			return nil
+		Scan(gomock.Any(), testhelpers.AgentkKey1).
+		DoAndReturn(func(ctx context.Context, key api.AgentKey) iter.Seq2[redistool.ScanEntry, error] {
+			return func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error2"))
+				assert.True(t, keepGoing)
+			}
 		})
 	kasURLs, err := r.KASURLsByAgentKey(context.Background(), testhelpers.AgentkKey1)
 	assert.EqualError(t, err, "intended error2")

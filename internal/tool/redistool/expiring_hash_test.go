@@ -185,12 +185,10 @@ func s2s(key string) string {
 func TestExpiringHash_ScanEmpty(t *testing.T) {
 	_, hash, key, _, _ := setupHash(t)
 
-	err := hash.Scan(context.Background(), key, func(rawHashKey string, value []byte, err error) (bool, error) {
+	for _, err := range hash.Scan(context.Background(), key) {
 		require.NoError(t, err)
 		assert.FailNow(t, "unexpected callback invocation")
-		return false, nil
-	})
-	require.NoError(t, err)
+	}
 }
 
 func TestExpiringHash_Scan(t *testing.T) {
@@ -198,14 +196,12 @@ func TestExpiringHash_Scan(t *testing.T) {
 	cbCalled := false
 
 	require.NoError(t, hash.SetEX(context.Background(), key, 123, value, time.Now().Add(1*time.Hour)))
-	err := hash.Scan(context.Background(), key, func(rawHashKey string, v []byte, err error) (bool, error) {
+	for se, err := range hash.Scan(context.Background(), key) {
 		cbCalled = true
 		require.NoError(t, err)
-		assert.Equal(t, value, v)
-		assert.Equal(t, "123", rawHashKey)
-		return false, nil
-	})
-	require.NoError(t, err)
+		assert.Equal(t, value, se.Value)
+		assert.Equal(t, "123", se.RawHashKey)
+	}
 	assert.True(t, cbCalled)
 }
 

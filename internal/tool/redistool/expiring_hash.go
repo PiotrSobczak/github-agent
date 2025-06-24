@@ -2,6 +2,7 @@ package redistool
 
 import (
 	"context"
+	"iter"
 	"strconv"
 	"sync"
 	"time"
@@ -26,7 +27,7 @@ type ExpiringHash[K1 any, K2 any] interface {
 	SetEX(ctx context.Context, key K1, hashKey K2, value []byte, expiresAt time.Time) error
 	// Scan iterates key-value pairs for key.
 	// Safe for concurrent use.
-	Scan(ctx context.Context, key K1, cb ScanCallback) error
+	Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error]
 	// Len returns number of key-value mappings in the hash identified by key.
 	Len(ctx context.Context, key K1) (int64, error)
 	// GC returns a function that iterates all relevant stored data and deletes expired entries.
@@ -108,8 +109,8 @@ func (h *RedisExpiringHash[K1, K2]) Len(ctx context.Context, key K1) (size int64
 	return h.client.Do(ctx, hlenCmd).AsInt64()
 }
 
-func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1, cb ScanCallback) error {
-	return h.api.Scan(ctx, key, cb)
+func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error] {
+	return h.api.Scan(ctx, key)
 }
 
 func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
