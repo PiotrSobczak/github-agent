@@ -23,7 +23,7 @@ func MakeModuleRequest(ctx context.Context, client gitlab.ClientInterface, agent
 			gitlab.WithPath(ModuleRequestAPIPath+url.PathEscape(moduleName)+urlPath),
 			gitlab.WithQuery(query),
 			gitlab.WithHeader(header),
-			gitlab.WithAgentToken(agentTokenWithType.Token),
+			gitlab.WithAgentTokenAndType(agentTokenWithType),
 			gitlab.WithJWT(true),
 			gitlab.WithRequestBodyBytes(body, ""),
 			gitlab.WithResponseHandler(gitlab.NakedResponseHandler(&resp)),

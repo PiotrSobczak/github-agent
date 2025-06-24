@@ -20,7 +20,6 @@ go_library(
         "authorize_proxy_user.go",
         "get_agent_info.go",
         "get_allowed_agents.go",
-        "get_project_info.go",
         "get_receptive_agents.go",
         "get_repository_info.go",
         "helper.go",
@@ -49,7 +48,6 @@ go_custom_test(
     srcs = [
         "authorize_proxy_user_test.go",
         "get_agent_info_test.go",
-        "get_project_info_test.go",
         "helper_test.go",
         "post_agent_configuration_test.go",
         "validation_test.go",

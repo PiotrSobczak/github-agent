@@ -19,6 +19,7 @@ import (
 const (
 	AgentkTokenHeader = "Gitlab-Agentk-Api-Request" //nolint: gosec
 	AgentTokenHeader  = "Gitlab-Agent-Api-Request"  //nolint: gosec
+	AgentTypeHeader   = "Gitlab-Agent-Type"         //nolint: gosec
 )
 
 type ResponseHandler interface {
@@ -125,6 +126,23 @@ func WithAgentToken(agentToken api.AgentToken) DoOption {
 		config.header[AgentkTokenHeader] = []string{string(agentToken)}
 		config.header[AgentTokenHeader] = []string{string(agentToken)}
 		return nil
+	}
+}
+
+func WithAgentType(agentType api.AgentType) DoOption {
+	return func(config *doConfig) error {
+		config.ensureHeaderNotNil()
+		config.header[AgentTypeHeader] = []string{string(agentType.String())}
+		return nil
+	}
+}
+
+func WithAgentTokenAndType(agentTokenAndType api.AgentTokenWithType) DoOption {
+	return func(config *doConfig) error {
+		if err := WithAgentToken(agentTokenAndType.Token)(config); err != nil {
+			return err
+		}
+		return WithAgentType(agentTokenAndType.Type)(config)
 	}
 }
 

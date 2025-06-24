@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 )
@@ -22,9 +23,13 @@ func TestVerifyProjectAccess_Success(t *testing.T) {
 
 		w.WriteHeader(http.StatusNoContent)
 	})
+	agentTokenWithType := api.AgentTokenWithType{
+		Token: testhelpers.AgentToken,
+		Type:  api.AgentTypeKubernetes,
+	}
 
 	// WHEN
-	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
+	hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, agentTokenWithType, projectID)
 
 	// THEN
 	require.NoError(t, err)
@@ -46,9 +51,13 @@ func TestVerifyProjectAccess_NoAccessFailure(t *testing.T) {
 
 				w.WriteHeader(statusCode)
 			})
+			agentTokenWithType := api.AgentTokenWithType{
+				Token: testhelpers.AgentToken,
+				Type:  api.AgentTypeKubernetes,
+			}
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, agentTokenWithType, projectID)
 
 			// THEN
 			require.NoError(t, err)
@@ -72,9 +81,13 @@ func TestVerifyProjectAccess_ApiFailure(t *testing.T) {
 
 				w.WriteHeader(statusCode)
 			})
+			agentTokenWithType := api.AgentTokenWithType{
+				Token: testhelpers.AgentToken,
+				Type:  api.AgentTypeKubernetes,
+			}
 
 			// WHEN
-			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, testhelpers.AgentToken, projectID)
+			hasAccess, err := VerifyProjectAccess(ctx, gitLabClient, agentTokenWithType, projectID)
 
 			// THEN
 			require.Error(t, err)
