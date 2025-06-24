@@ -20,7 +20,6 @@ import (
 )
 
 const (
-	tunnelsByAgentIDHashName  = "tunnels_by_agent_id"
 	tunnelsByAgentKeyHashName = "tunnels_by_agent_key"
 )
 
