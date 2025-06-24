@@ -247,7 +247,7 @@ func TestGetConnectionsByProjectID_UnmarshalError(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
+func TestGetAgentkConnectionsByID_HappyPath(t *testing.T) {
 	r, _, byAgentID, _, _, _, _, info := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
@@ -264,7 +264,7 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err = r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentkInfo) (done bool, err error) {
+	err = r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
 		cbCalled++
 		matcher.AssertProtoEqual(t, i, info)
 		return false, nil
@@ -273,7 +273,7 @@ func TestGetConnectionsByAgentID_HappyPath(t *testing.T) {
 	assert.Equal(t, 1, cbCalled)
 }
 
-func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
+func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	gomock.InOrder(
 		byAgentID.EXPECT().
@@ -294,14 +294,14 @@ func TestGetConnectionsByAgentID_ScanError(t *testing.T) {
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentkInfo) (done bool, err error) {
+	err := r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})
 	require.NoError(t, err)
 }
 
-func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
+func TestGetAgentkConnectionsByID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, _, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
 		Scan(gomock.Any(), info.AgentId).
@@ -321,7 +321,7 @@ func TestGetConnectionsByAgentID_UnmarshalError(t *testing.T) {
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetConnectionsByAgentID(context.Background(), agentKey, func(i *ConnectedAgentkInfo) (done bool, err error) {
+	err := r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
 		require.FailNow(t, "unexpected call")
 		return false, nil
 	})

@@ -10,7 +10,6 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/server",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/api",
         "//internal/module/agent_tracker",
         "//internal/module/agent_tracker/rpc",
         "//internal/module/modserver",
@@ -28,7 +27,6 @@ go_custom_test(
     srcs = ["server_test.go"],
     embed = [":server"],
     deps = [
-        "//internal/api",
         "//internal/module/agent_tracker",
         "//internal/module/agent_tracker/rpc",
         "//internal/module/modserver",

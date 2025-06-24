@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
@@ -44,10 +43,10 @@ func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetC
 	log := rpcAPI.Log()
 	var infos agent_tracker.ConnectedAgentkInfoCollector
 	for _, agentID := range req.AgentIds {
-		err := s.agentQuerier.GetConnectionsByAgentID(ctx, api.AgentKey{ID: agentID, Type: api.AgentTypeKubernetes}, infos.Collect)
+		err := s.agentQuerier.GetAgentkConnectionsByID(ctx, agentID, infos.Collect)
 		if err != nil {
-			rpcAPI.HandleProcessingError(log, "GetConnectionsByAgentID() failed", err)
-			return nil, status.Error(codes.Unavailable, "GetConnectionsByAgentID() failed")
+			rpcAPI.HandleProcessingError(log, "GetAgentkConnectionsByID() failed", err)
+			return nil, status.Error(codes.Unavailable, "GetAgentkConnectionsByID() failed")
 		}
 	}
 	return &rpc.GetConnectedAgentsByAgentIDsResponse{
