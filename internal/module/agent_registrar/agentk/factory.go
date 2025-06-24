@@ -14,14 +14,7 @@ import (
 )
 
 type Factory struct {
-}
-
-func (f *Factory) IsProducingLeaderModules() bool {
-	return false
-}
-
-func (f *Factory) Name() string {
-	return agent_registrar.ModuleName
+	agent.Factory
 }
 
 func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
