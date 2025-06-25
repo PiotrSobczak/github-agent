@@ -10,16 +10,8 @@ import "google/protobuf/timestamp.proto";
 import "pkg/entity/entity.proto";
 import "buf/validate/validate.proto";
 
-message GetConnectedAgentsByProjectIDsRequest {
-  repeated int64 project_ids = 1;
-}
-
 message GetConnectedAgentsByAgentIDsRequest {
   repeated int64 agent_ids = 1;
-}
-
-message GetConnectedAgentsByProjectIDsResponse {
-  repeated ConnectedAgentk agents = 1 [json_name = "agents"];
 }
 
 message GetConnectedAgentsByAgentIDsResponse {
@@ -73,10 +65,6 @@ message AgentWarningVersion {
 }
 
 service AgentTracker {
-  // Get connected agentks for a list of project ids.
-  rpc GetConnectedAgentsByProjectIDs (GetConnectedAgentsByProjectIDsRequest) returns (GetConnectedAgentsByProjectIDsResponse) {
-    option idempotency_level = NO_SIDE_EFFECTS;
-  }
   // Get connected agentks for a list of agent ids.
   rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;

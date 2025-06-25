@@ -21,23 +21,6 @@ type server struct {
 	gitlabReleasesList []string
 }
 
-func (s *server) GetConnectedAgentsByProjectIDs(ctx context.Context, req *rpc.GetConnectedAgentsByProjectIDsRequest) (*rpc.GetConnectedAgentsByProjectIDsResponse, error) {
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	log := rpcAPI.Log()
-	var infos agent_tracker.ConnectedAgentkInfoCollector
-	for _, projectID := range req.ProjectIds {
-		err := s.agentQuerier.GetConnectionsByProjectID(ctx, projectID, infos.Collect)
-		if err != nil {
-			rpcAPI.HandleProcessingError(log, "GetConnectionsByProjectID() failed", err)
-			return nil, status.Error(codes.Unavailable, "GetConnectionsByProjectID() failed")
-		}
-	}
-
-	return &rpc.GetConnectedAgentsByProjectIDsResponse{
-		Agents: s.constructFromAgentTrackerConnectedAgentInfos(infos),
-	}, nil
-}
-
 func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
 	rpcAPI := modshared.RPCAPIFromContext(ctx)
 	log := rpcAPI.Log()

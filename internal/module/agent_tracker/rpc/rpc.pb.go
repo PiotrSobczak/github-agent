@@ -25,50 +25,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type GetConnectedAgentsByProjectIDsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProjectIds    []int64                `protobuf:"varint,1,rep,packed,name=project_ids,json=projectIds,proto3" json:"project_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetConnectedAgentsByProjectIDsRequest) Reset() {
-	*x = GetConnectedAgentsByProjectIDsRequest{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetConnectedAgentsByProjectIDsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetConnectedAgentsByProjectIDsRequest) ProtoMessage() {}
-
-func (x *GetConnectedAgentsByProjectIDsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetConnectedAgentsByProjectIDsRequest.ProtoReflect.Descriptor instead.
-func (*GetConnectedAgentsByProjectIDsRequest) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *GetConnectedAgentsByProjectIDsRequest) GetProjectIds() []int64 {
-	if x != nil {
-		return x.ProjectIds
-	}
-	return nil
-}
-
 type GetConnectedAgentsByAgentIDsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AgentIds      []int64                `protobuf:"varint,1,rep,packed,name=agent_ids,json=agentIds,proto3" json:"agent_ids,omitempty"`
@@ -78,7 +34,7 @@ type GetConnectedAgentsByAgentIDsRequest struct {
 
 func (x *GetConnectedAgentsByAgentIDsRequest) Reset() {
 	*x = GetConnectedAgentsByAgentIDsRequest{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -90,7 +46,7 @@ func (x *GetConnectedAgentsByAgentIDsRequest) String() string {
 func (*GetConnectedAgentsByAgentIDsRequest) ProtoMessage() {}
 
 func (x *GetConnectedAgentsByAgentIDsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -103,56 +59,12 @@ func (x *GetConnectedAgentsByAgentIDsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GetConnectedAgentsByAgentIDsRequest.ProtoReflect.Descriptor instead.
 func (*GetConnectedAgentsByAgentIDsRequest) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{1}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetConnectedAgentsByAgentIDsRequest) GetAgentIds() []int64 {
 	if x != nil {
 		return x.AgentIds
-	}
-	return nil
-}
-
-type GetConnectedAgentsByProjectIDsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Agents        []*ConnectedAgentk     `protobuf:"bytes,1,rep,name=agents,proto3" json:"agents,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetConnectedAgentsByProjectIDsResponse) Reset() {
-	*x = GetConnectedAgentsByProjectIDsResponse{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetConnectedAgentsByProjectIDsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetConnectedAgentsByProjectIDsResponse) ProtoMessage() {}
-
-func (x *GetConnectedAgentsByProjectIDsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetConnectedAgentsByProjectIDsResponse.ProtoReflect.Descriptor instead.
-func (*GetConnectedAgentsByProjectIDsResponse) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *GetConnectedAgentsByProjectIDsResponse) GetAgents() []*ConnectedAgentk {
-	if x != nil {
-		return x.Agents
 	}
 	return nil
 }
@@ -166,7 +78,7 @@ type GetConnectedAgentsByAgentIDsResponse struct {
 
 func (x *GetConnectedAgentsByAgentIDsResponse) Reset() {
 	*x = GetConnectedAgentsByAgentIDsResponse{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[3]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -178,7 +90,7 @@ func (x *GetConnectedAgentsByAgentIDsResponse) String() string {
 func (*GetConnectedAgentsByAgentIDsResponse) ProtoMessage() {}
 
 func (x *GetConnectedAgentsByAgentIDsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[3]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -191,7 +103,7 @@ func (x *GetConnectedAgentsByAgentIDsResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetConnectedAgentsByAgentIDsResponse.ProtoReflect.Descriptor instead.
 func (*GetConnectedAgentsByAgentIDsResponse) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{3}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetConnectedAgentsByAgentIDsResponse) GetAgents() []*ConnectedAgentk {
@@ -210,7 +122,7 @@ type CountAgentsByAgentVersionsRequest struct {
 
 func (x *CountAgentsByAgentVersionsRequest) Reset() {
 	*x = CountAgentsByAgentVersionsRequest{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -222,7 +134,7 @@ func (x *CountAgentsByAgentVersionsRequest) String() string {
 func (*CountAgentsByAgentVersionsRequest) ProtoMessage() {}
 
 func (x *CountAgentsByAgentVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -235,7 +147,7 @@ func (x *CountAgentsByAgentVersionsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CountAgentsByAgentVersionsRequest.ProtoReflect.Descriptor instead.
 func (*CountAgentsByAgentVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{4}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CountAgentsByAgentVersionsRequest) GetAgentType() int32 {
@@ -254,7 +166,7 @@ type CountAgentsByAgentVersionsResponse struct {
 
 func (x *CountAgentsByAgentVersionsResponse) Reset() {
 	*x = CountAgentsByAgentVersionsResponse{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[5]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -266,7 +178,7 @@ func (x *CountAgentsByAgentVersionsResponse) String() string {
 func (*CountAgentsByAgentVersionsResponse) ProtoMessage() {}
 
 func (x *CountAgentsByAgentVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[5]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -279,7 +191,7 @@ func (x *CountAgentsByAgentVersionsResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CountAgentsByAgentVersionsResponse.ProtoReflect.Descriptor instead.
 func (*CountAgentsByAgentVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{5}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CountAgentsByAgentVersionsResponse) GetAgentVersions() map[string]int64 {
@@ -303,7 +215,7 @@ type ConnectedAgentk struct {
 
 func (x *ConnectedAgentk) Reset() {
 	*x = ConnectedAgentk{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -315,7 +227,7 @@ func (x *ConnectedAgentk) String() string {
 func (*ConnectedAgentk) ProtoMessage() {}
 
 func (x *ConnectedAgentk) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -328,7 +240,7 @@ func (x *ConnectedAgentk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectedAgentk.ProtoReflect.Descriptor instead.
 func (*ConnectedAgentk) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{6}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ConnectedAgentk) GetAgentMeta() *entity.AgentkMeta {
@@ -385,7 +297,7 @@ type AgentWarning struct {
 
 func (x *AgentWarning) Reset() {
 	*x = AgentWarning{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[7]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -397,7 +309,7 @@ func (x *AgentWarning) String() string {
 func (*AgentWarning) ProtoMessage() {}
 
 func (x *AgentWarning) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[7]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -410,7 +322,7 @@ func (x *AgentWarning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWarning.ProtoReflect.Descriptor instead.
 func (*AgentWarning) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{7}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AgentWarning) GetWarning() isAgentWarning_Warning {
@@ -449,7 +361,7 @@ type AgentWarningVersion struct {
 
 func (x *AgentWarningVersion) Reset() {
 	*x = AgentWarningVersion{}
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[8]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +373,7 @@ func (x *AgentWarningVersion) String() string {
 func (*AgentWarningVersion) ProtoMessage() {}
 
 func (x *AgentWarningVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[8]
+	mi := &file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +386,7 @@ func (x *AgentWarningVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWarningVersion.ProtoReflect.Descriptor instead.
 func (*AgentWarningVersion) Descriptor() ([]byte, []int) {
-	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{8}
+	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AgentWarningVersion) GetMessage() string {
@@ -495,14 +407,9 @@ var File_internal_module_agent_tracker_rpc_rpc_proto protoreflect.FileDescriptor
 
 const file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = "" +
 	"\n" +
-	"+internal/module/agent_tracker/rpc/rpc.proto\x12\x1egitlab.agent.agent_tracker.rpc\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"H\n" +
-	"%GetConnectedAgentsByProjectIDsRequest\x12\x1f\n" +
-	"\vproject_ids\x18\x01 \x03(\x03R\n" +
-	"projectIds\"B\n" +
+	"+internal/module/agent_tracker/rpc/rpc.proto\x12\x1egitlab.agent.agent_tracker.rpc\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17pkg/entity/entity.proto\x1a\x1bbuf/validate/validate.proto\"B\n" +
 	"#GetConnectedAgentsByAgentIDsRequest\x12\x1b\n" +
-	"\tagent_ids\x18\x01 \x03(\x03R\bagentIds\"q\n" +
-	"&GetConnectedAgentsByProjectIDsResponse\x12G\n" +
-	"\x06agents\x18\x01 \x03(\v2/.gitlab.agent.agent_tracker.rpc.ConnectedAgentkR\x06agents\"o\n" +
+	"\tagent_ids\x18\x01 \x03(\x03R\bagentIds\"o\n" +
 	"$GetConnectedAgentsByAgentIDsResponse\x12G\n" +
 	"\x06agents\x18\x01 \x03(\v2/.gitlab.agent.agent_tracker.rpc.ConnectedAgentkR\x06agents\"M\n" +
 	"!CountAgentsByAgentVersionsRequest\x12(\n" +
@@ -529,9 +436,8 @@ const file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc = "" +
 	"\awarning\x12\x05\xbaH\x02\b\x01\"o\n" +
 	"\x13AgentWarningVersion\x12!\n" +
 	"\amessage\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\amessage\x125\n" +
-	"\x04type\x18\x02 \x01(\tB!\xbaH\x1er\x1cR\aUNKNOWNR\bOUTDATEDR\aTOO_NEWR\x04type2\xa1\x04\n" +
-	"\fAgentTracker\x12\xb4\x01\n" +
-	"\x1eGetConnectedAgentsByProjectIDs\x12E.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest\x1aF.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse\"\x03\x90\x02\x01\x12\xae\x01\n" +
+	"\x04type\x18\x02 \x01(\tB!\xbaH\x1er\x1cR\aUNKNOWNR\bOUTDATEDR\aTOO_NEWR\x04type2\xea\x02\n" +
+	"\fAgentTracker\x12\xae\x01\n" +
 	"\x1cGetConnectedAgentsByAgentIDs\x12C.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest\x1aD.gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse\"\x03\x90\x02\x01\x12\xa8\x01\n" +
 	"\x1aCountAgentsByAgentVersions\x12A.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest\x1aB.gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse\"\x03\x90\x02\x01B^Z\\gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/rpcb\x06proto3"
 
@@ -547,40 +453,35 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_rawDescGZIP() []byte {
 	return file_internal_module_agent_tracker_rpc_rpc_proto_rawDescData
 }
 
-var file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_internal_module_agent_tracker_rpc_rpc_proto_goTypes = []any{
-	(*GetConnectedAgentsByProjectIDsRequest)(nil),  // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest
-	(*GetConnectedAgentsByAgentIDsRequest)(nil),    // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest
-	(*GetConnectedAgentsByProjectIDsResponse)(nil), // 2: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse
-	(*GetConnectedAgentsByAgentIDsResponse)(nil),   // 3: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse
-	(*CountAgentsByAgentVersionsRequest)(nil),      // 4: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest
-	(*CountAgentsByAgentVersionsResponse)(nil),     // 5: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse
-	(*ConnectedAgentk)(nil),                        // 6: gitlab.agent.agent_tracker.rpc.ConnectedAgentk
-	(*AgentWarning)(nil),                           // 7: gitlab.agent.agent_tracker.rpc.AgentWarning
-	(*AgentWarningVersion)(nil),                    // 8: gitlab.agent.agent_tracker.rpc.AgentWarningVersion
-	nil,                                            // 9: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
-	(*entity.AgentkMeta)(nil),                      // 10: gitlab.agent.entity.AgentkMeta
-	(*timestamppb.Timestamp)(nil),                  // 11: google.protobuf.Timestamp
+	(*GetConnectedAgentsByAgentIDsRequest)(nil),  // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest
+	(*GetConnectedAgentsByAgentIDsResponse)(nil), // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse
+	(*CountAgentsByAgentVersionsRequest)(nil),    // 2: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest
+	(*CountAgentsByAgentVersionsResponse)(nil),   // 3: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse
+	(*ConnectedAgentk)(nil),                      // 4: gitlab.agent.agent_tracker.rpc.ConnectedAgentk
+	(*AgentWarning)(nil),                         // 5: gitlab.agent.agent_tracker.rpc.AgentWarning
+	(*AgentWarningVersion)(nil),                  // 6: gitlab.agent.agent_tracker.rpc.AgentWarningVersion
+	nil,                                          // 7: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
+	(*entity.AgentkMeta)(nil),                    // 8: gitlab.agent.entity.AgentkMeta
+	(*timestamppb.Timestamp)(nil),                // 9: google.protobuf.Timestamp
 }
 var file_internal_module_agent_tracker_rpc_rpc_proto_depIdxs = []int32{
-	6,  // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgentk
-	6,  // 1: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgentk
-	9,  // 2: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.agent_versions:type_name -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
-	10, // 3: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.agent_meta:type_name -> gitlab.agent.entity.AgentkMeta
-	11, // 4: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.connected_at:type_name -> google.protobuf.Timestamp
-	7,  // 5: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.warnings:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarning
-	8,  // 6: gitlab.agent.agent_tracker.rpc.AgentWarning.version:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarningVersion
-	0,  // 7: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIDs:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsRequest
-	1,  // 8: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIDs:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest
-	4,  // 9: gitlab.agent.agent_tracker.rpc.AgentTracker.CountAgentsByAgentVersions:input_type -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest
-	2,  // 10: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByProjectIDs:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByProjectIDsResponse
-	3,  // 11: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIDs:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse
-	5,  // 12: gitlab.agent.agent_tracker.rpc.AgentTracker.CountAgentsByAgentVersions:output_type -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse
-	10, // [10:13] is the sub-list for method output_type
-	7,  // [7:10] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	4, // 0: gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse.agents:type_name -> gitlab.agent.agent_tracker.rpc.ConnectedAgentk
+	7, // 1: gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.agent_versions:type_name -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse.AgentVersionsEntry
+	8, // 2: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.agent_meta:type_name -> gitlab.agent.entity.AgentkMeta
+	9, // 3: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.connected_at:type_name -> google.protobuf.Timestamp
+	5, // 4: gitlab.agent.agent_tracker.rpc.ConnectedAgentk.warnings:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarning
+	6, // 5: gitlab.agent.agent_tracker.rpc.AgentWarning.version:type_name -> gitlab.agent.agent_tracker.rpc.AgentWarningVersion
+	0, // 6: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIDs:input_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsRequest
+	2, // 7: gitlab.agent.agent_tracker.rpc.AgentTracker.CountAgentsByAgentVersions:input_type -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsRequest
+	1, // 8: gitlab.agent.agent_tracker.rpc.AgentTracker.GetConnectedAgentsByAgentIDs:output_type -> gitlab.agent.agent_tracker.rpc.GetConnectedAgentsByAgentIDsResponse
+	3, // 9: gitlab.agent.agent_tracker.rpc.AgentTracker.CountAgentsByAgentVersions:output_type -> gitlab.agent.agent_tracker.rpc.CountAgentsByAgentVersionsResponse
+	8, // [8:10] is the sub-list for method output_type
+	6, // [6:8] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_internal_module_agent_tracker_rpc_rpc_proto_init() }
@@ -588,7 +489,7 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_init() {
 	if File_internal_module_agent_tracker_rpc_rpc_proto != nil {
 		return
 	}
-	file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[7].OneofWrappers = []any{
+	file_internal_module_agent_tracker_rpc_rpc_proto_msgTypes[5].OneofWrappers = []any{
 		(*AgentWarning_Version)(nil),
 	}
 	type x struct{}
@@ -597,7 +498,7 @@ func file_internal_module_agent_tracker_rpc_rpc_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc), len(file_internal_module_agent_tracker_rpc_rpc_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
