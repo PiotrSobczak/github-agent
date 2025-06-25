@@ -11,6 +11,7 @@ go_library(
     visibility = [
         "//internal/cmd/agent:__subpackages__",
         "//internal/cmd/agentk:__subpackages__",
+        "//internal/cmd/agentw:__subpackages__",
         "//internal/cmd/kas:__subpackages__",
         "//internal/module/agent2kas_tunnel/agent:__subpackages__",
         "//internal/module/agent2kas_tunnel/router:__subpackages__",

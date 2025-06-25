@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+load("//internal/cmd:cmd.bzl", "define_command_targets")
+
+go_library(
+    name = "agentw_lib",
+    srcs = ["main.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/cmd/agentw",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//internal/cmd",
+        "//internal/cmd/agentw",
+    ],
+)
+
+define_command_targets(
+    name = "agentw",
+    binary_embed = [":agentw_lib"],
+)
