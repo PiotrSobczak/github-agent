@@ -3,7 +3,7 @@ module gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18
 go 1.23.4
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.6-20250613105001-9f2d3c737feb.1
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.6-20250625184727-c923a0c2a132.1
 	buf.build/go/protovalidate v0.12.0
 	cloud.google.com/go/profiler v0.4.3
 	github.com/MicahParks/jwkset v0.9.6
