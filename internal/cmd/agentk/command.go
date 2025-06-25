@@ -328,13 +328,13 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				},
 				KASConn:          kasConn,
 				APIServer:        apiServer,
-				RegisterKASAPI:   registerKASAPI,
 				AgentName:        agent.AgentName,
 				AgentNameVersion: o.agentNameVersion(),
 				Validator:        o.Validator,
 			},
 			AgentMeta:          o.agentMeta,
 			K8sUtilFactory:     k8sFactory,
+			RegisterKASAPI:     registerKASAPI,
 			ServiceAccountName: o.serviceAccountName,
 		}
 	}

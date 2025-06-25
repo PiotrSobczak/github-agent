@@ -14,8 +14,6 @@ type Factory struct {
 }
 
 func (f *Factory) New(config *modagentw.Config) (modagentw.Module, error) {
-	config.RegisterKASAPI(&rpc.AgentRegistrar_ServiceDesc)
-
 	m := &agent.Module[*agentwcfg.AgentConfiguration]{
 		Log: config.Log,
 		PollConfig: retry.NewPollConfigFactory(agent_registrar.RegisterAttemptInterval, retry.NewExponentialBackoffFactory(

@@ -35,8 +35,6 @@ type Config struct {
 	// It can be used to add endpoints in Factory.New.
 	// Request handlers can obtain the per-request logger using modshared.RPCAPIFromContext(requestContext).
 	APIServer grpctool.GRPCServer
-	// RegisterKASAPI allows to register a gRPC API endpoint that agentk proxies to kas.
-	RegisterKASAPI func(*grpc.ServiceDesc)
 	// AgentName is a string "gitlab-agent". Can be used as a user agent, server name, service name, etc.
 	AgentName string
 	// AgentName is a string "gitlab-agent/<version>/<git sha>". Can be used as a user agent, server name, service name, etc.
