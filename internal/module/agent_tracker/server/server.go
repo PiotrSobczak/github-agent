@@ -22,14 +22,10 @@ type server struct {
 }
 
 func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	log := rpcAPI.Log()
-	var infos agent_tracker.ConnectedAgentkInfoCollector
+	var infos []*agent_tracker.ConnectedAgentkInfo
 	for _, agentID := range req.AgentIds {
-		err := s.agentQuerier.GetAgentkConnectionsByID(ctx, agentID, infos.Collect)
-		if err != nil {
-			rpcAPI.HandleProcessingError(log, "GetAgentkConnectionsByID() failed", err)
-			return nil, status.Error(codes.Unavailable, "GetAgentkConnectionsByID() failed")
+		for info := range s.agentQuerier.GetAgentkConnectionsByID(ctx, agentID) {
+			infos = append(infos, info)
 		}
 	}
 	return &rpc.GetConnectedAgentsByAgentIDsResponse{

@@ -3,7 +3,6 @@ package kas
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 	"time"
 
@@ -30,9 +29,9 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
@@ -50,7 +49,6 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
-			return err
 		})
 	r := redisAgentInfoResolver{
 		agentQuerier: m,
@@ -64,32 +62,13 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	assert.JSONEq(t, `{"agents":[{"agent_meta":{"version":"v1.0.0","pod_namespace":"agentk-pod-namespace","pod_name":"agentk-pod-name","kubernetes_version":{"major":"1","minor":"2","git_version":"3","platform":"4"},"git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"123","project_id":"321"}]}`, string(b))
 }
 
-func TestAgentFinder_AgentLastConnected_Error(t *testing.T) {
-	// GIVEN
-	ctrl := gomock.NewController(t)
-	m := mock_agent_tracker.NewMockTracker(ctrl)
-	m.EXPECT().
-		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
-		Return(errors.New("dummy"))
-
-	// WHEN
-	af := agentFinder{
-		agentQuerier: m,
-	}
-	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
-
-	// THEN
-	assert.Error(t, err)
-	assert.Equal(t, time.Time{}, actualLastConnectedAt)
-}
-
 func TestAgentFinder_AgentLastConnected_NoAgents(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
-		Return(nil)
+		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {})
 
 	// WHEN
 	af := agentFinder{
@@ -109,9 +88,9 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
@@ -129,7 +108,6 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
-			return err
 		})
 
 	// WHEN
@@ -152,9 +130,9 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
-		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID, gomock.Any()).
-		DoAndReturn(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(gomock.Any(), testhelpers.AgentkKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			if !yield(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
@@ -171,11 +149,10 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				ConnectionId: 234234,
 				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
-			})
-			if err != nil {
-				return err
+			}) {
+				return
 			}
-			_, err = cb(&agent_tracker.ConnectedAgentkInfo{
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					Version:      "v1.0.0",
 					GitRef:       "0123456789abcdef0123456789abcdef00000000",
@@ -193,7 +170,6 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				AgentId:      testhelpers.AgentkKey1.ID,
 				ProjectId:    testhelpers.ProjectID,
 			})
-			return err
 		})
 
 	// WHEN

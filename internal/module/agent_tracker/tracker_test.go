@@ -3,7 +3,6 @@ package agent_tracker //nolint:staticcheck
 import (
 	"context"
 	"errors"
-	"iter"
 	"testing"
 	"time"
 
@@ -24,10 +23,9 @@ import (
 )
 
 var (
-	_ ExpiringRegisterer          = &RedisTracker{}
-	_ Querier                     = &RedisTracker{}
-	_ Tracker                     = &RedisTracker{}
-	_ ConnectedAgentkInfoCallback = (&ConnectedAgentkInfoCollector{}).Collect
+	_ ExpiringRegisterer = &RedisTracker{}
+	_ Querier            = &RedisTracker{}
+	_ Tracker            = &RedisTracker{}
 )
 
 func TestGC_HappyPath(t *testing.T) {
@@ -62,11 +60,9 @@ func TestGC_HappyPath(t *testing.T) {
 			}),
 		agentVersions.EXPECT().
 			Scan(gomock.Any(), agentVersionKey).
-			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
-				return func(yield func(redistool.ScanEntry, error) bool) {
-					wasCalled4 = true
-					yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil)
-				}
+			Return(func(yield func(redistool.ScanEntry, error) bool) {
+				wasCalled4 = true
+				yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil)
 			}),
 		connectionsByAgentVersion.EXPECT().
 			GCFor([]string{"v16.9.0"}).
@@ -126,14 +122,12 @@ func TestGC_AllCalledOnError(t *testing.T) {
 			}),
 		agentVersions.EXPECT().
 			Scan(gomock.Any(), agentVersionKey).
-			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
-				return func(yield func(redistool.ScanEntry, error) bool) {
-					wasCalled4 = true
-					if !yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil) {
-						return
-					}
-					yield(redistool.ScanEntry{}, err4)
+			Return(func(yield func(redistool.ScanEntry, error) bool) {
+				wasCalled4 = true
+				if !yield(redistool.ScanEntry{RawHashKey: "v16.9.0"}, nil) {
+					return
 				}
+				yield(redistool.ScanEntry{}, err4)
 			}),
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "getAgentVersions: failed to scan redis hash", err4),
@@ -161,24 +155,21 @@ func TestGetAgentkConnectionsByID_HappyPath(t *testing.T) {
 	require.NoError(t, err)
 	byAgentID.EXPECT().
 		Scan(gomock.Any(), info.AgentId).
-		DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
-			return func(yield func(redistool.ScanEntry, error) bool) {
-				keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
-				assert.True(t, keepGoing)
-			}
+		Return(func(yield func(redistool.ScanEntry, error) bool) {
+			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
+			assert.True(t, keepGoing)
 		})
-	var cbCalled int
+	var gotInfos int
 	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err = r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
-		cbCalled++
-		matcher.AssertProtoEqual(t, i, info)
-		return false, nil
-	})
+	for infoActual := range r.GetAgentkConnectionsByID(context.Background(), agentKey.ID) {
+		gotInfos++
+		matcher.AssertProtoEqual(t, info, infoActual)
+	}
 	require.NoError(t, err)
-	assert.Equal(t, 1, cbCalled)
+	assert.Equal(t, 1, gotInfos)
 }
 
 func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
@@ -186,15 +177,10 @@ func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
 	gomock.InOrder(
 		byAgentID.EXPECT().
 			Scan(gomock.Any(), info.AgentId).
-			DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
-				return func(yield func(redistool.ScanEntry, error) bool) {
-					keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
-					assert.True(t, keepGoing) // ignores error to keep going
-				}
+			Return(func(yield func(redistool.ScanEntry, error) bool) {
+				keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
+				assert.True(t, keepGoing) // ignores error to keep going
 			}),
-		byAgentID.EXPECT().
-			GetName().
-			Return("connections_by_agent_id"),
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan", matcher.ErrorEq("intended error")),
 	)
@@ -202,38 +188,28 @@ func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
+	for range r.GetAgentkConnectionsByID(context.Background(), agentKey.ID) {
 		require.FailNow(t, "unexpected call")
-		return false, nil
-	})
-	require.NoError(t, err)
+	}
 }
 
 func TestGetAgentkConnectionsByID_UnmarshalError(t *testing.T) {
 	r, _, byAgentID, _, _, rep, info := setupTracker(t)
 	byAgentID.EXPECT().
 		Scan(gomock.Any(), info.AgentId).
-		DoAndReturn(func(ctx context.Context, key int64) iter.Seq2[redistool.ScanEntry, error] {
-			return func(yield func(redistool.ScanEntry, error) bool) {
-				keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
-				assert.True(t, keepGoing)                                                              // ignores error to keep going
-
-			}
+		Return(func(yield func(redistool.ScanEntry, error) bool) {
+			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
+			assert.True(t, keepGoing)                                                              // ignores error to keep going
 		})
-	byAgentID.EXPECT().
-		GetName().
-		Return("connections_by_agent_id")
 	rep.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(ConnectedAgentkInfo)", matcher.ErrorIs(proto.Error))
 	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
 	}
-	err := r.GetAgentkConnectionsByID(context.Background(), agentKey.ID, func(i *ConnectedAgentkInfo) (done bool, err error) {
+	for range r.GetAgentkConnectionsByID(context.Background(), agentKey.ID) {
 		require.FailNow(t, "unexpected call")
-		return false, nil
-	})
-	require.NoError(t, err)
+	}
 }
 
 func TestGetConnectedAgentsCount_HappyPath(t *testing.T) {
