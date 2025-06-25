@@ -16,7 +16,6 @@ import (
 	agent2kas_tunnel_agent "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agent"
 	agent2kas_tunnel_agentw "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/agentw"
 	agent_registrar_agentw "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_registrar/agentw"
-	gitlab_access_agentw "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/agentw"
 	gitlab_access_rpc "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/gitlab_access/rpc"
 	google_profiler_agentw "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler/agentw"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
@@ -31,7 +30,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
 	"go.opentelemetry.io/otel"
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/grpclog"
 )
 
@@ -110,7 +108,6 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				},
 				KASConn:          kasConn,
 				APIServer:        apiSrv.Server,
-				RegisterKASAPI:   func(desc *grpc.ServiceDesc) {},
 				AgentName:        agent.AgentName,
 				AgentNameVersion: o.agentNameVersion(),
 				Validator:        o.Validator,
@@ -127,7 +124,6 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			LR:     nil,
 			MR:     runner,
 			Factories: []modagentw.Factory{
-				&gitlab_access_agentw.Factory{},
 				&google_profiler_agentw.Factory{},
 				&observability_agentw.Factory{
 					Factory: observability_agent.Factory{

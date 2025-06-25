@@ -16,7 +16,6 @@ go_library(
         "//internal/module/agent2kas_tunnel/agent",
         "//internal/module/agent2kas_tunnel/agentw",
         "//internal/module/agent_registrar/agentw",
-        "//internal/module/gitlab_access/agentw",
         "//internal/module/gitlab_access/rpc",
         "//internal/module/google_profiler/agentw",
         "//internal/module/modagent",
@@ -34,7 +33,6 @@ go_library(
         "@com_github_go_logr_logr//:logr",
         "@com_github_spf13_cobra//:cobra",
         "@io_opentelemetry_go_otel//:otel",
-        "@org_golang_google_grpc//:grpc",
         "@org_golang_google_grpc//grpclog",
     ],
 )

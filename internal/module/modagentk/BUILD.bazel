@@ -26,5 +26,6 @@ go_library(
         "//pkg/agentcfg",
         "//pkg/entity",
         "@io_k8s_kubectl//pkg/cmd/util",
+        "@org_golang_google_grpc//:grpc",
     ],
 )

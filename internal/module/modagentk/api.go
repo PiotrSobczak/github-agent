@@ -4,6 +4,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/entity"
+	"google.golang.org/grpc"
 	"k8s.io/kubectl/pkg/cmd/util"
 )
 
@@ -13,6 +14,8 @@ type Config struct {
 	AgentMeta *entity.AgentkMeta
 	// K8sUtilFactory provides means to interact with the Kubernetes cluster agentk is running in.
 	K8sUtilFactory util.Factory
+	// RegisterKASAPI allows to register a gRPC API endpoint that agentk proxies to kas.
+	RegisterKASAPI func(*grpc.ServiceDesc)
 	// ServiceAccountName is a string defined by default as "gitlab-agent".
 	ServiceAccountName string
 }
