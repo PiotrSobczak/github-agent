@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	AgentkInfoAPIPath = "/api/v4/internal/kubernetes/agent_info"
+	AgentkInfoAPIPath = "/api/v4/internal/agents/agentk/agent_info"
 	AgentwInfoAPIPath = "/api/v4/internal/agents/agentw/agent_info"
 )
 
