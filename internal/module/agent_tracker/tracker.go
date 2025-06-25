@@ -20,11 +20,10 @@ import (
 )
 
 const (
-	connectedAgentsKey             int64 = 0
-	connectionsByAgentIDHashName         = "connections_by_agent_id"
-	connectionsByProjectIDHashName       = "connections_by_project_id"
-	connectedAgentsHashName              = "connected_agents"
-	agentVersionsHashName                = "agent_versions"
+	connectedAgentsKey           int64 = 0
+	connectionsByAgentIDHashName       = "connections_by_agent_id"
+	connectedAgentsHashName            = "connected_agents"
+	agentVersionsHashName              = "agent_versions"
 	// agentVersionKey is not actually used as a key. See `agentVersionsHashKey` function.
 	agentVersionKey                   int64 = 0
 	connectionsByAgentVersionHashName       = "connections_by_agent_version"
@@ -46,7 +45,6 @@ type ExpiringRegisterer interface {
 
 type Querier interface {
 	GetAgentkConnectionsByID(ctx context.Context, agentID int64, cb ConnectedAgentkInfoCallback) error
-	GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentkInfoCallback) error
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
 }
@@ -65,10 +63,9 @@ type RedisTracker struct {
 	gcPeriod  time.Duration
 
 	// mu protects fields below
-	mu                     sync.Mutex
-	connectionsByAgentID   redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
-	connectionsByProjectID redistool.ExpiringHash[int64, int64] // projectID -> connectionId -> info
-	connectedAgents        redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
+	mu                   sync.Mutex
+	connectionsByAgentID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
+	connectedAgents      redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 
 	// agentVersions keeps track of the list of agent versions that have active agents.
 	agentVersions redistool.ExpiringHash[int64, string] // hash name -> agentVersions -> ""
@@ -79,10 +76,6 @@ type RedisTracker struct {
 func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.Validator, client rueidis.Client,
 	agentKeyPrefix string, ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
 	connectionsByAgentID, err := redistool.NewRedisExpiringHash(connectionsByAgentIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
-	if err != nil {
-		return nil, err
-	}
-	connectionsByProjectID, err := redistool.NewRedisExpiringHash(connectionsByProjectIDHashName, client, connectionsByProjectIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +99,6 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.
 		ttl:                       ttl,
 		gcPeriod:                  gcPeriod,
 		connectionsByAgentID:      connectionsByAgentID,
-		connectionsByProjectID:    connectionsByProjectID,
 		connectedAgents:           connectedAgents,
 		agentVersions:             agentVersions,
 		connectionsByAgentVersion: connectionsByAgentVersion,
@@ -146,9 +138,6 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 
 	var wg errgroup.Group
 	wg.Go(func() error {
-		return t.connectionsByProjectID.SetEX(ctx, info.ProjectId, info.ConnectionId, infoBytes, exp)
-	})
-	wg.Go(func() error {
 		return t.connectionsByAgentID.SetEX(ctx, info.AgentId, info.ConnectionId, infoBytes, exp)
 	})
 	wg.Go(func() error {
@@ -174,9 +163,6 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInfo) error {
 	var wg errgroup.Group
 	wg.Go(func() error {
-		return t.connectionsByProjectID.DelEX(ctx, info.ProjectId, info.ConnectionId)
-	})
-	wg.Go(func() error {
 		return t.connectionsByAgentID.DelEX(ctx, info.AgentId, info.ConnectionId)
 	})
 	wg.Go(func() error {
@@ -193,10 +179,6 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInf
 
 func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64, cb ConnectedAgentkInfoCallback) error {
 	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID, cb)
-}
-
-func (t *RedisTracker) GetConnectionsByProjectID(ctx context.Context, projectID int64, cb ConnectedAgentkInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByProjectID, projectID, cb)
 }
 
 func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
@@ -227,10 +209,6 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 		t.mu.Lock()
 		defer t.mu.Unlock()
 		gcFuncs = []gcFunc{
-			{
-				hashName: connectionsByProjectIDHashName,
-				gc:       t.connectionsByProjectID.GC(),
-			},
 			{
 				hashName: connectionsByAgentIDHashName,
 				gc:       t.connectionsByAgentID.GC(),
@@ -318,14 +296,6 @@ func connectionsByAgentIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[
 	prefix := agentKeyPrefix + ":conn_by_agent_id:"
 	return func(agentID int64) string {
 		return redistool.PrefixedInt64Key(prefix, agentID)
-	}
-}
-
-// connectionsByProjectIDHashKey returns a key for projectID -> (agentID ->marshaled ConnectedAgentkInfo).
-func connectionsByProjectIDHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] {
-	prefix := agentKeyPrefix + ":conn_by_project_id:"
-	return func(projectID int64) string {
-		return redistool.PrefixedInt64Key(prefix, projectID)
 	}
 }
 
