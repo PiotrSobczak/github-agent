@@ -3,6 +3,7 @@ package agent_tracker //nolint:staticcheck
 import (
 	"context"
 	"fmt"
+	"iter"
 	"log/slog"
 	"strconv"
 	"sync"
@@ -31,8 +32,6 @@ const (
 	gcPeriodJitterPercentage = 5
 )
 
-type ConnectedAgentkInfoCallback func(*ConnectedAgentkInfo) (done bool, err error)
-
 type ExpiringRegisterer interface {
 	// RegisterExpiring registers connection with the tracker.
 	// Registration will expire if not refreshed using this method.
@@ -44,7 +43,7 @@ type ExpiringRegisterer interface {
 }
 
 type Querier interface {
-	GetAgentkConnectionsByID(ctx context.Context, agentID int64, cb ConnectedAgentkInfoCallback) error
+	GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo]
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
 }
@@ -177,8 +176,29 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInf
 	return wg.Wait()
 }
 
-func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64, cb ConnectedAgentkInfoCallback) error {
-	return t.getConnectionsByKey(ctx, t.connectionsByAgentID, agentID, cb)
+func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo] {
+	return func(yield func(*ConnectedAgentkInfo) bool) {
+		for se, err := range t.connectionsByAgentID.Scan(ctx, agentID) {
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", connectionsByAgentIDHashName), err)
+				continue
+			}
+			var info ConnectedAgentkInfo
+			err = proto.Unmarshal(se.Value, &info)
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentkInfo)", connectionsByAgentIDHashName), err)
+				continue
+			}
+			err = t.validator.Validate(&info)
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentkInfo", connectionsByAgentIDHashName), err)
+				continue
+			}
+			if !yield(&info) {
+				return
+			}
+		}
+	}
 }
 
 func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
@@ -245,31 +265,6 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 	return keysDeleted
 }
 
-func (t *RedisTracker) getConnectionsByKey(ctx context.Context, hash redistool.ExpiringHash[int64, int64], key int64, cb ConnectedAgentkInfoCallback) error {
-	for se, err := range hash.Scan(ctx, key) {
-		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", hash.GetName()), err)
-			continue
-		}
-		var info ConnectedAgentkInfo
-		err = proto.Unmarshal(se.Value, &info)
-		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentkInfo)", hash.GetName()), err)
-			continue
-		}
-		err = t.validator.Validate(&info)
-		if err != nil {
-			t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentkInfo", hash.GetName()), err)
-			continue
-		}
-		done, err := cb(&info)
-		if done || err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func (t *RedisTracker) gcConnectionsByAgentVersion(ctx context.Context) (int, error) {
 	// Get a list of agent versions.
 	agentVersions := t.getAgentVersions(ctx)
@@ -319,13 +314,6 @@ func agentVersionsHashKey(agentKeyPrefix string) redistool.KeyToRedisKey[int64] 
 	return func(_ int64) string {
 		return prefix
 	}
-}
-
-type ConnectedAgentkInfoCollector []*ConnectedAgentkInfo
-
-func (c *ConnectedAgentkInfoCollector) Collect(info *ConnectedAgentkInfo) (bool, error) {
-	*c = append(*c, info)
-	return false, nil
 }
 
 func int64ToStr(key int64) string {

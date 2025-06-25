@@ -24,7 +24,7 @@ var (
 )
 
 func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
-	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
+	_, mockTracker, s, ctx := setupServer(t)
 
 	agentKey1 := testhelpers.AgentkKey1
 	agentKey2 := testhelpers.AgentkKey1
@@ -34,31 +34,23 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
-	mockRPCAPI.EXPECT().
-		Log().
-		Return(testlogger.New(t))
-
 	mockTracker.EXPECT().
-		GetAgentkConnectionsByID(ctx, agentKey1.ID, gomock.Any()).
-		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(ctx, agentKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 123123123,
 				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
-			require.NoError(t, err)
-			return err
 		})
 	mockTracker.EXPECT().
-		GetAgentkConnectionsByID(ctx, agentKey2.ID, gomock.Any()).
-		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(ctx, agentKey2.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 456456456,
 				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
-			require.NoError(t, err)
-			return err
 		})
 
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
@@ -69,7 +61,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 }
 
 func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
-	mockRPCAPI, mockTracker, s, ctx := setupServer(t)
+	_, mockTracker, s, ctx := setupServer(t)
 
 	agentKey1 := testhelpers.AgentkKey1
 	agentKey2 := testhelpers.AgentkKey1
@@ -79,14 +71,10 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
-	mockRPCAPI.EXPECT().
-		Log().
-		Return(testlogger.New(t))
-
 	mockTracker.EXPECT().
-		GetAgentkConnectionsByID(ctx, agentKey1.ID, gomock.Any()).
-		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(ctx, agentKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				AgentMeta: &entity.AgentkMeta{
 					// This is a major version higher than the server
 					Version: "13.0.0",
@@ -95,19 +83,15 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 				AgentId:      agentKey1.ID,
 				ProjectId:    projectID1,
 			})
-			require.NoError(t, err)
-			return err
 		})
 	mockTracker.EXPECT().
-		GetAgentkConnectionsByID(ctx, agentKey2.ID, gomock.Any()).
-		Do(func(ctx context.Context, agentID int64, cb agent_tracker.ConnectedAgentkInfoCallback) error {
-			_, err := cb(&agent_tracker.ConnectedAgentkInfo{
+		GetAgentkConnectionsByID(ctx, agentKey2.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
 				ConnectionId: 456456456,
 				AgentId:      agentKey2.ID,
 				ProjectId:    projectID2,
 			})
-			require.NoError(t, err)
-			return err
 		})
 
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
