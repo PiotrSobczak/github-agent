@@ -119,6 +119,44 @@ func (c *MockTrackerGetAgentkConnectionsByIDCall) DoAndReturn(f func(context.Con
 	return c
 }
 
+// GetAgentwConnectionsByID mocks base method.
+func (m *MockTracker) GetAgentwConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*agent_tracker.ConnectedAgentwInfo] {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAgentwConnectionsByID", ctx, agentID)
+	ret0, _ := ret[0].(iter.Seq[*agent_tracker.ConnectedAgentwInfo])
+	return ret0
+}
+
+// GetAgentwConnectionsByID indicates an expected call of GetAgentwConnectionsByID.
+func (mr *MockTrackerMockRecorder) GetAgentwConnectionsByID(ctx, agentID any) *MockTrackerGetAgentwConnectionsByIDCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgentwConnectionsByID", reflect.TypeOf((*MockTracker)(nil).GetAgentwConnectionsByID), ctx, agentID)
+	return &MockTrackerGetAgentwConnectionsByIDCall{Call: call}
+}
+
+// MockTrackerGetAgentwConnectionsByIDCall wrap *gomock.Call
+type MockTrackerGetAgentwConnectionsByIDCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerGetAgentwConnectionsByIDCall) Return(arg0 iter.Seq[*agent_tracker.ConnectedAgentwInfo]) *MockTrackerGetAgentwConnectionsByIDCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerGetAgentwConnectionsByIDCall) Do(f func(context.Context, int64) iter.Seq[*agent_tracker.ConnectedAgentwInfo]) *MockTrackerGetAgentwConnectionsByIDCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerGetAgentwConnectionsByIDCall) DoAndReturn(f func(context.Context, int64) iter.Seq[*agent_tracker.ConnectedAgentwInfo]) *MockTrackerGetAgentwConnectionsByIDCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // GetConnectedAgentsCount mocks base method.
 func (m *MockTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
 	m.ctrl.T.Helper()

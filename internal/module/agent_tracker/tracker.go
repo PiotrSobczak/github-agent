@@ -28,6 +28,7 @@ const (
 	// agentVersionKey is not actually used as a key. See `agentVersionsHashKey` function.
 	agentVersionKey                   int64 = 0
 	connectionsByAgentVersionHashName       = "connections_by_agent_version"
+	agentwConnectionsByIDHashName           = "agentw_connections_by_id"
 	// gcPeriodJitterPercentage is the percentage of the configured GC period that's added as jitter.
 	gcPeriodJitterPercentage = 5
 )
@@ -44,6 +45,7 @@ type ExpiringRegisterer interface {
 
 type Querier interface {
 	GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo]
+	GetAgentwConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentwInfo]
 	GetConnectedAgentsCount(ctx context.Context) (int64, error)
 	CountAgentsByAgentVersions(ctx context.Context) (map[string]int64, error)
 }
@@ -62,9 +64,10 @@ type RedisTracker struct {
 	gcPeriod  time.Duration
 
 	// mu protects fields below
-	mu                   sync.Mutex
-	connectionsByAgentID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
-	connectedAgents      redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
+	mu                    sync.Mutex
+	connectionsByAgentID  redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
+	connectedAgents       redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
+	agentwConnectionsByID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> info
 
 	// agentVersions keeps track of the list of agent versions that have active agents.
 	agentVersions redistool.ExpiringHash[int64, string] // hash name -> agentVersions -> ""
@@ -90,6 +93,10 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.
 	if err != nil {
 		return nil, err
 	}
+	agentwConnectionsByID, err := redistool.NewRedisExpiringHash(agentwConnectionsByIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
+	if err != nil {
+		return nil, err
+	}
 
 	return &RedisTracker{
 		log:                       log,
@@ -101,6 +108,7 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.
 		connectedAgents:           connectedAgents,
 		agentVersions:             agentVersions,
 		connectionsByAgentVersion: connectionsByAgentVersion,
+		agentwConnectionsByID:     agentwConnectionsByID,
 	}, nil
 }
 
@@ -201,6 +209,31 @@ func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int
 	}
 }
 
+func (t *RedisTracker) GetAgentwConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentwInfo] {
+	return func(yield func(*ConnectedAgentwInfo) bool) {
+		for se, err := range t.agentwConnectionsByID.Scan(ctx, agentID) {
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", agentwConnectionsByIDHashName), err)
+				continue
+			}
+			var info ConnectedAgentwInfo
+			err = proto.Unmarshal(se.Value, &info)
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentwInfo)", agentwConnectionsByIDHashName), err)
+				continue
+			}
+			err = t.validator.Validate(&info)
+			if err != nil {
+				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentwInfo", agentwConnectionsByIDHashName), err)
+				continue
+			}
+			if !yield(&info) {
+				return
+			}
+		}
+	}
+}
+
 func (t *RedisTracker) GetConnectedAgentsCount(ctx context.Context) (int64, error) {
 	return t.connectedAgents.Len(ctx, connectedAgentsKey)
 }
@@ -240,6 +273,10 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 			{
 				hashName: agentVersionsHashName,
 				gc:       t.agentVersions.GC(), // First GC agentVersions
+			},
+			{
+				hashName: agentwConnectionsByIDHashName,
+				gc:       t.agentwConnectionsByID.GC(),
 			},
 			{
 				hashName: connectionsByAgentVersionHashName,
