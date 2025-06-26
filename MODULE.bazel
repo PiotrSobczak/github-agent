@@ -16,9 +16,9 @@ bazel_dep(name = "rules_python", version = "1.5.0-rc3")  # pull in an updated ve
 # This shouldn't be necessary after this or newer version is used by those deps.
 bazel_dep(name = "apple_support", version = "1.22.0", dev_dependency = True)
 bazel_dep(name = "grpc", version = "1.72.0", dev_dependency = True)
-bazel_dep(name = "rules_proto_grpc", version = "5.2.0", dev_dependency = True)
-bazel_dep(name = "rules_proto_grpc_go", version = "5.2.0", dev_dependency = True)
-bazel_dep(name = "rules_proto_grpc_doc", version = "5.2.0", dev_dependency = True)
+bazel_dep(name = "rules_proto_grpc", version = "5.3.0", dev_dependency = True)
+bazel_dep(name = "rules_proto_grpc_go", version = "5.3.0", dev_dependency = True)
+bazel_dep(name = "rules_proto_grpc_doc", version = "5.3.0", dev_dependency = True)
 bazel_dep(name = "rules_multirun", version = "0.12.0", dev_dependency = True)
 bazel_dep(name = "rules_buf", version = "0.4.0", dev_dependency = True)
 
