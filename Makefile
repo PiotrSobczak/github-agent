@@ -154,8 +154,9 @@ test-ci-fips: ## Run FIPS unit tests in CI
 	go test $(GO_BUILD_FLAGS) -v ./cmd/... ./internal/... ./pkg/...
 
 # See https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/blob/main/renovate/projects/gitlab-agent.config.js
+# Ideally this should match what verify-ci does, but due to Renovate timing out after 15 minutes, we cannot do it.
 .PHONY: renovate
-renovate: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Renovate bot uses this to update generated files
+renovate: update-repos ## Renovate uses this to update lock files
 
 .PHONY: verify-ci
 verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Verify that all generated assets are up to date
