@@ -465,6 +465,22 @@ message HTTPClientCF {
   repeated string blocked_ip_cidrs = 5 [json_name = "blocked_ip_cidrs"];
 }
 
+message WorkspacesListenCF {
+  // Network type to listen on. Supported values: tcp, tcp4, tcp6, unix.
+  optional string network = 1 [json_name = "network", (buf.validate.field).string = {in: ["tcp", "tcp4", "tcp6", "unix"]}];
+  // Address to listen on.
+  string address = 2 [json_name = "address"];
+  // How much time to wait before stopping accepting new connections on shutdown.
+  google.protobuf.Duration listen_grace_period = 3 [json_name = "listen_grace_period", (buf.validate.field).duration = {gt: {}}];
+  // How much time to wait before closing connections with in-flight requests.
+  google.protobuf.Duration shutdown_grace_period = 4 [json_name = "shutdown_grace_period", (buf.validate.field).duration = {gt: {}}];
+}
+
+message WorkspacesCF {
+  // Listen configuration for the Workspaces endpoint.
+  WorkspacesListenCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
+}
+
 // ConfigurationFile represents kas configuration file.
 message ConfigurationFile {
   // Configuration related to interaction with GitLab.
@@ -486,4 +502,6 @@ message ConfigurationFile {
   ConfigCF config = 8 [json_name = "config"];
   // Configuration related to GitLab AutoFlow
   AutoFlowCF autoflow = 9 [json_name = "autoflow"]; // not required YET
+  // Configuration related to Workspaces.
+  WorkspacesCF workspaces = 10 [json_name = "workspaces"];
 }

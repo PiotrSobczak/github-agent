@@ -2414,6 +2414,118 @@ func (x *HTTPClientCF) GetBlockedIpCidrs() []string {
 	return nil
 }
 
+type WorkspacesListenCF struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Network             *string                `protobuf:"bytes,1,opt,name=network,proto3,oneof" json:"network,omitempty"`
+	Address             string                 `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
+	ListenGracePeriod   *durationpb.Duration   `protobuf:"bytes,3,opt,name=listen_grace_period,proto3" json:"listen_grace_period,omitempty"`
+	ShutdownGracePeriod *durationpb.Duration   `protobuf:"bytes,4,opt,name=shutdown_grace_period,proto3" json:"shutdown_grace_period,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *WorkspacesListenCF) Reset() {
+	*x = WorkspacesListenCF{}
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspacesListenCF) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspacesListenCF) ProtoMessage() {}
+
+func (x *WorkspacesListenCF) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspacesListenCF.ProtoReflect.Descriptor instead.
+func (*WorkspacesListenCF) Descriptor() ([]byte, []int) {
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *WorkspacesListenCF) GetNetwork() string {
+	if x != nil && x.Network != nil {
+		return *x.Network
+	}
+	return ""
+}
+
+func (x *WorkspacesListenCF) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *WorkspacesListenCF) GetListenGracePeriod() *durationpb.Duration {
+	if x != nil {
+		return x.ListenGracePeriod
+	}
+	return nil
+}
+
+func (x *WorkspacesListenCF) GetShutdownGracePeriod() *durationpb.Duration {
+	if x != nil {
+		return x.ShutdownGracePeriod
+	}
+	return nil
+}
+
+type WorkspacesCF struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Listen        *WorkspacesListenCF    `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkspacesCF) Reset() {
+	*x = WorkspacesCF{}
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkspacesCF) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkspacesCF) ProtoMessage() {}
+
+func (x *WorkspacesCF) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkspacesCF.ProtoReflect.Descriptor instead.
+func (*WorkspacesCF) Descriptor() ([]byte, []int) {
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *WorkspacesCF) GetListen() *WorkspacesListenCF {
+	if x != nil {
+		return x.Listen
+	}
+	return nil
+}
+
 type ConfigurationFile struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Gitlab        *GitLabCF              `protobuf:"bytes,1,opt,name=gitlab,proto3" json:"gitlab,omitempty"`
@@ -2425,13 +2537,14 @@ type ConfigurationFile struct {
 	PrivateApi    *PrivateApiCF          `protobuf:"bytes,7,opt,name=private_api,proto3" json:"private_api,omitempty"`
 	Config        *ConfigCF              `protobuf:"bytes,8,opt,name=config,proto3" json:"config,omitempty"`
 	Autoflow      *AutoFlowCF            `protobuf:"bytes,9,opt,name=autoflow,proto3" json:"autoflow,omitempty"`
+	Workspaces    *WorkspacesCF          `protobuf:"bytes,10,opt,name=workspaces,proto3" json:"workspaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConfigurationFile) Reset() {
 	*x = ConfigurationFile{}
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2443,7 +2556,7 @@ func (x *ConfigurationFile) String() string {
 func (*ConfigurationFile) ProtoMessage() {}
 
 func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[33]
+	mi := &file_pkg_kascfg_kascfg_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2456,7 +2569,7 @@ func (x *ConfigurationFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigurationFile.ProtoReflect.Descriptor instead.
 func (*ConfigurationFile) Descriptor() ([]byte, []int) {
-	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{33}
+	return file_pkg_kascfg_kascfg_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ConfigurationFile) GetGitlab() *GitLabCF {
@@ -2518,6 +2631,13 @@ func (x *ConfigurationFile) GetConfig() *ConfigCF {
 func (x *ConfigurationFile) GetAutoflow() *AutoFlowCF {
 	if x != nil {
 		return x.Autoflow
+	}
+	return nil
+}
+
+func (x *ConfigurationFile) GetWorkspaces() *WorkspacesCF {
+	if x != nil {
+		return x.Workspaces
 	}
 	return nil
 }
@@ -2742,7 +2862,16 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\vallowed_ips\x18\x02 \x03(\tR\vallowed_ips\x12*\n" +
 	"\x10allowed_ip_cidrs\x18\x03 \x03(\tR\x10allowed_ip_cidrs\x12 \n" +
 	"\vblocked_ips\x18\x04 \x03(\tR\vblocked_ips\x12*\n" +
-	"\x10blocked_ip_cidrs\x18\x05 \x03(\tR\x10blocked_ip_cidrs\"\xbc\x04\n" +
+	"\x10blocked_ip_cidrs\x18\x05 \x03(\tR\x10blocked_ip_cidrs\"\xa9\x02\n" +
+	"\x12WorkspacesListenCF\x12;\n" +
+	"\anetwork\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17R\x03tcpR\x04tcp4R\x04tcp6R\x04unixH\x00R\anetwork\x88\x01\x01\x12\x18\n" +
+	"\aaddress\x18\x02 \x01(\tR\aaddress\x12U\n" +
+	"\x13listen_grace_period\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x13listen_grace_period\x12Y\n" +
+	"\x15shutdown_grace_period\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x15shutdown_grace_periodB\n" +
+	"\n" +
+	"\b_network\"W\n" +
+	"\fWorkspacesCF\x12G\n" +
+	"\x06listen\x18\x01 \x01(\v2'.gitlab.agent.kascfg.WorkspacesListenCFB\x06\xbaH\x03\xc8\x01\x01R\x06listen\"\xff\x04\n" +
 	"\x11ConfigurationFile\x12=\n" +
 	"\x06gitlab\x18\x01 \x01(\v2\x1d.gitlab.agent.kascfg.GitLabCFB\x06\xbaH\x03\xc8\x01\x01R\x06gitlab\x122\n" +
 	"\x05agent\x18\x02 \x01(\v2\x1c.gitlab.agent.kascfg.AgentCFR\x05agent\x12J\n" +
@@ -2752,7 +2881,11 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x03api\x18\x06 \x01(\v2\x1a.gitlab.agent.kascfg.ApiCFB\x06\xbaH\x03\xc8\x01\x01R\x03api\x12K\n" +
 	"\vprivate_api\x18\a \x01(\v2!.gitlab.agent.kascfg.PrivateApiCFB\x06\xbaH\x03\xc8\x01\x01R\vprivate_api\x125\n" +
 	"\x06config\x18\b \x01(\v2\x1d.gitlab.agent.kascfg.ConfigCFR\x06config\x12;\n" +
-	"\bautoflow\x18\t \x01(\v2\x1f.gitlab.agent.kascfg.AutoFlowCFR\bautoflow*:\n" +
+	"\bautoflow\x18\t \x01(\v2\x1f.gitlab.agent.kascfg.AutoFlowCFR\bautoflow\x12A\n" +
+	"\n" +
+	"workspaces\x18\n" +
+	" \x01(\v2!.gitlab.agent.kascfg.WorkspacesCFR\n" +
+	"workspaces*:\n" +
 	"\x0elog_level_enum\x12\b\n" +
 	"\x04info\x10\x00\x12\t\n" +
 	"\x05debug\x10\x01\x12\b\n" +
@@ -2772,7 +2905,7 @@ func file_pkg_kascfg_kascfg_proto_rawDescGZIP() []byte {
 }
 
 var file_pkg_kascfg_kascfg_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_pkg_kascfg_kascfg_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_pkg_kascfg_kascfg_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_pkg_kascfg_kascfg_proto_goTypes = []any{
 	(LogLevelEnum)(0),                // 0: gitlab.agent.kascfg.log_level_enum
 	(*ListenAgentCF)(nil),            // 1: gitlab.agent.kascfg.ListenAgentCF
@@ -2808,34 +2941,36 @@ var file_pkg_kascfg_kascfg_proto_goTypes = []any{
 	(*WorkflowDataEncryptionCF)(nil), // 31: gitlab.agent.kascfg.WorkflowDataEncryptionCF
 	(*CodecServerCF)(nil),            // 32: gitlab.agent.kascfg.CodecServerCF
 	(*HTTPClientCF)(nil),             // 33: gitlab.agent.kascfg.HTTPClientCF
-	(*ConfigurationFile)(nil),        // 34: gitlab.agent.kascfg.ConfigurationFile
-	(*durationpb.Duration)(nil),      // 35: google.protobuf.Duration
+	(*WorkspacesListenCF)(nil),       // 34: gitlab.agent.kascfg.WorkspacesListenCF
+	(*WorkspacesCF)(nil),             // 35: gitlab.agent.kascfg.WorkspacesCF
+	(*ConfigurationFile)(nil),        // 36: gitlab.agent.kascfg.ConfigurationFile
+	(*durationpb.Duration)(nil),      // 37: google.protobuf.Duration
 }
 var file_pkg_kascfg_kascfg_proto_depIdxs = []int32{
-	35, // 0: gitlab.agent.kascfg.ListenAgentCF.max_connection_age:type_name -> google.protobuf.Duration
-	35, // 1: gitlab.agent.kascfg.ListenAgentCF.listen_grace_period:type_name -> google.protobuf.Duration
+	37, // 0: gitlab.agent.kascfg.ListenAgentCF.max_connection_age:type_name -> google.protobuf.Duration
+	37, // 1: gitlab.agent.kascfg.ListenAgentCF.listen_grace_period:type_name -> google.protobuf.Duration
 	0,  // 2: gitlab.agent.kascfg.LoggingCF.level:type_name -> gitlab.agent.kascfg.log_level_enum
 	0,  // 3: gitlab.agent.kascfg.LoggingCF.grpc_level:type_name -> gitlab.agent.kascfg.log_level_enum
 	18, // 4: gitlab.agent.kascfg.GitLabCF.api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
-	35, // 5: gitlab.agent.kascfg.RemoteDevelopmentCF.poll_period:type_name -> google.protobuf.Duration
-	35, // 6: gitlab.agent.kascfg.ListenCF.listen_grace_period:type_name -> google.protobuf.Duration
-	35, // 7: gitlab.agent.kascfg.ListenCF.shutdown_grace_period:type_name -> google.protobuf.Duration
+	37, // 5: gitlab.agent.kascfg.RemoteDevelopmentCF.poll_period:type_name -> google.protobuf.Duration
+	37, // 6: gitlab.agent.kascfg.ListenCF.listen_grace_period:type_name -> google.protobuf.Duration
+	37, // 7: gitlab.agent.kascfg.ListenCF.shutdown_grace_period:type_name -> google.protobuf.Duration
 	9,  // 8: gitlab.agent.kascfg.KubernetesApiCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
-	35, // 9: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_ttl:type_name -> google.protobuf.Duration
-	35, // 10: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_error_ttl:type_name -> google.protobuf.Duration
+	37, // 9: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_ttl:type_name -> google.protobuf.Duration
+	37, // 10: gitlab.agent.kascfg.KubernetesApiCF.allowed_agent_cache_error_ttl:type_name -> google.protobuf.Duration
 	1,  // 11: gitlab.agent.kascfg.AgentCF.listen:type_name -> gitlab.agent.kascfg.ListenAgentCF
 	13, // 12: gitlab.agent.kascfg.AgentCF.configuration:type_name -> gitlab.agent.kascfg.AgentConfigurationCF
-	35, // 13: gitlab.agent.kascfg.AgentCF.info_cache_ttl:type_name -> google.protobuf.Duration
-	35, // 14: gitlab.agent.kascfg.AgentCF.info_cache_error_ttl:type_name -> google.protobuf.Duration
-	35, // 15: gitlab.agent.kascfg.AgentCF.redis_conn_info_ttl:type_name -> google.protobuf.Duration
-	35, // 16: gitlab.agent.kascfg.AgentCF.redis_conn_info_refresh:type_name -> google.protobuf.Duration
-	35, // 17: gitlab.agent.kascfg.AgentCF.redis_conn_info_gc:type_name -> google.protobuf.Duration
+	37, // 13: gitlab.agent.kascfg.AgentCF.info_cache_ttl:type_name -> google.protobuf.Duration
+	37, // 14: gitlab.agent.kascfg.AgentCF.info_cache_error_ttl:type_name -> google.protobuf.Duration
+	37, // 15: gitlab.agent.kascfg.AgentCF.redis_conn_info_ttl:type_name -> google.protobuf.Duration
+	37, // 16: gitlab.agent.kascfg.AgentCF.redis_conn_info_refresh:type_name -> google.protobuf.Duration
+	37, // 17: gitlab.agent.kascfg.AgentCF.redis_conn_info_gc:type_name -> google.protobuf.Duration
 	10, // 18: gitlab.agent.kascfg.AgentCF.kubernetes_api:type_name -> gitlab.agent.kascfg.KubernetesApiCF
 	7,  // 19: gitlab.agent.kascfg.AgentCF.remote_development:type_name -> gitlab.agent.kascfg.RemoteDevelopmentCF
 	12, // 20: gitlab.agent.kascfg.AgentCF.receptive_agent:type_name -> gitlab.agent.kascfg.ReceptiveAgentCF
-	35, // 21: gitlab.agent.kascfg.ReceptiveAgentCF.poll_period:type_name -> google.protobuf.Duration
-	35, // 22: gitlab.agent.kascfg.AgentConfigurationCF.poll_period:type_name -> google.protobuf.Duration
-	35, // 23: gitlab.agent.kascfg.ObservabilityCF.usage_reporting_period:type_name -> google.protobuf.Duration
+	37, // 21: gitlab.agent.kascfg.ReceptiveAgentCF.poll_period:type_name -> google.protobuf.Duration
+	37, // 22: gitlab.agent.kascfg.AgentConfigurationCF.poll_period:type_name -> google.protobuf.Duration
+	37, // 23: gitlab.agent.kascfg.ObservabilityCF.usage_reporting_period:type_name -> google.protobuf.Duration
 	3,  // 24: gitlab.agent.kascfg.ObservabilityCF.listen:type_name -> gitlab.agent.kascfg.ObservabilityListenCF
 	2,  // 25: gitlab.agent.kascfg.ObservabilityCF.prometheus:type_name -> gitlab.agent.kascfg.PrometheusCF
 	4,  // 26: gitlab.agent.kascfg.ObservabilityCF.tracing:type_name -> gitlab.agent.kascfg.TracingCF
@@ -2844,43 +2979,47 @@ var file_pkg_kascfg_kascfg_proto_depIdxs = []int32{
 	14, // 29: gitlab.agent.kascfg.ObservabilityCF.google_profiler:type_name -> gitlab.agent.kascfg.GoogleProfilerCF
 	15, // 30: gitlab.agent.kascfg.ObservabilityCF.liveness_probe:type_name -> gitlab.agent.kascfg.LivenessProbeCF
 	16, // 31: gitlab.agent.kascfg.ObservabilityCF.readiness_probe:type_name -> gitlab.agent.kascfg.ReadinessProbeCF
-	35, // 32: gitlab.agent.kascfg.ObservabilityCF.event_reporting_period:type_name -> google.protobuf.Duration
+	37, // 32: gitlab.agent.kascfg.ObservabilityCF.event_reporting_period:type_name -> google.protobuf.Duration
 	18, // 33: gitlab.agent.kascfg.GitalyCF.global_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
 	18, // 34: gitlab.agent.kascfg.GitalyCF.per_server_api_rate_limit:type_name -> gitlab.agent.kascfg.TokenBucketRateLimitCF
 	22, // 35: gitlab.agent.kascfg.RedisCF.server:type_name -> gitlab.agent.kascfg.RedisServerCF
 	23, // 36: gitlab.agent.kascfg.RedisCF.sentinel:type_name -> gitlab.agent.kascfg.RedisSentinelCF
-	35, // 37: gitlab.agent.kascfg.RedisCF.dial_timeout:type_name -> google.protobuf.Duration
-	35, // 38: gitlab.agent.kascfg.RedisCF.read_timeout:type_name -> google.protobuf.Duration
-	35, // 39: gitlab.agent.kascfg.RedisCF.write_timeout:type_name -> google.protobuf.Duration
-	35, // 40: gitlab.agent.kascfg.RedisCF.idle_timeout:type_name -> google.protobuf.Duration
+	37, // 37: gitlab.agent.kascfg.RedisCF.dial_timeout:type_name -> google.protobuf.Duration
+	37, // 38: gitlab.agent.kascfg.RedisCF.read_timeout:type_name -> google.protobuf.Duration
+	37, // 39: gitlab.agent.kascfg.RedisCF.write_timeout:type_name -> google.protobuf.Duration
+	37, // 40: gitlab.agent.kascfg.RedisCF.idle_timeout:type_name -> google.protobuf.Duration
 	21, // 41: gitlab.agent.kascfg.RedisCF.tls:type_name -> gitlab.agent.kascfg.RedisTLSCF
-	35, // 42: gitlab.agent.kascfg.ListenApiCF.max_connection_age:type_name -> google.protobuf.Duration
-	35, // 43: gitlab.agent.kascfg.ListenApiCF.listen_grace_period:type_name -> google.protobuf.Duration
-	35, // 44: gitlab.agent.kascfg.ListenPrivateApiCF.max_connection_age:type_name -> google.protobuf.Duration
-	35, // 45: gitlab.agent.kascfg.ListenPrivateApiCF.listen_grace_period:type_name -> google.protobuf.Duration
+	37, // 42: gitlab.agent.kascfg.ListenApiCF.max_connection_age:type_name -> google.protobuf.Duration
+	37, // 43: gitlab.agent.kascfg.ListenApiCF.listen_grace_period:type_name -> google.protobuf.Duration
+	37, // 44: gitlab.agent.kascfg.ListenPrivateApiCF.max_connection_age:type_name -> google.protobuf.Duration
+	37, // 45: gitlab.agent.kascfg.ListenPrivateApiCF.listen_grace_period:type_name -> google.protobuf.Duration
 	24, // 46: gitlab.agent.kascfg.ApiCF.listen:type_name -> gitlab.agent.kascfg.ListenApiCF
 	25, // 47: gitlab.agent.kascfg.PrivateApiCF.listen:type_name -> gitlab.agent.kascfg.ListenPrivateApiCF
 	30, // 48: gitlab.agent.kascfg.AutoFlowCF.temporal:type_name -> gitlab.agent.kascfg.TemporalCF
-	35, // 49: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_ttl:type_name -> google.protobuf.Duration
-	35, // 50: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_error_ttl:type_name -> google.protobuf.Duration
+	37, // 49: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_ttl:type_name -> google.protobuf.Duration
+	37, // 50: gitlab.agent.kascfg.AutoFlowCF.project_info_cache_error_ttl:type_name -> google.protobuf.Duration
 	33, // 51: gitlab.agent.kascfg.AutoFlowCF.http_client:type_name -> gitlab.agent.kascfg.HTTPClientCF
 	31, // 52: gitlab.agent.kascfg.TemporalCF.workflow_data_encryption:type_name -> gitlab.agent.kascfg.WorkflowDataEncryptionCF
 	32, // 53: gitlab.agent.kascfg.WorkflowDataEncryptionCF.codec_server:type_name -> gitlab.agent.kascfg.CodecServerCF
 	9,  // 54: gitlab.agent.kascfg.CodecServerCF.listen:type_name -> gitlab.agent.kascfg.ListenCF
-	6,  // 55: gitlab.agent.kascfg.ConfigurationFile.gitlab:type_name -> gitlab.agent.kascfg.GitLabCF
-	11, // 56: gitlab.agent.kascfg.ConfigurationFile.agent:type_name -> gitlab.agent.kascfg.AgentCF
-	17, // 57: gitlab.agent.kascfg.ConfigurationFile.observability:type_name -> gitlab.agent.kascfg.ObservabilityCF
-	19, // 58: gitlab.agent.kascfg.ConfigurationFile.gitaly:type_name -> gitlab.agent.kascfg.GitalyCF
-	20, // 59: gitlab.agent.kascfg.ConfigurationFile.redis:type_name -> gitlab.agent.kascfg.RedisCF
-	26, // 60: gitlab.agent.kascfg.ConfigurationFile.api:type_name -> gitlab.agent.kascfg.ApiCF
-	27, // 61: gitlab.agent.kascfg.ConfigurationFile.private_api:type_name -> gitlab.agent.kascfg.PrivateApiCF
-	28, // 62: gitlab.agent.kascfg.ConfigurationFile.config:type_name -> gitlab.agent.kascfg.ConfigCF
-	29, // 63: gitlab.agent.kascfg.ConfigurationFile.autoflow:type_name -> gitlab.agent.kascfg.AutoFlowCF
-	64, // [64:64] is the sub-list for method output_type
-	64, // [64:64] is the sub-list for method input_type
-	64, // [64:64] is the sub-list for extension type_name
-	64, // [64:64] is the sub-list for extension extendee
-	0,  // [0:64] is the sub-list for field type_name
+	37, // 55: gitlab.agent.kascfg.WorkspacesListenCF.listen_grace_period:type_name -> google.protobuf.Duration
+	37, // 56: gitlab.agent.kascfg.WorkspacesListenCF.shutdown_grace_period:type_name -> google.protobuf.Duration
+	34, // 57: gitlab.agent.kascfg.WorkspacesCF.listen:type_name -> gitlab.agent.kascfg.WorkspacesListenCF
+	6,  // 58: gitlab.agent.kascfg.ConfigurationFile.gitlab:type_name -> gitlab.agent.kascfg.GitLabCF
+	11, // 59: gitlab.agent.kascfg.ConfigurationFile.agent:type_name -> gitlab.agent.kascfg.AgentCF
+	17, // 60: gitlab.agent.kascfg.ConfigurationFile.observability:type_name -> gitlab.agent.kascfg.ObservabilityCF
+	19, // 61: gitlab.agent.kascfg.ConfigurationFile.gitaly:type_name -> gitlab.agent.kascfg.GitalyCF
+	20, // 62: gitlab.agent.kascfg.ConfigurationFile.redis:type_name -> gitlab.agent.kascfg.RedisCF
+	26, // 63: gitlab.agent.kascfg.ConfigurationFile.api:type_name -> gitlab.agent.kascfg.ApiCF
+	27, // 64: gitlab.agent.kascfg.ConfigurationFile.private_api:type_name -> gitlab.agent.kascfg.PrivateApiCF
+	28, // 65: gitlab.agent.kascfg.ConfigurationFile.config:type_name -> gitlab.agent.kascfg.ConfigCF
+	29, // 66: gitlab.agent.kascfg.ConfigurationFile.autoflow:type_name -> gitlab.agent.kascfg.AutoFlowCF
+	35, // 67: gitlab.agent.kascfg.ConfigurationFile.workspaces:type_name -> gitlab.agent.kascfg.WorkspacesCF
+	68, // [68:68] is the sub-list for method output_type
+	68, // [68:68] is the sub-list for method input_type
+	68, // [68:68] is the sub-list for extension type_name
+	68, // [68:68] is the sub-list for extension extendee
+	0,  // [0:68] is the sub-list for field type_name
 }
 
 func init() { file_pkg_kascfg_kascfg_proto_init() }
@@ -2901,13 +3040,14 @@ func file_pkg_kascfg_kascfg_proto_init() {
 	file_pkg_kascfg_kascfg_proto_msgTypes[23].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[24].OneofWrappers = []any{}
 	file_pkg_kascfg_kascfg_proto_msgTypes[29].OneofWrappers = []any{}
+	file_pkg_kascfg_kascfg_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_kascfg_kascfg_proto_rawDesc), len(file_pkg_kascfg_kascfg_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

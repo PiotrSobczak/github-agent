@@ -59,6 +59,7 @@ import (
 	server_info_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/server_info/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/usage_metrics"
 	usage_metrics_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/usage_metrics/server"
+	workspaces_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -391,6 +392,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				&observability_server.Factory{Gatherer: ot.reg, Registerer: ot.reg},
 				&server_info_server.Factory{},
 				&usage_metrics_server.Factory{UsageTracker: usageTracker},
+				&workspaces_server.Factory{},
 				&autoflow_server.Factory{
 					// TODO these are going to go away once we move to OTEL for metrics.
 					CSH:              ot.csh,

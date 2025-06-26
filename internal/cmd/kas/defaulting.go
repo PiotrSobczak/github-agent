@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	observability_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability/server"
 	usage_metrics_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/usage_metrics/server"
+	workspaces_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/prototool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/kascfg"
 )
@@ -63,6 +64,7 @@ var (
 		kubernetes_api_server.ApplyDefaults,
 		observability_server.ApplyDefaults,
 		usage_metrics_server.ApplyDefaults,
+		workspaces_server.ApplyDefaults,
 		autoflow_server.ApplyDefaults,
 		// NOTE: must strictly come after autoflow_server.ApplyDefaults because they share a config node.
 		autoflow_codec_server.ApplyDefaults,
