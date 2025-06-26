@@ -187,6 +187,9 @@
         },
         "redis": {
           "$ref": "#/$defs/gitlab.agent.kascfg.RedisCF.jsonschema.json"
+        },
+        "workspaces": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.WorkspacesCF.jsonschema.json"
         }
       },
       "required": [
@@ -993,6 +996,47 @@
         "codec_server"
       ],
       "title": "Workflow Data EncryptionCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.WorkspacesCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "listen": {
+          "$ref": "#/$defs/gitlab.agent.kascfg.WorkspacesListenCF.jsonschema.json"
+        }
+      },
+      "required": [
+        "listen"
+      ],
+      "title": "WorkspacesCF",
+      "type": "object"
+    },
+    "gitlab.agent.kascfg.WorkspacesListenCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": "",
+          "type": "string"
+        },
+        "listen_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        },
+        "network": {
+          "enum": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "unix"
+          ],
+          "type": "string"
+        },
+        "shutdown_grace_period": {
+          "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
+        }
+      },
+      "title": "Workspaces ListenCF",
       "type": "object"
     },
     "google.protobuf.Duration.jsonschema.json": {

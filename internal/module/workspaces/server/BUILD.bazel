@@ -3,7 +3,9 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "server",
     srcs = [
+        "defaulting.go",
         "factory.go",
+        "http.go",
         "module.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server",
@@ -11,5 +13,9 @@ go_library(
     deps = [
         "//internal/module/modserver",
         "//internal/module/workspaces",
+        "//internal/tool/httpz",
+        "//internal/tool/logz",
+        "//internal/tool/prototool",
+        "//pkg/kascfg",
     ],
 )

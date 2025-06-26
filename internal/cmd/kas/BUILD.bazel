@@ -57,6 +57,7 @@ go_library(
         "//internal/module/server_info/server",
         "//internal/module/usage_metrics",
         "//internal/module/usage_metrics/server",
+        "//internal/module/workspaces/server",
         "//internal/tool/cache",
         "//internal/tool/errz",
         "//internal/tool/fieldz",

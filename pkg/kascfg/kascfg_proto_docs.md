@@ -38,6 +38,8 @@
     - [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF)
     - [TracingCF](#gitlab-agent-kascfg-TracingCF)
     - [WorkflowDataEncryptionCF](#gitlab-agent-kascfg-WorkflowDataEncryptionCF)
+    - [WorkspacesCF](#gitlab-agent-kascfg-WorkspacesCF)
+    - [WorkspacesListenCF](#gitlab-agent-kascfg-WorkspacesListenCF)
   
     - [log_level_enum](#gitlab-agent-kascfg-log_level_enum)
   
@@ -178,6 +180,7 @@ ConfigurationFile represents kas configuration file.
 | autoflow | [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF) |  | Configuration related to GitLab AutoFlow
 
 not required YET |
+| workspaces | [WorkspacesCF](#gitlab-agent-kascfg-WorkspacesCF) |  | Configuration related to Workspaces. |
 
 
 
@@ -673,6 +676,39 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | ----- | ---- | ----- | ----------- |
 | secret_key_file | [string](#string) |  | Path to secret key to enable Workflow data encryption. |
 | codec_server | [CodecServerCF](#gitlab-agent-kascfg-CodecServerCF) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-WorkspacesCF"></a>
+
+### WorkspacesCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| listen | [WorkspacesListenCF](#gitlab-agent-kascfg-WorkspacesListenCF) |  | Listen configuration for the Workspaces endpoint. |
+
+
+
+
+
+
+<a name="gitlab-agent-kascfg-WorkspacesListenCF"></a>
+
+### WorkspacesListenCF
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| network | [string](#string) | optional | Network type to listen on. Supported values: tcp, tcp4, tcp6, unix. |
+| address | [string](#string) |  | Address to listen on. |
+| listen_grace_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How much time to wait before stopping accepting new connections on shutdown. |
+| shutdown_grace_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How much time to wait before closing connections with in-flight requests. |
 
 
 
