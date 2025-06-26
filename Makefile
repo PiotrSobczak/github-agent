@@ -153,9 +153,9 @@ test-ci-fips: ## Run FIPS unit tests in CI
 	# FATAL: Found 39 - Supported 48
 	go test $(GO_BUILD_FLAGS) -v ./cmd/... ./internal/... ./pkg/...
 
+# See https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/blob/main/renovate/projects/gitlab-agent.config.js
 .PHONY: renovate
 renovate: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Renovate bot uses this to update generated files
-	# See https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/blob/main/renovate/projects/gitlab-agent.config.js
 
 .PHONY: verify-ci
 verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Verify that all generated assets are up to date
