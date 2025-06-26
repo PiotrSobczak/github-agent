@@ -95,7 +95,7 @@ stages:
     - echo "common --curses=no" >> .bazelrc
     - echo "common --show_timestamps" >> .bazelrc
     - echo "common --http_timeout_scaling=3.0" >> .bazelrc
-    - echo "common --action_env=PATH=$(mise bin-paths python):/bin:/usr/bin:/usr/local/bin" # make mise's Python available to workaround https://github.com/keith/rules_multirun/issues/43
+    - echo "common --action_env=PATH=$(mise bin-paths python):/bin:/usr/bin:/usr/local/bin" >> .bazelrc # make mise's Python available to workaround https://github.com/keith/rules_multirun/issues/43
     - |
       if [[ -f "$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS" ]]; then
         export GOOGLE_APPLICATION_CREDENTIALS="$GCP_REMOTE_CACHE_BUCKET_GOOGLE_APPLICATION_CREDENTIALS"
