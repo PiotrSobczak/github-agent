@@ -17,7 +17,7 @@ agent:
     allowed_agent_cache_error_ttl: 10s
     allowed_agent_cache_ttl: 60s
     listen:
-      address: 0.0.0.0:8154
+      address: :8154
       listen_grace_period: 5s
       network: tcp
       shutdown_grace_period: 3600s
