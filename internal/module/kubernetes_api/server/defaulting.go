@@ -10,7 +10,7 @@ import (
 
 const (
 	defaultKubernetesAPIListenNetwork    = "tcp"
-	defaultKubernetesAPIListenAddress    = "0.0.0.0:8154"
+	defaultKubernetesAPIListenAddress    = ":8154"
 	defaultListenGracePeriod             = 5 * time.Second
 	defaultAllowedAgentInfoCacheTTL      = 1 * time.Minute
 	defaultAllowedAgentInfoCacheErrorTTL = 10 * time.Second
