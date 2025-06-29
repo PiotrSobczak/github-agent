@@ -308,7 +308,8 @@ Server will send WebSocket text messages with JSON of the following format:
 ```json
 {
   "actions": [],
-  "warnings": []
+  "warnings": [],
+  "error": {}
 }
 ```
 
@@ -319,6 +320,27 @@ Possible actions are listed below.
 
 `warnings` may contain zero or more warning objects.
 This field contains non-terminal errors i.e. warnings.
+
+`error` is set when an error occurs and the error reason string is too long to fully include in the WebSocket close
+frame. The error is still sent as part of the close frame, but truncated to the maximum allowed length.
+Hence, when this field is set, use the error message from it, not from the close frame.
+Message structure is as follows:
+
+- `error.code` is the WebSocket status code as per [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455#section-7.4.1).
+- `error.code_string` is the textual representation of the code.
+- `error.reason` is the human-readable error reason.
+
+Example:
+
+```json
+{
+  "error": {
+    "code": 1007,
+    "code_string": "StatusInvalidFramePayloadData",
+    "reason": "error description"
+  }
+}
+```
 
 #### Warnings
 

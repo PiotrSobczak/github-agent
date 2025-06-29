@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"buf.build/go/protovalidate"
 	"github.com/coder/websocket"
@@ -45,7 +46,7 @@ type graphAPIHandler struct {
 
 func (h *graphAPIHandler) Handle(auxCtx context.Context, agentKey api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig, w http.ResponseWriter, r *http.Request) {
 	// 1. accept WebSocket
-	c, err := h.acceptWebSocket(w, r)
+	c, err := h.acceptWebSocket(w, r) //nolint: contextcheck
 	if err != nil {
 		h.log.Debug("GraphAPI: WebSocket error", logz.Error(err))
 		return
@@ -89,7 +90,7 @@ func (h *graphAPIHandler) acceptWebSocket(w http.ResponseWriter, r *http.Request
 	}
 	if c.Subprotocol() == "" {
 		err = fmt.Errorf("protocol unspecified, please use the %q protocol", graphAPISubprotocolName)
-		h.closeWebSocket(c, websocket.StatusProtocolError, err.Error())
+		h.closeWebSocket(c, websocket.StatusProtocolError, err)
 		return nil, err
 	}
 	c.SetReadLimit(graphAPIReadLimit)
@@ -104,20 +105,20 @@ func (h *graphAPIHandler) readRequest(auxCtx context.Context, c *websocket.Conn)
 
 	if msgType != websocket.MessageText {
 		err = fmt.Errorf("expecting a WebSocket text message, got type %d", msgType)
-		h.closeWebSocket(c, websocket.StatusUnsupportedData, err.Error())
+		h.closeWebSocket(c, websocket.StatusUnsupportedData, err) //nolint: contextcheck
 		return nil, err
 	}
 	req := &rpc.WatchGraphWebSocketRequest{}
 	err = protojson.Unmarshal(data, req)
 	if err != nil {
 		err = fmt.Errorf("proto unmarshal: %w", err)
-		h.closeWebSocket(c, websocket.StatusInvalidFramePayloadData, err.Error())
+		h.closeWebSocket(c, websocket.StatusInvalidFramePayloadData, err) //nolint: contextcheck
 		return nil, err
 	}
 	err = h.validator.Validate(req)
 	if err != nil {
 		err = fmt.Errorf("validate: %w", err)
-		h.closeWebSocket(c, websocket.StatusInvalidFramePayloadData, err.Error())
+		h.closeWebSocket(c, websocket.StatusInvalidFramePayloadData, err) //nolint: contextcheck
 		return nil, err
 	}
 	return req, nil
@@ -133,7 +134,7 @@ func (h *graphAPIHandler) establishWatch(ctx context.Context, agentKey api.Agent
 	})
 	if err != nil {
 		// TODO handle errors like canceled
-		h.closeWebSocket(c, websocket.StatusInternalError, fmt.Sprintf("GraphAPI: WatchGraph failed: %v", err))
+		h.closeWebSocket(c, websocket.StatusInternalError, fmt.Errorf("GraphAPI: WatchGraph failed: %w", err)) //nolint: contextcheck
 		return nil, err
 	}
 	return watch, nil
@@ -144,36 +145,36 @@ func (h *graphAPIHandler) processWatch(auxCtx context.Context, watch grpc.Server
 		watchMsg, err := watch.Recv()
 		if err != nil {
 			var respStatus websocket.StatusCode
-			var respReason string
+			var respReason error
 			switch {
 			case err == io.EOF: //nolint:errorlint
 				respStatus = websocket.StatusGoingAway
-				respReason = "agentk closed connection"
+				respReason = errors.New("agentk closed connection")
 			case grpctool.RequestCanceled(err):
 				respStatus = websocket.StatusGoingAway
 				switch {
 				case auxCtx.Err() != nil:
-					respReason = fmt.Sprintf("kas shutting down: %v", err)
+					respReason = fmt.Errorf("kas shutting down: %w", err)
 				case watch.Context().Err() != nil:
-					respReason = fmt.Sprintf("client closed connection: %v", err)
+					respReason = fmt.Errorf("client closed connection: %w", err)
 				default:
-					respReason = fmt.Sprintf("agentk dropped connection: %v", err)
+					respReason = fmt.Errorf("agentk dropped connection: %w", err)
 				}
 			case status.Code(err) == codes.InvalidArgument:
 				respStatus = websocket.StatusInvalidFramePayloadData
-				respReason = err.Error()
+				respReason = err
 			default:
 				respStatus = websocket.StatusInternalError
-				respReason = err.Error()
+				respReason = err
 			}
-			h.log.Debug("GraphAPI: WatchGraph error", logz.Error(errors.New(respReason)))
-			h.closeWebSocket(c, respStatus, respReason)
+			h.log.Debug("GraphAPI: WatchGraph error", logz.Error(respReason))
+			h.closeWebSocket(c, respStatus, respReason) //nolint: contextcheck
 			return
 		}
 		respData, err := prepareJSONResponse(watchMsg)
 		if err != nil {
 			h.api.HandleProcessingError(auxCtx, h.log, "GraphAPI: JSON marshal", err)
-			h.closeWebSocket(c, websocket.StatusInternalError, fmt.Sprintf("GraphAPI: JSON marshal: %v", err))
+			h.closeWebSocket(c, websocket.StatusInternalError, fmt.Errorf("GraphAPI: JSON marshal: %w", err)) //nolint: contextcheck
 			return
 		}
 		err = c.Write(auxCtx, websocket.MessageText, respData)
@@ -184,14 +185,34 @@ func (h *graphAPIHandler) processWatch(auxCtx context.Context, watch grpc.Server
 	}
 }
 
-func (h *graphAPIHandler) closeWebSocket(c *websocket.Conn, status websocket.StatusCode, reason string) {
-	if len(reason) > maxCloseReason {
+func (h *graphAPIHandler) closeWebSocket(c *websocket.Conn, status websocket.StatusCode, reasonErr error) {
+	reason := reasonErr.Error()
+	if isErrorReasonTooLong(reason) {
+		data, err := json.Marshal(&jsonWatchGraphResponse{
+			Error: &jsonError{
+				Code:    status,
+				CodeStr: status.String(),
+				Reason:  reason,
+			},
+		})
+		if err != nil {
+			h.log.Error("json.Marshal", logz.Error(err))
+		} else {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = c.Write(ctx, websocket.MessageText, data)
+		}
+
 		reason = reason[:maxCloseReason-3] + "..."
 	}
 	err := c.Close(status, reason)
 	if err != nil {
 		h.log.Error("WebSocket close error", logz.Error(err))
 	}
+}
+
+func isErrorReasonTooLong(reason string) bool {
+	return len(reason) > maxCloseReason
 }
 
 func prepareJSONResponse(watchMsg *rpc.WatchGraphResponse) ([]byte, error) {
@@ -254,6 +275,7 @@ var (
 type jsonWatchGraphResponse struct {
 	Actions  []jsonWatchGraphAction `json:"actions,omitempty"`
 	Warnings []jsonWarning          `json:"warnings,omitempty"`
+	Error    *jsonError             `json:"error,omitempty"`
 }
 
 type jsonWatchGraphAction struct {
@@ -306,4 +328,10 @@ type jsonWarning struct {
 	Type       string          `json:"t"`
 	Message    string          `json:"m"`
 	Attributes json.RawMessage `json:"a,omitempty"`
+}
+
+type jsonError struct {
+	Code    websocket.StatusCode `json:"code"`
+	CodeStr string               `json:"code_string"`
+	Reason  string               `json:"reason"`
 }
