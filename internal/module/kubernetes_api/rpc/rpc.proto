@@ -15,6 +15,7 @@ service KubernetesApi {
   // MakeRequest allows to make a HTTP request to Kubernetes API.
   rpc MakeRequest (stream grpctool.HttpRequest) returns (stream grpctool.HttpResponse) {
   }
+  // WatchGraph streams back a graph representation of Kubernetes objects.
   rpc WatchGraph(WatchGraphRequest) returns (stream WatchGraphResponse) {
   }
 }
