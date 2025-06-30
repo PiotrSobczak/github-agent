@@ -10,11 +10,11 @@ import "google/protobuf/timestamp.proto";
 import "pkg/entity/entity.proto";
 import "buf/validate/validate.proto";
 
-message GetConnectedAgentsByAgentIDsRequest {
+message GetConnectedAgentksByAgentIDsRequest {
   repeated int64 agent_ids = 1;
 }
 
-message GetConnectedAgentsByAgentIDsResponse {
+message GetConnectedAgentksByAgentIDsResponse {
   repeated ConnectedAgentk agents = 1 [json_name = "agents"];
 }
 
@@ -65,10 +65,17 @@ message AgentWarningVersion {
 }
 
 service AgentTracker {
-  // Get connected agentks for a list of agent ids.
-  rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentsByAgentIDsRequest) returns (GetConnectedAgentsByAgentIDsResponse) {
+  // DEPRECATED. Get connected agentks for a list of agent ids.
+  rpc GetConnectedAgentsByAgentIDs (GetConnectedAgentksByAgentIDsRequest) returns (GetConnectedAgentksByAgentIDsResponse) {
+    option deprecated = true;
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+
+  // Get connected agentks for a list of agent ids.
+  rpc GetConnectedAgentksByAgentIDs (GetConnectedAgentksByAgentIDsRequest) returns (GetConnectedAgentksByAgentIDsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
   // Count agents by agent versions for a specific agent type.
   rpc CountAgentsByAgentVersions (CountAgentsByAgentVersionsRequest) returns (CountAgentsByAgentVersionsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;

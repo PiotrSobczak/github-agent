@@ -30,7 +30,7 @@ func TestServer_GetConnectedAgentsByAgentIDs(t *testing.T) {
 	agentKey2 := testhelpers.AgentkKey1
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
-	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
+	req := &rpc.GetConnectedAgentksByAgentIDsRequest{
 		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
@@ -67,7 +67,7 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 	agentKey2 := testhelpers.AgentkKey1
 	projectID1 := testhelpers.ProjectID
 	projectID2 := testhelpers.ProjectID + 1
-	req := &rpc.GetConnectedAgentsByAgentIDsRequest{
+	req := &rpc.GetConnectedAgentksByAgentIDsRequest{
 		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
 	}
 
@@ -95,6 +95,85 @@ func TestServer_GetConnectedAgentsByAgentIDs_WithAgentWarning(t *testing.T) {
 		})
 
 	resp, err := s.GetConnectedAgentsByAgentIDs(ctx, req)
+	require.NoError(t, err)
+	assert.Len(t, resp.Agents, 2)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, "The agent server for Kubernetes (KAS) version cannot be checked for compatibility. KAS and the agent for Kubernetes (agentk) might not be compatible. Make sure agentk and KAS have the same version.", resp.Agents[0].Warnings[0].GetVersion().Message)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
+}
+
+func TestServer_GetConnectedAgentksByAgentIDs(t *testing.T) {
+	_, mockTracker, s, ctx := setupServer(t)
+
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey1
+	projectID1 := testhelpers.ProjectID
+	projectID2 := testhelpers.ProjectID + 1
+	req := &rpc.GetConnectedAgentksByAgentIDsRequest{
+		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
+	}
+
+	mockTracker.EXPECT().
+		GetAgentkConnectionsByID(ctx, agentKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
+				ConnectionId: 123123123,
+				AgentId:      agentKey1.ID,
+				ProjectId:    projectID1,
+			})
+		})
+	mockTracker.EXPECT().
+		GetAgentkConnectionsByID(ctx, agentKey2.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
+				ConnectionId: 456456456,
+				AgentId:      agentKey2.ID,
+				ProjectId:    projectID2,
+			})
+		})
+
+	resp, err := s.GetConnectedAgentksByAgentIDs(ctx, req)
+	require.NoError(t, err)
+	assert.Len(t, resp.Agents, 2)
+	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)
+	assert.Equal(t, agentKey2.ID, resp.Agents[1].AgentId)
+}
+
+func TestServer_GetConnectedAgentksByAgentIDs_WithAgentWarning(t *testing.T) {
+	_, mockTracker, s, ctx := setupServer(t)
+
+	agentKey1 := testhelpers.AgentkKey1
+	agentKey2 := testhelpers.AgentkKey1
+	projectID1 := testhelpers.ProjectID
+	projectID2 := testhelpers.ProjectID + 1
+	req := &rpc.GetConnectedAgentksByAgentIDsRequest{
+		AgentIds: []int64{agentKey1.ID, agentKey2.ID},
+	}
+
+	mockTracker.EXPECT().
+		GetAgentkConnectionsByID(ctx, agentKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
+				AgentMeta: &entity.AgentkMeta{
+					// This is a major version higher than the server
+					Version: "13.0.0",
+				},
+				ConnectionId: 123123123,
+				AgentId:      agentKey1.ID,
+				ProjectId:    projectID1,
+			})
+		})
+	mockTracker.EXPECT().
+		GetAgentkConnectionsByID(ctx, agentKey2.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentkInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentkInfo{
+				ConnectionId: 456456456,
+				AgentId:      agentKey2.ID,
+				ProjectId:    projectID2,
+			})
+		})
+
+	resp, err := s.GetConnectedAgentksByAgentIDs(ctx, req)
 	require.NoError(t, err)
 	assert.Len(t, resp.Agents, 2)
 	assert.Equal(t, agentKey1.ID, resp.Agents[0].AgentId)

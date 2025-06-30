@@ -21,14 +21,18 @@ type server struct {
 	gitlabReleasesList []string
 }
 
-func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentsByAgentIDsRequest) (*rpc.GetConnectedAgentsByAgentIDsResponse, error) {
+func (s *server) GetConnectedAgentsByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentksByAgentIDsRequest) (*rpc.GetConnectedAgentksByAgentIDsResponse, error) {
+	return s.GetConnectedAgentksByAgentIDs(ctx, req)
+}
+
+func (s *server) GetConnectedAgentksByAgentIDs(ctx context.Context, req *rpc.GetConnectedAgentksByAgentIDsRequest) (*rpc.GetConnectedAgentksByAgentIDsResponse, error) {
 	var infos []*agent_tracker.ConnectedAgentkInfo
 	for _, agentID := range req.AgentIds {
 		for info := range s.agentQuerier.GetAgentkConnectionsByID(ctx, agentID) {
 			infos = append(infos, info)
 		}
 	}
-	return &rpc.GetConnectedAgentsByAgentIDsResponse{
+	return &rpc.GetConnectedAgentksByAgentIDsResponse{
 		Agents: s.constructFromAgentTrackerConnectedAgentInfos(infos),
 	}, nil
 }
