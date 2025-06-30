@@ -252,7 +252,7 @@ func (s *integrationSuite) waitForAgentToRegister(kas *kasHolder) {
 	s.T().Log("Waiting for agentk to register")
 	apiClient := agent_tracker_rpc.NewAgentTrackerClient(s.clientForKASAPI(kas))
 	s.Require().Eventually(func() bool {
-		resp, err := apiClient.GetConnectedAgentsByAgentIDs(s.ctx, &agent_tracker_rpc.GetConnectedAgentsByAgentIDsRequest{
+		resp, err := apiClient.GetConnectedAgentksByAgentIDs(s.ctx, &agent_tracker_rpc.GetConnectedAgentksByAgentIDsRequest{
 			AgentIds: []int64{testhelpers.AgentkKey1.ID},
 		})
 		s.Require().NoError(err)

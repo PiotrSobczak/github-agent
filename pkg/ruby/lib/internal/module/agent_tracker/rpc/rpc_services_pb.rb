@@ -17,7 +17,8 @@ module Gitlab
             self.unmarshal_class_method = :decode
             self.service_name = 'gitlab.agent.agent_tracker.rpc.AgentTracker'
 
-            rpc :GetConnectedAgentsByAgentIDs, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsRequest, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsResponse
+            rpc :GetConnectedAgentsByAgentIDs, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsRequest, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsResponse
+            rpc :GetConnectedAgentksByAgentIDs, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsRequest, ::Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentksByAgentIDsResponse
             rpc :CountAgentsByAgentVersions, ::Gitlab::Agent::AgentTracker::Rpc::CountAgentsByAgentVersionsRequest, ::Gitlab::Agent::AgentTracker::Rpc::CountAgentsByAgentVersionsResponse
           end
 
