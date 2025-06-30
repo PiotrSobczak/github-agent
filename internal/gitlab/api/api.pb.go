@@ -1518,6 +1518,150 @@ func (x *GetReceptiveAgentsResponse) GetAgents() []*ReceptiveAgent {
 	return nil
 }
 
+type GetWorkspacesServerConfigResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	OauthClientId    string                 `protobuf:"bytes,1,opt,name=oauth_client_id,proto3" json:"oauth_client_id,omitempty"`
+	OauthRedirectUri string                 `protobuf:"bytes,2,opt,name=oauth_redirect_uri,proto3" json:"oauth_redirect_uri,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetWorkspacesServerConfigResponse) Reset() {
+	*x = GetWorkspacesServerConfigResponse{}
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWorkspacesServerConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWorkspacesServerConfigResponse) ProtoMessage() {}
+
+func (x *GetWorkspacesServerConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWorkspacesServerConfigResponse.ProtoReflect.Descriptor instead.
+func (*GetWorkspacesServerConfigResponse) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GetWorkspacesServerConfigResponse) GetOauthClientId() string {
+	if x != nil {
+		return x.OauthClientId
+	}
+	return ""
+}
+
+func (x *GetWorkspacesServerConfigResponse) GetOauthRedirectUri() string {
+	if x != nil {
+		return x.OauthRedirectUri
+	}
+	return ""
+}
+
+type GetOpenIDConfigurationResponse struct {
+	state                            protoimpl.MessageState `protogen:"open.v1"`
+	Issuer                           string                 `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	AuthorizationEndpoint            string                 `protobuf:"bytes,2,opt,name=authorization_endpoint,proto3" json:"authorization_endpoint,omitempty"`
+	TokenEndpoint                    string                 `protobuf:"bytes,3,opt,name=token_endpoint,proto3" json:"token_endpoint,omitempty"`
+	DeviceAuthorizationEndpoint      string                 `protobuf:"bytes,4,opt,name=device_authorization_endpoint,proto3" json:"device_authorization_endpoint,omitempty"`
+	UserinfoEndpoint                 string                 `protobuf:"bytes,5,opt,name=userinfo_endpoint,proto3" json:"userinfo_endpoint,omitempty"`
+	JwksUri                          string                 `protobuf:"bytes,6,opt,name=jwks_uri,proto3" json:"jwks_uri,omitempty"`
+	IdTokenSigningAlgValuesSupported []string               `protobuf:"bytes,7,rep,name=id_token_signing_alg_values_supported,proto3" json:"id_token_signing_alg_values_supported,omitempty"`
+	unknownFields                    protoimpl.UnknownFields
+	sizeCache                        protoimpl.SizeCache
+}
+
+func (x *GetOpenIDConfigurationResponse) Reset() {
+	*x = GetOpenIDConfigurationResponse{}
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOpenIDConfigurationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOpenIDConfigurationResponse) ProtoMessage() {}
+
+func (x *GetOpenIDConfigurationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOpenIDConfigurationResponse.ProtoReflect.Descriptor instead.
+func (*GetOpenIDConfigurationResponse) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *GetOpenIDConfigurationResponse) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetAuthorizationEndpoint() string {
+	if x != nil {
+		return x.AuthorizationEndpoint
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetTokenEndpoint() string {
+	if x != nil {
+		return x.TokenEndpoint
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetDeviceAuthorizationEndpoint() string {
+	if x != nil {
+		return x.DeviceAuthorizationEndpoint
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetUserinfoEndpoint() string {
+	if x != nil {
+		return x.UserinfoEndpoint
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetJwksUri() string {
+	if x != nil {
+		return x.JwksUri
+	}
+	return ""
+}
+
+func (x *GetOpenIDConfigurationResponse) GetIdTokenSigningAlgValuesSupported() []string {
+	if x != nil {
+		return x.IdTokenSigningAlgValuesSupported
+	}
+	return nil
+}
+
 var File_internal_gitlab_api_api_proto protoreflect.FileDescriptor
 
 const file_internal_gitlab_api_api_proto_rawDesc = "" +
@@ -1624,7 +1768,18 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"client_key\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\n" +
 	"client_key\"]\n" +
 	"\x1aGetReceptiveAgentsResponse\x12?\n" +
-	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agentsBPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/apib\x06proto3"
+	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agents\"\x8f\x01\n" +
+	"!GetWorkspacesServerConfigResponse\x121\n" +
+	"\x0foauth_client_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0foauth_client_id\x127\n" +
+	"\x12oauth_redirect_uri\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x12oauth_redirect_uri\"\xfe\x02\n" +
+	"\x1eGetOpenIDConfigurationResponse\x12\x16\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x126\n" +
+	"\x16authorization_endpoint\x18\x02 \x01(\tR\x16authorization_endpoint\x12&\n" +
+	"\x0etoken_endpoint\x18\x03 \x01(\tR\x0etoken_endpoint\x12D\n" +
+	"\x1ddevice_authorization_endpoint\x18\x04 \x01(\tR\x1ddevice_authorization_endpoint\x12,\n" +
+	"\x11userinfo_endpoint\x18\x05 \x01(\tR\x11userinfo_endpoint\x12\x1a\n" +
+	"\bjwks_uri\x18\x06 \x01(\tR\bjwks_uri\x12T\n" +
+	"%id_token_signing_alg_values_supported\x18\a \x03(\tR%id_token_signing_alg_values_supportedBPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/apib\x06proto3"
 
 var (
 	file_internal_gitlab_api_api_proto_rawDescOnce sync.Once
@@ -1638,48 +1793,50 @@ func file_internal_gitlab_api_api_proto_rawDescGZIP() []byte {
 	return file_internal_gitlab_api_api_proto_rawDescData
 }
 
-var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_internal_gitlab_api_api_proto_goTypes = []any{
-	(*Configuration)(nil),               // 0: gitlab.agent.gitlab.api.Configuration
-	(*AllowedAgent)(nil),                // 1: gitlab.agent.gitlab.api.AllowedAgent
-	(*ConfigProject)(nil),               // 2: gitlab.agent.gitlab.api.ConfigProject
-	(*Pipeline)(nil),                    // 3: gitlab.agent.gitlab.api.Pipeline
-	(*Project)(nil),                     // 4: gitlab.agent.gitlab.api.Project
-	(*Group)(nil),                       // 5: gitlab.agent.gitlab.api.Group
-	(*Job)(nil),                         // 6: gitlab.agent.gitlab.api.Job
-	(*User)(nil),                        // 7: gitlab.agent.gitlab.api.User
-	(*Environment)(nil),                 // 8: gitlab.agent.gitlab.api.Environment
-	(*GetAgentkInfoResponse)(nil),       // 9: gitlab.agent.gitlab.api.GetAgentkInfoResponse
-	(*GetAgentwInfoResponse)(nil),       // 10: gitlab.agent.gitlab.api.GetAgentwInfoResponse
-	(*GetRepositoryInfoResponse)(nil),   // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
-	(*AllowedAgentsForJob)(nil),         // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
-	(*AuthorizeProxyUserRequest)(nil),   // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
-	(*AuthorizeProxyUserResponse)(nil),  // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
-	(*AuthorizedAgentForUser)(nil),      // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	(*AccessAsProxyAuthorization)(nil),  // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
-	(*AccessAsAgentAuthorization)(nil),  // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	(*AccessAsUserAuthorization)(nil),   // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	(*ProjectAccessCF)(nil),             // 19: gitlab.agent.gitlab.api.ProjectAccessCF
-	(*GroupAccessCF)(nil),               // 20: gitlab.agent.gitlab.api.GroupAccessCF
-	(*AgentConfigurationRequest)(nil),   // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
-	(*ReceptiveAgent)(nil),              // 22: gitlab.agent.gitlab.api.ReceptiveAgent
-	(*ReceptiveAgentJWTAuth)(nil),       // 23: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
-	(*ReceptiveAgentMutualTLSAuth)(nil), // 24: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
-	(*GetReceptiveAgentsResponse)(nil),  // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
-	(*agentcfg.CiAccessAsCF)(nil),       // 26: gitlab.agent.agentcfg.CiAccessAsCF
-	(*entity.GitalyInfo)(nil),           // 27: gitlab.agent.entity.GitalyInfo
-	(*entity.GitalyRepository)(nil),     // 28: gitlab.agent.entity.GitalyRepository
-	(*agentcfg.ConfigurationFile)(nil),  // 29: gitlab.agent.agentcfg.ConfigurationFile
+	(*Configuration)(nil),                     // 0: gitlab.agent.gitlab.api.Configuration
+	(*AllowedAgent)(nil),                      // 1: gitlab.agent.gitlab.api.AllowedAgent
+	(*ConfigProject)(nil),                     // 2: gitlab.agent.gitlab.api.ConfigProject
+	(*Pipeline)(nil),                          // 3: gitlab.agent.gitlab.api.Pipeline
+	(*Project)(nil),                           // 4: gitlab.agent.gitlab.api.Project
+	(*Group)(nil),                             // 5: gitlab.agent.gitlab.api.Group
+	(*Job)(nil),                               // 6: gitlab.agent.gitlab.api.Job
+	(*User)(nil),                              // 7: gitlab.agent.gitlab.api.User
+	(*Environment)(nil),                       // 8: gitlab.agent.gitlab.api.Environment
+	(*GetAgentkInfoResponse)(nil),             // 9: gitlab.agent.gitlab.api.GetAgentkInfoResponse
+	(*GetAgentwInfoResponse)(nil),             // 10: gitlab.agent.gitlab.api.GetAgentwInfoResponse
+	(*GetRepositoryInfoResponse)(nil),         // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
+	(*AllowedAgentsForJob)(nil),               // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
+	(*AuthorizeProxyUserRequest)(nil),         // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
+	(*AuthorizeProxyUserResponse)(nil),        // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
+	(*AuthorizedAgentForUser)(nil),            // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	(*AccessAsProxyAuthorization)(nil),        // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	(*AccessAsAgentAuthorization)(nil),        // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	(*AccessAsUserAuthorization)(nil),         // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	(*ProjectAccessCF)(nil),                   // 19: gitlab.agent.gitlab.api.ProjectAccessCF
+	(*GroupAccessCF)(nil),                     // 20: gitlab.agent.gitlab.api.GroupAccessCF
+	(*AgentConfigurationRequest)(nil),         // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
+	(*ReceptiveAgent)(nil),                    // 22: gitlab.agent.gitlab.api.ReceptiveAgent
+	(*ReceptiveAgentJWTAuth)(nil),             // 23: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	(*ReceptiveAgentMutualTLSAuth)(nil),       // 24: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	(*GetReceptiveAgentsResponse)(nil),        // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
+	(*GetWorkspacesServerConfigResponse)(nil), // 26: gitlab.agent.gitlab.api.GetWorkspacesServerConfigResponse
+	(*GetOpenIDConfigurationResponse)(nil),    // 27: gitlab.agent.gitlab.api.GetOpenIDConfigurationResponse
+	(*agentcfg.CiAccessAsCF)(nil),             // 28: gitlab.agent.agentcfg.CiAccessAsCF
+	(*entity.GitalyInfo)(nil),                 // 29: gitlab.agent.entity.GitalyInfo
+	(*entity.GitalyRepository)(nil),           // 30: gitlab.agent.entity.GitalyRepository
+	(*agentcfg.ConfigurationFile)(nil),        // 31: gitlab.agent.agentcfg.ConfigurationFile
 }
 var file_internal_gitlab_api_api_proto_depIdxs = []int32{
-	26, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	28, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
 	2,  // 1: gitlab.agent.gitlab.api.AllowedAgent.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
 	0,  // 2: gitlab.agent.gitlab.api.AllowedAgent.configuration:type_name -> gitlab.agent.gitlab.api.Configuration
 	5,  // 3: gitlab.agent.gitlab.api.Project.groups:type_name -> gitlab.agent.gitlab.api.Group
-	27, // 4: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	28, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	27, // 6: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	28, // 7: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	29, // 4: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	30, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	29, // 6: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	30, // 7: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
 	1,  // 8: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
 	6,  // 9: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
 	3,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
@@ -1694,7 +1851,7 @@ var file_internal_gitlab_api_api_proto_depIdxs = []int32{
 	18, // 19: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
 	19, // 20: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
 	20, // 21: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
-	29, // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
+	31, // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
 	23, // 23: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
 	24, // 24: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
 	22, // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
@@ -1724,7 +1881,7 @@ func file_internal_gitlab_api_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_gitlab_api_api_proto_rawDesc), len(file_internal_gitlab_api_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

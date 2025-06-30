@@ -2485,6 +2485,7 @@ func (x *WorkspacesListenCF) GetShutdownGracePeriod() *durationpb.Duration {
 type WorkspacesCF struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Listen        *WorkspacesListenCF    `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=Enabled,json=enabled,proto3" json:"Enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2524,6 +2525,13 @@ func (x *WorkspacesCF) GetListen() *WorkspacesListenCF {
 		return x.Listen
 	}
 	return nil
+}
+
+func (x *WorkspacesCF) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
 }
 
 type ConfigurationFile struct {
@@ -2869,9 +2877,10 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x13listen_grace_period\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x13listen_grace_period\x12Y\n" +
 	"\x15shutdown_grace_period\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x15shutdown_grace_periodB\n" +
 	"\n" +
-	"\b_network\"W\n" +
+	"\b_network\"q\n" +
 	"\fWorkspacesCF\x12G\n" +
-	"\x06listen\x18\x01 \x01(\v2'.gitlab.agent.kascfg.WorkspacesListenCFB\x06\xbaH\x03\xc8\x01\x01R\x06listen\"\xff\x04\n" +
+	"\x06listen\x18\x01 \x01(\v2'.gitlab.agent.kascfg.WorkspacesListenCFB\x06\xbaH\x03\xc8\x01\x01R\x06listen\x12\x18\n" +
+	"\aEnabled\x18\x02 \x01(\bR\aenabled\"\xff\x04\n" +
 	"\x11ConfigurationFile\x12=\n" +
 	"\x06gitlab\x18\x01 \x01(\v2\x1d.gitlab.agent.kascfg.GitLabCFB\x06\xbaH\x03\xc8\x01\x01R\x06gitlab\x122\n" +
 	"\x05agent\x18\x02 \x01(\v2\x1c.gitlab.agent.kascfg.AgentCFR\x05agent\x12J\n" +
