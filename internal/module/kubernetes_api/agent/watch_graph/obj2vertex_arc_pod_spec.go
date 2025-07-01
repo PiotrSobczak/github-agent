@@ -11,30 +11,30 @@ func (vx *wgObject2vertex) collectPodSpecV1Arcs(s *corev1.PodSpec, arcType ArcTy
 	collectEach(s.EphemeralContainers, arcType, vx.collectEphemeralContainerV1Arcs)
 
 	if s.ServiceAccountName != "" {
-		vx.setArcToGVK(serviceAccountGVK, s.ServiceAccountName, nil, referenceArcType)
+		vx.setArcToGVK(serviceAccountGVK, s.ServiceAccountName, ArcAttrs{}, referenceArcType)
 	}
 	if s.NodeName != "" {
-		vx.setArcToGVK(nodeGVK, s.NodeName, nil, referenceArcType)
+		vx.setArcToGVK(nodeGVK, s.NodeName, ArcAttrs{}, referenceArcType)
 	}
 
 	collectEach(s.ImagePullSecrets, referenceArcType, func(r *corev1.LocalObjectReference, arcType ArcType) {
-		vx.setArcToGVK(secretGVK, r.Name, nil, arcType)
+		vx.setArcToGVK(secretGVK, r.Name, ArcAttrs{}, arcType)
 	})
 
 	if s.PriorityClassName != "" {
-		vx.setArcToGVK(priorityClassGVK, s.PriorityClassName, nil, arcType)
+		vx.setArcToGVK(priorityClassGVK, s.PriorityClassName, ArcAttrs{}, arcType)
 	}
 
 	if s.RuntimeClassName != nil && *s.RuntimeClassName != "" {
-		vx.setArcToGVK(runtimeClassGVK, *s.RuntimeClassName, nil, arcType)
+		vx.setArcToGVK(runtimeClassGVK, *s.RuntimeClassName, ArcAttrs{}, arcType)
 	}
 
 	collectEach(s.ResourceClaims, referenceArcType, func(c *corev1.PodResourceClaim, arcType ArcType) {
 		switch {
 		case c.ResourceClaimName != nil:
-			vx.setArcToGVK(resourceClaimV1Beta1GVK, *c.ResourceClaimName, nil, arcType)
+			vx.setArcToGVK(resourceClaimV1Beta1GVK, *c.ResourceClaimName, ArcAttrs{}, arcType)
 		case c.ResourceClaimTemplateName != nil:
-			vx.setArcToGVK(resourceClaimTemplateV1Beta1GVK, *c.ResourceClaimName, nil, arcType)
+			vx.setArcToGVK(resourceClaimTemplateV1Beta1GVK, *c.ResourceClaimName, ArcAttrs{}, arcType)
 		}
 	})
 }

@@ -19,7 +19,7 @@ func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV1Arcs(obj *unstructure
 		return nil
 	}
 
-	vx.setArcTo(gv.Group, o.Spec.ScaleTargetRef.Kind, o.Spec.ScaleTargetRef.Name, "", nil, referenceArcType)
+	vx.setArcTo(gv.Group, o.Spec.ScaleTargetRef.Kind, o.Spec.ScaleTargetRef.Name, "", ArcAttrs{}, referenceArcType)
 	return nil
 }
 
@@ -35,6 +35,6 @@ func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV2Arcs(obj *unstructure
 		return nil
 	}
 
-	vx.setArcTo(gv.Group, o.Spec.ScaleTargetRef.Kind, o.Spec.ScaleTargetRef.Name, "", nil, referenceArcType)
+	vx.setArcTo(gv.Group, o.Spec.ScaleTargetRef.Kind, o.Spec.ScaleTargetRef.Name, "", ArcAttrs{}, referenceArcType)
 	return nil
 }

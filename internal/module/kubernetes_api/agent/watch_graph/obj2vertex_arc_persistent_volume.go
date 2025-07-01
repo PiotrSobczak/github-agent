@@ -21,7 +21,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 			persistentVolumeClaimGVK.Kind,
 			spec.ClaimRef.Name,
 			spec.ClaimRef.Namespace,
-			nil,
+			ArcAttrs{},
 			arcType,
 		)
 	}
@@ -29,7 +29,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 		vx.setArcToGVK(
 			storageClassGVK,
 			spec.StorageClassName,
-			nil,
+			ArcAttrs{},
 			arcType,
 		)
 	}
@@ -37,7 +37,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.Persis
 		vx.setArcToGVK(
 			volumeAttributesClassV1Beta1GVK,
 			*spec.VolumeAttributesClassName,
-			nil,
+			ArcAttrs{},
 			arcType,
 		)
 	}

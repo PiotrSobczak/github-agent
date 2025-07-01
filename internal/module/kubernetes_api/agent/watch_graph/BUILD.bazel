@@ -84,7 +84,10 @@ go_library(
 
 go_custom_test(
     name = "watch_graph_test",
-    srcs = ["error_test.go"],
+    srcs = [
+        "error_test.go",
+        "watch_graph_test.go",
+    ],
     embed = [":watch_graph"],
     deps = ["@com_github_stretchr_testify//assert"],
 )

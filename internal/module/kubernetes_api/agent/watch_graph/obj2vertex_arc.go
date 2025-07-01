@@ -74,19 +74,19 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 	return nil
 }
 
-func (vx *wgObject2vertex) setArcToConfigMap(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
-	vx.setArcToGVK(configMapGVK, name, arcData, arcType)
+func (vx *wgObject2vertex) setArcToConfigMap(name string, arcAttrs ArcAttrs, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(configMapGVK, name, arcAttrs, arcType)
 }
 
-func (vx *wgObject2vertex) setArcToSecret(name string, arcData ArcData, arcType ArcType) { //nolint:unparam
-	vx.setArcToGVK(secretGVK, name, arcData, arcType)
+func (vx *wgObject2vertex) setArcToSecret(name string, arcAttrs ArcAttrs, arcType ArcType) { //nolint:unparam
+	vx.setArcToGVK(secretGVK, name, arcAttrs, arcType)
 }
 
-func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcData ArcData, arcType ArcType) {
-	vx.setArcTo(gvk.Group, gvk.Kind, name, "", arcData, arcType)
+func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcAttrs ArcAttrs, arcType ArcType) {
+	vx.setArcTo(gvk.Group, gvk.Kind, name, "", arcAttrs, arcType)
 }
 
-func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcData ArcData, arcType ArcType) {
+func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcAttrs ArcAttrs, arcType ArcType) {
 	arc2id := ArcToID[vertexGKID, ArcType]{
 		To: vertexGKID{
 			GK:                schema.GroupKind{Group: group, Kind: kind},
@@ -95,14 +95,14 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string,
 		},
 		ArcType: arcType,
 	}
-	vx.setArc(arc2id, arcData)
+	vx.setArc(arc2id, arcAttrs)
 }
 
-func (vx *wgObject2vertex) setArc(arc2id ArcToID[vertexGKID, ArcType], arcData ArcData) {
+func (vx *wgObject2vertex) setArc(arc2id ArcToID[vertexGKID, ArcType], arcAttrs ArcAttrs) {
 	if vx.arcSet == nil { // allocate the map lazily, only when needed.
-		vx.arcSet = make(arcSet[vertexGKID, ArcType, ArcData])
+		vx.arcSet = make(arcSet[vertexGKID, ArcType, ArcAttrs])
 	}
-	vx.arcSet[arc2id] = arcData
+	vx.arcSet[arc2id] = arcAttrs
 }
 
 func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType)) {
