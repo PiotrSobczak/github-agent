@@ -26,14 +26,14 @@ type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
 type ObjectGraph[VID, AT comparable, VD, AD any] struct {
 	opts ObjectGraphOpts[VID, AT, VD, AD]
 
-	id2vertex map[VID]VD
+	id2data   map[VID]VD
 	id2arcSet map[VID]arcSet[VID, AT, AD]
 }
 
 func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT, VD, AD]) *ObjectGraph[VID, AT, VD, AD] {
 	return &ObjectGraph[VID, AT, VD, AD]{
 		opts:      opts,
-		id2vertex: map[VID]VD{},
+		id2data:   map[VID]VD{},
 		id2arcSet: map[VID]arcSet[VID, AT, AD]{},
 	}
 }
@@ -43,14 +43,14 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 // - replaces all outbound arcs of that vertex with the provided arcs.
 // arcs may be nil.
 func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID, AT, AD]) {
-	vOldData, isSet := g.id2vertex[vid]
+	vOldData, isSet := g.id2data[vid]
 	if isSet { // vertex exists
 		// 1. Check if data is equal
 		if g.opts.IsVertexDataEqual(vOldData, vd) {
 			// Nothing to update, same data
 		} else {
 			// Update vertex data
-			g.id2vertex[vid] = vd
+			g.id2data[vid] = vd
 			g.opts.OnSetVertex(vid, vd)
 		}
 		// 2. Delete arcs that are no longer in the set
@@ -89,7 +89,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 	} else {
 		// Vertex does not exist
 		// 1. Set vertex
-		g.id2vertex[vid] = vd
+		g.id2data[vid] = vd
 		g.opts.OnSetVertex(vid, vd)
 		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
 			g.id2arcSet[vid] = arcs
@@ -105,7 +105,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 // All outbound arcs are also deleted.
 func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
 	// 0. Check if vertex exists
-	if _, ok := g.id2vertex[vid]; !ok {
+	if _, ok := g.id2data[vid]; !ok {
 		// Does not exist, exit early
 		return
 	}
@@ -119,6 +119,6 @@ func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
 	}
 
 	// 2. Delete vertex
-	delete(g.id2vertex, vid)
+	delete(g.id2data, vid)
 	g.opts.OnDeleteVertex(vid)
 }
