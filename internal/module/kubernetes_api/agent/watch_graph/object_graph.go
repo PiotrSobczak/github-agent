@@ -26,15 +26,15 @@ type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
 type ObjectGraph[VID, AT comparable, VD, AD any] struct {
 	opts ObjectGraphOpts[VID, AT, VD, AD]
 
-	id2data   map[VID]VD
-	id2arcSet map[VID]arcSet[VID, AT, AD]
+	id2data     map[VID]VD
+	id2outbound map[VID]arcSet[VID, AT, AD]
 }
 
 func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT, VD, AD]) *ObjectGraph[VID, AT, VD, AD] {
 	return &ObjectGraph[VID, AT, VD, AD]{
-		opts:      opts,
-		id2data:   map[VID]VD{},
-		id2arcSet: map[VID]arcSet[VID, AT, AD]{},
+		opts:        opts,
+		id2data:     map[VID]VD{},
+		id2outbound: map[VID]arcSet[VID, AT, AD]{},
 	}
 }
 
@@ -54,7 +54,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 			g.opts.OnSetVertex(vid, vd)
 		}
 		// 2. Delete arcs that are no longer in the set
-		arcSetForVertex := g.id2arcSet[vid] // may be nil
+		arcSetForVertex := g.id2outbound[vid] // may be nil
 		for aid := range arcSetForVertex {
 			if _, ok := arcs[aid]; ok {
 				// Arc is still in the set
@@ -80,7 +80,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 				// Arc does not exist, add
 				if arcSetForVertex == nil { // ensure not nil.
 					arcSetForVertex = arcSet[VID, AT, AD]{}
-					g.id2arcSet[vid] = arcSetForVertex
+					g.id2outbound[vid] = arcSetForVertex
 				}
 				arcSetForVertex[aid] = aData
 				g.opts.OnSetArc(vid, aid, aData)
@@ -92,7 +92,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 		g.id2data[vid] = vd
 		g.opts.OnSetVertex(vid, vd)
 		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
-			g.id2arcSet[vid] = arcs
+			g.id2outbound[vid] = arcs
 		}
 		// 2. Set arcs after vertex
 		for aid, aData := range arcs {
@@ -111,8 +111,8 @@ func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
 	}
 
 	// 1. Delete arcs first to avoid disconnected arcs
-	arcSetForVertex := g.id2arcSet[vid] // may be nil
-	delete(g.id2arcSet, vid)
+	arcSetForVertex := g.id2outbound[vid] // may be nil
+	delete(g.id2outbound, vid)
 
 	for aid := range arcSetForVertex {
 		g.opts.OnDeleteArc(vid, aid)
