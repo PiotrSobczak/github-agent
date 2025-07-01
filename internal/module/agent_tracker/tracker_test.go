@@ -29,7 +29,7 @@ var (
 )
 
 func TestGC_HappyPath(t *testing.T) {
-	r, connectedAgents, byAgentID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, _, _, _ := setupTracker(t)
+	r, connectedAgents, agentkConnectionsByID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, _, _, _ := setupTracker(t)
 
 	wasCalled1 := false
 	wasCalled2 := false
@@ -45,7 +45,7 @@ func TestGC_HappyPath(t *testing.T) {
 			return 3, nil
 		})
 
-	byAgentID.EXPECT().
+	agentkConnectionsByID.EXPECT().
 		GC().
 		Return(func(_ context.Context) (int, error) {
 			wasCalled2 = true
@@ -90,7 +90,7 @@ func TestGC_HappyPath(t *testing.T) {
 }
 
 func TestGC_AllCalledOnError(t *testing.T) {
-	r, connectedAgents, byAgentID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, rep, _, _ := setupTracker(t)
+	r, connectedAgents, agentkConnectionsByID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, rep, _, _ := setupTracker(t)
 
 	wasCalled1 := false
 	wasCalled2 := false
@@ -111,7 +111,7 @@ func TestGC_AllCalledOnError(t *testing.T) {
 	)
 
 	gomock.InOrder(
-		byAgentID.EXPECT().
+		agentkConnectionsByID.EXPECT().
 			GC().
 			Return(func(_ context.Context) (int, error) {
 				wasCalled2 = true
@@ -172,10 +172,10 @@ func TestGC_AllCalledOnError(t *testing.T) {
 }
 
 func TestGetAgentkConnectionsByID_HappyPath(t *testing.T) {
-	r, _, byAgentID, _, _, _, _, info, _ := setupTracker(t)
+	r, _, agentkConnectionsByID, _, _, _, _, info, _ := setupTracker(t)
 	infoBytes, err := proto.Marshal(info)
 	require.NoError(t, err)
-	byAgentID.EXPECT().
+	agentkConnectionsByID.EXPECT().
 		Scan(gomock.Any(), info.AgentId).
 		Return(func(yield func(redistool.ScanEntry, error) bool) {
 			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
@@ -195,9 +195,9 @@ func TestGetAgentkConnectionsByID_HappyPath(t *testing.T) {
 }
 
 func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
-	r, _, byAgentID, _, _, _, rep, info, _ := setupTracker(t)
+	r, _, agentkConnectionsByID, _, _, _, rep, info, _ := setupTracker(t)
 	gomock.InOrder(
-		byAgentID.EXPECT().
+		agentkConnectionsByID.EXPECT().
 			Scan(gomock.Any(), info.AgentId).
 			Return(func(yield func(redistool.ScanEntry, error) bool) {
 				keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
@@ -216,8 +216,8 @@ func TestGetAgentkConnectionsByID_ScanError(t *testing.T) {
 }
 
 func TestGetAgentkConnectionsByID_UnmarshalError(t *testing.T) {
-	r, _, byAgentID, _, _, _, rep, info, _ := setupTracker(t)
-	byAgentID.EXPECT().
+	r, _, agentkConnectionsByID, _, _, _, rep, info, _ := setupTracker(t)
+	agentkConnectionsByID.EXPECT().
 		Scan(gomock.Any(), info.AgentId).
 		Return(func(yield func(redistool.ScanEntry, error) bool) {
 			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
@@ -341,7 +341,7 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
 	connectedAgents := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
-	byAgentID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
+	agentkConnectionsByID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
 	agentwConnectionsByID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	connectionsByAgentVersion := mock_redis.NewMockExpiringHash[string, int64](ctrl)
@@ -353,13 +353,13 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 		errRep:                    rep,
 		validator:                 v,
 		gcPeriod:                  time.Minute,
-		connectionsByAgentID:      byAgentID,
+		agentkConnectionsByID:     agentkConnectionsByID,
 		connectedAgents:           connectedAgents,
 		agentwConnectionsByID:     agentwConnectionsByID,
 		agentVersions:             agentVersions,
 		connectionsByAgentVersion: connectionsByAgentVersion,
 	}
-	return tr, connectedAgents, byAgentID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, rep, agentkConnInfo(), agentwConnInfo()
+	return tr, connectedAgents, agentkConnectionsByID, agentVersions, agentwConnectionsByID, connectionsByAgentVersion, rep, agentkConnInfo(), agentwConnInfo()
 }
 
 func agentkConnInfo() *ConnectedAgentkInfo {
