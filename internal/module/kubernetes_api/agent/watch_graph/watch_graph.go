@@ -149,8 +149,9 @@ type VertexData struct {
 type ArcData []byte
 
 type ArcAttrs struct {
-	Controller         bool `json:"c,omitempty"`
-	BlockOwnerDeletion bool `json:"b,omitempty"`
+	Controller              bool `json:"c,omitempty"`
+	BlockOwnerDeletion      bool `json:"b,omitempty"`
+	DestinationDoesNotExist bool `json:"e,omitempty"`
 }
 
 func (a ArcAttrs) IsZero() bool {
@@ -557,12 +558,22 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType
 				continue
 			}
 		}
+		destVID := VertexID{
+			GVR:       info.gvr,
+			Namespace: ns,
+			Name:      arc2id.To.Name,
+		}
+		object, err := g.id2object(destVID)
+		if err != nil {
+			msg := fmt.Sprintf("Destination vertex lookup: %s", err)
+			g.onWarning(NewObjectProcessingWarning(destVID.GVR, destVID.Namespace, destVID.Name, msg))
+			//continue anyway - treat object as missing
+		}
+		if object == nil {
+			arcAttrs.DestinationDoesNotExist = true
+		}
 		newArc2id := ArcToID[VertexID, ArcType]{
-			To: VertexID{
-				GVR:       info.gvr,
-				Namespace: ns,
-				Name:      arc2id.To.Name,
-			},
+			To:      destVID,
 			ArcType: arc2id.ArcType,
 		}
 		var arcdata ArcData
