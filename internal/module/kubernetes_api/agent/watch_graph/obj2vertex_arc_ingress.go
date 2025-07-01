@@ -13,7 +13,7 @@ func (vx *wgObject2vertex) collectIngressV1Arcs(obj *unstructured.Unstructured) 
 	}
 
 	if o.Spec.IngressClassName != nil {
-		vx.setArcToGVK(ingressClassGVK, *o.Spec.IngressClassName, nil, referenceArcType)
+		vx.setArcToGVK(ingressClassGVK, *o.Spec.IngressClassName, ArcAttrs{}, referenceArcType)
 	}
 
 	if o.Spec.DefaultBackend != nil {
@@ -24,7 +24,7 @@ func (vx *wgObject2vertex) collectIngressV1Arcs(obj *unstructured.Unstructured) 
 		if t.SecretName == "" {
 			return
 		}
-		vx.setArcToGVK(secretGVK, t.SecretName, nil, referenceArcType)
+		vx.setArcToGVK(secretGVK, t.SecretName, ArcAttrs{}, referenceArcType)
 	})
 
 	collectEach(o.Spec.Rules, referenceArcType, func(r *networkingv1.IngressRule, arcType ArcType) {
@@ -42,8 +42,8 @@ func (vx *wgObject2vertex) collectIngressV1Arcs(obj *unstructured.Unstructured) 
 func (vx *wgObject2vertex) collectIngressBackendV1Arcs(b *networkingv1.IngressBackend, arcType ArcType) {
 	switch { // only one is set
 	case b.Service != nil:
-		vx.setArcToGVK(serviceGVK, b.Service.Name, nil, arcType)
+		vx.setArcToGVK(serviceGVK, b.Service.Name, ArcAttrs{}, arcType)
 	case b.Resource != nil:
-		vx.setArcTo(ptr.Deref(b.Resource.APIGroup, ""), b.Resource.Kind, b.Resource.Name, "", nil, arcType)
+		vx.setArcTo(ptr.Deref(b.Resource.APIGroup, ""), b.Resource.Kind, b.Resource.Name, "", ArcAttrs{}, arcType)
 	}
 }

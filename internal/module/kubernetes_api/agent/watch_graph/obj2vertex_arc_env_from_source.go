@@ -6,9 +6,9 @@ import (
 
 func (vx *wgObject2vertex) collectEnvFromSourceV1Arcs(e *corev1.EnvFromSource, arcType ArcType) {
 	if e.ConfigMapRef != nil {
-		vx.setArcToConfigMap(e.ConfigMapRef.Name, nil, arcType)
+		vx.setArcToConfigMap(e.ConfigMapRef.Name, ArcAttrs{}, arcType)
 	}
 	if e.SecretRef != nil {
-		vx.setArcToSecret(e.SecretRef.Name, nil, arcType)
+		vx.setArcToSecret(e.SecretRef.Name, ArcAttrs{}, arcType)
 	}
 }

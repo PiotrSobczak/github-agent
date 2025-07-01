@@ -9,9 +9,9 @@ func (vx *wgObject2vertex) collectEnvVarV1Arcs(v *corev1.EnvVar, arcType ArcType
 		return
 	}
 	if v.ValueFrom.ConfigMapKeyRef != nil {
-		vx.setArcToConfigMap(v.ValueFrom.ConfigMapKeyRef.Name, nil, arcType)
+		vx.setArcToConfigMap(v.ValueFrom.ConfigMapKeyRef.Name, ArcAttrs{}, arcType)
 	}
 	if v.ValueFrom.SecretKeyRef != nil {
-		vx.setArcToSecret(v.ValueFrom.SecretKeyRef.Name, nil, arcType)
+		vx.setArcToSecret(v.ValueFrom.SecretKeyRef.Name, ArcAttrs{}, arcType)
 	}
 }

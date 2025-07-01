@@ -2,6 +2,7 @@ package watch_graph //nolint:staticcheck
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -146,6 +147,17 @@ type VertexData struct {
 }
 
 type ArcData []byte
+
+type ArcAttrs struct {
+	Controller              bool `json:"c,omitempty"`
+	BlockOwnerDeletion      bool `json:"b,omitempty"`
+	DestinationDoesNotExist bool `json:"e,omitempty"`
+}
+
+func (a ArcAttrs) IsZero() bool {
+	var zero ArcAttrs
+	return a == zero
+}
 
 type Opts struct {
 	Log         *slog.Logger
@@ -501,18 +513,21 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	if gErr != nil {
 		return false, gErr
 	}
-	success, arcs := g.convertArcs(vid, arcsGK)
+	success, arcs, gErr := g.convertArcs(vid, arcsGK)
+	if gErr != nil {
+		return false, gErr
+	}
 	g.opts.Graph.SetVertex(vid, vd, arcs)
 	return success, nil
 }
 
-func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType, ArcData]) (bool, arcSet[VertexID, ArcType, ArcData]) {
+func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType, ArcAttrs]) (bool, arcSet[VertexID, ArcType, ArcData], *Error) {
 	if len(arcsGK) == 0 { // really want to reduce allocations here - do not allocate empty maps.
-		return true, nil
+		return true, nil, nil
 	}
 	success := true
 	arcs := make(arcSet[VertexID, ArcType, ArcData], len(arcsGK))
-	for arc2id, data := range arcsGK {
+	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {
 			success = false
@@ -543,17 +558,38 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType
 				continue
 			}
 		}
+		destVID := VertexID{
+			GVR:       info.gvr,
+			Namespace: ns,
+			Name:      arc2id.To.Name,
+		}
+		object, err := g.id2object(destVID)
+		if err != nil {
+			msg := fmt.Sprintf("Destination vertex lookup: %s", err)
+			g.onWarning(NewObjectProcessingWarning(destVID.GVR, destVID.Namespace, destVID.Name, msg))
+			//continue anyway - treat object as missing
+		}
+		if object == nil {
+			arcAttrs.DestinationDoesNotExist = true
+		}
 		newArc2id := ArcToID[VertexID, ArcType]{
-			To: VertexID{
-				GVR:       info.gvr,
-				Namespace: ns,
-				Name:      arc2id.To.Name,
-			},
+			To:      destVID,
 			ArcType: arc2id.ArcType,
 		}
-		arcs[newArc2id] = data
+		var arcdata ArcData
+		if !arcAttrs.IsZero() {
+			var errMarshal error
+			arcdata, errMarshal = json.Marshal(arcAttrs)
+			if errMarshal != nil {
+				return false, nil, &Error{
+					Message: fmt.Sprintf("json.Marshal of arc attributes: %v", errMarshal),
+					Code:    InternalError,
+				}
+			}
+		}
+		arcs[newArc2id] = arcdata
 	}
-	return success, arcs
+	return success, arcs, nil
 }
 
 func newInformer(client dynamic.Interface, gvr schema.GroupVersionResource, namespace, labelSelector, fieldSelector string) cache.SharedIndexInformer {

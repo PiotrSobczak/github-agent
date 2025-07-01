@@ -480,6 +480,8 @@ Known attributes:
 - For owner reference arcs (i.e. `t=or`):
   - `c` marks an owner reference as a controller reference. It's only set when it's `true`.
   - `b` marks an owner reference as blocking the deletion. It's only set when it's `true`.
+- When an arc's destination vertex does not exist, or we don't know if it exists or not (e.g. GVR is not being watched),
+  `e` is set to `true`.
 
 Label selector arc example:
 
