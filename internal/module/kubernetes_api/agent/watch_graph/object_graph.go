@@ -10,8 +10,8 @@ type ArcToID[VID, AT comparable] struct {
 	ArcType AT
 }
 
-// arcSet is a set of arcs.
-type arcSet[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
+// arcSetWithData is a set of arcs with data.
+type arcSetWithData[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
 
 type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
 	IsVertexDataEqual func(a, b VD) bool
@@ -27,14 +27,14 @@ type ObjectGraph[VID, AT comparable, VD, AD any] struct {
 	opts ObjectGraphOpts[VID, AT, VD, AD]
 
 	id2data     map[VID]VD
-	id2outbound map[VID]arcSet[VID, AT, AD]
+	id2outbound map[VID]arcSetWithData[VID, AT, AD]
 }
 
 func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT, VD, AD]) *ObjectGraph[VID, AT, VD, AD] {
 	return &ObjectGraph[VID, AT, VD, AD]{
 		opts:        opts,
 		id2data:     map[VID]VD{},
-		id2outbound: map[VID]arcSet[VID, AT, AD]{},
+		id2outbound: map[VID]arcSetWithData[VID, AT, AD]{},
 	}
 }
 
@@ -42,7 +42,7 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 // - replaces the existing vertex or adds a new one with the specified VID.
 // - replaces all outbound arcs of that vertex with the provided arcs.
 // arcs may be nil.
-func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID, AT, AD]) {
+func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWithData[VID, AT, AD]) {
 	vOldData, isSet := g.id2data[vid]
 	if isSet { // vertex exists
 		// 1. Check if data is equal
@@ -79,7 +79,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSet[VID
 			} else {
 				// Arc does not exist, add
 				if arcSetForVertex == nil { // ensure not nil.
-					arcSetForVertex = arcSet[VID, AT, AD]{}
+					arcSetForVertex = arcSetWithData[VID, AT, AD]{}
 					g.id2outbound[vid] = arcSetForVertex
 				}
 				arcSetForVertex[aid] = aData

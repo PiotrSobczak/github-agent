@@ -100,7 +100,7 @@ func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string,
 
 func (vx *wgObject2vertex) setArc(arc2id ArcToID[vertexGKID, ArcType], arcAttrs ArcAttrs) {
 	if vx.arcSet == nil { // allocate the map lazily, only when needed.
-		vx.arcSet = make(arcSet[vertexGKID, ArcType, ArcAttrs])
+		vx.arcSet = make(arcSetWithData[vertexGKID, ArcType, ArcAttrs])
 	}
 	vx.arcSet[arc2id] = arcAttrs
 }

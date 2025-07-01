@@ -521,12 +521,12 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	return success, nil
 }
 
-func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSet[vertexGKID, ArcType, ArcAttrs]) (bool, arcSet[VertexID, ArcType, ArcData], *Error) {
+func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, arcSetWithData[VertexID, ArcType, ArcData], *Error) {
 	if len(arcsGK) == 0 { // really want to reduce allocations here - do not allocate empty maps.
 		return true, nil, nil
 	}
 	success := true
-	arcs := make(arcSet[VertexID, ArcType, ArcData], len(arcsGK))
+	arcs := make(arcSetWithData[VertexID, ArcType, ArcData], len(arcsGK))
 	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {
