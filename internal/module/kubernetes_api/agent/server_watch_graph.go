@@ -1,9 +1,7 @@
 package agent
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"runtime"
 
@@ -91,106 +89,27 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "RESTClientFor(): %v", err)
 	}
-	discoveryClient, err := discovery.NewDiscoveryClientForConfig(restConfig)
+	discoClient, err := discovery.NewDiscoveryClientForConfig(restConfig)
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "NewDiscoveryClientForConfig(): %v", err)
 	}
 
-	rpcapi := modshared.RPCAPIFromContext(ctx)
-	log := rpcapi.Log()
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	log := rpcAPI.Log()
 
-	toJSON := func(v any) ([]byte, bool) {
-		data, errMarshal := json.Marshal(v)
-		if errMarshal != nil {
-			rpcapi.HandleProcessingError(log, "JSON marshal error", errMarshal)
-			onWarn(&rpc.Warning{
-				Type:    watch_graph.InternalErrorWarnType,
-				Message: fmt.Sprintf("JSON marshal error: %v", errMarshal),
-			})
-			return nil, false
-		}
-		return data, true
+	c := watchGraphConstructor{
+		log:         log,
+		queries:     queries,
+		namespaces:  ns,
+		roots:       req.Roots,
+		rpcAPI:      rpcAPI,
+		discoClient: discoClient,
+		client:      client,
+		onAction:    onAction,
+		onWarn:      onWarn,
 	}
 
-	return watch_graph.New(watch_graph.Opts{
-		Log:         log,
-		Queries:     queries,
-		Namespaces:  ns,
-		Roots:       req.Roots,
-		RPCAPI:      rpcapi,
-		DiscoClient: discoveryClient,
-		Client:      client,
-		OnWarning: func(w watch_graph.Warning) {
-			var attrs []byte
-			if len(w.Attributes) > 0 {
-				attrs, _ = toJSON(w.Attributes) // continue on error anyway
-			}
-			onWarn(&rpc.Warning{
-				Type:       w.Type,
-				Message:    w.Message,
-				Attributes: attrs,
-			})
-		},
-		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
-			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
-				return bytes.Equal(a.Object, b.Object) && bytes.Equal(a.JSONPath, b.JSONPath)
-			},
-			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
-				return a == b
-			},
-			OnSetVertex: func(vid watch_graph.VertexID, vd watch_graph.VertexData) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_SetVertex_{
-						SetVertex: &rpc.Action_SetVertex{
-							Vertex:   vid2actionVertex(vid),
-							Object:   vd.Object,
-							JsonPath: vd.JSONPath,
-						},
-					},
-				})
-			},
-			OnDeleteVertex: func(vid watch_graph.VertexID) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_DeleteVertex_{
-						DeleteVertex: &rpc.Action_DeleteVertex{
-							Vertex: vid2actionVertex(vid),
-						},
-					},
-				})
-			},
-			OnSetArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
-				var arcData []byte
-				if !data.IsZero() {
-					var ok bool
-					arcData, ok = toJSON(data)
-					if !ok {
-						return
-					}
-				}
-				onAction(&rpc.Action{
-					Action: &rpc.Action_SetArc_{
-						SetArc: &rpc.Action_SetArc{
-							Source:      vid2actionVertex(from),
-							Destination: vid2actionVertex(to.To),
-							Type:        to.ArcType.String(),
-							Attributes:  arcData,
-						},
-					},
-				})
-			},
-			OnDeleteArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_DeleteArc_{
-						DeleteArc: &rpc.Action_DeleteArc{
-							Source:      vid2actionVertex(from),
-							Destination: vid2actionVertex(to.To),
-							Type:        to.ArcType.String(),
-						},
-					},
-				})
-			},
-		}),
-	}), nil
+	return c.New(), nil
 }
 
 // watchGraphConstructRESTConfig returns gRPC-status-compatible error.
@@ -356,16 +275,6 @@ func graphError2grpcError(err *watch_graph.Error) error {
 		code = codes.Unknown
 	}
 	return status.Error(code, err.Message)
-}
-
-func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
-	return &rpc.Action_Vertex{
-		Group:     vid.GVR.Group,
-		Version:   vid.GVR.Version,
-		Resource:  vid.GVR.Resource,
-		Namespace: vid.Namespace,
-		Name:      vid.Name,
-	}
 }
 
 func watchGraphMaybePrepareCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {
