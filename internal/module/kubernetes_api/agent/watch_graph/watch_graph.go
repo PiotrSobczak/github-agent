@@ -194,7 +194,7 @@ func New(opts Opts) *WatchGraph {
 
 func (g *WatchGraph) Run(ctx context.Context) *Error {
 	defer g.wg.Wait()
-	defer g.workqueue.ShutDownWithDrain()
+	defer g.workqueue.ShutDown()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
