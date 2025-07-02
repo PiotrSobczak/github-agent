@@ -2,6 +2,7 @@ package agent
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"reflect"
@@ -9,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/dynamic"
 )
@@ -31,7 +33,6 @@ func (c *watchGraphConstructor) New() *watch_graph.WatchGraph {
 		Queries:     c.queries,
 		Namespaces:  c.namespaces,
 		Roots:       c.roots,
-		RPCAPI:      c.rpcAPI,
 		DiscoClient: c.discoClient,
 		Client:      c.client,
 		OnWarning:   c.onWarning,
@@ -55,6 +56,7 @@ func (c *watchGraphConstructor) onWarning(w watch_graph.Warning) {
 	if len(w.Attributes) > 0 {
 		attrs, _ = c.toJSON(w.Attributes) // continue on error anyway
 	}
+	c.rpcAPI.HandleProcessingError(c.log, "Graph API warning", errors.New(w.Message), fieldz.Attributes(w.Attributes))
 	c.onWarn(&rpc.Warning{
 		Type:       w.Type,
 		Message:    w.Message,

@@ -2,7 +2,6 @@ package watch_graph //nolint:staticcheck
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -10,8 +9,6 @@ import (
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/common/types"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/k8stool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -161,7 +158,6 @@ type Opts struct {
 	Queries     []any // Elements are QueryInclude or QueryExclude
 	Namespaces  Namespaces
 	Roots       *rpc.Roots // can be nil
-	RPCAPI      modshared.RPCAPI
 	DiscoClient discovery.AggregatedDiscoveryInterface
 	Client      dynamic.Interface
 	OnWarning   func(Warning)
@@ -224,7 +220,7 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 				}
 			},
 			onError: onError,
-			onWarn:  g.onWarning,
+			onWarn:  g.opts.OnWarning,
 		}
 		g.wg.StartWithContext(ctx, wgn.Run)
 	}
@@ -240,7 +236,7 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 				case gvrCh <- infos:
 				}
 			},
-			onWarn: g.onWarning,
+			onWarn: g.opts.OnWarning,
 		}
 		err := d.Run(ctx)
 		if err != nil {
@@ -307,12 +303,6 @@ func (g *WatchGraph) isFilteredOutNamespace(ns string) bool {
 		return true
 	}
 	return g.ns[ns] == nsFilteredOut
-}
-
-func (g *WatchGraph) onWarning(warn Warning) {
-	g.opts.RPCAPI.HandleProcessingError(g.opts.Log, "Graph API warning", errors.New(warn.Message),
-		fieldz.Attributes(warn.Attributes))
-	g.opts.OnWarning(warn)
 }
 
 func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
@@ -480,7 +470,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	if !ok {
 		g.opts.Graph.DeleteVertex(vid)
 		// This shouldn't happen normally. Maybe we have outdated discovery info?
-		g.onWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
+		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
 		// Reschedule since it's an unknown resource that might be known at some point.
 		return false, nil
 	}
@@ -505,7 +495,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	}
 	vd, arcsGK, gWarns, gErr := vx.Get(obj)
 	for _, gWarn := range gWarns {
-		g.onWarning(gWarn)
+		g.opts.OnWarning(gWarn)
 	}
 	if gErr != nil {
 		return false, gErr
@@ -526,7 +516,7 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID,
 		if !ok {
 			success = false
 			msg := fmt.Sprintf("Unknown GK in a reference (gk=%s, name=%s)", arc2id.To.GK, arc2id.To.Name)
-			g.onWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
+			g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
 			continue // unknown GK, reschedule
 		}
 		if info.gvr.Version == "" {
@@ -540,7 +530,7 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID,
 				if vid.Namespace == "" { // this shouldn't happen, this is an assertion to catch bugs.
 					// Regardless of the reason, we don't want to use an empty namespace for a namespaced object, so... let's have this assertion.
 					msg := fmt.Sprintf("Cannot determine namespace for an object (gk=%s, name=%s) referenced from a cluster-scoped object", arc2id.To.GK, arc2id.To.Name)
-					g.onWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
+					g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
 					// We don't set success to false here because retrying wouldn't change anything. Just skip the arc.
 					continue
 				}
@@ -560,7 +550,7 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID,
 		object, err := g.id2object(destVID)
 		if err != nil {
 			msg := fmt.Sprintf("Destination vertex lookup: %s", err)
-			g.onWarning(NewObjectProcessingWarning(destVID.GVR, destVID.Namespace, destVID.Name, msg))
+			g.opts.OnWarning(NewObjectProcessingWarning(destVID.GVR, destVID.Namespace, destVID.Name, msg))
 			//continue anyway - treat object as missing
 		}
 		if object == nil {

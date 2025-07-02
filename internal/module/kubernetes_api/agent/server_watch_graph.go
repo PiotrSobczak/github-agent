@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"runtime"
 
 	"github.com/google/cel-go/cel"
@@ -32,9 +33,11 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 	warnCh := make(chan *rpc.Warning, maxBatchSize)
 	errCh := make(chan *watch_graph.Error)
 	ctx := srv.Context()
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	log := rpcAPI.Log()
 	done := ctx.Done()
 
-	g, err := s.watchGraphConstruct(ctx, req,
+	g, err := s.watchGraphConstruct(log, rpcAPI, req,
 		func(action *rpc.Action) {
 			select {
 			case <-done:
@@ -49,8 +52,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 		},
 	)
 	if err != nil {
-		rpcapi := modshared.RPCAPIFromContext(ctx)
-		rpcapi.Log().Error("Watch graph call failed", logz.Error(err))
+		log.Error("Watch graph call failed", logz.Error(err))
 		return err
 	}
 
@@ -70,7 +72,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 }
 
 // watchGraphConstruct returns gRPC-status-compatible error.
-func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphRequest,
+func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, req *rpc.WatchGraphRequest,
 	onAction func(*rpc.Action), onWarn func(*rpc.Warning)) (*watch_graph.WatchGraph, error) {
 
 	queries, err := s.watchGraphConstructQueries(req.Queries)
@@ -93,9 +95,6 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "NewDiscoveryClientForConfig(): %v", err)
 	}
-
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
-	log := rpcAPI.Log()
 
 	c := watchGraphConstructor{
 		log:         log,
