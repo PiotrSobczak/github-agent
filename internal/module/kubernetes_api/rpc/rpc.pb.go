@@ -1338,9 +1338,9 @@ const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\x06source\x18\x01 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Action.VertexB\x06\xbaH\x03\xc8\x01\x01R\x01s\x12N\n" +
 	"\vdestination\x18\x02 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Action.VertexB\x06\xbaH\x03\xc8\x01\x01R\x01d\x12\x1a\n" +
 	"\x04type\x18\x03 \x01(\tB\t\xbaH\x06r\x04Ȟ^\x01R\x01tB\x0f\n" +
-	"\x06action\x12\x05\xbaH\x02\b\x01\"\x8f\x01\n" +
-	"\aWarning\x12A\n" +
-	"\x04type\x18\x01 \x01(\tB-\xbaH*r(R\x14INFORMER_SYNC_FAILEDR\x10DISCOVERY_FAILEDR\x04type\x12!\n" +
+	"\x06action\x12\x05\xbaH\x02\b\x01\"\xc0\x01\n" +
+	"\aWarning\x12r\n" +
+	"\x04type\x18\x01 \x01(\tB^\xbaH[rYR\x14INFORMER_SYNC_FAILEDR\x10DISCOVERY_FAILEDR\x15NAMESPACE_LIST_FAILEDR\x18OBJECT_PROCESSING_FAILEDR\x04type\x12!\n" +
 	"\amessage\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\amessage\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\x03 \x01(\fR\n" +

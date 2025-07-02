@@ -159,7 +159,9 @@ message Action {
 message Warning {
   string type = 1 [
     (buf.validate.field).string.in = "INFORMER_SYNC_FAILED",
-    (buf.validate.field).string.in = "DISCOVERY_FAILED"
+    (buf.validate.field).string.in = "DISCOVERY_FAILED",
+    (buf.validate.field).string.in = "NAMESPACE_LIST_FAILED",
+    (buf.validate.field).string.in = "OBJECT_PROCESSING_FAILED"
   ];
   string message = 2 [(buf.validate.field).string.min_bytes = 1];
   bytes attributes = 3; // raw JSON to avoid proto unmarshaling and JSON marshaling overhead
