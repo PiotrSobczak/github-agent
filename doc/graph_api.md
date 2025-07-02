@@ -356,6 +356,7 @@ Known warning type (`t`) constants:
 - `DISCOVERY_FAILED`. Happens when discovery API failed to return a full response.
 - `NAMESPACE_LIST_FAILED`. Happens when namespace retrieval or processing failed.
 - `OBJECT_PROCESSING_FAILED`. Happens when object retrieval or processing failed.
+- `INTERNAL_ERROR`. Shouldn't really happen.
 
 Attributes for `INFORMER_SYNC_FAILED`:
 
@@ -392,6 +393,8 @@ Attributes for `OBJECT_PROCESSING_FAILED`:
 - `r` is the resource.
 - `ns` is the namespace. Omitted when empty i.e. for cluster-scoped resources.
 - `n` is the name.
+
+Attributes for `INTERNAL_ERROR`: N/A
 
 #### Set a vertex in the graph
 

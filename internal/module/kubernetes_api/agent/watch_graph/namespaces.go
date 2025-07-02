@@ -66,13 +66,7 @@ func (n *wgNamespaces) doPollNamespaces(ctx context.Context, nsClient dynamic.Na
 		case k8errors.IsNotFound(err):
 			n.setStatus(nsWithStatus{name: ns, status: nsDeleted})
 		default:
-			n.onWarn(Warning{
-				Type:    namespaceListFailedWarnType,
-				Message: fmt.Sprintf("failed to get namespace %q: %v", ns, err),
-				Attributes: map[string]any{
-					"ns": ns,
-				},
-			})
+			n.onWarn(NewNamespaceListFailedWarning(ns, err))
 		}
 	}
 }

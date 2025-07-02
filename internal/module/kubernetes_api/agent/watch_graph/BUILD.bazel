@@ -44,8 +44,6 @@ go_library(
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api/rpc",
-        "//internal/module/modshared",
-        "//internal/tool/fieldz",
         "//internal/tool/k8stool",
         "//internal/tool/logz",
         "@com_github_fvbommel_sortorder//:sortorder",

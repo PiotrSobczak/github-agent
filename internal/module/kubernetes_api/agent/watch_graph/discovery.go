@@ -65,13 +65,13 @@ func (d *wgDiscovery) doDiscovery(ctx context.Context) *Error {
 	case nil: // no error
 	case *discovery.ErrGroupDiscoveryFailed: // partial data
 		d.onWarn(Warning{
-			Type:    discoFailedWarnType,
+			Type:    DiscoFailedWarnType,
 			Message: fmt.Sprintf("discovery partially failed: %v", err),
 		})
 		partial = true
 	default: // something is wrong
 		d.onWarn(Warning{
-			Type:    discoFailedWarnType,
+			Type:    DiscoFailedWarnType,
 			Message: fmt.Sprintf("discovery failed: %v", err),
 		})
 		return nil

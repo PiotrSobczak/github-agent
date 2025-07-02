@@ -1,10 +1,9 @@
 package agent
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
+	"log/slog"
 	"runtime"
 
 	"github.com/google/cel-go/cel"
@@ -34,9 +33,11 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 	warnCh := make(chan *rpc.Warning, maxBatchSize)
 	errCh := make(chan *watch_graph.Error)
 	ctx := srv.Context()
+	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	log := rpcAPI.Log()
 	done := ctx.Done()
 
-	g, err := s.watchGraphConstruct(ctx, req,
+	g, err := s.watchGraphConstruct(log, rpcAPI, req,
 		func(action *rpc.Action) {
 			select {
 			case <-done:
@@ -51,8 +52,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 		},
 	)
 	if err != nil {
-		rpcapi := modshared.RPCAPIFromContext(ctx)
-		rpcapi.Log().Error("Watch graph call failed", logz.Error(err))
+		log.Error("Watch graph call failed", logz.Error(err))
 		return err
 	}
 
@@ -72,7 +72,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 }
 
 // watchGraphConstruct returns gRPC-status-compatible error.
-func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphRequest,
+func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, req *rpc.WatchGraphRequest,
 	onAction func(*rpc.Action), onWarn func(*rpc.Warning)) (*watch_graph.WatchGraph, error) {
 
 	queries, err := s.watchGraphConstructQueries(req.Queries)
@@ -91,89 +91,24 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "RESTClientFor(): %v", err)
 	}
-	discoveryClient, err := discovery.NewDiscoveryClientForConfig(restConfig)
+	discoClient, err := discovery.NewDiscoveryClientForConfig(restConfig)
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "NewDiscoveryClientForConfig(): %v", err)
 	}
 
-	rpcapi := modshared.RPCAPIFromContext(ctx)
-	log := rpcapi.Log()
-	return watch_graph.New(watch_graph.Opts{
-		Log:         log,
-		Queries:     queries,
-		Namespaces:  ns,
-		Roots:       req.Roots,
-		RPCAPI:      rpcapi,
-		DiscoClient: discoveryClient,
-		Client:      client,
-		OnWarning: func(w watch_graph.Warning) {
-			var attrs []byte
-			var err error
-			if len(w.Attributes) > 0 {
-				attrs, err = json.Marshal(w.Attributes)
-				if err != nil {
-					rpcapi.HandleProcessingError(log, "JSON marshal error", err)
-					// continue anyway
-				}
-			}
-			onWarn(&rpc.Warning{
-				Type:       w.Type,
-				Message:    w.Message,
-				Attributes: attrs,
-			})
-		},
-		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcData]{
-			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
-				return bytes.Equal(a.Object, b.Object) && bytes.Equal(a.JSONPath, b.JSONPath)
-			},
-			IsArcDataEqual: func(a, b watch_graph.ArcData) bool {
-				return bytes.Equal(a, b)
-			},
-			OnSetVertex: func(vid watch_graph.VertexID, vd watch_graph.VertexData) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_SetVertex_{
-						SetVertex: &rpc.Action_SetVertex{
-							Vertex:   vid2actionVertex(vid),
-							Object:   vd.Object,
-							JsonPath: vd.JSONPath,
-						},
-					},
-				})
-			},
-			OnDeleteVertex: func(vid watch_graph.VertexID) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_DeleteVertex_{
-						DeleteVertex: &rpc.Action_DeleteVertex{
-							Vertex: vid2actionVertex(vid),
-						},
-					},
-				})
-			},
-			OnSetArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcData) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_SetArc_{
-						SetArc: &rpc.Action_SetArc{
-							Source:      vid2actionVertex(from),
-							Destination: vid2actionVertex(to.To),
-							Type:        to.ArcType.String(),
-							Attributes:  data,
-						},
-					},
-				})
-			},
-			OnDeleteArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
-				onAction(&rpc.Action{
-					Action: &rpc.Action_DeleteArc_{
-						DeleteArc: &rpc.Action_DeleteArc{
-							Source:      vid2actionVertex(from),
-							Destination: vid2actionVertex(to.To),
-							Type:        to.ArcType.String(),
-						},
-					},
-				})
-			},
-		}),
-	}), nil
+	c := watchGraphConstructor{
+		log:         log,
+		queries:     queries,
+		namespaces:  ns,
+		roots:       req.Roots,
+		rpcAPI:      rpcAPI,
+		discoClient: discoClient,
+		client:      client,
+		onAction:    onAction,
+		onWarn:      onWarn,
+	}
+
+	return c.New(), nil
 }
 
 // watchGraphConstructRESTConfig returns gRPC-status-compatible error.
@@ -339,16 +274,6 @@ func graphError2grpcError(err *watch_graph.Error) error {
 		code = codes.Unknown
 	}
 	return status.Error(code, err.Message)
-}
-
-func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
-	return &rpc.Action_Vertex{
-		Group:     vid.GVR.Group,
-		Version:   vid.GVR.Version,
-		Resource:  vid.GVR.Resource,
-		Namespace: vid.Namespace,
-		Name:      vid.Name,
-	}
 }
 
 func watchGraphMaybePrepareCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {

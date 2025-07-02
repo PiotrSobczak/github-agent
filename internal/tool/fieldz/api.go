@@ -1,7 +1,6 @@
 package fieldz
 
 import (
-	"encoding/json"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
@@ -49,18 +48,4 @@ func LastConnectedAt(timestamp time.Time) Field {
 
 func SecondsAgo(duration time.Duration) Field {
 	return Field{Key: SecondsAgoFieldName, Value: duration}
-}
-
-func Attributes(attrs map[string]any) Field {
-	if len(attrs) == 0 {
-		return Field{}
-	}
-	var dataStr string
-	data, err := json.Marshal(attrs)
-	if err != nil {
-		dataStr = err.Error()
-	} else {
-		dataStr = string(data)
-	}
-	return Field{Key: AttributesFieldName, Value: dataStr}
 }
