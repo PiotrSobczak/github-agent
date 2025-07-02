@@ -2,7 +2,6 @@ package watch_graph //nolint:staticcheck
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -146,8 +145,6 @@ type VertexData struct {
 	JSONPath []byte
 }
 
-type ArcData []byte
-
 type ArcAttrs struct {
 	Controller              bool `json:"c,omitempty"`
 	BlockOwnerDeletion      bool `json:"b,omitempty"`
@@ -168,7 +165,7 @@ type Opts struct {
 	DiscoClient discovery.AggregatedDiscoveryInterface
 	Client      dynamic.Interface
 	OnWarning   func(Warning)
-	Graph       *ObjectGraph[VertexID, ArcType, VertexData, ArcData]
+	Graph       *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
 }
 
 type WatchGraph struct {
@@ -513,20 +510,17 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	if gErr != nil {
 		return false, gErr
 	}
-	success, arcs, gErr := g.convertArcs(vid, arcsGK)
-	if gErr != nil {
-		return false, gErr
-	}
+	success, arcs := g.convertArcs(vid, arcsGK)
 	g.opts.Graph.SetVertex(vid, vd, arcs)
 	return success, nil
 }
 
-func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, arcSetWithData[VertexID, ArcType, ArcData], *Error) {
+func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, arcSetWithData[VertexID, ArcType, ArcAttrs]) {
 	if len(arcsGK) == 0 { // really want to reduce allocations here - do not allocate empty maps.
-		return true, nil, nil
+		return true, nil
 	}
 	success := true
-	arcs := make(arcSetWithData[VertexID, ArcType, ArcData], len(arcsGK))
+	arcs := make(arcSetWithData[VertexID, ArcType, ArcAttrs], len(arcsGK))
 	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {
@@ -576,20 +570,9 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID,
 			To:      destVID,
 			ArcType: arc2id.ArcType,
 		}
-		var arcdata ArcData
-		if !arcAttrs.IsZero() {
-			var errMarshal error
-			arcdata, errMarshal = json.Marshal(arcAttrs)
-			if errMarshal != nil {
-				return false, nil, &Error{
-					Message: fmt.Sprintf("json.Marshal of arc attributes: %v", errMarshal),
-					Code:    InternalError,
-				}
-			}
-		}
-		arcs[newArc2id] = arcdata
+		arcs[newArc2id] = arcAttrs
 	}
-	return success, arcs, nil
+	return success, arcs
 }
 
 func newInformer(client dynamic.Interface, gvr schema.GroupVersionResource, namespace, labelSelector, fieldSelector string) cache.SharedIndexInformer {

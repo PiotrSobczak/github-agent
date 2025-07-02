@@ -131,12 +131,12 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 				Attributes: attrs,
 			})
 		},
-		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcData]{
+		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
 				return bytes.Equal(a.Object, b.Object) && bytes.Equal(a.JSONPath, b.JSONPath)
 			},
-			IsArcDataEqual: func(a, b watch_graph.ArcData) bool {
-				return bytes.Equal(a, b)
+			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
+				return a == b
 			},
 			OnSetVertex: func(vid watch_graph.VertexID, vd watch_graph.VertexData) {
 				onAction(&rpc.Action{
@@ -158,14 +158,22 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 					},
 				})
 			},
-			OnSetArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcData) {
+			OnSetArc: func(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
+				var arcData []byte
+				if !data.IsZero() {
+					var ok bool
+					arcData, ok = toJSON(data)
+					if !ok {
+						return
+					}
+				}
 				onAction(&rpc.Action{
 					Action: &rpc.Action_SetArc_{
 						SetArc: &rpc.Action_SetArc{
 							Source:      vid2actionVertex(from),
 							Destination: vid2actionVertex(to.To),
 							Type:        to.ArcType.String(),
-							Attributes:  data,
+							Attributes:  arcData,
 						},
 					},
 				})
