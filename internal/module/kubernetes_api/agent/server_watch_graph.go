@@ -98,6 +98,20 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 
 	rpcapi := modshared.RPCAPIFromContext(ctx)
 	log := rpcapi.Log()
+
+	toJSON := func(v any) ([]byte, bool) {
+		data, errMarshal := json.Marshal(v)
+		if errMarshal != nil {
+			rpcapi.HandleProcessingError(log, "JSON marshal error", errMarshal)
+			onWarn(&rpc.Warning{
+				Type:    watch_graph.InternalErrorWarnType,
+				Message: fmt.Sprintf("JSON marshal error: %v", errMarshal),
+			})
+			return nil, false
+		}
+		return data, true
+	}
+
 	return watch_graph.New(watch_graph.Opts{
 		Log:         log,
 		Queries:     queries,
@@ -108,17 +122,8 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 		Client:      client,
 		OnWarning: func(w watch_graph.Warning) {
 			var attrs []byte
-			var errMarshal error
 			if len(w.Attributes) > 0 {
-				attrs, errMarshal = json.Marshal(w.Attributes)
-				if errMarshal != nil {
-					rpcapi.HandleProcessingError(log, "JSON marshal error", errMarshal)
-					onWarn(&rpc.Warning{
-						Type:    watch_graph.InternalErrorWarnType,
-						Message: fmt.Sprintf("JSON marshal error: %v", errMarshal),
-					})
-					// continue anyway
-				}
+				attrs, _ = toJSON(w.Attributes) // continue on error anyway
 			}
 			onWarn(&rpc.Warning{
 				Type:       w.Type,
