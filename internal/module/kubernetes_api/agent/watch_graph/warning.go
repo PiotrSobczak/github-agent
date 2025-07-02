@@ -4,10 +4,10 @@ import (
 )
 
 const (
-	infSyncFailedWarnType          = "INFORMER_SYNC_FAILED"
-	discoFailedWarnType            = "DISCOVERY_FAILED"
-	namespaceListFailedWarnType    = "NAMESPACE_LIST_FAILED"
-	objectProcessingFailedWarnType = "OBJECT_PROCESSING_FAILED"
+	InfSyncFailedWarnType          = "INFORMER_SYNC_FAILED"
+	DiscoFailedWarnType            = "DISCOVERY_FAILED"
+	NamespaceListFailedWarnType    = "NAMESPACE_LIST_FAILED"
+	ObjectProcessingFailedWarnType = "OBJECT_PROCESSING_FAILED"
 )
 
 type Warning struct {
@@ -27,7 +27,7 @@ func NewObjectProcessingWarning(gvr schema.GroupVersionResource, namespace, name
 		attrs["ns"] = namespace
 	}
 	return Warning{
-		Type:       objectProcessingFailedWarnType,
+		Type:       ObjectProcessingFailedWarnType,
 		Message:    message,
 		Attributes: attrs,
 	}
