@@ -1,5 +1,7 @@
 package watch_graph //nolint:staticcheck
 import (
+	"fmt"
+
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
@@ -42,6 +44,16 @@ func NewObjectProcessingWarning(gvr schema.GroupVersionResource, namespace, name
 			Resource:  gvr.Resource,
 			Namespace: namespace,
 			Name:      name,
+		},
+	}
+}
+
+func NewNamespaceListFailedWarning(namespace string, err error) Warning {
+	return Warning{
+		Type:    NamespaceListFailedWarnType,
+		Message: fmt.Sprintf("failed to get namespace %q: %v", namespace, err),
+		Attributes: WarningAttrs{
+			Namespace: namespace,
 		},
 	}
 }
