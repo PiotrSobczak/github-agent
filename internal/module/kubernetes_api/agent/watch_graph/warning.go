@@ -8,6 +8,7 @@ const (
 	DiscoFailedWarnType            = "DISCOVERY_FAILED"
 	NamespaceListFailedWarnType    = "NAMESPACE_LIST_FAILED"
 	ObjectProcessingFailedWarnType = "OBJECT_PROCESSING_FAILED"
+	InternalErrorWarnType          = "INTERNAL_ERROR"
 )
 
 type Warning struct {

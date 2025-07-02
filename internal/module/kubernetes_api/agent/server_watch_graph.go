@@ -113,6 +113,10 @@ func (s *server) watchGraphConstruct(ctx context.Context, req *rpc.WatchGraphReq
 				attrs, err = json.Marshal(w.Attributes)
 				if err != nil {
 					rpcapi.HandleProcessingError(log, "JSON marshal error", err)
+					onWarn(&rpc.Warning{
+						Type:    watch_graph.InternalErrorWarnType,
+						Message: fmt.Sprintf("JSON marshal error: %v", err),
+					})
 					// continue anyway
 				}
 			}
