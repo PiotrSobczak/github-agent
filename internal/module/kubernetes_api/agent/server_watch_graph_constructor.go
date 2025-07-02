@@ -53,10 +53,10 @@ func (c *watchGraphConstructor) New() *watch_graph.WatchGraph {
 
 func (c *watchGraphConstructor) onWarning(w watch_graph.Warning) {
 	var attrs []byte
-	if len(w.Attributes) > 0 {
+	if !w.Attributes.IsZero() {
 		attrs, _ = c.toJSON(w.Attributes) // continue on error anyway
 	}
-	c.rpcAPI.HandleProcessingError(c.log, "Graph API warning", errors.New(w.Message), fieldz.Attributes(w.Attributes))
+	c.rpcAPI.HandleProcessingError(c.log, "Graph API warning", errors.New(w.Message), attributes(attrs))
 	c.onWarn(&rpc.Warning{
 		Type:       w.Type,
 		Message:    w.Message,
@@ -154,4 +154,11 @@ func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
 		Namespace: vid.Namespace,
 		Name:      vid.Name,
 	}
+}
+
+func attributes(attrs []byte) fieldz.Field {
+	if len(attrs) == 0 {
+		return fieldz.Field{}
+	}
+	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
 }

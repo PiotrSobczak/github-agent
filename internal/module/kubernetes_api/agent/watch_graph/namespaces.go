@@ -69,8 +69,8 @@ func (n *wgNamespaces) doPollNamespaces(ctx context.Context, nsClient dynamic.Na
 			n.onWarn(Warning{
 				Type:    NamespaceListFailedWarnType,
 				Message: fmt.Sprintf("failed to get namespace %q: %v", ns, err),
-				Attributes: map[string]any{
-					"ns": ns,
+				Attributes: WarningAttrs{
+					Namespace: ns,
 				},
 			})
 		}
