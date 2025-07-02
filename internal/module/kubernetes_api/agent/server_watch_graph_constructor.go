@@ -43,10 +43,7 @@ func (c *watchGraphConstructor) New() *watch_graph.WatchGraph {
 			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
 				return a == b
 			},
-			OnSetVertex:    c.onSetVertex,
-			OnDeleteVertex: c.onDeleteVertex,
-			OnSetArc:       c.onSetArc,
-			OnDeleteArc:    c.onDeleteArc,
+			Observer: c,
 		}),
 	})
 }
@@ -77,7 +74,7 @@ func (c *watchGraphConstructor) toJSON(v any) ([]byte, bool) {
 	return data, true
 }
 
-func (c *watchGraphConstructor) onSetVertex(vid watch_graph.VertexID, vd watch_graph.VertexData) {
+func (c *watchGraphConstructor) OnSetVertex(vid watch_graph.VertexID, vd watch_graph.VertexData) {
 	var objData, jsonPathData []byte
 	var ok bool
 	switch {
@@ -103,7 +100,7 @@ func (c *watchGraphConstructor) onSetVertex(vid watch_graph.VertexID, vd watch_g
 	})
 }
 
-func (c *watchGraphConstructor) onDeleteVertex(vid watch_graph.VertexID) {
+func (c *watchGraphConstructor) OnDeleteVertex(vid watch_graph.VertexID) {
 	c.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteVertex_{
 			DeleteVertex: &rpc.Action_DeleteVertex{
@@ -113,7 +110,7 @@ func (c *watchGraphConstructor) onDeleteVertex(vid watch_graph.VertexID) {
 	})
 }
 
-func (c *watchGraphConstructor) onSetArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
+func (c *watchGraphConstructor) OnSetArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
 	var arcData []byte
 	if !data.IsZero() {
 		var ok bool
@@ -134,7 +131,7 @@ func (c *watchGraphConstructor) onSetArc(from watch_graph.VertexID, to watch_gra
 	})
 }
 
-func (c *watchGraphConstructor) onDeleteArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
+func (c *watchGraphConstructor) OnDeleteArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
 	c.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteArc_{
 			DeleteArc: &rpc.Action_DeleteArc{
