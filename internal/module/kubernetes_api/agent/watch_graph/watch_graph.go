@@ -141,8 +141,8 @@ type VertexID struct {
 }
 
 type VertexData struct {
-	Object   []byte
-	JSONPath []byte
+	Object   map[string]any
+	JSONPath []any
 }
 
 type ArcAttrs struct {

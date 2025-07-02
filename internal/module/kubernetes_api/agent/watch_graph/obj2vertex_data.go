@@ -1,10 +1,8 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	"encoding/json"
 	"fmt"
 	"maps"
-	"reflect"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
@@ -18,12 +16,10 @@ func (vx *wgObject2vertex) object2vertexData(obj *unstructured.Unstructured) (Ve
 	}
 
 	var vd VertexData
-	var err error
 	if vx.info.object.JSONPath == nil { // whole object
-		vd.Object, err = json.Marshal(o.Object) // directly marshal the object to avoid copying in obj.MarshalJSON().
+		vd.Object = o.Object
 	} else { // use JSON path
-		var results [][]reflect.Value
-		results, err = vx.info.object.JSONPath.FindResults(o.Object)
+		results, err := vx.info.object.JSONPath.FindResults(o.Object)
 		if err != nil {
 			return VertexData{}, &Error{
 				Message: err.Error(),
@@ -40,13 +36,7 @@ func (vx *wgObject2vertex) object2vertexData(obj *unstructured.Unstructured) (Ve
 		for _, result := range results[0] {
 			res = append(res, result.Interface())
 		}
-		vd.JSONPath, err = json.Marshal(res)
-	}
-	if err != nil {
-		return VertexData{}, &Error{
-			Message: err.Error(),
-			Code:    InternalError,
-		}
+		vd.JSONPath = res
 	}
 	return vd, nil
 }

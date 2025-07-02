@@ -1,10 +1,10 @@
 package agent
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"reflect"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
@@ -37,7 +37,7 @@ func (c *watchGraphConstructor) New() *watch_graph.WatchGraph {
 		OnWarning:   c.onWarning,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
-				return bytes.Equal(a.Object, b.Object) && bytes.Equal(a.JSONPath, b.JSONPath)
+				return reflect.DeepEqual(a.Object, b.Object) && reflect.DeepEqual(a.JSONPath, b.JSONPath)
 			},
 			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
 				return a == b
@@ -76,12 +76,26 @@ func (c *watchGraphConstructor) toJSON(v any) ([]byte, bool) {
 }
 
 func (c *watchGraphConstructor) onSetVertex(vid watch_graph.VertexID, vd watch_graph.VertexData) {
+	var objData, jsonPathData []byte
+	var ok bool
+	switch {
+	case len(vd.Object) > 0:
+		objData, ok = c.toJSON(vd.Object)
+		if !ok {
+			return
+		}
+	case len(vd.JSONPath) > 0:
+		jsonPathData, ok = c.toJSON(vd.JSONPath)
+		if !ok {
+			return
+		}
+	}
 	c.onAction(&rpc.Action{
 		Action: &rpc.Action_SetVertex_{
 			SetVertex: &rpc.Action_SetVertex{
 				Vertex:   vid2actionVertex(vid),
-				Object:   vd.Object,
-				JsonPath: vd.JSONPath,
+				Object:   objData,
+				JsonPath: jsonPathData,
 			},
 		},
 	})
