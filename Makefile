@@ -93,6 +93,7 @@ internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate 
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow_codec_server/server" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler/agent" \
+		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/server/watch_aggregator" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/starboard_vulnerability/agent" \
 		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool" \
