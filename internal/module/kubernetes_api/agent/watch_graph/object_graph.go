@@ -13,6 +13,17 @@ type ArcToID[VID, AT comparable] struct {
 // arcSetWithData is a set of arcs with data.
 type arcSetWithData[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
 
+type SetVertexResult byte
+
+const (
+	// VertexNoop - no action was taken. Vertex exists and the data is the same.
+	VertexNoop SetVertexResult = iota
+	// VertexAdded - a new vertex was added.
+	VertexAdded
+	// VertexUpdated - vertex exists but data was updated.
+	VertexUpdated
+)
+
 type ObjectGraphObserver[VID, AT comparable, VD, AD any] interface {
 	OnSetVertex(VID, VD)
 	OnDeleteVertex(VID)
@@ -45,7 +56,9 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 // - replaces the existing vertex or adds a new one with the specified VID.
 // - replaces all outbound arcs of that vertex with the provided arcs.
 // arcs may be nil.
-func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWithData[VID, AT, AD]) {
+// NOTE: this function takes ownership of the arcs object. Do not use it after passing to this function.
+func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWithData[VID, AT, AD]) SetVertexResult {
+	res := VertexNoop
 	vOldData, isSet := g.id2data[vid]
 	if isSet { // vertex exists
 		// 1. Check if data is equal
@@ -55,6 +68,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 			// Update vertex data
 			g.id2data[vid] = vd
 			g.opts.Observer.OnSetVertex(vid, vd)
+			res = VertexUpdated
 		}
 		// 2. Delete arcs that are no longer in the set
 		arcSetForVertex := g.id2outbound[vid] // may be nil
@@ -97,11 +111,13 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
 			g.id2outbound[vid] = arcs
 		}
+		res = VertexAdded
 		// 2. Set arcs after vertex
 		for aid, aData := range arcs {
 			g.opts.Observer.OnSetArc(vid, aid, aData)
 		}
 	}
+	return res
 }
 
 // DeleteVertex deletes the vertex with the specified VID.

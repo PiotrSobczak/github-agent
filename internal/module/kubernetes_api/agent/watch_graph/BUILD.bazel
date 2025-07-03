@@ -5,6 +5,7 @@ go_library(
     name = "watch_graph",
     srcs = [
         "discovery.go",
+        "doc.go",
         "error.go",
         "namespaces.go",
         "obj2vertex.go",
@@ -84,8 +85,13 @@ go_custom_test(
     name = "watch_graph_test",
     srcs = [
         "error_test.go",
+        "mock_for_test.go",
+        "object_graph_test.go",
         "watch_graph_test.go",
     ],
     embed = [":watch_graph"],
-    deps = ["@com_github_stretchr_testify//assert"],
+    deps = [
+        "@com_github_stretchr_testify//assert",
+        "@org_uber_go_mock//gomock",
+    ],
 )
