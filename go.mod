@@ -14,7 +14,7 @@ require (
 	github.com/containerd/errdefs v1.0.0
 	github.com/docker/docker v28.3.1+incompatible
 	github.com/fluxcd/notification-controller/api v1.5.0
-	github.com/fluxcd/pkg/apis/meta v1.10.0
+	github.com/fluxcd/pkg/apis/meta v1.13.0
 	github.com/fluxcd/source-controller/api v1.5.0
 	github.com/fvbommel/sortorder v1.1.0
 	github.com/getsentry/sentry-go v0.34.0
