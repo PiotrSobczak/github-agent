@@ -48,10 +48,7 @@ func TestObjectGraph_SetVertex_NoArcs(t *testing.T) {
 
 func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -73,10 +70,7 @@ func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -94,14 +88,8 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-	arcTo3 := ArcToID[vid, at]{
-		To:      vid3,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
+	arcTo3 := arc2id(vid3, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -120,18 +108,9 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-	arcTo3 := ArcToID[vid, at]{
-		To:      vid3,
-		ArcType: at1,
-	}
-	arcTo4 := ArcToID[vid, at]{
-		To:      vid4,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
+	arcTo3 := arc2id(vid3, at1)
+	arcTo4 := arc2id(vid4, at1)
 
 	// Iteration order is not deterministic so define partial orderings
 	sv := o.EXPECT().OnSetVertex(vid1, vd1)
@@ -164,11 +143,7 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 
 func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -185,10 +160,7 @@ func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 
 func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -248,4 +220,8 @@ func setup(t *testing.T) (*ObjectGraph[vid, at, vd, ad], *MockObjectGraphObserve
 		Observer: o,
 	})
 	return g, o
+}
+
+func arc2id(vertexID vid, arcType at) ArcToID[vid, at] {
+	return ArcToID[vid, at]{To: vertexID, ArcType: arcType}
 }
