@@ -9,12 +9,12 @@ bazel_dep(name = "rules_pkg", version = "1.1.0")
 bazel_dep(name = "protobuf", version = "31.1")
 bazel_dep(name = "googleapis", version = "0.0.0-20250604-de157ca3")
 bazel_dep(name = "cel-spec", version = "0.24.0", repo_name = "dev_cel_expr")
-bazel_dep(name = "rules_python", version = "1.5.0-rc3")  # pull in an updated version to allow running as root in CI.
+bazel_dep(name = "rules_python", version = "1.5.0")  # pull in an updated version to allow running as root in CI.
 
 # To let "grpc" and "protobuf" use C++17, bump apple_support version to pull in
 # https://github.com/bazelbuild/apple_support/pull/376
 # This shouldn't be necessary after this or newer version is used by those deps.
-bazel_dep(name = "apple_support", version = "1.22.0", dev_dependency = True)
+bazel_dep(name = "apple_support", version = "1.22.1", dev_dependency = True)
 bazel_dep(name = "grpc", version = "1.73.1", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc", version = "5.3.1", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_go", version = "5.3.1", dev_dependency = True)
