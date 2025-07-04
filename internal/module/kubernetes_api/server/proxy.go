@@ -126,7 +126,7 @@ var (
 
 type proxyUserCacheKey struct {
 	agentKey   api.AgentKey
-	accessType string
+	accessType gapi.AccessType
 	accessKey  string
 	csrfToken  string
 }
@@ -508,12 +508,12 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.utCIAccessAgentsCounter.Add(agentKey.ID)
 		p.utCIAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: aa.ConfigProject.Id})
 	case sessionCookieAuthn:
-		auth, eResp := p.authorizeProxyUser(ctx, log, agentKey, "session_cookie", c.encryptedPublicSessionID, c.csrfToken)
+		auth, eResp := p.authorizeProxyUser(ctx, log, agentKey, gapi.SessionCookieAccessType, c.encryptedPublicSessionID, c.csrfToken)
 		if eResp != nil {
 			return log, agentKey, 0, nil, creds, eResp
 		}
 		userID = auth.User.Id
-		impConfig, err = constructUserImpersonationConfig(auth, "session_cookie")
+		impConfig, err = constructUserImpersonationConfig(auth, gapi.SessionCookieAccessType)
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
 			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentKey(agentKey))
@@ -529,12 +529,12 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		p.utUserAccessAgentsCounter.Add(agentKey.ID)
 		p.utUserAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
 	case patAuthn:
-		auth, eResp := p.authorizeProxyUser(ctx, log, agentKey, "personal_access_token", c.token, "")
+		auth, eResp := p.authorizeProxyUser(ctx, log, agentKey, gapi.PersonalAccessTokenAccessType, c.token, "")
 		if eResp != nil {
 			return log, agentKey, 0, nil, creds, eResp
 		}
 		userID = auth.User.Id
-		impConfig, err = constructUserImpersonationConfig(auth, "personal_access_token")
+		impConfig, err = constructUserImpersonationConfig(auth, gapi.PersonalAccessTokenAccessType)
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
 			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentKey(agentKey))
@@ -598,7 +598,7 @@ func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *sl
 	return allowedForJob, nil
 }
 
-func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, accessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
+func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, accessType gapi.AccessType, accessKey, csrfToken string) (*gapi.AuthorizeProxyUserResponse, *grpctool.ErrResp) {
 	key := proxyUserCacheKey{
 		agentKey:   agentKey,
 		accessType: accessType,
@@ -1023,7 +1023,7 @@ func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa
 	}
 }
 
-func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, accessType string) (*kubernetes_api.ImpersonationConfig, error) {
+func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, accessType gapi.AccessType) (*kubernetes_api.ImpersonationConfig, error) {
 	switch imp := auth.GetAccessAs().AccessAs.(type) {
 	case *gapi.AccessAsProxyAuthorization_Agent:
 		return nil, nil
@@ -1132,7 +1132,7 @@ func impUserGroups(user *gapi.AccessAsUserAuthorization) []string {
 	return groups
 }
 
-func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*kubernetes_api.ExtraKeyVal {
+func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType gapi.AccessType) []*kubernetes_api.ExtraKeyVal {
 	extra := []*kubernetes_api.ExtraKeyVal{
 		{
 			Key: api.AgentIDKey,
@@ -1144,7 +1144,7 @@ func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType string) []*k
 		},
 		{
 			Key: api.AgentKeyPrefix + "/access_type",
-			Val: []string{accessType},
+			Val: []string{string(accessType)},
 		},
 		{
 			Key: api.ConfigProjectIDKey,

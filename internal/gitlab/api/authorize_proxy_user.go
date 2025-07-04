@@ -10,9 +10,17 @@ import (
 
 const (
 	AuthorizeProxyUserAPIPath = "/api/v4/internal/kubernetes/authorize_proxy_user"
+
+	SessionCookieAccessType       AccessType = "session_cookie"
+	PersonalAccessTokenAccessType AccessType = "personal_access_token"
 )
 
-func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentKey api.AgentKey, accessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
+// AccessType represents the type of the access key when authorizing proxy users.
+// These values must match the possible values accepted by the Rails API and
+// the ones from api.proto of this package. See AuthorizeProxyUserRequest message.
+type AccessType string
+
+func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentKey api.AgentKey, accessType AccessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
 	auth := &AuthorizeProxyUserResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
@@ -21,7 +29,7 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 			gitlab.WithJWT(true),
 			gitlab.WithProtoJSONRequestBody(&AuthorizeProxyUserRequest{
 				AgentId:    agentKey.ID,
-				AccessType: accessType,
+				AccessType: string(accessType),
 				AccessKey:  accessKey,
 				CsrfToken:  csrfToken,
 			}),

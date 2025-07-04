@@ -16,10 +16,10 @@ import (
 
 func TestAuthorizeProxyUser(t *testing.T) {
 	const (
-		configProjectID int64  = 21
-		accessType      string = "session_cookie"
-		accessKey       string = "damndeliciouscookie"
-		csrfToken       string = "token"
+		configProjectID int64      = 21
+		accessType      AccessType = SessionCookieAccessType
+		accessKey       string     = "damndeliciouscookie"
+		csrfToken       string     = "token"
 	)
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	ctx, _ := testhelpers.CtxWithSpanContext(t)
@@ -59,7 +59,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 		}
 		expected := &AuthorizeProxyUserRequest{
 			AgentId:    agentKey.ID,
-			AccessType: accessType,
+			AccessType: string(accessType),
 			AccessKey:  accessKey,
 			CsrfToken:  csrfToken,
 		}
