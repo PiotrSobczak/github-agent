@@ -29,7 +29,7 @@ func BenchmarkBuildTokenLimiterKey(b *testing.B) {
 	const currentMinute = 42
 	var sink string
 	requestKey := []byte{1, 2, 3, 4}
-	for range b.N {
+	for b.Loop() {
 		sink = buildTokenLimiterKey(prefix, requestKey, currentMinute)
 	}
 	_ = sink

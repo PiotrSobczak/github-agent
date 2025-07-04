@@ -46,8 +46,7 @@ func TestWatchAggregator_RejectInvalidProtocol(t *testing.T) {
 		mockConn.EXPECT().Close().AnyTimes(),
 	)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	r := createWatchRequest(t, ctx)
 	r.Header.Set("Sec-Websocket-Protocol", "invalid-protocol")
 
@@ -78,8 +77,7 @@ func TestWatchAggregator_AcceptWebSocket(t *testing.T) {
 		mockResponseWriter.EXPECT().Header().Return(responseHeaders).AnyTimes(),
 	)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	r := createWatchRequest(t, ctx)
 
 	// WHEN
@@ -116,7 +114,7 @@ func TestWatchAggregator_ShutdownWithNoWatches(t *testing.T) {
 	var wg wait.Group
 	defer wg.Wait()
 
-	auxCtx, auxCancel := context.WithCancel(context.Background())
+	auxCtx, auxCancel := context.WithCancel(t.Context())
 	defer auxCancel()
 
 	wg.StartWithContext(auxCtx, wa.Handle)

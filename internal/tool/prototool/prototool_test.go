@@ -133,8 +133,8 @@ func BenchmarkHTTPHeaderToHeaderKV(b *testing.B) {
 	}
 	var sink []*prototool.HeaderKV
 	b.ReportAllocs()
-	b.ResetTimer()
-	for range b.N {
+
+	for b.Loop() {
 		sink = prototool.HTTPHeaderToHeaderKV(md)
 	}
 	_ = sink
@@ -152,8 +152,8 @@ func BenchmarkHeaderKVToHTTPHeader(b *testing.B) {
 	var sink http.Header
 
 	b.ReportAllocs()
-	b.ResetTimer()
-	for range b.N {
+
+	for b.Loop() {
 		sink = prototool.HeaderKVToHTTPHeader(input)
 	}
 	_ = sink

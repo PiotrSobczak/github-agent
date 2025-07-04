@@ -120,7 +120,7 @@ func TestGatewayURLQuerier(t *testing.T) {
 
 	var wg wait.Group
 	defer wg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	wg.Start(func() {

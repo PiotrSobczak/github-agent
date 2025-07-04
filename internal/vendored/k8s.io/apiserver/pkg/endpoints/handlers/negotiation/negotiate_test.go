@@ -300,7 +300,7 @@ func BenchmarkNegotiateMediaTypeOptions(b *testing.B) {
 	accepted := fakeSerializerInfoSlice()
 	header := "application/vnd.kubernetes.protobuf,*/*"
 
-	for range b.N {
+	for b.Loop() {
 		options, _ := NegotiateMediaTypeOptions(header, accepted, DefaultEndpointRestrictions)
 		if options.Accepted != accepted[1] {
 			b.Errorf("Unexpected result")

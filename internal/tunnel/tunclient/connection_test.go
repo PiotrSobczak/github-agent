@@ -77,8 +77,7 @@ func TestConnectUnblocksIfNotStartedStreaming(t *testing.T) {
 // and then the tunnel closed the stream.
 func TestNoErrorOnEOFAfterRequestInfo(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	client, conn, tunnel, c := setupConnection(t)
 	clientStream := mock_rpc.NewMockClientStream(ctrl)
 
@@ -117,8 +116,7 @@ func TestNoErrorOnEOFAfterRequestInfo(t *testing.T) {
 // and then the tunnel closed the stream.
 func TestNoErrorOnEOFAfterMessage(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	client, conn, tunnel, c := setupConnection(t)
 	clientStream := mock_rpc.NewMockClientStream(ctrl)
 
@@ -164,8 +162,7 @@ func TestNoErrorOnEOFAfterMessage(t *testing.T) {
 
 func TestNoTrailerAfterHeaderError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	client, conn, tunnel, c := setupConnection(t)
 	clientStream := mock_rpc.NewMockClientStream(ctrl)
 
@@ -220,8 +217,7 @@ func TestNoTrailerAfterHeaderError(t *testing.T) {
 
 func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	client, conn, tunnel, c := setupConnection(t)
 	clientStream := mock_rpc.NewMockClientStream(ctrl)
 
@@ -286,8 +282,7 @@ func TestTrailerAfterRecvMsgEOF(t *testing.T) {
 
 func TestTrailerAndErrorAfterRecvMsgError(t *testing.T) {
 	ctrl := gomock.NewController(t)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	client, conn, tunnel, c := setupConnection(t)
 	clientStream := mock_rpc.NewMockClientStream(ctrl)
 

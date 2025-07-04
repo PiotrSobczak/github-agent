@@ -338,7 +338,7 @@ func TestHandleTunnelIsUnblockedByContext_WithTwoTunnels(t *testing.T) {
 	require.NoError(t, err)
 	var wgReg wait.Group
 	defer wgReg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	wgReg.Start(func() {
 		runErr := r.Run(ctx)
@@ -439,7 +439,7 @@ func TestHandleTunnelIsMatchedToIncomingConnection(t *testing.T) {
 	agentInfo := testhelpers.AgentkInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	wg.Start(func() {
 		err := r.Run(ctx)
@@ -496,7 +496,7 @@ func TestHandleTunnelIsNotMatchedToIncomingConnectionForMissingMethod(t *testing
 	agentInfo := testhelpers.AgentkInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	wg.Start(func() {
 		runErr := r.Run(ctx)
@@ -521,7 +521,7 @@ func TestForwardStreamIsMatchedToHandleTunnel(t *testing.T) {
 	agentInfo := testhelpers.AgentkInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	wg.Start(func() {
 		err := r.Run(ctx)
@@ -580,7 +580,7 @@ func TestForwardStreamIsNotMatchedToHandleTunnelForMissingMethod(t *testing.T) {
 	agentInfo := testhelpers.AgentkInfoObj()
 	var wg wait.Group
 	defer wg.Wait()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	wg.Start(func() {
 		runErr := r.Run(ctx)

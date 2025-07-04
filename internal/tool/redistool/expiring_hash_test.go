@@ -319,21 +319,21 @@ func BenchmarkExpiringValue_Unmarshal(b *testing.B) {
 	b.Run("ExpiringValue", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValue
-		for range b.N {
+		for b.Loop() {
 			err = proto.Unmarshal(d, &val)
 		}
 	})
 	b.Run("ExpiringValueTimestamp", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValueTimestamp
-		for range b.N {
+		for b.Loop() {
 			err = proto.Unmarshal(d, &val)
 		}
 	})
 	b.Run("ExpiringValueTimestamp DiscardUnknown", func(b *testing.B) {
 		b.ReportAllocs()
 		var val ExpiringValueTimestamp
-		for range b.N {
+		for b.Loop() {
 			err = proto.UnmarshalOptions{
 				DiscardUnknown: true,
 			}.Unmarshal(d, &val)

@@ -2,7 +2,6 @@ package watch_aggregator //nolint:staticcheck
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -22,8 +21,7 @@ func TestWatch_SendsWatchEvent(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
 	mockRoundTripper := mock_stdlib.NewMockRoundTripper(ctrl)
@@ -61,8 +59,7 @@ func TestWatch_WhenUnableToCreateDownstreamWatch(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	watchID := "any-watch-id"
 	mockSender := NewMockwatchResponseSender(ctrl)
 	mockRoundTripper := mock_stdlib.NewMockRoundTripper(ctrl)
