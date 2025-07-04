@@ -13,6 +13,9 @@ type ArcToID[VID, AT comparable] struct {
 // arcSetWithData is a set of arcs with data.
 type arcSetWithData[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
 
+// ArcSet is a set of arcs.
+type ArcSet[VID, AT comparable] map[ArcToID[VID, AT]]struct{}
+
 type SetVertexResult byte
 
 const (
@@ -42,6 +45,7 @@ type ObjectGraph[VID, AT comparable, VD, AD any] struct {
 
 	id2data     map[VID]VD
 	id2outbound map[VID]arcSetWithData[VID, AT, AD]
+	id2inbound  map[VID]ArcSet[VID, AT]
 }
 
 func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT, VD, AD]) *ObjectGraph[VID, AT, VD, AD] {
@@ -49,6 +53,7 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 		opts:        opts,
 		id2data:     map[VID]VD{},
 		id2outbound: map[VID]arcSetWithData[VID, AT, AD]{},
+		id2inbound:  map[VID]ArcSet[VID, AT]{},
 	}
 }
 
@@ -78,6 +83,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 			} else {
 				// Arc is not in the new set, delete
 				delete(arcSetForVertex, aid)
+				g.deleteInboundArc(vid, aid)
 				g.opts.Observer.OnDeleteArc(vid, aid)
 			}
 		}
@@ -91,6 +97,8 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 				} else {
 					// Data is not equal, arc must be updated.
 					arcSetForVertex[aid] = aData
+					// no need to call it since the arc already exists and inbound arcs don't store arc data (nothing to update).
+					// g.addInboundArc(vid, aid)
 					g.opts.Observer.OnSetArc(vid, aid, aData)
 				}
 			} else {
@@ -100,6 +108,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 					g.id2outbound[vid] = arcSetForVertex
 				}
 				arcSetForVertex[aid] = aData
+				g.addInboundArc(vid, aid)
 				g.opts.Observer.OnSetArc(vid, aid, aData)
 			}
 		}
@@ -108,14 +117,15 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 		// 1. Set vertex
 		g.id2data[vid] = vd
 		g.opts.Observer.OnSetVertex(vid, vd)
+		// 2. Set arcs after vertex
 		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
 			g.id2outbound[vid] = arcs
+			for aid, aData := range arcs {
+				g.addInboundArc(vid, aid)
+				g.opts.Observer.OnSetArc(vid, aid, aData)
+			}
 		}
 		res = VertexAdded
-		// 2. Set arcs after vertex
-		for aid, aData := range arcs {
-			g.opts.Observer.OnSetArc(vid, aid, aData)
-		}
 	}
 	return res
 }
@@ -134,10 +144,33 @@ func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
 	delete(g.id2outbound, vid)
 
 	for aid := range arcSetForVertex {
+		g.deleteInboundArc(vid, aid)
 		g.opts.Observer.OnDeleteArc(vid, aid)
 	}
 
 	// 2. Delete vertex
 	delete(g.id2data, vid)
 	g.opts.Observer.OnDeleteVertex(vid)
+}
+
+// InboundArcsFor returns the set of arcs that have vid as their destination.
+func (g *ObjectGraph[VID, AT, VD, AD]) InboundArcsFor(vid VID) ArcSet[VID, AT] {
+	return g.id2inbound[vid]
+}
+
+func (g *ObjectGraph[VID, AT, VD, AD]) addInboundArc(from VID, aid ArcToID[VID, AT]) {
+	inbound := g.id2inbound[aid.To]
+	if inbound == nil {
+		inbound = ArcSet[VID, AT]{}
+		g.id2inbound[aid.To] = inbound
+	}
+	inbound[ArcToID[VID, AT]{To: from, ArcType: aid.ArcType}] = struct{}{}
+}
+
+func (g *ObjectGraph[VID, AT, VD, AD]) deleteInboundArc(from VID, aid ArcToID[VID, AT]) {
+	inbound := g.id2inbound[aid.To]
+	delete(inbound, ArcToID[VID, AT]{To: from, ArcType: aid.ArcType})
+	if len(inbound) == 0 { // it was the last inbound arc for the vertex. Delete empty map.
+		delete(g.id2inbound, aid.To)
+	}
 }
