@@ -69,13 +69,6 @@ message GetAgentwInfoResponse {
   int64 agent_id = 1 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
 }
 
-message GetProjectInfoResponse {
-  int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
-  entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (buf.validate.field).required = true];
-  entity.GitalyRepository gitaly_repository = 3 [json_name = "gitaly_repository", (buf.validate.field).required = true];
-  string default_branch = 4 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];
-}
-
 message GetRepositoryInfoResponse {
   int64 project_id = 1 [json_name = "project_id", (buf.validate.field).int64.gt = 0];
   entity.GitalyInfo gitaly_info = 2 [json_name = "gitaly_info", (buf.validate.field).required = true];
