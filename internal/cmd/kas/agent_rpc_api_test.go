@@ -56,17 +56,17 @@ func TestGetAgentInfo_Errors(t *testing.T) {
 		},
 		{
 			httpStatus: http.StatusInternalServerError,
-			captureErr: "HTTP status code: 500 for path /api/v4/internal/kubernetes/agent_info",
+			captureErr: "HTTP status code: 500 for path /api/v4/internal/agents/agentk/agent_info",
 			code:       codes.Unavailable,
 		},
 		{
 			httpStatus: http.StatusBadGateway,
-			captureErr: "HTTP status code: 502 for path /api/v4/internal/kubernetes/agent_info",
+			captureErr: "HTTP status code: 502 for path /api/v4/internal/agents/agentk/agent_info",
 			code:       codes.Unavailable,
 		},
 		{
 			httpStatus: http.StatusServiceUnavailable,
-			captureErr: "HTTP status code: 503 for path /api/v4/internal/kubernetes/agent_info",
+			captureErr: "HTTP status code: 503 for path /api/v4/internal/agents/agentk/agent_info",
 			code:       codes.Unavailable,
 		},
 	}
