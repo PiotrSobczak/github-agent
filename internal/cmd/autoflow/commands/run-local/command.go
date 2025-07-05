@@ -196,12 +196,11 @@ func (f *localFlowContext) HTTPDo(reqURL, method string, query url.Values, heade
 func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
 	selectCases := make([]reflect.SelectCase, 0, cases.Len())
 	lookup := make([]starlark.Value, 0, cases.Len())
-	for _, kw := range cases.Items() {
-		k, ok := kw[0].(starlark.String)
+	for k, v := range cases.Entries() {
+		_, ok := k.(starlark.String)
 		if !ok {
-			return nil, fmt.Errorf("key must be a string, got %s", kw[0].Type())
+			return nil, fmt.Errorf("key must be a string, got %s", k.Type())
 		}
-		v := kw[1]
 		switch v := v.(type) {
 		// NOTE: I think we need another abstraction, not future - but timer or channel or something.
 		case *flow.FutureType:
@@ -221,7 +220,7 @@ func (f *localFlowContext) Select(cases *starlark.Dict, defaultCase starlark.Val
 	}
 
 	if timeout != 0 {
-		timer := time.NewTimer(time.Duration(timeout))
+		timer := time.NewTimer(timeout)
 		selectCases = append(selectCases, reflect.SelectCase{Dir: reflect.SelectRecv, Chan: reflect.ValueOf(timer.C)})
 		lookup = append(lookup, timeoutValue)
 	}

@@ -53,12 +53,11 @@ func (f *flowContext) HTTPDo(reqURL string, method string, query url.Values, hea
 func (f *flowContext) Select(cases *starlark.Dict, defaultCase starlark.Value, timeout time.Duration, timeoutValue starlark.Value) (starlark.Value, error) {
 	var selected starlark.Value
 	selector := workflow.NewSelector(f.ctx)
-	for _, kw := range cases.Items() {
-		k, ok := kw[0].(starlark.String)
+	for kVal, v := range cases.Entries() {
+		k, ok := kVal.(starlark.String)
 		if !ok {
-			return nil, fmt.Errorf("key must be a string, got %s", kw[0].Type())
+			return nil, fmt.Errorf("key must be a string, got %s", kVal.Type())
 		}
-		v := kw[1]
 		switch v := v.(type) {
 		case *flow.FutureType:
 			future, ok := v.Unwrap().(workflow.Future)
