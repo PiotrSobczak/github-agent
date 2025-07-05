@@ -100,7 +100,7 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 			close(q.listFuncSet) // unblock all CachedGatewayURLs() calls once q.listFunc is set and informer has synced.
 		}
 	}()
-	inf.Run(ctx.Done())
+	inf.RunWithContext(ctx)
 	return nil
 }
 

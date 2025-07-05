@@ -360,7 +360,7 @@ func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvr
 	waitWg.Add(1)
 	g.wg.Start(func() {
 		defer waitWg.Done()
-		nsInf.Run(infCtx.Done())
+		nsInf.RunWithContext(infCtx)
 	})
 	return selectedGVR{
 		inf:  nsInf,
