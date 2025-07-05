@@ -73,7 +73,7 @@ func (n *wgNamespaces) doPollNamespaces(ctx context.Context, nsClient dynamic.Na
 
 func (n *wgNamespaces) watchNamespaces(ctx context.Context) {
 	done := ctx.Done()
-	nsInf := newInformer(n.client, nsGVR, metav1.NamespaceNone, n.namespaces.LabelSelector, n.namespaces.FieldSelector) //nolint:contextcheck
+	nsInf := newInformer(n.client, nsGVR, metav1.NamespaceNone, n.namespaces.LabelSelector, n.namespaces.FieldSelector)
 	_, err := nsInf.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc: func(obj any) {
 			n.maybeSendNs(ctx, obj.(*unstructured.Unstructured))

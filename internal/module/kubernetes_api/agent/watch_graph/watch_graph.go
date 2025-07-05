@@ -347,7 +347,7 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvrInfo, ns string) selectedGVR {
 	g.opts.Log.Debug("Starting informer", logz.GVR(info.gvr), logz.NamespacedName(ns))
 	infCtx, infCancel := context.WithCancel(ctx)
-	nsInf := newInformer(g.opts.Client, info.gvr, ns, info.object.LabelSelector, info.object.FieldSelector) //nolint:contextcheck
+	nsInf := newInformer(g.opts.Client, info.gvr, ns, info.object.LabelSelector, info.object.FieldSelector)
 	_, err := nsInf.AddEventHandler(&resourceEventHandler{
 		workqueue: g.workqueue,
 		gvr:       info.gvr,
@@ -569,15 +569,15 @@ func newInformer(client dynamic.Interface, gvr schema.GroupVersionResource, name
 	nsClient := client.Resource(gvr).Namespace(namespace)
 	return cache.NewSharedIndexInformerWithOptions(
 		&cache.ListWatch{
-			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				opts.LabelSelector = labelSelector
 				opts.FieldSelector = fieldSelector
-				return nsClient.List(context.Background(), opts) // Do not use ctx here
+				return nsClient.List(context.WithoutCancel(ctx), opts) // Watch will be closed via Stop()
 			},
-			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				opts.LabelSelector = labelSelector
 				opts.FieldSelector = fieldSelector
-				return nsClient.Watch(context.Background(), opts) // Do not use ctx - watch will be closed via Close()
+				return nsClient.Watch(context.WithoutCancel(ctx), opts) // Watch will be closed via Stop()
 			},
 		},
 		&unstructured.Unstructured{},
