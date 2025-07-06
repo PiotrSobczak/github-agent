@@ -28,7 +28,7 @@ func newK8sInformer(log *slog.Logger, informer cache.SharedIndexInformer, lister
 
 func (i *k8sInformer) Start(ctx context.Context) error {
 	i.backgroundTask = newStoppableTask(ctx, func(ctx context.Context) {
-		i.informer.Run(ctx.Done())
+		i.informer.RunWithContext(ctx)
 	})
 
 	isSynced := cache.WaitForCacheSync(ctx.Done(), i.informer.HasSynced)

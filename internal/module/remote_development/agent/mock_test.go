@@ -165,7 +165,7 @@ func (m *MockClient) Decode(data io.Reader) ([]*unstructured.Unstructured, error
 	if err != nil {
 		return nil, err
 	}
-	var out map[string]interface{}
+	var out map[string]any
 	err = yaml.Unmarshal(b.Bytes(), &out)
 	if err != nil {
 		return nil, err
@@ -174,11 +174,11 @@ func (m *MockClient) Decode(data io.Reader) ([]*unstructured.Unstructured, error
 	if !ok {
 		return nil, fmt.Errorf("unable to find inventory_configmap. Check the ConfigToApply for the workspace")
 	}
-	invConfigMapName, ok := invConfigMapKey.(map[string]interface{})["name"]
+	invConfigMapName, ok := invConfigMapKey.(map[string]any)["name"]
 	if !ok {
 		return nil, fmt.Errorf("unable to find inventory_configmap.name. Check the ConfigToApply for the workspace")
 	}
-	invConfigMapNamespace, ok := invConfigMapKey.(map[string]interface{})["namespace"]
+	invConfigMapNamespace, ok := invConfigMapKey.(map[string]any)["namespace"]
 	if !ok {
 		return nil, fmt.Errorf("unable to find inventory_configmap.namespace. Check the ConfigToApply for the workspace")
 	}

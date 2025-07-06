@@ -54,13 +54,13 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 	pods := q.kubeClient.CoreV1().Pods(q.namespace)
 	inf := cache.NewSharedIndexInformer(
 		&cache.ListWatch{
-			ListFunc: func(o metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, o metav1.ListOptions) (runtime.Object, error) {
 				o.LabelSelector = q.podLabelSelector
-				return pods.List(ctx, o)
+				return pods.List(context.WithoutCancel(ctx), o) // Watch will be closed via Stop()
 			},
-			WatchFunc: func(o metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, o metav1.ListOptions) (watch.Interface, error) {
 				o.LabelSelector = q.podLabelSelector
-				return pods.Watch(ctx, o)
+				return pods.Watch(context.WithoutCancel(ctx), o) // Watch will be closed via Stop()
 			},
 		},
 		&corev1.Pod{},
@@ -100,7 +100,7 @@ func (q *GatewayURLQuerier) Run(ctx context.Context) error {
 			close(q.listFuncSet) // unblock all CachedGatewayURLs() calls once q.listFunc is set and informer has synced.
 		}
 	}()
-	inf.Run(ctx.Done())
+	inf.RunWithContext(ctx)
 	return nil
 }
 

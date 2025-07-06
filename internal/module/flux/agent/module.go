@@ -73,8 +73,8 @@ func (r *fluxReconciliationRunner) run(ctx context.Context, cfg *agentcfg.FluxCF
 		return fmt.Errorf("unable to start controller: %w", err)
 	}
 
-	wg.StartWithChannel(runCtx.Done(), gitRepositoryInformer.Informer().Run)
-	wg.StartWithChannel(runCtx.Done(), receiverInformer.Informer().Run)
+	wg.StartWithContext(runCtx, gitRepositoryInformer.Informer().RunWithContext)
+	wg.StartWithContext(runCtx, receiverInformer.Informer().RunWithContext)
 	wg.StartWithContext(runCtx, cl.RunProjectReconciliation)
 
 	c.Run(runCtx)

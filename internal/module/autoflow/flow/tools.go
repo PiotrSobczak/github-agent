@@ -2,6 +2,7 @@ package flow
 
 import (
 	"fmt"
+	"iter"
 	"net/http"
 	"net/url"
 
@@ -30,32 +31,25 @@ func dictToHTTPHeader(d *starlark.Dict) (http.Header, error) {
 	if d == nil || d.Len() == 0 {
 		return make(http.Header), nil
 	}
-	// TODO Use more efficient iteration if/when available https://github.com/google/starlark-go/issues/518
-	items := d.Items()
-	res := make(http.Header, len(items))
-	for _, item := range items {
-		key, ok := item[0].(starlark.String)
+	res := make(http.Header, d.Len())
+	for kVal, vVal := range d.Entries() {
+		key, ok := kVal.(starlark.String)
 		if !ok {
-			return nil, fmt.Errorf("key must be a string, got %T", item[0])
+			return nil, fmt.Errorf("key must be a string, got %T", key)
 		}
 
 		var resVal []string
-		switch val := item[1].(type) {
+		switch val := vVal.(type) {
 		case *starlark.List:
-			l := val.Len()
-			resVal = make([]string, 0, l)
-			for i := range l {
-				listItem := val.Index(i)
-				listItemStr, ok := listItem.(starlark.String)
-				if !ok {
-					return nil, fmt.Errorf("value must be a string, got %T", listItem)
-				}
-				resVal = append(resVal, string(listItemStr))
+			var err error
+			resVal, err = sequenceToStringSlice(val)
+			if err != nil {
+				return nil, err
 			}
 		case starlark.String:
 			resVal = []string{string(val)}
 		default:
-			return nil, fmt.Errorf("value must be a string or a list of strings, got %T", item[1])
+			return nil, fmt.Errorf("value must be a string or a list of strings, got %T", vVal)
 		}
 		res[string(key)] = resVal
 	}
@@ -67,18 +61,17 @@ func dictToURLValues(d *starlark.Dict) (url.Values, error) {
 	if d == nil || d.Len() == 0 {
 		return nil, nil
 	}
-	// TODO Use more efficient iteration if/when available https://github.com/google/starlark-go/issues/518
-	items := d.Items()
-	res := make(url.Values, len(items))
-	for _, item := range items {
-		key, ok := item[0].(starlark.String)
+
+	res := make(url.Values, d.Len())
+	for kVal, vVal := range d.Entries() {
+		key, ok := kVal.(starlark.String)
 		if !ok {
-			return nil, fmt.Errorf("key must be a string, got %T", item[0])
+			return nil, fmt.Errorf("key must be a string, got %T", kVal)
 		}
 
 		var resVal []string
 		var err error
-		switch val := item[1].(type) { // check for concrete types as we don't want to allow Dict as Sequence
+		switch val := vVal.(type) { // check for concrete types as we don't want to allow Dict as Sequence
 		case *starlark.Set:
 			resVal, err = sequenceToStringSlice(val)
 			if err != nil {
@@ -97,7 +90,7 @@ func dictToURLValues(d *starlark.Dict) (url.Values, error) {
 		case starlark.String:
 			resVal = []string{string(val)}
 		default:
-			return nil, fmt.Errorf("value must be a string or a list of strings, got %T", item[1])
+			return nil, fmt.Errorf("value must be a string or a list of strings, got %T", vVal)
 		}
 		res[string(key)] = resVal
 	}
@@ -105,13 +98,14 @@ func dictToURLValues(d *starlark.Dict) (url.Values, error) {
 	return res, nil
 }
 
-func sequenceToStringSlice(s starlark.Sequence) ([]string, error) {
-	l := s.Len()
-	res := make([]string, 0, l)
-	iter := s.Iterate()
-	defer iter.Done()
-	var item starlark.Value
-	for iter.Next(&item) {
+type seq interface {
+	Len() int
+	Elements() iter.Seq[starlark.Value]
+}
+
+func sequenceToStringSlice(s seq) ([]string, error) {
+	res := make([]string, 0, s.Len())
+	for item := range s.Elements() {
 		itemStr, ok := item.(starlark.String)
 		if !ok {
 			return nil, fmt.Errorf("value must be a string, got %T", item)

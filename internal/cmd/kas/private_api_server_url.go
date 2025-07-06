@@ -134,7 +134,7 @@ func (ou *privateAPIServerURL) detectIPsByCIDRs(ownCIDRs string) ([]netip.Addr, 
 
 	var foundIPs []netip.Addr
 
-	for _, ownCIDR := range strings.Split(ownCIDRs, ",") {
+	for ownCIDR := range strings.SplitSeq(ownCIDRs, ",") {
 		_, ipNet, err := net.ParseCIDR(ownCIDR)
 		if err != nil {
 			return nil, fmt.Errorf("failed to parse %s environment variable: %w", envVarOwnPrivateAPICIDRs, err)

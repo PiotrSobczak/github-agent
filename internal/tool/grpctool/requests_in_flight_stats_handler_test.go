@@ -84,8 +84,8 @@ func Benchmark_RequestsInFlightStatsHandler_HandleRPC(b *testing.B) {
 		FullMethodName: "/service1/rpc1",
 	}
 	bg := context.Background()
-	b.ResetTimer()
-	for range b.N {
+
+	for b.Loop() {
 		ctx := h.TagRPC(bg, info)
 		h.HandleRPC(ctx, begin)
 	}

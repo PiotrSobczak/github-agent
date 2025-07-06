@@ -225,8 +225,7 @@ func TestGRPCErrors_ErrorWritingResponse(t *testing.T) {
 }
 
 func TestGRPCErrors_SendingRequestWhenResponseHasBeenSent(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	ats := &test.GRPCTestingServer{
 		StreamingFunc: func(server grpc.BidiStreamingServer[test.Request, test.Response]) error {
 			return status.Error(codes.NotFound, "not found")

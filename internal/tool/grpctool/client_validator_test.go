@@ -60,8 +60,7 @@ func TestValidator(t *testing.T) {
 		assertHasDetails(t, errr)
 	})
 	t.Run("invalid streaming response", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
+		ctx := t.Context()
 		stream, errr := client.StreamingRequestResponse(ctx)
 		require.NoError(t, errr)
 		errr = stream.Send(&test.Request{S1: "valid"})
@@ -76,8 +75,7 @@ func TestValidator(t *testing.T) {
 		assertHasDetails(t, errr)
 	})
 	t.Run("invalid streaming request", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
+		ctx := t.Context()
 		stream, errr := client.StreamingRequestResponse(ctx)
 		require.NoError(t, errr)
 		errr = stream.Send(&test.Request{})

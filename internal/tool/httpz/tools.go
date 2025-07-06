@@ -105,7 +105,7 @@ func HasHeaderValue(h http.Header, key, value string) bool {
 func IterHeaderValues(h http.Header, key string) iter.Seq[string] {
 	return func(yield func(string) bool) {
 		for _, values := range h[key] {
-			for _, v := range strings.Split(values, ",") {
+			for v := range strings.SplitSeq(values, ",") {
 				v = textproto.TrimString(v)
 				if v == "" {
 					continue

@@ -111,8 +111,7 @@ func TestPollGatewayURLs_CacheWhenRunning(t *testing.T) {
 				return []nettool.MultiURL{url2}, nil
 			}),
 	)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	count1 := 0
 	go aq.PollGatewayURLs(ctx, testhelpers.AgentkKey1, func(kasURLs []nettool.MultiURL) {
 		switch count1 {
