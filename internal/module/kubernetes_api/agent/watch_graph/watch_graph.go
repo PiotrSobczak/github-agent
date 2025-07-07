@@ -501,7 +501,19 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, gErr
 	}
 	success, arcs := g.convertArcs(vid, arcsGK)
-	g.opts.Graph.SetVertex(vid, vd, arcs)
+	res := g.opts.Graph.SetVertex(vid, vd, arcs)
+	if res == VertexAdded {
+		// Vertex was added. Let's see if there are any pre-existing inbound arcs to it.
+		for arc := range g.opts.Graph.InboundArcsFor(vid) {
+			// Reprocess the vertices that have arcs pointing at the newly added vertex.
+			// Those arcs have "vertex does not exist" attributes set, which we need to clear.
+			g.workqueue.Add(VertexID{
+				GVR:       arc.To.GVR,
+				Namespace: arc.To.Namespace,
+				Name:      arc.To.Name,
+			})
+		}
+	}
 	return success, nil
 }
 
