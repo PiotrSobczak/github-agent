@@ -463,12 +463,12 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, err
 	}
 	if obj == nil {
-		g.opts.Graph.DeleteVertex(vid)
+		g.deleteVertex(vid)
 		return true, nil
 	}
 	info, ok := g.gvrInfos.infos[vid.GVR]
 	if !ok {
-		g.opts.Graph.DeleteVertex(vid)
+		g.deleteVertex(vid)
 		// This shouldn't happen normally. Maybe we have outdated discovery info?
 		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
 		// Reschedule since it's an unknown resource that might be known at some point.
@@ -486,7 +486,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		add = bool(val.(types.Bool))
 	}
 	if !add { // Delete
-		g.opts.Graph.DeleteVertex(vid)
+		g.deleteVertex(vid)
 		return true, nil
 	}
 	// Add
@@ -501,8 +501,41 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, gErr
 	}
 	success, arcs := g.convertArcs(vid, arcsGK)
-	g.opts.Graph.SetVertex(vid, vd, arcs)
+	res := g.opts.Graph.SetVertex(vid, vd, arcs)
+	if res == VertexAdded {
+		// Vertex was added. Let's see if there are any pre-existing inbound arcs to it.
+		// Reprocess the vertices that have arcs pointing at the newly added vertex.
+		// Those arcs have "vertex does not exist" attributes set, which we need to clear.
+		g.reprocessInboundFor(vid)
+	}
 	return success, nil
+}
+
+func (g *WatchGraph) deleteVertex(vid VertexID) {
+	deleted := g.opts.Graph.DeleteVertex(vid)
+	if !deleted {
+		return
+	}
+	// Reprocess the vertices that have arcs pointing at the deleted vertex.
+	// Those arcs should have "vertex does not exist" attributes set.
+	g.reprocessInboundFor(vid)
+}
+
+func (g *WatchGraph) reprocessInboundFor(vid VertexID) {
+	for arc := range g.opts.Graph.InboundArcsFor(vid) {
+		// There may be more than one inbound arc from a to b because they can be of different types.
+		// This means a single vertex may be added to the workqueue more than once.
+		// This is ok because:
+		// - It is quite unlikely.
+		// - Workqueue will deduplicate equal work items.
+		// - Duplicate processing will do no harm.
+		// So, rather than doing deduplication here, we just rely on workqueue for simplicity.
+		g.workqueue.Add(VertexID{
+			GVR:       arc.To.GVR,
+			Namespace: arc.To.Namespace,
+			Name:      arc.To.Name,
+		})
+	}
 }
 
 func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, arcSetWithData[VertexID, ArcType, ArcAttrs]) {

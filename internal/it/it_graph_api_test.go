@@ -16,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"google.golang.org/protobuf/encoding/protojson"
 	corev1 "k8s.io/api/core/v1"
+	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -104,6 +105,8 @@ func (s *integrationSuite) TestGraphAPI() {
 	})
 
 	cmaps := s.k8s.CoreV1().ConfigMaps(s.ns)
+	rbacRoles := s.k8s.RbacV1().Roles(s.ns)
+	rbacRoleBindings := s.k8s.RbacV1().RoleBindings(s.ns)
 	s.Run("create,delete,owner references,whole object,namespace by label", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
 			Queries: []*rpc.Query{
@@ -137,7 +140,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				Labels: map[string]string{
 					"ls": "test1",
 				},
-				OwnerReferences: []metav1.OwnerReference{
+				OwnerReferences: []metav1.OwnerReference{ // this owner reference is ignored since we are not watching namespaces.
 					{
 						APIVersion: "v1",
 						Kind:       "Namespace",
@@ -151,7 +154,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		cm1Obj, err := cmaps.Create(s.ctx, cm1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 
-		cm1Unstr := s.toUnstructured(cm1)
+		cm1Unstr := s.toUnstructured(cm1, cm1Obj)
 		cm1Vx := vertex{
 			Group:     "",
 			Version:   "v1",
@@ -174,7 +177,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				Labels: map[string]string{
 					"ls": "test1",
 				},
-				OwnerReferences: []metav1.OwnerReference{
+				OwnerReferences: []metav1.OwnerReference{ // valid owner reference
 					{
 						APIVersion: "v1",
 						Kind:       "ConfigMap",
@@ -186,7 +189,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		}
 		cm2Obj, err := cmaps.Create(s.ctx, cm2, metav1.CreateOptions{})
 		s.Require().NoError(err)
-		cm2Unstr := s.toUnstructured(cm2)
+		cm2Unstr := s.toUnstructured(cm2, cm2Obj)
 		cm2Vx := vertex{
 			Group:     "",
 			Version:   "v1",
@@ -208,6 +211,92 @@ func (s *integrationSuite) TestGraphAPI() {
 		expectedG.DeleteVertex(cm1Vx)
 		err = cmaps.Delete(s.ctx, cm1Obj.Name, metav1.DeleteOptions{})
 		s.Require().NoError(err)
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+	})
+	s.Run("owner references", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{ // Want configmaps with a certain label, nothing else
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "group == 'rbac.authorization.k8s.io' && version == 'v1' && resource in ['roles', 'rolebindings']",
+						},
+					},
+				},
+			},
+			Namespaces: &rpc.Namespaces{
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
+			},
+		})
+		defer gw.Close()
+		expectedG := newObjectGraph()
+
+		r1 := &rbacv1.Role{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       "Role",
+				APIVersion: "rbac.authorization.k8s.io/v1",
+			},
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "role1",
+				Namespace: s.ns,
+			},
+		}
+		rb1 := &rbacv1.RoleBinding{
+			TypeMeta: metav1.TypeMeta{
+				Kind:       "RoleBinding",
+				APIVersion: "rbac.authorization.k8s.io/v1",
+			},
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "rb1",
+				Namespace: s.ns,
+			},
+			RoleRef: rbacv1.RoleRef{
+				APIGroup: "rbac.authorization.k8s.io",
+				Kind:     "Role",
+				Name:     r1.Name,
+			},
+		}
+		// 1. Create a RoleBinding that refs a Role that does not exist.
+		rb1obj, err := rbacRoleBindings.Create(s.ctx, rb1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+		rb1Unstr := s.toUnstructured(rb1, rb1obj)
+		rb1Vx := vertex{
+			Group:     "rbac.authorization.k8s.io",
+			Version:   "v1",
+			Resource:  "rolebindings",
+			Namespace: rb1obj.Namespace,
+			Name:      rb1obj.Name,
+		}
+		r1Vx := vertex{
+			Group:     "rbac.authorization.k8s.io",
+			Version:   "v1",
+			Resource:  "roles",
+			Namespace: r1.Namespace,
+			Name:      r1.Name,
+		}
+		expectedG.SetVertex(rb1Vx, rb1Unstr, nil)
+		expectedG.SetArc(rb1Vx, r1Vx, "r", arcAttrs{
+			"e": true,
+		})
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+
+		// 2. Create the Role that is referenced by the RoleBinding.
+		r1obj, err := rbacRoles.Create(s.ctx, r1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+		r1Unstr := s.toUnstructured(r1, r1obj)
+		expectedG.SetArc(rb1Vx, r1Vx, "r", nil)
+		expectedG.SetVertex(r1Vx, r1Unstr, nil)
+
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+
+		// 3. Delete the Role again.
+		err = rbacRoles.Delete(s.ctx, r1.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+
+		expectedG.DeleteVertex(r1Vx)
+		expectedG.SetArc(rb1Vx, r1Vx, "r", arcAttrs{
+			"e": true,
+		})
 		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 	})
 
@@ -281,15 +370,15 @@ func (s *integrationSuite) newGraphWatcher(kas *kasHolder, req *rpc.WatchGraphWe
 	}
 }
 
-func (s *integrationSuite) toUnstructured(o runtime.Object) map[string]any {
+func (s *integrationSuite) toUnstructured(src, o runtime.Object) map[string]any {
 	ou, err := runtime.DefaultUnstructuredConverter.ToUnstructured(o)
 	s.Require().NoError(err)
 
-	ct, ok, err := unstructured.NestedFieldNoCopy(ou, "metadata", "creationTimestamp")
-	s.Require().NoError(err)
-	if ok && ct == nil { // remote metadata.creationTimestamp if it is `nil`.
-		unstructured.RemoveNestedField(ou, "metadata", "creationTimestamp")
-	}
+	// Copy GVK
+	u := unstructured.Unstructured{Object: ou}
+	gvk := src.GetObjectKind().GroupVersionKind()
+	u.SetKind(gvk.Kind)
+	u.SetAPIVersion(gvk.GroupVersion().String())
 
 	return ou
 }
@@ -354,7 +443,6 @@ func (w *graphWatcher) applyAction(a jsonWatchGraphAction) {
 	case a.SetVertex != nil:
 		sv := a.SetVertex
 		w.t.Log("SetVertex", sv.Vertex)
-		removeVolatileMetadata(sv.Object)
 		w.graph.SetVertex(sv.Vertex, sv.Object, sv.JSONPath)
 	case a.SetArc != nil:
 		sa := a.SetArc
@@ -414,6 +502,9 @@ type jsonDeleteVertex struct {
 
 type arcType string
 
+// arcAttrs is the arc's attributes.
+// We use a map rather than a struct to make sure we catch all fields that are emitted by the server.
+// That way the tests will catch any changes in the server behavior.
 type arcAttrs map[string]any
 
 type Arc struct {
@@ -465,9 +556,6 @@ func (g *objectGraph) SetArc(source, destination vertex, arcType arcType, attrib
 	if _, ok := g.ID2vertex[source]; !ok {
 		panic(fmt.Sprintf("source vertex %s not found in graph", source))
 	}
-	if _, ok := g.ID2vertex[destination]; !ok {
-		panic(fmt.Sprintf("destination vertex %s not found in graph", destination))
-	}
 	arcSet := g.ID2arcSet[source]
 	if arcSet == nil {
 		arcSet = make(map[arcToVertex]arcAttrs)
@@ -509,16 +597,4 @@ func (g *objectGraph) DeleteArc(source, destination vertex, arcType arcType) {
 	if len(arcSet) == 0 {
 		delete(g.ID2arcSet, source)
 	}
-}
-
-// nil-safe
-func removeVolatileMetadata(obj map[string]any) {
-	md, ok := obj["metadata"].(map[string]any)
-	if !ok {
-		return
-	}
-	delete(md, "creationTimestamp")
-	delete(md, "managedFields")
-	delete(md, "resourceVersion")
-	delete(md, "uid")
 }

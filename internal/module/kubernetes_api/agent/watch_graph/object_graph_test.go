@@ -38,20 +38,20 @@ func TestObjectGraph_SetVertex_NoArcs(t *testing.T) {
 
 	res := g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexAdded, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
 
 	res = g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
 
 	res = g.SetVertex(vid1, vd2, nil)
 	assert.Equal(t, VertexUpdated, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
 }
 
 func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -63,20 +63,23 @@ func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 
 	res = g.SetVertex(vid1, vd1, nil) // remove arcs
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Empty(t, g.InboundArcsFor(vid2))
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // old vertex, new arcs
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 }
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -87,21 +90,19 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad2}) // old vertex, old arc with new data
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 }
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-	arcTo3 := ArcToID[vid, at]{
-		To:      vid3,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
+	arcTo3 := arc2id(vid3, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -113,25 +114,21 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo3: ad2}) // old vertex, new arc instead of old arc
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Empty(t, g.InboundArcsFor(vid2))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid3))
 }
 
 func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-	arcTo3 := ArcToID[vid, at]{
-		To:      vid3,
-		ArcType: at1,
-	}
-	arcTo4 := ArcToID[vid, at]{
-		To:      vid4,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
+	arcTo3 := arc2id(vid3, at1)
+	arcTo4 := arc2id(vid4, at1)
 
 	// Iteration order is not deterministic so define partial orderings
 	sv := o.EXPECT().OnSetVertex(vid1, vd1)
@@ -157,18 +154,21 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1, arcTo3: ad2}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid3))
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo4: ad2, arcTo3: ad2}) // old vertex, new arc instead of old arc
 	assert.Equal(t, VertexNoop, res)
+	assert.Empty(t, g.InboundArcsFor(vid1))
+	assert.Empty(t, g.InboundArcsFor(vid2))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid3))
+	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid4))
 }
 
 func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
-
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -185,10 +185,7 @@ func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 
 func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
-	arcTo2 := ArcToID[vid, at]{
-		To:      vid2,
-		ArcType: at1,
-	}
+	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
 		o.EXPECT().OnSetVertex(vid1, vd1),
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
@@ -203,8 +200,8 @@ func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
 
-	g.DeleteVertex(vid1)
-	g.DeleteVertex(vid1) // was already removed, but check that this e.g. does not panic or call the observer again.
+	assert.True(t, g.DeleteVertex(vid1))
+	assert.False(t, g.DeleteVertex(vid1)) // was already removed, but check that this e.g. does not panic or call the observer again.
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
@@ -221,8 +218,8 @@ func TestObjectGraph_DeleteVertex_NoArcs(t *testing.T) {
 	res := g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexAdded, res)
 
-	g.DeleteVertex(vid1)
-	g.DeleteVertex(vid1) // was already removed, but check that this e.g. does not panic or call the observer again.
+	assert.True(t, g.DeleteVertex(vid1))
+	assert.False(t, g.DeleteVertex(vid1)) // was already removed, but check that this e.g. does not panic or call the observer again.
 
 	res = g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexAdded, res)
@@ -231,7 +228,7 @@ func TestObjectGraph_DeleteVertex_NoArcs(t *testing.T) {
 func TestObjectGraph_DeleteVertex_NoVertex(t *testing.T) {
 	g, _ := setup(t)
 
-	g.DeleteVertex(vid1)
+	assert.False(t, g.DeleteVertex(vid1))
 }
 
 func setup(t *testing.T) (*ObjectGraph[vid, at, vd, ad], *MockObjectGraphObserver[vid, at, vd, ad]) {
@@ -248,4 +245,18 @@ func setup(t *testing.T) (*ObjectGraph[vid, at, vd, ad], *MockObjectGraphObserve
 		Observer: o,
 	})
 	return g, o
+}
+
+func arc2id(vertexID vid, arcType at) ArcToID[vid, at] { //nolint:unparam
+	return ArcToID[vid, at]{To: vertexID, ArcType: arcType}
+}
+
+func newArcSet(arcs ...ArcToID[vid, at]) ArcSet[vid, at] {
+	res := ArcSet[vid, at]{}
+
+	for _, a := range arcs {
+		res[a] = struct{}{}
+	}
+
+	return res
 }
