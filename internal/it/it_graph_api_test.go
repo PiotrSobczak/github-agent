@@ -256,6 +256,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				Name:     r1.Name,
 			},
 		}
+		// 1. Create a RoleBinding that refs a Role that does not exist.
 		rb1obj, err := rbacRoleBindings.Create(s.ctx, rb1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 		rb1Unstr := s.toUnstructured(rb1, rb1obj)
@@ -279,12 +280,23 @@ func (s *integrationSuite) TestGraphAPI() {
 		})
 		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 
+		// 2. Create the Role that is referenced by the RoleBinding.
 		r1obj, err := rbacRoles.Create(s.ctx, r1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 		r1Unstr := s.toUnstructured(r1, r1obj)
 		expectedG.SetArc(rb1Vx, r1Vx, "r", nil)
 		expectedG.SetVertex(r1Vx, r1Unstr, nil)
 
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+
+		// 3. Delete the Role again.
+		err = rbacRoles.Delete(s.ctx, r1.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+
+		expectedG.DeleteVertex(r1Vx)
+		expectedG.SetArc(rb1Vx, r1Vx, "r", arcAttrs{
+			"e": true,
+		})
 		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 	})
 

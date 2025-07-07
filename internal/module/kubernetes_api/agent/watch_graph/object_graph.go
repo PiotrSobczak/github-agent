@@ -132,11 +132,11 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 
 // DeleteVertex deletes the vertex with the specified VID.
 // All outbound arcs are also deleted.
-func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
+func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) bool {
 	// 0. Check if vertex exists
 	if _, ok := g.id2data[vid]; !ok {
 		// Does not exist, exit early
-		return
+		return false
 	}
 
 	// 1. Delete arcs first to avoid disconnected arcs
@@ -151,6 +151,8 @@ func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) {
 	// 2. Delete vertex
 	delete(g.id2data, vid)
 	g.opts.Observer.OnDeleteVertex(vid)
+
+	return true
 }
 
 // InboundArcsFor returns the set of arcs that have vid as their destination.

@@ -200,8 +200,8 @@ func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
 
-	g.DeleteVertex(vid1)
-	g.DeleteVertex(vid1) // was already removed, but check that this e.g. does not panic or call the observer again.
+	assert.True(t, g.DeleteVertex(vid1))
+	assert.False(t, g.DeleteVertex(vid1)) // was already removed, but check that this e.g. does not panic or call the observer again.
 
 	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
@@ -218,8 +218,8 @@ func TestObjectGraph_DeleteVertex_NoArcs(t *testing.T) {
 	res := g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexAdded, res)
 
-	g.DeleteVertex(vid1)
-	g.DeleteVertex(vid1) // was already removed, but check that this e.g. does not panic or call the observer again.
+	assert.True(t, g.DeleteVertex(vid1))
+	assert.False(t, g.DeleteVertex(vid1)) // was already removed, but check that this e.g. does not panic or call the observer again.
 
 	res = g.SetVertex(vid1, vd1, nil)
 	assert.Equal(t, VertexAdded, res)
@@ -228,7 +228,7 @@ func TestObjectGraph_DeleteVertex_NoArcs(t *testing.T) {
 func TestObjectGraph_DeleteVertex_NoVertex(t *testing.T) {
 	g, _ := setup(t)
 
-	g.DeleteVertex(vid1)
+	assert.False(t, g.DeleteVertex(vid1))
 }
 
 func setup(t *testing.T) (*ObjectGraph[vid, at, vd, ad], *MockObjectGraphObserver[vid, at, vd, ad]) {
