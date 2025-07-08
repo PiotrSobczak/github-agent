@@ -34,7 +34,7 @@ func TestRegister(t *testing.T) {
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(testhelpers.AgentkInfoObj(), nil)
 	mockAgentTracker.EXPECT().
-		RegisterExpiring(gomock.Any(), gomock.Any()).
+		RegisterAgentkExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentkInfo) error {
 			assert.Equal(t, testhelpers.AgentkKey1.ID, connectedAgentInfo.AgentId)
 			assert.Equal(t, testhelpers.ProjectID, connectedAgentInfo.ProjectId)
@@ -84,7 +84,7 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 		AgentInfo(gomock.Any(), gomock.Any()).
 		Return(testhelpers.AgentkInfoObj(), nil)
 	mockAgentTracker.EXPECT().
-		RegisterExpiring(gomock.Any(), gomock.Any()).
+		RegisterAgentkExpiring(gomock.Any(), gomock.Any()).
 		Return(expectedErr)
 	mockRPCAPI.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), expectedErr, fieldz.AgentKey(testhelpers.AgentkKey1))

@@ -51,6 +51,17 @@ message ConnectedAgentwInfo {
   int64 agent_id = 4 [json_name = "agent_id"];
 }
 
+// DisconnectAgentwInfo contains information about an agentw that disconnected.
+message DisconnectAgentwInfo {
+  // Information about the agent sent by the agent.
+  entity.AgentwMeta agent_meta = 1 [json_name = "agent_meta"];
+  // Uniquely identifies a particular agentw->kas connection.
+  // Randomly generated when an agent connects.
+  int64 connection_id = 2 [json_name = "connection_id"];
+  // GitLab-wide unique id of the agent.
+  int64 agent_id = 3 [json_name = "agent_id"];
+}
+
 message AgentPodInfo {
   int64 agent_id = 1 [json_name = "agent_id"];
   int64 pod_id = 2 [json_name = "pod_id"];

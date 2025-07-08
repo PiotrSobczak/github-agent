@@ -68,7 +68,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 		}
 
 		// Register agent
-		err = s.agentRegisterer.RegisterExpiring(ctx, connectedAgentInfo)
+		err = s.agentRegisterer.RegisterAgentkExpiring(ctx, connectedAgentInfo)
 		if err != nil {
 			rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentKey(agentInfo.Key))
 			return nil, status.Error(codes.Unavailable, "failed to register agent")
@@ -117,7 +117,7 @@ func (s *server) Unregister(ctx context.Context, req *rpc.UnregisterRequest) (*r
 		}
 
 		// Unregister agent
-		err = s.agentRegisterer.Unregister(ctx, disconnectAgentInfo)
+		err = s.agentRegisterer.UnregisterAgentk(ctx, disconnectAgentInfo)
 		if err != nil {
 			rpcAPI.HandleProcessingError(log, "Failed to unregister agent", err, fieldz.AgentKey(agentInfo.Key))
 			return nil, status.Error(codes.Unavailable, "failed to unregister agent")
