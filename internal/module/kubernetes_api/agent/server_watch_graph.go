@@ -2,8 +2,11 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
+	"reflect"
 	"runtime"
 
 	"github.com/google/cel-go/cel"
@@ -96,19 +99,54 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		return nil, status.Errorf(codes.Unavailable, "NewDiscoveryClientForConfig(): %v", err)
 	}
 
-	c := watchGraphConstructor{
-		log:         log,
-		queries:     queries,
-		namespaces:  ns,
-		roots:       req.Roots,
-		rpcAPI:      rpcAPI,
-		discoClient: discoClient,
-		client:      client,
-		onAction:    onAction,
-		onWarn:      onWarn,
+	toJSON := func(v any) ([]byte, bool) {
+		data, errMarshal := json.Marshal(v)
+		if errMarshal != nil {
+			rpcAPI.HandleProcessingError(log, "JSON marshal error", errMarshal)
+			onWarn(&rpc.Warning{
+				Type:    watch_graph.InternalErrorWarnType,
+				Message: fmt.Sprintf("JSON marshal error: %v", errMarshal),
+			})
+			return nil, false
+		}
+		return data, true
 	}
-
-	return c.New(), nil
+	o := &watchGraphActionEmittingObserver{
+		log:      log,
+		rpcAPI:   rpcAPI,
+		onAction: onAction,
+		toJSON:   toJSON,
+	}
+	wg := watch_graph.New(watch_graph.Opts{
+		Log:         log,
+		Queries:     queries,
+		Namespaces:  ns,
+		Roots:       req.Roots,
+		DiscoClient: discoClient,
+		Client:      client,
+		OnWarning: func(w watch_graph.Warning) {
+			var attrs []byte
+			if !w.Attributes.IsZero() {
+				attrs, _ = toJSON(w.Attributes) // continue on error anyway
+			}
+			rpcAPI.HandleProcessingError(log, "Graph API warning", errors.New(w.Message), attributes(attrs))
+			onWarn(&rpc.Warning{
+				Type:       w.Type,
+				Message:    w.Message,
+				Attributes: attrs,
+			})
+		},
+		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
+			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
+				return reflect.DeepEqual(a.Object, b.Object) && reflect.DeepEqual(a.JSONPath, b.JSONPath)
+			},
+			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
+				return a == b
+			},
+			Observer: o,
+		}),
+	})
+	return wg, nil
 }
 
 // watchGraphConstructRESTConfig returns gRPC-status-compatible error.
