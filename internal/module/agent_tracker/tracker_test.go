@@ -304,7 +304,42 @@ func TestGetConnectedAgentsCount_LenError(t *testing.T) {
 	assert.Zero(t, size)
 }
 
-func TestRedisTracker_Unregister(t *testing.T) {
+func TestRedisTracker_RegisterAgentkExpiring(t *testing.T) {
+	// GIVEN
+	r, connectedAgents, agentkConnectionsByID, agentVersions, _, connectionsByAgentVersion, _, agentkInfo, _ := setupTracker(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
+	// EXPECTS
+	connectedAgents.EXPECT().SetEX(gomock.Any(), connectedAgentsKey, agentkInfo.AgentId, gomock.Any(), gomock.Any())
+	agentkConnectionsByID.EXPECT().SetEX(gomock.Any(), agentkInfo.AgentId, agentkInfo.ConnectionId, gomock.Any(), gomock.Any())
+	connectionsByAgentVersion.EXPECT().SetEX(gomock.Any(), agentkInfo.AgentMeta.Version, agentkInfo.ConnectionId, gomock.Any(), gomock.Any())
+	agentVersions.EXPECT().SetEX(gomock.Any(), agentVersionKey, agentkInfo.AgentMeta.Version, gomock.Any(), gomock.Any())
+
+	// WHEN
+	err := r.RegisterAgentkExpiring(ctx, agentkInfo)
+
+	// THEN
+	require.NoError(t, err)
+}
+
+func TestRedisTracker_RegisterAgentwExpiring(t *testing.T) {
+	// GIVEN
+	r, _, _, _, agentwConnectionsByID, _, _, _, agentwInfo := setupTracker(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
+	// EXPECTS
+	agentwConnectionsByID.EXPECT().SetEX(gomock.Any(), agentwInfo.AgentId, agentwInfo.ConnectionId, gomock.Any(), gomock.Any())
+
+	// WHEN
+	err := r.RegisterAgentwExpiring(ctx, agentwInfo)
+
+	// THEN
+	require.NoError(t, err)
+}
+
+func TestRedisTracker_UnregisterAgentk(t *testing.T) {
 	// GIVEN
 	r, connectedAgents, connectionsByAgentID, agentVersions, _, connectionsByAgentVersion, _, _, _ := setupTracker(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
@@ -328,7 +363,33 @@ func TestRedisTracker_Unregister(t *testing.T) {
 	connectionsByAgentVersion.EXPECT().DelEX(gomock.Any(), testAgentVersion, testConnectionID)
 
 	// WHEN
-	err := r.Unregister(ctx, agentkInfo)
+	err := r.UnregisterAgentk(ctx, agentkInfo)
+
+	// THEN
+	require.NoError(t, err)
+}
+
+func TestRedisTracker_UnregisterAgentw(t *testing.T) {
+	// GIVEN
+	r, _, _, _, agentwConnectionsByID, _, _, _, _ := setupTracker(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+
+	testAgentVersion := "any"
+	testConnectionID := int64(123456789)
+	agentwInfo := &DisconnectAgentwInfo{
+		AgentMeta: &entity.AgentwMeta{
+			Version: testAgentVersion,
+		},
+		ConnectionId: testConnectionID,
+		AgentId:      testhelpers.AgentwKey1.ID,
+	}
+
+	// EXPECTS
+	agentwConnectionsByID.EXPECT().DelEX(gomock.Any(), testhelpers.AgentwKey1.ID, testConnectionID)
+
+	// WHEN
+	err := r.UnregisterAgentw(ctx, agentwInfo)
 
 	// THEN
 	require.NoError(t, err)

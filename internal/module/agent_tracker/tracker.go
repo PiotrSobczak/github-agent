@@ -34,13 +34,20 @@ const (
 )
 
 type ExpiringRegisterer interface {
-	// RegisterExpiring registers connection with the tracker.
+	// RegisterAgentkExpiring registers agentk connection with the tracker.
 	// Registration will expire if not refreshed using this method.
-	RegisterExpiring(ctx context.Context, info *ConnectedAgentkInfo) error
-	// Unregister unregisters connection with the tracker.
-	// This may be called to intentionally unregister the agent,
+	RegisterAgentkExpiring(ctx context.Context, info *ConnectedAgentkInfo) error
+	// RegisterAgentwExpiring registers agentw connection with the tracker.
+	// Registration will expire if not refreshed using this method.
+	RegisterAgentwExpiring(ctx context.Context, info *ConnectedAgentwInfo) error
+	// UnregisterAgentk unregisters agentk connection with the tracker.
+	// This may be called to intentionally unregister the agentk,
 	// even though it may eventually expire.
-	Unregister(ctx context.Context, info *DisconnectAgentkInfo) error
+	UnregisterAgentk(ctx context.Context, info *DisconnectAgentkInfo) error
+	// UnregisterAgentw unregisters agentw connection with the tracker.
+	// This may be called to intentionally unregister the agentw,
+	// even though it may eventually expire.
+	UnregisterAgentw(ctx context.Context, info *DisconnectAgentwInfo) error
 }
 
 type Querier interface {
@@ -130,7 +137,7 @@ func (t *RedisTracker) Run(ctx context.Context) error {
 	}
 }
 
-func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgentkInfo) error {
+func (t *RedisTracker) RegisterAgentkExpiring(ctx context.Context, info *ConnectedAgentkInfo) error {
 	err := t.validator.Validate(info)
 	if err != nil {
 		// This should never happen
@@ -167,7 +174,23 @@ func (t *RedisTracker) RegisterExpiring(ctx context.Context, info *ConnectedAgen
 	return wg.Wait()
 }
 
-func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInfo) error {
+func (t *RedisTracker) RegisterAgentwExpiring(ctx context.Context, info *ConnectedAgentwInfo) error {
+	err := t.validator.Validate(info)
+	if err != nil {
+		// This should never happen
+		return fmt.Errorf("invalid ConnectedAgentwInfo: %w", err)
+	}
+	infoBytes, err := proto.Marshal(info)
+	if err != nil {
+		// This should never happen
+		return fmt.Errorf("proto.Marshal: %w", err)
+	}
+	exp := time.Now().Add(t.ttl)
+
+	return t.agentwConnectionsByID.SetEX(ctx, info.AgentId, info.ConnectionId, infoBytes, exp)
+}
+
+func (t *RedisTracker) UnregisterAgentk(ctx context.Context, info *DisconnectAgentkInfo) error {
 	var wg errgroup.Group
 	wg.Go(func() error {
 		return t.agentkConnectionsByID.DelEX(ctx, info.AgentId, info.ConnectionId)
@@ -182,6 +205,10 @@ func (t *RedisTracker) Unregister(ctx context.Context, info *DisconnectAgentkInf
 		return t.agentVersions.DelEX(ctx, agentVersionKey, info.AgentMeta.Version)
 	})
 	return wg.Wait()
+}
+
+func (t *RedisTracker) UnregisterAgentw(ctx context.Context, info *DisconnectAgentwInfo) error {
+	return t.agentwConnectionsByID.DelEX(ctx, info.AgentId, info.ConnectionId)
 }
 
 func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo] {

@@ -196,40 +196,78 @@ func (c *MockTrackerGetConnectedAgentsCountCall) DoAndReturn(f func(context.Cont
 	return c
 }
 
-// RegisterExpiring mocks base method.
-func (m *MockTracker) RegisterExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentkInfo) error {
+// RegisterAgentkExpiring mocks base method.
+func (m *MockTracker) RegisterAgentkExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentkInfo) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RegisterExpiring", ctx, info)
+	ret := m.ctrl.Call(m, "RegisterAgentkExpiring", ctx, info)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// RegisterExpiring indicates an expected call of RegisterExpiring.
-func (mr *MockTrackerMockRecorder) RegisterExpiring(ctx, info any) *MockTrackerRegisterExpiringCall {
+// RegisterAgentkExpiring indicates an expected call of RegisterAgentkExpiring.
+func (mr *MockTrackerMockRecorder) RegisterAgentkExpiring(ctx, info any) *MockTrackerRegisterAgentkExpiringCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterExpiring", reflect.TypeOf((*MockTracker)(nil).RegisterExpiring), ctx, info)
-	return &MockTrackerRegisterExpiringCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterAgentkExpiring", reflect.TypeOf((*MockTracker)(nil).RegisterAgentkExpiring), ctx, info)
+	return &MockTrackerRegisterAgentkExpiringCall{Call: call}
 }
 
-// MockTrackerRegisterExpiringCall wrap *gomock.Call
-type MockTrackerRegisterExpiringCall struct {
+// MockTrackerRegisterAgentkExpiringCall wrap *gomock.Call
+type MockTrackerRegisterAgentkExpiringCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockTrackerRegisterExpiringCall) Return(arg0 error) *MockTrackerRegisterExpiringCall {
+func (c *MockTrackerRegisterAgentkExpiringCall) Return(arg0 error) *MockTrackerRegisterAgentkExpiringCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerRegisterExpiringCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterExpiringCall {
+func (c *MockTrackerRegisterAgentkExpiringCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterAgentkExpiringCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerRegisterExpiringCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterExpiringCall {
+func (c *MockTrackerRegisterAgentkExpiringCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentkInfo) error) *MockTrackerRegisterAgentkExpiringCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// RegisterAgentwExpiring mocks base method.
+func (m *MockTracker) RegisterAgentwExpiring(ctx context.Context, info *agent_tracker.ConnectedAgentwInfo) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RegisterAgentwExpiring", ctx, info)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RegisterAgentwExpiring indicates an expected call of RegisterAgentwExpiring.
+func (mr *MockTrackerMockRecorder) RegisterAgentwExpiring(ctx, info any) *MockTrackerRegisterAgentwExpiringCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RegisterAgentwExpiring", reflect.TypeOf((*MockTracker)(nil).RegisterAgentwExpiring), ctx, info)
+	return &MockTrackerRegisterAgentwExpiringCall{Call: call}
+}
+
+// MockTrackerRegisterAgentwExpiringCall wrap *gomock.Call
+type MockTrackerRegisterAgentwExpiringCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerRegisterAgentwExpiringCall) Return(arg0 error) *MockTrackerRegisterAgentwExpiringCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerRegisterAgentwExpiringCall) Do(f func(context.Context, *agent_tracker.ConnectedAgentwInfo) error) *MockTrackerRegisterAgentwExpiringCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerRegisterAgentwExpiringCall) DoAndReturn(f func(context.Context, *agent_tracker.ConnectedAgentwInfo) error) *MockTrackerRegisterAgentwExpiringCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
@@ -272,40 +310,78 @@ func (c *MockTrackerRunCall) DoAndReturn(f func(context.Context) error) *MockTra
 	return c
 }
 
-// Unregister mocks base method.
-func (m *MockTracker) Unregister(ctx context.Context, info *agent_tracker.DisconnectAgentkInfo) error {
+// UnregisterAgentk mocks base method.
+func (m *MockTracker) UnregisterAgentk(ctx context.Context, info *agent_tracker.DisconnectAgentkInfo) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Unregister", ctx, info)
+	ret := m.ctrl.Call(m, "UnregisterAgentk", ctx, info)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// Unregister indicates an expected call of Unregister.
-func (mr *MockTrackerMockRecorder) Unregister(ctx, info any) *MockTrackerUnregisterCall {
+// UnregisterAgentk indicates an expected call of UnregisterAgentk.
+func (mr *MockTrackerMockRecorder) UnregisterAgentk(ctx, info any) *MockTrackerUnregisterAgentkCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Unregister", reflect.TypeOf((*MockTracker)(nil).Unregister), ctx, info)
-	return &MockTrackerUnregisterCall{Call: call}
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnregisterAgentk", reflect.TypeOf((*MockTracker)(nil).UnregisterAgentk), ctx, info)
+	return &MockTrackerUnregisterAgentkCall{Call: call}
 }
 
-// MockTrackerUnregisterCall wrap *gomock.Call
-type MockTrackerUnregisterCall struct {
+// MockTrackerUnregisterAgentkCall wrap *gomock.Call
+type MockTrackerUnregisterAgentkCall struct {
 	*gomock.Call
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockTrackerUnregisterCall) Return(arg0 error) *MockTrackerUnregisterCall {
+func (c *MockTrackerUnregisterAgentkCall) Return(arg0 error) *MockTrackerUnregisterAgentkCall {
 	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockTrackerUnregisterCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterCall {
+func (c *MockTrackerUnregisterAgentkCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterAgentkCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockTrackerUnregisterCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterCall {
+func (c *MockTrackerUnregisterAgentkCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentkInfo) error) *MockTrackerUnregisterAgentkCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// UnregisterAgentw mocks base method.
+func (m *MockTracker) UnregisterAgentw(ctx context.Context, info *agent_tracker.DisconnectAgentwInfo) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UnregisterAgentw", ctx, info)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UnregisterAgentw indicates an expected call of UnregisterAgentw.
+func (mr *MockTrackerMockRecorder) UnregisterAgentw(ctx, info any) *MockTrackerUnregisterAgentwCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnregisterAgentw", reflect.TypeOf((*MockTracker)(nil).UnregisterAgentw), ctx, info)
+	return &MockTrackerUnregisterAgentwCall{Call: call}
+}
+
+// MockTrackerUnregisterAgentwCall wrap *gomock.Call
+type MockTrackerUnregisterAgentwCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockTrackerUnregisterAgentwCall) Return(arg0 error) *MockTrackerUnregisterAgentwCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockTrackerUnregisterAgentwCall) Do(f func(context.Context, *agent_tracker.DisconnectAgentwInfo) error) *MockTrackerUnregisterAgentwCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockTrackerUnregisterAgentwCall) DoAndReturn(f func(context.Context, *agent_tracker.DisconnectAgentwInfo) error) *MockTrackerUnregisterAgentwCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
