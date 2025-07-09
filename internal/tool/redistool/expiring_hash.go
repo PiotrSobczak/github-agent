@@ -39,7 +39,7 @@ type ExpiringHash[K1 any, K2 any] interface {
 	// GCFor returns a function that iterates the hash for the given keys and deletes expired entries.
 	// GCFor is useful when executing GC for specific keys.
 	GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error)
-	DelEX(ctx context.Context, key K1, hashkKey K2) error
+	DelEX(ctx context.Context, key K1, hashKey K2) error
 }
 
 type RedisExpiringHash[K1 comparable, K2 comparable] struct {
