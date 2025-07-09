@@ -44,17 +44,17 @@ func (m *MockExpiringHash[K1, K2]) EXPECT() *MockExpiringHashMockRecorder[K1, K2
 }
 
 // DelEX mocks base method.
-func (m *MockExpiringHash[K1, K2]) DelEX(ctx context.Context, key K1, hashkKey K2) error {
+func (m *MockExpiringHash[K1, K2]) DelEX(ctx context.Context, key K1, hashKey K2) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DelEX", ctx, key, hashkKey)
+	ret := m.ctrl.Call(m, "DelEX", ctx, key, hashKey)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // DelEX indicates an expected call of DelEX.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) DelEX(ctx, key, hashkKey any) *MockExpiringHashDelEXCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) DelEX(ctx, key, hashKey any) *MockExpiringHashDelEXCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DelEX", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).DelEX), ctx, key, hashkKey)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DelEX", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).DelEX), ctx, key, hashKey)
 	return &MockExpiringHashDelEXCall[K1, K2]{Call: call}
 }
 
