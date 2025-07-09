@@ -12,7 +12,7 @@ require (
 	github.com/bufbuild/protoschema-plugins v0.5.0
 	github.com/coder/websocket v1.8.13
 	github.com/containerd/errdefs v1.0.0
-	github.com/docker/docker v28.3.1+incompatible
+	github.com/docker/docker v28.3.2+incompatible
 	github.com/fluxcd/notification-controller/api v1.6.0
 	github.com/fluxcd/pkg/apis/meta v1.13.0
 	github.com/fluxcd/source-controller/api v1.6.2
