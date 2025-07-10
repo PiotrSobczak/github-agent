@@ -138,7 +138,7 @@ type VertexID struct {
 
 type VertexData struct {
 	Object   map[string]any
-	JSONPath []any
+	JSONPath *jsonpath.JSONPath // nil if no JSON Path processing is necessary
 }
 
 type ArcAttrs struct {

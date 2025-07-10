@@ -19,14 +19,28 @@ type watchGraphActionEmittingObserver struct {
 func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
 	var objData, jsonPathData []byte
 	var ok bool
-	switch {
-	case len(vd.Object) > 0:
+	if vd.JSONPath == nil { // whole object
 		objData, ok = o.toJSON(vid, vd.Object)
 		if !ok {
 			return
 		}
-	case len(vd.JSONPath) > 0:
-		jsonPathData, ok = o.toJSON(vid, vd.JSONPath)
+	} else { // use JSON path
+		results, err := vd.JSONPath.FindResults(vd.Object)
+		if err != nil {
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+				fmt.Sprintf("JSON path: %v", err)))
+			return
+		}
+		if len(results) != 1 {
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+				fmt.Sprintf("Expected exactly one result from JSON path, got %d", len(results))))
+			return
+		}
+		res := make([]any, 0, len(results[0]))
+		for _, result := range results[0] {
+			res = append(res, result.Interface())
+		}
+		jsonPathData, ok = o.toJSON(vid, res)
 		if !ok {
 			return
 		}

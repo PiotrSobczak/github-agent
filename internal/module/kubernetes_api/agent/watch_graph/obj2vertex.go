@@ -84,16 +84,19 @@ type wgObject2vertex struct {
 }
 
 func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcSetWithData[vertexGKID, ArcType, ArcAttrs], []Warning, *Error) {
+	// 1. Must set ns and name first since they are used to construct warnings
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
-	vd, err := vx.object2vertexData(obj)
+
+	// 2. Collect arcs
+	err := vx.collectArcs(obj)
 	if err != nil {
 		return VertexData{}, nil, vx.warnings, err
 	}
-	err = vx.collectArcs(obj)
-	if err != nil {
-		return VertexData{}, nil, vx.warnings, err
-	}
+
+	// 3. Collect vertex data
+	vd := vx.object2vertexData(obj)
+
 	return vd, vx.arcSet, vx.warnings, nil
 }
 

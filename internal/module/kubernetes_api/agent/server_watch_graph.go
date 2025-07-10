@@ -137,7 +137,7 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		OnWarning:   onWarning,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
-				return reflect.DeepEqual(a.Object, b.Object) && reflect.DeepEqual(a.JSONPath, b.JSONPath)
+				return reflect.DeepEqual(a.Object, b.Object)
 			},
 			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
 				return a == b
