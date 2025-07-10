@@ -59,9 +59,9 @@ func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
-	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
+	res := g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
@@ -71,7 +71,7 @@ func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Empty(t, g.InboundArcsFor(vid2))
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // old vertex, new arcs
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1}) // old vertex, new arcs
 	assert.Equal(t, VertexNoop, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
@@ -86,14 +86,14 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad2),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
-	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
+	res := g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad2}) // old vertex, old arc with new data
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad2}) // old vertex, old arc with new data
 	assert.Equal(t, VertexNoop, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
@@ -110,14 +110,14 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo3, ad2),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
-	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
+	res := g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo3: ad2}) // old vertex, new arc instead of old arc
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo3: ad2}) // old vertex, new arc instead of old arc
 	assert.Equal(t, VertexNoop, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Empty(t, g.InboundArcsFor(vid2))
@@ -150,15 +150,15 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo4, ad2),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
-	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1, arcTo3: ad2}) // new vertex + arcs
+	res := g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1, arcTo3: ad2}) // new vertex + arcs
 	assert.Equal(t, VertexAdded, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid2))
 	assert.Equal(t, newArcSet(arc2id(vid1, at1)), g.InboundArcsFor(vid3))
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo4: ad2, arcTo3: ad2}) // old vertex, new arc instead of old arc
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo4: ad2, arcTo3: ad2}) // old vertex, new arc instead of old arc
 	assert.Equal(t, VertexNoop, res)
 	assert.Empty(t, g.InboundArcsFor(vid1))
 	assert.Empty(t, g.InboundArcsFor(vid2))
@@ -174,12 +174,12 @@ func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
 	res := g.SetVertex(vid1, vd1, nil) // new vertex, no arcs
 	assert.Equal(t, VertexAdded, res)
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1}) // old vertex, set arcs
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1}) // old vertex, set arcs
 	assert.Equal(t, VertexNoop, res)
 }
 
@@ -195,15 +195,15 @@ func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
 	)
 
-	// Inline arcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
+	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
 
-	res := g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
+	res := g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
 
 	assert.True(t, g.DeleteVertex(vid1))
 	assert.False(t, g.DeleteVertex(vid1)) // was already removed, but check that this e.g. does not panic or call the observer again.
 
-	res = g.SetVertex(vid1, vd1, arcSetWithData[vid, at, ad]{arcTo2: ad1})
+	res = g.SetVertex(vid1, vd1, ArcSetWithData[vid, at, ad]{arcTo2: ad1})
 	assert.Equal(t, VertexAdded, res)
 }
 

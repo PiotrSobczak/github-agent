@@ -79,11 +79,11 @@ type wgObject2vertex struct {
 	// Fields below accumulate results for Get().
 	ns       string // empty or namespace of the object
 	name     string // name of the object
-	arcSet   arcSetWithData[vertexGKID, ArcType, ArcAttrs]
+	arcSet   ArcSetWithData[vertexGKID, ArcType, ArcAttrs]
 	warnings []Warning
 }
 
-func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, arcSetWithData[vertexGKID, ArcType, ArcAttrs], []Warning, *Error) {
+func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcSetWithData[vertexGKID, ArcType, ArcAttrs], []Warning, *Error) {
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
 	vd, err := vx.object2vertexData(obj)

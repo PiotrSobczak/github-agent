@@ -10,8 +10,8 @@ type ArcToID[VID, AT comparable] struct {
 	ArcType AT
 }
 
-// arcSetWithData is a set of arcs with data.
-type arcSetWithData[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
+// ArcSetWithData is a set of arcs with data.
+type ArcSetWithData[VID, AT comparable, AD any] map[ArcToID[VID, AT]]AD
 
 // ArcSet is a set of arcs.
 type ArcSet[VID, AT comparable] map[ArcToID[VID, AT]]struct{}
@@ -44,7 +44,7 @@ type ObjectGraph[VID, AT comparable, VD, AD any] struct {
 	opts ObjectGraphOpts[VID, AT, VD, AD]
 
 	id2data     map[VID]VD
-	id2outbound map[VID]arcSetWithData[VID, AT, AD]
+	id2outbound map[VID]ArcSetWithData[VID, AT, AD]
 	id2inbound  map[VID]ArcSet[VID, AT]
 }
 
@@ -52,7 +52,7 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 	return &ObjectGraph[VID, AT, VD, AD]{
 		opts:        opts,
 		id2data:     map[VID]VD{},
-		id2outbound: map[VID]arcSetWithData[VID, AT, AD]{},
+		id2outbound: map[VID]ArcSetWithData[VID, AT, AD]{},
 		id2inbound:  map[VID]ArcSet[VID, AT]{},
 	}
 }
@@ -62,7 +62,7 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 // - replaces all outbound arcs of that vertex with the provided arcs.
 // arcs may be nil.
 // NOTE: this function takes ownership of the arcs object. Do not use it after passing to this function.
-func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWithData[VID, AT, AD]) SetVertexResult {
+func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWithData[VID, AT, AD]) SetVertexResult {
 	res := VertexNoop
 	vOldData, isSet := g.id2data[vid]
 	if isSet { // vertex exists
@@ -104,7 +104,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs arcSetWith
 			} else {
 				// Arc does not exist, add
 				if arcSetForVertex == nil { // ensure not nil.
-					arcSetForVertex = arcSetWithData[VID, AT, AD]{}
+					arcSetForVertex = ArcSetWithData[VID, AT, AD]{}
 					g.id2outbound[vid] = arcSetForVertex
 				}
 				arcSetForVertex[aid] = aData
