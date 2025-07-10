@@ -1,19 +1,14 @@
 package agent
 
 import (
-	"log/slog"
-
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 )
 
 // inspector is just an alias to shorten the type name without introducing a new type (so that it matches the GraphInspector interface).
 type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.ArcAttrs]
 
 type watchGraphActionEmittingObserver struct {
-	log      *slog.Logger
-	rpcAPI   modshared.RPCAPI
 	onAction func(*rpc.Action)
 	toJSON   func(any) ([]byte, bool)
 }
