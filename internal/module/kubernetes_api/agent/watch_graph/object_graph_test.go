@@ -32,8 +32,8 @@ const (
 func TestObjectGraph_SetVertex_NoArcs(t *testing.T) {
 	g, o := setup(t)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetVertex(vid1, vd2),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd2),
 	)
 
 	res := g.SetVertex(vid1, vd1, nil)
@@ -53,10 +53,10 @@ func TestObjectGraph_SetVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
 	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
-		o.EXPECT().OnDeleteArc(vid1, arcTo2),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
+		o.EXPECT().OnDeleteArc(gomock.Any(), vid1, arcTo2),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -81,9 +81,9 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceDataOnly(t *testing.T) {
 	g, o := setup(t)
 	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad2),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad2),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -104,10 +104,10 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceAll(t *testing.T) {
 	arcTo2 := arc2id(vid2, at1)
 	arcTo3 := arc2id(vid3, at1)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
-		o.EXPECT().OnDeleteArc(vid1, arcTo2),
-		o.EXPECT().OnSetArc(vid1, arcTo3, ad2),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
+		o.EXPECT().OnDeleteArc(gomock.Any(), vid1, arcTo2),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo3, ad2),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -131,23 +131,23 @@ func TestObjectGraph_SetVertex_WithArcs_ReplaceSome(t *testing.T) {
 	arcTo4 := arc2id(vid4, at1)
 
 	// Iteration order is not deterministic so define partial orderings
-	sv := o.EXPECT().OnSetVertex(vid1, vd1)
-	sa2 := o.EXPECT().OnSetArc(vid1, arcTo2, ad1)
-	sa3 := o.EXPECT().OnSetArc(vid1, arcTo3, ad2)
+	sv := o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1)
+	sa2 := o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1)
+	sa3 := o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo3, ad2)
 
 	// set arcs after set vertex
 	gomock.InOrder(sv, sa2)
 	gomock.InOrder(sv, sa3)
 
 	// delete arc after set arcs
-	da := o.EXPECT().OnDeleteArc(vid1, arcTo2)
+	da := o.EXPECT().OnDeleteArc(gomock.Any(), vid1, arcTo2)
 	gomock.InOrder(sa2, da)
 	gomock.InOrder(sa3, da)
 
 	// set arc after delete arc
 	gomock.InOrder(
 		da,
-		o.EXPECT().OnSetArc(vid1, arcTo4, ad2),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo4, ad2),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -170,8 +170,8 @@ func TestObjectGraph_SetVertex_NoArcsThenSetArcs(t *testing.T) {
 	g, o := setup(t)
 	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -187,12 +187,12 @@ func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 	g, o := setup(t)
 	arcTo2 := arc2id(vid2, at1)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
-		o.EXPECT().OnDeleteArc(vid1, arcTo2),
-		o.EXPECT().OnDeleteVertex(vid1),
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnSetArc(vid1, arcTo2, ad1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
+		o.EXPECT().OnDeleteArc(gomock.Any(), vid1, arcTo2),
+		o.EXPECT().OnDeleteVertex(gomock.Any(), vid1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnSetArc(gomock.Any(), vid1, arcTo2, ad1),
 	)
 
 	// Inline ArcSetWithData because SetVertex() takes ownership of it and hence we must not reuse the object.
@@ -210,9 +210,9 @@ func TestObjectGraph_DeleteVertex_WithArcs(t *testing.T) {
 func TestObjectGraph_DeleteVertex_NoArcs(t *testing.T) {
 	g, o := setup(t)
 	gomock.InOrder(
-		o.EXPECT().OnSetVertex(vid1, vd1),
-		o.EXPECT().OnDeleteVertex(vid1),
-		o.EXPECT().OnSetVertex(vid1, vd1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
+		o.EXPECT().OnDeleteVertex(gomock.Any(), vid1),
+		o.EXPECT().OnSetVertex(gomock.Any(), vid1, vd1),
 	)
 
 	res := g.SetVertex(vid1, vd1, nil)
