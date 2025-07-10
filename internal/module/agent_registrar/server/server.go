@@ -31,10 +31,22 @@ func (e RegisterAgentkEvent) DeduplicateKey() string {
 	return strconv.FormatInt(e.ConnectionID, 10)
 }
 
+type RegisterAgentwEvent struct {
+	AgentVersion       string            `json:"agent_version"`
+	Architecture       string            `json:"architecture"`
+	ConnectionID       int64             `json:"-"`
+	AgentID            int64             `json:"agent_id"`
+	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
+}
+
+func (e RegisterAgentwEvent) DeduplicateKey() string {
+	return strconv.FormatInt(e.ConnectionID, 10)
+}
+
 type server struct {
 	rpc.UnsafeAgentRegistrarServer
-	agentRegisterer            agent_tracker.ExpiringRegisterer
-	registerAgentkEventTracker event_tracker.EventsInterface
+	agentRegisterer           agent_tracker.ExpiringRegisterer
+	registerAgentEventTracker event_tracker.EventsInterface
 }
 
 func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.RegisterResponse, error) {
@@ -83,9 +95,35 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 			KubernetesVersion:  fmt.Sprintf("%s.%s", meta.AgentkMeta.KubernetesVersion.Major, meta.AgentkMeta.KubernetesVersion.Minor),
 			ExtraTelemetryData: meta.AgentkMeta.ExtraTelemetryData,
 		}
-		s.registerAgentkEventTracker.EmitEvent(event)
+		s.registerAgentEventTracker.EmitEvent(event)
 	case *rpc.RegisterRequest_AgentwMeta:
-		// TODO
+		agentInfo, ok := a.(*api.AgentwInfo)
+		if !ok {
+			return nil, status.Error(codes.InvalidArgument, "expected agentw details to register agent")
+		}
+
+		connectedAgentInfo := &agent_tracker.ConnectedAgentwInfo{
+			AgentMeta:    meta.AgentwMeta,
+			ConnectedAt:  timestamppb.Now(),
+			ConnectionId: req.InstanceId,
+			AgentId:      agentInfo.Key.ID,
+		}
+
+		// Register agent
+		err = s.agentRegisterer.RegisterAgentwExpiring(ctx, connectedAgentInfo)
+		if err != nil {
+			rpcAPI.HandleProcessingError(log, "Failed to register agent", err, fieldz.AgentKey(agentInfo.Key))
+			return nil, status.Error(codes.Unavailable, "failed to register agent")
+		}
+
+		event := RegisterAgentwEvent{
+			AgentVersion:       meta.AgentwMeta.Version,
+			Architecture:       meta.AgentwMeta.Architecture,
+			ConnectionID:       req.InstanceId,
+			AgentID:            agentInfo.Key.ID,
+			ExtraTelemetryData: meta.AgentwMeta.ExtraTelemetryData,
+		}
+		s.registerAgentEventTracker.EmitEvent(event)
 	default:
 		return nil, status.Error(codes.Internal, fmt.Sprintf("unknown meta type: %T", req.Meta))
 	}

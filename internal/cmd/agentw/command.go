@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/url"
+	"runtime"
 
 	"github.com/ash2k/stager"
 	"github.com/go-logr/logr"
@@ -58,6 +59,7 @@ func newOptions() *options {
 			Version:            cmd.Version,
 			GitRef:             cmd.GitRef,
 			ExtraTelemetryData: make(map[string]string),
+			Architecture:       runtime.GOARCH,
 		},
 	}
 }

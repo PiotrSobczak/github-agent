@@ -191,6 +191,12 @@ func AgentkInfoObj() *api.AgentkInfo {
 	}
 }
 
+func AgentwInfoObj() *api.AgentwInfo {
+	return &api.AgentwInfo{
+		Key: AgentwKey1,
+	}
+}
+
 func RecvMsg(value any) func(any) error {
 	validateProto(value)
 	return func(msg any) error {
