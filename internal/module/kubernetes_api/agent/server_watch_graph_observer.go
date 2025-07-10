@@ -6,7 +6,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 )
 
 type watchGraphActionEmittingObserver struct {
@@ -93,11 +92,4 @@ func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
 		Namespace: vid.Namespace,
 		Name:      vid.Name,
 	}
-}
-
-func attributes(attrs []byte) fieldz.Field {
-	if len(attrs) == 0 {
-		return fieldz.Field{}
-	}
-	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
 }

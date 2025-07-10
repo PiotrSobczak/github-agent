@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"google.golang.org/grpc"
@@ -345,4 +346,11 @@ func cel2program(env *cel.Env, celExpr string, expectedOutput *cel.Type) (cel.Pr
 		cel.InterruptCheckFrequency(100),
 		cel.EvalOptions(cel.OptOptimize),
 	)
+}
+
+func attributes(attrs []byte) fieldz.Field {
+	if len(attrs) == 0 {
+		return fieldz.Field{}
+	}
+	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
 }
