@@ -1,6 +1,9 @@
 package agent
 
 import (
+	"encoding/json"
+	"fmt"
+
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 )
@@ -9,8 +12,8 @@ import (
 type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.ArcAttrs]
 
 type watchGraphActionEmittingObserver struct {
-	onAction func(*rpc.Action)
-	toJSON   func(any) ([]byte, bool)
+	onAction  func(*rpc.Action)
+	onWarning func(watch_graph.Warning)
 }
 
 func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
@@ -18,12 +21,12 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch
 	var ok bool
 	switch {
 	case len(vd.Object) > 0:
-		objData, ok = o.toJSON(vd.Object)
+		objData, ok = o.toJSON(vid, vd.Object)
 		if !ok {
 			return
 		}
 	case len(vd.JSONPath) > 0:
-		jsonPathData, ok = o.toJSON(vd.JSONPath)
+		jsonPathData, ok = o.toJSON(vid, vd.JSONPath)
 		if !ok {
 			return
 		}
@@ -53,7 +56,7 @@ func (o *watchGraphActionEmittingObserver) OnSetArc(insp inspector, from watch_g
 	var arcData []byte
 	if !data.IsZero() {
 		var ok bool
-		arcData, ok = o.toJSON(data)
+		arcData, ok = o.toJSON(from, data)
 		if !ok {
 			return
 		}
@@ -80,6 +83,15 @@ func (o *watchGraphActionEmittingObserver) OnDeleteArc(insp inspector, from watc
 			},
 		},
 	})
+}
+
+func (o *watchGraphActionEmittingObserver) toJSON(vid watch_graph.VertexID, v any) ([]byte, bool) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, fmt.Sprintf("JSON marshal error: %v", err)))
+		return nil, false
+	}
+	return data, true
 }
 
 func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {

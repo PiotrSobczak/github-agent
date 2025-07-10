@@ -125,8 +125,8 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		})
 	}
 	o := &watchGraphActionEmittingObserver{
-		onAction: onAction,
-		toJSON:   toJSON,
+		onAction:  onAction,
+		onWarning: onWarning,
 	}
 	wg := watch_graph.New(watch_graph.Opts{
 		Log:         log,
