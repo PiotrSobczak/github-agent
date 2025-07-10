@@ -2,6 +2,7 @@ package mock_modserver
 
 import (
 	"context"
+	"runtime"
 	"testing"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
@@ -31,7 +32,7 @@ func IncomingAgentCtx(t *testing.T, rpcAPI *MockAgentRPCAPI) context.Context {
 	return ctx
 }
 
-func AgentMeta() *entity.AgentkMeta {
+func AgentkMeta() *entity.AgentkMeta {
 	return &entity.AgentkMeta{
 		Version:      "v17.1.0",
 		GitRef:       "0123456789abcdef0123456789abcdef00000000",
@@ -43,5 +44,14 @@ func AgentMeta() *entity.AgentkMeta {
 			Platform: "linux/amd64",
 		},
 		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
+	}
+}
+
+func AgentwMeta() *entity.AgentwMeta {
+	return &entity.AgentwMeta{
+		Version:            "v1.2.3",
+		GitRef:             "0123456789abcdef0123456789abcdef00000000",
+		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
+		Architecture:       runtime.GOARCH,
 	}
 }

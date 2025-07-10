@@ -3,6 +3,7 @@ package agent_tracker //nolint:staticcheck
 import (
 	"context"
 	"errors"
+	"runtime"
 	"testing"
 	"time"
 
@@ -441,8 +442,9 @@ func agentkConnInfo() *ConnectedAgentkInfo {
 func agentwConnInfo() *ConnectedAgentwInfo {
 	return &ConnectedAgentwInfo{
 		AgentMeta: &entity.AgentwMeta{
-			Version: "v1.2.3",
-			GitRef:  "9876543210fedcba9876543210fedcba00000000",
+			Version:      "v1.2.3",
+			GitRef:       "9876543210fedcba9876543210fedcba00000000",
+			Architecture: runtime.GOARCH,
 		},
 		ConnectedAt:  timestamppb.Now(),
 		ConnectionId: 123,

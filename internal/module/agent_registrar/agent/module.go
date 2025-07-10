@@ -35,7 +35,7 @@ func (m *Module[CM]) Run(ctx context.Context, cfg <-chan CM) error {
 		_, err := m.Client.Register(ctx, m.RegisterRequest())
 		if err != nil {
 			if !grpctool.RequestCanceledOrTimedOut(err) {
-				m.Log.Error("Failed to register agent pod. Please make sure the agent version matches the server version", logz.Error(err))
+				m.Log.Error("Failed to register agent instance. Please make sure the agent version matches the server version", logz.Error(err))
 			}
 			return nil, retry.Backoff
 		}

@@ -122,6 +122,7 @@ type AgentwMeta struct {
 	Version            string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	GitRef             string                 `protobuf:"bytes,2,opt,name=git_ref,proto3" json:"git_ref,omitempty"`
 	ExtraTelemetryData map[string]string      `protobuf:"bytes,3,rep,name=extra_telemetry_data,proto3" json:"extra_telemetry_data,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Architecture       string                 `protobuf:"bytes,4,opt,name=architecture,proto3" json:"architecture,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -175,6 +176,13 @@ func (x *AgentwMeta) GetExtraTelemetryData() map[string]string {
 		return x.ExtraTelemetryData
 	}
 	return nil
+}
+
+func (x *AgentwMeta) GetArchitecture() string {
+	if x != nil {
+		return x.Architecture
+	}
+	return ""
 }
 
 type KubernetesVersion struct {
@@ -407,12 +415,13 @@ const file_pkg_entity_entity_proto_rawDesc = "" +
 	"\x14extra_telemetry_data\x18\a \x03(\v27.gitlab.agent.entity.AgentkMeta.ExtraTelemetryDataEntryB\x17\xbaH\x14\x9a\x01\x11\x10\b\"\x06r\x04\x10\x03\x18@*\x05r\x03\x18\xff\x01R\x14extra_telemetry_data\x1aE\n" +
 	"\x17ExtraTelemetryDataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa1\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xce\x02\n" +
 	"\n" +
 	"AgentwMeta\x12!\n" +
 	"\aversion\x18\x01 \x01(\tB\a\xbaH\x04r\x02(2R\aversion\x12\"\n" +
 	"\agit_ref\x18\x02 \x01(\tB\b\xbaH\x05r\x03(\xff\x01R\agit_ref\x12\x84\x01\n" +
-	"\x14extra_telemetry_data\x18\x03 \x03(\v27.gitlab.agent.entity.AgentwMeta.ExtraTelemetryDataEntryB\x17\xbaH\x14\x9a\x01\x11\x10\b\"\x06r\x04\x10\x03\x18@*\x05r\x03\x18\xff\x01R\x14extra_telemetry_data\x1aE\n" +
+	"\x14extra_telemetry_data\x18\x03 \x03(\v27.gitlab.agent.entity.AgentwMeta.ExtraTelemetryDataEntryB\x17\xbaH\x14\x9a\x01\x11\x10\b\"\x06r\x04\x10\x03\x18@*\x05r\x03\x18\xff\x01R\x14extra_telemetry_data\x12+\n" +
+	"\farchitecture\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01R\farchitecture\x1aE\n" +
 	"\x17ExtraTelemetryDataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa3\x01\n" +

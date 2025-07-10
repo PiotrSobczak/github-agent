@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -24,8 +25,9 @@ var (
 	_ modserver.Factory = (*Factory)(nil)
 )
 
-func TestRegister(t *testing.T) {
-	mockRPCAPI, mockAgentTracker, mockEventTracker, s, req, ctx := setupServer(t)
+func TestRegister_Agentk(t *testing.T) {
+	mockRPCAPI, mockAgentTracker, mockEventTracker, s, ctx := setupServer(t)
+	req := agentkRegisterRequest()
 
 	mockRPCAPI.EXPECT().
 		Log().
@@ -57,8 +59,40 @@ func TestRegister(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestRegister_AgentInfo_Error(t *testing.T) {
-	mockRPCAPI, _, _, s, req, ctx := setupServer(t)
+func TestRegister_Agentw(t *testing.T) {
+	mockRPCAPI, mockAgentTracker, mockEventTracker, s, ctx := setupServer(t)
+	req := agentwRegisterRequest()
+
+	mockRPCAPI.EXPECT().
+		Log().
+		Return(testlogger.New(t))
+	mockRPCAPI.EXPECT().
+		AgentInfo(gomock.Any(), gomock.Any()).
+		Return(testhelpers.AgentwInfoObj(), nil)
+	mockAgentTracker.EXPECT().
+		RegisterAgentwExpiring(gomock.Any(), gomock.Any()).
+		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentwInfo) error {
+			assert.Equal(t, testhelpers.AgentwKey1.ID, connectedAgentInfo.AgentId)
+			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
+			return nil
+		})
+	expectedEvent := RegisterAgentwEvent{
+		AgentVersion:       "v1.2.3",
+		ConnectionID:       123456789,
+		AgentID:            testhelpers.AgentwKey1.ID,
+		ExtraTelemetryData: map[string]string{"some-key": "some-value"},
+		Architecture:       runtime.GOARCH,
+	}
+	mockEventTracker.EXPECT().EmitEvent(expectedEvent)
+
+	resp, err := s.Register(ctx, req)
+	assert.NotNil(t, resp)
+	assert.NoError(t, err)
+}
+
+func TestRegister_Agentk_AgentInfo_Error(t *testing.T) {
+	mockRPCAPI, _, _, s, ctx := setupServer(t)
+	req := agentkRegisterRequest()
 
 	mockRPCAPI.EXPECT().
 		Log().
@@ -72,8 +106,25 @@ func TestRegister_AgentInfo_Error(t *testing.T) {
 	assert.Equal(t, codes.Unavailable, status.Code(err))
 }
 
-func TestRegister_registerAgent_Error(t *testing.T) {
-	mockRPCAPI, mockAgentTracker, _, s, req, ctx := setupServer(t)
+func TestRegister_Agentw_AgentInfo_Error(t *testing.T) {
+	mockRPCAPI, _, _, s, ctx := setupServer(t)
+	req := agentwRegisterRequest()
+
+	mockRPCAPI.EXPECT().
+		Log().
+		Return(testlogger.New(t))
+	mockRPCAPI.EXPECT().
+		AgentInfo(gomock.Any(), gomock.Any()).
+		Return(nil, status.Error(codes.Unavailable, "failed to register agent"))
+
+	resp, err := s.Register(ctx, req)
+	assert.Nil(t, resp)
+	assert.Equal(t, codes.Unavailable, status.Code(err))
+}
+
+func TestRegister_Agentk_registerAgent_Error(t *testing.T) {
+	mockRPCAPI, mockAgentTracker, _, s, ctx := setupServer(t)
+	req := agentkRegisterRequest()
 
 	expectedErr := errors.New("expected error")
 
@@ -94,8 +145,31 @@ func TestRegister_registerAgent_Error(t *testing.T) {
 	assert.Equal(t, codes.Unavailable, status.Code(err))
 }
 
+func TestRegister_Agentw_registerAgent_Error(t *testing.T) {
+	mockRPCAPI, mockAgentTracker, _, s, ctx := setupServer(t)
+	req := agentwRegisterRequest()
+
+	expectedErr := errors.New("expected error")
+
+	mockRPCAPI.EXPECT().
+		Log().
+		Return(testlogger.New(t))
+	mockRPCAPI.EXPECT().
+		AgentInfo(gomock.Any(), gomock.Any()).
+		Return(testhelpers.AgentwInfoObj(), nil)
+	mockAgentTracker.EXPECT().
+		RegisterAgentwExpiring(gomock.Any(), gomock.Any()).
+		Return(expectedErr)
+	mockRPCAPI.EXPECT().
+		HandleProcessingError(gomock.Any(), gomock.Any(), expectedErr, fieldz.AgentKey(testhelpers.AgentwKey1))
+
+	resp, err := s.Register(ctx, req)
+	assert.Nil(t, resp)
+	assert.Equal(t, codes.Unavailable, status.Code(err))
+}
+
 func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
-	*mock_agent_tracker.MockTracker, *mock_event_tracker.MockEventsInterface, *server, *rpc.RegisterRequest, context.Context) {
+	*mock_agent_tracker.MockTracker, *mock_event_tracker.MockEventsInterface, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 
 	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
@@ -103,18 +177,29 @@ func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI,
 	mockEventTracker := mock_event_tracker.NewMockEventsInterface(ctrl)
 
 	s := &server{
-		agentRegisterer:            mockAgentTracker,
-		registerAgentkEventTracker: mockEventTracker,
-	}
-
-	req := &rpc.RegisterRequest{
-		Meta: &rpc.RegisterRequest_AgentkMeta{
-			AgentkMeta: mock_modserver.AgentMeta(),
-		},
-		InstanceId: 123456789,
+		agentRegisterer:           mockAgentTracker,
+		registerAgentEventTracker: mockEventTracker,
 	}
 
 	ctx := modserver.InjectAgentRPCAPI(context.Background(), mockRPCAPI)
 
-	return mockRPCAPI, mockAgentTracker, mockEventTracker, s, req, ctx
+	return mockRPCAPI, mockAgentTracker, mockEventTracker, s, ctx
+}
+
+func agentkRegisterRequest() *rpc.RegisterRequest {
+	return &rpc.RegisterRequest{
+		Meta: &rpc.RegisterRequest_AgentkMeta{
+			AgentkMeta: mock_modserver.AgentkMeta(),
+		},
+		InstanceId: 123456789,
+	}
+}
+
+func agentwRegisterRequest() *rpc.RegisterRequest {
+	return &rpc.RegisterRequest{
+		Meta: &rpc.RegisterRequest_AgentwMeta{
+			AgentwMeta: mock_modserver.AgentwMeta(),
+		},
+		InstanceId: 123456789,
+	}
 }
