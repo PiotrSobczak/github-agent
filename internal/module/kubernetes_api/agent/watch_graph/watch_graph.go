@@ -8,7 +8,6 @@ import (
 
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/common/types"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/k8stool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -157,7 +156,6 @@ type Opts struct {
 	Log         *slog.Logger
 	Queries     []any // Elements are QueryInclude or QueryExclude
 	Namespaces  Namespaces
-	Roots       *rpc.Roots // can be nil
 	DiscoClient discovery.AggregatedDiscoveryInterface
 	Client      dynamic.Interface
 	OnWarning   func(Warning)

@@ -122,7 +122,6 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		Log:         log,
 		Queries:     queries,
 		Namespaces:  ns,
-		Roots:       req.Roots,
 		DiscoClient: discoClient,
 		Client:      client,
 		OnWarning: func(w watch_graph.Warning) {

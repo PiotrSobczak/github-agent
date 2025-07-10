@@ -44,7 +44,6 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph",
     visibility = ["//:__subpackages__"],
     deps = [
-        "//internal/module/kubernetes_api/rpc",
         "//internal/tool/k8stool",
         "//internal/tool/logz",
         "@com_github_fvbommel_sortorder//:sortorder",
