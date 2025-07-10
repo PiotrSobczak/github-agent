@@ -3,6 +3,8 @@ package kas
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"runtime"
 	"testing"
 	"time"
 
@@ -25,7 +27,7 @@ func TestConstructResource(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestRedisAgentInfoResolver(t *testing.T) {
+func TestRedisAgentInfoResolver_Agentk(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
 	m.EXPECT().
@@ -62,7 +64,36 @@ func TestRedisAgentInfoResolver(t *testing.T) {
 	assert.JSONEq(t, `{"agents":[{"agent_meta":{"version":"v1.0.0","pod_namespace":"agentk-pod-namespace","pod_name":"agentk-pod-name","kubernetes_version":{"major":"1","minor":"2","git_version":"3","platform":"4"},"git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"123","project_id":"321"}]}`, string(b))
 }
 
-func TestAgentFinder_AgentLastConnected_NoAgents(t *testing.T) {
+func TestRedisAgentInfoResolver_Agentw(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	m := mock_agent_tracker.NewMockTracker(ctrl)
+	m.EXPECT().
+		GetAgentwConnectionsByID(gomock.Any(), testhelpers.AgentwKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentwInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentwInfo{
+				AgentMeta: &entity.AgentwMeta{
+					Version:      "v1.0.0",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
+					Architecture: runtime.GOARCH,
+				},
+				ConnectedAt:  timestamppb.New(time.Unix(42, 24)),
+				ConnectionId: 234234,
+				AgentId:      testhelpers.AgentwKey1.ID,
+			})
+		})
+	r := redisAgentInfoResolver{
+		agentQuerier: m,
+	}
+	data, err := r.Get(context.Background(), testhelpers.AgentwKey1)
+	require.NoError(t, err)
+
+	b, err := json.Marshal(data)
+	require.NoError(t, err)
+
+	assert.JSONEq(t, fmt.Sprintf(`{"agents":[{"agent_meta":{"version":"v1.0.0","architecture":"%s","git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"1123"}]}`, runtime.GOARCH), string(b))
+}
+
+func TestAgentFinder_Agentk_AgentLastConnected_NoAgents(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	m := mock_agent_tracker.NewMockTracker(ctrl)
@@ -81,7 +112,26 @@ func TestAgentFinder_AgentLastConnected_NoAgents(t *testing.T) {
 	assert.Equal(t, time.Time{}, actualLastConnectedAt)
 }
 
-func TestAgentFinder_AgentLastConnected(t *testing.T) {
+func TestAgentFinder_Agentw_AgentLastConnected_NoAgents(t *testing.T) {
+	// GIVEN
+	ctrl := gomock.NewController(t)
+	m := mock_agent_tracker.NewMockTracker(ctrl)
+	m.EXPECT().
+		GetAgentwConnectionsByID(gomock.Any(), testhelpers.AgentwKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentwInfo) bool) {})
+
+	// WHEN
+	af := agentFinder{
+		agentQuerier: m,
+	}
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentwKey1)
+
+	// THEN
+	require.NoError(t, err)
+	assert.Equal(t, time.Time{}, actualLastConnectedAt)
+}
+
+func TestAgentFinder_Agentk_AgentLastConnected(t *testing.T) {
 	// GIVEN
 	expectedLastConnectedAt := time.Now().UTC()
 
@@ -121,7 +171,39 @@ func TestAgentFinder_AgentLastConnected(t *testing.T) {
 	assert.Equal(t, expectedLastConnectedAt, actualLastConnectedAt)
 }
 
-func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
+func TestAgentFinder_Agentw_AgentLastConnected(t *testing.T) {
+	// GIVEN
+	expectedLastConnectedAt := time.Now().UTC()
+
+	ctrl := gomock.NewController(t)
+	m := mock_agent_tracker.NewMockTracker(ctrl)
+	m.EXPECT().
+		GetAgentwConnectionsByID(gomock.Any(), testhelpers.AgentwKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentwInfo) bool) {
+			yield(&agent_tracker.ConnectedAgentwInfo{
+				AgentMeta: &entity.AgentwMeta{
+					Version:      "v1.0.0",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
+					Architecture: runtime.GOARCH,
+				},
+				ConnectedAt:  timestamppb.New(expectedLastConnectedAt),
+				ConnectionId: 234234,
+				AgentId:      testhelpers.AgentwKey1.ID,
+			})
+		})
+
+	// WHEN
+	af := agentFinder{
+		agentQuerier: m,
+	}
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentwKey1)
+
+	// THEN
+	require.NoError(t, err)
+	assert.Equal(t, expectedLastConnectedAt, actualLastConnectedAt)
+}
+
+func TestAgentFinder_Agentk_AgentLastConnected_MultipleReplicas(t *testing.T) {
 	// GIVEN
 	pod1ConnectedAt := time.Now().UTC().Add(-1 * time.Minute)
 	pod2ConnectedAt := time.Now().UTC().Add(+1 * time.Minute)
@@ -177,6 +259,52 @@ func TestAgentFinder_AgentLastConnected_MultipleReplicas(t *testing.T) {
 		agentQuerier: m,
 	}
 	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentkKey1)
+
+	// THEN
+	require.NoError(t, err)
+	assert.Equal(t, expectedLastConnectedAt, actualLastConnectedAt)
+}
+
+func TestAgentFinder_Agentw_AgentLastConnected_MultipleReplicas(t *testing.T) {
+	// GIVEN
+	pod1ConnectedAt := time.Now().UTC().Add(-1 * time.Minute)
+	pod2ConnectedAt := time.Now().UTC().Add(+1 * time.Minute)
+	expectedLastConnectedAt := pod2ConnectedAt
+
+	ctrl := gomock.NewController(t)
+	m := mock_agent_tracker.NewMockTracker(ctrl)
+	m.EXPECT().
+		GetAgentwConnectionsByID(gomock.Any(), testhelpers.AgentwKey1.ID).
+		Return(func(yield func(*agent_tracker.ConnectedAgentwInfo) bool) {
+			if !yield(&agent_tracker.ConnectedAgentwInfo{
+				AgentMeta: &entity.AgentwMeta{
+					Version:      "v1.0.0",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
+					Architecture: runtime.GOARCH,
+				},
+				ConnectedAt:  timestamppb.New(pod1ConnectedAt),
+				ConnectionId: 234234,
+				AgentId:      testhelpers.AgentwKey1.ID,
+			}) {
+				return
+			}
+			yield(&agent_tracker.ConnectedAgentwInfo{
+				AgentMeta: &entity.AgentwMeta{
+					Version:      "v1.0.0",
+					GitRef:       "0123456789abcdef0123456789abcdef00000000",
+					Architecture: runtime.GOARCH,
+				},
+				ConnectedAt:  timestamppb.New(pod2ConnectedAt),
+				ConnectionId: 234235,
+				AgentId:      testhelpers.AgentwKey1.ID,
+			})
+		})
+
+	// WHEN
+	af := agentFinder{
+		agentQuerier: m,
+	}
+	actualLastConnectedAt, err := af.AgentLastConnected(context.Background(), testhelpers.AgentwKey1)
 
 	// THEN
 	require.NoError(t, err)
