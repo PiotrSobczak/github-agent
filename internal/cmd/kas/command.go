@@ -1000,10 +1000,16 @@ func constructOTELResource() (*resource.Resource, error) {
 	)
 }
 
-type connectedAgentInfoMarshaler agent_tracker.ConnectedAgentkInfo
+type connectedAgentkInfoMarshaler agent_tracker.ConnectedAgentkInfo
 
-func (i *connectedAgentInfoMarshaler) MarshalJSON() ([]byte, error) {
+func (i *connectedAgentkInfoMarshaler) MarshalJSON() ([]byte, error) {
 	return protojson.Marshal((*agent_tracker.ConnectedAgentkInfo)(i))
+}
+
+type connectedAgentwInfoMarshaler agent_tracker.ConnectedAgentwInfo
+
+func (i *connectedAgentwInfoMarshaler) MarshalJSON() ([]byte, error) {
+	return protojson.Marshal((*agent_tracker.ConnectedAgentwInfo)(i))
 }
 
 type redisAgentInfoResolver struct {
@@ -1011,16 +1017,18 @@ type redisAgentInfoResolver struct {
 }
 
 func (r redisAgentInfoResolver) Get(ctx context.Context, agentKey api.AgentKey) (map[string]any, error) {
-	var infos []*connectedAgentInfoMarshaler
+	var infos []any
 
 	//nolint:exhaustive
 	switch agentKey.Type {
 	case api.AgentTypeKubernetes:
 		for info := range r.agentQuerier.GetAgentkConnectionsByID(ctx, agentKey.ID) {
-			infos = append(infos, (*connectedAgentInfoMarshaler)(info))
+			infos = append(infos, (*connectedAgentkInfoMarshaler)(info))
 		}
 	case api.AgentTypeWorkspace:
-		// TODO: Implement
+		for info := range r.agentQuerier.GetAgentwConnectionsByID(ctx, agentKey.ID) {
+			infos = append(infos, (*connectedAgentwInfoMarshaler)(info))
+		}
 	default:
 		return nil, errors.New("unknown agent type")
 	}
@@ -1051,7 +1059,12 @@ func (a *agentFinder) AgentLastConnected(ctx context.Context, agentKey api.Agent
 			}
 		}
 	case api.AgentTypeWorkspace:
-		// TODO: Implement
+		for info := range a.agentQuerier.GetAgentwConnectionsByID(ctx, agentKey.ID) {
+			t := info.ConnectedAt.AsTime()
+			if t.After(lastConnectedAt) {
+				lastConnectedAt = t
+			}
+		}
 	default:
 		return time.Time{}, errors.New("unknown agent type")
 	}
