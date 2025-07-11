@@ -7,6 +7,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
@@ -27,6 +28,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	if !config.Config.Workspaces.Enabled {
 		return nil, nil
 	}
+
+	config.RegisterAgentAPI(&rpc.Workspaces_ServiceDesc)
 
 	listenCfg := config.Config.Workspaces.Listen
 	listener := func(ctx context.Context) (net.Listener, error) {
@@ -53,7 +56,9 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		handleProcessingError: func(msg string, err error) {
 			config.API.HandleProcessingError(context.Background(), config.Log, msg, err)
 		},
-		validator: config.Validator,
+		validator:  config.Validator,
+		serverName: config.KASNameVersion,
+		serverVia:  "gRPC/1.0 " + config.KASNameVersion,
 	}, nil
 }
 
