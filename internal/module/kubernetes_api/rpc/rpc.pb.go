@@ -26,11 +26,10 @@ const (
 )
 
 type Roots struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Individual    []*Roots_Individual    `protobuf:"bytes,1,rep,name=individual" json:"individual,omitempty"`
-	Selector      []*Roots_Selector      `protobuf:"bytes,2,rep,name=selector" json:"selector,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	ObjectSelectorExpressions []string               `protobuf:"bytes,1,rep,name=object_selector_expressions" json:"object_selector_expressions,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *Roots) Reset() {
@@ -63,16 +62,9 @@ func (*Roots) Descriptor() ([]byte, []int) {
 	return file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *Roots) GetIndividual() []*Roots_Individual {
+func (x *Roots) GetObjectSelectorExpressions() []string {
 	if x != nil {
-		return x.Individual
-	}
-	return nil
-}
-
-func (x *Roots) GetSelector() []*Roots_Selector {
-	if x != nil {
-		return x.Selector
+		return x.ObjectSelectorExpressions
 	}
 	return nil
 }
@@ -625,142 +617,6 @@ func (x *HeaderExtra) GetImpConfig() *kubernetes_api.ImpersonationConfig {
 	return nil
 }
 
-type Roots_Individual struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Group         string                 `protobuf:"bytes,1,opt,name=group" json:"group,omitempty"`
-	Resource      string                 `protobuf:"bytes,2,opt,name=resource" json:"resource,omitempty"`
-	Namespace     string                 `protobuf:"bytes,3,opt,name=namespace" json:"namespace,omitempty"`
-	Name          string                 `protobuf:"bytes,4,opt,name=name" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Roots_Individual) Reset() {
-	*x = Roots_Individual{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Roots_Individual) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Roots_Individual) ProtoMessage() {}
-
-func (x *Roots_Individual) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Roots_Individual.ProtoReflect.Descriptor instead.
-func (*Roots_Individual) Descriptor() ([]byte, []int) {
-	return file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescGZIP(), []int{0, 0}
-}
-
-func (x *Roots_Individual) GetGroup() string {
-	if x != nil {
-		return x.Group
-	}
-	return ""
-}
-
-func (x *Roots_Individual) GetResource() string {
-	if x != nil {
-		return x.Resource
-	}
-	return ""
-}
-
-func (x *Roots_Individual) GetNamespace() string {
-	if x != nil {
-		return x.Namespace
-	}
-	return ""
-}
-
-func (x *Roots_Individual) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-type Roots_Selector struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Group         string                 `protobuf:"bytes,1,opt,name=group" json:"group,omitempty"`
-	Resource      string                 `protobuf:"bytes,2,opt,name=resource" json:"resource,omitempty"`
-	LabelSelector string                 `protobuf:"bytes,3,opt,name=label_selector" json:"label_selector,omitempty"`
-	FieldSelector string                 `protobuf:"bytes,4,opt,name=field_selector" json:"field_selector,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Roots_Selector) Reset() {
-	*x = Roots_Selector{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Roots_Selector) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Roots_Selector) ProtoMessage() {}
-
-func (x *Roots_Selector) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Roots_Selector.ProtoReflect.Descriptor instead.
-func (*Roots_Selector) Descriptor() ([]byte, []int) {
-	return file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescGZIP(), []int{0, 1}
-}
-
-func (x *Roots_Selector) GetGroup() string {
-	if x != nil {
-		return x.Group
-	}
-	return ""
-}
-
-func (x *Roots_Selector) GetResource() string {
-	if x != nil {
-		return x.Resource
-	}
-	return ""
-}
-
-func (x *Roots_Selector) GetLabelSelector() string {
-	if x != nil {
-		return x.LabelSelector
-	}
-	return ""
-}
-
-func (x *Roots_Selector) GetFieldSelector() string {
-	if x != nil {
-		return x.FieldSelector
-	}
-	return ""
-}
-
 type Query_IncludeObject struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	LabelSelector            string                 `protobuf:"bytes,1,opt,name=label_selector" json:"label_selector,omitempty"`
@@ -773,7 +629,7 @@ type Query_IncludeObject struct {
 
 func (x *Query_IncludeObject) Reset() {
 	*x = Query_IncludeObject{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[11]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +641,7 @@ func (x *Query_IncludeObject) String() string {
 func (*Query_IncludeObject) ProtoMessage() {}
 
 func (x *Query_IncludeObject) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[11]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -839,7 +695,7 @@ type Query_Include struct {
 
 func (x *Query_Include) Reset() {
 	*x = Query_Include{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[12]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -851,7 +707,7 @@ func (x *Query_Include) String() string {
 func (*Query_Include) ProtoMessage() {}
 
 func (x *Query_Include) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[12]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -890,7 +746,7 @@ type Query_Exclude struct {
 
 func (x *Query_Exclude) Reset() {
 	*x = Query_Exclude{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[13]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -902,7 +758,7 @@ func (x *Query_Exclude) String() string {
 func (*Query_Exclude) ProtoMessage() {}
 
 func (x *Query_Exclude) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[13]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -938,7 +794,7 @@ type Action_Vertex struct {
 
 func (x *Action_Vertex) Reset() {
 	*x = Action_Vertex{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[14]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -950,7 +806,7 @@ func (x *Action_Vertex) String() string {
 func (*Action_Vertex) ProtoMessage() {}
 
 func (x *Action_Vertex) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[14]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1012,7 +868,7 @@ type Action_SetVertex struct {
 
 func (x *Action_SetVertex) Reset() {
 	*x = Action_SetVertex{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[15]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +880,7 @@ func (x *Action_SetVertex) String() string {
 func (*Action_SetVertex) ProtoMessage() {}
 
 func (x *Action_SetVertex) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[15]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1070,7 +926,7 @@ type Action_DeleteVertex struct {
 
 func (x *Action_DeleteVertex) Reset() {
 	*x = Action_DeleteVertex{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[16]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1082,7 +938,7 @@ func (x *Action_DeleteVertex) String() string {
 func (*Action_DeleteVertex) ProtoMessage() {}
 
 func (x *Action_DeleteVertex) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[16]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1117,7 +973,7 @@ type Action_SetArc struct {
 
 func (x *Action_SetArc) Reset() {
 	*x = Action_SetArc{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[17]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1129,7 +985,7 @@ func (x *Action_SetArc) String() string {
 func (*Action_SetArc) ProtoMessage() {}
 
 func (x *Action_SetArc) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[17]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1184,7 +1040,7 @@ type Action_DeleteArc struct {
 
 func (x *Action_DeleteArc) Reset() {
 	*x = Action_DeleteArc{}
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[18]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1196,7 +1052,7 @@ func (x *Action_DeleteArc) String() string {
 func (*Action_DeleteArc) ProtoMessage() {}
 
 func (x *Action_DeleteArc) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[18]
+	mi := &file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1254,23 +1110,9 @@ var File_internal_module_kubernetes_api_rpc_rpc_proto protoreflect.FileDescripto
 
 const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\n" +
-	",internal/module/kubernetes_api/rpc/rpc.proto\x12\x1fgitlab.agent.kubernetes_api.rpc\x1a%internal/tool/grpctool/grpctool.proto\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"\xc4\x03\n" +
-	"\x05Roots\x12Q\n" +
-	"\n" +
-	"individual\x18\x01 \x03(\v21.gitlab.agent.kubernetes_api.rpc.Roots.IndividualR\n" +
-	"individual\x12K\n" +
-	"\bselector\x18\x02 \x03(\v2/.gitlab.agent.kubernetes_api.rpc.Roots.SelectorR\bselector\x1a\x82\x01\n" +
-	"\n" +
-	"Individual\x12\x14\n" +
-	"\x05group\x18\x01 \x01(\tR\x05group\x12#\n" +
-	"\bresource\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\bresource\x12\x1c\n" +
-	"\tnamespace\x18\x03 \x01(\tR\tnamespace\x12\x1b\n" +
-	"\x04name\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04name\x1a\x95\x01\n" +
-	"\bSelector\x12\x14\n" +
-	"\x05group\x18\x01 \x01(\tR\x05group\x12#\n" +
-	"\bresource\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\bresource\x12&\n" +
-	"\x0elabel_selector\x18\x03 \x01(\tR\x0elabel_selector\x12&\n" +
-	"\x0efield_selector\x18\x04 \x01(\tR\x0efield_selector\"\xfe\x04\n" +
+	",internal/module/kubernetes_api/rpc/rpc.proto\x12\x1fgitlab.agent.kubernetes_api.rpc\x1a%internal/tool/grpctool/grpctool.proto\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"Y\n" +
+	"\x05Roots\x12P\n" +
+	"\x1bobject_selector_expressions\x18\x01 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02 \x01R\x1bobject_selector_expressions\"\xfe\x04\n" +
 	"\x05Query\x12J\n" +
 	"\ainclude\x18\x01 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Query.IncludeH\x00R\ainclude\x12J\n" +
 	"\aexclude\x18\x02 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Query.ExcludeH\x00R\aexclude\x1a\xc7\x01\n" +
@@ -1350,11 +1192,12 @@ const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\bwarnings\x18\x02 \x03(\v2(.gitlab.agent.kubernetes_api.rpc.WarningR\bwarnings\"^\n" +
 	"\vHeaderExtra\x12O\n" +
 	"\n" +
-	"imp_config\x18\x01 \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\timpConfig2\xe8\x01\n" +
+	"imp_config\x18\x01 \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\timpConfig2\xed\x02\n" +
 	"\rKubernetesApi\x12\\\n" +
 	"\vMakeRequest\x12\".gitlab.agent.grpctool.HttpRequest\x1a#.gitlab.agent.grpctool.HttpResponse\"\x00(\x010\x01\x12y\n" +
 	"\n" +
-	"WatchGraph\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01:\x98\x01\n" +
+	"WatchGraph\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01\x12\x82\x01\n" +
+	"\x13WatchGraphWithRoots\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01:\x98\x01\n" +
 	"\vis_arc_type\x12\x19.buf.validate.StringRules\x18\xe9\xe3\v \x01(\bB[\xc2HX\n" +
 	"V\n" +
 	"\x12string.is_arc_type\x12\x10invalid arc type\x1a.!rule || this in ['or', 'ls', 'r', 't', 'via']R\tisArcTypeBdZ]gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc\x92\x03\x02\b\x02b\beditionsp\xe8\a"
@@ -1371,7 +1214,7 @@ func file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescGZIP() []byte {
 	return file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescData
 }
 
-var file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_internal_module_kubernetes_api_rpc_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_internal_module_kubernetes_api_rpc_rpc_proto_goTypes = []any{
 	(*Roots)(nil),                              // 0: gitlab.agent.kubernetes_api.rpc.Roots
 	(*Query)(nil),                              // 1: gitlab.agent.kubernetes_api.rpc.Query
@@ -1382,57 +1225,55 @@ var file_internal_module_kubernetes_api_rpc_rpc_proto_goTypes = []any{
 	(*Warning)(nil),                            // 6: gitlab.agent.kubernetes_api.rpc.Warning
 	(*WatchGraphResponse)(nil),                 // 7: gitlab.agent.kubernetes_api.rpc.WatchGraphResponse
 	(*HeaderExtra)(nil),                        // 8: gitlab.agent.kubernetes_api.rpc.HeaderExtra
-	(*Roots_Individual)(nil),                   // 9: gitlab.agent.kubernetes_api.rpc.Roots.Individual
-	(*Roots_Selector)(nil),                     // 10: gitlab.agent.kubernetes_api.rpc.Roots.Selector
-	(*Query_IncludeObject)(nil),                // 11: gitlab.agent.kubernetes_api.rpc.Query.IncludeObject
-	(*Query_Include)(nil),                      // 12: gitlab.agent.kubernetes_api.rpc.Query.Include
-	(*Query_Exclude)(nil),                      // 13: gitlab.agent.kubernetes_api.rpc.Query.Exclude
-	(*Action_Vertex)(nil),                      // 14: gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	(*Action_SetVertex)(nil),                   // 15: gitlab.agent.kubernetes_api.rpc.Action.SetVertex
-	(*Action_DeleteVertex)(nil),                // 16: gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex
-	(*Action_SetArc)(nil),                      // 17: gitlab.agent.kubernetes_api.rpc.Action.SetArc
-	(*Action_DeleteArc)(nil),                   // 18: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc
-	(*kubernetes_api.ImpersonationConfig)(nil), // 19: gitlab.agent.kubernetes_api.ImpersonationConfig
-	(*validate.StringRules)(nil),               // 20: buf.validate.StringRules
-	(*grpctool.HttpRequest)(nil),               // 21: gitlab.agent.grpctool.HttpRequest
-	(*grpctool.HttpResponse)(nil),              // 22: gitlab.agent.grpctool.HttpResponse
+	(*Query_IncludeObject)(nil),                // 9: gitlab.agent.kubernetes_api.rpc.Query.IncludeObject
+	(*Query_Include)(nil),                      // 10: gitlab.agent.kubernetes_api.rpc.Query.Include
+	(*Query_Exclude)(nil),                      // 11: gitlab.agent.kubernetes_api.rpc.Query.Exclude
+	(*Action_Vertex)(nil),                      // 12: gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	(*Action_SetVertex)(nil),                   // 13: gitlab.agent.kubernetes_api.rpc.Action.SetVertex
+	(*Action_DeleteVertex)(nil),                // 14: gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex
+	(*Action_SetArc)(nil),                      // 15: gitlab.agent.kubernetes_api.rpc.Action.SetArc
+	(*Action_DeleteArc)(nil),                   // 16: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc
+	(*kubernetes_api.ImpersonationConfig)(nil), // 17: gitlab.agent.kubernetes_api.ImpersonationConfig
+	(*validate.StringRules)(nil),               // 18: buf.validate.StringRules
+	(*grpctool.HttpRequest)(nil),               // 19: gitlab.agent.grpctool.HttpRequest
+	(*grpctool.HttpResponse)(nil),              // 20: gitlab.agent.grpctool.HttpResponse
 }
 var file_internal_module_kubernetes_api_rpc_rpc_proto_depIdxs = []int32{
-	9,  // 0: gitlab.agent.kubernetes_api.rpc.Roots.individual:type_name -> gitlab.agent.kubernetes_api.rpc.Roots.Individual
-	10, // 1: gitlab.agent.kubernetes_api.rpc.Roots.selector:type_name -> gitlab.agent.kubernetes_api.rpc.Roots.Selector
-	12, // 2: gitlab.agent.kubernetes_api.rpc.Query.include:type_name -> gitlab.agent.kubernetes_api.rpc.Query.Include
-	13, // 3: gitlab.agent.kubernetes_api.rpc.Query.exclude:type_name -> gitlab.agent.kubernetes_api.rpc.Query.Exclude
-	1,  // 4: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.queries:type_name -> gitlab.agent.kubernetes_api.rpc.Query
-	2,  // 5: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.namespaces:type_name -> gitlab.agent.kubernetes_api.rpc.Namespaces
-	0,  // 6: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.roots:type_name -> gitlab.agent.kubernetes_api.rpc.Roots
-	19, // 7: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.imp_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
-	1,  // 8: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.queries:type_name -> gitlab.agent.kubernetes_api.rpc.Query
-	2,  // 9: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.namespaces:type_name -> gitlab.agent.kubernetes_api.rpc.Namespaces
-	0,  // 10: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.roots:type_name -> gitlab.agent.kubernetes_api.rpc.Roots
-	15, // 11: gitlab.agent.kubernetes_api.rpc.Action.set_vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.SetVertex
-	16, // 12: gitlab.agent.kubernetes_api.rpc.Action.delete_vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex
-	17, // 13: gitlab.agent.kubernetes_api.rpc.Action.set_arc:type_name -> gitlab.agent.kubernetes_api.rpc.Action.SetArc
-	18, // 14: gitlab.agent.kubernetes_api.rpc.Action.delete_arc:type_name -> gitlab.agent.kubernetes_api.rpc.Action.DeleteArc
-	5,  // 15: gitlab.agent.kubernetes_api.rpc.WatchGraphResponse.actions:type_name -> gitlab.agent.kubernetes_api.rpc.Action
-	6,  // 16: gitlab.agent.kubernetes_api.rpc.WatchGraphResponse.warnings:type_name -> gitlab.agent.kubernetes_api.rpc.Warning
-	19, // 17: gitlab.agent.kubernetes_api.rpc.HeaderExtra.imp_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
-	11, // 18: gitlab.agent.kubernetes_api.rpc.Query.Include.object:type_name -> gitlab.agent.kubernetes_api.rpc.Query.IncludeObject
-	14, // 19: gitlab.agent.kubernetes_api.rpc.Action.SetVertex.vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	14, // 20: gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex.vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	14, // 21: gitlab.agent.kubernetes_api.rpc.Action.SetArc.source:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	14, // 22: gitlab.agent.kubernetes_api.rpc.Action.SetArc.destination:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	14, // 23: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc.source:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	14, // 24: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc.destination:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
-	20, // 25: gitlab.agent.kubernetes_api.rpc.is_arc_type:extendee -> buf.validate.StringRules
-	21, // 26: gitlab.agent.kubernetes_api.rpc.KubernetesApi.MakeRequest:input_type -> gitlab.agent.grpctool.HttpRequest
-	4,  // 27: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraph:input_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphRequest
-	22, // 28: gitlab.agent.kubernetes_api.rpc.KubernetesApi.MakeRequest:output_type -> gitlab.agent.grpctool.HttpResponse
-	7,  // 29: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraph:output_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphResponse
-	28, // [28:30] is the sub-list for method output_type
-	26, // [26:28] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	25, // [25:26] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	10, // 0: gitlab.agent.kubernetes_api.rpc.Query.include:type_name -> gitlab.agent.kubernetes_api.rpc.Query.Include
+	11, // 1: gitlab.agent.kubernetes_api.rpc.Query.exclude:type_name -> gitlab.agent.kubernetes_api.rpc.Query.Exclude
+	1,  // 2: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.queries:type_name -> gitlab.agent.kubernetes_api.rpc.Query
+	2,  // 3: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.namespaces:type_name -> gitlab.agent.kubernetes_api.rpc.Namespaces
+	0,  // 4: gitlab.agent.kubernetes_api.rpc.WatchGraphWebSocketRequest.roots:type_name -> gitlab.agent.kubernetes_api.rpc.Roots
+	17, // 5: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.imp_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
+	1,  // 6: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.queries:type_name -> gitlab.agent.kubernetes_api.rpc.Query
+	2,  // 7: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.namespaces:type_name -> gitlab.agent.kubernetes_api.rpc.Namespaces
+	0,  // 8: gitlab.agent.kubernetes_api.rpc.WatchGraphRequest.roots:type_name -> gitlab.agent.kubernetes_api.rpc.Roots
+	13, // 9: gitlab.agent.kubernetes_api.rpc.Action.set_vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.SetVertex
+	14, // 10: gitlab.agent.kubernetes_api.rpc.Action.delete_vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex
+	15, // 11: gitlab.agent.kubernetes_api.rpc.Action.set_arc:type_name -> gitlab.agent.kubernetes_api.rpc.Action.SetArc
+	16, // 12: gitlab.agent.kubernetes_api.rpc.Action.delete_arc:type_name -> gitlab.agent.kubernetes_api.rpc.Action.DeleteArc
+	5,  // 13: gitlab.agent.kubernetes_api.rpc.WatchGraphResponse.actions:type_name -> gitlab.agent.kubernetes_api.rpc.Action
+	6,  // 14: gitlab.agent.kubernetes_api.rpc.WatchGraphResponse.warnings:type_name -> gitlab.agent.kubernetes_api.rpc.Warning
+	17, // 15: gitlab.agent.kubernetes_api.rpc.HeaderExtra.imp_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
+	9,  // 16: gitlab.agent.kubernetes_api.rpc.Query.Include.object:type_name -> gitlab.agent.kubernetes_api.rpc.Query.IncludeObject
+	12, // 17: gitlab.agent.kubernetes_api.rpc.Action.SetVertex.vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	12, // 18: gitlab.agent.kubernetes_api.rpc.Action.DeleteVertex.vertex:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	12, // 19: gitlab.agent.kubernetes_api.rpc.Action.SetArc.source:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	12, // 20: gitlab.agent.kubernetes_api.rpc.Action.SetArc.destination:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	12, // 21: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc.source:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	12, // 22: gitlab.agent.kubernetes_api.rpc.Action.DeleteArc.destination:type_name -> gitlab.agent.kubernetes_api.rpc.Action.Vertex
+	18, // 23: gitlab.agent.kubernetes_api.rpc.is_arc_type:extendee -> buf.validate.StringRules
+	19, // 24: gitlab.agent.kubernetes_api.rpc.KubernetesApi.MakeRequest:input_type -> gitlab.agent.grpctool.HttpRequest
+	4,  // 25: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraph:input_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphRequest
+	4,  // 26: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraphWithRoots:input_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphRequest
+	20, // 27: gitlab.agent.kubernetes_api.rpc.KubernetesApi.MakeRequest:output_type -> gitlab.agent.grpctool.HttpResponse
+	7,  // 28: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraph:output_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphResponse
+	7,  // 29: gitlab.agent.kubernetes_api.rpc.KubernetesApi.WatchGraphWithRoots:output_type -> gitlab.agent.kubernetes_api.rpc.WatchGraphResponse
+	27, // [27:30] is the sub-list for method output_type
+	24, // [24:27] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	23, // [23:24] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_internal_module_kubernetes_api_rpc_rpc_proto_init() }
@@ -1456,7 +1297,7 @@ func file_internal_module_kubernetes_api_rpc_rpc_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc), len(file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   17,
 			NumExtensions: 1,
 			NumServices:   1,
 		},

@@ -36,6 +36,10 @@ const (
 )
 
 func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error {
+	return s.WatchGraphWithRoots(req, srv)
+}
+
+func (s *server) WatchGraphWithRoots(req *rpc.WatchGraphRequest, srv grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error {
 	actionCh := make(chan *rpc.Action, maxBatchSize)
 	warnCh := make(chan *rpc.Warning, maxBatchSize)
 	errCh := make(chan *watch_graph.Error)

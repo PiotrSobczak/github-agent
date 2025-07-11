@@ -151,8 +151,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 					MakeRequest(ctx, grpc.WaitForReady(true))
 			},
 			watchGraph: func(ctx context.Context, agentKey api.AgentKey, r *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error) {
-				return rpc.NewKubernetesApiClient(config.AgentConnPool(agentKey)).
-					WatchGraph(ctx, r, grpc.WaitForReady(true))
+				client := rpc.NewKubernetesApiClient(config.AgentConnPool(agentKey))
+				if r.Roots == nil {
+					return client.WatchGraph(ctx, r, grpc.WaitForReady(true))
+				} else {
+					return client.WatchGraphWithRoots(ctx, r, grpc.WaitForReady(true))
+				}
 			},
 			gitLabClient:      config.GitLabClient,
 			allowedOriginURLs: allowedOriginURLs,

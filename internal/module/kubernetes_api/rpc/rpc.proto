@@ -18,25 +18,17 @@ service KubernetesApi {
   // WatchGraph streams back a graph representation of Kubernetes objects.
   rpc WatchGraph(WatchGraphRequest) returns (stream WatchGraphResponse) {
   }
+  // WatchGraphWithRoots is the same as WatchGraph but is guaranteed to support roots filtering.
+  rpc WatchGraphWithRoots(WatchGraphRequest) returns (stream WatchGraphResponse) {
+  }
 }
 
 message Roots {
-  message Individual {
-    string group = 1 [json_name = "group"]; // can be empty
-    string resource = 2 [json_name = "resource", (buf.validate.field).string.min_bytes = 1];
-    string namespace = 3 [json_name = "namespace"]; // can be empty
-    string name = 4 [json_name = "name", (buf.validate.field).string.min_bytes = 1];
-  }
-
-  message Selector {
-    string group = 1 [json_name = "group"]; // can be empty
-    string resource = 2 [json_name = "resource", (buf.validate.field).string.min_bytes = 1];
-    string label_selector = 3 [json_name = "label_selector"]; // can be empty
-    string field_selector = 4 [json_name = "field_selector"]; // can be empty
-  }
-
-  repeated Individual individual = 1 [json_name = "individual"];
-  repeated Selector selector = 2 [json_name = "selector"];
+  repeated string object_selector_expressions = 1 [
+    json_name = "object_selector_expressions",
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.items.string.min_bytes = 1
+  ];
 }
 
 message Query {

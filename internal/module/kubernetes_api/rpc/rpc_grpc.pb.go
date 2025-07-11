@@ -21,8 +21,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	KubernetesApi_MakeRequest_FullMethodName = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/MakeRequest"
-	KubernetesApi_WatchGraph_FullMethodName  = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/WatchGraph"
+	KubernetesApi_MakeRequest_FullMethodName         = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/MakeRequest"
+	KubernetesApi_WatchGraph_FullMethodName          = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/WatchGraph"
+	KubernetesApi_WatchGraphWithRoots_FullMethodName = "/gitlab.agent.kubernetes_api.rpc.KubernetesApi/WatchGraphWithRoots"
 )
 
 // KubernetesApiClient is the client API for KubernetesApi service.
@@ -31,6 +32,7 @@ const (
 type KubernetesApiClient interface {
 	MakeRequest(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse], error)
 	WatchGraph(ctx context.Context, in *WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchGraphResponse], error)
+	WatchGraphWithRoots(ctx context.Context, in *WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchGraphResponse], error)
 }
 
 type kubernetesApiClient struct {
@@ -73,12 +75,32 @@ func (c *kubernetesApiClient) WatchGraph(ctx context.Context, in *WatchGraphRequ
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type KubernetesApi_WatchGraphClient = grpc.ServerStreamingClient[WatchGraphResponse]
 
+func (c *kubernetesApiClient) WatchGraphWithRoots(ctx context.Context, in *WatchGraphRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchGraphResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &KubernetesApi_ServiceDesc.Streams[2], KubernetesApi_WatchGraphWithRoots_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchGraphRequest, WatchGraphResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KubernetesApi_WatchGraphWithRootsClient = grpc.ServerStreamingClient[WatchGraphResponse]
+
 // KubernetesApiServer is the server API for KubernetesApi service.
 // All implementations must embed UnimplementedKubernetesApiServer
 // for forward compatibility.
 type KubernetesApiServer interface {
 	MakeRequest(grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error
 	WatchGraph(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error
+	WatchGraphWithRoots(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error
 	mustEmbedUnimplementedKubernetesApiServer()
 }
 
@@ -94,6 +116,9 @@ func (UnimplementedKubernetesApiServer) MakeRequest(grpc.BidiStreamingServer[grp
 }
 func (UnimplementedKubernetesApiServer) WatchGraph(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error {
 	return status.Errorf(codes.Unimplemented, "method WatchGraph not implemented")
+}
+func (UnimplementedKubernetesApiServer) WatchGraphWithRoots(*WatchGraphRequest, grpc.ServerStreamingServer[WatchGraphResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method WatchGraphWithRoots not implemented")
 }
 func (UnimplementedKubernetesApiServer) mustEmbedUnimplementedKubernetesApiServer() {}
 func (UnimplementedKubernetesApiServer) testEmbeddedByValue()                       {}
@@ -134,6 +159,17 @@ func _KubernetesApi_WatchGraph_Handler(srv interface{}, stream grpc.ServerStream
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type KubernetesApi_WatchGraphServer = grpc.ServerStreamingServer[WatchGraphResponse]
 
+func _KubernetesApi_WatchGraphWithRoots_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchGraphRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(KubernetesApiServer).WatchGraphWithRoots(m, &grpc.GenericServerStream[WatchGraphRequest, WatchGraphResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KubernetesApi_WatchGraphWithRootsServer = grpc.ServerStreamingServer[WatchGraphResponse]
+
 // KubernetesApi_ServiceDesc is the grpc.ServiceDesc for KubernetesApi service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -151,6 +187,11 @@ var KubernetesApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "WatchGraph",
 			Handler:       _KubernetesApi_WatchGraph_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "WatchGraphWithRoots",
+			Handler:       _KubernetesApi_WatchGraphWithRoots_Handler,
 			ServerStreams: true,
 		},
 	},
