@@ -461,12 +461,12 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, err
 	}
 	if obj == nil {
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		return true, nil
 	}
 	info, ok := g.gvrInfos.infos[vid.GVR]
 	if !ok {
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		// This shouldn't happen normally. Maybe we have outdated discovery info?
 		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
 		// Reschedule since it's an unknown resource that might be known at some point.
@@ -484,7 +484,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		add = bool(val.(types.Bool))
 	}
 	if !add { // Delete
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		return true, nil
 	}
 	// Add
@@ -499,7 +499,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, gErr
 	}
 	success, arcs := g.convertArcs(vid, arcsGK)
-	res := g.opts.Graph.SetVertex(vid, vd, arcs)
+	res := g.opts.Graph.SetVertex(ctx, vid, vd, arcs)
 	if res == VertexAdded {
 		// Vertex was added. Let's see if there are any pre-existing inbound arcs to it.
 		// Reprocess the vertices that have arcs pointing at the newly added vertex.
@@ -509,8 +509,8 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	return success, nil
 }
 
-func (g *WatchGraph) deleteVertex(vid VertexID) {
-	deleted := g.opts.Graph.DeleteVertex(vid)
+func (g *WatchGraph) deleteVertex(ctx context.Context, vid VertexID) {
+	deleted := g.opts.Graph.DeleteVertex(ctx, vid)
 	if !deleted {
 		return
 	}

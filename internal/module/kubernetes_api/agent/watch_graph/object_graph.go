@@ -1,4 +1,7 @@
 package watch_graph //nolint:staticcheck
+import (
+	"context"
+)
 
 // VID is vertex ID
 // VD is vertex data
@@ -33,10 +36,10 @@ type GraphInspector[VID, AT comparable, AD any] interface {
 }
 
 type ObjectGraphObserver[VID, AT comparable, VD, AD any] interface {
-	OnSetVertex(GraphInspector[VID, AT, AD], VID, VD)
-	OnDeleteVertex(GraphInspector[VID, AT, AD], VID)
-	OnSetArc(insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT], data AD)
-	OnDeleteArc(insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT])
+	OnSetVertex(context.Context, GraphInspector[VID, AT, AD], VID, VD)
+	OnDeleteVertex(context.Context, GraphInspector[VID, AT, AD], VID)
+	OnSetArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT], data AD)
+	OnDeleteArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT])
 }
 
 type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
@@ -67,7 +70,7 @@ func NewObjectGraph[VID, AT comparable, VD, AD any](opts ObjectGraphOpts[VID, AT
 // - replaces all outbound arcs of that vertex with the provided arcs.
 // arcs may be nil.
 // NOTE: this function takes ownership of the arcs object. Do not use it after passing to this function.
-func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWithData[VID, AT, AD]) SetVertexResult {
+func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(ctx context.Context, vid VID, vd VD, arcs ArcSetWithData[VID, AT, AD]) SetVertexResult {
 	res := VertexNoop
 	vOldData, isSet := g.id2data[vid]
 	if isSet { // vertex exists
@@ -77,7 +80,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWith
 		} else {
 			// Update vertex data
 			g.id2data[vid] = vd
-			g.opts.Observer.OnSetVertex(g, vid, vd)
+			g.opts.Observer.OnSetVertex(ctx, g, vid, vd)
 			res = VertexUpdated
 		}
 		// 2. Delete arcs that are no longer in the set
@@ -89,7 +92,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWith
 				// Arc is not in the new set, delete
 				delete(arcSetForVertex, aid)
 				g.deleteInboundArc(vid, aid)
-				g.opts.Observer.OnDeleteArc(g, vid, aid)
+				g.opts.Observer.OnDeleteArc(ctx, g, vid, aid)
 			}
 		}
 		// 3. Add new arcs
@@ -104,7 +107,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWith
 					arcSetForVertex[aid] = aData
 					// no need to call it since the arc already exists and inbound arcs don't store arc data (nothing to update).
 					// g.addInboundArc(vid, aid)
-					g.opts.Observer.OnSetArc(g, vid, aid, aData)
+					g.opts.Observer.OnSetArc(ctx, g, vid, aid, aData)
 				}
 			} else {
 				// Arc does not exist, add
@@ -114,20 +117,20 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWith
 				}
 				arcSetForVertex[aid] = aData
 				g.addInboundArc(vid, aid)
-				g.opts.Observer.OnSetArc(g, vid, aid, aData)
+				g.opts.Observer.OnSetArc(ctx, g, vid, aid, aData)
 			}
 		}
 	} else {
 		// Vertex does not exist
 		// 1. Set vertex
 		g.id2data[vid] = vd
-		g.opts.Observer.OnSetVertex(g, vid, vd)
+		g.opts.Observer.OnSetVertex(ctx, g, vid, vd)
 		// 2. Set arcs after vertex
 		if len(arcs) > 0 { // Don't want to retain empty maps, let GC have them
 			g.id2outbound[vid] = arcs
 			for aid, aData := range arcs {
 				g.addInboundArc(vid, aid)
-				g.opts.Observer.OnSetArc(g, vid, aid, aData)
+				g.opts.Observer.OnSetArc(ctx, g, vid, aid, aData)
 			}
 		}
 		res = VertexAdded
@@ -137,7 +140,7 @@ func (g *ObjectGraph[VID, AT, VD, AD]) SetVertex(vid VID, vd VD, arcs ArcSetWith
 
 // DeleteVertex deletes the vertex with the specified VID.
 // All outbound arcs are also deleted.
-func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) bool {
+func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(ctx context.Context, vid VID) bool {
 	// 0. Check if vertex exists
 	if _, ok := g.id2data[vid]; !ok {
 		// Does not exist, exit early
@@ -150,12 +153,12 @@ func (g *ObjectGraph[VID, AT, VD, AD]) DeleteVertex(vid VID) bool {
 
 	for aid := range arcSetForVertex {
 		g.deleteInboundArc(vid, aid)
-		g.opts.Observer.OnDeleteArc(g, vid, aid)
+		g.opts.Observer.OnDeleteArc(ctx, g, vid, aid)
 	}
 
 	// 2. Delete vertex
 	delete(g.id2data, vid)
-	g.opts.Observer.OnDeleteVertex(g, vid)
+	g.opts.Observer.OnDeleteVertex(ctx, g, vid)
 
 	return true
 }
