@@ -20,6 +20,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/discovery"
@@ -129,12 +131,13 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		onWarning: onWarning,
 	}
 	wg := watch_graph.New(watch_graph.Opts{
-		Log:         log,
-		Queries:     queries,
-		Namespaces:  ns,
-		DiscoClient: discoClient,
-		Client:      client,
-		OnWarning:   onWarning,
+		Log:              log,
+		Queries:          queries,
+		Namespaces:       ns,
+		DiscoClient:      discoClient,
+		Client:           client,
+		OnWarning:        onWarning,
+		ObjectToEvalVars: objectToEvalVars,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
 				return reflect.DeepEqual(a.Object, b.Object)
@@ -351,4 +354,17 @@ func attributes(attrs []byte) fieldz.Field {
 		return fieldz.Field{}
 	}
 	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
+}
+
+func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionResource) map[string]any {
+	return map[string]any{
+		"obj":         obj.Object,
+		"group":       gvr.Group,
+		"version":     gvr.Version,
+		"resource":    gvr.Resource,
+		"namespace":   obj.GetNamespace(),
+		"name":        obj.GetName(),
+		"labels":      obj.GetLabels(),
+		"annotations": obj.GetAnnotations(),
+	}
 }

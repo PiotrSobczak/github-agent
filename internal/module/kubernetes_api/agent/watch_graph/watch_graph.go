@@ -153,13 +153,14 @@ func (a ArcAttrs) IsZero() bool {
 }
 
 type Opts struct {
-	Log         *slog.Logger
-	Queries     []any // Elements are QueryInclude or QueryExclude
-	Namespaces  Namespaces
-	DiscoClient discovery.AggregatedDiscoveryInterface
-	Client      dynamic.Interface
-	OnWarning   func(Warning)
-	Graph       *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
+	Log              *slog.Logger
+	Queries          []any // Elements are QueryInclude or QueryExclude
+	Namespaces       Namespaces
+	DiscoClient      discovery.AggregatedDiscoveryInterface
+	Client           dynamic.Interface
+	OnWarning        func(Warning)
+	ObjectToEvalVars func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
+	Graph            *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
 }
 
 type WatchGraph struct {
@@ -217,8 +218,9 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 				case nsStatusCh <- ns:
 				}
 			},
-			onError: onError,
-			onWarn:  g.opts.OnWarning,
+			objectToEvalVars: g.opts.ObjectToEvalVars,
+			onError:          onError,
+			onWarn:           g.opts.OnWarning,
 		}
 		g.wg.StartWithContext(ctx, wgn.Run)
 	}
@@ -474,7 +476,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	}
 	add := true
 	if info.object.ObjectSelectorExpression != nil {
-		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, objectToEvalVars(obj, vid.GVR))
+		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, g.opts.ObjectToEvalVars(obj, vid.GVR))
 		if err != nil {
 			return false, &Error{
 				Message: fmt.Sprintf("query.include: object selector expression failed for %s %s/%s: %v", vid.GVR, vid.Namespace, vid.Name, err),
@@ -616,17 +618,4 @@ func newInformer(client dynamic.Interface, gvr schema.GroupVersionResource, name
 			ObjectDescription: gvr.String(),
 		},
 	)
-}
-
-func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionResource) map[string]any {
-	return map[string]any{
-		"obj":         obj.Object,
-		"group":       gvr.Group,
-		"version":     gvr.Version,
-		"resource":    gvr.Resource,
-		"namespace":   obj.GetNamespace(),
-		"name":        obj.GetName(),
-		"labels":      obj.GetLabels(),
-		"annotations": obj.GetAnnotations(),
-	}
 }
