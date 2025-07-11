@@ -2,9 +2,9 @@ package jwttool
 
 import (
 	"crypto"
+	_ "crypto/sha3"
 
 	"github.com/golang-jwt/jwt/v5"
-	_ "golang.org/x/crypto/sha3"
 )
 
 var (

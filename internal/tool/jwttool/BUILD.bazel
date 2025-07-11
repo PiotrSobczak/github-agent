@@ -5,8 +5,5 @@ go_library(
     srcs = ["sha3_512_signing_method.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/jwttool",
     visibility = ["//:__subpackages__"],
-    deps = [
-        "@com_github_golang_jwt_jwt_v5//:jwt",
-        "@org_golang_x_crypto//sha3",
-    ],
+    deps = ["@com_github_golang_jwt_jwt_v5//:jwt"],
 )
