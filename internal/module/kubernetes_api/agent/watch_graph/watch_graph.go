@@ -8,7 +8,6 @@ import (
 
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/common/types"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/k8stool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -139,7 +138,7 @@ type VertexID struct {
 
 type VertexData struct {
 	Object   map[string]any
-	JSONPath []any
+	JSONPath *jsonpath.JSONPath // nil if no JSON Path processing is necessary
 }
 
 type ArcAttrs struct {
@@ -157,7 +156,6 @@ type Opts struct {
 	Log         *slog.Logger
 	Queries     []any // Elements are QueryInclude or QueryExclude
 	Namespaces  Namespaces
-	Roots       *rpc.Roots // can be nil
 	DiscoClient discovery.AggregatedDiscoveryInterface
 	Client      dynamic.Interface
 	OnWarning   func(Warning)
@@ -538,12 +536,12 @@ func (g *WatchGraph) reprocessInboundFor(vid VertexID) {
 	}
 }
 
-func (g *WatchGraph) convertArcs(vid VertexID, arcsGK arcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, arcSetWithData[VertexID, ArcType, ArcAttrs]) {
+func (g *WatchGraph) convertArcs(vid VertexID, arcsGK ArcSetWithData[vertexGKID, ArcType, ArcAttrs]) (bool, ArcSetWithData[VertexID, ArcType, ArcAttrs]) {
 	if len(arcsGK) == 0 { // really want to reduce allocations here - do not allocate empty maps.
 		return true, nil
 	}
 	success := true
-	arcs := make(arcSetWithData[VertexID, ArcType, ArcAttrs], len(arcsGK))
+	arcs := make(ArcSetWithData[VertexID, ArcType, ArcAttrs], len(arcsGK))
 	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {

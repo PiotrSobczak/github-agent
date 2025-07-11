@@ -1,32 +1,46 @@
 package agent
 
 import (
-	"log/slog"
+	"encoding/json"
+	"fmt"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 )
 
+// inspector is just an alias to shorten the type name without introducing a new type (so that it matches the GraphInspector interface).
+type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.ArcAttrs]
+
 type watchGraphActionEmittingObserver struct {
-	log      *slog.Logger
-	rpcAPI   modshared.RPCAPI
-	onAction func(*rpc.Action)
-	toJSON   func(any) ([]byte, bool)
+	onAction  func(*rpc.Action)
+	onWarning func(watch_graph.Warning)
 }
 
-func (o *watchGraphActionEmittingObserver) OnSetVertex(vid watch_graph.VertexID, vd watch_graph.VertexData) {
+func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
 	var objData, jsonPathData []byte
 	var ok bool
-	switch {
-	case len(vd.Object) > 0:
-		objData, ok = o.toJSON(vd.Object)
+	if vd.JSONPath == nil { // whole object
+		objData, ok = o.toJSON(vid, vd.Object)
 		if !ok {
 			return
 		}
-	case len(vd.JSONPath) > 0:
-		jsonPathData, ok = o.toJSON(vd.JSONPath)
+	} else { // use JSON path
+		results, err := vd.JSONPath.FindResults(vd.Object)
+		if err != nil {
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+				fmt.Sprintf("JSON path: %v", err)))
+			return
+		}
+		if len(results) != 1 {
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+				fmt.Sprintf("Expected exactly one result from JSON path, got %d", len(results))))
+			return
+		}
+		res := make([]any, 0, len(results[0]))
+		for _, result := range results[0] {
+			res = append(res, result.Interface())
+		}
+		jsonPathData, ok = o.toJSON(vid, res)
 		if !ok {
 			return
 		}
@@ -42,7 +56,7 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(vid watch_graph.VertexID,
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnDeleteVertex(vid watch_graph.VertexID) {
+func (o *watchGraphActionEmittingObserver) OnDeleteVertex(insp inspector, vid watch_graph.VertexID) {
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteVertex_{
 			DeleteVertex: &rpc.Action_DeleteVertex{
@@ -52,11 +66,11 @@ func (o *watchGraphActionEmittingObserver) OnDeleteVertex(vid watch_graph.Vertex
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnSetArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
+func (o *watchGraphActionEmittingObserver) OnSetArc(insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
 	var arcData []byte
 	if !data.IsZero() {
 		var ok bool
-		arcData, ok = o.toJSON(data)
+		arcData, ok = o.toJSON(from, data)
 		if !ok {
 			return
 		}
@@ -73,7 +87,7 @@ func (o *watchGraphActionEmittingObserver) OnSetArc(from watch_graph.VertexID, t
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnDeleteArc(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
+func (o *watchGraphActionEmittingObserver) OnDeleteArc(insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteArc_{
 			DeleteArc: &rpc.Action_DeleteArc{
@@ -85,6 +99,15 @@ func (o *watchGraphActionEmittingObserver) OnDeleteArc(from watch_graph.VertexID
 	})
 }
 
+func (o *watchGraphActionEmittingObserver) toJSON(vid watch_graph.VertexID, v any) ([]byte, bool) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, fmt.Sprintf("JSON marshal error: %v", err)))
+		return nil, false
+	}
+	return data, true
+}
+
 func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
 	return &rpc.Action_Vertex{
 		Group:     vid.GVR.Group,
@@ -93,11 +116,4 @@ func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
 		Namespace: vid.Namespace,
 		Name:      vid.Name,
 	}
-}
-
-func attributes(attrs []byte) fieldz.Field {
-	if len(attrs) == 0 {
-		return fieldz.Field{}
-	}
-	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
 }

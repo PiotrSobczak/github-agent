@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"google.golang.org/grpc"
@@ -111,34 +112,32 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		}
 		return data, true
 	}
+	onWarning := func(w watch_graph.Warning) {
+		var attrs []byte
+		if !w.Attributes.IsZero() {
+			attrs, _ = toJSON(w.Attributes) // continue on error anyway
+		}
+		rpcAPI.HandleProcessingError(log, "Graph API warning", errors.New(w.Message), attributes(attrs))
+		onWarn(&rpc.Warning{
+			Type:       w.Type,
+			Message:    w.Message,
+			Attributes: attrs,
+		})
+	}
 	o := &watchGraphActionEmittingObserver{
-		log:      log,
-		rpcAPI:   rpcAPI,
-		onAction: onAction,
-		toJSON:   toJSON,
+		onAction:  onAction,
+		onWarning: onWarning,
 	}
 	wg := watch_graph.New(watch_graph.Opts{
 		Log:         log,
 		Queries:     queries,
 		Namespaces:  ns,
-		Roots:       req.Roots,
 		DiscoClient: discoClient,
 		Client:      client,
-		OnWarning: func(w watch_graph.Warning) {
-			var attrs []byte
-			if !w.Attributes.IsZero() {
-				attrs, _ = toJSON(w.Attributes) // continue on error anyway
-			}
-			rpcAPI.HandleProcessingError(log, "Graph API warning", errors.New(w.Message), attributes(attrs))
-			onWarn(&rpc.Warning{
-				Type:       w.Type,
-				Message:    w.Message,
-				Attributes: attrs,
-			})
-		},
+		OnWarning:   onWarning,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
-				return reflect.DeepEqual(a.Object, b.Object) && reflect.DeepEqual(a.JSONPath, b.JSONPath)
+				return reflect.DeepEqual(a.Object, b.Object)
 			},
 			IsArcDataEqual: func(a, b watch_graph.ArcAttrs) bool {
 				return a == b
@@ -345,4 +344,11 @@ func cel2program(env *cel.Env, celExpr string, expectedOutput *cel.Type) (cel.Pr
 		cel.InterruptCheckFrequency(100),
 		cel.EvalOptions(cel.OptOptimize),
 	)
+}
+
+func attributes(attrs []byte) fieldz.Field {
+	if len(attrs) == 0 {
+		return fieldz.Field{}
+	}
+	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
 }
