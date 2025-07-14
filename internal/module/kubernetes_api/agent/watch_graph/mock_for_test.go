@@ -41,7 +41,7 @@ func (m *MockObjectGraphObserver[VID, AT, VD, AD]) EXPECT() *MockObjectGraphObse
 }
 
 // OnDeleteArc mocks base method.
-func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnDeleteArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT]) {
+func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnDeleteArc(ctx context.Context, insp GraphInspector[VID, AT, VD, AD], from VID, to ArcToID[VID, AT]) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "OnDeleteArc", ctx, insp, from, to)
 }
@@ -65,19 +65,19 @@ func (c *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD]) Return() *Mock
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, AD], VID, ArcToID[VID, AT])) *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, ArcToID[VID, AT])) *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, AD], VID, ArcToID[VID, AT])) *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, ArcToID[VID, AT])) *MockObjectGraphObserverOnDeleteArcCall[VID, AT, VD, AD] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // OnDeleteVertex mocks base method.
-func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnDeleteVertex(arg0 context.Context, arg1 GraphInspector[VID, AT, AD], arg2 VID) {
+func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnDeleteVertex(arg0 context.Context, arg1 GraphInspector[VID, AT, VD, AD], arg2 VID) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "OnDeleteVertex", arg0, arg1, arg2)
 }
@@ -101,19 +101,19 @@ func (c *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD]) Return() *M
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, AD], VID)) *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID)) *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, AD], VID)) *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID)) *MockObjectGraphObserverOnDeleteVertexCall[VID, AT, VD, AD] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // OnSetArc mocks base method.
-func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnSetArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT], data AD) {
+func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnSetArc(ctx context.Context, insp GraphInspector[VID, AT, VD, AD], from VID, to ArcToID[VID, AT], data AD) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "OnSetArc", ctx, insp, from, to, data)
 }
@@ -137,19 +137,19 @@ func (c *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD]) Return() *MockObj
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, AD], VID, ArcToID[VID, AT], AD)) *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, ArcToID[VID, AT], AD)) *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, AD], VID, ArcToID[VID, AT], AD)) *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, ArcToID[VID, AT], AD)) *MockObjectGraphObserverOnSetArcCall[VID, AT, VD, AD] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
 
 // OnSetVertex mocks base method.
-func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnSetVertex(arg0 context.Context, arg1 GraphInspector[VID, AT, AD], arg2 VID, arg3 VD) {
+func (m *MockObjectGraphObserver[VID, AT, VD, AD]) OnSetVertex(arg0 context.Context, arg1 GraphInspector[VID, AT, VD, AD], arg2 VID, arg3 VD) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "OnSetVertex", arg0, arg1, arg2, arg3)
 }
@@ -173,13 +173,13 @@ func (c *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD]) Return() *Mock
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, AD], VID, VD)) *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD]) Do(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, VD)) *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, AD], VID, VD)) *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD] {
+func (c *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD]) DoAndReturn(f func(context.Context, GraphInspector[VID, AT, VD, AD], VID, VD)) *MockObjectGraphObserverOnSetVertexCall[VID, AT, VD, AD] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

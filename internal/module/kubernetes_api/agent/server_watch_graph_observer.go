@@ -10,7 +10,7 @@ import (
 )
 
 // inspector is just an alias to shorten the type name without introducing a new type (so that it matches the GraphInspector interface).
-type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.ArcAttrs]
+type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
 
 type watchGraphActionEmittingObserver struct {
 	onAction  func(*rpc.Action)

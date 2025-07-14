@@ -30,16 +30,17 @@ const (
 	VertexUpdated
 )
 
-type GraphInspector[VID, AT comparable, AD any] interface {
+type GraphInspector[VID, AT comparable, VD, AD any] interface {
 	InboundArcsFor(VID) ArcSet[VID, AT]
 	OutboundArcsFor(VID) ArcSetWithData[VID, AT, AD]
+	VertexData(VID) VD
 }
 
 type ObjectGraphObserver[VID, AT comparable, VD, AD any] interface {
-	OnSetVertex(context.Context, GraphInspector[VID, AT, AD], VID, VD)
-	OnDeleteVertex(context.Context, GraphInspector[VID, AT, AD], VID)
-	OnSetArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT], data AD)
-	OnDeleteArc(ctx context.Context, insp GraphInspector[VID, AT, AD], from VID, to ArcToID[VID, AT])
+	OnSetVertex(context.Context, GraphInspector[VID, AT, VD, AD], VID, VD)
+	OnDeleteVertex(context.Context, GraphInspector[VID, AT, VD, AD], VID)
+	OnSetArc(ctx context.Context, insp GraphInspector[VID, AT, VD, AD], from VID, to ArcToID[VID, AT], data AD)
+	OnDeleteArc(ctx context.Context, insp GraphInspector[VID, AT, VD, AD], from VID, to ArcToID[VID, AT])
 }
 
 type ObjectGraphOpts[VID, AT comparable, VD, AD any] struct {
@@ -170,6 +171,10 @@ func (g *ObjectGraph[VID, AT, VD, AD]) InboundArcsFor(vid VID) ArcSet[VID, AT] {
 
 func (g *ObjectGraph[VID, AT, VD, AD]) OutboundArcsFor(vid VID) ArcSetWithData[VID, AT, AD] {
 	return g.id2outbound[vid]
+}
+
+func (g *ObjectGraph[VID, AT, VD, AD]) VertexData(vid VID) VD {
+	return g.id2data[vid]
 }
 
 func (g *ObjectGraph[VID, AT, VD, AD]) addInboundArc(from VID, aid ArcToID[VID, AT]) {
