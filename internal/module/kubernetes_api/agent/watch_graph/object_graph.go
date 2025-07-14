@@ -33,7 +33,7 @@ const (
 type GraphInspector[VID, AT comparable, VD, AD any] interface {
 	InboundArcsFor(VID) ArcSet[VID, AT]
 	OutboundArcsFor(VID) ArcSetWithData[VID, AT, AD]
-	VertexData(VID) VD
+	VertexData(VID) (VD, bool)
 }
 
 type ObjectGraphObserver[VID, AT comparable, VD, AD any] interface {
@@ -173,8 +173,9 @@ func (g *ObjectGraph[VID, AT, VD, AD]) OutboundArcsFor(vid VID) ArcSetWithData[V
 	return g.id2outbound[vid]
 }
 
-func (g *ObjectGraph[VID, AT, VD, AD]) VertexData(vid VID) VD {
-	return g.id2data[vid]
+func (g *ObjectGraph[VID, AT, VD, AD]) VertexData(vid VID) (VD, bool) {
+	vd, isSet := g.id2data[vid]
+	return vd, isSet
 }
 
 func (g *ObjectGraph[VID, AT, VD, AD]) addInboundArc(from VID, aid ArcToID[VID, AT]) {
