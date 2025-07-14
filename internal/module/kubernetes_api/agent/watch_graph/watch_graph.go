@@ -580,13 +580,8 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK ArcSetWithData[vertexGKID,
 			Namespace: ns,
 			Name:      arc2id.To.Name,
 		}
-		object, err := g.id2object(destVID)
-		if err != nil {
-			msg := fmt.Sprintf("Destination vertex lookup: %s", err)
-			g.opts.OnWarning(NewObjectProcessingWarning(destVID.GVR, destVID.Namespace, destVID.Name, msg))
-			//continue anyway - treat object as missing
-		}
-		if object == nil {
+		_, isSet := g.opts.Graph.VertexData(destVID) // check the graph, not informers!
+		if !isSet {
 			arcAttrs.DestinationDoesNotExist = true
 		}
 		newArc2id := ArcToID[VertexID, ArcType]{
