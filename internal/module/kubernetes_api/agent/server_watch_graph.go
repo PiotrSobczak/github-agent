@@ -20,6 +20,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/client-go/discovery"
@@ -129,12 +131,13 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, 
 		onWarning: onWarning,
 	}
 	wg := watch_graph.New(watch_graph.Opts{
-		Log:         log,
-		Queries:     queries,
-		Namespaces:  ns,
-		DiscoClient: discoClient,
-		Client:      client,
-		OnWarning:   onWarning,
+		Log:              log,
+		Queries:          queries,
+		Namespaces:       ns,
+		DiscoClient:      discoClient,
+		Client:           client,
+		OnWarning:        onWarning,
+		ObjectToEvalVars: objectToEvalVars,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
 			IsVertexDataEqual: func(a, b watch_graph.VertexData) bool {
 				return reflect.DeepEqual(a.Object, b.Object)
@@ -188,12 +191,12 @@ func (s *server) watchGraphConstructQueries(queries []*rpc.Query) ([]any, error)
 func (s *server) watchGraphConstructQuery(query *rpc.Query) (any, error) {
 	switch q := query.Query.(type) {
 	case *rpc.Query_Include_:
-		resourceSelectorProg, err := watchGraphPrepareCELProgram(s.resEnv, q.Include.ResourceSelectorExpression)
+		resourceSelectorProg, err := watchGraphPrepareBoolCELProgram(s.resEnv, q.Include.ResourceSelectorExpression)
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "resource selector expression: %v", err)
 		}
-		object := q.Include.GetObject()                                                                          // nil-safe
-		objSelectorProg, err := watchGraphMaybePrepareCELProgram(s.objEnv, object.GetObjectSelectorExpression()) // nil-safe
+		object := q.Include.GetObject()                                                                              // nil-safe
+		objSelectorProg, err := watchGraphMaybePrepareBoolCELProgram(s.objEnv, object.GetObjectSelectorExpression()) // nil-safe
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "object selector expression: %v", err)
 		}
@@ -216,7 +219,7 @@ func (s *server) watchGraphConstructQuery(query *rpc.Query) (any, error) {
 			},
 		}, nil
 	case *rpc.Query_Exclude_:
-		resourceSelectorProg, err := watchGraphPrepareCELProgram(s.resEnv, q.Exclude.ResourceSelectorExpression)
+		resourceSelectorProg, err := watchGraphPrepareBoolCELProgram(s.resEnv, q.Exclude.ResourceSelectorExpression)
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "resource selector expression: %v", err)
 		}
@@ -234,7 +237,7 @@ func (s *server) watchGraphConstructNamespaces(rns *rpc.Namespaces) (watch_graph
 	if rns == nil {
 		return watch_graph.Namespaces{}, nil
 	}
-	program, err := watchGraphMaybePrepareCELProgram(s.objEnv, rns.ObjectSelectorExpression)
+	program, err := watchGraphMaybePrepareBoolCELProgram(s.objEnv, rns.ObjectSelectorExpression)
 	if err != nil {
 		return watch_graph.Namespaces{}, status.Errorf(codes.InvalidArgument, "namespaces object selector expression: %v", err)
 	}
@@ -313,14 +316,14 @@ func graphError2grpcError(err *watch_graph.Error) error {
 	return status.Error(code, err.Message)
 }
 
-func watchGraphMaybePrepareCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {
+func watchGraphMaybePrepareBoolCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {
 	if celExpr == "" {
 		return nil, nil
 	}
-	return watchGraphPrepareCELProgram(env, celExpr)
+	return watchGraphPrepareBoolCELProgram(env, celExpr)
 }
 
-func watchGraphPrepareCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {
+func watchGraphPrepareBoolCELProgram(env *cel.Env, celExpr string) (cel.Program, error) {
 	return cel2program(env, celExpr, cel.BoolType)
 }
 
@@ -351,4 +354,17 @@ func attributes(attrs []byte) fieldz.Field {
 		return fieldz.Field{}
 	}
 	return fieldz.Field{Key: fieldz.AttributesFieldName, Value: string(attrs)}
+}
+
+func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionResource) map[string]any {
+	return map[string]any{
+		"obj":         obj.Object,
+		"group":       gvr.Group,
+		"version":     gvr.Version,
+		"resource":    gvr.Resource,
+		"namespace":   obj.GetNamespace(),
+		"name":        obj.GetName(),
+		"labels":      obj.GetLabels(),
+		"annotations": obj.GetAnnotations(),
+	}
 }

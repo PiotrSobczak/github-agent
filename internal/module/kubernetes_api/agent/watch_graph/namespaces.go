@@ -10,6 +10,7 @@ import (
 	k8errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/cache"
 )
@@ -23,11 +24,12 @@ var (
 )
 
 type wgNamespaces struct {
-	namespaces Namespaces
-	client     dynamic.Interface
-	setStatus  func(nsWithStatus) // must be idempotent as it can be called more than once for the same ns
-	onError    func(Error)
-	onWarn     func(Warning)
+	namespaces       Namespaces
+	client           dynamic.Interface
+	setStatus        func(nsWithStatus) // must be idempotent as it can be called more than once for the same ns
+	objectToEvalVars func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
+	onError          func(Error)
+	onWarn           func(Warning)
 }
 
 func (n *wgNamespaces) Run(ctx context.Context) {
@@ -111,7 +113,7 @@ func (n *wgNamespaces) watchNamespaces(ctx context.Context) {
 func (n *wgNamespaces) maybeSendNs(ctx context.Context, ns *unstructured.Unstructured) {
 	selectedByExpression := true // empty/missing expression matches everything
 	if n.namespaces.ObjectSelectorExpression != nil {
-		val, _, err := n.namespaces.ObjectSelectorExpression.ContextEval(ctx, objectToEvalVars(ns, nsGVR))
+		val, _, err := n.namespaces.ObjectSelectorExpression.ContextEval(ctx, n.objectToEvalVars(ns, nsGVR))
 		if err != nil {
 			n.onError(Error{
 				Message: fmt.Sprintf("namespaces: object selector expression: %v", err),

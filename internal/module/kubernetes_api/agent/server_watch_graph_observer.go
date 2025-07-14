@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 
@@ -9,14 +10,14 @@ import (
 )
 
 // inspector is just an alias to shorten the type name without introducing a new type (so that it matches the GraphInspector interface).
-type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.ArcAttrs]
+type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
 
 type watchGraphActionEmittingObserver struct {
 	onAction  func(*rpc.Action)
 	onWarning func(watch_graph.Warning)
 }
 
-func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
+func (o *watchGraphActionEmittingObserver) OnSetVertex(ctx context.Context, insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
 	var objData, jsonPathData []byte
 	var ok bool
 	if vd.JSONPath == nil { // whole object
@@ -56,7 +57,7 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(insp inspector, vid watch
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnDeleteVertex(insp inspector, vid watch_graph.VertexID) {
+func (o *watchGraphActionEmittingObserver) OnDeleteVertex(ctx context.Context, insp inspector, vid watch_graph.VertexID) {
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteVertex_{
 			DeleteVertex: &rpc.Action_DeleteVertex{
@@ -66,7 +67,7 @@ func (o *watchGraphActionEmittingObserver) OnDeleteVertex(insp inspector, vid wa
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnSetArc(insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
+func (o *watchGraphActionEmittingObserver) OnSetArc(ctx context.Context, insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
 	var arcData []byte
 	if !data.IsZero() {
 		var ok bool
@@ -87,7 +88,7 @@ func (o *watchGraphActionEmittingObserver) OnSetArc(insp inspector, from watch_g
 	})
 }
 
-func (o *watchGraphActionEmittingObserver) OnDeleteArc(insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
+func (o *watchGraphActionEmittingObserver) OnDeleteArc(ctx context.Context, insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteArc_{
 			DeleteArc: &rpc.Action_DeleteArc{

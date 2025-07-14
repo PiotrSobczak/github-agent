@@ -153,13 +153,14 @@ func (a ArcAttrs) IsZero() bool {
 }
 
 type Opts struct {
-	Log         *slog.Logger
-	Queries     []any // Elements are QueryInclude or QueryExclude
-	Namespaces  Namespaces
-	DiscoClient discovery.AggregatedDiscoveryInterface
-	Client      dynamic.Interface
-	OnWarning   func(Warning)
-	Graph       *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
+	Log              *slog.Logger
+	Queries          []any // Elements are QueryInclude or QueryExclude
+	Namespaces       Namespaces
+	DiscoClient      discovery.AggregatedDiscoveryInterface
+	Client           dynamic.Interface
+	OnWarning        func(Warning)
+	ObjectToEvalVars func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
+	Graph            *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
 }
 
 type WatchGraph struct {
@@ -217,8 +218,9 @@ func (g *WatchGraph) Run(ctx context.Context) *Error {
 				case nsStatusCh <- ns:
 				}
 			},
-			onError: onError,
-			onWarn:  g.opts.OnWarning,
+			objectToEvalVars: g.opts.ObjectToEvalVars,
+			onError:          onError,
+			onWarn:           g.opts.OnWarning,
 		}
 		g.wg.StartWithContext(ctx, wgn.Run)
 	}
@@ -461,12 +463,12 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, err
 	}
 	if obj == nil {
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		return true, nil
 	}
 	info, ok := g.gvrInfos.infos[vid.GVR]
 	if !ok {
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		// This shouldn't happen normally. Maybe we have outdated discovery info?
 		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
 		// Reschedule since it's an unknown resource that might be known at some point.
@@ -474,7 +476,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	}
 	add := true
 	if info.object.ObjectSelectorExpression != nil {
-		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, objectToEvalVars(obj, vid.GVR))
+		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, g.opts.ObjectToEvalVars(obj, vid.GVR))
 		if err != nil {
 			return false, &Error{
 				Message: fmt.Sprintf("query.include: object selector expression failed for %s %s/%s: %v", vid.GVR, vid.Namespace, vid.Name, err),
@@ -484,7 +486,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		add = bool(val.(types.Bool))
 	}
 	if !add { // Delete
-		g.deleteVertex(vid)
+		g.deleteVertex(ctx, vid)
 		return true, nil
 	}
 	// Add
@@ -499,7 +501,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return false, gErr
 	}
 	success, arcs := g.convertArcs(vid, arcsGK)
-	res := g.opts.Graph.SetVertex(vid, vd, arcs)
+	res := g.opts.Graph.SetVertex(ctx, vid, vd, arcs)
 	if res == VertexAdded {
 		// Vertex was added. Let's see if there are any pre-existing inbound arcs to it.
 		// Reprocess the vertices that have arcs pointing at the newly added vertex.
@@ -509,8 +511,8 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	return success, nil
 }
 
-func (g *WatchGraph) deleteVertex(vid VertexID) {
-	deleted := g.opts.Graph.DeleteVertex(vid)
+func (g *WatchGraph) deleteVertex(ctx context.Context, vid VertexID) {
+	deleted := g.opts.Graph.DeleteVertex(ctx, vid)
 	if !deleted {
 		return
 	}
@@ -616,17 +618,4 @@ func newInformer(client dynamic.Interface, gvr schema.GroupVersionResource, name
 			ObjectDescription: gvr.String(),
 		},
 	)
-}
-
-func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionResource) map[string]any {
-	return map[string]any{
-		"obj":         obj.Object,
-		"group":       gvr.Group,
-		"version":     gvr.Version,
-		"resource":    gvr.Resource,
-		"namespace":   obj.GetNamespace(),
-		"name":        obj.GetName(),
-		"labels":      obj.GetLabels(),
-		"annotations": obj.GetAnnotations(),
-	}
 }
