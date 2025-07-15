@@ -7,7 +7,7 @@ bazel_dep(name = "bazel_skylib", version = "1.8.1")
 bazel_dep(name = "rules_oci", version = "2.2.6")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
 bazel_dep(name = "protobuf", version = "31.1")
-bazel_dep(name = "googleapis", version = "0.0.0-20250604-de157ca3")
+bazel_dep(name = "googleapis", version = "0.0.0-20250703-f9d6fe4a")
 bazel_dep(name = "cel-spec", version = "0.24.0", repo_name = "dev_cel_expr")
 bazel_dep(name = "rules_python", version = "1.5.1")  # pull in an updated version to allow running as root in CI.
 
