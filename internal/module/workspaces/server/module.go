@@ -4,15 +4,31 @@ import (
 	"context"
 	"log/slog"
 	"net"
+	"time"
 
+	"github.com/coreos/go-oidc/v3/oidc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
+	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
+	"golang.org/x/oauth2"
+)
+
+const (
+	idleTimeout       = 1 * time.Minute
+	readHeaderTimeout = 10 * time.Second
 )
 
 type module struct {
-	log        *slog.Logger
-	listener   func() (net.Listener, error)
-	httpServer *httpServer
+	log                 *slog.Logger
+	listener            func() (net.Listener, error)
+	gitLabClient        gitlab.ClientInterface
+	pollConfig          retry.PollConfigFactory
+	gitlabExternalURL   string
+	listenerGracePeriod time.Duration
+	shutdownTimeout     time.Duration
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -29,7 +45,71 @@ func (m *module) Run(ctx context.Context) error {
 		logz.NetAddressFromAddr(lis.Addr()),
 	)
 
-	return m.httpServer.Run(ctx, lis)
+	var srvCfg *gapi.GetWorkspacesServerConfigResponse
+	err = retry.PollWithBackoff(ctx, m.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
+		srvCfg, err = gapi.GetWorkspacesServerConfig(ctx, m.gitLabClient)
+		if err != nil {
+			if !errz.ContextDone(err) {
+				m.log.Error("Failed to get workspaces server config", logz.Error(err))
+			}
+			return nil, retry.Backoff
+		}
+		return nil, retry.Done
+	})
+	if err != nil { // This can only be a context error, which we don't need to return
+		return nil
+	}
+
+	var oidcCfg *gapi.GetOpenIDConfigurationResponse
+	err = retry.PollWithBackoff(ctx, m.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
+		oidcCfg, err = gapi.GetOpenIDConfiguration(ctx, m.gitLabClient)
+		if err != nil {
+			if !errz.ContextDone(err) {
+				m.log.Error("Failed to get openid configuration", logz.Error(err))
+			}
+			return nil, retry.Backoff
+		}
+		return nil, retry.Done
+	})
+	if err != nil { // This can only be a context error, which we don't need to return
+		return nil
+	}
+
+	providerCfg := &oidc.ProviderConfig{
+		IssuerURL:     oidcCfg.Issuer,
+		AuthURL:       oidcCfg.AuthorizationEndpoint,
+		TokenURL:      oidcCfg.TokenEndpoint,
+		DeviceAuthURL: oidcCfg.DeviceAuthorizationEndpoint,
+		UserInfoURL:   oidcCfg.UserinfoEndpoint,
+		JWKSURL:       oidcCfg.JwksUri,
+		Algorithms:    oidcCfg.IdTokenSigningAlgValuesSupported,
+	}
+	provider := providerCfg.NewProvider(ctx)
+
+	oauthConfig := &oauth2.Config{
+		ClientID:    srvCfg.OauthClientId,
+		RedirectURL: srvCfg.OauthRedirectUri,
+		Endpoint:    provider.Endpoint(),
+		Scopes:      []string{oidc.ScopeOpenID},
+	}
+
+	auth := newAuthHandler(
+		m.log,
+		m.gitLabClient,
+		provider,
+		oauthConfig,
+	)
+
+	srv := &httpServer{
+		log:                 m.log,
+		authHandler:         auth,
+		idleTimeout:         idleTimeout,
+		listenerGracePeriod: m.listenerGracePeriod,
+		readHeaderTimeout:   readHeaderTimeout,
+		shutdownTimeout:     m.shutdownTimeout,
+	}
+
+	return srv.Run(ctx, lis)
 }
 
 func (m *module) Name() string {

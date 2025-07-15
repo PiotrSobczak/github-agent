@@ -170,3 +170,18 @@ message ReceptiveAgentMutualTLSAuth {
 message GetReceptiveAgentsResponse {
   repeated ReceptiveAgent agents = 1 [json_name = "agents"];
 }
+
+message GetWorkspacesServerConfigResponse {
+  string oauth_client_id = 1 [json_name = "oauth_client_id", (buf.validate.field).string.min_bytes = 1];
+  string oauth_redirect_uri = 2 [json_name = "oauth_redirect_uri", (buf.validate.field).string.min_bytes = 1];
+}
+
+message GetOpenIDConfigurationResponse {
+  string issuer = 1 [json_name = "issuer"];
+  string authorization_endpoint = 2 [json_name = "authorization_endpoint"];
+  string token_endpoint = 3 [json_name = "token_endpoint"];
+  string device_authorization_endpoint = 4 [json_name = "device_authorization_endpoint"];
+  string userinfo_endpoint = 5 [json_name = "userinfo_endpoint"];
+  string jwks_uri = 6 [json_name = "jwks_uri"];
+  repeated string id_token_signing_alg_values_supported = 7 [json_name = "id_token_signing_alg_values_supported"];
+}

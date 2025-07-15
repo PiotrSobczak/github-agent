@@ -479,6 +479,7 @@ message WorkspacesListenCF {
 message WorkspacesCF {
   // Listen configuration for the Workspaces endpoint.
   WorkspacesListenCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
+  bool Enabled = 2 [json_name = "enabled"];
 }
 
 // ConfigurationFile represents kas configuration file.

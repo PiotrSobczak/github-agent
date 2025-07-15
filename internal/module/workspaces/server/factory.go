@@ -6,32 +6,45 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
 
 const (
-	readHeaderTimeout = 10 * time.Second
-	idleTimeout       = 1 * time.Minute
+	interval      = 10 * time.Second
+	initBackoff   = 10 * time.Second
+	maxBackoff    = time.Minute
+	resetDuration = 2 * time.Minute
+	backoffFactor = 2.0
+	jitter        = 5.0
 )
 
 type Factory struct {
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
+	if !config.Config.Workspaces.Enabled {
+		return nil, nil
+	}
+
 	listenCfg := config.Config.Workspaces.Listen
 	listener := func() (net.Listener, error) {
 		return net.Listen(*listenCfg.Network, listenCfg.Address)
 	}
 
 	return &module{
-		log:      config.Log,
-		listener: listener,
-		httpServer: &httpServer{
-			log:                 config.Log,
-			idleTimeout:         idleTimeout,
-			listenerGracePeriod: listenCfg.ListenGracePeriod.AsDuration(),
-			readHeaderTimeout:   readHeaderTimeout,
-			shutdownTimeout:     listenCfg.ShutdownGracePeriod.AsDuration(),
-		},
+		log:          config.Log,
+		listener:     listener,
+		gitLabClient: config.GitLabClient,
+		pollConfig: retry.NewPollConfigFactory(interval, retry.NewExponentialBackoffFactory(
+			initBackoff,
+			maxBackoff,
+			resetDuration,
+			backoffFactor,
+			jitter,
+		)),
+		gitlabExternalURL:   config.Config.Gitlab.ExternalURL(),
+		listenerGracePeriod: listenCfg.ListenGracePeriod.AsDuration(),
+		shutdownTimeout:     listenCfg.ShutdownGracePeriod.AsDuration(),
 	}, nil
 }
 

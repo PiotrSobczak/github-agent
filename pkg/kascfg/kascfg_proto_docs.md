@@ -691,6 +691,7 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | listen | [WorkspacesListenCF](#gitlab-agent-kascfg-WorkspacesListenCF) |  | Listen configuration for the Workspaces endpoint. |
+| Enabled | [bool](#bool) |  |  |
 
 
 

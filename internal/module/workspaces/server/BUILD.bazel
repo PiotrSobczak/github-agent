@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "server",
     srcs = [
+        "auth.go",
         "defaulting.go",
         "factory.go",
         "http.go",
@@ -11,11 +12,17 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/gitlab",
+        "//internal/gitlab/api",
         "//internal/module/modserver",
         "//internal/module/workspaces",
+        "//internal/tool/errz",
         "//internal/tool/httpz",
         "//internal/tool/logz",
         "//internal/tool/prototool",
+        "//internal/tool/retry",
         "//pkg/kascfg",
+        "@com_github_coreos_go_oidc_v3//oidc",
+        "@org_golang_x_oauth2//:oauth2",
     ],
 )
