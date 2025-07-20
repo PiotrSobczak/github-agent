@@ -83,17 +83,18 @@ func (h *RedisExpiringHashAPI[K1, K2]) IOBuilder() IOBuilder[K1, K2] {
 func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error] {
 	return func(yield func(ScanEntry, error) bool) {
 		now := time.Now().Unix()
-		for se, err := range scan(ctx, h.key1ToRedisKey(key), h.client) {
-			if err != nil {
-				yield(ScanEntry{}, err)
-				return
-			}
+		redisKey := h.key1ToRedisKey(key)
+		s := rueidis.NewScanner(func(cursor uint64) (rueidis.ScanEntry, error) {
+			hscanCmd := h.client.B().Hscan().Key(redisKey).Cursor(cursor).Count(scanCount).Build()
+			return h.client.Do(ctx, hscanCmd).AsScanEntry()
+		})
+		for k, v := range s.Iter2() {
 			var msg ExpiringValue
 			// Avoid creating a temporary copy
-			vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
-			err = proto.Unmarshal(vBytes, &msg)
+			vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
+			err := proto.Unmarshal(vBytes, &msg)
 			if err != nil {
-				if !yield(ScanEntry{}, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", se.key, err)) {
+				if !yield(ScanEntry{}, fmt.Errorf("failed to unmarshal hash value from hashkey 0x%x: %w", k, err)) {
 					return
 				}
 				continue
@@ -101,9 +102,13 @@ func (h *RedisExpiringHashAPI[K1, K2]) Scan(ctx context.Context, key K1) iter.Se
 			if msg.ExpiresAt < now { // skip expired entry
 				continue
 			}
-			if !yield(ScanEntry{RawHashKey: se.key, Value: msg.Value}, nil) {
+			if !yield(ScanEntry{RawHashKey: k, Value: msg.Value}, nil) {
 				return
 			}
+		}
+		err := s.Err()
+		if err != nil {
+			yield(ScanEntry{}, err)
 		}
 	}
 }
@@ -198,15 +203,15 @@ func (h *RedisExpiringHashAPI[K1, K2]) getKeysToGC(ctx context.Context, redisKey
 	var errs []error
 	var keysToDelete []string
 	now := time.Now().Unix()
-	for se, err := range scan(ctx, redisKey, c) {
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
+	s := rueidis.NewScanner(func(cursor uint64) (rueidis.ScanEntry, error) {
+		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(cursor).Count(scanCount).Build()
+		return c.Do(ctx, hscanCmd).AsScanEntry()
+	})
+	for k, v := range s.Iter2() {
 		var msg ExpiringValueTimestamp
 		// Avoid creating a temporary copy
-		vBytes := unsafe.Slice(unsafe.StringData(se.value), len(se.value)) //nolint: gosec
-		err = proto.UnmarshalOptions{
+		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
+		err := proto.UnmarshalOptions{
 			DiscardUnknown: true, // We know there is one more field, but we don't need it
 		}.Unmarshal(vBytes, &msg)
 		if err != nil {
@@ -215,42 +220,12 @@ func (h *RedisExpiringHashAPI[K1, K2]) getKeysToGC(ctx context.Context, redisKey
 		}
 
 		if msg.ExpiresAt < now {
-			keysToDelete = append(keysToDelete, se.key)
+			keysToDelete = append(keysToDelete, k)
 		}
+	}
+	err := s.Err()
+	if err != nil {
+		errs = append(errs, err)
 	}
 	return keysToDelete, errs
-}
-
-type hscanEntry struct {
-	key   string
-	value string
-}
-
-// scan iterates all keys of a hash and calls the yields key and value for each entry.
-// see https://redis.io/commands/scan
-func scan(ctx context.Context, redisKey string, c rueidis.CoreClient) iter.Seq2[hscanEntry, error] {
-	return func(yield func(hscanEntry, error) bool) {
-		var se rueidis.ScanEntry
-		var err error
-		for more := true; more; more = se.Cursor != 0 {
-			hscanCmd := c.B().Hscan().Key(redisKey).Cursor(se.Cursor).Count(scanCount).Build()
-			se, err = c.Do(ctx, hscanCmd).AsScanEntry()
-			if err != nil {
-				yield(hscanEntry{}, err)
-				return
-			}
-			if len(se.Elements)%2 != 0 {
-				// This shouldn't happen
-				yield(hscanEntry{}, errors.New("invalid Redis reply"))
-				return
-			}
-			for i := 0; i < len(se.Elements); i += 2 {
-				k := se.Elements[i]
-				v := se.Elements[i+1]
-				if !yield(hscanEntry{key: k, value: v}, nil) {
-					return
-				}
-			}
-		}
-	}
 }
