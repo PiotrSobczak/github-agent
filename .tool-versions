@@ -3,5 +3,5 @@ ruby 3.3.8
 bazel 8.3.1
 cosign 2.5.3
 crane 0.20.5
-golangci-lint 2.2.2
+golangci-lint 2.3.0
 python 3.13.5

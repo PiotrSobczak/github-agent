@@ -315,6 +315,13 @@ linters:
           - forbidigo
         path: _test\.go$
         text: 'use of `tls\.Listen` forbidden by pattern'
+      - linters: # don't care about this
+          - noctx
+        text: 'must not be called. use \(\*log/slog\.Logger\)'
+      - linters: # don't care about this in tests
+          - noctx
+        path: _test\.go$
+        text: 'must not be called. use \(\*net\.ListenConfig\)'
     paths:
       - internal/vendored
       - third_party$
