@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"errors"
 	"net"
 
@@ -64,7 +65,7 @@ func NewInMemAPIServer(ot *ObsTools, factory modshared.RPCAPIFactory, v protoval
 
 func (s *InMemAPIServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.Server,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			return s.InMemListener, nil
 		},
 		func() {},

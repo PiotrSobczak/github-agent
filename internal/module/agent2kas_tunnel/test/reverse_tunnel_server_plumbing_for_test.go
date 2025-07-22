@@ -185,7 +185,7 @@ func serverConstructKASConnection(t *testing.T, dialContext func(ctx context.Con
 
 func serverStartInternalServer(stage stager.Stage, internalServer *grpc.Server, internalListener net.Listener) {
 	grpctool.StartServer(stage, internalServer,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			return internalListener, nil
 		},
 		func() {},
@@ -214,7 +214,7 @@ func serverConstructAgentServer(ctx context.Context, v protovalidate.Validator, 
 
 func serverStartAgentServer(stage stager.Stage, agentServer *grpc.Server, agentServerListener net.Listener) {
 	grpctool.StartServer(stage, agentServer,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			return agentServerListener, nil
 		},
 		func() {},

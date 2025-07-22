@@ -101,7 +101,7 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 func (s *privateAPIServer) Start(stage stager.Stage) {
 	stopInMem := make(chan struct{})
 	grpctool.StartServer(stage, s.inMemServer,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			return s.inMemListener, nil
 		},
 		func() {
@@ -111,8 +111,8 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		func() {},
 	)
 	grpctool.StartServer(stage, s.listenServer,
-		func() (net.Listener, error) {
-			lis, err := nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+		func(ctx context.Context) (net.Listener, error) {
+			lis, err := nettool.ListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address)
 			if err != nil {
 				return nil, err
 			}
