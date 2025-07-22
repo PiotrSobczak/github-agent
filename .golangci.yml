@@ -288,7 +288,7 @@ linters:
           - errcheck
           - gocyclo
           - gosec
-        path: _test\.go
+        path: _test\.go$
       - linters:
           - staticcheck
         path: internal/tool/testing/mock_
@@ -298,9 +298,9 @@ linters:
       - linters:
           - lll
         source: '^//go:generate '
-      - path: (.+)\.go$
+      - path: \.go$
         text: 'require-error: for error assertions use require'
-      - path: (.+)\.go$
+      - path: \.go$
         text: should provide explanation such as
       - linters:
           - staticcheck
