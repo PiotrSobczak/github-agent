@@ -1,12 +1,14 @@
 package server
 
 import (
+	"context"
 	"crypto/tls"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 )
 
@@ -17,19 +19,19 @@ type Factory struct {
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	listenCfg := config.Config.Observability.Listen
-	var listener func() (net.Listener, error)
+	var listener func(context.Context) (net.Listener, error)
 
 	tlsConfig, err := tlstool.MaybeServerConfig(listenCfg.GetCertificateFile(), listenCfg.GetKeyFile())
 	if err != nil {
 		return nil, err
 	}
 	if tlsConfig != nil {
-		listener = func() (net.Listener, error) {
+		listener = func(ctx context.Context) (net.Listener, error) {
 			return tls.Listen(*listenCfg.Network, listenCfg.Address, tlsConfig)
 		}
 	} else {
-		listener = func() (net.Listener, error) {
-			return net.Listen(*listenCfg.Network, listenCfg.Address)
+		listener = func(ctx context.Context) (net.Listener, error) {
+			return nettool.ListenWithOSTCPKeepAlive(ctx, *listenCfg.Network, listenCfg.Address)
 		}
 	}
 	return &module{

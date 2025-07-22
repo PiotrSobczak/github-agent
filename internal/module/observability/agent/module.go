@@ -25,7 +25,7 @@ type Module[CM any] struct {
 	API                                     modshared.API
 	Gatherer                                prometheus.Gatherer
 	Registerer                              prometheus.Registerer
-	Listener                                func() (net.Listener, error)
+	Listener                                func(context.Context) (net.Listener, error)
 	ServerName                              string
 	CfgAccessor                             func(CM) *ModuleCfg
 	DefaultAndValidateConfigurationCallback func(CM) error
@@ -62,7 +62,7 @@ func (m *Module[CM]) Run(ctx context.Context, cmCh <-chan CM) error {
 			})
 			// Start metrics server
 			stage.Go(func(ctx context.Context) error {
-				lis, err := m.Listener()
+				lis, err := m.Listener(ctx)
 				if err != nil {
 					return fmt.Errorf("observability listener failed to start: %w", err)
 				}

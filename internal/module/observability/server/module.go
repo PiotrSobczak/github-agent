@@ -16,7 +16,7 @@ type module struct {
 	log           *slog.Logger
 	api           modshared.API
 	cfg           *kascfg.ObservabilityCF
-	listener      func() (net.Listener, error)
+	listener      func(context.Context) (net.Listener, error)
 	gatherer      prometheus.Gatherer
 	registerer    prometheus.Registerer
 	serverName    string
@@ -24,7 +24,7 @@ type module struct {
 }
 
 func (m *module) Run(ctx context.Context) (retErr error) {
-	lis, err := m.listener()
+	lis, err := m.listener(ctx)
 	if err != nil {
 		return err
 	}
