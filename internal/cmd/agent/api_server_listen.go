@@ -124,8 +124,8 @@ func NewListenAPIServer(log *slog.Logger, ot *ObsTools, factory modshared.RPCAPI
 
 func (s *ListenAPIServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.Server,
-		func() (net.Listener, error) {
-			lis, err := nettool.ListenWithOSTCPKeepAlive(s.ListenNetwork, s.ListenAddress)
+		func(ctx context.Context) (net.Listener, error) {
+			lis, err := nettool.ListenWithOSTCPKeepAlive(ctx, s.ListenNetwork, s.ListenAddress)
 			if err != nil {
 				return nil, err
 			}

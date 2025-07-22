@@ -21,17 +21,17 @@ func ListenConfigWithOSTCPKeepAlive() *net.ListenConfig {
 	}
 }
 
-func ListenWithOSTCPKeepAlive(network, address string) (net.Listener, error) {
+func ListenWithOSTCPKeepAlive(ctx context.Context, network, address string) (net.Listener, error) {
 	lc := ListenConfigWithOSTCPKeepAlive()
-	return lc.Listen(context.Background(), network, address)
+	return lc.Listen(ctx, network, address)
 }
 
-func TLSListenWithOSTCPKeepAlive(network, laddr string, config *tls.Config) (net.Listener, error) {
+func TLSListenWithOSTCPKeepAlive(ctx context.Context, network, address string, config *tls.Config) (net.Listener, error) {
 	if config == nil || len(config.Certificates) == 0 &&
 		config.GetCertificate == nil && config.GetConfigForClient == nil {
 		return nil, errors.New("tls: neither Certificates, GetCertificate, nor GetConfigForClient set in Config")
 	}
-	l, err := ListenWithOSTCPKeepAlive(network, laddr)
+	l, err := ListenWithOSTCPKeepAlive(ctx, network, address)
 	if err != nil {
 		return nil, err
 	}

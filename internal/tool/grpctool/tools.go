@@ -89,10 +89,10 @@ func RequestTimedOut(err error) bool {
 	return false
 }
 
-func StartServer(stage stager.Stage, server *grpc.Server, listener func() (net.Listener, error), beforeStop, afterStop func()) {
+func StartServer(stage stager.Stage, server *grpc.Server, listener func(context.Context) (net.Listener, error), beforeStop, afterStop func()) {
 	stage.Go(func(ctx context.Context) error {
 		// gRPC listener
-		lis, err := listener()
+		lis, err := listener(ctx)
 		if err != nil {
 			return err
 		}

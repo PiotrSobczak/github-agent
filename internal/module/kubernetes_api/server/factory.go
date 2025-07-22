@@ -61,7 +61,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	listenCfg := k8sAPI.Listen
 	certFile := listenCfg.CertificateFile
 	keyFile := listenCfg.KeyFile
-	var listener func() (net.Listener, error)
+	var listener func(context.Context) (net.Listener, error)
 
 	tlsConfig, err := tlstool.MaybeServerConfig(certFile, keyFile)
 	if err != nil {
@@ -70,14 +70,14 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	if tlsConfig != nil {
 		// This enables HTTP/2 when the listener is configured with TLS.
 		tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1}
-		listener = func() (net.Listener, error) {
+		listener = func(ctx context.Context) (net.Listener, error) {
 			// stdlib's HTTP server requires tls.Conn for HTTP/2, so we cannot wrap connections here.
 			// See https://pkg.go.dev/net/http#Server.Serve.
-			return nettool.TLSListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address, tlsConfig)
+			return nettool.TLSListenWithOSTCPKeepAlive(ctx, *listenCfg.Network, listenCfg.Address, tlsConfig)
 		}
 	} else {
-		listener = func() (net.Listener, error) {
-			lis, lisErr := nettool.ListenWithOSTCPKeepAlive(*listenCfg.Network, listenCfg.Address)
+		listener = func(ctx context.Context) (net.Listener, error) {
+			lis, lisErr := nettool.ListenWithOSTCPKeepAlive(ctx, *listenCfg.Network, listenCfg.Address)
 			if lisErr != nil {
 				return nil, lisErr
 			}

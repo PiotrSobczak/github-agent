@@ -212,16 +212,16 @@ func (s *agentServer) Start(stage stager.Stage) {
 	})
 	wg.Add(1)
 	grpctool.StartServer(stage, s.listenServer,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			var lis net.Listener
 			var err error
 			maxConnAge := s.listenCfg.MaxConnectionAge.AsDuration()
 			if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
 				if s.tlsConfig != nil {
 					s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
-					lis, err = nettool.TLSListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
+					lis, err = nettool.TLSListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
 				} else {
-					lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+					lis, err = nettool.ListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address)
 				}
 				if err != nil {
 					return nil, err
@@ -241,7 +241,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 				}
 				lis = wsWrapper.Wrap(lisWrapped, s.tlsConfig != nil)
 			} else {
-				lis, err = nettool.ListenWithOSTCPKeepAlive(*s.listenCfg.Network, s.listenCfg.Address)
+				lis, err = nettool.ListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address)
 				if err != nil {
 					return nil, err
 				}

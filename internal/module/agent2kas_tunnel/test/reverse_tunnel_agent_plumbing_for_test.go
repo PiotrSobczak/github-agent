@@ -78,7 +78,7 @@ func agentConstructAPIServer(ctx context.Context, v protovalidate.Validator) *gr
 
 func agentStartAPIServer(stage stager.Stage, apiServer *grpc.Server, apiServerListener net.Listener) {
 	grpctool.StartServer(stage, apiServer,
-		func() (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) {
 			return apiServerListener, nil
 		},
 		func() {},

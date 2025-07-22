@@ -94,11 +94,17 @@ linters:
     exhaustive:
       default-signifies-exhaustive: false
     forbidigo:
+      analyze-types: true
       forbid:
         - pattern: ^print$
-        - pattern: ^fmt\.Print.*
+        - pattern: ^fmt\.Print
+          pkg: ^fmt$
         - pattern: ^zap\.Error$
+          pkg: ^go\.uber\.org/zap$
         - pattern: ^grpc\.(Header|Trailer)$
+          pkg: ^google\.golang\.org/grpc$
+        - pattern: ^tls\.Listen$ # use nettool.TLSListenWithOSTCPKeepAlive
+          pkg: ^crypto/tls$
     funlen:
       lines: 60
       statements: 40
@@ -288,7 +294,7 @@ linters:
           - errcheck
           - gocyclo
           - gosec
-        path: _test\.go
+        path: _test\.go$
       - linters:
           - staticcheck
         path: internal/tool/testing/mock_
@@ -298,13 +304,24 @@ linters:
       - linters:
           - lll
         source: '^//go:generate '
-      - path: (.+)\.go$
+      - path: \.go$
         text: 'require-error: for error assertions use require'
-      - path: (.+)\.go$
+      - path: \.go$
         text: should provide explanation such as
       - linters:
           - staticcheck
         text: 'ST1000:'
+      - linters: # don't care about this in tests
+          - forbidigo
+        path: _test\.go$
+        text: 'use of `tls\.Listen` forbidden by pattern'
+      - linters: # don't care about this
+          - noctx
+        text: 'must not be called. use \(\*log/slog\.Logger\)'
+      - linters: # don't care about this in tests
+          - noctx
+        path: _test\.go$
+        text: 'must not be called. use \(\*net\.ListenConfig\)'
     paths:
       - internal/vendored
       - third_party$

@@ -1,12 +1,13 @@
 package agent
 
 import (
-	"crypto/tls"
+	"context"
 	"log/slog"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 )
 
@@ -29,19 +30,19 @@ func (f *Factory) Name() string {
 	return observability.ModuleName
 }
 
-func (f *Factory) GetListenerFn() (func() (net.Listener, error), error) {
+func (f *Factory) GetListenerFn() (func(context.Context) (net.Listener, error), error) {
 	tlsConfig, err := tlstool.MaybeServerConfig(f.CertFile, f.KeyFile)
 	if err != nil {
 		return nil, err
 	}
-	var listener func() (net.Listener, error)
+	var listener func(context.Context) (net.Listener, error)
 	if tlsConfig != nil {
-		listener = func() (net.Listener, error) {
-			return tls.Listen(f.ListenNetwork, f.ListenAddress, tlsConfig)
+		listener = func(ctx context.Context) (net.Listener, error) {
+			return nettool.TLSListenWithOSTCPKeepAlive(ctx, f.ListenNetwork, f.ListenAddress, tlsConfig)
 		}
 	} else {
-		listener = func() (net.Listener, error) {
-			return net.Listen(f.ListenNetwork, f.ListenAddress)
+		listener = func(ctx context.Context) (net.Listener, error) {
+			return nettool.ListenWithOSTCPKeepAlive(ctx, f.ListenNetwork, f.ListenAddress)
 		}
 	}
 	return listener, nil

@@ -1,11 +1,13 @@
 package server
 
 import (
+	"context"
 	"net"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/nettool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 )
 
@@ -27,8 +29,8 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 
 	listenCfg := config.Config.Workspaces.Listen
-	listener := func() (net.Listener, error) {
-		return net.Listen(*listenCfg.Network, listenCfg.Address)
+	listener := func(ctx context.Context) (net.Listener, error) {
+		return nettool.ListenWithOSTCPKeepAlive(ctx, *listenCfg.Network, listenCfg.Address)
 	}
 
 	return &module{
