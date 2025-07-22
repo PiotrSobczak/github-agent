@@ -103,6 +103,8 @@ linters:
           pkg: ^go\.uber\.org/zap$
         - pattern: ^grpc\.(Header|Trailer)$
           pkg: ^google\.golang\.org/grpc$
+        - pattern: ^tls\.Listen$ # use nettool.TLSListenWithOSTCPKeepAlive
+          pkg: ^crypto/tls$
     funlen:
       lines: 60
       statements: 40
@@ -309,6 +311,10 @@ linters:
       - linters:
           - staticcheck
         text: 'ST1000:'
+      - linters: # don't care about this in tests
+          - forbidigo
+        path: _test\.go$
+        text: 'use of `tls\.Listen` forbidden by pattern'
     paths:
       - internal/vendored
       - third_party$

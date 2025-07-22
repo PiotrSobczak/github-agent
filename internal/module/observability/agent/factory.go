@@ -2,7 +2,6 @@ package agent
 
 import (
 	"context"
-	"crypto/tls"
 	"log/slog"
 	"net"
 
@@ -39,7 +38,7 @@ func (f *Factory) GetListenerFn() (func(context.Context) (net.Listener, error), 
 	var listener func(context.Context) (net.Listener, error)
 	if tlsConfig != nil {
 		listener = func(ctx context.Context) (net.Listener, error) {
-			return tls.Listen(f.ListenNetwork, f.ListenAddress, tlsConfig)
+			return nettool.TLSListenWithOSTCPKeepAlive(ctx, f.ListenNetwork, f.ListenAddress, tlsConfig)
 		}
 	} else {
 		listener = func(ctx context.Context) (net.Listener, error) {

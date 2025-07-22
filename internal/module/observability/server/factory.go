@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"crypto/tls"
 	"net"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -27,7 +26,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	}
 	if tlsConfig != nil {
 		listener = func(ctx context.Context) (net.Listener, error) {
-			return tls.Listen(*listenCfg.Network, listenCfg.Address, tlsConfig)
+			return nettool.TLSListenWithOSTCPKeepAlive(ctx, *listenCfg.Network, listenCfg.Address, tlsConfig)
 		}
 	} else {
 		listener = func(ctx context.Context) (net.Listener, error) {
