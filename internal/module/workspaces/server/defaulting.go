@@ -9,7 +9,7 @@ import (
 
 const (
 	defaultAPIListenNetwork    = "tcp"
-	defaultAPIListenAddress    = ":9000"
+	defaultAPIListenAddress    = ":8160"
 	defaultListenGracePeriod   = 5 * time.Second
 	defaultShutdownGracePeriod = 1 * time.Hour
 )
