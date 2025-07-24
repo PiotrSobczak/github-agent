@@ -79,7 +79,7 @@ redis:
   write_timeout: 3s
 workspaces:
   listen:
-    address: :9000
+    address: :8160
     listen_grace_period: 5s
     network: tcp
     shutdown_grace_period: 3600s
