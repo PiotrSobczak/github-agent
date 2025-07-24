@@ -7,6 +7,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 )
 
 const (
@@ -18,6 +19,7 @@ const (
 )
 
 type Factory struct {
+	AgentConfigDefaulters []func(*agentcfg.ConfigurationFile)
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -34,12 +36,19 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			getConfigurationBackoffFactor,
 			getConfigurationJitter,
 		)),
-		gitLabExternalURL: config.Config.Gitlab.GetExternalUrl(),
-		validator:         config.Validator,
+		gitLabExternalURL:     config.Config.Gitlab.GetExternalUrl(),
+		validator:             config.Validator,
+		applyDefaultsToConfig: f.applyDefaultsToConfig,
 	})
 	return nil, nil
 }
 
 func (f *Factory) Name() string {
 	return agent_configuration.ModuleName
+}
+
+func (f *Factory) applyDefaultsToConfig(config *agentcfg.ConfigurationFile) {
+	for _, cd := range f.AgentConfigDefaulters {
+		cd(config)
+	}
 }

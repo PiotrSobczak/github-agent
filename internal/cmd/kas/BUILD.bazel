@@ -75,6 +75,7 @@ go_library(
         "//internal/tool/version",
         "//internal/tool/wstunnel",
         "//internal/tunnel/tunserver",
+        "//pkg/agentcfg",
         "//pkg/event",
         "//pkg/kascfg",
         "@build_buf_go_protovalidate//:protovalidate",

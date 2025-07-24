@@ -38,7 +38,7 @@ message GoogleProfilerCF {
 
 message CiAccessInstanceCF {
   string default_namespace = 1 [json_name = "default_namespace"];
-  CiAccessAsCF access_as = 2  [json_name = "access_as"];
+  CiAccessAsCF access_as = 2 [json_name = "access_as"];
   repeated string environments = 3 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 4 [json_name = "annotations"];
   bool protected_branches_only = 5 [json_name = "protected_branches_only"];
@@ -48,7 +48,7 @@ message CiAccessInstanceCF {
 // TODO for https://gitlab.com/gitlab-org/gitlab/-/issues/357516.
 //message CiAccessOrganizationCF {
 //  string default_namespace = 1 [json_name = "default_namespace"];
-//  CiAccessAsCF access_as = 2  [json_name = "access_as"];
+//  CiAccessAsCF access_as = 2 [json_name = "access_as"];
 //  repeated string environments = 3 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
 //  google.protobuf.Struct annotations = 4 [json_name = "annotations"];
 //  bool protected_branches_only = 5 [json_name = "protected_branches_only"];
@@ -68,7 +68,7 @@ message CiAccessCF {
 message CiAccessProjectCF {
   string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
   string default_namespace = 2 [json_name = "default_namespace"];
-  CiAccessAsCF access_as = 3  [json_name = "access_as"];
+  CiAccessAsCF access_as = 3 [json_name = "access_as"];
   repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
   bool protected_branches_only = 6 [json_name = "protected_branches_only"];
@@ -78,7 +78,7 @@ message CiAccessProjectCF {
 message CiAccessGroupCF {
   string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
   string default_namespace = 2 [json_name = "default_namespace"];
-  CiAccessAsCF access_as = 3  [json_name = "access_as"];
+  CiAccessAsCF access_as = 3 [json_name = "access_as"];
   repeated string environments = 4 [json_name = "environments", (buf.validate.field).repeated.items.string.min_bytes = 1];
   google.protobuf.Struct annotations = 5 [json_name = "annotations"];
   bool protected_branches_only = 6 [json_name = "protected_branches_only"];
@@ -120,7 +120,7 @@ message ExtraKeyValCF {
 
 // https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kubernetes_user_access.md
 message UserAccessCF {
-  UserAccessAsCF access_as = 1  [json_name = "access_as"];
+  UserAccessAsCF access_as = 1 [json_name = "access_as"];
   repeated UserAccessProjectCF projects = 2 [json_name = "projects"];
   repeated UserAccessGroupCF groups = 3 [json_name = "groups"];
 }
@@ -280,7 +280,7 @@ message RemoteDevelopmentCF {
   ResourceRequirements max_resources_per_workspace = 8 [json_name = "max_resources_per_workspace"];
   optional int32 workspaces_quota = 9 [json_name = "workspaces_quota"];
   optional int32 workspaces_per_user_quota = 10 [json_name = "workspaces_per_user_quota"];
-  repeated WorkspaceImagePullSecret image_pull_secrets = 13  [json_name = "image_pull_secrets"];
+  repeated WorkspaceImagePullSecret image_pull_secrets = 13 [json_name = "image_pull_secrets"];
   map<string, string> annotations = 14 [json_name = "annotations"];
   map<string, string> labels = 15 [json_name = "labels"];
   bool allow_privilege_escalation = 16 [json_name = "allow_privilege_escalation"];

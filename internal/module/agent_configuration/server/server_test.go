@@ -367,6 +367,7 @@ func setupServerWithConfigCallback(t *testing.T, pollTimes int, cb func(*gapi.Ag
 		getConfigurationPollConfig: testhelpers.NewPollConfig(10 * time.Minute),
 		maxConfigurationFileSize:   maxConfigurationFileSize,
 		validator:                  v,
+		applyDefaultsToConfig:      func(config *agentcfg.ConfigurationFile) {},
 	}
 	resp := mock_rpc.NewMockAgentConfiguration_GetConfigurationServer(ctrl)
 	resp.EXPECT().

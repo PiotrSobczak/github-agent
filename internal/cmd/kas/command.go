@@ -75,6 +75,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/tlstool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/kascfg"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel"
@@ -378,7 +379,11 @@ func (o *options) run(ctx context.Context) (retErr error) {
 			log:    o.log,
 			config: configForFactory,
 			factories: []modserver.Factory{
-				&agent_configuration_server.Factory{},
+				&agent_configuration_server.Factory{
+					AgentConfigDefaulters: []func(*agentcfg.ConfigurationFile){
+						kubernetes_api_server.ApplyDefaultsToAgentConfig,
+					},
+				},
 				&agent_registrar_server.Factory{AgentRegisterer: agentTracker},
 				&agent_tracker_server.Factory{AgentQuerier: agentTracker},
 				&agent2kas_tunnel_server.Factory{TunnelHandler: agentSrv.tunnelRegistry},
