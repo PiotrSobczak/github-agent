@@ -1,4 +1,5 @@
 load("@rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "server",
@@ -8,10 +9,12 @@ go_library(
         "factory.go",
         "http.go",
         "module.go",
+        "tunnel.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/api",
         "//internal/gitlab",
         "//internal/gitlab/api",
         "//internal/module/modserver",
@@ -24,6 +27,14 @@ go_library(
         "//internal/tool/retry",
         "//pkg/kascfg",
         "@com_github_coreos_go_oidc_v3//oidc",
+        "@org_golang_google_grpc//:grpc",
         "@org_golang_x_oauth2//:oauth2",
     ],
+)
+
+go_custom_test(
+    name = "server_test",
+    srcs = ["http_test.go"],
+    embed = [":server"],
+    deps = ["//internal/tool/testing/testlogger"],
 )

@@ -2,17 +2,18 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
 )
 
 const (
-	baseAPIPath               = "/-/api"
-	oauthRedirectCallbackPath = baseAPIPath + "/oauth/redirect"
+	oauthRedirectCallbackPath = "/oauth/redirect"
 )
 
 // middleware is func type that allows for chaining middleware
@@ -37,13 +38,16 @@ func compileMiddleware(h http.HandlerFunc, m []middleware) http.HandlerFunc {
 }
 
 type httpServer struct {
-	log         *slog.Logger
-	authHandler *authHandler
+	log           *slog.Logger
+	authHandler   authHandlerInterface
+	tunnelHandler tunnelHandlerInterface
 
 	idleTimeout         time.Duration
 	listenerGracePeriod time.Duration
 	readHeaderTimeout   time.Duration
 	shutdownTimeout     time.Duration
+
+	apiExternalURL *url.URL
 }
 
 func (s *httpServer) Run(ctx context.Context, listener net.Listener) error {
@@ -58,22 +62,23 @@ func (s *httpServer) Run(ctx context.Context, listener net.Listener) error {
 func (s *httpServer) constructHandler() http.Handler {
 	mux := http.NewServeMux()
 
-	// TODO: Add host for the workspaces server's oauth callback endpoint
-	//       https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/737
 	// API traffic
-	mux.Handle(oauthRedirectCallbackPath, compileMiddleware(s.authHandler.oauthRedirectCallback, []middleware{}))
+	baseAPIPath := fmt.Sprintf("%s%s", s.apiExternalURL.Hostname(), s.apiExternalURL.Path)
+	// Catch-all for baseAPIPath - returns 404
+	mux.HandleFunc(baseAPIPath, func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	})
+	// Specific API endpoints - these will match first due to longest-match.
+	// Do not use the method in the pattern.
+	// Otherwise, a non-supported method on that specific path falls through and will be handled as
+	// user's workspace traffic because there is a catch-all "/" where we do not match on hostname.
+	mux.Handle(fmt.Sprintf("%s%s", baseAPIPath, oauthRedirectCallbackPath), compileMiddleware(s.authHandler.oauthRedirectCallback, []middleware{}))
 
-	// Workspaces traffic
+	// User's workspace traffic
 	workspacesMiddlewares := []middleware{
 		s.authHandler.middleware,
 	}
-	mux.Handle("/", compileMiddleware(s.defaultHandler(), workspacesMiddlewares))
+	mux.Handle("/", compileMiddleware(s.tunnelHandler.tunnel, workspacesMiddlewares))
 
 	return mux
-}
-
-func (s *httpServer) defaultHandler() func(http.ResponseWriter, *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("Hello from Workspaces Server"))
-	}
 }

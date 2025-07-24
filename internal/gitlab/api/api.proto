@@ -173,7 +173,8 @@ message GetReceptiveAgentsResponse {
 
 message GetWorkspacesServerConfigResponse {
   string oauth_client_id = 1 [json_name = "oauth_client_id", (buf.validate.field).string.min_bytes = 1];
-  string oauth_redirect_uri = 2 [json_name = "oauth_redirect_uri", (buf.validate.field).string.min_bytes = 1];
+  string oauth_redirect_url = 2 [json_name = "oauth_redirect_url", (buf.validate.field).string.min_bytes = 1];
+  string api_external_url = 3 [json_name = "api_external_url", (buf.validate.field).string.min_bytes = 1];
 }
 
 message GetOpenIDConfigurationResponse {

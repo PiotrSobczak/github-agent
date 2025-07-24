@@ -1521,7 +1521,8 @@ func (x *GetReceptiveAgentsResponse) GetAgents() []*ReceptiveAgent {
 type GetWorkspacesServerConfigResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	OauthClientId    string                 `protobuf:"bytes,1,opt,name=oauth_client_id,proto3" json:"oauth_client_id,omitempty"`
-	OauthRedirectUri string                 `protobuf:"bytes,2,opt,name=oauth_redirect_uri,proto3" json:"oauth_redirect_uri,omitempty"`
+	OauthRedirectUrl string                 `protobuf:"bytes,2,opt,name=oauth_redirect_url,proto3" json:"oauth_redirect_url,omitempty"`
+	ApiExternalUrl   string                 `protobuf:"bytes,3,opt,name=api_external_url,proto3" json:"api_external_url,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1563,9 +1564,16 @@ func (x *GetWorkspacesServerConfigResponse) GetOauthClientId() string {
 	return ""
 }
 
-func (x *GetWorkspacesServerConfigResponse) GetOauthRedirectUri() string {
+func (x *GetWorkspacesServerConfigResponse) GetOauthRedirectUrl() string {
 	if x != nil {
-		return x.OauthRedirectUri
+		return x.OauthRedirectUrl
+	}
+	return ""
+}
+
+func (x *GetWorkspacesServerConfigResponse) GetApiExternalUrl() string {
+	if x != nil {
+		return x.ApiExternalUrl
 	}
 	return ""
 }
@@ -1768,10 +1776,11 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"client_key\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\n" +
 	"client_key\"]\n" +
 	"\x1aGetReceptiveAgentsResponse\x12?\n" +
-	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agents\"\x8f\x01\n" +
+	"\x06agents\x18\x01 \x03(\v2'.gitlab.agent.gitlab.api.ReceptiveAgentR\x06agents\"\xc4\x01\n" +
 	"!GetWorkspacesServerConfigResponse\x121\n" +
 	"\x0foauth_client_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0foauth_client_id\x127\n" +
-	"\x12oauth_redirect_uri\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x12oauth_redirect_uri\"\xfe\x02\n" +
+	"\x12oauth_redirect_url\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x12oauth_redirect_url\x123\n" +
+	"\x10api_external_url\x18\x03 \x01(\tB\a\xbaH\x04r\x02 \x01R\x10api_external_url\"\xfe\x02\n" +
 	"\x1eGetOpenIDConfigurationResponse\x12\x16\n" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x126\n" +
 	"\x16authorization_endpoint\x18\x02 \x01(\tR\x16authorization_endpoint\x12&\n" +
