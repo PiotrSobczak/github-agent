@@ -9,6 +9,11 @@ import (
 	"golang.org/x/oauth2"
 )
 
+type authHandlerInterface interface {
+	middleware(next http.HandlerFunc) http.HandlerFunc
+	oauthRedirectCallback(w http.ResponseWriter, r *http.Request)
+}
+
 type authHandler struct {
 	log          *slog.Logger
 	gitLabClient gitlab.ClientInterface
@@ -35,5 +40,10 @@ func (h *authHandler) middleware(next http.HandlerFunc) http.HandlerFunc {
 
 // oauthRedirectCallback handles OAuth callback after authentication
 func (h *authHandler) oauthRedirectCallback(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
 	// TODO: add oauth redirect callback logic
+	_, _ = w.Write([]byte("Hello from Workspaces Server's OAuth Redirect Callback"))
 }

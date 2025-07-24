@@ -47,6 +47,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		gitlabExternalURL:   config.Config.Gitlab.ExternalURL(),
 		listenerGracePeriod: listenCfg.ListenGracePeriod.AsDuration(),
 		shutdownTimeout:     listenCfg.ShutdownGracePeriod.AsDuration(),
+		agentConnPool:       config.AgentConnPool,
 	}, nil
 }
 

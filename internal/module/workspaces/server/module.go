@@ -4,9 +4,11 @@ import (
 	"context"
 	"log/slog"
 	"net"
+	"net/url"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces"
@@ -14,6 +16,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	"golang.org/x/oauth2"
+	"google.golang.org/grpc"
 )
 
 const (
@@ -29,6 +32,7 @@ type module struct {
 	gitlabExternalURL   string
 	listenerGracePeriod time.Duration
 	shutdownTimeout     time.Duration
+	agentConnPool       func(agentKey api.AgentKey) grpc.ClientConnInterface
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -46,6 +50,7 @@ func (m *module) Run(ctx context.Context) error {
 	)
 
 	var srvCfg *gapi.GetWorkspacesServerConfigResponse
+	var apiExternalURL *url.URL
 	err = retry.PollWithBackoff(ctx, m.pollConfig(), func(ctx context.Context) (error, retry.AttemptResult) { //nolint:staticcheck
 		srvCfg, err = gapi.GetWorkspacesServerConfig(ctx, m.gitLabClient)
 		if err != nil {
@@ -53,6 +58,11 @@ func (m *module) Run(ctx context.Context) error {
 				m.log.Error("Failed to get workspaces server config", logz.Error(err))
 			}
 			return nil, retry.Backoff
+		}
+		apiExternalURL, err = url.Parse(srvCfg.ApiExternalUrl)
+		if err != nil {
+			m.log.Error("Failed to parse oauth redirect url", logz.Error(err))
+			return nil, retry.Backoff //nolint:nilerr
 		}
 		return nil, retry.Done
 	})
@@ -88,7 +98,7 @@ func (m *module) Run(ctx context.Context) error {
 
 	oauthConfig := &oauth2.Config{
 		ClientID:    srvCfg.OauthClientId,
-		RedirectURL: srvCfg.OauthRedirectUri,
+		RedirectURL: srvCfg.OauthRedirectUrl,
 		Endpoint:    provider.Endpoint(),
 		Scopes:      []string{oidc.ScopeOpenID},
 	}
@@ -100,13 +110,21 @@ func (m *module) Run(ctx context.Context) error {
 		oauthConfig,
 	)
 
+	tunnel := newTunnelHandler(
+		m.log,
+		m.gitLabClient,
+		m.agentConnPool,
+	)
+
 	srv := &httpServer{
 		log:                 m.log,
 		authHandler:         auth,
+		tunnelHandler:       tunnel,
 		idleTimeout:         idleTimeout,
 		listenerGracePeriod: m.listenerGracePeriod,
 		readHeaderTimeout:   readHeaderTimeout,
 		shutdownTimeout:     m.shutdownTimeout,
+		apiExternalURL:      apiExternalURL,
 	}
 
 	return srv.Run(ctx, lis)
