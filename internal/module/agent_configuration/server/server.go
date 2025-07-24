@@ -36,6 +36,8 @@ type server struct {
 	getConfigurationPollConfig retry.PollConfigFactory
 	gitLabExternalURL          string
 	validator                  protovalidate.Validator
+	// applyDefaultsToConfig updates the config with defaults before it is sent to the Rails app.
+	applyDefaultsToConfig func(*agentcfg.ConfigurationFile)
 }
 
 func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.ServerStreamingServer[rpc.ConfigurationResponse]) error {
@@ -134,6 +136,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			if sendCommitID == agent_configuration.RefNotFoundCommitID {
 				sendCommitID = ""
 			}
+			s.applyDefaultsToConfig(configFile)
 			err = gapi.PostAgentkConfiguration(ctx, s.gitLabClient, agentInfo.Key, configFile, sendCommitID)
 			switch {
 			case err == nil:
