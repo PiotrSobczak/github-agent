@@ -34,7 +34,7 @@ GEM_DIR = ./pkg/ruby
 GEM_NAME = gitlab-kas-grpc
 
 # Dependency Versioning
-GCI_VERSION := v0.13.6
+GCI_VERSION := v0.13.7
 
 # Go compiler configuration
 LDFLAGS := -X "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd.Version=$(BUILD_VERSION)"
