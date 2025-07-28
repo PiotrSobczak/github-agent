@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -124,9 +125,14 @@ func (d *wgDiscovery) filterDiscoveredGV(ctx context.Context, resList *metav1.AP
 	}
 	d.log.Debug("Filtering discovered resources for group/version", logz.GV(gv))
 nextResource:
-	for _, res := range resList.APIResources {
+	for i := range resList.APIResources {
+		res := &resList.APIResources[i] // APIResource is a huge struct. Avoid copying it.
 		if isSubresource(res.Name) {
 			d.log.Debug("Skipping subresource", logz.GVR(gv.WithResource(res.Name)))
+			continue
+		}
+		if !isWatchable(res) {
+			d.log.Debug("Skipping non-watchable resource", logz.GVR(gv.WithResource(res.Name)))
 			continue
 		}
 		gk := schema.GroupKind{
@@ -217,4 +223,8 @@ func isSubresource(name string) bool {
 
 func isStableVersion(ver string) bool {
 	return isStableRegex.MatchString(ver)
+}
+
+func isWatchable(res *metav1.APIResource) bool {
+	return slices.Contains(res.Verbs, "watch") && slices.Contains(res.Verbs, "list")
 }
