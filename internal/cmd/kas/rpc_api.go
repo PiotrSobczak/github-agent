@@ -3,15 +3,24 @@ package kas
 import (
 	"context"
 	"log/slog"
+	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/getsentry/sentry-go"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"go.opentelemetry.io/otel/trace"
+	"google.golang.org/grpc/metadata"
+)
+
+const (
+	// ffNamePrefix is the prefix used for KAS-scoped feature flags.
+	ffNamePrefix = "kas-feature-"
 )
 
 type serverRPCAPI struct {
@@ -27,6 +36,8 @@ type serverRPCAPI struct {
 	sentryHubOnce sync.Once
 	sentryHub     SentryHub
 	transaction   string
+
+	featureFlags featureflag.Set
 }
 
 func (a *serverRPCAPI) HandleProcessingError(log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
@@ -58,6 +69,14 @@ func (a *serverRPCAPI) hubOnce() {
 	a.sentryHub = hub
 }
 
+func (a *serverRPCAPI) IsEnabled(ff *featureflag.FeatureFlag) bool {
+	return a.featureFlags.IsEnabled(ff)
+}
+
+func (a *serverRPCAPI) IsDisabled(ff *featureflag.FeatureFlag) bool {
+	return a.featureFlags.IsDisabled(ff)
+}
+
 type serverRPCAPIFactory struct {
 	log               *slog.Logger
 	sentryHub         *sentry.Hub
@@ -81,5 +100,35 @@ func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) mo
 		method:            method,
 		traceID:           traceID,
 		agentInfoResolver: f.agentInfoResolver,
+		featureFlags:      featureFlagsFromContext(ctx),
 	}
+}
+
+func featureFlagsFromContext(ctx context.Context) featureflag.Set {
+	var ffs map[string]bool
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return featureflag.NewSet(ffs)
+	}
+
+	ffs = make(map[string]bool)
+	for name, value := range md {
+		if len(value) == 0 {
+			continue
+		}
+
+		ffName, found := strings.CutPrefix(name, ffNamePrefix)
+		if !found {
+			continue
+		}
+
+		enabled, err := strconv.ParseBool(value[0])
+		if err != nil {
+			continue
+		}
+
+		ffs[strings.ReplaceAll(ffName, "-", "_")] = enabled
+	}
+
+	return featureflag.NewSet(ffs)
 }

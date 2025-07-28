@@ -15,6 +15,7 @@ import (
 	reflect "reflect"
 
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	featureflag "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	retry "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/retry"
 	gomock "go.uber.org/mock/gomock"
@@ -375,6 +376,82 @@ func (c *MockRPCAPIHandleProcessingErrorCall) Do(f func(*slog.Logger, string, er
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
 func (c *MockRPCAPIHandleProcessingErrorCall) DoAndReturn(f func(*slog.Logger, string, error, ...fieldz.Field)) *MockRPCAPIHandleProcessingErrorCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// IsDisabled mocks base method.
+func (m *MockRPCAPI) IsDisabled(ff *featureflag.FeatureFlag) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "IsDisabled", ff)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// IsDisabled indicates an expected call of IsDisabled.
+func (mr *MockRPCAPIMockRecorder) IsDisabled(ff any) *MockRPCAPIIsDisabledCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsDisabled", reflect.TypeOf((*MockRPCAPI)(nil).IsDisabled), ff)
+	return &MockRPCAPIIsDisabledCall{Call: call}
+}
+
+// MockRPCAPIIsDisabledCall wrap *gomock.Call
+type MockRPCAPIIsDisabledCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRPCAPIIsDisabledCall) Return(arg0 bool) *MockRPCAPIIsDisabledCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRPCAPIIsDisabledCall) Do(f func(*featureflag.FeatureFlag) bool) *MockRPCAPIIsDisabledCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRPCAPIIsDisabledCall) DoAndReturn(f func(*featureflag.FeatureFlag) bool) *MockRPCAPIIsDisabledCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
+// IsEnabled mocks base method.
+func (m *MockRPCAPI) IsEnabled(ff *featureflag.FeatureFlag) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "IsEnabled", ff)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// IsEnabled indicates an expected call of IsEnabled.
+func (mr *MockRPCAPIMockRecorder) IsEnabled(ff any) *MockRPCAPIIsEnabledCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsEnabled", reflect.TypeOf((*MockRPCAPI)(nil).IsEnabled), ff)
+	return &MockRPCAPIIsEnabledCall{Call: call}
+}
+
+// MockRPCAPIIsEnabledCall wrap *gomock.Call
+type MockRPCAPIIsEnabledCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockRPCAPIIsEnabledCall) Return(arg0 bool) *MockRPCAPIIsEnabledCall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockRPCAPIIsEnabledCall) Do(f func(*featureflag.FeatureFlag) bool) *MockRPCAPIIsEnabledCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockRPCAPIIsEnabledCall) DoAndReturn(f func(*featureflag.FeatureFlag) bool) *MockRPCAPIIsEnabledCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

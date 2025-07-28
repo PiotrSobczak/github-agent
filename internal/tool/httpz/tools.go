@@ -60,6 +60,7 @@ const (
 	CloudFlareCDNCacheControlHeader     = "Cloudflare-Cdn-Cache-Control" // https://developers.cloudflare.com/cache/concepts/cdn-cache-control/
 	CDNCacheControlHeader               = "Cdn-Cache-Control"            // https://datatracker.ietf.org/doc/html/draft-cdn-control-header-00
 	XAccelRedirectHeader                = "X-Accel-Redirect"             // https://nginx.org/en/docs/http/ngx_http_proxy_module.html
+	GitlabFeatureFlagHeader             = "Gitlab-Feature-Flag"
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"

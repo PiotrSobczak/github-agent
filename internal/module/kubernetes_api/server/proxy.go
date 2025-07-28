@@ -532,8 +532,8 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		if eResp != nil {
 			return log, agentKey, 0, nil, creds, eResp
 		}
-		userID = auth.User.Id
-		impConfig, err = constructUserImpersonationConfig(auth, gapi.SessionCookieAccessType)
+		userID = auth.Response.User.Id
+		impConfig, err = constructUserImpersonationConfig(auth.Response, gapi.SessionCookieAccessType)
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
 			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentKey(agentKey))
@@ -547,14 +547,14 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for `user_access` requests using the CI tunnel
 		p.utUserAccessRequestCounter.Inc()
 		p.utUserAccessAgentsCounter.Add(agentKey.ID)
-		p.utUserAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utUserAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Response.Agent.ConfigProject.Id})
 	case patAuthn:
 		auth, eResp := p.authorizeProxyUser(ctx, log, agentKey, gapi.PersonalAccessTokenAccessType, c.token, "")
 		if eResp != nil {
 			return log, agentKey, 0, nil, creds, eResp
 		}
-		userID = auth.User.Id
-		impConfig, err = constructUserImpersonationConfig(auth, gapi.PersonalAccessTokenAccessType)
+		userID = auth.Response.User.Id
+		impConfig, err = constructUserImpersonationConfig(auth.Response, gapi.PersonalAccessTokenAccessType)
 		if err != nil {
 			msg := "Failed to construct user impersonation config"
 			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentKey(agentKey))
@@ -568,7 +568,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		// update usage metrics for PAT requests using the CI tunnel
 		p.utPatAccessRequestCounter.Inc()
 		p.utPatAccessAgentsCounter.Add(agentKey.ID)
-		p.utPatAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Agent.ConfigProject.Id})
+		p.utPatAccessEventTracker.EmitEvent(K8sAPIProxyRequestsEvent{UserID: userID, ProjectID: auth.Response.Agent.ConfigProject.Id})
 	case webSocketTokenAuthn:
 		impConfig = c.impConfig
 
@@ -646,6 +646,7 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 		}
 
 	}
+
 	return auth, nil
 }
 
@@ -1054,7 +1055,7 @@ func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa
 	}
 }
 
-func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserResponse, accessType gapi.AccessType) (*kubernetes_api.ImpersonationConfig, error) {
+func constructUserImpersonationConfig(auth *gapi.AuthorizeProxyUserAPIResponse, accessType gapi.AccessType) (*kubernetes_api.ImpersonationConfig, error) {
 	switch imp := auth.GetAccessAs().AccessAs.(type) {
 	case *gapi.AccessAsProxyAuthorization_Agent:
 		return nil, nil
@@ -1163,7 +1164,7 @@ func impUserGroups(user *gapi.AccessAsUserAuthorization) []string {
 	return groups
 }
 
-func impUserExtra(auth *gapi.AuthorizeProxyUserResponse, accessType gapi.AccessType) []*kubernetes_api.ExtraKeyVal {
+func impUserExtra(auth *gapi.AuthorizeProxyUserAPIResponse, accessType gapi.AccessType) []*kubernetes_api.ExtraKeyVal {
 	extra := []*kubernetes_api.ExtraKeyVal{
 		{
 			Key: api.AgentIDKey,

@@ -133,6 +133,9 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 			err = ctxErr // assume request errored out because of context
 		}
 	}
+	if o.responseHeaderHandler != nil {
+		o.responseHeaderHandler(resp.Header)
+	}
 	return o.responseHandler.Handle(c.Validator, resp, err)
 }
 

@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library")
+load("//build:build.bzl", "go_custom_test")
+
+go_library(
+    name = "featureflag",
+    srcs = [
+        "feature_flag.go",
+        "ff_dummy.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag",
+    visibility = ["//:__subpackages__"],
+)
+
+go_custom_test(
+    name = "featureflag_test",
+    srcs = ["feature_flag_test.go"],
+    embed = [":featureflag"],
+    deps = ["@com_github_stretchr_testify//assert"],
+)

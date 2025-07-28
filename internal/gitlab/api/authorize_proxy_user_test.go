@@ -23,7 +23,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 	)
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	ctx, _ := testhelpers.CtxWithSpanContext(t)
-	response := &AuthorizeProxyUserResponse{
+	response := &AuthorizeProxyUserAPIResponse{
 		Agent: &AuthorizedAgentForUser{
 			Id:            agentKey.ID,
 			ConfigProject: &ConfigProject{Id: configProjectID},
@@ -52,12 +52,12 @@ func TestAuthorizeProxyUser(t *testing.T) {
 		if !assert.NoError(t, err) {
 			return
 		}
-		actual := &AuthorizeProxyUserRequest{}
+		actual := &AuthorizeProxyUserAPIRequest{}
 		err = protojson.Unmarshal(data, actual)
 		if !assert.NoError(t, err) {
 			return
 		}
-		expected := &AuthorizeProxyUserRequest{
+		expected := &AuthorizeProxyUserAPIRequest{
 			AgentId:    agentKey.ID,
 			AccessType: string(accessType),
 			AccessKey:  accessKey,
@@ -71,5 +71,5 @@ func TestAuthorizeProxyUser(t *testing.T) {
 	auth, err := AuthorizeProxyUser(ctx, gitLabClient, agentKey, accessType, accessKey, csrfToken)
 	require.NoError(t, err)
 
-	assert.Equal(t, response.Agent.Id, auth.Agent.Id)
+	assert.Equal(t, response.Agent.Id, auth.Response.Agent.Id)
 }
