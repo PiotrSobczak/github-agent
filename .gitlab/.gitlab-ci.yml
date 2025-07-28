@@ -207,6 +207,15 @@ verify:temporal:determinism:
   extends:
     - .use-ci-image
   stage: lint
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /v.*/'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - changes:
+        - .tool-versions
+        - .gitlab/gitlab-ci.yml
+        - '**/*.go'
+        - go.mod
+        - go.sum
   script:
     - go run go.temporal.io/sdk/contrib/tools/workflowcheck@latest ./...
 
