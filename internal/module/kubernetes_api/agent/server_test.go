@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
@@ -18,6 +19,7 @@ import (
 
 var (
 	_ modagentk.Factory = (*Factory)(nil)
+	_ slog.LogValuer    = vertexIDValuer{}
 )
 
 func TestClientImpersonation(t *testing.T) {

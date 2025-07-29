@@ -128,6 +128,7 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modagent.RPCAPI, r
 		})
 	}
 	o := &watchGraphActionEmittingObserver{
+		log:       log,
 		onAction:  onAction,
 		onWarning: onWarning,
 	}
@@ -368,4 +369,32 @@ func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionRes
 		"labels":      obj.GetLabels(),
 		"annotations": obj.GetAnnotations(),
 	}
+}
+
+type vertexIDValuer watch_graph.VertexID
+
+// LogValue lazily constructs the string representation of the vertex ID.
+func (v vertexIDValuer) LogValue() slog.Value {
+	return slog.StringValue(fmt.Sprintf("%s/%s/%s ns=%s n=%s", v.GVR.Group, v.GVR.Version, v.GVR.Resource, v.Namespace, v.Name))
+}
+
+func vidAttr(vid watch_graph.VertexID) slog.Attr {
+	return slog.Any(logz.VertexID, vertexIDValuer(vid))
+}
+
+func fromAttr(from watch_graph.VertexID) slog.Attr {
+	return slog.Any(logz.FromVertexID, vertexIDValuer(from))
+}
+
+func toAttr(to watch_graph.VertexID) slog.Attr {
+	return slog.Any(logz.ToVertexID, vertexIDValuer(to))
+}
+
+func arcAttr(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) slog.Attr {
+	return slog.Group(
+		"",
+		fromAttr(from),
+		toAttr(to.To),
+		slog.String(logz.ArcType, to.ArcType.String()),
+	)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
@@ -13,11 +14,13 @@ import (
 type inspector = watch_graph.GraphInspector[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
 
 type watchGraphActionEmittingObserver struct {
+	log       *slog.Logger
 	onAction  func(*rpc.Action)
 	onWarning func(watch_graph.Warning)
 }
 
 func (o *watchGraphActionEmittingObserver) OnSetVertex(ctx context.Context, insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
+	o.log.Debug("emit.OnSetVertex()", vidAttr(vid))
 	var objData, jsonPathData []byte
 	var ok bool
 	if vd.JSONPath == nil { // whole object
@@ -58,6 +61,7 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(ctx context.Context, insp
 }
 
 func (o *watchGraphActionEmittingObserver) OnDeleteVertex(ctx context.Context, insp inspector, vid watch_graph.VertexID) {
+	o.log.Debug("emit.OnDeleteVertex()", vidAttr(vid))
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteVertex_{
 			DeleteVertex: &rpc.Action_DeleteVertex{
@@ -68,6 +72,7 @@ func (o *watchGraphActionEmittingObserver) OnDeleteVertex(ctx context.Context, i
 }
 
 func (o *watchGraphActionEmittingObserver) OnSetArc(ctx context.Context, insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
+	o.log.Debug("emit.OnSetArc()", arcAttr(from, to))
 	var arcData []byte
 	if !data.IsZero() {
 		var ok bool
@@ -89,6 +94,7 @@ func (o *watchGraphActionEmittingObserver) OnSetArc(ctx context.Context, insp in
 }
 
 func (o *watchGraphActionEmittingObserver) OnDeleteArc(ctx context.Context, insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType]) {
+	o.log.Debug("emit.OnDeleteArc()", arcAttr(from, to))
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_DeleteArc_{
 			DeleteArc: &rpc.Action_DeleteArc{
