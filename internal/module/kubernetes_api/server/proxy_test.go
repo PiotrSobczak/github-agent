@@ -716,13 +716,13 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 	testcases := []struct {
 		name          string
 		urlPathPrefix string
-		auth          *gapi.AuthorizeProxyUserResponse
+		auth          *gapi.AuthorizeProxyUserAPIResponse
 		expectedExtra *rpc.HeaderExtra
 	}{
 		{
 			name:          "impersonate agent",
 			urlPathPrefix: "/",
-			auth: &gapi.AuthorizeProxyUserResponse{
+			auth: &gapi.AuthorizeProxyUserAPIResponse{
 				AccessAs: &gapi.AccessAsProxyAuthorization{
 					AccessAs: &gapi.AccessAsProxyAuthorization_Agent{
 						Agent: &gapi.AccessAsAgentAuthorization{},
@@ -733,7 +733,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 		{
 			name:          "impersonate user",
 			urlPathPrefix: "/",
-			auth: &gapi.AuthorizeProxyUserResponse{
+			auth: &gapi.AuthorizeProxyUserAPIResponse{
 				AccessAs: &gapi.AccessAsProxyAuthorization{
 					AccessAs: &gapi.AccessAsProxyAuthorization_User{
 						User: &gapi.AccessAsUserAuthorization{
@@ -804,7 +804,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 
 func TestProxy_StatusResponses(t *testing.T) {
 	userHandler := func(t *testing.T) func(http.ResponseWriter, *http.Request) {
-		auth := &gapi.AuthorizeProxyUserResponse{
+		auth := &gapi.AuthorizeProxyUserAPIResponse{
 			Agent: &gapi.AuthorizedAgentForUser{
 				Id:            testhelpers.AgentkKey1.ID,
 				ConfigProject: &gapi.ConfigProject{Id: 5},
@@ -1011,7 +1011,7 @@ func TestProxy_StatusResponses(t *testing.T) {
 	}
 }
 
-func configUserAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserResponse) func(http.ResponseWriter, *http.Request) {
+func configUserAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserAPIResponse) func(http.ResponseWriter, *http.Request) {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if !assertUserAccessCredentials(t, req) {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -1024,7 +1024,7 @@ func configUserAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserRe
 func assertUserAccessCredentials(t *testing.T, req *http.Request) bool {
 	data, err := io.ReadAll(req.Body)
 	assert.NoError(t, err)
-	auth := &gapi.AuthorizeProxyUserRequest{}
+	auth := &gapi.AuthorizeProxyUserAPIRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
 		assert.Equal(t, testhelpers.AgentkKey1.ID, auth.AgentId) &&
@@ -1061,13 +1061,13 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 	testcases := []struct {
 		name          string
 		urlPathPrefix string
-		auth          *gapi.AuthorizeProxyUserResponse
+		auth          *gapi.AuthorizeProxyUserAPIResponse
 		expectedExtra *rpc.HeaderExtra
 	}{
 		{
 			name:          "impersonate agent",
 			urlPathPrefix: "/",
-			auth: &gapi.AuthorizeProxyUserResponse{
+			auth: &gapi.AuthorizeProxyUserAPIResponse{
 				AccessAs: &gapi.AccessAsProxyAuthorization{
 					AccessAs: &gapi.AccessAsProxyAuthorization_Agent{
 						Agent: &gapi.AccessAsAgentAuthorization{},
@@ -1078,7 +1078,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 		{
 			name:          "impersonate user",
 			urlPathPrefix: "/",
-			auth: &gapi.AuthorizeProxyUserResponse{
+			auth: &gapi.AuthorizeProxyUserAPIResponse{
 				AccessAs: &gapi.AccessAsProxyAuthorization{
 					AccessAs: &gapi.AccessAsProxyAuthorization_User{
 						User: &gapi.AccessAsUserAuthorization{
@@ -1208,7 +1208,7 @@ func setExpectedPersonalAccessToken(req *http.Request) {
 	req.Header.Set(httpz.AuthorizationHeader, fmt.Sprintf("Bearer %s:%d:%s", tokenTypePat, testhelpers.AgentkKey1.ID, personalAccessToken))
 }
 
-func configPersonalAccessTokenAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserResponse) func(http.ResponseWriter, *http.Request) {
+func configPersonalAccessTokenAccessGitLabHandler(t *testing.T, auth *gapi.AuthorizeProxyUserAPIResponse) func(http.ResponseWriter, *http.Request) {
 	return func(w http.ResponseWriter, req *http.Request) {
 		if !assertPersonalAccessTokenAccessCredentials(t, req) {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -1221,7 +1221,7 @@ func configPersonalAccessTokenAccessGitLabHandler(t *testing.T, auth *gapi.Autho
 func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request) bool {
 	data, err := io.ReadAll(req.Body)
 	assert.NoError(t, err)
-	auth := &gapi.AuthorizeProxyUserRequest{}
+	auth := &gapi.AuthorizeProxyUserAPIRequest{}
 	err = protojson.Unmarshal(data, auth)
 	return assert.NoError(t, err) &&
 		assert.Equal(t, testhelpers.AgentkKey1.ID, auth.AgentId) &&

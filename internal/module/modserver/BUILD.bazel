@@ -42,6 +42,7 @@ go_library(
         "//internal/module/modshared",
         "//internal/module/observability",
         "//internal/module/usage_metrics",
+        "//internal/tool/featureflag",
         "//internal/tool/grpctool",
         "//internal/tool/syncz",
         "//internal/tool/version",

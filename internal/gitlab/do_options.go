@@ -29,21 +29,24 @@ type ResponseHandler interface {
 	Accept() string
 }
 
+type ResponseHeaderHandler func(http.Header)
+
 // doConfig holds configuration for the Do call.
 // At most one of bodyBytes or bodyReader can be set.
 type doConfig struct {
 	// This is the validator from the client. It can be used to validate proto messages passed via options.
 	validator protovalidate.Validator
 
-	method          string
-	path            string
-	query           url.Values
-	header          http.Header
-	bodyBytes       []byte
-	bodyReader      io.Reader
-	responseHandler ResponseHandler
-	withJWT         bool
-	noRetry         bool
+	method                string
+	path                  string
+	query                 url.Values
+	header                http.Header
+	bodyBytes             []byte
+	bodyReader            io.Reader
+	responseHandler       ResponseHandler
+	responseHeaderHandler ResponseHeaderHandler
+	withJWT               bool
+	noRetry               bool
 }
 
 func (c *doConfig) ensureHeaderNotNil() {
@@ -210,6 +213,13 @@ func WithResponseHandler(handler ResponseHandler) DoOption {
 			config.ensureHeaderNotNil()
 			config.header[httpz.AcceptHeader] = []string{accept}
 		}
+		return nil
+	}
+}
+
+func WithResponseHeaderHandler(handler ResponseHeaderHandler) DoOption {
+	return func(config *doConfig) error {
+		config.responseHeaderHandler = handler
 		return nil
 	}
 }

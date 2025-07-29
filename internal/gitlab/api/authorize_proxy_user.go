@@ -6,6 +6,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 )
 
 const (
@@ -20,24 +21,34 @@ const (
 // the ones from api.proto of this package. See AuthorizeProxyUserRequest message.
 type AccessType string
 
+type AuthorizeProxyUserResponse struct {
+	Response     *AuthorizeProxyUserAPIResponse
+	FeatureFlags featureflag.Set
+}
+
 func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentKey api.AgentKey, accessType AccessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
-	auth := &AuthorizeProxyUserResponse{}
+	auth := &AuthorizeProxyUserAPIResponse{}
+	var s featureflag.Set
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
 			gitlab.WithPath(AuthorizeProxyUserAPIPath),
 			gitlab.WithJWT(true),
-			gitlab.WithProtoJSONRequestBody(&AuthorizeProxyUserRequest{
+			gitlab.WithProtoJSONRequestBody(&AuthorizeProxyUserAPIRequest{
 				AgentId:    agentKey.ID,
 				AccessType: string(accessType),
 				AccessKey:  accessKey,
 				CsrfToken:  csrfToken,
 			}),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandlerWithStructuredErrReason(auth)),
+			gitlab.WithResponseHeaderHandler(gitlab.WithFeatureFlags(&s)),
 		)...,
 	)
 	if err != nil {
 		return nil, err
 	}
-	return auth, nil
+	return &AuthorizeProxyUserResponse{
+		Response:     auth,
+		FeatureFlags: s,
+	}, nil
 }

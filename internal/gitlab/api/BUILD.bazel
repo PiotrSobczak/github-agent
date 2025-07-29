@@ -36,6 +36,7 @@ go_library(
     deps = [
         "//internal/api",
         "//internal/gitlab",
+        "//internal/tool/featureflag",
         "//pkg/agentcfg",
         "//pkg/constraint",
         "//pkg/entity",

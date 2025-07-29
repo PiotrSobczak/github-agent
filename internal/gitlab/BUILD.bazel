@@ -15,6 +15,7 @@ go_library(
         "error.go",
         "gitlab.pb.go",
         "response_handlers.go",
+        "response_header_handlers.go",
         "types.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab",
@@ -22,6 +23,7 @@ go_library(
     deps = [
         "//internal/api",
         "//internal/tool/errz",
+        "//internal/tool/featureflag",
         "//internal/tool/httpz",
         "//internal/tool/ioz",
         "//internal/tool/prototool",
@@ -47,10 +49,12 @@ go_custom_test(
     srcs = [
         "client_test.go",
         "response_handlers_test.go",
+        "response_header_handlers_test.go",
     ],
     embed = [":gitlab"],
     deps = [
         "//internal/gitlab/api",
+        "//internal/tool/featureflag",
         "//internal/tool/httpz",
         "//internal/tool/testing/matcher",
         "//internal/tool/testing/mock_gitlab",

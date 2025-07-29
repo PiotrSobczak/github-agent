@@ -15,6 +15,7 @@ go_library(
     deps = [
         "//internal/api",
         "//internal/module/modserver",
+        "//internal/tool/featureflag",
         "//internal/tool/fieldz",
         "//internal/tool/retry",
         "//internal/tool/syncz",

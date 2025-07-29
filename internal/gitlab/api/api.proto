@@ -85,14 +85,14 @@ message AllowedAgentsForJob {
   Environment environment = 6 [json_name = "environment"]; // optional
 }
 
-message AuthorizeProxyUserRequest {
+message AuthorizeProxyUserAPIRequest {
   int64 agent_id = 1 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
   string access_type = 2 [json_name = "access_type", (buf.validate.field).string = {in: ["session_cookie", "personal_access_token"]}];
   string access_key = 3 [json_name = "access_key", (buf.validate.field).string.min_bytes = 1];
   string csrf_token = 4 [json_name = "csrf_token"];
 }
 
-message AuthorizeProxyUserResponse {
+message AuthorizeProxyUserAPIResponse {
   AuthorizedAgentForUser agent = 1 [json_name = "agent", (buf.validate.field).required = true];
   User user = 2 [json_name = "user", (buf.validate.field).required = true];
   AccessAsProxyAuthorization access_as = 3 [json_name = "access_as", (buf.validate.field).required = true];

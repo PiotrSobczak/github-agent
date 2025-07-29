@@ -207,10 +207,10 @@ func TestServer_CountAgentsByAgentVersions(t *testing.T) {
 	assert.EqualValues(t, 222, resp.AgentVersions["16.9.0"])
 }
 
-func setupServer(t *testing.T) (*mock_modserver.MockAgentRPCAPI, *mock_agent_tracker.MockTracker, *server, context.Context) {
+func setupServer(t *testing.T) (*mock_modserver.MockRPCAPI, *mock_agent_tracker.MockTracker, *server, context.Context) {
 	ctrl := gomock.NewController(t)
 
-	mockRPCAPI := mock_modserver.NewMockAgentRPCAPI(ctrl)
+	mockRPCAPI := mock_modserver.NewMockRPCAPI(ctrl)
 	mockTracker := mock_agent_tracker.NewMockTracker(ctrl)
 
 	s := &server{

@@ -750,7 +750,7 @@ func (x *AllowedAgentsForJob) GetEnvironment() *Environment {
 	return nil
 }
 
-type AuthorizeProxyUserRequest struct {
+type AuthorizeProxyUserAPIRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AgentId       int64                  `protobuf:"varint,1,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
 	AccessType    string                 `protobuf:"bytes,2,opt,name=access_type,proto3" json:"access_type,omitempty"`
@@ -760,20 +760,20 @@ type AuthorizeProxyUserRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AuthorizeProxyUserRequest) Reset() {
-	*x = AuthorizeProxyUserRequest{}
+func (x *AuthorizeProxyUserAPIRequest) Reset() {
+	*x = AuthorizeProxyUserAPIRequest{}
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AuthorizeProxyUserRequest) String() string {
+func (x *AuthorizeProxyUserAPIRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AuthorizeProxyUserRequest) ProtoMessage() {}
+func (*AuthorizeProxyUserAPIRequest) ProtoMessage() {}
 
-func (x *AuthorizeProxyUserRequest) ProtoReflect() protoreflect.Message {
+func (x *AuthorizeProxyUserAPIRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -785,40 +785,40 @@ func (x *AuthorizeProxyUserRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AuthorizeProxyUserRequest.ProtoReflect.Descriptor instead.
-func (*AuthorizeProxyUserRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use AuthorizeProxyUserAPIRequest.ProtoReflect.Descriptor instead.
+func (*AuthorizeProxyUserAPIRequest) Descriptor() ([]byte, []int) {
 	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *AuthorizeProxyUserRequest) GetAgentId() int64 {
+func (x *AuthorizeProxyUserAPIRequest) GetAgentId() int64 {
 	if x != nil {
 		return x.AgentId
 	}
 	return 0
 }
 
-func (x *AuthorizeProxyUserRequest) GetAccessType() string {
+func (x *AuthorizeProxyUserAPIRequest) GetAccessType() string {
 	if x != nil {
 		return x.AccessType
 	}
 	return ""
 }
 
-func (x *AuthorizeProxyUserRequest) GetAccessKey() string {
+func (x *AuthorizeProxyUserAPIRequest) GetAccessKey() string {
 	if x != nil {
 		return x.AccessKey
 	}
 	return ""
 }
 
-func (x *AuthorizeProxyUserRequest) GetCsrfToken() string {
+func (x *AuthorizeProxyUserAPIRequest) GetCsrfToken() string {
 	if x != nil {
 		return x.CsrfToken
 	}
 	return ""
 }
 
-type AuthorizeProxyUserResponse struct {
+type AuthorizeProxyUserAPIResponse struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Agent         *AuthorizedAgentForUser     `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
 	User          *User                       `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
@@ -827,20 +827,20 @@ type AuthorizeProxyUserResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AuthorizeProxyUserResponse) Reset() {
-	*x = AuthorizeProxyUserResponse{}
+func (x *AuthorizeProxyUserAPIResponse) Reset() {
+	*x = AuthorizeProxyUserAPIResponse{}
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AuthorizeProxyUserResponse) String() string {
+func (x *AuthorizeProxyUserAPIResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AuthorizeProxyUserResponse) ProtoMessage() {}
+func (*AuthorizeProxyUserAPIResponse) ProtoMessage() {}
 
-func (x *AuthorizeProxyUserResponse) ProtoReflect() protoreflect.Message {
+func (x *AuthorizeProxyUserAPIResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -852,26 +852,26 @@ func (x *AuthorizeProxyUserResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AuthorizeProxyUserResponse.ProtoReflect.Descriptor instead.
-func (*AuthorizeProxyUserResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use AuthorizeProxyUserAPIResponse.ProtoReflect.Descriptor instead.
+func (*AuthorizeProxyUserAPIResponse) Descriptor() ([]byte, []int) {
 	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *AuthorizeProxyUserResponse) GetAgent() *AuthorizedAgentForUser {
+func (x *AuthorizeProxyUserAPIResponse) GetAgent() *AuthorizedAgentForUser {
 	if x != nil {
 		return x.Agent
 	}
 	return nil
 }
 
-func (x *AuthorizeProxyUserResponse) GetUser() *User {
+func (x *AuthorizeProxyUserAPIResponse) GetUser() *User {
 	if x != nil {
 		return x.User
 	}
 	return nil
 }
 
-func (x *AuthorizeProxyUserResponse) GetAccessAs() *AccessAsProxyAuthorization {
+func (x *AuthorizeProxyUserAPIResponse) GetAccessAs() *AccessAsProxyAuthorization {
 	if x != nil {
 		return x.AccessAs
 	}
@@ -1725,8 +1725,8 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"\bpipeline\x18\x03 \x01(\v2!.gitlab.agent.gitlab.api.PipelineB\x06\xbaH\x03\xc8\x01\x01R\bpipeline\x12B\n" +
 	"\aproject\x18\x04 \x01(\v2 .gitlab.agent.gitlab.api.ProjectB\x06\xbaH\x03\xc8\x01\x01R\aproject\x129\n" +
 	"\x04user\x18\x05 \x01(\v2\x1d.gitlab.agent.gitlab.api.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\x12F\n" +
-	"\venvironment\x18\x06 \x01(\v2$.gitlab.agent.gitlab.api.EnvironmentR\venvironment\"\xd9\x01\n" +
-	"\x19AuthorizeProxyUserRequest\x12#\n" +
+	"\venvironment\x18\x06 \x01(\v2$.gitlab.agent.gitlab.api.EnvironmentR\venvironment\"\xdc\x01\n" +
+	"\x1cAuthorizeProxyUserAPIRequest\x12#\n" +
 	"\bagent_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bagent_id\x12N\n" +
 	"\vaccess_type\x18\x02 \x01(\tB,\xbaH)r'R\x0esession_cookieR\x15personal_access_tokenR\vaccess_type\x12'\n" +
 	"\n" +
@@ -1734,8 +1734,8 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"access_key\x12\x1e\n" +
 	"\n" +
 	"csrf_token\x18\x04 \x01(\tR\n" +
-	"csrf_token\"\x81\x02\n" +
-	"\x1aAuthorizeProxyUserResponse\x12M\n" +
+	"csrf_token\"\x84\x02\n" +
+	"\x1dAuthorizeProxyUserAPIResponse\x12M\n" +
 	"\x05agent\x18\x01 \x01(\v2/.gitlab.agent.gitlab.api.AuthorizedAgentForUserB\x06\xbaH\x03\xc8\x01\x01R\x05agent\x129\n" +
 	"\x04user\x18\x02 \x01(\v2\x1d.gitlab.agent.gitlab.api.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\x12Y\n" +
 	"\taccess_as\x18\x03 \x01(\v23.gitlab.agent.gitlab.api.AccessAsProxyAuthorizationB\x06\xbaH\x03\xc8\x01\x01R\taccess_as\"\x80\x01\n" +
@@ -1817,8 +1817,8 @@ var file_internal_gitlab_api_api_proto_goTypes = []any{
 	(*GetAgentwInfoResponse)(nil),             // 10: gitlab.agent.gitlab.api.GetAgentwInfoResponse
 	(*GetRepositoryInfoResponse)(nil),         // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
 	(*AllowedAgentsForJob)(nil),               // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
-	(*AuthorizeProxyUserRequest)(nil),         // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserRequest
-	(*AuthorizeProxyUserResponse)(nil),        // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse
+	(*AuthorizeProxyUserAPIRequest)(nil),      // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIRequest
+	(*AuthorizeProxyUserAPIResponse)(nil),     // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse
 	(*AuthorizedAgentForUser)(nil),            // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
 	(*AccessAsProxyAuthorization)(nil),        // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
 	(*AccessAsAgentAuthorization)(nil),        // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
@@ -1852,9 +1852,9 @@ var file_internal_gitlab_api_api_proto_depIdxs = []int32{
 	4,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.project:type_name -> gitlab.agent.gitlab.api.Project
 	7,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.user:type_name -> gitlab.agent.gitlab.api.User
 	8,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob.environment:type_name -> gitlab.agent.gitlab.api.Environment
-	15, // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	7,  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.user:type_name -> gitlab.agent.gitlab.api.User
-	16, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	15, // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	7,  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.user:type_name -> gitlab.agent.gitlab.api.User
+	16, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
 	2,  // 17: gitlab.agent.gitlab.api.AuthorizedAgentForUser.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
 	17, // 18: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.agent:type_name -> gitlab.agent.gitlab.api.AccessAsAgentAuthorization
 	18, // 19: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
