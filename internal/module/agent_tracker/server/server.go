@@ -6,6 +6,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_tracker/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/version"
@@ -38,7 +39,7 @@ func (s *server) GetConnectedAgentksByAgentIDs(ctx context.Context, req *rpc.Get
 }
 
 func (s *server) CountAgentsByAgentVersions(ctx context.Context, _ *rpc.CountAgentsByAgentVersionsRequest) (*rpc.CountAgentsByAgentVersionsResponse, error) {
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 	log := rpcAPI.Log()
 
 	counts, err := s.agentQuerier.CountAgentsByAgentVersions(ctx)

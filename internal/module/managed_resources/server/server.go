@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/git"
@@ -26,7 +27,7 @@ import (
 type server struct {
 	rpc.UnsafeProvisionerServer
 	gitaly              gitaly.PoolInterface
-	agentClient         func(agentKey api.AgentKey, rpcAPI modshared.RPCAPI) (dynamic.Interface, error)
+	agentClient         func(agentKey api.AgentKey, rpcAPI modserver.RPCAPI) (dynamic.Interface, error)
 	defaultTemplate     *managed_resources.EnvironmentTemplate
 	mapper              meta.RESTMapper
 	renderer            *managed_resources.Renderer
@@ -43,7 +44,7 @@ func (s *server) GetDefaultEnvironmentTemplate(_ context.Context, _ *rpc.GetDefa
 func (s *server) ListEnvironmentTemplates(ctx context.Context, r *rpc.ListEnvironmentTemplatesRequest) (*rpc.ListEnvironmentTemplatesResponse, error) {
 	pf, err := s.gitaly.PathFetcher(ctx, r.GitalyInfo)
 	if err != nil {
-		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 		rpcAPI.HandleProcessingError(rpcAPI.Log(), "PathFetcher", err)
 		return nil, status.Errorf(codes.Unavailable, "PathFetcher: %v", err)
 	}
@@ -67,7 +68,7 @@ func (s *server) ListEnvironmentTemplates(ctx context.Context, r *rpc.ListEnviro
 		case gitaly.NotFound:
 			return nil, status.Error(codes.NotFound, err.Error())
 		default:
-			rpcAPI := modshared.RPCAPIFromContext(ctx)
+			rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 			rpcAPI.HandleProcessingError(rpcAPI.Log(), "Error listing environment templates", err)
 			return nil, status.Errorf(codes.Unavailable, "Error listing environment templates: %v", err)
 		}
@@ -80,7 +81,7 @@ func (s *server) ListEnvironmentTemplates(ctx context.Context, r *rpc.ListEnviro
 func (s *server) GetEnvironmentTemplate(ctx context.Context, r *rpc.GetEnvironmentTemplateRequest) (*rpc.GetEnvironmentTemplateResponse, error) {
 	pf, err := s.gitaly.PathFetcher(ctx, r.GitalyInfo)
 	if err != nil {
-		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 		rpcAPI.HandleProcessingError(rpcAPI.Log(), "PathFetcher", err)
 		return nil, status.Errorf(codes.Unavailable, "PathFetcher: %v", err)
 	}
@@ -98,7 +99,7 @@ func (s *server) GetEnvironmentTemplate(ctx context.Context, r *rpc.GetEnvironme
 		case gitaly.FileTooBig, gitaly.UnexpectedTreeEntryType:
 			return nil, status.Error(codes.FailedPrecondition, err.Error())
 		default:
-			rpcAPI := modshared.RPCAPIFromContext(ctx)
+			rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 			rpcAPI.HandleProcessingError(rpcAPI.Log(), "Error fetching environment template file", err)
 			return nil, status.Errorf(codes.Unavailable, "Error fetching environment template file: %v", err)
 		}
@@ -124,17 +125,17 @@ func (s *server) RenderEnvironmentTemplate(ctx context.Context, r *rpc.RenderEnv
 				code = codes.InvalidArgument
 			case managed_resources.Internal:
 				code = codes.Internal
-				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 			default:
 				code = codes.Unknown
 				msg = re.Error() // use the full error from re to get the code printed properly.
-				rpcAPI := modshared.RPCAPIFromContext(ctx)
+				rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 				rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 			}
 			return nil, status.Error(code, msg)
 		}
-		rpcAPI := modshared.RPCAPIFromContext(ctx)
+		rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 		rpcAPI.HandleProcessingError(rpcAPI.Log(), "Managed resources render error", err, fieldz.AgentKey(agentKey))
 		return nil, status.Error(codes.Internal, err.Error()) // this shouldn't normally happen
 	}
@@ -150,7 +151,7 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 		return nil, status.Errorf(codes.InvalidArgument, "Invalid template: %v", err)
 	}
 
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 	agentKey := api.AgentKey{ID: r.Info.Agent.Id, Type: api.AgentTypeKubernetes}
 	m, err := s.newObjectManager(rpcAPI, agentKey, r.Info.Project.Id, r.Info.Environment.Slug)
 	if err != nil {
@@ -164,7 +165,7 @@ func (s *server) EnsureEnvironment(ctx context.Context, r *rpc.EnsureEnvironment
 }
 
 func (s *server) DeleteEnvironment(ctx context.Context, r *rpc.DeleteEnvironmentRequest) (*rpc.DeleteEnvironmentResponse, error) {
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 	agentKey := api.AgentKey{ID: r.AgentId, Type: api.AgentTypeKubernetes}
 	m, err := s.newObjectManager(rpcAPI, agentKey, r.ProjectId, r.EnvironmentSlug)
 	if err != nil {
@@ -182,7 +183,7 @@ func (s *server) DeleteEnvironment(ctx context.Context, r *rpc.DeleteEnvironment
 	}, nil
 }
 
-func (s *server) newObjectManager(rpcAPI modshared.RPCAPI, agentKey api.AgentKey, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
+func (s *server) newObjectManager(rpcAPI modserver.RPCAPI, agentKey api.AgentKey, projectID int64, environmentSlug string) (*managed_resources.ObjectManager, error) {
 	dc, err := s.agentClient(agentKey, rpcAPI)
 	if err != nil { // shouldn't happen
 		log := rpcAPI.Log().With(logz.AgentKey(agentKey))

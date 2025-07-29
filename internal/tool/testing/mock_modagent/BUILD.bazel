@@ -13,6 +13,7 @@ go_library(
         "//internal/api",
         "//internal/module/modagent",
         "//internal/tool/fieldz",
+        "//internal/tool/retry",
         "@org_uber_go_mock//gomock",
     ],
 )

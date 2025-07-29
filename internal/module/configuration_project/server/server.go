@@ -10,6 +10,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitaly/vendored/gitalypb"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_configuration"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/configuration_project/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/git"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
@@ -31,7 +32,7 @@ type server struct {
 }
 
 func (s *server) ListAgentConfigFiles(ctx context.Context, req *rpc.ListAgentConfigFilesRequest) (*rpc.ListAgentConfigFilesResponse, error) {
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modserver.RPCAPI](ctx)
 	pf, err := s.gitaly.PathFetcher(ctx, req.GitalyInfo)
 	if err != nil {
 		rpcAPI.HandleProcessingError(rpcAPI.Log(), "PathFetcher", err)

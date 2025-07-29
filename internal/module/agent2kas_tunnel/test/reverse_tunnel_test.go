@@ -306,7 +306,7 @@ type serverTestingServer struct {
 
 func (s *serverTestingServer) ForwardStream(srv any, server grpc.ServerStream) error {
 	ctx := server.Context()
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modshared.RPCAPI](ctx)
 	sts := grpc.ServerTransportStreamFromContext(ctx)
 	service, method := grpctool.SplitGRPCMethod(sts.Method())
 	_, th := s.registry.FindTunnel(ctx, testhelpers.AgentkKey1, service, method)

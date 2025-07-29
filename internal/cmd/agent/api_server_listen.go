@@ -11,6 +11,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz"
@@ -70,7 +71,7 @@ func NewListenAPIServer(log *slog.Logger, ot *ObsTools, factory modshared.RPCAPI
 			return nil, err
 		}
 		jwtAuther := grpctool.NewEdDSAJWTAuther(jwtSecret, jwtIssuer, jwtAudience, func(ctx context.Context) *slog.Logger {
-			return modshared.RPCAPIFromContext(ctx).Log()
+			return modshared.RPCAPIFromContext[modagent.RPCAPI](ctx).Log()
 		})
 		stream = append(stream,
 			jwtAuther.StreamServerInterceptor, // 3. auth and maybe log

@@ -30,7 +30,7 @@ go_custom_test(
         "//internal/module/modshared",
         "//internal/module/notifications/rpc",
         "//internal/tool/testing/matcher",
-        "//internal/tool/testing/mock_modshared",
+        "//internal/tool/testing/mock_modserver",
         "//internal/tool/testing/testlogger",
         "//pkg/event",
         "@com_github_stretchr_testify//assert",
