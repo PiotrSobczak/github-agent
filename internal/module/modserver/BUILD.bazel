@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "agent_rpc_api.go",
         "api.go",
+        "rpc_api.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver",
     visibility = [

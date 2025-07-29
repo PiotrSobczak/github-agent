@@ -30,8 +30,8 @@ import (
 )
 
 var (
-	_ modshared.RPCAPI             = (*serverRPCAPI)(nil)
 	_ modshared.RPCAPIFactory      = (*serverRPCAPIFactory)(nil).New
+	_ modserver.RPCAPI             = (*serverRPCAPI)(nil)
 	_ modserver.AgentRPCAPI        = (*serverAgentRPCAPI)(nil)
 	_ modserver.AgentRPCAPIFactory = (*serverAgentRPCAPIFactory)(nil).New
 )

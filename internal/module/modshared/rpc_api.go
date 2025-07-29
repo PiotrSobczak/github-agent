@@ -15,17 +15,17 @@ const (
 
 type RPCAPIFactory func(ctx context.Context, method string) RPCAPI
 
-func InjectRPCAPI(ctx context.Context, rpcAPI RPCAPI) context.Context {
-	return context.WithValue(ctx, rpcAPIKey, rpcAPI)
-}
-
-func RPCAPIFromContext(ctx context.Context) RPCAPI {
-	rpcAPI, ok := ctx.Value(rpcAPIKey).(RPCAPI)
+func RPCAPIFromContext[T RPCAPI](ctx context.Context) T {
+	rpcAPI, ok := ctx.Value(rpcAPIKey).(T)
 	if !ok {
 		// This is a programmer error, so panic.
 		panic("RPCAPI not attached to context. Make sure you are using interceptors")
 	}
 	return rpcAPI
+}
+
+func InjectRPCAPI(ctx context.Context, rpcAPI RPCAPI) context.Context {
+	return context.WithValue(ctx, rpcAPIKey, rpcAPI)
 }
 
 // UnaryRPCAPIInterceptor returns a new unary server interceptor that augments connection context with a RPCAPI.

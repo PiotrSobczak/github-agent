@@ -10,7 +10,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
@@ -37,7 +36,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 	mapper := newMapper()
 	srv := &server{
 		gitaly: config.Gitaly,
-		agentClient: func(agentKey api.AgentKey, rpcAPI modshared.RPCAPI) (dynamic.Interface, error) {
+		agentClient: func(agentKey api.AgentKey, rpcAPI modserver.RPCAPI) (dynamic.Interface, error) {
 			log := rpcAPI.Log().With(logz.AgentKey(agentKey))
 			httpClient := &http.Client{
 				Transport: &grpctool.HTTPRoundTripperToOutboundGRPC{

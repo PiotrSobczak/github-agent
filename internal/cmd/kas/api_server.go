@@ -10,6 +10,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/ash2k/stager"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz"
@@ -43,7 +44,7 @@ func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 	}
 
 	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, "", api.JWTKAS, func(ctx context.Context) *slog.Logger {
-		return modshared.RPCAPIFromContext(ctx).Log()
+		return modshared.RPCAPIFromContext[modserver.RPCAPI](ctx).Log()
 	})
 
 	auxCtx, auxCancel := context.WithCancel(context.Background())

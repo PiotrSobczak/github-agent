@@ -12,6 +12,7 @@ import (
 	"github.com/ash2k/stager"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -159,7 +160,7 @@ func newPrivateAPIServerImpl(auxCtx context.Context, ot *obsTools, cfg *kascfg.C
 	}
 
 	jwtAuther := grpctool.NewHMACJWTAuther(jwtSecret, api.JWTKAS, api.JWTKAS, func(ctx context.Context) *slog.Logger {
-		return modshared.RPCAPIFromContext(ctx).Log()
+		return modshared.RPCAPIFromContext[modserver.RPCAPI](ctx).Log()
 	})
 
 	keepaliveOpt, sh := grpctool.MaxConnectionAge2GRPCKeepalive(auxCtx, listenCfg.MaxConnectionAge.AsDuration())

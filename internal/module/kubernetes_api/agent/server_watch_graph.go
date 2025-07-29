@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
@@ -39,7 +40,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 	warnCh := make(chan *rpc.Warning, maxBatchSize)
 	errCh := make(chan *watch_graph.Error)
 	ctx := srv.Context()
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modagent.RPCAPI](ctx)
 	log := rpcAPI.Log()
 	done := ctx.Done()
 
@@ -78,7 +79,7 @@ func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreaming
 }
 
 // watchGraphConstruct returns gRPC-status-compatible error.
-func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modshared.RPCAPI, req *rpc.WatchGraphRequest,
+func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modagent.RPCAPI, req *rpc.WatchGraphRequest,
 	onAction func(*rpc.Action), onWarn func(*rpc.Warning)) (*watch_graph.WatchGraph, error) {
 
 	queries, err := s.watchGraphConstructQueries(req.Queries)

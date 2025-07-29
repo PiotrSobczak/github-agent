@@ -13,6 +13,7 @@ import (
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
@@ -24,7 +25,7 @@ import (
 )
 
 func (s *server) MakeRequest(server grpc.BidiStreamingServer[grpctool.HttpRequest, grpctool.HttpResponse]) error {
-	rpcAPI := modshared.RPCAPIFromContext(server.Context())
+	rpcAPI := modshared.RPCAPIFromContext[modagent.RPCAPI](server.Context())
 	log := rpcAPI.Log()
 	grpc2http := grpctool.InboundGRPCToOutboundHTTP{
 		Log: log,

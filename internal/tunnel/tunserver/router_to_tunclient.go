@@ -15,7 +15,7 @@ import (
 
 func (r *Router[T]) routeToTunclient(srv any, stream grpc.ServerStream) error { //nolint:unparam
 	ctx := stream.Context()
-	rpcAPI := modshared.RPCAPIFromContext(ctx)
+	rpcAPI := modshared.RPCAPIFromContext[modshared.RPCAPI](ctx)
 	tunnelFound, log, findHandle, err := r.Plugin.FindTunnel(stream, rpcAPI)
 	if err != nil {
 		return err

@@ -3,7 +3,10 @@ load("//build:build.bzl", "go_custom_test")
 
 go_library(
     name = "modagent",
-    srcs = ["api.go"],
+    srcs = [
+        "api.go",
+        "rpc_api.go",
+    ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modagent",
     visibility = [
         "//internal/cmd/agent:__subpackages__",
