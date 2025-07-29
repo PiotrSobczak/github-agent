@@ -8,4 +8,11 @@ package logz
 const (
 	AgentConfig = "agent_config"
 	ApplyEvent  = "apply_event"
+
+	// Graph API
+
+	VertexID     = "vid"
+	FromVertexID = "from_vid"
+	ToVertexID   = "to_vid"
+	ArcType      = "arc_type"
 )
