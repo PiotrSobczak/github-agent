@@ -15,7 +15,7 @@ func WithFeatureFlags(s *featureflag.Set) ResponseHeaderHandler {
 			return
 		}
 		ffs := make(map[string]bool)
-		for v := range httpz.IterHeaderValues(h, httpz.GitlabFeatureFlagHeader) {
+		for v := range httpz.HeaderValues(h, httpz.GitlabFeatureFlagHeader) {
 			name, value, found := strings.Cut(v, "=")
 			if !found {
 				continue

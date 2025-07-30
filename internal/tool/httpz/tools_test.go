@@ -128,7 +128,7 @@ func TestHeaderConstantsCanonicalKeys(t *testing.T) {
 	}
 }
 
-func TestIterHeaderValues(t *testing.T) {
+func TestHeaderValues(t *testing.T) {
 	// GIVEN
 	tests := []struct {
 		name   string
@@ -169,7 +169,7 @@ func TestIterHeaderValues(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			actualOutput := slices.Collect(IterHeaderValues(tc.input, "Test"))
+			actualOutput := slices.Collect(HeaderValues(tc.input, "Test"))
 
 			assert.Equal(t, tc.output, actualOutput)
 		})
