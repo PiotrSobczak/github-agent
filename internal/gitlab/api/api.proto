@@ -186,3 +186,22 @@ message GetOpenIDConfigurationResponse {
   string jwks_uri = 6 [json_name = "jwks_uri"];
   repeated string id_token_signing_alg_values_supported = 7 [json_name = "id_token_signing_alg_values_supported"];
 }
+
+enum AuthorizeUserWorkspaceAccessStatus {
+  INVALID_HOST = 0;
+  NOT_AUTHORIZED = 1;
+  AUTHORIZED = 2;
+  WORKSPACE_NOT_FOUND = 3;
+  PORT_NOT_FOUND = 4;
+};
+
+message AuthorizeUserWorkspaceAccessInfo {
+  int64 id = 1 [json_name = "workspace_id"];
+  // Maximum value for a network port is an unsigned 16-bit integer - 65535 .
+  uint32 port = 2 [json_name = "workspace_port", (buf.validate.field).uint32.lte = 65535];
+}
+
+message AuthorizeUserWorkspaceAccessResponse {
+  AuthorizeUserWorkspaceAccessStatus status = 1 [json_name = "status", (buf.validate.field).required = true];
+  AuthorizeUserWorkspaceAccessInfo info = 2 [json_name = "info"];
+}

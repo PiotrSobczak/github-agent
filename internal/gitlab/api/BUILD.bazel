@@ -18,6 +18,7 @@ go_library(
         "api.pb.go",
         "api_extra.go",
         "authorize_proxy_user.go",
+        "authorize_user_workspace_access.go",
         "get_agent_info.go",
         "get_allowed_agents.go",
         "get_open_id_configuration.go",
