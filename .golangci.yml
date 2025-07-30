@@ -43,6 +43,7 @@ linters:
     - prealloc
     - reassign
     - recvcheck
+    - revive
     - rowserrcheck
     - spancheck
     - sqlclosecheck
@@ -190,6 +191,10 @@ linters:
       for-loops: false
     promlinter:
       strict: false
+    revive:
+      rules:
+        - name: use-any
+          disabled: false
     staticcheck:
       checks:
         - all
