@@ -11,11 +11,8 @@ import (
 
 func WithFeatureFlags(s *featureflag.Set) ResponseHeaderHandler {
 	return func(h http.Header) {
-		if _, ok := h[httpz.GitlabFeatureFlagHeader]; !ok {
-			return
-		}
-		ffs := make(map[string]bool)
-		for v := range httpz.IterHeaderValues(h, httpz.GitlabFeatureFlagHeader) {
+		var ffs map[string]bool
+		for v := range httpz.HeaderValues(h, httpz.GitlabFeatureFlagHeader) {
 			name, value, found := strings.Cut(v, "=")
 			if !found {
 				continue
@@ -24,6 +21,9 @@ func WithFeatureFlags(s *featureflag.Set) ResponseHeaderHandler {
 			b, err := strconv.ParseBool(value)
 			if err != nil {
 				continue // we fallback to the default
+			}
+			if ffs == nil {
+				ffs = make(map[string]bool)
 			}
 			ffs[name] = b
 		}

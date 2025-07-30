@@ -74,7 +74,7 @@ const (
 // RemoveConnectionHeaders removes hop-by-hop headers listed in the "Connection" header of h.
 // See https://datatracker.ietf.org/doc/html/rfc7230#section-6.1
 func RemoveConnectionHeaders(h http.Header) {
-	for v := range IterHeaderValues(h, ConnectionHeader) {
+	for v := range HeaderValues(h, ConnectionHeader) {
 		// must use .Del() because connection options are case-insensitive and are likely in lower case, not in canonical case
 		h.Del(v)
 	}
@@ -85,7 +85,7 @@ func RemoveConnectionHeaders(h http.Header) {
 // All values for the given key will be merged into a single appearance of key in h.
 func RemoveHeaderValue(h http.Header, key string, f func(s string) bool) {
 	var keep []string
-	for v := range IterHeaderValues(h, key) {
+	for v := range HeaderValues(h, key) {
 		if !f(v) {
 			keep = append(keep, v)
 		}
@@ -100,7 +100,7 @@ func RemoveHeaderValue(h http.Header, key string, f func(s string) bool) {
 }
 
 func HasHeaderValue(h http.Header, key, value string) bool {
-	for v := range IterHeaderValues(h, key) {
+	for v := range HeaderValues(h, key) {
 		if strings.EqualFold(v, value) {
 			return true
 		}
@@ -108,9 +108,9 @@ func HasHeaderValue(h http.Header, key, value string) bool {
 	return false
 }
 
-// IterHeaderValues returns an iterator to iterate all values for the given header key.
+// HeaderValues returns an iterator to iterate all values for the given header key.
 // The key must be in canonical format.
-func IterHeaderValues(h http.Header, key string) iter.Seq[string] {
+func HeaderValues(h http.Header, key string) iter.Seq[string] {
 	return func(yield func(string) bool) {
 		for _, values := range h[key] {
 			for v := range strings.SplitSeq(values, ",") {

@@ -866,7 +866,7 @@ func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (a
 	// to the Kubernetes API.
 
 	if isWebSocketRequest(r) && len(r.Header[httpz.SecWebSocketProtocolHeader]) > 0 {
-		for protocol := range httpz.IterHeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
+		for protocol := range httpz.HeaderValues(r.Header, httpz.SecWebSocketProtocolHeader) {
 			webSocketToken, found := strings.CutPrefix(protocol, webSocketTokenSubProtocolPrefix)
 			if !found {
 				continue

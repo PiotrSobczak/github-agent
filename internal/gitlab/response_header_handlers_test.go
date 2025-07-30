@@ -17,9 +17,14 @@ func TestWithFeatureFlags(t *testing.T) {
 		expected     featureflag.Set
 	}{
 		{
+			name:         "empty feature flag headers",
+			featureFlags: []string{},
+			expected:     featureflag.NewSet(nil),
+		},
+		{
 			name:         "no feature flag headers",
 			featureFlags: nil,
-			expected:     featureflag.NewSet(map[string]bool{}),
+			expected:     featureflag.NewSet(nil),
 		},
 		{
 			name:         "single feature flag",
@@ -52,11 +57,21 @@ func TestWithFeatureFlags(t *testing.T) {
 			}),
 		},
 		{
+			name:         "invalid formatted feature flag is ignored - empty",
+			featureFlags: []string{"another_ff->false"},
+			expected:     featureflag.NewSet(nil),
+		},
+		{
 			name:         "feature flag with non-boolean value is ignored",
 			featureFlags: []string{"some_ff=true", "another_ff=foo"},
 			expected: featureflag.NewSet(map[string]bool{
 				"some_ff": true,
 			}),
+		},
+		{
+			name:         "feature flag with non-boolean value is ignored - empty",
+			featureFlags: []string{"another_ff=foo"},
+			expected:     featureflag.NewSet(nil),
 		},
 	}
 
