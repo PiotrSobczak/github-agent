@@ -105,13 +105,9 @@ func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) mo
 }
 
 func featureFlagsFromContext(ctx context.Context) featureflag.Set {
-	var ffs map[string]bool
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return featureflag.NewSet(ffs)
-	}
+	md, _ := metadata.FromIncomingContext(ctx) // loop handles nil md
 
-	ffs = make(map[string]bool)
+	var ffs map[string]bool
 	for name, value := range md {
 		if len(value) == 0 {
 			continue
@@ -127,6 +123,9 @@ func featureFlagsFromContext(ctx context.Context) featureflag.Set {
 			continue
 		}
 
+		if ffs == nil {
+			ffs = make(map[string]bool)
+		}
 		ffs[strings.ReplaceAll(ffName, "-", "_")] = enabled
 	}
 

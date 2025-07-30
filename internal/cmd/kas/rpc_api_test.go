@@ -18,7 +18,7 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 		{
 			name:         "no feature flag headers",
 			featureFlags: nil,
-			expected:     featureflag.NewSet(map[string]bool{}),
+			expected:     featureflag.NewSet(nil),
 		},
 		{
 			name:         "single feature flag",
@@ -50,6 +50,11 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 				"some_ff": true,
 			}),
 		},
+		{
+			name:         "feature flag with non-boolean value is ignored - empty",
+			featureFlags: map[string]string{ffNamePrefix + "another-ff": "foo"},
+			expected:     featureflag.NewSet(nil),
+		},
 	}
 
 	for _, tt := range tests {
@@ -66,7 +71,7 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 	}
 }
 
-func TestMetadata_FromContext_NoMetadata(t *testing.T) {
+func TestMetadata_FromContext_NilMetadata(t *testing.T) {
 	// GIVEN
 	ctx := metadata.NewIncomingContext(t.Context(), nil)
 
@@ -74,5 +79,16 @@ func TestMetadata_FromContext_NoMetadata(t *testing.T) {
 	s := featureFlagsFromContext(ctx)
 
 	// THEN
-	assert.Equal(t, featureflag.NewSet(map[string]bool{}), s)
+	assert.Equal(t, featureflag.NewSet(nil), s)
+}
+
+func TestMetadata_FromContext_NoMetadata(t *testing.T) {
+	// GIVEN
+	ctx := t.Context()
+
+	// WHEN
+	s := featureFlagsFromContext(ctx)
+
+	// THEN
+	assert.Equal(t, featureflag.NewSet(nil), s)
 }
