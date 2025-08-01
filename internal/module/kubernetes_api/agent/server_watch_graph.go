@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"reflect"
 	"runtime"
+	"strings"
 
 	"github.com/google/cel-go/cel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
@@ -36,6 +37,10 @@ const (
 )
 
 func (s *server) WatchGraph(req *rpc.WatchGraphRequest, srv grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error {
+	return s.WatchGraphWithRoots(req, srv)
+}
+
+func (s *server) WatchGraphWithRoots(req *rpc.WatchGraphRequest, srv grpc.ServerStreamingServer[rpc.WatchGraphResponse]) error {
 	actionCh := make(chan *rpc.Action, maxBatchSize)
 	warnCh := make(chan *rpc.Warning, maxBatchSize)
 	errCh := make(chan *watch_graph.Error)
@@ -127,10 +132,26 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modagent.RPCAPI, r
 			Attributes: attrs,
 		})
 	}
-	o := &watchGraphActionEmittingObserver{
+	var o watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
+	o = &watchGraphActionEmittingObserver{
 		log:       log,
 		onAction:  onAction,
 		onWarning: onWarning,
+	}
+	if req.Roots != nil {
+		isRootCEL, err := watchGraphPrepareBoolCELProgram(s.objEnv, joinBoolCELExprs(req.Roots.ObjectSelectorExpressions))
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "roots expression: %v", err)
+		}
+		o = &watchGraphRootsObserver{
+			log:              log,
+			delegate:         o,
+			isRootCEL:        isRootCEL,
+			objectToEvalVars: objectToEvalVars,
+			onWarning:        onWarning,
+			roots:            make(sets.Set[watch_graph.VertexID]),
+			reachable:        make(sets.Set[watch_graph.VertexID]),
+		}
 	}
 	wg := watch_graph.New(watch_graph.Opts{
 		Log:              log,
@@ -351,6 +372,27 @@ func cel2program(env *cel.Env, celExpr string, expectedOutput *cel.Type) (cel.Pr
 	)
 }
 
+func joinBoolCELExprs(exprs []string) string {
+	switch len(exprs) {
+	case 0:
+		return ""
+	case 1:
+		return exprs[0]
+	default:
+		var sb strings.Builder
+		sb.WriteByte('(')
+		for i, expr := range exprs {
+			sb.WriteString(expr)
+			if i == len(exprs)-1 { // last one
+				sb.WriteByte(')')
+			} else {
+				sb.WriteString(")||(")
+			}
+		}
+		return sb.String()
+	}
+}
+
 func attributes(attrs []byte) fieldz.Field {
 	if len(attrs) == 0 {
 		return fieldz.Field{}
@@ -397,4 +439,12 @@ func arcAttr(from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.Verte
 		toAttr(to.To),
 		slog.String(logz.ArcType, to.ArcType.String()),
 	)
+}
+
+func vidRootAttr(root bool) slog.Attr {
+	return slog.Bool(logz.VidRoot, root)
+}
+
+func vidWasRootAttr(wasRoot bool) slog.Attr {
+	return slog.Bool(logz.VidWasRoot, wasRoot)
 }

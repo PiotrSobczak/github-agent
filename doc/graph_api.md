@@ -285,11 +285,15 @@ Root selection is additive.
 If no roots are specified, no root-based filtering is performed.
 Object is only made visible to the client if it has a direct or transitive inbound arc from a root.
 
-`roots.object_selector_expressions` is a array of CEL expressions that allow to select objects to be used as roots.
-It's an array to avoid huge expressions.
+`roots.object_selector_expressions` is an array of CEL expressions that allow to select objects to be used as roots.
 If an expression returns `true`, an object is selected as a root.
 Each expression must evaluate to a boolean.
 Empty or not specified means no root-based filtering is required.
+
+It's an array to avoid huge expressions.
+Expressions are evaluated in the provided order.
+Hence, expressions, that are more likely to evaluate to `true`, should be listed earlier.
+
 The following variables are available in `roots.object_selector_expressions`:
 
 - `obj` is the Kubernetes object being evaluated.
