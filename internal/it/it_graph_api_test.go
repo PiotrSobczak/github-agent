@@ -15,12 +15,23 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testhelpers"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfg"
 	"google.golang.org/protobuf/encoding/protojson"
+	appsv1 "k8s.io/api/apps/v1"
+	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	corev1 "k8s.io/api/core/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/utils/ptr"
+)
+
+var (
+	podGVR        = corev1.SchemeGroupVersion.WithResource("pods")
+	deploymentGVR = appsv1.SchemeGroupVersion.WithResource("deployments")
+	replicaSetGVR = appsv1.SchemeGroupVersion.WithResource("replicasets")
+	configMapGVR  = corev1.SchemeGroupVersion.WithResource("configmaps")
 )
 
 func TestGraphAPIManual(t *testing.T) {
@@ -105,8 +116,10 @@ func (s *integrationSuite) TestGraphAPI() {
 	})
 
 	cmaps := s.k8s.CoreV1().ConfigMaps(s.ns)
+	pods := s.k8s.CoreV1().Pods(s.ns)
 	rbacRoles := s.k8s.RbacV1().Roles(s.ns)
 	rbacRoleBindings := s.k8s.RbacV1().RoleBindings(s.ns)
+	deps := s.k8s.AppsV1().Deployments(s.ns)
 	s.Run("create,delete,owner references,whole object,namespace by label", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
 			Queries: []*rpc.Query{
@@ -299,7 +312,6 @@ func (s *integrationSuite) TestGraphAPI() {
 		})
 		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 	})
-
 	s.Run("create,JSON path,namespace by name", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
 			Queries: []*rpc.Query{
@@ -347,6 +359,402 @@ func (s *integrationSuite) TestGraphAPI() {
 		expectedG.SetVertex(cm1Vx, nil, []any{cm1Obj.Name, cm1Obj.Namespace})
 		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
 	})
+	s.Run("roots - vertex create, delete", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "resource in ['deployments', 'replicasets', 'pods']",
+						},
+					},
+				},
+			},
+			Namespaces: &rpc.Namespaces{
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
+			},
+			Roots: &rpc.Roots{
+				ObjectSelectorExpressions: []string{"group == '' && version == 'v1' && resource == 'pods' && 'is-root1' in labels"},
+			},
+		})
+		defer gw.Close()
+
+		s.T().Log("1. Create a Deployment")
+		d1 := &appsv1.Deployment{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "d1",
+				Namespace: s.ns,
+			},
+			Spec: appsv1.DeploymentSpec{
+				Replicas: ptr.To[int32](2), // 2 to test various edge cases, 1 is not enough.
+				Selector: &metav1.LabelSelector{
+					MatchLabels: map[string]string{
+						"ls": "test-roots",
+					},
+				},
+				Template: corev1.PodTemplateSpec{
+					ObjectMeta: metav1.ObjectMeta{
+						Labels: map[string]string{
+							"ls":       "test-roots",
+							"is-root1": "true",
+						},
+					},
+					Spec: corev1.PodSpec{
+						Containers: []corev1.Container{
+							{
+								Name:            "c1",
+								Image:           "alpine",
+								Args:            []string{"sleep", "10m"},
+								ImagePullPolicy: corev1.PullIfNotPresent,
+							},
+						},
+						TerminationGracePeriodSeconds: ptr.To[int64](1),
+					},
+				},
+			},
+		}
+
+		_, err := deps.Create(s.ctx, d1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("2. Wait for the graph to reach the expected state")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			depl := g.AssertOne(deploymentGVR, s.ns, nil)
+			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
+				arcToVertex{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+			})
+			g.AssertEach(podGVR, s.ns, 2, map[arcToVertex]arcAttrs{
+				arcToVertex{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("3. Scale the deployment to zero. There will be no root nodes (no Pods) but ReplicaSet and Deployment will still be there. They are unreachable now (no roots), and that's what we expect")
+		_, err = deps.UpdateScale(s.ctx, d1.Name, &autoscalingv1.Scale{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: d1.Name,
+			},
+			Spec: autoscalingv1.ScaleSpec{
+				Replicas: 0,
+			},
+		}, metav1.UpdateOptions{})
+		s.Require().NoError(err)
+
+		expectedG := newObjectGraph() // empty graph
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+
+		s.T().Log("4. Scale the deployment back to 1")
+		_, err = deps.UpdateScale(s.ctx, d1.Name, &autoscalingv1.Scale{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: d1.Name,
+			},
+			Spec: autoscalingv1.ScaleSpec{
+				Replicas: 1,
+			},
+		}, metav1.UpdateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("5. Wait for the graph to reach the expected state - expect to see a Pod, a ReplicaSet, and a Deployment")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			depl := g.AssertOne(deploymentGVR, s.ns, nil)
+			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
+				arcToVertex{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+			})
+			g.AssertEach(podGVR, s.ns, 1, map[arcToVertex]arcAttrs{
+				arcToVertex{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("6. Delete the Deployment")
+		err = deps.Delete(s.ctx, d1.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("7. Wait for the graph to reach the expected state - expect to see everything gone. All that shines turns to rust. All the stands in time turns to dust")
+		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+	})
+	s.Run("roots - arc create, delete", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "resource == 'configmaps'",
+						},
+					},
+				},
+			},
+			Namespaces: &rpc.Namespaces{
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
+			},
+			Roots: &rpc.Roots{
+				ObjectSelectorExpressions: []string{"resource == 'configmaps' && 'is-root2' in labels"},
+			},
+		})
+		defer gw.Close()
+
+		s.T().Log("1. Setup ConfigMap 1")
+		cm1 := &corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "rootcm1",
+				Namespace: s.ns,
+			},
+		}
+		cm1Obj, err := cmaps.Create(s.ctx, cm1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("2. Setup ConfigMap 2")
+		cm2 := &corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "rootcm2",
+				Namespace: s.ns,
+				Labels: map[string]string{
+					"is-root2": "true",
+				},
+				OwnerReferences: []metav1.OwnerReference{
+					{
+						APIVersion: "v1",
+						Kind:       "ConfigMap",
+						Name:       cm1Obj.Name,
+						UID:        cm1Obj.UID,
+					},
+				},
+			},
+		}
+		_, err = cmaps.Create(s.ctx, cm2, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("3. Wait for the graph to reach the expected state - two ConfigMaps linked with an arc")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			cm1Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil)
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("4. Remove ConfigMap 2 to ConfigMaps 1 arc - remove the owner reference")
+		cm2.OwnerReferences = nil
+		_, err = cmaps.Update(s.ctx, cm2, metav1.UpdateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("5. Wait for the graph to reach the expected state - a single ConfigMap")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil)
+			g.AssertNoOtherVertices()
+		}))
+	})
+	s.Run("roots - delete reachable vertex", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "resource == 'configmaps' || resource == 'pods'",
+						},
+					},
+				},
+			},
+			Namespaces: &rpc.Namespaces{
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
+			},
+			Roots: &rpc.Roots{
+				ObjectSelectorExpressions: []string{"resource == 'pods' && 'is-root3' in labels"},
+			},
+		})
+		defer gw.Close()
+
+		s.T().Log("1. Setup ConfigMap")
+		cm4 := &corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "cm4",
+				Namespace: s.ns,
+			},
+		}
+		_, err := cmaps.Create(s.ctx, cm4, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("2. Setup Pods")
+		p1 := &corev1.Pod{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "rootpod1",
+				Namespace: s.ns,
+				Labels: map[string]string{
+					"is-root3": "true",
+				},
+			},
+			Spec: corev1.PodSpec{
+				Volumes: []corev1.Volume{
+					{
+						Name: "configmap",
+						VolumeSource: corev1.VolumeSource{
+							ConfigMap: &corev1.ConfigMapVolumeSource{
+								LocalObjectReference: corev1.LocalObjectReference{
+									Name: cm4.Name,
+								},
+							},
+						},
+					},
+				},
+				Containers: []corev1.Container{
+					{
+						Name:            "c1",
+						Image:           "alpine",
+						Args:            []string{"sleep", "10m"},
+						ImagePullPolicy: corev1.PullIfNotPresent,
+					},
+				},
+				TerminationGracePeriodSeconds: ptr.To[int64](1),
+			},
+		}
+		p2 := p1.DeepCopy()
+		p2.Name = "rootpod2"
+
+		_, err = pods.Create(s.ctx, p1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+		_, err = pods.Create(s.ctx, p2, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("3. Wait for the graph to reach the expected state - Pods and ConfigMap linked with arcs")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			cm4Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil)
+			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
+				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+			})
+			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
+				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("4. Remove the ConfigMap")
+		err = cmaps.Delete(s.ctx, cm4.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("5. Wait for the graph to reach the expected state - a Pod")
+		cm4Vid := newVertex(configMapGVR, s.ns, cm4.Name)
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
+				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+			})
+			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
+				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+	})
+}
+
+type assertGraphPanicVal int
+
+const apv assertGraphPanicVal = -23
+
+type assertGraph struct {
+	t       *testing.T
+	g       *objectGraph
+	visited sets.Set[vertex]
+}
+
+func (g *assertGraph) AssertOne(gvr schema.GroupVersionResource, ns string, expectedArcSet map[arcToVertex]arcAttrs) vertex {
+	vds := g.AssertEach(gvr, ns, 1, expectedArcSet)
+	for vid := range vds {
+		return vid
+	}
+	panic("unreachable")
+}
+
+func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string, expectedArcSet map[arcToVertex]arcAttrs) (vertex, vertexData) {
+	vid := newVertex(gvr, ns, name)
+	actualData, isSet := g.g.ID2vertex[vid]
+	if !isSet {
+		g.t.Logf("vid=%s: MISS: no vertex", vid)
+		panic(apv)
+	}
+	g.t.Logf("vid=%s: MATCH: got vertex", vid)
+	actualArcSet := g.g.ID2arcSet[vid]
+	diff := cmp.Diff(expectedArcSet, actualArcSet)
+	if diff != "" {
+		g.t.Logf("vid=%s: MISS: arcs:\n%s", vid, diff)
+		panic(apv)
+	}
+	g.t.Logf("vid=%s: MATCH: all arcs", vid)
+	g.visited.Insert(vid)
+	return vid, actualData
+}
+
+func (g *assertGraph) AssertEach(gvr schema.GroupVersionResource, ns string, expectedCount int, expectedArcSet map[arcToVertex]arcAttrs) map[vertex]vertexData {
+	vds := g.DataFor(gvr, ns)
+	if len(vds) != expectedCount {
+		g.t.Logf("%s/%s/%s, ns=%s: MISS: expected %d, got: %d", gvr.Group, gvr.Version, gvr.Resource, ns, expectedCount, len(vds))
+		panic(apv)
+	}
+	g.t.Logf("%s/%s/%s, ns=%s: MATCH: got %d", gvr.Group, gvr.Version, gvr.Resource, ns, expectedCount)
+	for vid := range vds {
+		actualArcSet := g.g.ID2arcSet[vid]
+		diff := cmp.Diff(expectedArcSet, actualArcSet)
+		if diff != "" {
+			g.t.Logf("vid=%s: MISS: arcs:\n%s", vid, diff)
+			panic(apv)
+		}
+		g.visited.Insert(vid)
+	}
+	g.t.Logf("%s/%s/%s, ns=%s: MATCH: all arcs", gvr.Group, gvr.Version, gvr.Resource, ns)
+	return vds
+}
+
+func (g *assertGraph) DataFor(gvr schema.GroupVersionResource, ns string) map[vertex]vertexData {
+	res := make(map[vertex]vertexData)
+
+	for vid, vd := range g.g.ID2vertex {
+		if vid.GVR() != gvr || vid.Namespace != ns {
+			continue
+		}
+		res[vid] = vd
+	}
+
+	return res
+}
+
+func (g *assertGraph) AssertNoOtherVertices() {
+	gVids := sets.Set[vertex]{}
+	for vid := range g.g.ID2vertex {
+		gVids.Insert(vid)
+	}
+	diff := cmp.Diff(gVids, g.visited)
+	if diff != "" {
+		g.t.Logf("Have not asserted all verices:\n%s", diff)
+		panic(apv)
+	}
+}
+
+func (s *integrationSuite) assertGraphUntil(f func(*assertGraph)) func(*objectGraph) bool {
+	return func(g *objectGraph) (ret bool) {
+		a := &assertGraph{
+			t:       s.T(),
+			g:       g,
+			visited: sets.Set[vertex]{},
+		}
+		defer func() {
+			r := recover()
+			switch r {
+			case apv:
+				ret = false
+			case nil:
+			default:
+				panic(r)
+			}
+		}()
+		s.T().Log("Checking graph assertions")
+		f(a)
+		s.T().Log("All graph assertions passed")
+		return true
+	}
 }
 
 func (s *integrationSuite) newGraphWatcher(kas *kasHolder, req *rpc.WatchGraphWebSocketRequest) *graphWatcher {
@@ -481,8 +889,26 @@ type vertex struct {
 	Name      string `json:"n"`
 }
 
+func newVertex(gvr schema.GroupVersionResource, ns, name string) vertex {
+	return vertex{
+		Group:     gvr.Group,
+		Version:   gvr.Version,
+		Resource:  gvr.Resource,
+		Namespace: ns,
+		Name:      name,
+	}
+}
+
 func (v vertex) String() string {
 	return fmt.Sprintf("%s/%s/%s ns=%s n=%s", v.Group, v.Version, v.Resource, v.Namespace, v.Name)
+}
+
+func (v vertex) GVR() schema.GroupVersionResource {
+	return schema.GroupVersionResource{
+		Group:    v.Group,
+		Version:  v.Version,
+		Resource: v.Resource,
+	}
 }
 
 type vertexData struct {
@@ -501,6 +927,14 @@ type jsonDeleteVertex struct {
 }
 
 type arcType string
+
+const (
+	ownerReferenceArcType      arcType = "or"
+	labelSelectorArcType       arcType = "ls"
+	referenceArcType           arcType = "r"
+	transitiveReferenceArcType arcType = "tr"
+	viaReferenceArcType        arcType = "via"
+)
 
 // arcAttrs is the arc's attributes.
 // We use a map rather than a struct to make sure we catch all fields that are emitted by the server.

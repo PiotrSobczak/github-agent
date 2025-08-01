@@ -15,4 +15,6 @@ const (
 	FromVertexID = "from_vid"
 	ToVertexID   = "to_vid"
 	ArcType      = "arc_type"
+	VidRoot      = "vid_root"
+	VidWasRoot   = "vid_was_root"
 )

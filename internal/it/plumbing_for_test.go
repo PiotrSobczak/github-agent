@@ -43,8 +43,9 @@ import (
 
 const (
 	// https://hub.docker.com/r/rancher/k3s/tags
-	imageK3s = "docker.io/rancher/k3s:v1.33.1-k3s1"
+	imageK3s = "docker.io/rancher/k3s:v1.33.3-k3s1"
 	// https://hub.docker.com/_/redis
+	// https://docs.gitlab.com/install/requirements/#redis
 	imageRedis = "docker.io/redis:7-alpine"
 
 	agentkAndKASImageRepo = "repo.local/agentk_and_kas"
