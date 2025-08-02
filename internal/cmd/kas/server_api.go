@@ -56,7 +56,7 @@ type SentryHub interface {
 
 type serverAPI struct {
 	log               *slog.Logger
-	Hub               SentryHub
+	hub               SentryHub
 	redisClient       rueidis.Client
 	gitPushEvent      syncz.Subscriptions[*event.GitPushEvent]
 	redisPollConfig   retry.PollConfigFactory
@@ -66,7 +66,7 @@ type serverAPI struct {
 func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
 	return &serverAPI{
 		log:          log,
-		Hub:          hub,
+		hub:          hub,
 		redisClient:  redisClient,
 		gitPushEvent: *syncz.NewSubscriptions[*event.GitPushEvent](),
 		redisPollConfig: retry.NewPollConfigFactory(redisAttemptInterval, retry.NewExponentialBackoffFactory(
@@ -81,11 +81,11 @@ func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, a
 }
 
 func (a *serverAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
-	handleProcessingError(ctx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
+	handleProcessingError(ctx, a.getHub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
-func (a *serverAPI) hub() (SentryHub, string) {
-	return a.Hub, ""
+func (a *serverAPI) getHub() (SentryHub, string) {
+	return a.hub, ""
 }
 
 func (a *serverAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
