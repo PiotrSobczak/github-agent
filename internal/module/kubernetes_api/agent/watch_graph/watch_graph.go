@@ -51,7 +51,7 @@ func (at ArcType) String() string {
 	}
 }
 
-type gvrInfoLite struct {
+type gkInfo struct {
 	gvr        schema.GroupVersionResource
 	namespaced bool
 }
@@ -63,11 +63,14 @@ type gvrInfo struct {
 
 type gvrInfos struct {
 	infos map[schema.GroupVersionResource]gvrInfo
-	// Our little simple replacement for the rest mapper.
-	// It contains all mappings that we got from discovery, not only those selected by the queries.
-	// Version selected by queries is preferred to other versions of the same group+resource.
-	// If no version was selected, the server-preferred version is used.
-	gk2info map[schema.GroupKind]gvrInfoLite
+
+	// Our little simple replacement for the rest mapper for selected resources.
+	gk2info map[schema.GroupKind]gkInfo
+
+	// All group-kinds that we got from discovery.
+	// Includes non-watchable resources.
+	// Does not include sub-resources.
+	gks sets.Set[schema.GroupKind]
 
 	// Is discovery info partial or complete.
 	// Partial info may not contain all GVRs because e.g. one of the configured aggregated API servers is offline
@@ -547,13 +550,13 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK ArcSetWithData[vertexGKID,
 	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {
+			if g.gvrInfos.gks.Has(arc2id.To.GK) {
+				continue // Known GK, but it was not selected. Ignore arc.
+			}
 			success = false
 			msg := fmt.Sprintf("Unknown GK in a reference (gk=%s, name=%s)", arc2id.To.GK, arc2id.To.Name)
 			g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
 			continue // unknown GK, reschedule
-		}
-		if info.gvr.Version == "" {
-			continue // ignoring this arc since that GR was not selected
 		}
 		ns := metav1.NamespaceNone
 		if info.namespaced { // if it's a ref to a namespaced object
