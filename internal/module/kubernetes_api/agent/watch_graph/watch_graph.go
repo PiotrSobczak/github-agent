@@ -57,7 +57,6 @@ type gvrInfoLite struct {
 }
 
 type gvrInfo struct {
-	gvr        schema.GroupVersionResource
 	object     QueryIncludeObject
 	namespaced bool
 }
@@ -318,13 +317,13 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 		} else { // new GVR! Need to start informers for all/selected namespaces.
 			ns2inf := make(map[string]selectedGVR)
 			if !info.namespaced || g.allNS {
-				ns2inf[metav1.NamespaceAll] = g.startInformerForNamespacedGVR(ctx, info, metav1.NamespaceAll)
+				ns2inf[metav1.NamespaceAll] = g.startInformerForNamespacedGVR(ctx, gvr, info, metav1.NamespaceAll)
 			} else {
 				for ns, status := range g.ns {
 					if status != nsSelected {
 						continue
 					}
-					ns2inf[ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+					ns2inf[ns] = g.startInformerForNamespacedGVR(ctx, gvr, info, ns)
 				}
 			}
 			newSelectedGVRs[gvr] = ns2inf
@@ -344,13 +343,13 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 	}
 }
 
-func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvrInfo, ns string) selectedGVR {
-	g.opts.Log.Debug("Starting informer", logz.GVR(info.gvr), logz.NamespacedName(ns))
+func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, gvr schema.GroupVersionResource, info gvrInfo, ns string) selectedGVR {
+	g.opts.Log.Debug("Starting informer", logz.GVR(gvr), logz.NamespacedName(ns))
 	infCtx, infCancel := context.WithCancel(ctx)
-	nsInf := newInformer(g.opts.Client, info.gvr, ns, info.object.LabelSelector, info.object.FieldSelector)
+	nsInf := newInformer(g.opts.Client, gvr, ns, info.object.LabelSelector, info.object.FieldSelector)
 	_, err := nsInf.AddEventHandler(&resourceEventHandler{
 		workqueue: g.workqueue,
-		gvr:       info.gvr,
+		gvr:       gvr,
 	})
 	if err != nil { // cannot happen
 		panic(err)
@@ -413,11 +412,11 @@ func (g *WatchGraph) handleNamespaceStatus(ctx context.Context, ns nsWithStatus)
 func (g *WatchGraph) startWatch(ctx context.Context, ns string) {
 	g.opts.Log.Debug("Watch namespace", logz.NamespacedName(ns))
 
-	for _, info := range g.gvrInfos.infos {
+	for gvr, info := range g.gvrInfos.infos {
 		if !info.namespaced {
 			continue
 		}
-		g.selectedGVRs[info.gvr][ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+		g.selectedGVRs[gvr][ns] = g.startInformerForNamespacedGVR(ctx, gvr, info, ns)
 	}
 }
 
@@ -491,6 +490,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	}
 	// Add
 	vx := wgObject2vertex{
+		gvr:  vid.GVR,
 		info: info,
 	}
 	vd, arcsGK, gWarns, gErr := vx.Get(obj)

@@ -74,6 +74,7 @@ type vertexGKID struct {
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
 // Instances are not reusable.
 type wgObject2vertex struct {
+	gvr  schema.GroupVersionResource
 	info gvrInfo
 
 	// Fields below accumulate results for Get().
@@ -105,5 +106,5 @@ func (vx *wgObject2vertex) appendWarning(warning Warning) {
 }
 
 func (vx *wgObject2vertex) appendObjectProcessingWarning(message string) {
-	vx.appendWarning(NewObjectProcessingWarning(vx.info.gvr, vx.ns, vx.name, message))
+	vx.appendWarning(NewObjectProcessingWarning(vx.gvr, vx.ns, vx.name, message))
 }

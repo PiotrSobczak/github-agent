@@ -27,7 +27,8 @@ var (
 
 type gvrInfoFiltered struct {
 	gvrInfo
-	kind string
+	version string
+	kind    string
 }
 
 type wgDiscovery struct {
@@ -101,15 +102,16 @@ func (d *wgDiscovery) filterDiscoveredResources(ctx context.Context, resources [
 	}
 
 	infos := make(map[schema.GroupVersionResource]gvrInfo, len(gr2infos))
-	for _, inf := range gr2infos {
+	for gr, inf := range gr2infos {
 		selectedInf := selectVersion(inf)
-		infos[selectedInf.gvr] = selectedInf.gvrInfo
+		gvr := gr.WithVersion(selectedInf.version)
+		infos[gvr] = selectedInf.gvrInfo
 		gk := schema.GroupKind{
-			Group: selectedInf.gvr.Group,
+			Group: gr.Group,
 			Kind:  selectedInf.kind,
 		}
 		gk2info[gk] = gvrInfoLite{
-			gvr:        selectedInf.gvr,
+			gvr:        gvr,
 			namespaced: selectedInf.namespaced,
 		}
 	}
@@ -161,15 +163,17 @@ nextResource:
 					return fmt.Errorf("queries[%d] include expression: %w", pos, err)
 				}
 				if val.(types.Bool) { // match! this GVR is included.
-					gvr := gv.WithResource(res.Name)
-					gr := gvr.GroupResource()
+					gr := schema.GroupResource{
+						Group:    gv.Group,
+						Resource: res.Name,
+					}
 					gr2infos[gr] = append(gr2infos[gr], gvrInfoFiltered{
 						gvrInfo: gvrInfo{
-							gvr:        gvr,
 							object:     q.Object,
 							namespaced: res.Namespaced,
 						},
-						kind: res.Kind,
+						version: gv.Version,
+						kind:    res.Kind,
 					})
 					continue nextResource
 				}
@@ -196,10 +200,10 @@ func selectVersion(inf []gvrInfoFiltered) gvrInfoFiltered {
 	if len(inf) == 1 {
 		return selected
 	}
-	selectedIsStable := isStableVersion(selected.gvr.Version)
+	selectedIsStable := isStableVersion(selected.version)
 
 	for _, maybeNewSelected := range inf[1:] {
-		maybeNewSelectedIsStable := isStableVersion(maybeNewSelected.gvr.Version)
+		maybeNewSelectedIsStable := isStableVersion(maybeNewSelected.version)
 		switch {
 		case !selectedIsStable && maybeNewSelectedIsStable: // unstable -> stable upgrade
 			selected = maybeNewSelected
@@ -208,7 +212,7 @@ func selectVersion(inf []gvrInfoFiltered) gvrInfoFiltered {
 		case selectedIsStable && !maybeNewSelectedIsStable: // ignore unstable when stable is selected
 			continue
 		default: // compare stable vs stable or unstable vs unstable
-			if sortorder.NaturalLess(selected.gvr.Version, maybeNewSelected.gvr.Version) {
+			if sortorder.NaturalLess(selected.version, maybeNewSelected.version) {
 				selected = maybeNewSelected
 				selectedIsStable = maybeNewSelectedIsStable
 			}
