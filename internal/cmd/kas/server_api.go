@@ -65,9 +65,10 @@ type serverAPI struct {
 
 func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
 	return &serverAPI{
-		log:         log,
-		Hub:         hub,
-		redisClient: redisClient,
+		log:          log,
+		Hub:          hub,
+		redisClient:  redisClient,
+		gitPushEvent: *syncz.NewSubscriptions[*event.GitPushEvent](),
 		redisPollConfig: retry.NewPollConfigFactory(redisAttemptInterval, retry.NewExponentialBackoffFactory(
 			redisInitBackoff,
 			redisMaxBackoff,

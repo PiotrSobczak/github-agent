@@ -106,7 +106,9 @@ func (q *AggregatingQuerier) maybeStartPolling(ctx context.Context, agentKey api
 	defer q.mu.Unlock()
 	pc := q.listeners[agentKey]
 	if pc == nil { // no existing context
-		pc = &pollingContext{}
+		pc = &pollingContext{
+			subs: *syncz.NewSubscriptions[[]nettool.MultiURL](),
+		}
 		q.listeners[agentKey] = pc
 	}
 

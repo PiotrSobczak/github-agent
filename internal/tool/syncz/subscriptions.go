@@ -13,23 +13,30 @@ type sub[E any] struct {
 }
 
 type Subscriptions[E any] struct {
-	mu   sync.Mutex
-	subs map[*sub[E]]struct{}
+	mu    sync.Mutex
+	subs  map[uint64]sub[E]
+	index uint64
 }
 
-func (s *Subscriptions[E]) add(sb *sub[E]) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.subs == nil {
-		s.subs = make(map[*sub[E]]struct{})
+func NewSubscriptions[E any]() *Subscriptions[E] {
+	return &Subscriptions[E]{
+		subs: make(map[uint64]sub[E]),
 	}
-	s.subs[sb] = struct{}{}
 }
 
-func (s *Subscriptions[E]) remove(sb *sub[E]) {
+func (s *Subscriptions[E]) add(sb sub[E]) uint64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	delete(s.subs, sb)
+	idx := s.index
+	s.index++
+	s.subs[idx] = sb
+	return idx
+}
+
+func (s *Subscriptions[E]) remove(idx uint64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.subs, idx)
 }
 
 type Listen[E any] func(cb EventCallback[E])
@@ -39,17 +46,17 @@ type Listen[E any] func(cb EventCallback[E])
 // performs cleanup once the passed context is done.
 // The returned function must only be called once.
 func (s *Subscriptions[E]) Subscribe(ctx context.Context) Listen[E] {
-	// A small buffer to give consumers a change to get the event concurrently.
+	// A small buffer to give consumers a chance to get the event concurrently.
 	// We don't want to serialize consumers.
 	ch := make(chan E, 1)
 	done := ctx.Done()
-	sb := &sub[E]{
+	sb := sub[E]{
 		done: done,
 		ch:   ch,
 	}
-	s.add(sb)
+	idx := s.add(sb)
 	return func(cb EventCallback[E]) {
-		defer s.remove(sb)
+		defer s.remove(idx)
 
 		for {
 			select {
@@ -77,8 +84,8 @@ func (s *Subscriptions[E]) Len() int {
 // Dispatch dispatches the given event to all added subscriptions.
 func (s *Subscriptions[E]) Dispatch(ctx context.Context, e E) {
 	s.mu.Lock()
-	subs := make([]*sub[E], 0, len(s.subs))
-	for sb := range s.subs {
+	subs := make([]sub[E], 0, len(s.subs))
+	for _, sb := range s.subs {
 		subs = append(subs, sb)
 	}
 	s.mu.Unlock()
