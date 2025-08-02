@@ -65,9 +65,9 @@ func (w *WorkerHolder[C]) StopAndWait() {
 	if w.currentCancel == nil {
 		return // nothing to do
 	}
-	var c C
-	w.currentConfig = c
 	w.currentCancel()
 	w.currentCancel = nil
+	var c C
+	w.currentConfig = c
 	w.wg.Wait()
 }
