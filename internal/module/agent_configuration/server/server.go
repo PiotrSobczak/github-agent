@@ -47,19 +47,17 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 
 	pollCfg := s.getConfigurationPollConfig()
 
-	wh := syncz.NewComparableWorkerHolder[string](
-		func(projectID string) syncz.Worker {
-			return syncz.WorkerFunc(func(ctx context.Context) {
-				s.serverAPI.OnGitPushEvent(ctx, func(ctx context.Context, e *event.GitPushEvent) {
-					// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
-					if e.Project.FullPath == projectID {
-						pollCfg.Poke()
-					}
-				})
+	wh := syncz.NewComparableSyncWorkerHolder[string](
+		func(projectID string) func() {
+			return s.serverAPI.OnGitPushEvent(func(e *event.GitPushEvent) {
+				// NOTE: yes, the req.ProjectId is NOT a project id, but a full project path ...
+				if e.Project.FullPath == projectID {
+					pollCfg.Poke()
+				}
 			})
 		},
 	)
-	defer wh.StopAndWait()
+	defer wh.Stop()
 
 	lastProcessedCommitID := req.CommitId
 	return rpcAPI.PollWithBackoff(pollCfg, func() (error, retry.AttemptResult) { //nolint:staticcheck
@@ -80,7 +78,7 @@ func (s *server) GetConfiguration(req *rpc.ConfigurationRequest, server grpc.Ser
 			), retry.Done
 		}
 
-		wh.ApplyConfig(ctx, agentInfo.Repository.GlProjectPath)
+		wh.ApplyConfig(agentInfo.Repository.GlProjectPath)
 		// re-define log to avoid accidentally using the old one
 		log := log.With(logz.AgentKey(agentInfo.Key), logz.ProjectID(agentInfo.Repository.GlProjectPath)) //nolint:govet
 		foundCommitID := ""

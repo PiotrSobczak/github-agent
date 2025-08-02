@@ -58,7 +58,7 @@ type serverAPI struct {
 	log               *slog.Logger
 	hub               SentryHub
 	redisClient       rueidis.Client
-	gitPushEvent      syncz.Subscriptions[*event.GitPushEvent]
+	gitPushEvent      syncz.SyncSubscriptions[*event.GitPushEvent]
 	redisPollConfig   retry.PollConfigFactory
 	agentInfoResolver modserver.AgentInfoResolver
 }
@@ -68,7 +68,7 @@ func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, a
 		log:          log,
 		hub:          hub,
 		redisClient:  redisClient,
-		gitPushEvent: *syncz.NewSubscriptions[*event.GitPushEvent](),
+		gitPushEvent: *syncz.NewSyncSubscriptions[*event.GitPushEvent](),
 		redisPollConfig: retry.NewPollConfigFactory(redisAttemptInterval, retry.NewExponentialBackoffFactory(
 			redisInitBackoff,
 			redisMaxBackoff,
@@ -88,8 +88,8 @@ func (a *serverAPI) getHub() (SentryHub, string) {
 	return a.hub, ""
 }
 
-func (a *serverAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
-	a.gitPushEvent.On(ctx, cb)
+func (a *serverAPI) OnGitPushEvent(cb func(*event.GitPushEvent)) func() {
+	return a.gitPushEvent.On(cb)
 }
 
 func (a *serverAPI) publishEvent(ctx context.Context, e proto.Message) error {
@@ -115,7 +115,7 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 
 			switch e := (protoMessage).(type) {
 			case *event.GitPushEvent:
-				a.gitPushEvent.Dispatch(ctx, e)
+				a.gitPushEvent.Dispatch(e)
 			default:
 				a.HandleProcessingError(ctx, a.log, "Unable to handle received event", fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}
