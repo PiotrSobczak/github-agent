@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unique"
 
 	"github.com/fvbommel/sortorder"
 	"github.com/google/cel-go/common/types"
@@ -98,7 +99,7 @@ func (d *wgDiscovery) doDiscovery(ctx context.Context) *Error {
 
 // All returned errors are fatal errors.
 func (d *wgDiscovery) filterDiscoveredResources(ctx context.Context, resources []*metav1.APIResourceList) (
-	map[schema.GroupVersionResource]gvrInfo,
+	map[unique.Handle[schema.GroupVersionResource]]gvrInfo,
 	map[schema.GroupKind]gkInfo,
 	sets.Set[schema.GroupKind],
 	error) {
@@ -111,11 +112,11 @@ func (d *wgDiscovery) filterDiscoveredResources(ctx context.Context, resources [
 		}
 	}
 
-	infos := make(map[schema.GroupVersionResource]gvrInfo, len(gr2infos))
+	infos := make(map[unique.Handle[schema.GroupVersionResource]]gvrInfo, len(gr2infos))
 	gk2info := make(map[schema.GroupKind]gkInfo, len(gr2infos))
 	for gr, inf := range gr2infos {
 		selectedInf := selectVersion(inf)
-		gvr := gr.WithVersion(selectedInf.version)
+		gvr := unique.Make(gr.WithVersion(selectedInf.version))
 		infos[gvr] = selectedInf.gvrInfo
 		gk := schema.GroupKind{
 			Group: gr.Group,

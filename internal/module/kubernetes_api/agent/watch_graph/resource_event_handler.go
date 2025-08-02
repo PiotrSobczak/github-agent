@@ -1,6 +1,8 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	"unique"
+
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/tools/cache"
@@ -9,7 +11,7 @@ import (
 
 type resourceEventHandler struct {
 	workqueue workqueue.TypedRateLimitingInterface[VertexID]
-	gvr       schema.GroupVersionResource
+	gvr       unique.Handle[schema.GroupVersionResource]
 }
 
 func (h *resourceEventHandler) OnAdd(obj any, isInInitialList bool) {
