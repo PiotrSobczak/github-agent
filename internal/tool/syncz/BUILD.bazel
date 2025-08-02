@@ -11,6 +11,7 @@ go_library(
         "value_holder.go",
         "wait_group.go",
         "worker.go",
+        "worker_holder.go",
         "worker_manager.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz",
@@ -31,8 +32,8 @@ go_custom_test(
         "subscriptions_test.go",
         "value_holder_test.go",
         "wait_group_test.go",
+        "worker_holder_test.go",
         "worker_manager_test.go",
-        "worker_test.go",
     ],
     embed = [":syncz"],
     deps = [
