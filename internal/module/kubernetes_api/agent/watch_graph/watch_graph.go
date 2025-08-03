@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
+	"unique"
 
 	"github.com/google/cel-go/cel"
 	"github.com/google/cel-go/common/types"
@@ -51,24 +52,26 @@ func (at ArcType) String() string {
 	}
 }
 
-type gvrInfoLite struct {
-	gvr        schema.GroupVersionResource
+type gkInfo struct {
+	gvr        unique.Handle[schema.GroupVersionResource]
 	namespaced bool
 }
 
 type gvrInfo struct {
-	gvr        schema.GroupVersionResource
 	object     QueryIncludeObject
 	namespaced bool
 }
 
 type gvrInfos struct {
-	infos map[schema.GroupVersionResource]gvrInfo
-	// Our little simple replacement for the rest mapper.
-	// It contains all mappings that we got from discovery, not only those selected by the queries.
-	// Version selected by queries is preferred to other versions of the same group+resource.
-	// If no version was selected, the server-preferred version is used.
-	gk2info map[schema.GroupKind]gvrInfoLite
+	infos map[unique.Handle[schema.GroupVersionResource]]gvrInfo
+
+	// Our little simple replacement for the rest mapper for selected resources.
+	gk2info map[schema.GroupKind]gkInfo
+
+	// All group-kinds that we got from discovery.
+	// Includes non-watchable resources.
+	// Does not include sub-resources.
+	gks sets.Set[schema.GroupKind]
 
 	// Is discovery info partial or complete.
 	// Partial info may not contain all GVRs because e.g. one of the configured aggregated API servers is offline
@@ -131,7 +134,7 @@ type nsWithStatus struct {
 }
 
 type VertexID struct {
-	GVR       schema.GroupVersionResource
+	GVR       unique.Handle[schema.GroupVersionResource]
 	Namespace string
 	Name      string
 }
@@ -172,7 +175,7 @@ type WatchGraph struct {
 	// Fields below are mutable but are only accessed from the Run goroutine.
 
 	ns           map[string]nsStatus
-	selectedGVRs map[schema.GroupVersionResource]map[string]selectedGVR // GVR -> namespace -> data
+	selectedGVRs map[unique.Handle[schema.GroupVersionResource]]map[string]selectedGVR // GVR -> namespace -> data
 	gvrInfos     gvrInfos
 }
 
@@ -187,7 +190,7 @@ func New(opts Opts) *WatchGraph {
 			},
 		),
 		ns:           map[string]nsStatus{},
-		selectedGVRs: map[schema.GroupVersionResource]map[string]selectedGVR{},
+		selectedGVRs: map[unique.Handle[schema.GroupVersionResource]]map[string]selectedGVR{},
 	}
 }
 
@@ -309,7 +312,7 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 	toStop := g.selectedGVRs
 
 	// Start/stop informers as necessary.
-	newSelectedGVRs := make(map[schema.GroupVersionResource]map[string]selectedGVR, len(infos.infos))
+	newSelectedGVRs := make(map[unique.Handle[schema.GroupVersionResource]]map[string]selectedGVR, len(infos.infos))
 	for gvr, info := range infos.infos {
 		existingData, ok := toStop[gvr]
 		if ok { // no changes, keep everything as-is, just move
@@ -318,13 +321,13 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 		} else { // new GVR! Need to start informers for all/selected namespaces.
 			ns2inf := make(map[string]selectedGVR)
 			if !info.namespaced || g.allNS {
-				ns2inf[metav1.NamespaceAll] = g.startInformerForNamespacedGVR(ctx, info, metav1.NamespaceAll)
+				ns2inf[metav1.NamespaceAll] = g.startInformerForNamespacedGVR(ctx, gvr, info, metav1.NamespaceAll)
 			} else {
 				for ns, status := range g.ns {
 					if status != nsSelected {
 						continue
 					}
-					ns2inf[ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+					ns2inf[ns] = g.startInformerForNamespacedGVR(ctx, gvr, info, ns)
 				}
 			}
 			newSelectedGVRs[gvr] = ns2inf
@@ -344,13 +347,13 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 	}
 }
 
-func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, info gvrInfo, ns string) selectedGVR {
-	g.opts.Log.Debug("Starting informer", logz.GVR(info.gvr), logz.NamespacedName(ns))
+func (g *WatchGraph) startInformerForNamespacedGVR(ctx context.Context, gvr unique.Handle[schema.GroupVersionResource], info gvrInfo, ns string) selectedGVR {
+	g.opts.Log.Debug("Starting informer", logz.GVR(gvr.Value()), logz.NamespacedName(ns))
 	infCtx, infCancel := context.WithCancel(ctx)
-	nsInf := newInformer(g.opts.Client, info.gvr, ns, info.object.LabelSelector, info.object.FieldSelector)
+	nsInf := newInformer(g.opts.Client, gvr.Value(), ns, info.object.LabelSelector, info.object.FieldSelector)
 	_, err := nsInf.AddEventHandler(&resourceEventHandler{
 		workqueue: g.workqueue,
-		gvr:       info.gvr,
+		gvr:       gvr,
 	})
 	if err != nil { // cannot happen
 		panic(err)
@@ -413,11 +416,11 @@ func (g *WatchGraph) handleNamespaceStatus(ctx context.Context, ns nsWithStatus)
 func (g *WatchGraph) startWatch(ctx context.Context, ns string) {
 	g.opts.Log.Debug("Watch namespace", logz.NamespacedName(ns))
 
-	for _, info := range g.gvrInfos.infos {
+	for gvr, info := range g.gvrInfos.infos {
 		if !info.namespaced {
 			continue
 		}
-		g.selectedGVRs[info.gvr][ns] = g.startInformerForNamespacedGVR(ctx, info, ns)
+		g.selectedGVRs[gvr][ns] = g.startInformerForNamespacedGVR(ctx, gvr, info, ns)
 	}
 }
 
@@ -430,7 +433,7 @@ func (g *WatchGraph) stopWatch(ns string) {
 		if !ok { // This must be a cluster-scoped resource
 			continue
 		}
-		g.opts.Log.Debug("Stop watching resource", logz.GVR(gvr), logz.NamespacedName(ns))
+		g.opts.Log.Debug("Stop watching resource", logz.GVR(gvr.Value()), logz.NamespacedName(ns))
 		delete(ns2data, ns)
 		data.stop()
 		waits = append(waits, data.wait)
@@ -470,16 +473,16 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	if !ok {
 		g.deleteVertex(ctx, vid)
 		// This shouldn't happen normally. Maybe we have outdated discovery info?
-		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
+		g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name, "Unknown GVR for an existing object"))
 		// Reschedule since it's an unknown resource that might be known at some point.
 		return false, nil
 	}
 	add := true
 	if info.object.ObjectSelectorExpression != nil {
-		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, g.opts.ObjectToEvalVars(obj, vid.GVR))
+		val, _, err := info.object.ObjectSelectorExpression.ContextEval(ctx, g.opts.ObjectToEvalVars(obj, vid.GVR.Value()))
 		if err != nil {
 			return false, &Error{
-				Message: fmt.Sprintf("query.include: object selector expression failed for %s %s/%s: %v", vid.GVR, vid.Namespace, vid.Name, err),
+				Message: fmt.Sprintf("query.include: object selector expression failed for %s %s/%s: %v", vid.GVR.Value(), vid.Namespace, vid.Name, err),
 				Code:    InvalidArgument,
 			}
 		}
@@ -491,6 +494,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 	}
 	// Add
 	vx := wgObject2vertex{
+		gvr:  vid.GVR.Value(),
 		info: info,
 	}
 	vd, arcsGK, gWarns, gErr := vx.Get(obj)
@@ -547,13 +551,13 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK ArcSetWithData[vertexGKID,
 	for arc2id, arcAttrs := range arcsGK {
 		info, ok := g.gvrInfos.gk2info[arc2id.To.GK]
 		if !ok {
+			if g.gvrInfos.gks.Has(arc2id.To.GK) {
+				continue // Known GK, but it was not selected. Ignore arc.
+			}
 			success = false
 			msg := fmt.Sprintf("Unknown GK in a reference (gk=%s, name=%s)", arc2id.To.GK, arc2id.To.Name)
-			g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
+			g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name, msg))
 			continue // unknown GK, reschedule
-		}
-		if info.gvr.Version == "" {
-			continue // ignoring this arc since that GR was not selected
 		}
 		ns := metav1.NamespaceNone
 		if info.namespaced { // if it's a ref to a namespaced object
@@ -563,7 +567,7 @@ func (g *WatchGraph) convertArcs(vid VertexID, arcsGK ArcSetWithData[vertexGKID,
 				if vid.Namespace == "" { // this shouldn't happen, this is an assertion to catch bugs.
 					// Regardless of the reason, we don't want to use an empty namespace for a namespaced object, so... let's have this assertion.
 					msg := fmt.Sprintf("Cannot determine namespace for an object (gk=%s, name=%s) referenced from a cluster-scoped object", arc2id.To.GK, arc2id.To.Name)
-					g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, msg))
+					g.opts.OnWarning(NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name, msg))
 					// We don't set success to false here because retrying wouldn't change anything. Just skip the arc.
 					continue
 				}

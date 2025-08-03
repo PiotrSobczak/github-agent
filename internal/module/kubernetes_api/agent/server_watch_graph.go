@@ -417,7 +417,8 @@ type vertexIDValuer watch_graph.VertexID
 
 // LogValue lazily constructs the string representation of the vertex ID.
 func (v vertexIDValuer) LogValue() slog.Value {
-	return slog.StringValue(fmt.Sprintf("%s/%s/%s ns=%s n=%s", v.GVR.Group, v.GVR.Version, v.GVR.Resource, v.Namespace, v.Name))
+	gvr := v.GVR.Value()
+	return slog.StringValue(fmt.Sprintf("%s/%s/%s ns=%s n=%s", gvr.Group, gvr.Version, gvr.Resource, v.Namespace, v.Name))
 }
 
 func vidAttr(vid watch_graph.VertexID) slog.Attr {

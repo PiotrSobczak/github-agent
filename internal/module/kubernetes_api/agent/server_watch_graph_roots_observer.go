@@ -119,9 +119,9 @@ func (o *watchGraphRootsObserver) OnDeleteArc(ctx context.Context, insp inspecto
 }
 
 func (o *watchGraphRootsObserver) isRoot(ctx context.Context, vid watch_graph.VertexID, vd watch_graph.VertexData) bool {
-	val, _, err := o.isRootCEL.ContextEval(ctx, o.objectToEvalVars(&unstructured.Unstructured{Object: vd.Object}, vid.GVR))
+	val, _, err := o.isRootCEL.ContextEval(ctx, o.objectToEvalVars(&unstructured.Unstructured{Object: vd.Object}, vid.GVR.Value()))
 	if err != nil {
-		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, fmt.Sprintf("CEL: %v", err)))
+		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name, fmt.Sprintf("CEL: %v", err)))
 		return false
 	}
 	return bool(val.(types.Bool))

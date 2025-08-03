@@ -8,12 +8,14 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unique"
 
 	"github.com/fvbommel/sortorder"
 	"github.com/google/cel-go/common/types"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/discovery"
 )
 
@@ -27,7 +29,8 @@ var (
 
 type gvrInfoFiltered struct {
 	gvrInfo
-	kind string
+	version string
+	kind    string
 }
 
 type wgDiscovery struct {
@@ -78,47 +81,58 @@ func (d *wgDiscovery) doDiscovery(ctx context.Context) *Error {
 		return nil
 	}
 
-	infos, gk2info, err := d.filterDiscoveredResources(ctx, resources)
+	infos, gk2info, gks, err := d.filterDiscoveredResources(ctx, resources)
 	if err != nil {
 		return &Error{
 			Message: err.Error(),
 			Code:    InvalidArgument,
 		}
 	}
-	d.onDiscovery(gvrInfos{infos: infos, gk2info: gk2info, isPartial: partial})
+	d.onDiscovery(gvrInfos{
+		infos:     infos,
+		gk2info:   gk2info,
+		gks:       gks,
+		isPartial: partial,
+	})
 	return nil
 }
 
 // All returned errors are fatal errors.
-func (d *wgDiscovery) filterDiscoveredResources(ctx context.Context, resources []*metav1.APIResourceList) (map[schema.GroupVersionResource]gvrInfo, map[schema.GroupKind]gvrInfoLite, error) {
+func (d *wgDiscovery) filterDiscoveredResources(ctx context.Context, resources []*metav1.APIResourceList) (
+	map[unique.Handle[schema.GroupVersionResource]]gvrInfo,
+	map[schema.GroupKind]gkInfo,
+	sets.Set[schema.GroupKind],
+	error) {
 	gr2infos := map[schema.GroupResource][]gvrInfoFiltered{} // group+resource -> []infos for the resources of various versions in this group
-	gk2info := map[schema.GroupKind]gvrInfoLite{}
+	gks := sets.Set[schema.GroupKind]{}
 	for _, resList := range resources {
-		err := d.filterDiscoveredGV(ctx, resList, gr2infos, gk2info)
+		err := d.filterDiscoveredGV(ctx, resList, gr2infos, gks)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
 
-	infos := make(map[schema.GroupVersionResource]gvrInfo, len(gr2infos))
-	for _, inf := range gr2infos {
+	infos := make(map[unique.Handle[schema.GroupVersionResource]]gvrInfo, len(gr2infos))
+	gk2info := make(map[schema.GroupKind]gkInfo, len(gr2infos))
+	for gr, inf := range gr2infos {
 		selectedInf := selectVersion(inf)
-		infos[selectedInf.gvr] = selectedInf.gvrInfo
+		gvr := unique.Make(gr.WithVersion(selectedInf.version))
+		infos[gvr] = selectedInf.gvrInfo
 		gk := schema.GroupKind{
-			Group: selectedInf.gvr.Group,
+			Group: gr.Group,
 			Kind:  selectedInf.kind,
 		}
-		gk2info[gk] = gvrInfoLite{
-			gvr:        selectedInf.gvr,
+		gk2info[gk] = gkInfo{
+			gvr:        gvr,
 			namespaced: selectedInf.namespaced,
 		}
 	}
 
-	return infos, gk2info, nil
+	return infos, gk2info, gks, nil
 }
 
 func (d *wgDiscovery) filterDiscoveredGV(ctx context.Context, resList *metav1.APIResourceList,
-	gr2infos map[schema.GroupResource][]gvrInfoFiltered, gk2info map[schema.GroupKind]gvrInfoLite) error {
+	gr2infos map[schema.GroupResource][]gvrInfoFiltered, gks sets.Set[schema.GroupKind]) error {
 	gv, err := schema.ParseGroupVersion(resList.GroupVersion)
 	if err != nil {
 		return err
@@ -131,21 +145,13 @@ nextResource:
 			d.log.Debug("Skipping subresource", logz.GVR(gv.WithResource(res.Name)))
 			continue
 		}
+		gks.Insert(schema.GroupKind{
+			Group: gv.Group,
+			Kind:  res.Kind,
+		})
 		if !isWatchable(res) {
 			d.log.Debug("Skipping non-watchable resource", logz.GVR(gv.WithResource(res.Name)))
 			continue
-		}
-		gk := schema.GroupKind{
-			Group: gv.Group,
-			Kind:  res.Kind,
-		}
-		gk2info[gk] = gvrInfoLite{
-			gvr: schema.GroupVersionResource{
-				Group:    gv.Group,
-				Version:  "", // to be selected later
-				Resource: res.Name,
-			},
-			namespaced: res.Namespaced,
 		}
 		vars := map[string]any{
 			"group":      gv.Group,
@@ -161,15 +167,17 @@ nextResource:
 					return fmt.Errorf("queries[%d] include expression: %w", pos, err)
 				}
 				if val.(types.Bool) { // match! this GVR is included.
-					gvr := gv.WithResource(res.Name)
-					gr := gvr.GroupResource()
+					gr := schema.GroupResource{
+						Group:    gv.Group,
+						Resource: res.Name,
+					}
 					gr2infos[gr] = append(gr2infos[gr], gvrInfoFiltered{
 						gvrInfo: gvrInfo{
-							gvr:        gvr,
 							object:     q.Object,
 							namespaced: res.Namespaced,
 						},
-						kind: res.Kind,
+						version: gv.Version,
+						kind:    res.Kind,
 					})
 					continue nextResource
 				}
@@ -196,10 +204,10 @@ func selectVersion(inf []gvrInfoFiltered) gvrInfoFiltered {
 	if len(inf) == 1 {
 		return selected
 	}
-	selectedIsStable := isStableVersion(selected.gvr.Version)
+	selectedIsStable := isStableVersion(selected.version)
 
 	for _, maybeNewSelected := range inf[1:] {
-		maybeNewSelectedIsStable := isStableVersion(maybeNewSelected.gvr.Version)
+		maybeNewSelectedIsStable := isStableVersion(maybeNewSelected.version)
 		switch {
 		case !selectedIsStable && maybeNewSelectedIsStable: // unstable -> stable upgrade
 			selected = maybeNewSelected
@@ -208,7 +216,7 @@ func selectVersion(inf []gvrInfoFiltered) gvrInfoFiltered {
 		case selectedIsStable && !maybeNewSelectedIsStable: // ignore unstable when stable is selected
 			continue
 		default: // compare stable vs stable or unstable vs unstable
-			if sortorder.NaturalLess(selected.gvr.Version, maybeNewSelected.gvr.Version) {
+			if sortorder.NaturalLess(selected.version, maybeNewSelected.version) {
 				selected = maybeNewSelected
 				selectedIsStable = maybeNewSelectedIsStable
 			}

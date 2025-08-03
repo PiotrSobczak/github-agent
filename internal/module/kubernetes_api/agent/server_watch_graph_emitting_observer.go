@@ -31,12 +31,12 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(ctx context.Context, insp
 	} else { // use JSON path
 		results, err := vd.JSONPath.FindResults(vd.Object)
 		if err != nil {
-			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name,
 				fmt.Sprintf("JSON path: %v", err)))
 			return
 		}
 		if len(results) != 1 {
-			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name,
+			o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name,
 				fmt.Sprintf("Expected exactly one result from JSON path, got %d", len(results))))
 			return
 		}
@@ -109,17 +109,18 @@ func (o *watchGraphActionEmittingObserver) OnDeleteArc(ctx context.Context, insp
 func (o *watchGraphActionEmittingObserver) toJSON(vid watch_graph.VertexID, v any) ([]byte, bool) {
 	data, err := json.Marshal(v)
 	if err != nil {
-		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR, vid.Namespace, vid.Name, fmt.Sprintf("JSON marshal error: %v", err)))
+		o.onWarning(watch_graph.NewObjectProcessingWarning(vid.GVR.Value(), vid.Namespace, vid.Name, fmt.Sprintf("JSON marshal error: %v", err)))
 		return nil, false
 	}
 	return data, true
 }
 
 func vid2actionVertex(vid watch_graph.VertexID) *rpc.Action_Vertex {
+	gvr := vid.GVR.Value()
 	return &rpc.Action_Vertex{
-		Group:     vid.GVR.Group,
-		Version:   vid.GVR.Version,
-		Resource:  vid.GVR.Resource,
+		Group:     gvr.Group,
+		Version:   gvr.Version,
+		Resource:  gvr.Resource,
 		Namespace: vid.Namespace,
 		Name:      vid.Name,
 	}
