@@ -526,8 +526,8 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - two ConfigMaps linked with an arc")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm1Vid := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil)
-			g.AssertVertex(configMapGVR, s.ns, cm2.Name, map[arcToVertex]arcAttrs{
+			cm1Vid := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil, nil, nil)
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
@@ -540,7 +540,7 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("5. Wait for the graph to reach the expected state - a single ConfigMap")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil)
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil, nil, nil)
 			g.AssertNoOtherVertices()
 		}))
 	})
@@ -617,13 +617,13 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - Pods and ConfigMap linked with arcs")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm4Vid := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil)
-			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
-			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+			cm4Vid := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil, nil, nil)
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
-			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
@@ -637,12 +637,12 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.T().Log("5. Wait for the graph to reach the expected state - a Pod")
 		cm4Vid := newVertex(configMapGVR, s.ns, cm4.Name)
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
-			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
-			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
@@ -669,14 +669,33 @@ func (g *assertGraph) AssertOne(gvr schema.GroupVersionResource, ns string, expe
 	panic("unreachable")
 }
 
-func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string, expectedArcSet map[arcToVertex]arcAttrs) vertex {
+func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string,
+	expectedVertexObject map[string]any,
+	expectedVertexJSONPath []any,
+	expectedArcSet map[arcToVertex]arcAttrs) vertex {
 	vid := newVertex(gvr, ns, name)
-	_, isSet := g.g.ID2vertex[vid]
+	actualData, isSet := g.g.ID2vertex[vid]
 	if !isSet {
 		g.t.Logf("vid=%s: MISS: no vertex", vid)
 		panic(apv)
 	}
 	g.t.Logf("vid=%s: MATCH: got vertex", vid)
+	switch {
+	case expectedVertexObject != nil:
+		diff := cmp.Diff(expectedVertexObject, actualData.Object)
+		if diff != "" {
+			g.t.Logf("vid=%s: MISS: vertex data:\n%s", vid, diff)
+			panic(apv)
+		}
+		g.t.Logf("vid=%s: MATCH: vertex data", vid)
+	case expectedVertexJSONPath != nil:
+		diff := cmp.Diff(expectedVertexJSONPath, actualData.JSONPath)
+		if diff != "" {
+			g.t.Logf("vid=%s: MISS: vertex JSON path data:\n%s", vid, diff)
+			panic(apv)
+		}
+		g.t.Logf("vid=%s: MATCH: vertex JSON path data", vid)
+	}
 	actualArcSet := g.g.ID2arcSet[vid]
 	diff := cmp.Diff(expectedArcSet, actualArcSet)
 	if diff != "" {
