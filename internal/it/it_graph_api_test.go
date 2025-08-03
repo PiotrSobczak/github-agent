@@ -526,7 +526,7 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - two ConfigMaps linked with an arc")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm1Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil)
+			cm1Vid := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil)
 			g.AssertVertex(configMapGVR, s.ns, cm2.Name, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
 			})
@@ -617,8 +617,8 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - Pods and ConfigMap linked with arcs")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm4Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil)
-			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
+			cm4Vid := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil)
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
 			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
@@ -637,7 +637,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.T().Log("5. Wait for the graph to reach the expected state - a Pod")
 		cm4Vid := newVertex(configMapGVR, s.ns, cm4.Name)
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
 			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
@@ -669,9 +669,9 @@ func (g *assertGraph) AssertOne(gvr schema.GroupVersionResource, ns string, expe
 	panic("unreachable")
 }
 
-func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string, expectedArcSet map[arcToVertex]arcAttrs) (vertex, vertexData) {
+func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string, expectedArcSet map[arcToVertex]arcAttrs) vertex {
 	vid := newVertex(gvr, ns, name)
-	actualData, isSet := g.g.ID2vertex[vid]
+	_, isSet := g.g.ID2vertex[vid]
 	if !isSet {
 		g.t.Logf("vid=%s: MISS: no vertex", vid)
 		panic(apv)
@@ -685,7 +685,7 @@ func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name str
 	}
 	g.t.Logf("vid=%s: MATCH: all arcs", vid)
 	g.visited.Insert(vid)
-	return vid, actualData
+	return vid
 }
 
 func (g *assertGraph) AssertEach(gvr schema.GroupVersionResource, ns string, expectedCount int, expectedArcSet map[arcToVertex]arcAttrs) map[vertex]vertexData {
