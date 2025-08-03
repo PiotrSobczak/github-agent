@@ -28,10 +28,12 @@ import (
 )
 
 var (
-	podGVR        = corev1.SchemeGroupVersion.WithResource("pods")
-	deploymentGVR = appsv1.SchemeGroupVersion.WithResource("deployments")
-	replicaSetGVR = appsv1.SchemeGroupVersion.WithResource("replicasets")
-	configMapGVR  = corev1.SchemeGroupVersion.WithResource("configmaps")
+	podGVR         = corev1.SchemeGroupVersion.WithResource("pods")
+	deploymentGVR  = appsv1.SchemeGroupVersion.WithResource("deployments")
+	replicaSetGVR  = appsv1.SchemeGroupVersion.WithResource("replicasets")
+	configMapGVR   = corev1.SchemeGroupVersion.WithResource("configmaps")
+	roleGVR        = rbacv1.SchemeGroupVersion.WithResource("roles")
+	roleBindingGVR = rbacv1.SchemeGroupVersion.WithResource("rolebindings")
 )
 
 func TestGraphAPIManual(t *testing.T) {
@@ -139,7 +141,6 @@ func (s *integrationSuite) TestGraphAPI() {
 			},
 		})
 		defer gw.Close()
-		expectedG := newObjectGraph()
 
 		// 1. Setup ConfigMap 1
 		cm1 := &corev1.ConfigMap{
@@ -168,15 +169,10 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.Require().NoError(err)
 
 		cm1Unstr := s.toUnstructured(cm1, cm1Obj)
-		cm1Vx := vertex{
-			Group:     "",
-			Version:   "v1",
-			Resource:  "configmaps",
-			Namespace: cm1Obj.Namespace,
-			Name:      cm1Obj.Name,
-		}
-		expectedG.SetVertex(cm1Vx, cm1Unstr, nil)
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(configMapGVR, cm1Obj.Namespace, cm1Obj.Name, cm1Unstr, nil, nil)
+			g.AssertNoOtherVertices()
+		}))
 
 		// 2. Setup ConfigMap 2
 		cm2 := &corev1.ConfigMap{
@@ -203,28 +199,28 @@ func (s *integrationSuite) TestGraphAPI() {
 		cm2Obj, err := cmaps.Create(s.ctx, cm2, metav1.CreateOptions{})
 		s.Require().NoError(err)
 		cm2Unstr := s.toUnstructured(cm2, cm2Obj)
-		cm2Vx := vertex{
-			Group:     "",
-			Version:   "v1",
-			Resource:  "configmaps",
-			Namespace: cm2Obj.Namespace,
-			Name:      cm2Obj.Name,
-		}
-		expectedG.SetVertex(cm2Vx, cm2Unstr, nil)
-		expectedG.SetArc(cm2Vx, cm1Vx, "or", nil)
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			cm1Vx := g.AssertVertex(configMapGVR, cm1Obj.Namespace, cm1Obj.Name, cm1Unstr, nil, nil)
+			g.AssertVertex(configMapGVR, cm2Obj.Namespace, cm2Obj.Name, cm2Unstr, nil, map[arcToVertex]arcAttrs{
+				arcToVertex{To: cm1Vx, ArcType: ownerReferenceArcType}: nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
 
 		// 3. Delete ConfigMap 2
-		expectedG.DeleteVertexAndArcs(cm2Vx)
 		err = cmaps.Delete(s.ctx, cm2Obj.Name, metav1.DeleteOptions{})
 		s.Require().NoError(err)
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(configMapGVR, cm1Obj.Namespace, cm1Obj.Name, cm1Unstr, nil, nil)
+			g.AssertNoOtherVertices()
+		}))
 
 		// 4. Delete ConfigMap 1
-		expectedG.DeleteVertex(cm1Vx)
 		err = cmaps.Delete(s.ctx, cm1Obj.Name, metav1.DeleteOptions{})
 		s.Require().NoError(err)
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertNoOtherVertices()
+		}))
 	})
 	s.Run("owner references", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
@@ -242,7 +238,6 @@ func (s *integrationSuite) TestGraphAPI() {
 			},
 		})
 		defer gw.Close()
-		expectedG := newObjectGraph()
 
 		r1 := &rbacv1.Role{
 			TypeMeta: metav1.TypeMeta{
@@ -273,44 +268,36 @@ func (s *integrationSuite) TestGraphAPI() {
 		rb1obj, err := rbacRoleBindings.Create(s.ctx, rb1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 		rb1Unstr := s.toUnstructured(rb1, rb1obj)
-		rb1Vx := vertex{
-			Group:     "rbac.authorization.k8s.io",
-			Version:   "v1",
-			Resource:  "rolebindings",
-			Namespace: rb1obj.Namespace,
-			Name:      rb1obj.Name,
-		}
-		r1Vx := vertex{
-			Group:     "rbac.authorization.k8s.io",
-			Version:   "v1",
-			Resource:  "roles",
-			Namespace: r1.Namespace,
-			Name:      r1.Name,
-		}
-		expectedG.SetVertex(rb1Vx, rb1Unstr, nil)
-		expectedG.SetArc(rb1Vx, r1Vx, "r", arcAttrs{
-			"e": true,
-		})
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		r1Vx := newVertex(roleGVR, r1.Namespace, r1.Name)
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
+				arcToVertex{To: r1Vx, ArcType: referenceArcType}: {"e": true},
+			})
+			g.AssertNoOtherVertices()
+		}))
 
 		// 2. Create the Role that is referenced by the RoleBinding.
 		r1obj, err := rbacRoles.Create(s.ctx, r1, metav1.CreateOptions{})
 		s.Require().NoError(err)
 		r1Unstr := s.toUnstructured(r1, r1obj)
-		expectedG.SetArc(rb1Vx, r1Vx, "r", nil)
-		expectedG.SetVertex(r1Vx, r1Unstr, nil)
-
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			r1Vx = g.AssertVertex(roleGVR, r1obj.Namespace, r1obj.Name, r1Unstr, nil, nil)
+			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
+				arcToVertex{To: r1Vx, ArcType: referenceArcType}: nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
 
 		// 3. Delete the Role again.
 		err = rbacRoles.Delete(s.ctx, r1.Name, metav1.DeleteOptions{})
 		s.Require().NoError(err)
 
-		expectedG.DeleteVertex(r1Vx)
-		expectedG.SetArc(rb1Vx, r1Vx, "r", arcAttrs{
-			"e": true,
-		})
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
+				arcToVertex{To: r1Vx, ArcType: referenceArcType}: {"e": true},
+			})
+			g.AssertNoOtherVertices()
+		}))
 	})
 	s.Run("create,JSON path,namespace by name", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
@@ -332,7 +319,6 @@ func (s *integrationSuite) TestGraphAPI() {
 			},
 		})
 		defer gw.Close()
-		expectedG := newObjectGraph()
 
 		cm1 := &corev1.ConfigMap{
 			TypeMeta: metav1.TypeMeta{
@@ -349,15 +335,10 @@ func (s *integrationSuite) TestGraphAPI() {
 		}
 		cm1Obj, err := cmaps.Create(s.ctx, cm1, metav1.CreateOptions{})
 		s.Require().NoError(err)
-		cm1Vx := vertex{
-			Group:     "",
-			Version:   "v1",
-			Resource:  "configmaps",
-			Namespace: cm1Obj.Namespace,
-			Name:      cm1Obj.Name,
-		}
-		expectedG.SetVertex(cm1Vx, nil, []any{cm1Obj.Name, cm1Obj.Namespace})
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertVertex(configMapGVR, cm1Obj.Namespace, cm1Obj.Name, nil, []any{cm1Obj.Name, cm1Obj.Namespace}, nil)
+			g.AssertNoOtherVertices()
+		}))
 	})
 	s.Run("roots - vertex create, delete", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
@@ -440,8 +421,9 @@ func (s *integrationSuite) TestGraphAPI() {
 		}, metav1.UpdateOptions{})
 		s.Require().NoError(err)
 
-		expectedG := newObjectGraph() // empty graph
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertNoOtherVertices()
+		}))
 
 		s.T().Log("4. Scale the deployment back to 1")
 		_, err = deps.UpdateScale(s.ctx, d1.Name, &autoscalingv1.Scale{
@@ -471,7 +453,9 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.Require().NoError(err)
 
 		s.T().Log("7. Wait for the graph to reach the expected state - expect to see everything gone. All that shines turns to rust. All the stands in time turns to dust")
-		gw.WatchUntil(s.ctx, s.isEqualGraph(expectedG))
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			g.AssertNoOtherVertices()
+		}))
 	})
 	s.Run("roots - arc create, delete", func() {
 		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
@@ -526,8 +510,8 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - two ConfigMaps linked with an arc")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm1Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil)
-			g.AssertVertex(configMapGVR, s.ns, cm2.Name, map[arcToVertex]arcAttrs{
+			cm1Vid := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil, nil, nil)
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
@@ -540,7 +524,7 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("5. Wait for the graph to reach the expected state - a single ConfigMap")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil)
+			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil, nil, nil)
 			g.AssertNoOtherVertices()
 		}))
 	})
@@ -617,13 +601,13 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		s.T().Log("3. Wait for the graph to reach the expected state - Pods and ConfigMap linked with arcs")
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			cm4Vid, _ := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil)
-			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
-			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+			cm4Vid := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil, nil, nil)
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
-			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
@@ -637,12 +621,12 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.T().Log("5. Wait for the graph to reach the expected state - a Pod")
 		cm4Vid := newVertex(configMapGVR, s.ns, cm4.Name)
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
-			rootCAVid, _ := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil)
-			g.AssertVertex(podGVR, s.ns, p1.Name, map[arcToVertex]arcAttrs{
+			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
+			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
-			g.AssertVertex(podGVR, s.ns, p2.Name, map[arcToVertex]arcAttrs{
+			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
@@ -669,7 +653,10 @@ func (g *assertGraph) AssertOne(gvr schema.GroupVersionResource, ns string, expe
 	panic("unreachable")
 }
 
-func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string, expectedArcSet map[arcToVertex]arcAttrs) (vertex, vertexData) {
+func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name string,
+	expectedVertexObject map[string]any,
+	expectedVertexJSONPath []any,
+	expectedArcSet map[arcToVertex]arcAttrs) vertex {
 	vid := newVertex(gvr, ns, name)
 	actualData, isSet := g.g.ID2vertex[vid]
 	if !isSet {
@@ -677,6 +664,22 @@ func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name str
 		panic(apv)
 	}
 	g.t.Logf("vid=%s: MATCH: got vertex", vid)
+	switch {
+	case expectedVertexObject != nil:
+		diff := cmp.Diff(expectedVertexObject, actualData.Object)
+		if diff != "" {
+			g.t.Logf("vid=%s: MISS: vertex data:\n%s", vid, diff)
+			panic(apv)
+		}
+		g.t.Logf("vid=%s: MATCH: vertex data", vid)
+	case expectedVertexJSONPath != nil:
+		diff := cmp.Diff(expectedVertexJSONPath, actualData.JSONPath)
+		if diff != "" {
+			g.t.Logf("vid=%s: MISS: vertex JSON path data:\n%s", vid, diff)
+			panic(apv)
+		}
+		g.t.Logf("vid=%s: MATCH: vertex JSON path data", vid)
+	}
 	actualArcSet := g.g.ID2arcSet[vid]
 	diff := cmp.Diff(expectedArcSet, actualArcSet)
 	if diff != "" {
@@ -685,7 +688,7 @@ func (g *assertGraph) AssertVertex(gvr schema.GroupVersionResource, ns, name str
 	}
 	g.t.Logf("vid=%s: MATCH: all arcs", vid)
 	g.visited.Insert(vid)
-	return vid, actualData
+	return vid
 }
 
 func (g *assertGraph) AssertEach(gvr schema.GroupVersionResource, ns string, expectedCount int, expectedArcSet map[arcToVertex]arcAttrs) map[vertex]vertexData {
@@ -789,17 +792,6 @@ func (s *integrationSuite) toUnstructured(src, o runtime.Object) map[string]any 
 	u.SetAPIVersion(gvk.GroupVersion().String())
 
 	return ou
-}
-
-func (s *integrationSuite) isEqualGraph(expectedG *objectGraph) func(*objectGraph) bool {
-	return func(g *objectGraph) bool {
-		d := cmp.Diff(expectedG, g)
-		if d == "" {
-			return true
-		}
-		s.T().Log(d)
-		return false
-	}
 }
 
 type graphWatcher struct {
@@ -1014,11 +1006,6 @@ func (g *objectGraph) DeleteVertex(vertex vertex) {
 	if arcSet, ok := g.ID2arcSet[vertex]; ok {
 		panic(fmt.Sprintf("still have arcs, but not expected to have them for %s: %v", vertex, arcSet))
 	}
-}
-
-func (g *objectGraph) DeleteVertexAndArcs(vertex vertex) {
-	g.deleteVertexInternal(vertex)
-	delete(g.ID2arcSet, vertex)
 }
 
 func (g *objectGraph) DeleteArc(source, destination vertex, arcType arcType) {
