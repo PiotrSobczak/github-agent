@@ -990,7 +990,7 @@
     "@@rules_oci+//oci:extensions.bzl%oci": {
       "general": {
         "bzlTransitiveDigest": "iQZOkLD5gZw8LZ9chmHTJF8IzhJjzPejnvw6vAz6Qmk=",
-        "usagesDigest": "RD1N4bTu+3F8XuWcXwWxtRCuEFgEsN9+hiiLPPpY6IU=",
+        "usagesDigest": "bp+g14j9vu1FSZVLGvc6p6TbNW1nmDBSG0He3bHJ/r0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
@@ -1002,7 +1002,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/static-debian12",
-              "identifier": "sha256:627d6c5a23ad24e6bdff827f16c7b60e0289029b0c79e9f7ccd54ae3279fb45f",
+              "identifier": "sha256:cdf4daaf154e3e27cfffc799c16f343a384228f38646928a1513d925f473cb46",
               "platform": "linux/amd64",
               "target_name": "distroless_static_nonroot_linux_amd64",
               "bazel_tags": []
@@ -1015,7 +1015,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/static-debian12",
-              "identifier": "sha256:627d6c5a23ad24e6bdff827f16c7b60e0289029b0c79e9f7ccd54ae3279fb45f",
+              "identifier": "sha256:cdf4daaf154e3e27cfffc799c16f343a384228f38646928a1513d925f473cb46",
               "platform": "linux/arm/v7",
               "target_name": "distroless_static_nonroot_linux_arm_v7",
               "bazel_tags": []
@@ -1028,7 +1028,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/static-debian12",
-              "identifier": "sha256:627d6c5a23ad24e6bdff827f16c7b60e0289029b0c79e9f7ccd54ae3279fb45f",
+              "identifier": "sha256:cdf4daaf154e3e27cfffc799c16f343a384228f38646928a1513d925f473cb46",
               "platform": "linux/arm64/v8",
               "target_name": "distroless_static_nonroot_linux_arm64_v8",
               "bazel_tags": []
@@ -1042,7 +1042,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/static-debian12",
-              "identifier": "sha256:627d6c5a23ad24e6bdff827f16c7b60e0289029b0c79e9f7ccd54ae3279fb45f",
+              "identifier": "sha256:cdf4daaf154e3e27cfffc799c16f343a384228f38646928a1513d925f473cb46",
               "platforms": {
                 "@@platforms//cpu:x86_64": "@distroless_static_nonroot_linux_amd64",
                 "@@platforms//cpu:armv7": "@distroless_static_nonroot_linux_arm_v7",
@@ -1059,7 +1059,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/base-debian12",
-              "identifier": "sha256:7f38ccdf3766fc8f0539e396b63f56fab48c423a5c68058f1254101b4108c466",
+              "identifier": "sha256:e8e2a288c035c11486e7354e1ae33c3f10be419d13ede4405e1b903d73a5eff2",
               "platform": "linux/amd64",
               "target_name": "distroless_base_debug_nonroot_linux_amd64",
               "bazel_tags": []
@@ -1072,7 +1072,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/base-debian12",
-              "identifier": "sha256:7f38ccdf3766fc8f0539e396b63f56fab48c423a5c68058f1254101b4108c466",
+              "identifier": "sha256:e8e2a288c035c11486e7354e1ae33c3f10be419d13ede4405e1b903d73a5eff2",
               "platform": "linux/arm/v7",
               "target_name": "distroless_base_debug_nonroot_linux_arm_v7",
               "bazel_tags": []
@@ -1085,7 +1085,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/base-debian12",
-              "identifier": "sha256:7f38ccdf3766fc8f0539e396b63f56fab48c423a5c68058f1254101b4108c466",
+              "identifier": "sha256:e8e2a288c035c11486e7354e1ae33c3f10be419d13ede4405e1b903d73a5eff2",
               "platform": "linux/arm64/v8",
               "target_name": "distroless_base_debug_nonroot_linux_arm64_v8",
               "bazel_tags": []
@@ -1099,7 +1099,7 @@
               "scheme": "https",
               "registry": "gcr.io",
               "repository": "distroless/base-debian12",
-              "identifier": "sha256:7f38ccdf3766fc8f0539e396b63f56fab48c423a5c68058f1254101b4108c466",
+              "identifier": "sha256:e8e2a288c035c11486e7354e1ae33c3f10be419d13ede4405e1b903d73a5eff2",
               "platforms": {
                 "@@platforms//cpu:x86_64": "@distroless_base_debug_nonroot_linux_amd64",
                 "@@platforms//cpu:armv7": "@distroless_base_debug_nonroot_linux_arm_v7",
