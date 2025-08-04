@@ -16,7 +16,6 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/observability"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/usage_metrics"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/version"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/kascfg"
@@ -111,12 +110,14 @@ func (c *Config) MaybeTraceProvider(flag bool) trace.TracerProvider {
 // API provides the API for the module to use.
 type API interface {
 	modshared.API
-	// OnGitPushEvent runs the given callback function for a received git push event.
+	// OnGitPushEvent subscribes the given callback function to receive git push events.
 	// The git push event may come from any GitLab project and as such it's up to the
 	// callback to filter out the events that it's interested in.
 	// The callback MUST NOT block i.e. perform I/O or acquire contended locks. Perform those operations
 	// asynchronously in a separate goroutine when required.
-	OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent])
+	// The callback is executed from a different goroutine, OnGitPushEvent() returns immediately after registering it.
+	// The returned function can be used to unsubscribe from notifications.
+	OnGitPushEvent(func(*event.GitPushEvent)) func()
 }
 
 type AgentInfoResolver interface {

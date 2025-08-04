@@ -22,7 +22,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"k8s.io/apimachinery/pkg/util/wait"
 )
 
 const (
@@ -62,13 +61,41 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 	}
 
 	log = log.With(logz.AgentKey(agentInfo.GetAgentKey()))
+	log.Debug("Started reconcile projects ...")
+	defer log.Debug("Stopped reconcile projects ...")
 
 	pipe := make(chan *event.Project, maxBufferedNotifications)
-	var wg wait.Group
-	defer wg.Wait()
-	defer close(pipe)
-	wg.Start(func() {
-		for project := range pipe {
+
+	projects := req.ToProjectSet()
+	stop := s.serverAPI.OnGitPushEvent(func(e *event.GitPushEvent) {
+		if !projects.Has(e.Project.FullPath) {
+			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
+			// which on GitLab.com is thousands per minute.
+			return
+		}
+
+		select {
+		case pipe <- e.Project:
+		default:
+			s.droppedCounter.Add(context.Background(), 1)
+			// NOTE: if for whatever reason the other goroutine isn't able to keep up with the events,
+			// we just drop them for now.
+			log.Debug("Dropping git push event", logz.ProjectID(e.Project.FullPath))
+		}
+	})
+	defer stop()
+
+	// Stop listening for push events when:
+	// - server is shutting down
+	// - the RPC connection is done
+	// - max connection age is reached
+	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
+	done := ageCtx.Done()
+	for {
+		select {
+		case <-done:
+			return nil
+		case project := <-pipe:
 			hasAccess, err := s.verifyProjectAccess(ctx, log, rpcAPI, agentInfo.GetAgentKey(), project.FullPath)
 			if err != nil {
 				rpcAPI.HandleProcessingError(log, fmt.Sprintf("Failed to check if project %s is accessible by agent", project.FullPath), err, fieldz.AgentKey(agentInfo.GetAgentKey()))
@@ -79,7 +106,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 			}
 
 			// increase Flux git push event notification counter
-			s.notifiedCounter.Add(context.Background(), 1) //nolint: contextcheck
+			s.notifiedCounter.Add(context.Background(), 1)
 			s.notifiedUsageCounter.Inc()
 			s.notifiedProjectsCounter.Add(project.Id)
 
@@ -90,34 +117,7 @@ func (s *server) ReconcileProjects(req *rpc.ReconcileProjectsRequest, server grp
 				_ = rpcAPI.HandleIOError(log, fmt.Sprintf("failed to send reconcile message for project %s", project.FullPath), err)
 			}
 		}
-	})
-
-	log.Debug("Started reconcile projects ...")
-	defer log.Debug("Stopped reconcile projects ...")
-	projects := req.ToProjectSet()
-	// Stop listening for push events when:
-	// - server is shutting down
-	// - the RPC connection is done
-	// - max connection age is reached
-	ageCtx := grpctool.MaxConnectionAgeContextFromStreamContext(ctx)
-	s.serverAPI.OnGitPushEvent(ageCtx, func(ctx context.Context, e *event.GitPushEvent) {
-		if !projects.Has(e.Project.FullPath) {
-			// NOTE: it's probably not a good idea to log here as we'd get one for every event,
-			// which on GitLab.com is thousands per minute.
-			return
-		}
-
-		select {
-		case pipe <- e.Project:
-		default:
-			s.droppedCounter.Add(context.Background(), 1) //nolint: contextcheck
-			// NOTE: if for whatever reason the other goroutine isn't able to keep up with the events,
-			// we just drop them for now.
-			log.Debug("Dropping git push event", logz.ProjectID(e.Project.FullPath))
-		}
-	})
-
-	return nil
+	}
 }
 
 // verifyProjectAccess verifies if the given agent has access to the given project.

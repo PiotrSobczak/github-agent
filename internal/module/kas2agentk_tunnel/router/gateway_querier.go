@@ -46,6 +46,7 @@ func NewGatewayURLQuerier(kubeClient kubernetes.Interface, namespace, podLabelSe
 		podLabelSelector: podLabelSelector,
 		urlScheme:        urlScheme,
 		urlPort:          urlPort,
+		subs:             *syncz.NewSubscriptions[[]grpctool.URLTarget](),
 		listFuncSet:      make(chan struct{}),
 	}
 }

@@ -17,7 +17,6 @@ import (
 	api "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	modserver "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modserver"
 	fieldz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
-	syncz "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz"
 	event "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/event"
 	gomock "go.uber.org/mock/gomock"
 )
@@ -88,15 +87,17 @@ func (c *MockAPIHandleProcessingErrorCall) DoAndReturn(f func(context.Context, *
 }
 
 // OnGitPushEvent mocks base method.
-func (m *MockAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
+func (m *MockAPI) OnGitPushEvent(arg0 func(*event.GitPushEvent)) func() {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "OnGitPushEvent", ctx, cb)
+	ret := m.ctrl.Call(m, "OnGitPushEvent", arg0)
+	ret0, _ := ret[0].(func())
+	return ret0
 }
 
 // OnGitPushEvent indicates an expected call of OnGitPushEvent.
-func (mr *MockAPIMockRecorder) OnGitPushEvent(ctx, cb any) *MockAPIOnGitPushEventCall {
+func (mr *MockAPIMockRecorder) OnGitPushEvent(arg0 any) *MockAPIOnGitPushEventCall {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnGitPushEvent", reflect.TypeOf((*MockAPI)(nil).OnGitPushEvent), ctx, cb)
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnGitPushEvent", reflect.TypeOf((*MockAPI)(nil).OnGitPushEvent), arg0)
 	return &MockAPIOnGitPushEventCall{Call: call}
 }
 
@@ -106,19 +107,19 @@ type MockAPIOnGitPushEventCall struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockAPIOnGitPushEventCall) Return() *MockAPIOnGitPushEventCall {
-	c.Call = c.Call.Return()
+func (c *MockAPIOnGitPushEventCall) Return(arg0 func()) *MockAPIOnGitPushEventCall {
+	c.Call = c.Call.Return(arg0)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockAPIOnGitPushEventCall) Do(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockAPIOnGitPushEventCall {
+func (c *MockAPIOnGitPushEventCall) Do(f func(func(*event.GitPushEvent)) func()) *MockAPIOnGitPushEventCall {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockAPIOnGitPushEventCall) DoAndReturn(f func(context.Context, syncz.EventCallback[*event.GitPushEvent])) *MockAPIOnGitPushEventCall {
+func (c *MockAPIOnGitPushEventCall) DoAndReturn(f func(func(*event.GitPushEvent)) func()) *MockAPIOnGitPushEventCall {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }

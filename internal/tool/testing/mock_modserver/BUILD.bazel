@@ -18,7 +18,6 @@ go_library(
         "//internal/tool/featureflag",
         "//internal/tool/fieldz",
         "//internal/tool/retry",
-        "//internal/tool/syncz",
         "//internal/tool/testing/testhelpers",
         "//internal/tool/testing/testlogger",
         "//pkg/entity",

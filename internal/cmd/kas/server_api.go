@@ -56,18 +56,19 @@ type SentryHub interface {
 
 type serverAPI struct {
 	log               *slog.Logger
-	Hub               SentryHub
+	hub               SentryHub
 	redisClient       rueidis.Client
-	gitPushEvent      syncz.Subscriptions[*event.GitPushEvent]
+	gitPushEvent      syncz.SyncSubscriptions[*event.GitPushEvent]
 	redisPollConfig   retry.PollConfigFactory
 	agentInfoResolver modserver.AgentInfoResolver
 }
 
 func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, agentInfoResolver modserver.AgentInfoResolver) *serverAPI {
 	return &serverAPI{
-		log:         log,
-		Hub:         hub,
-		redisClient: redisClient,
+		log:          log,
+		hub:          hub,
+		redisClient:  redisClient,
+		gitPushEvent: *syncz.NewSyncSubscriptions[*event.GitPushEvent](),
 		redisPollConfig: retry.NewPollConfigFactory(redisAttemptInterval, retry.NewExponentialBackoffFactory(
 			redisInitBackoff,
 			redisMaxBackoff,
@@ -80,15 +81,15 @@ func newServerAPI(log *slog.Logger, hub SentryHub, redisClient rueidis.Client, a
 }
 
 func (a *serverAPI) HandleProcessingError(ctx context.Context, log *slog.Logger, msg string, err error, fields ...fieldz.Field) {
-	handleProcessingError(ctx, a.hub, log, msg, err, a.agentInfoResolver, fields...)
+	handleProcessingError(ctx, a.getHub, log, msg, err, a.agentInfoResolver, fields...)
 }
 
-func (a *serverAPI) hub() (SentryHub, string) {
-	return a.Hub, ""
+func (a *serverAPI) getHub() (SentryHub, string) {
+	return a.hub, ""
 }
 
-func (a *serverAPI) OnGitPushEvent(ctx context.Context, cb syncz.EventCallback[*event.GitPushEvent]) {
-	a.gitPushEvent.On(ctx, cb)
+func (a *serverAPI) OnGitPushEvent(cb func(*event.GitPushEvent)) func() {
+	return a.gitPushEvent.On(cb)
 }
 
 func (a *serverAPI) publishEvent(ctx context.Context, e proto.Message) error {
@@ -114,7 +115,7 @@ func (a *serverAPI) subscribeToEvents(ctx context.Context) {
 
 			switch e := (protoMessage).(type) {
 			case *event.GitPushEvent:
-				a.gitPushEvent.Dispatch(ctx, e)
+				a.gitPushEvent.Dispatch(e)
 			default:
 				a.HandleProcessingError(ctx, a.log, "Unable to handle received event", fmt.Errorf("failed to cast proto message of type %T to concrete type", e))
 			}

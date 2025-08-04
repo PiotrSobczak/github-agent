@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Test_Worker_StopNoop(t *testing.T) {
+func Test_WorkerHolder_StopNoop(t *testing.T) {
 	called := 0
 	w := NewComparableWorkerHolder[string](func(s string) Worker {
 		return WorkerFunc(func(ctx context.Context) {
@@ -21,7 +21,7 @@ func Test_Worker_StopNoop(t *testing.T) {
 	assert.Zero(t, called)
 }
 
-func Test_Worker_SingleValue(t *testing.T) {
+func Test_WorkerHolder_SingleValue(t *testing.T) {
 	called := 0
 	w := NewComparableWorkerHolder[string](func(s string) Worker {
 		return WorkerFunc(func(ctx context.Context) {
@@ -36,7 +36,7 @@ func Test_Worker_SingleValue(t *testing.T) {
 	assert.Equal(t, 1, called)
 }
 
-func Test_Worker_Duplicate(t *testing.T) {
+func Test_WorkerHolder_Duplicate(t *testing.T) {
 	called := 0
 	w := NewComparableWorkerHolder[string](func(s string) Worker {
 		return WorkerFunc(func(ctx context.Context) {
@@ -52,7 +52,7 @@ func Test_Worker_Duplicate(t *testing.T) {
 	assert.Equal(t, 1, called)
 }
 
-func Test_Worker_NewValue(t *testing.T) {
+func Test_WorkerHolder_NewValue(t *testing.T) {
 	called := 0
 	w := NewComparableWorkerHolder[string](func(s string) Worker {
 		return WorkerFunc(func(ctx context.Context) {
@@ -68,7 +68,7 @@ func Test_Worker_NewValue(t *testing.T) {
 	assert.Equal(t, 2, called)
 }
 
-func Test_Worker_ContextInherited(t *testing.T) {
+func Test_WorkerHolder_ContextInherited(t *testing.T) {
 	type key struct{}
 	var k key
 	ctx := context.WithValue(context.Background(), k, 2)

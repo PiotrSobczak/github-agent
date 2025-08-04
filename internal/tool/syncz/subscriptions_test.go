@@ -16,7 +16,7 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	var s Subscriptions[int]
+	s := NewSubscriptions[int]()
 	x := 42
 	// recorder for callback hits
 	rec1 := make(chan struct{})
@@ -51,35 +51,15 @@ func TestSubscriptions_DispatchingMultiple(t *testing.T) {
 	// THEN
 	<-rec1
 	<-rec2
-}
 
-func TestSubscriptions_AddRemove(t *testing.T) {
-	var s Subscriptions[int]
-
-	sb1 := &sub[int]{ch: make(chan<- int)}
-	sb2 := &sub[int]{ch: make(chan<- int)}
-	sb3 := &sub[int]{ch: make(chan<- int)}
-
-	s.add(sb1)
-	s.add(sb2)
-	s.add(sb3)
-
-	assert.Contains(t, s.subs, sb1)
-	assert.Contains(t, s.subs, sb2)
-	assert.Contains(t, s.subs, sb3)
-
-	s.remove(sb2)
-
-	assert.Contains(t, s.subs, sb1)
-	assert.Contains(t, s.subs, sb3)
-
-	s.remove(sb1)
-	s.remove(sb3)
-	assert.Empty(t, s.subs)
+	cancel()
+	assert.Eventually(t, func() bool {
+		return s.Len() == 0
+	}, time.Minute, time.Millisecond)
 }
 
 func TestSubscriptions_ConcurrentCancel(t *testing.T) {
-	var s Subscriptions[int]
+	s := NewSubscriptions[int]()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // canceled right here
@@ -95,4 +75,14 @@ func TestSubscriptions_ConcurrentCancel(t *testing.T) {
 			s.Dispatch(context.Background(), 42)
 		})
 	}
+}
+
+func BenchmarkSub(b *testing.B) {
+	b.ReportAllocs()
+	s := NewSubscriptions[int64]()
+	var l Listen[int64]
+	for b.Loop() {
+		l = s.Subscribe(context.Background())
+	}
+	_ = l
 }
