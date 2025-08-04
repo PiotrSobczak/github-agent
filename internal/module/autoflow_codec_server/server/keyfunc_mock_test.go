@@ -156,3 +156,42 @@ func (c *MockKeyfuncStorageCall) DoAndReturn(f func() jwkset.Storage) *MockKeyfu
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
+
+// VerificationKeySet mocks base method.
+func (m *MockKeyfunc) VerificationKeySet(ctx context.Context) (jwt.VerificationKeySet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VerificationKeySet", ctx)
+	ret0, _ := ret[0].(jwt.VerificationKeySet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// VerificationKeySet indicates an expected call of VerificationKeySet.
+func (mr *MockKeyfuncMockRecorder) VerificationKeySet(ctx any) *MockKeyfuncVerificationKeySetCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerificationKeySet", reflect.TypeOf((*MockKeyfunc)(nil).VerificationKeySet), ctx)
+	return &MockKeyfuncVerificationKeySetCall{Call: call}
+}
+
+// MockKeyfuncVerificationKeySetCall wrap *gomock.Call
+type MockKeyfuncVerificationKeySetCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockKeyfuncVerificationKeySetCall) Return(arg0 jwt.VerificationKeySet, arg1 error) *MockKeyfuncVerificationKeySetCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockKeyfuncVerificationKeySetCall) Do(f func(context.Context) (jwt.VerificationKeySet, error)) *MockKeyfuncVerificationKeySetCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockKeyfuncVerificationKeySetCall) DoAndReturn(f func(context.Context) (jwt.VerificationKeySet, error)) *MockKeyfuncVerificationKeySetCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
