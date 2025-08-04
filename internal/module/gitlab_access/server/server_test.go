@@ -114,7 +114,7 @@ func TestMakeRequest(t *testing.T) {
 			},
 		},
 	)...)
-	s := newServer(mock_gitlab.SetupClient(t, "/api/v4/internal/kubernetes/modules/"+moduleName+urlPath, func(w http.ResponseWriter, r *http.Request) {
+	s := newServer(mock_gitlab.SetupClient(t, "", "/api/v4/internal/kubernetes/modules/"+moduleName+urlPath, func(w http.ResponseWriter, r *http.Request) {
 		all, errIO := io.ReadAll(r.Body)
 		if !assert.NoError(t, errIO) {
 			return
