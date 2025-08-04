@@ -10,6 +10,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
@@ -20,6 +21,7 @@ var (
 	_ gomock.Matcher = &cmpMatcher{}
 	_ gomock.Matcher = &errorEqMatcher{}
 	_ gomock.Matcher = &grpcOutgoingCtx{}
+	_ gomock.Matcher = &otelAttributeSetMatcher{}
 )
 
 func AssertProtoEqual(t *testing.T, expected, actual any, opts ...cmp.Option) bool {
@@ -210,4 +212,38 @@ func validateProto(t *testing.T, value any) {
 			panic(err)
 		}
 	}
+}
+
+type otelAttributeSetMatcher struct {
+	t             *testing.T
+	expectedAttrs map[string]any
+}
+
+func (m *otelAttributeSetMatcher) Matches(x any) bool {
+	options, ok := x.([]otelmetric.AddOption)
+	if !ok {
+		return false
+	}
+
+	// Extract the attribute set from the option
+	config := otelmetric.NewAddConfig(options)
+	attrSet := config.Attributes()
+
+	// Convert to map for comparison
+	iter := attrSet.Iter()
+	actualAttrs := make(map[string]any, iter.Len())
+	for iter.Next() {
+		kv := iter.Attribute()
+		actualAttrs[string(kv.Key)] = kv.Value.AsInterface()
+	}
+
+	return assert.Equal(m.t, m.expectedAttrs, actualAttrs)
+}
+
+func (m *otelAttributeSetMatcher) String() string {
+	return "matches otel attribute set"
+}
+
+func MatchOtelAttributes(t *testing.T, attrs map[string]any) gomock.Matcher {
+	return &otelAttributeSetMatcher{t: t, expectedAttrs: attrs}
 }

@@ -41,7 +41,7 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 				CsrfToken:  csrfToken,
 			}),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandlerWithStructuredErrReason(auth)),
-			gitlab.WithResponseHeaderHandler(gitlab.WithFeatureFlags(&s)),
+			gitlab.WithFeatureFlags(&s),
 		)...,
 	)
 	if err != nil {

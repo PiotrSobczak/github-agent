@@ -9,11 +9,21 @@ go_library(
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag",
     visibility = ["//:__subpackages__"],
+    deps = [
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_metric//:metric",
+    ],
 )
 
 go_custom_test(
     name = "featureflag_test",
     srcs = ["feature_flag_test.go"],
     embed = [":featureflag"],
-    deps = ["@com_github_stretchr_testify//assert"],
+    deps = [
+        "//internal/tool/testing/matcher",
+        "//internal/tool/testing/mock_otel",
+        "@com_github_stretchr_testify//assert",
+        "@io_opentelemetry_go_otel_metric//:metric",
+        "@org_uber_go_mock//gomock",
+    ],
 )

@@ -62,6 +62,7 @@ import (
 	workspaces_server "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cache"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/errz"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/ioz"
@@ -199,8 +200,14 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	}
 	defer errz.SafeCall(stop, &retErr)
 
+	// Feature Flag check counter
+	ffCheckCounter, err := featureflag.NewCheckCounter(ot.meter)
+	if err != nil {
+		return err
+	}
+
 	// GitLab REST client
-	gitLabClient, err := o.constructGitLabClient(ot) //nolint: contextcheck
+	gitLabClient, err := o.constructGitLabClient(ot, ffCheckCounter) //nolint:contextcheck
 	if err != nil {
 		return err
 	}
@@ -240,8 +247,14 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	}
 
 	// RPC API factory
-	rpcAPIFactory, agentRPCAPIFactory := o.constructRPCAPIFactory(errRep, gitLabClient, redisClient,
-		ot.tracer, agentInfoResolver)
+	rpcAPIFactory, agentRPCAPIFactory := o.constructRPCAPIFactory(
+		errRep,
+		gitLabClient,
+		redisClient,
+		ot.tracer,
+		agentInfoResolver,
+		ffCheckCounter,
+	)
 
 	// Server for handling API requests from other kas instances
 	privateAPISrv, err := newPrivateAPIServer(o.log, ot, errRep, o.configuration, rpcAPIFactory, grpcServerErrorReporter, o.validator, listenMetric) //nolint:contextcheck
@@ -456,12 +469,13 @@ func (o *options) run(ctx context.Context) (retErr error) {
 	)
 }
 
-func (o *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
+func (o *options) constructRPCAPIFactory(errRep errz.ErrReporter, gitLabClient gitlab.ClientInterface, redisClient rueidis.Client, dt trace.Tracer, agentInfoResolver modserver.AgentInfoResolver, ffCheckCounter otelmetric.Int64Counter) (modshared.RPCAPIFactory, modserver.AgentRPCAPIFactory) {
 	aCfg := o.configuration.Agent
 	f := serverRPCAPIFactory{
 		log:               o.log,
 		sentryHub:         o.hub,
 		agentInfoResolver: agentInfoResolver,
+		ffCheckCounter:    ffCheckCounter,
 	}
 	fAgent := serverAgentRPCAPIFactory{
 		rpcAPIFactory: f.New,
@@ -501,7 +515,7 @@ func (o *options) constructAgentTracker(errRep errz.ErrReporter, redisClient rue
 	return t, err
 }
 
-func (o *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
+func (o *options) constructGitLabClient(ot *obsTools, ffCheckCounter otelmetric.Int64Counter) (*gitlab.Client, error) {
 	cfg := o.configuration
 
 	gitLabURL, err := url.Parse(cfg.Gitlab.Address)
@@ -544,6 +558,7 @@ func (o *options) constructGitLabClient(ot *obsTools) (*gitlab.Client, error) {
 		gitlab.WithTLSConfig(clientTLSConfig),
 		gitlab.WithRateLimiter(limiter),
 		gitlab.WithValidator(o.validator),
+		gitlab.WithFeatureFlagCheckCounter(ffCheckCounter),
 	), nil
 }
 

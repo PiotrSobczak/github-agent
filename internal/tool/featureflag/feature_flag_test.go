@@ -4,6 +4,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_otel"
+	otelmetric "go.opentelemetry.io/otel/metric"
+	"go.uber.org/mock/gomock"
 )
 
 func TestFeatureFlag_NewFeatureFlag(t *testing.T) {
@@ -25,60 +29,72 @@ func TestFeatureFlag_NewFeatureFlag_InvalidName(t *testing.T) {
 func TestSet_IsEnabled(t *testing.T) {
 	// GIVEN
 	tests := []struct {
-		name              string
-		set               Set
-		ff                *FeatureFlag
-		expectedIsEnabled bool
+		name                string
+		setFactory          func(counter otelmetric.Int64Counter) Set
+		ff                  *FeatureFlag
+		expectedIsEnabled   bool
+		expectedFromDefault bool
 	}{
 		{
-			name: "empty set, feature flag missing returns default",
-			set:  NewSet(nil),
-			ff: &FeatureFlag{
-				Name:    "dummy",
-				Default: true,
-			},
-			expectedIsEnabled: true,
+			name:                "empty set, feature flag missing returns default",
+			setFactory:          func(counter otelmetric.Int64Counter) Set { return NewSet(nil, counter) },
+			ff:                  NewFeatureFlag("dummy", true),
+			expectedIsEnabled:   true,
+			expectedFromDefault: true,
 		},
 		{
 			name: "feature flag missing returns default",
-			set: NewSet(map[string]bool{
-				"another": false,
-			}),
-			ff: &FeatureFlag{
-				Name:    "dummy",
-				Default: true,
+			setFactory: func(counter otelmetric.Int64Counter) Set {
+				return NewSet(map[string]bool{
+					"another": false,
+				}, counter)
 			},
-			expectedIsEnabled: true,
+			ff:                  NewFeatureFlag("dummy", true),
+			expectedIsEnabled:   true,
+			expectedFromDefault: true,
 		},
 		{
 			name: "feature flag enabled",
-			set: NewSet(map[string]bool{
-				"dummy": true,
-			}),
-			ff: &FeatureFlag{
-				Name:    "dummy",
-				Default: false,
+			setFactory: func(counter otelmetric.Int64Counter) Set {
+				return NewSet(map[string]bool{
+					"dummy": true,
+				}, counter)
 			},
-			expectedIsEnabled: true,
+			ff:                  NewFeatureFlag("dummy", false),
+			expectedIsEnabled:   true,
+			expectedFromDefault: false,
 		},
 		{
 			name: "feature flag disabled",
-			set: NewSet(map[string]bool{
-				"dummy": false,
-			}),
-			ff: &FeatureFlag{
-				Name:    "dummy",
-				Default: true,
+			setFactory: func(counter otelmetric.Int64Counter) Set {
+				return NewSet(map[string]bool{
+					"dummy": false,
+				}, counter)
 			},
-			expectedIsEnabled: false,
+			ff:                  NewFeatureFlag("dummy", true),
+			expectedIsEnabled:   false,
+			expectedFromDefault: false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			counter := mock_otel.NewMockInt64Counter(ctrl)
+
+			expectedAttrs := map[string]any{
+				"name":    tt.ff.Name,
+				"enabled": tt.expectedIsEnabled,
+			}
+			if tt.expectedFromDefault {
+				expectedAttrs["from_default"] = true
+			}
+			counter.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(t, expectedAttrs)).Times(2)
+
 			// WHEN
-			actualIsEnabled := tt.set.IsEnabled(tt.ff)
-			actualIsDisabled := tt.set.IsDisabled(tt.ff)
+			set := tt.setFactory(counter)
+			actualIsEnabled := set.IsEnabled(tt.ff)
+			actualIsDisabled := set.IsDisabled(tt.ff)
 
 			// THEN
 			assert.Equal(t, tt.expectedIsEnabled, actualIsEnabled)

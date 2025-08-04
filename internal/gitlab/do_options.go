@@ -8,10 +8,14 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 
 	"buf.build/go/protovalidate"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -29,7 +33,7 @@ type ResponseHandler interface {
 	Accept() string
 }
 
-type ResponseHeaderHandler func(http.Header)
+type featureFlagsHandler func(http.Header, otelmetric.Int64Counter)
 
 // doConfig holds configuration for the Do call.
 // At most one of bodyBytes or bodyReader can be set.
@@ -37,16 +41,16 @@ type doConfig struct {
 	// This is the validator from the client. It can be used to validate proto messages passed via options.
 	validator protovalidate.Validator
 
-	method                string
-	path                  string
-	query                 url.Values
-	header                http.Header
-	bodyBytes             []byte
-	bodyReader            io.Reader
-	responseHandler       ResponseHandler
-	responseHeaderHandler ResponseHeaderHandler
-	withJWT               bool
-	noRetry               bool
+	method              string
+	path                string
+	query               url.Values
+	header              http.Header
+	bodyBytes           []byte
+	bodyReader          io.Reader
+	responseHandler     ResponseHandler
+	featureFlagsHandler featureFlagsHandler
+	withJWT             bool
+	noRetry             bool
 }
 
 func (c *doConfig) ensureHeaderNotNil() {
@@ -217,17 +221,39 @@ func WithResponseHandler(handler ResponseHandler) DoOption {
 	}
 }
 
-func WithResponseHeaderHandler(handler ResponseHeaderHandler) DoOption {
-	return func(config *doConfig) error {
-		config.responseHeaderHandler = handler
-		return nil
-	}
-}
-
 func WithoutRetries() DoOption {
 	return func(config *doConfig) error {
 		config.noRetry = true
 		return nil
+	}
+}
+
+func WithFeatureFlags(s *featureflag.Set) DoOption {
+	return func(config *doConfig) error {
+		config.featureFlagsHandler = featureFlagsHandlerFunc(s)
+		return nil
+	}
+}
+
+func featureFlagsHandlerFunc(s *featureflag.Set) featureFlagsHandler {
+	return func(h http.Header, ffCheckCounter otelmetric.Int64Counter) {
+		var ffs map[string]bool
+		for v := range httpz.HeaderValues(h, httpz.GitlabFeatureFlagHeader) {
+			name, value, found := strings.Cut(v, "=")
+			if !found {
+				continue
+			}
+
+			b, err := strconv.ParseBool(value)
+			if err != nil {
+				continue // we fallback to the default
+			}
+			if ffs == nil {
+				ffs = make(map[string]bool)
+			}
+			ffs[name] = b
+		}
+		*s = featureflag.NewSet(ffs, ffCheckCounter)
 	}
 }
 
