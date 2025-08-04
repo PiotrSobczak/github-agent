@@ -14,6 +14,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/metadata"
 )
@@ -81,6 +82,7 @@ type serverRPCAPIFactory struct {
 	log               *slog.Logger
 	sentryHub         *sentry.Hub
 	agentInfoResolver modserver.AgentInfoResolver
+	ffCheckCounter    otelmetric.Int64Counter
 }
 
 func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) modshared.RPCAPI {
@@ -100,11 +102,11 @@ func (f *serverRPCAPIFactory) New(ctx context.Context, fullMethodName string) mo
 		method:            method,
 		traceID:           traceID,
 		agentInfoResolver: f.agentInfoResolver,
-		featureFlags:      featureFlagsFromContext(ctx),
+		featureFlags:      featureFlagsFromContext(ctx, f.ffCheckCounter),
 	}
 }
 
-func featureFlagsFromContext(ctx context.Context) featureflag.Set {
+func featureFlagsFromContext(ctx context.Context, counter otelmetric.Int64Counter) featureflag.Set {
 	md, _ := metadata.FromIncomingContext(ctx) // loop handles nil md
 
 	var ffs map[string]bool
@@ -129,5 +131,5 @@ func featureFlagsFromContext(ctx context.Context) featureflag.Set {
 		ffs[strings.ReplaceAll(ffName, "-", "_")] = enabled
 	}
 
-	return featureflag.NewSet(ffs)
+	return featureflag.NewSet(ffs, counter)
 }

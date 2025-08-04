@@ -15,7 +15,6 @@ go_library(
         "error.go",
         "gitlab.pb.go",
         "response_handlers.go",
-        "response_header_handlers.go",
         "types.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab",
@@ -48,8 +47,8 @@ go_custom_test(
     name = "gitlab_test",
     srcs = [
         "client_test.go",
+        "do_options_test.go",
         "response_handlers_test.go",
-        "response_header_handlers_test.go",
     ],
     embed = [":gitlab"],
     deps = [

@@ -13,6 +13,7 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
 const (
@@ -33,6 +34,7 @@ type Client struct {
 	HTTPClientNoRetry HTTPClient
 	UserAgent         string
 	Validator         protovalidate.Validator
+	ffCheckCounter    otelmetric.Int64Counter
 }
 
 func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Client {
@@ -89,8 +91,9 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			CheckRetry:      o.retryConfig.CheckRetry,
 			ErrorHandler:    errorHandler,
 		},
-		UserAgent: o.userAgent,
-		Validator: o.validator,
+		UserAgent:      o.userAgent,
+		Validator:      o.validator,
+		ffCheckCounter: o.ffCheckCounter,
 	}
 }
 
@@ -133,10 +136,14 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 			err = ctxErr // assume request errored out because of context
 		}
 	}
-	if o.responseHeaderHandler != nil {
-		o.responseHeaderHandler(resp.Header)
+	if o.featureFlagsHandler != nil {
+		o.featureFlagsHandler(resp.Header, c.ffCheckCounter)
 	}
 	return o.responseHandler.Handle(c.Validator, resp, err)
+}
+
+func (c *Client) FeatureFlagCheckCounter() otelmetric.Int64Counter {
+	return c.ffCheckCounter
 }
 
 func jwtRequestLogHook(authSecret []byte, hook retryablehttp.RequestLogHook) retryablehttp.RequestLogHook {

@@ -18,14 +18,14 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 		{
 			name:         "no feature flag headers",
 			featureFlags: nil,
-			expected:     featureflag.NewSet(nil),
+			expected:     featureflag.NewSet(nil, nil),
 		},
 		{
 			name:         "single feature flag",
 			featureFlags: map[string]string{ffNamePrefix + "some-ff": "true"},
 			expected: featureflag.NewSet(map[string]bool{
 				"some_ff": true,
-			}),
+			}, nil),
 		},
 		{
 			name:         "multiple feature flags",
@@ -33,7 +33,7 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 			expected: featureflag.NewSet(map[string]bool{
 				"some_ff":    true,
 				"another_ff": true,
-			}),
+			}, nil),
 		},
 		{
 			name:         "multiple feature one disabled",
@@ -41,19 +41,19 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 			expected: featureflag.NewSet(map[string]bool{
 				"some_ff":    true,
 				"another_ff": false,
-			}),
+			}, nil),
 		},
 		{
 			name:         "feature flag with non-boolean value is ignored",
 			featureFlags: map[string]string{ffNamePrefix + "some-ff": "true", ffNamePrefix + "another-ff": "foo"},
 			expected: featureflag.NewSet(map[string]bool{
 				"some_ff": true,
-			}),
+			}, nil),
 		},
 		{
 			name:         "feature flag with non-boolean value is ignored - empty",
 			featureFlags: map[string]string{ffNamePrefix + "another-ff": "foo"},
-			expected:     featureflag.NewSet(nil),
+			expected:     featureflag.NewSet(nil, nil),
 		},
 	}
 
@@ -63,7 +63,7 @@ func TestFeatureFlagsFromContext(t *testing.T) {
 			ctx := metadata.NewIncomingContext(t.Context(), metadata.New(tt.featureFlags))
 
 			// WHEN
-			s := featureFlagsFromContext(ctx)
+			s := featureFlagsFromContext(ctx, nil)
 
 			// THEN
 			assert.Equal(t, tt.expected, s)
@@ -76,10 +76,10 @@ func TestMetadata_FromContext_NilMetadata(t *testing.T) {
 	ctx := metadata.NewIncomingContext(t.Context(), nil)
 
 	// WHEN
-	s := featureFlagsFromContext(ctx)
+	s := featureFlagsFromContext(ctx, nil)
 
 	// THEN
-	assert.Equal(t, featureflag.NewSet(nil), s)
+	assert.Equal(t, featureflag.NewSet(nil, nil), s)
 }
 
 func TestMetadata_FromContext_NoMetadata(t *testing.T) {
@@ -87,8 +87,8 @@ func TestMetadata_FromContext_NoMetadata(t *testing.T) {
 	ctx := t.Context()
 
 	// WHEN
-	s := featureFlagsFromContext(ctx)
+	s := featureFlagsFromContext(ctx, nil)
 
 	// THEN
-	assert.Equal(t, featureflag.NewSet(nil), s)
+	assert.Equal(t, featureflag.NewSet(nil, nil), s)
 }

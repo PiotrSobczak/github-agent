@@ -75,6 +75,7 @@ type clientConfig struct {
 	limiter         httpz.Limiter
 	userAgent       string
 	validator       protovalidate.Validator
+	ffCheckCounter  otelmetric.Int64Counter
 }
 
 // ClientOption to configure the client.
@@ -170,5 +171,11 @@ func WithRateLimiter(limiter httpz.Limiter) ClientOption {
 func WithValidator(v protovalidate.Validator) ClientOption {
 	return func(config *clientConfig) {
 		config.validator = v
+	}
+}
+
+func WithFeatureFlagCheckCounter(counter otelmetric.Int64Counter) ClientOption {
+	return func(config *clientConfig) {
+		config.ffCheckCounter = counter
 	}
 }
