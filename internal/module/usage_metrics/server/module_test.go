@@ -156,7 +156,7 @@ func setupModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 		Log:          testlogger.New(t),
 		API:          mockAPI,
 		Config:       config,
-		GitLabClient: mock_gitlab.SetupClient(t, gapi.UsagePingAPIPath, handler),
+		GitLabClient: mock_gitlab.SetupClient(t, "", gapi.UsagePingAPIPath, handler),
 		UsageTracker: tracker,
 		Validator:    v,
 	})

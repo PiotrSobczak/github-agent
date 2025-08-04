@@ -29,11 +29,11 @@ type HTTPClient interface {
 }
 
 type Client struct {
-	Backend           *url.URL
-	HTTPClient        HTTPClient
-	HTTPClientNoRetry HTTPClient
-	UserAgent         string
-	Validator         protovalidate.Validator
+	backend           *url.URL
+	httpClient        HTTPClient
+	httpClientNoRetry HTTPClient
+	userAgent         string
+	validator         protovalidate.Validator
 	ffCheckCounter    otelmetric.Int64Counter
 }
 
@@ -69,8 +69,8 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 		},
 	}
 	return &Client{
-		Backend: backend,
-		HTTPClient: &retryablehttp.Client{
+		backend: backend,
+		httpClient: &retryablehttp.Client{
 			HTTPClient:      httpClient,
 			Logger:          o.retryConfig.Logger,
 			RetryWaitMin:    o.retryConfig.RetryWaitMin,
@@ -82,7 +82,7 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			Backoff:         o.retryConfig.Backoff,
 			ErrorHandler:    errorHandler,
 		},
-		HTTPClientNoRetry: &retryablehttp.Client{
+		httpClientNoRetry: &retryablehttp.Client{
 			HTTPClient:      httpClient,
 			Logger:          o.retryConfig.Logger,
 			RetryMax:        0,
@@ -91,14 +91,14 @@ func NewClient(backend *url.URL, authSecret []byte, opts ...ClientOption) *Clien
 			CheckRetry:      o.retryConfig.CheckRetry,
 			ErrorHandler:    errorHandler,
 		},
-		UserAgent:      o.userAgent,
-		Validator:      o.validator,
+		userAgent:      o.userAgent,
+		validator:      o.validator,
 		ffCheckCounter: o.ffCheckCounter,
 	}
 }
 
 func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
-	o, err := applyDoOptions(c.Validator, opts)
+	o, err := applyDoOptions(c.validator, opts)
 	if err != nil {
 		return err
 	}
@@ -109,7 +109,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	case o.bodyBytes != nil:
 		rawBody = o.bodyBytes
 	}
-	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, httpz.MergeURLPathAndQuery(c.Backend, o.path, o.query), rawBody)
+	r, err := retryablehttp.NewRequestWithContext(ctx, o.method, httpz.MergeURLPathAndQuery(c.backend, o.path, o.query), rawBody)
 	if err != nil {
 		return fmt.Errorf("NewRequest: %w", err)
 	}
@@ -121,13 +121,13 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	} else {
 		delete(r.Header, jwtRequestHeader) // ensure this is not set
 	}
-	if c.UserAgent != "" {
-		r.Header[httpz.UserAgentHeader] = []string{c.UserAgent}
+	if c.userAgent != "" {
+		r.Header[httpz.UserAgentHeader] = []string{c.userAgent}
 	}
 
-	client := c.HTTPClient
+	client := c.httpClient
 	if o.noRetry {
-		client = c.HTTPClientNoRetry
+		client = c.httpClientNoRetry
 	}
 	resp, err := client.Do(r) //nolint: bodyclose
 	if err != nil {
@@ -139,7 +139,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 	if o.featureFlagsHandler != nil {
 		o.featureFlagsHandler(resp.Header, c.ffCheckCounter)
 	}
-	return o.responseHandler.Handle(c.Validator, resp, err)
+	return o.responseHandler.Handle(c.validator, resp, err)
 }
 
 func (c *Client) FeatureFlagCheckCounter() otelmetric.Int64Counter {

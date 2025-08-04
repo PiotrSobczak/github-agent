@@ -24,7 +24,7 @@ func TestPostAgentConfiguration(t *testing.T) {
 		// don't need to test all fields, some is good enough
 	}
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	c := mock_gitlab.SetupClient(t, AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", AgentConfigurationAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertJWTSignature(t, r)
 		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 		testhelpers.AssertRequestContentTypeJSON(t, r)

@@ -45,7 +45,7 @@ func TestAuthorizeProxyUser(t *testing.T) {
 			},
 		},
 	}
-	gitLabClient := mock_gitlab.SetupClient(t, AuthorizeProxyUserAPIPath, func(w http.ResponseWriter, r *http.Request) {
+	gitLabClient := mock_gitlab.SetupClient(t, "", AuthorizeProxyUserAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, http.MethodPost)
 
 		data, err := io.ReadAll(r.Body)

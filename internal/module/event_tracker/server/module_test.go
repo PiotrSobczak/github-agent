@@ -192,7 +192,7 @@ func setUpModule(t *testing.T, handler func(http.ResponseWriter, *http.Request))
 		Log:          testlogger.New(t),
 		API:          mockAPI,
 		Config:       config,
-		GitLabClient: mock_gitlab.SetupClient(t, gapi.EventAPIPath, handler),
+		GitLabClient: mock_gitlab.SetupClient(t, "", gapi.EventAPIPath, handler),
 		EventTracker: tracker,
 		Meter:        meter,
 		Validator:    v,

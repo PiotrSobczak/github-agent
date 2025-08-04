@@ -158,7 +158,7 @@ func setupAgentRPCAPI(t *testing.T, statusCode int) (context.Context, *slog.Logg
 	agentInfoResolver := mock_modserver.NewMockAgentInfoResolver(ctrl)
 	errCacher := mock_cache.NewMockErrCacher[api.AgentTokenWithType](ctrl)
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	gitLabClient := mock_gitlab.SetupClient(t, gapi.AgentkInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
+	gitLabClient := mock_gitlab.SetupClient(t, "", gapi.AgentkInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
 		w.WriteHeader(statusCode)
 	})

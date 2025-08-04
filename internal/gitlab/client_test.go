@@ -26,7 +26,7 @@ var (
 
 func TestRequestOptions(t *testing.T) {
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
-	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/ok", func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertRequestMethod(t, r, "CUSTOM_METHOD")
 		testhelpers.AssertRequestAccept(t, r, "Bla")
 		testhelpers.AssertAgentToken(t, r, testhelpers.AgentToken)
@@ -132,10 +132,9 @@ func TestDoWithPath(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.backendPath+"-"+test.requestPath, func(t *testing.T) {
-			c := mock_gitlab.SetupClient(t, "/", func(w http.ResponseWriter, r *http.Request) {
+			c := mock_gitlab.SetupClient(t, test.backendPath, "/", func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, test.expectedPath, r.URL.Path)
 			})
-			c.Backend.Path = test.backendPath
 
 			opts := []gitlab.DoOption{
 				gitlab.WithResponseHandler(gitlab.ResponseHandlerStruct{
@@ -160,10 +159,9 @@ func TestDoWithPath(t *testing.T) {
 }
 
 func TestDoWithSlashAndSlashBackendPath(t *testing.T) {
-	c := mock_gitlab.SetupClient(t, "/", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "/ok/", "/", func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/ok/", r.URL.Path)
 	})
-	c.Backend.Path = "/ok/"
 
 	err := c.Do(context.Background(),
 		gitlab.WithPath("/"),
@@ -214,7 +212,7 @@ func TestProtoJSONResponseHandler_Errors(t *testing.T) {
 	}
 	for statusCode, f := range tests {
 		t.Run(strconv.Itoa(statusCode), func(t *testing.T) {
-			c := mock_gitlab.SetupClient(t, "/bla", func(w http.ResponseWriter, r *http.Request) {
+			c := mock_gitlab.SetupClient(t, "", "/bla", func(w http.ResponseWriter, r *http.Request) {
 				testhelpers.AssertGetJSONRequest(t, r)
 				w.WriteHeader(statusCode)
 			})
@@ -237,7 +235,7 @@ func TestProtoJSONResponseHandler_HappyPath(t *testing.T) {
 		Slug: "123",
 		Tier: "sdsdf",
 	}
-	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/ok", func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequest(t, r)
 		testhelpers.RespondWithJSON(t, w, response)
 	})
@@ -256,7 +254,7 @@ func TestProtoJSONResponseHandler_Cancellation(t *testing.T) {
 	ctxClient, cancelClient := context.WithCancel(context.Background())
 	defer cancelClient()
 	cancelServer := make(chan struct{})
-	c := mock_gitlab.SetupClient(t, "/cancel", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/cancel", func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequest(t, r)
 		cancelClient() // unblock client
 		<-cancelServer // wait for client to get the error and unblock server
@@ -281,7 +279,7 @@ func TestNoContentResponseHandler_Errors(t *testing.T) {
 	}
 	for statusCode, f := range tests {
 		t.Run(strconv.Itoa(statusCode), func(t *testing.T) {
-			c := mock_gitlab.SetupClient(t, "/bla", func(w http.ResponseWriter, r *http.Request) {
+			c := mock_gitlab.SetupClient(t, "", "/bla", func(w http.ResponseWriter, r *http.Request) {
 				assertNoContentRequest(t, r)
 				w.WriteHeader(statusCode)
 			})
@@ -298,7 +296,7 @@ func TestNoContentResponseHandler_Errors(t *testing.T) {
 }
 
 func TestNoContentResponseHandler_Unauthorized(t *testing.T) {
-	c := mock_gitlab.SetupClient(t, "/unauthorized", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/unauthorized", func(w http.ResponseWriter, r *http.Request) {
 		assertNoContentRequest(t, r)
 		w.WriteHeader(http.StatusUnauthorized)
 	})
@@ -313,7 +311,7 @@ func TestNoContentResponseHandler_Unauthorized(t *testing.T) {
 }
 
 func TestNoContentResponseHandler_HappyPath(t *testing.T) {
-	c := mock_gitlab.SetupClient(t, "/ok", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/ok", func(w http.ResponseWriter, r *http.Request) {
 		assertNoContentRequest(t, r)
 		testhelpers.RespondWithJSON(t, w, 42)
 	})
@@ -329,7 +327,7 @@ func TestNoContentResponseHandler_Cancellation(t *testing.T) {
 	ctxClient, cancelClient := context.WithCancel(context.Background())
 	defer cancelClient()
 	cancelServer := make(chan struct{})
-	c := mock_gitlab.SetupClient(t, "/cancel", func(w http.ResponseWriter, r *http.Request) {
+	c := mock_gitlab.SetupClient(t, "", "/cancel", func(w http.ResponseWriter, r *http.Request) {
 		assertNoContentRequest(t, r)
 		cancelClient() // unblock client
 		<-cancelServer // wait for client to get the error and unblock server

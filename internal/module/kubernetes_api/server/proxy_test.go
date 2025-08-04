@@ -1523,7 +1523,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		makeRequest: func(ctx context.Context, agentKey api.AgentKey) (grpctool.HTTPRequestClient, error) {
 			return mrClient, nil
 		},
-		gitLabClient:      mock_gitlab.SetupClient(t, "/", handler),
+		gitLabClient:      mock_gitlab.SetupClient(t, "", "/", handler),
 		allowedOriginURLs: []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
