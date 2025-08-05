@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"net"
-	"os"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
@@ -252,8 +251,4 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
 		return redisKeyPrefix + ":auth_proxy_user_errs:" + tokenHashStr
 	}
-}
-
-func isFeatureFlagEnabled(ffName string) bool {
-	return os.Getenv(ffName) == "true"
 }
