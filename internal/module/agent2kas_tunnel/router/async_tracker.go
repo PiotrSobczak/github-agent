@@ -26,7 +26,7 @@ const (
 	queueSize                              = 4 * 1024
 	maxBatchSize                           = 128
 	asyncTaskSubmissionDurationMetricName  = "registry_async_submission_duration"
-	asyncTaskSubmissionCounterMetricName   = "registry_async_submission_total"
+	asyncTaskSubmissionCounterMetricName   = "registry_async_submission"
 	asyncTaskSubmissionBatchSizeMetricName = "registry_async_submission_batch_size"
 )
 

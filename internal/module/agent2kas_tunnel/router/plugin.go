@@ -46,8 +46,8 @@ const (
 	routingAgentTypeMetadataKey = routingHopPrefix + "routing-agent-type"
 
 	routingDurationMetricName                = "tunnel_routing_duration"
-	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently_total"
-	routingTunnelTimeoutNotConnectedRecently = "tunnel_routing_timeout_not_connected_recently_total"
+	routingTunnelTimeoutConnectedRecently    = "tunnel_routing_timeout_connected_recently"
+	routingTunnelTimeoutNotConnectedRecently = "tunnel_routing_timeout_not_connected_recently"
 
 	routingStatusAttributeName attribute.Key = "status"
 )

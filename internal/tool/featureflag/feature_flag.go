@@ -22,7 +22,7 @@ import (
 var ffNameRegexp = regexp.MustCompile(`^[a-z][a-z0-9_]*[a-z0-9]$`)
 
 const (
-	checksCounterName = "kas_feature_flag_checks_total"
+	checksCounterName = "kas_feature_flag_checks"
 )
 
 type FeatureFlag struct {
