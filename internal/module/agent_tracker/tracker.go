@@ -70,9 +70,8 @@ type RedisTracker struct {
 	gcPeriod  time.Duration
 
 	agentkConnectionsByID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> agentk info
-	connectedAgents       redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 	agentwConnectionsByID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> agentw info
-
+	connectedAgents       redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 	// agentVersions keeps track of the list of agent versions that have active agents.
 	agentVersions redistool.ExpiringHash[int64, string] // hash name -> agentVersions -> ""
 	// connectionsByAgentVersion stores connections data for each agent versions.
@@ -82,6 +81,10 @@ type RedisTracker struct {
 func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.Validator, client rueidis.Client,
 	agentKeyPrefix string, ttl, gcPeriod time.Duration, m otelmetric.Meter) (*RedisTracker, error) {
 	agentkConnectionsByID, err := redistool.NewRedisExpiringHash(agentkConnectionsByIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
+	if err != nil {
+		return nil, err
+	}
+	agentwConnectionsByID, err := redistool.NewRedisExpiringHash(agentwConnectionsByIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
 	if err != nil {
 		return nil, err
 	}
@@ -97,10 +100,6 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.
 	if err != nil {
 		return nil, err
 	}
-	agentwConnectionsByID, err := redistool.NewRedisExpiringHash(agentwConnectionsByIDHashName, client, connectionsByAgentIDHashKey(agentKeyPrefix), int64ToStr, ttl, m, true)
-	if err != nil {
-		return nil, err
-	}
 
 	return &RedisTracker{
 		log:                       log,
@@ -109,10 +108,10 @@ func NewRedisTracker(log *slog.Logger, errRep errz.ErrReporter, v protovalidate.
 		ttl:                       ttl,
 		gcPeriod:                  gcPeriod,
 		agentkConnectionsByID:     agentkConnectionsByID,
+		agentwConnectionsByID:     agentwConnectionsByID,
 		connectedAgents:           connectedAgents,
 		agentVersions:             agentVersions,
 		connectionsByAgentVersion: connectionsByAgentVersion,
-		agentwConnectionsByID:     agentwConnectionsByID,
 	}, nil
 }
 
@@ -287,16 +286,16 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 			gc:       t.agentkConnectionsByID.GC(),
 		},
 		{
+			hashName: agentwConnectionsByIDHashName,
+			gc:       t.agentwConnectionsByID.GC(),
+		},
+		{
 			hashName: connectedAgentsHashName,
 			gc:       t.connectedAgents.GC(),
 		},
 		{
 			hashName: agentVersionsHashName,
 			gc:       t.agentVersions.GC(), // First GC agentVersions
-		},
-		{
-			hashName: agentwConnectionsByIDHashName,
-			gc:       t.agentwConnectionsByID.GC(),
 		},
 		{
 			hashName: connectionsByAgentVersionHashName,
