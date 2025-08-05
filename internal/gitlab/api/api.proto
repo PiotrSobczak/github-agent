@@ -76,7 +76,7 @@ message GetRepositoryInfoResponse {
   string default_branch = 4 [json_name = "default_branch", (buf.validate.field).string.min_bytes = 1];
 }
 
-message AllowedAgentsForJob {
+message AllowedAgentsForJobAPIResponse {
   repeated AllowedAgent allowed_agents = 1 [json_name = "allowed_agents"];
   Job job = 2 [json_name = "job", (buf.validate.field).required = true];
   Pipeline pipeline = 3 [json_name = "pipeline", (buf.validate.field).required = true];

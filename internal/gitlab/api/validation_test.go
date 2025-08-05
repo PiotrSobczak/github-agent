@@ -79,7 +79,7 @@ func TestValidation_Valid(t *testing.T) {
 		},
 		{
 			Name: "minimal AllowedAgentsForJob",
-			Valid: &AllowedAgentsForJob{
+			Valid: &AllowedAgentsForJobAPIResponse{
 				Job:      &Job{},
 				Pipeline: &Pipeline{},
 				Project:  &Project{},
@@ -108,7 +108,7 @@ func TestValidation_Invalid(t *testing.T) {
 		},
 		{
 			ErrString: "validation error:\n - job: value is required [required]\n - pipeline: value is required [required]\n - project: value is required [required]\n - user: value is required [required]",
-			Invalid:   &AllowedAgentsForJob{},
+			Invalid:   &AllowedAgentsForJobAPIResponse{},
 		},
 	}
 	testhelpers.AssertInvalid(t, tests)

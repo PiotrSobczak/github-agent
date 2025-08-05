@@ -1452,7 +1452,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJob{
+		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJobAPIResponse{
 			AllowedAgents: []*gapi.AllowedAgent{
 				{
 					Id: testhelpers.AgentkKey1.ID,
@@ -1525,7 +1525,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 		},
 		gitLabClient:      mock_gitlab.SetupClient(t, "", "/", handler),
 		allowedOriginURLs: []string{"kas.gitlab.example.com"},
-		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
+		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJobAPIResponse](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
 		authorizeProxyUserCache: cache.NewWithError[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse](0, 0, proxyErrCache, tracer,
 			func(err error) bool { return false }),

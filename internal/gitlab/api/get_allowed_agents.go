@@ -10,8 +10,8 @@ const (
 	AllowedAgentsAPIPath = "/api/v4/job/allowed_agents"
 )
 
-func GetAllowedAgentsForJob(ctx context.Context, client gitlab.ClientInterface, jobToken string, opts ...gitlab.DoOption) (*AllowedAgentsForJob, error) {
-	aa := &AllowedAgentsForJob{}
+func GetAllowedAgentsForJob(ctx context.Context, client gitlab.ClientInterface, jobToken string, opts ...gitlab.DoOption) (*AllowedAgentsForJobAPIResponse, error) {
+	aa := &AllowedAgentsForJobAPIResponse{}
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithPath(AllowedAgentsAPIPath),

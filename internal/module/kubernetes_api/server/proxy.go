@@ -171,7 +171,7 @@ type kubernetesAPIProxy struct {
 	watchGraph                 func(ctx context.Context, agentKey api.AgentKey, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 	gitLabClient               gitlab.ClientInterface
 	allowedOriginURLs          []string
-	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
+	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJobAPIResponse]
 	authorizeProxyUserCache    *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
 	utRequestCounter           usage_metrics.Counter
 	utCIAccessRequestCounter   usage_metrics.Counter
@@ -196,12 +196,12 @@ type kubernetesAPIProxy struct {
 	serverVersion              version.Version
 	serverVia                  string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
-	urlPathPrefix             string
-	listenerGracePeriod       time.Duration
-	shutdownGracePeriod       time.Duration
-	gitlabReleasesList        []string
-	httpServerTracing         bool
-	webSocketToken            *webSocketToken
+	urlPathPrefix       string
+	listenerGracePeriod time.Duration
+	shutdownGracePeriod time.Duration
+	gitlabReleasesList  []string
+	httpServerTracing   bool
+	webSocketToken      *webSocketToken
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -583,8 +583,8 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 	return log, agentKey, userID, impConfig, creds, nil
 }
 
-func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
-	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJob, error) {
+func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, jobToken string) (*gapi.AllowedAgentsForJobAPIResponse, *grpctool.ErrResp) {
+	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJobAPIResponse, error) {
 		return gapi.GetAllowedAgentsForJob(ctx, p.gitLabClient, jobToken)
 	})
 	if err != nil {
@@ -823,7 +823,7 @@ func formatStatusMessage(ctx context.Context, msg string, err error) string {
 	return b.String()
 }
 
-func findAllowedAgent(agentKey api.AgentKey, agentsForJob *gapi.AllowedAgentsForJob) *gapi.AllowedAgent {
+func findAllowedAgent(agentKey api.AgentKey, agentsForJob *gapi.AllowedAgentsForJobAPIResponse) *gapi.AllowedAgent {
 	for _, aa := range agentsForJob.AllowedAgents {
 		if aa.Id == agentKey.ID {
 			return aa
@@ -1023,7 +1023,7 @@ func getAgentKeyAndTokenFromHeader(header string) (api.AgentKey, string /* token
 	return api.AgentKey{ID: agentID, Type: agentType}, tokenType, token, nil
 }
 
-func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) (*kubernetes_api.ImpersonationConfig, error) {
+func constructJobImpersonationConfig(allowedForJob *gapi.AllowedAgentsForJobAPIResponse, aa *gapi.AllowedAgent) (*kubernetes_api.ImpersonationConfig, error) {
 	as := aa.GetConfiguration().GetAccessAs().GetAs() // all these fields are optional, so handle nils.
 	switch imp := as.(type) {
 	case nil, *agentcfg.CiAccessAsCF_Agent: // nil means default value, which is Agent.
@@ -1075,7 +1075,7 @@ func impImpersonationExtra(in []*agentcfg.ExtraKeyValCF) []*kubernetes_api.Extra
 	return out
 }
 
-func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
+func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJobAPIResponse) []string {
 	// 1. gitlab:ci_job to identify all requests coming from CI jobs.
 	groups := make([]string, 0, 3+len(allowedForJob.Project.Groups))
 	groups = append(groups, "gitlab:ci_job")
@@ -1100,7 +1100,7 @@ func impCIJobGroups(allowedForJob *gapi.AllowedAgentsForJob) []string {
 	return groups
 }
 
-func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJob, aa *gapi.AllowedAgent) []*kubernetes_api.ExtraKeyVal {
+func impCIJobExtra(allowedForJob *gapi.AllowedAgentsForJobAPIResponse, aa *gapi.AllowedAgent) []*kubernetes_api.ExtraKeyVal {
 	extra := []*kubernetes_api.ExtraKeyVal{
 		{
 			Key: api.AgentIDKey,

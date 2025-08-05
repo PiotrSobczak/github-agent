@@ -158,7 +158,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			},
 			gitLabClient:      config.GitLabClient,
 			allowedOriginURLs: allowedOriginURLs,
-			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](
+			allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJobAPIResponse](
 				allowedAgentCacheTTL,
 				allowedAgentCacheErrorTTL,
 				&redistool.ErrCacher[string]{

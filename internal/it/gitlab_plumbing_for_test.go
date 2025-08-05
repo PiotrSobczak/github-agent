@@ -55,7 +55,7 @@ func (s *integrationSuite) setupGitLabMocks(gitalySrv *gitalyHolder, emptyRecept
 	s.gitLabM.EXPECT().
 		GetAllowedAgents(gomock.Any(), gomock.Any()).
 		Do(func(w http.ResponseWriter, r *http.Request) {
-			testhelpers.RespondWithJSON(s.T(), w, &gapi.AllowedAgentsForJob{
+			testhelpers.RespondWithJSON(s.T(), w, &gapi.AllowedAgentsForJobAPIResponse{
 				AllowedAgents: []*gapi.AllowedAgent{
 					{
 						Id: testhelpers.AgentkKey1.ID,
