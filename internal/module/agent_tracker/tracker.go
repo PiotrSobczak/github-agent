@@ -333,6 +333,10 @@ func (t *RedisTracker) getAgentVersions(ctx context.Context) []string {
 	var agentVersions []string //nolint:prealloc
 	for se, err := range t.agentVersions.Scan(ctx, agentVersionKey) {
 		if err != nil {
+			if errz.ContextDone(err) {
+				t.log.Debug("getAgentVersions() interrupted", logz.Error(err))
+				return nil
+			}
 			t.errRep.HandleProcessingError(ctx, t.log, "getAgentVersions: failed to scan redis hash", err)
 			continue
 		}
