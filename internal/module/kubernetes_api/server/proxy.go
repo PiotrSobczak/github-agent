@@ -202,7 +202,6 @@ type kubernetesAPIProxy struct {
 	gitlabReleasesList        []string
 	httpServerTracing         bool
 	webSocketToken            *webSocketToken
-	logResponseHeadersEnabled bool
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -694,12 +693,6 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	inbound.Del(httpz.XAccelRedirectHeader)
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
-
-	if p.logResponseHeadersEnabled {
-		attrs := logz.ResponseHeaders(inbound)
-		attrs = append(attrs, logz.IsResponseHeaders())
-		p.log.Info("Merged proxied response headers", attrs...)
-	}
 }
 
 func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound http.Header) {

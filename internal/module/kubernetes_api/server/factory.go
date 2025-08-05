@@ -140,7 +140,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	logResponseHeadersEnabled := isFeatureFlagEnabled(kubernetes_api.LogResponseHeadersFeatureFlagEnvVarName)
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -221,7 +220,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			gitlabReleasesList:         config.GitLabReleasesList,
 			httpServerTracing:          config.HTTPServerTracing,
 			webSocketToken:             wst,
-			logResponseHeadersEnabled:  logResponseHeadersEnabled,
 		},
 		listener: listener,
 	}
