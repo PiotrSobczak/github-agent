@@ -278,35 +278,35 @@ func (t *RedisTracker) CountAgentsByAgentVersions(ctx context.Context) (map[stri
 func (t *RedisTracker) runGC(ctx context.Context) int {
 	type gcFunc struct {
 		hashName string
-		gc       func(context.Context) (int, error)
+		gc       func() func(context.Context) (int, error)
 	}
 	gcFuncs := []gcFunc{ // slice ensures deterministic iteration order
 		{
 			hashName: agentkConnectionsByIDHashName,
-			gc:       t.agentkConnectionsByID.GC(),
+			gc:       t.agentkConnectionsByID.GC,
 		},
 		{
 			hashName: agentwConnectionsByIDHashName,
-			gc:       t.agentwConnectionsByID.GC(),
+			gc:       t.agentwConnectionsByID.GC,
 		},
 		{
 			hashName: connectedAgentsHashName,
-			gc:       t.connectedAgents.GC(),
+			gc:       t.connectedAgents.GC,
 		},
 		{
 			hashName: agentVersionsHashName,
-			gc:       t.agentVersions.GC(), // First GC agentVersions
+			gc:       t.agentVersions.GC, // First GC agentVersions
 		},
 		{
 			hashName: connectionsByAgentVersionHashName,
-			gc:       t.gcConnectionsByAgentVersion, // Then GC hashes based on what is in agentVersions
+			gc:       func() func(context.Context) (int, error) { return t.gcConnectionsByAgentVersion }, // Then GC hashes based on what is in agentVersions
 		},
 	}
 	keysDeleted := 0
 	// No rush so run GC sequentially to not stress RAM/CPU/Redis/network.
 	// We have more important work to do that we shouldn't impact.
 	for _, gf := range gcFuncs {
-		deleted, err := gf.gc(ctx)
+		deleted, err := gf.gc()(ctx)
 		keysDeleted += deleted
 		if err != nil {
 			if errz.ContextDone(err) {
