@@ -26,6 +26,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type AuthorizeUserWorkspaceAccessStatus int32
+
+const (
+	AuthorizeUserWorkspaceAccessStatus_INVALID_HOST        AuthorizeUserWorkspaceAccessStatus = 0
+	AuthorizeUserWorkspaceAccessStatus_NOT_AUTHORIZED      AuthorizeUserWorkspaceAccessStatus = 1
+	AuthorizeUserWorkspaceAccessStatus_AUTHORIZED          AuthorizeUserWorkspaceAccessStatus = 2
+	AuthorizeUserWorkspaceAccessStatus_WORKSPACE_NOT_FOUND AuthorizeUserWorkspaceAccessStatus = 3
+	AuthorizeUserWorkspaceAccessStatus_PORT_NOT_FOUND      AuthorizeUserWorkspaceAccessStatus = 4
+)
+
+// Enum value maps for AuthorizeUserWorkspaceAccessStatus.
+var (
+	AuthorizeUserWorkspaceAccessStatus_name = map[int32]string{
+		0: "INVALID_HOST",
+		1: "NOT_AUTHORIZED",
+		2: "AUTHORIZED",
+		3: "WORKSPACE_NOT_FOUND",
+		4: "PORT_NOT_FOUND",
+	}
+	AuthorizeUserWorkspaceAccessStatus_value = map[string]int32{
+		"INVALID_HOST":        0,
+		"NOT_AUTHORIZED":      1,
+		"AUTHORIZED":          2,
+		"WORKSPACE_NOT_FOUND": 3,
+		"PORT_NOT_FOUND":      4,
+	}
+)
+
+func (x AuthorizeUserWorkspaceAccessStatus) Enum() *AuthorizeUserWorkspaceAccessStatus {
+	p := new(AuthorizeUserWorkspaceAccessStatus)
+	*p = x
+	return p
+}
+
+func (x AuthorizeUserWorkspaceAccessStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AuthorizeUserWorkspaceAccessStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_internal_gitlab_api_api_proto_enumTypes[0].Descriptor()
+}
+
+func (AuthorizeUserWorkspaceAccessStatus) Type() protoreflect.EnumType {
+	return &file_internal_gitlab_api_api_proto_enumTypes[0]
+}
+
+func (x AuthorizeUserWorkspaceAccessStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AuthorizeUserWorkspaceAccessStatus.Descriptor instead.
+func (AuthorizeUserWorkspaceAccessStatus) EnumDescriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{0}
+}
+
 type Configuration struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	DefaultNamespace string                 `protobuf:"bytes,1,opt,name=default_namespace,proto3" json:"default_namespace,omitempty"`
@@ -1670,6 +1725,110 @@ func (x *GetOpenIDConfigurationResponse) GetIdTokenSigningAlgValuesSupported() [
 	return nil
 }
 
+type AuthorizeUserWorkspaceAccessInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,json=workspace_id,proto3" json:"id,omitempty"`
+	Port          uint32                 `protobuf:"varint,2,opt,name=port,json=workspace_port,proto3" json:"port,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthorizeUserWorkspaceAccessInfo) Reset() {
+	*x = AuthorizeUserWorkspaceAccessInfo{}
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthorizeUserWorkspaceAccessInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthorizeUserWorkspaceAccessInfo) ProtoMessage() {}
+
+func (x *AuthorizeUserWorkspaceAccessInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthorizeUserWorkspaceAccessInfo.ProtoReflect.Descriptor instead.
+func (*AuthorizeUserWorkspaceAccessInfo) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *AuthorizeUserWorkspaceAccessInfo) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *AuthorizeUserWorkspaceAccessInfo) GetPort() uint32 {
+	if x != nil {
+		return x.Port
+	}
+	return 0
+}
+
+type AuthorizeUserWorkspaceAccessResponse struct {
+	state         protoimpl.MessageState             `protogen:"open.v1"`
+	Status        AuthorizeUserWorkspaceAccessStatus `protobuf:"varint,1,opt,name=status,proto3,enum=gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessStatus" json:"status,omitempty"`
+	Info          *AuthorizeUserWorkspaceAccessInfo  `protobuf:"bytes,2,opt,name=info,proto3" json:"info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthorizeUserWorkspaceAccessResponse) Reset() {
+	*x = AuthorizeUserWorkspaceAccessResponse{}
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthorizeUserWorkspaceAccessResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthorizeUserWorkspaceAccessResponse) ProtoMessage() {}
+
+func (x *AuthorizeUserWorkspaceAccessResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_gitlab_api_api_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthorizeUserWorkspaceAccessResponse.ProtoReflect.Descriptor instead.
+func (*AuthorizeUserWorkspaceAccessResponse) Descriptor() ([]byte, []int) {
+	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *AuthorizeUserWorkspaceAccessResponse) GetStatus() AuthorizeUserWorkspaceAccessStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AuthorizeUserWorkspaceAccessStatus_INVALID_HOST
+}
+
+func (x *AuthorizeUserWorkspaceAccessResponse) GetInfo() *AuthorizeUserWorkspaceAccessInfo {
+	if x != nil {
+		return x.Info
+	}
+	return nil
+}
+
 var File_internal_gitlab_api_api_proto protoreflect.FileDescriptor
 
 const file_internal_gitlab_api_api_proto_rawDesc = "" +
@@ -1788,7 +1947,20 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"\x1ddevice_authorization_endpoint\x18\x04 \x01(\tR\x1ddevice_authorization_endpoint\x12,\n" +
 	"\x11userinfo_endpoint\x18\x05 \x01(\tR\x11userinfo_endpoint\x12\x1a\n" +
 	"\bjwks_uri\x18\x06 \x01(\tR\bjwks_uri\x12T\n" +
-	"%id_token_signing_alg_values_supported\x18\a \x03(\tR%id_token_signing_alg_values_supportedBPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/apib\x06proto3"
+	"%id_token_signing_alg_values_supported\x18\a \x03(\tR%id_token_signing_alg_values_supported\"e\n" +
+	" AuthorizeUserWorkspaceAccessInfo\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\x03R\fworkspace_id\x12'\n" +
+	"\x04port\x18\x02 \x01(\rB\t\xbaH\x06*\x04\x18\xff\xff\x03R\x0eworkspace_port\"\xd2\x01\n" +
+	"$AuthorizeUserWorkspaceAccessResponse\x12[\n" +
+	"\x06status\x18\x01 \x01(\x0e2;.gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessStatusB\x06\xbaH\x03\xc8\x01\x01R\x06status\x12M\n" +
+	"\x04info\x18\x02 \x01(\v29.gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessInfoR\x04info*\x87\x01\n" +
+	"\"AuthorizeUserWorkspaceAccessStatus\x12\x10\n" +
+	"\fINVALID_HOST\x10\x00\x12\x12\n" +
+	"\x0eNOT_AUTHORIZED\x10\x01\x12\x0e\n" +
+	"\n" +
+	"AUTHORIZED\x10\x02\x12\x17\n" +
+	"\x13WORKSPACE_NOT_FOUND\x10\x03\x12\x12\n" +
+	"\x0ePORT_NOT_FOUND\x10\x04BPZNgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/apib\x06proto3"
 
 var (
 	file_internal_gitlab_api_api_proto_rawDescOnce sync.Once
@@ -1802,73 +1974,79 @@ func file_internal_gitlab_api_api_proto_rawDescGZIP() []byte {
 	return file_internal_gitlab_api_api_proto_rawDescData
 }
 
-var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_internal_gitlab_api_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_internal_gitlab_api_api_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_internal_gitlab_api_api_proto_goTypes = []any{
-	(*Configuration)(nil),                     // 0: gitlab.agent.gitlab.api.Configuration
-	(*AllowedAgent)(nil),                      // 1: gitlab.agent.gitlab.api.AllowedAgent
-	(*ConfigProject)(nil),                     // 2: gitlab.agent.gitlab.api.ConfigProject
-	(*Pipeline)(nil),                          // 3: gitlab.agent.gitlab.api.Pipeline
-	(*Project)(nil),                           // 4: gitlab.agent.gitlab.api.Project
-	(*Group)(nil),                             // 5: gitlab.agent.gitlab.api.Group
-	(*Job)(nil),                               // 6: gitlab.agent.gitlab.api.Job
-	(*User)(nil),                              // 7: gitlab.agent.gitlab.api.User
-	(*Environment)(nil),                       // 8: gitlab.agent.gitlab.api.Environment
-	(*GetAgentkInfoResponse)(nil),             // 9: gitlab.agent.gitlab.api.GetAgentkInfoResponse
-	(*GetAgentwInfoResponse)(nil),             // 10: gitlab.agent.gitlab.api.GetAgentwInfoResponse
-	(*GetRepositoryInfoResponse)(nil),         // 11: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
-	(*AllowedAgentsForJob)(nil),               // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob
-	(*AuthorizeProxyUserAPIRequest)(nil),      // 13: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIRequest
-	(*AuthorizeProxyUserAPIResponse)(nil),     // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse
-	(*AuthorizedAgentForUser)(nil),            // 15: gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	(*AccessAsProxyAuthorization)(nil),        // 16: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
-	(*AccessAsAgentAuthorization)(nil),        // 17: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	(*AccessAsUserAuthorization)(nil),         // 18: gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	(*ProjectAccessCF)(nil),                   // 19: gitlab.agent.gitlab.api.ProjectAccessCF
-	(*GroupAccessCF)(nil),                     // 20: gitlab.agent.gitlab.api.GroupAccessCF
-	(*AgentConfigurationRequest)(nil),         // 21: gitlab.agent.gitlab.api.AgentConfigurationRequest
-	(*ReceptiveAgent)(nil),                    // 22: gitlab.agent.gitlab.api.ReceptiveAgent
-	(*ReceptiveAgentJWTAuth)(nil),             // 23: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
-	(*ReceptiveAgentMutualTLSAuth)(nil),       // 24: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
-	(*GetReceptiveAgentsResponse)(nil),        // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
-	(*GetWorkspacesServerConfigResponse)(nil), // 26: gitlab.agent.gitlab.api.GetWorkspacesServerConfigResponse
-	(*GetOpenIDConfigurationResponse)(nil),    // 27: gitlab.agent.gitlab.api.GetOpenIDConfigurationResponse
-	(*agentcfg.CiAccessAsCF)(nil),             // 28: gitlab.agent.agentcfg.CiAccessAsCF
-	(*entity.GitalyInfo)(nil),                 // 29: gitlab.agent.entity.GitalyInfo
-	(*entity.GitalyRepository)(nil),           // 30: gitlab.agent.entity.GitalyRepository
-	(*agentcfg.ConfigurationFile)(nil),        // 31: gitlab.agent.agentcfg.ConfigurationFile
+	(AuthorizeUserWorkspaceAccessStatus)(0),      // 0: gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessStatus
+	(*Configuration)(nil),                        // 1: gitlab.agent.gitlab.api.Configuration
+	(*AllowedAgent)(nil),                         // 2: gitlab.agent.gitlab.api.AllowedAgent
+	(*ConfigProject)(nil),                        // 3: gitlab.agent.gitlab.api.ConfigProject
+	(*Pipeline)(nil),                             // 4: gitlab.agent.gitlab.api.Pipeline
+	(*Project)(nil),                              // 5: gitlab.agent.gitlab.api.Project
+	(*Group)(nil),                                // 6: gitlab.agent.gitlab.api.Group
+	(*Job)(nil),                                  // 7: gitlab.agent.gitlab.api.Job
+	(*User)(nil),                                 // 8: gitlab.agent.gitlab.api.User
+	(*Environment)(nil),                          // 9: gitlab.agent.gitlab.api.Environment
+	(*GetAgentkInfoResponse)(nil),                // 10: gitlab.agent.gitlab.api.GetAgentkInfoResponse
+	(*GetAgentwInfoResponse)(nil),                // 11: gitlab.agent.gitlab.api.GetAgentwInfoResponse
+	(*GetRepositoryInfoResponse)(nil),            // 12: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
+	(*AllowedAgentsForJob)(nil),                  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob
+	(*AuthorizeProxyUserAPIRequest)(nil),         // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIRequest
+	(*AuthorizeProxyUserAPIResponse)(nil),        // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse
+	(*AuthorizedAgentForUser)(nil),               // 16: gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	(*AccessAsProxyAuthorization)(nil),           // 17: gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	(*AccessAsAgentAuthorization)(nil),           // 18: gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	(*AccessAsUserAuthorization)(nil),            // 19: gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	(*ProjectAccessCF)(nil),                      // 20: gitlab.agent.gitlab.api.ProjectAccessCF
+	(*GroupAccessCF)(nil),                        // 21: gitlab.agent.gitlab.api.GroupAccessCF
+	(*AgentConfigurationRequest)(nil),            // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest
+	(*ReceptiveAgent)(nil),                       // 23: gitlab.agent.gitlab.api.ReceptiveAgent
+	(*ReceptiveAgentJWTAuth)(nil),                // 24: gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	(*ReceptiveAgentMutualTLSAuth)(nil),          // 25: gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	(*GetReceptiveAgentsResponse)(nil),           // 26: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse
+	(*GetWorkspacesServerConfigResponse)(nil),    // 27: gitlab.agent.gitlab.api.GetWorkspacesServerConfigResponse
+	(*GetOpenIDConfigurationResponse)(nil),       // 28: gitlab.agent.gitlab.api.GetOpenIDConfigurationResponse
+	(*AuthorizeUserWorkspaceAccessInfo)(nil),     // 29: gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessInfo
+	(*AuthorizeUserWorkspaceAccessResponse)(nil), // 30: gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessResponse
+	(*agentcfg.CiAccessAsCF)(nil),                // 31: gitlab.agent.agentcfg.CiAccessAsCF
+	(*entity.GitalyInfo)(nil),                    // 32: gitlab.agent.entity.GitalyInfo
+	(*entity.GitalyRepository)(nil),              // 33: gitlab.agent.entity.GitalyRepository
+	(*agentcfg.ConfigurationFile)(nil),           // 34: gitlab.agent.agentcfg.ConfigurationFile
 }
 var file_internal_gitlab_api_api_proto_depIdxs = []int32{
-	28, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	2,  // 1: gitlab.agent.gitlab.api.AllowedAgent.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
-	0,  // 2: gitlab.agent.gitlab.api.AllowedAgent.configuration:type_name -> gitlab.agent.gitlab.api.Configuration
-	5,  // 3: gitlab.agent.gitlab.api.Project.groups:type_name -> gitlab.agent.gitlab.api.Group
-	29, // 4: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	30, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	29, // 6: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
-	30, // 7: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	1,  // 8: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
-	6,  // 9: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
-	3,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
-	4,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.project:type_name -> gitlab.agent.gitlab.api.Project
-	7,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.user:type_name -> gitlab.agent.gitlab.api.User
-	8,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob.environment:type_name -> gitlab.agent.gitlab.api.Environment
-	15, // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
-	7,  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.user:type_name -> gitlab.agent.gitlab.api.User
-	16, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
-	2,  // 17: gitlab.agent.gitlab.api.AuthorizedAgentForUser.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
-	17, // 18: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.agent:type_name -> gitlab.agent.gitlab.api.AccessAsAgentAuthorization
-	18, // 19: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
-	19, // 20: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
-	20, // 21: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
-	31, // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
-	23, // 23: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
-	24, // 24: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
-	22, // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	31, // 0: gitlab.agent.gitlab.api.Configuration.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	3,  // 1: gitlab.agent.gitlab.api.AllowedAgent.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
+	1,  // 2: gitlab.agent.gitlab.api.AllowedAgent.configuration:type_name -> gitlab.agent.gitlab.api.Configuration
+	6,  // 3: gitlab.agent.gitlab.api.Project.groups:type_name -> gitlab.agent.gitlab.api.Group
+	32, // 4: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	33, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	32, // 6: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
+	33, // 7: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
+	2,  // 8: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
+	7,  // 9: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
+	4,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
+	5,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.project:type_name -> gitlab.agent.gitlab.api.Project
+	8,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.user:type_name -> gitlab.agent.gitlab.api.User
+	9,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob.environment:type_name -> gitlab.agent.gitlab.api.Environment
+	16, // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
+	8,  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.user:type_name -> gitlab.agent.gitlab.api.User
+	17, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization
+	3,  // 17: gitlab.agent.gitlab.api.AuthorizedAgentForUser.config_project:type_name -> gitlab.agent.gitlab.api.ConfigProject
+	18, // 18: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.agent:type_name -> gitlab.agent.gitlab.api.AccessAsAgentAuthorization
+	19, // 19: gitlab.agent.gitlab.api.AccessAsProxyAuthorization.user:type_name -> gitlab.agent.gitlab.api.AccessAsUserAuthorization
+	20, // 20: gitlab.agent.gitlab.api.AccessAsUserAuthorization.projects:type_name -> gitlab.agent.gitlab.api.ProjectAccessCF
+	21, // 21: gitlab.agent.gitlab.api.AccessAsUserAuthorization.groups:type_name -> gitlab.agent.gitlab.api.GroupAccessCF
+	34, // 22: gitlab.agent.gitlab.api.AgentConfigurationRequest.agent_config:type_name -> gitlab.agent.agentcfg.ConfigurationFile
+	24, // 23: gitlab.agent.gitlab.api.ReceptiveAgent.jwt:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentJWTAuth
+	25, // 24: gitlab.agent.gitlab.api.ReceptiveAgent.mtls:type_name -> gitlab.agent.gitlab.api.ReceptiveAgentMutualTLSAuth
+	23, // 25: gitlab.agent.gitlab.api.GetReceptiveAgentsResponse.agents:type_name -> gitlab.agent.gitlab.api.ReceptiveAgent
+	0,  // 26: gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessResponse.status:type_name -> gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessStatus
+	29, // 27: gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessResponse.info:type_name -> gitlab.agent.gitlab.api.AuthorizeUserWorkspaceAccessInfo
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_internal_gitlab_api_api_proto_init() }
@@ -1889,13 +2067,14 @@ func file_internal_gitlab_api_api_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_gitlab_api_api_proto_rawDesc), len(file_internal_gitlab_api_api_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   28,
+			NumEnums:      1,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_internal_gitlab_api_api_proto_goTypes,
 		DependencyIndexes: file_internal_gitlab_api_api_proto_depIdxs,
+		EnumInfos:         file_internal_gitlab_api_api_proto_enumTypes,
 		MessageInfos:      file_internal_gitlab_api_api_proto_msgTypes,
 	}.Build()
 	File_internal_gitlab_api_api_proto = out.File
