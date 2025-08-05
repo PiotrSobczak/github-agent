@@ -30,4 +30,5 @@ message WebSocketTokenClaims {
   string endpoint = 7 [json_name = "endpoint", (buf.validate.field).string.min_bytes = 1];
   int64 agent_id = 8 [json_name = "agent_id", (buf.validate.field).int64.gt = 0];
   kubernetes_api.ImpersonationConfig impersonation_config = 9 [json_name = "impersonation_config"];
+  map<string, bool> feature_flags = 10 [json_name = "feature_flags"];
 }

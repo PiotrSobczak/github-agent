@@ -15,7 +15,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 )
 
-func SetupClient(t *testing.T, backendPath string, pattern string, handler func(http.ResponseWriter, *http.Request)) *gitlab.Client {
+func SetupClient(t *testing.T, backendPath string, pattern string, handler func(http.ResponseWriter, *http.Request), opts ...gitlab.ClientOption) *gitlab.Client {
 	propagator := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
 
 	r := http.NewServeMux()
@@ -31,12 +31,14 @@ func SetupClient(t *testing.T, backendPath string, pattern string, handler func(
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 
-	return gitlab.NewClient(u, []byte(testhelpers.AuthSecretKey),
+	options := []gitlab.ClientOption{
 		gitlab.WithUserAgent(testhelpers.KASUserAgent),
 		gitlab.WithTextMapPropagator(propagator),
 		gitlab.WithRetryConfig(gitlab.RetryConfig{
 			CheckRetry: retryablehttp.DefaultRetryPolicy,
 		}), // disable retries
 		gitlab.WithValidator(v),
-	)
+	}
+	options = append(options, opts...)
+	return gitlab.NewClient(u, []byte(testhelpers.AuthSecretKey), options...)
 }

@@ -35,6 +35,7 @@ type WebSocketTokenClaims struct {
 	Endpoint                 string                              `protobuf:"bytes,7,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	AgentId                  int64                               `protobuf:"varint,8,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
 	ImpersonationConfig      *kubernetes_api.ImpersonationConfig `protobuf:"bytes,9,opt,name=impersonation_config,proto3" json:"impersonation_config,omitempty"`
+	FeatureFlags             map[string]bool                     `protobuf:"bytes,10,rep,name=feature_flags,proto3" json:"feature_flags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -132,11 +133,18 @@ func (x *WebSocketTokenClaims) GetImpersonationConfig() *kubernetes_api.Imperson
 	return nil
 }
 
+func (x *WebSocketTokenClaims) GetFeatureFlags() map[string]bool {
+	if x != nil {
+		return x.FeatureFlags
+	}
+	return nil
+}
+
 var File_internal_module_kubernetes_api_server_server_proto protoreflect.FileDescriptor
 
 const file_internal_module_kubernetes_api_server_server_proto_rawDesc = "" +
 	"\n" +
-	"2internal/module/kubernetes_api/server/server.proto\x12\"gitlab.agent.kubernetes_api.server\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"\xb8\x03\n" +
+	"2internal/module/kubernetes_api/server/server.proto\x12\"gitlab.agent.kubernetes_api.server\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"\xeb\x04\n" +
 	"\x14WebSocketTokenClaims\x12$\n" +
 	"\x17registered_claim_issuer\x18\x01 \x01(\tR\x03iss\x12%\n" +
 	"\x18registered_claim_subject\x18\x02 \x01(\tR\x03sub\x12&\n" +
@@ -146,7 +154,12 @@ const file_internal_module_kubernetes_api_server_server_proto_rawDesc = "" +
 	"\x1aregistered_claim_issued_at\x18\x06 \x01(\x03R\x03iat\x12#\n" +
 	"\bendpoint\x18\a \x01(\tB\a\xbaH\x04r\x02 \x01R\bendpoint\x12#\n" +
 	"\bagent_id\x18\b \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bagent_id\x12d\n" +
-	"\x14impersonation_config\x18\t \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\x14impersonation_configBbZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/serverb\x06proto3"
+	"\x14impersonation_config\x18\t \x01(\v20.gitlab.agent.kubernetes_api.ImpersonationConfigR\x14impersonation_config\x12p\n" +
+	"\rfeature_flags\x18\n" +
+	" \x03(\v2J.gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.FeatureFlagsEntryR\rfeature_flags\x1a?\n" +
+	"\x11FeatureFlagsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01BbZ`gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/serverb\x06proto3"
 
 var (
 	file_internal_module_kubernetes_api_server_server_proto_rawDescOnce sync.Once
@@ -160,18 +173,20 @@ func file_internal_module_kubernetes_api_server_server_proto_rawDescGZIP() []byt
 	return file_internal_module_kubernetes_api_server_server_proto_rawDescData
 }
 
-var file_internal_module_kubernetes_api_server_server_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_internal_module_kubernetes_api_server_server_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_internal_module_kubernetes_api_server_server_proto_goTypes = []any{
-	(*WebSocketTokenClaims)(nil),               // 0: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims
-	(*kubernetes_api.ImpersonationConfig)(nil), // 1: gitlab.agent.kubernetes_api.ImpersonationConfig
+	(*WebSocketTokenClaims)(nil), // 0: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims
+	nil,                          // 1: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.FeatureFlagsEntry
+	(*kubernetes_api.ImpersonationConfig)(nil), // 2: gitlab.agent.kubernetes_api.ImpersonationConfig
 }
 var file_internal_module_kubernetes_api_server_server_proto_depIdxs = []int32{
-	1, // 0: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.impersonation_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.impersonation_config:type_name -> gitlab.agent.kubernetes_api.ImpersonationConfig
+	1, // 1: gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.feature_flags:type_name -> gitlab.agent.kubernetes_api.server.WebSocketTokenClaims.FeatureFlagsEntry
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_internal_module_kubernetes_api_server_server_proto_init() }
@@ -185,7 +200,7 @@ func file_internal_module_kubernetes_api_server_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_module_kubernetes_api_server_server_proto_rawDesc), len(file_internal_module_kubernetes_api_server_server_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

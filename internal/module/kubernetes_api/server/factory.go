@@ -53,6 +53,7 @@ const (
 
 type Factory struct {
 	WebSocketTokenJWTSecretFile string
+	FFCheckCounter              otelmetric.Int64Counter
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -113,6 +114,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		validator:        config.Validator,
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        webSocketTokenJWTSecret,
+		ffCheckCounter:   f.FFCheckCounter,
 	}
 
 	requestsTotalCounter, err := config.Meter.Int64Counter(

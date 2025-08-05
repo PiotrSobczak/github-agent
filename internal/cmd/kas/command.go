@@ -459,6 +459,7 @@ func (o *options) run(ctx context.Context) (retErr error) {
 				// Hence, must stop before those two.
 				&kubernetes_api_server.Factory{
 					WebSocketTokenJWTSecretFile: o.configuration.Agent.KubernetesApi.WebsocketTokenSecretFile,
+					FFCheckCounter:              ffCheckCounter,
 				},
 			},
 		},
