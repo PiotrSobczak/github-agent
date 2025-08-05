@@ -28,7 +28,7 @@ type AuthorizeProxyUserResponse struct {
 
 func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agentKey api.AgentKey, accessType AccessType, accessKey, csrfToken string, opts ...gitlab.DoOption) (*AuthorizeProxyUserResponse, error) {
 	auth := &AuthorizeProxyUserAPIResponse{}
-	var s featureflag.Set
+	var ffs featureflag.Set
 	err := client.Do(ctx,
 		joinOpts(opts,
 			gitlab.WithMethod(http.MethodPost),
@@ -41,7 +41,7 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 				CsrfToken:  csrfToken,
 			}),
 			gitlab.WithResponseHandler(gitlab.ProtoJSONResponseHandlerWithStructuredErrReason(auth)),
-			gitlab.WithFeatureFlags(&s),
+			gitlab.WithFeatureFlags(&ffs),
 		)...,
 	)
 	if err != nil {
@@ -49,6 +49,6 @@ func AuthorizeProxyUser(ctx context.Context, client gitlab.ClientInterface, agen
 	}
 	return &AuthorizeProxyUserResponse{
 		Response:     auth,
-		FeatureFlags: s,
+		FeatureFlags: ffs,
 	}, nil
 }

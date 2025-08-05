@@ -171,7 +171,7 @@ type kubernetesAPIProxy struct {
 	watchGraph                 func(ctx context.Context, agentKey api.AgentKey, in *rpc.WatchGraphRequest) (grpc.ServerStreamingClient[rpc.WatchGraphResponse], error)
 	gitLabClient               gitlab.ClientInterface
 	allowedOriginURLs          []string
-	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJobAPIResponse]
+	allowedAgentsCache         *cache.CacheWithErr[string, *gapi.AllowedAgentsForJob]
 	authorizeProxyUserCache    *cache.CacheWithErr[proxyUserCacheKey, *gapi.AuthorizeProxyUserResponse]
 	utRequestCounter           usage_metrics.Counter
 	utCIAccessRequestCounter   usage_metrics.Counter
@@ -499,9 +499,9 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 		if eResp != nil {
 			return log, agentKey, 0, nil, creds, eResp
 		}
-		userID = allowedForJob.User.Id
+		userID = allowedForJob.Response.User.Id
 
-		aa := findAllowedAgent(agentKey, allowedForJob)
+		aa := findAllowedAgent(agentKey, allowedForJob.Response)
 		if aa == nil {
 			msg := "Forbidden: agentKey is not allowed"
 			log.Debug(msg)
@@ -511,7 +511,7 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 			}
 		}
 
-		impConfig, err = constructJobImpersonationConfig(allowedForJob, aa)
+		impConfig, err = constructJobImpersonationConfig(allowedForJob.Response, aa)
 		if err != nil {
 			msg := "Failed to construct impersonation config"
 			p.api.HandleProcessingError(ctx, log, msg, err, fieldz.AgentKey(agentKey))
@@ -583,8 +583,8 @@ func (p *kubernetesAPIProxy) authenticateAndImpersonateRequest(ctx context.Conte
 	return log, agentKey, userID, impConfig, creds, nil
 }
 
-func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, jobToken string) (*gapi.AllowedAgentsForJobAPIResponse, *grpctool.ErrResp) {
-	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJobAPIResponse, error) {
+func (p *kubernetesAPIProxy) getAllowedAgentsForJob(ctx context.Context, log *slog.Logger, agentKey api.AgentKey, jobToken string) (*gapi.AllowedAgentsForJob, *grpctool.ErrResp) {
+	allowedForJob, err := p.allowedAgentsCache.GetItem(ctx, jobToken, func() (*gapi.AllowedAgentsForJob, error) {
 		return gapi.GetAllowedAgentsForJob(ctx, p.gitLabClient, jobToken)
 	})
 	if err != nil {
