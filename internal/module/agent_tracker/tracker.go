@@ -6,7 +6,6 @@ import (
 	"iter"
 	"log/slog"
 	"strconv"
-	"sync"
 	"time"
 
 	"buf.build/go/protovalidate"
@@ -70,8 +69,6 @@ type RedisTracker struct {
 	ttl       time.Duration
 	gcPeriod  time.Duration
 
-	// mu protects fields below
-	mu                    sync.Mutex
 	agentkConnectionsByID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> agentk info
 	connectedAgents       redistool.ExpiringHash[int64, int64] // hash name -> agentID -> ""
 	agentwConnectionsByID redistool.ExpiringHash[int64, int64] // agentID -> connectionId -> agentw info
@@ -284,33 +281,28 @@ func (t *RedisTracker) runGC(ctx context.Context) int {
 		hashName string
 		gc       func(context.Context) (int, error)
 	}
-	var gcFuncs []gcFunc // slice ensures deterministic iteration order
-	func() {
-		t.mu.Lock()
-		defer t.mu.Unlock()
-		gcFuncs = []gcFunc{
-			{
-				hashName: agentkConnectionsByIDHashName,
-				gc:       t.agentkConnectionsByID.GC(),
-			},
-			{
-				hashName: connectedAgentsHashName,
-				gc:       t.connectedAgents.GC(),
-			},
-			{
-				hashName: agentVersionsHashName,
-				gc:       t.agentVersions.GC(), // First GC agentVersions
-			},
-			{
-				hashName: agentwConnectionsByIDHashName,
-				gc:       t.agentwConnectionsByID.GC(),
-			},
-			{
-				hashName: connectionsByAgentVersionHashName,
-				gc:       t.gcConnectionsByAgentVersion, // Then GC hashes based on what is in agentVersions
-			},
-		}
-	}()
+	gcFuncs := []gcFunc{ // slice ensures deterministic iteration order
+		{
+			hashName: agentkConnectionsByIDHashName,
+			gc:       t.agentkConnectionsByID.GC(),
+		},
+		{
+			hashName: connectedAgentsHashName,
+			gc:       t.connectedAgents.GC(),
+		},
+		{
+			hashName: agentVersionsHashName,
+			gc:       t.agentVersions.GC(), // First GC agentVersions
+		},
+		{
+			hashName: agentwConnectionsByIDHashName,
+			gc:       t.agentwConnectionsByID.GC(),
+		},
+		{
+			hashName: connectionsByAgentVersionHashName,
+			gc:       t.gcConnectionsByAgentVersion, // Then GC hashes based on what is in agentVersions
+		},
+	}
 	keysDeleted := 0
 	// No rush so run GC sequentially to not stress RAM/CPU/Redis/network.
 	// We have more important work to do that we shouldn't impact.
