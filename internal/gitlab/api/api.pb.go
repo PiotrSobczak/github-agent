@@ -721,7 +721,7 @@ func (x *GetRepositoryInfoResponse) GetDefaultBranch() string {
 	return ""
 }
 
-type AllowedAgentsForJob struct {
+type AllowedAgentsForJobAPIResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AllowedAgents []*AllowedAgent        `protobuf:"bytes,1,rep,name=allowed_agents,proto3" json:"allowed_agents,omitempty"`
 	Job           *Job                   `protobuf:"bytes,2,opt,name=job,proto3" json:"job,omitempty"`
@@ -733,20 +733,20 @@ type AllowedAgentsForJob struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AllowedAgentsForJob) Reset() {
-	*x = AllowedAgentsForJob{}
+func (x *AllowedAgentsForJobAPIResponse) Reset() {
+	*x = AllowedAgentsForJobAPIResponse{}
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AllowedAgentsForJob) String() string {
+func (x *AllowedAgentsForJobAPIResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AllowedAgentsForJob) ProtoMessage() {}
+func (*AllowedAgentsForJobAPIResponse) ProtoMessage() {}
 
-func (x *AllowedAgentsForJob) ProtoReflect() protoreflect.Message {
+func (x *AllowedAgentsForJobAPIResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_internal_gitlab_api_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -758,47 +758,47 @@ func (x *AllowedAgentsForJob) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AllowedAgentsForJob.ProtoReflect.Descriptor instead.
-func (*AllowedAgentsForJob) Descriptor() ([]byte, []int) {
+// Deprecated: Use AllowedAgentsForJobAPIResponse.ProtoReflect.Descriptor instead.
+func (*AllowedAgentsForJobAPIResponse) Descriptor() ([]byte, []int) {
 	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{12}
 }
 
-func (x *AllowedAgentsForJob) GetAllowedAgents() []*AllowedAgent {
+func (x *AllowedAgentsForJobAPIResponse) GetAllowedAgents() []*AllowedAgent {
 	if x != nil {
 		return x.AllowedAgents
 	}
 	return nil
 }
 
-func (x *AllowedAgentsForJob) GetJob() *Job {
+func (x *AllowedAgentsForJobAPIResponse) GetJob() *Job {
 	if x != nil {
 		return x.Job
 	}
 	return nil
 }
 
-func (x *AllowedAgentsForJob) GetPipeline() *Pipeline {
+func (x *AllowedAgentsForJobAPIResponse) GetPipeline() *Pipeline {
 	if x != nil {
 		return x.Pipeline
 	}
 	return nil
 }
 
-func (x *AllowedAgentsForJob) GetProject() *Project {
+func (x *AllowedAgentsForJobAPIResponse) GetProject() *Project {
 	if x != nil {
 		return x.Project
 	}
 	return nil
 }
 
-func (x *AllowedAgentsForJob) GetUser() *User {
+func (x *AllowedAgentsForJobAPIResponse) GetUser() *User {
 	if x != nil {
 		return x.User
 	}
 	return nil
 }
 
-func (x *AllowedAgentsForJob) GetEnvironment() *Environment {
+func (x *AllowedAgentsForJobAPIResponse) GetEnvironment() *Environment {
 	if x != nil {
 		return x.Environment
 	}
@@ -1877,8 +1877,8 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"project_id\x12I\n" +
 	"\vgitaly_info\x18\x02 \x01(\v2\x1f.gitlab.agent.entity.GitalyInfoB\x06\xbaH\x03\xc8\x01\x01R\vgitaly_info\x12[\n" +
 	"\x11gitaly_repository\x18\x03 \x01(\v2%.gitlab.agent.entity.GitalyRepositoryB\x06\xbaH\x03\xc8\x01\x01R\x11gitaly_repository\x12/\n" +
-	"\x0edefault_branch\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"\xaa\x03\n" +
-	"\x13AllowedAgentsForJob\x12M\n" +
+	"\x0edefault_branch\x18\x04 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"\xb5\x03\n" +
+	"\x1eAllowedAgentsForJobAPIResponse\x12M\n" +
 	"\x0eallowed_agents\x18\x01 \x03(\v2%.gitlab.agent.gitlab.api.AllowedAgentR\x0eallowed_agents\x126\n" +
 	"\x03job\x18\x02 \x01(\v2\x1c.gitlab.agent.gitlab.api.JobB\x06\xbaH\x03\xc8\x01\x01R\x03job\x12E\n" +
 	"\bpipeline\x18\x03 \x01(\v2!.gitlab.agent.gitlab.api.PipelineB\x06\xbaH\x03\xc8\x01\x01R\bpipeline\x12B\n" +
@@ -1990,7 +1990,7 @@ var file_internal_gitlab_api_api_proto_goTypes = []any{
 	(*GetAgentkInfoResponse)(nil),                // 10: gitlab.agent.gitlab.api.GetAgentkInfoResponse
 	(*GetAgentwInfoResponse)(nil),                // 11: gitlab.agent.gitlab.api.GetAgentwInfoResponse
 	(*GetRepositoryInfoResponse)(nil),            // 12: gitlab.agent.gitlab.api.GetRepositoryInfoResponse
-	(*AllowedAgentsForJob)(nil),                  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob
+	(*AllowedAgentsForJobAPIResponse)(nil),       // 13: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse
 	(*AuthorizeProxyUserAPIRequest)(nil),         // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIRequest
 	(*AuthorizeProxyUserAPIResponse)(nil),        // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse
 	(*AuthorizedAgentForUser)(nil),               // 16: gitlab.agent.gitlab.api.AuthorizedAgentForUser
@@ -2022,12 +2022,12 @@ var file_internal_gitlab_api_api_proto_depIdxs = []int32{
 	33, // 5: gitlab.agent.gitlab.api.GetAgentkInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
 	32, // 6: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_info:type_name -> gitlab.agent.entity.GitalyInfo
 	33, // 7: gitlab.agent.gitlab.api.GetRepositoryInfoResponse.gitaly_repository:type_name -> gitlab.agent.entity.GitalyRepository
-	2,  // 8: gitlab.agent.gitlab.api.AllowedAgentsForJob.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
-	7,  // 9: gitlab.agent.gitlab.api.AllowedAgentsForJob.job:type_name -> gitlab.agent.gitlab.api.Job
-	4,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJob.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
-	5,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJob.project:type_name -> gitlab.agent.gitlab.api.Project
-	8,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJob.user:type_name -> gitlab.agent.gitlab.api.User
-	9,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJob.environment:type_name -> gitlab.agent.gitlab.api.Environment
+	2,  // 8: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.allowed_agents:type_name -> gitlab.agent.gitlab.api.AllowedAgent
+	7,  // 9: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.job:type_name -> gitlab.agent.gitlab.api.Job
+	4,  // 10: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.pipeline:type_name -> gitlab.agent.gitlab.api.Pipeline
+	5,  // 11: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.project:type_name -> gitlab.agent.gitlab.api.Project
+	8,  // 12: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.user:type_name -> gitlab.agent.gitlab.api.User
+	9,  // 13: gitlab.agent.gitlab.api.AllowedAgentsForJobAPIResponse.environment:type_name -> gitlab.agent.gitlab.api.Environment
 	16, // 14: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.agent:type_name -> gitlab.agent.gitlab.api.AuthorizedAgentForUser
 	8,  // 15: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.user:type_name -> gitlab.agent.gitlab.api.User
 	17, // 16: gitlab.agent.gitlab.api.AuthorizeProxyUserAPIResponse.access_as:type_name -> gitlab.agent.gitlab.api.AccessAsProxyAuthorization

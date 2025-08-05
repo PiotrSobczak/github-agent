@@ -20,11 +20,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/modshared"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/cache"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/fieldz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
@@ -1452,7 +1454,7 @@ func configCIAccessGitLabHandler(t *testing.T, config *gapi.Configuration, env *
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJob{
+		testhelpers.RespondWithJSON(t, w, &gapi.AllowedAgentsForJobAPIResponse{
 			AllowedAgents: []*gapi.AllowedAgent{
 				{
 					Id: testhelpers.AgentkKey1.ID,
@@ -1517,13 +1519,17 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 
+	// We don't really care about the feature flag counter here, so we just allow as many calls to it as it does
+	mockFeatureFlagCheckCounter := mock_otel.NewMockInt64Counter(ctrl)
+	mockFeatureFlagCheckCounter.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+
 	p := kubernetesAPIProxy{
 		log: testlogger.New(t),
 		api: mockAPI,
 		makeRequest: func(ctx context.Context, agentKey api.AgentKey) (grpctool.HTTPRequestClient, error) {
 			return mrClient, nil
 		},
-		gitLabClient:      mock_gitlab.SetupClient(t, "", "/", handler),
+		gitLabClient:      mock_gitlab.SetupClient(t, "", "/", handler, gitlab.WithFeatureFlagCheckCounter(mockFeatureFlagCheckCounter)),
 		allowedOriginURLs: []string{"kas.gitlab.example.com"},
 		allowedAgentsCache: cache.NewWithError[string, *gapi.AllowedAgentsForJob](0, 0, errCache, tracer,
 			func(err error) bool { return false }),
@@ -1555,6 +1561,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 			validator:        v,
 			jwtSigningMethod: jwttool.SigningMethodHS3_512,
 			jwtSecret:        validWebSocketTokenSecret,
+			ffCheckCounter:   mockFeatureFlagCheckCounter,
 		},
 	}
 	listener := grpctool.NewDialListener()
@@ -2162,7 +2169,7 @@ func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kuber
 		jwtSecret:        []byte(validWebSocketTokenSecret),
 	}
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wt.generate(path, agentKey, 84, impConfig)
+	token, err := wt.generate(path, agentKey, 84, impConfig, featureflag.Set{})
 	require.NoError(t, err)
 	return token
 }
@@ -2173,7 +2180,7 @@ func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 		jwtSecret:        []byte(invalidWebSocketTokenSecret),
 	}
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
-	token, err := wt.generate(path, agentKey, 84, nil)
+	token, err := wt.generate(path, agentKey, 84, nil, featureflag.Set{})
 	require.NoError(t, err)
 	return token
 }

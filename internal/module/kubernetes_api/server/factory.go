@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"net"
-	"os"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
@@ -54,6 +53,7 @@ const (
 
 type Factory struct {
 	WebSocketTokenJWTSecretFile string
+	FFCheckCounter              otelmetric.Int64Counter
 }
 
 func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
@@ -114,6 +114,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		validator:        config.Validator,
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
 		jwtSecret:        webSocketTokenJWTSecret,
+		ffCheckCounter:   f.FFCheckCounter,
 	}
 
 	requestsTotalCounter, err := config.Meter.Int64Counter(
@@ -140,7 +141,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		return nil, err
 	}
 
-	logResponseHeadersEnabled := isFeatureFlagEnabled(kubernetes_api.LogResponseHeadersFeatureFlagEnvVarName)
 	m := &module{
 		log: config.Log,
 		proxy: kubernetesAPIProxy{
@@ -221,7 +221,6 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			gitlabReleasesList:         config.GitLabReleasesList,
 			httpServerTracing:          config.HTTPServerTracing,
 			webSocketToken:             wst,
-			logResponseHeadersEnabled:  logResponseHeadersEnabled,
 		},
 		listener: listener,
 	}
@@ -254,8 +253,4 @@ func getAuthorizedProxyUserCacheKey(redisKeyPrefix string) redistool.KeyToRedisK
 		tokenHashStr := base64.StdEncoding.EncodeToString(tokenHash)
 		return redisKeyPrefix + ":auth_proxy_user_errs:" + tokenHashStr
 	}
-}
-
-func isFeatureFlagEnabled(ffName string) bool {
-	return os.Getenv(ffName) == "true"
 }

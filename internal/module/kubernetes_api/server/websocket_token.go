@@ -8,6 +8,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
+	otelmetric "go.opentelemetry.io/otel/metric"
 )
 
 const (
@@ -19,9 +21,10 @@ type webSocketToken struct {
 	validator        protovalidate.Validator
 	jwtSigningMethod jwt.SigningMethod
 	jwtSecret        []byte
+	ffCheckCounter   otelmetric.Int64Counter
 }
 
-func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int64, impConfig *kubernetes_api.ImpersonationConfig) (string, error) {
+func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int64, impConfig *kubernetes_api.ImpersonationConfig, ffs featureflag.Set) (string, error) {
 	now := time.Now()
 	claims := &WebSocketTokenClaims{
 		// Registered Claims
@@ -36,6 +39,7 @@ func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int6
 		Endpoint:            url,
 		AgentId:             agentKey.ID,
 		ImpersonationConfig: impConfig,
+		FeatureFlags:        ffs.ToMap(),
 	}
 	token, err := jwt.NewWithClaims(t.jwtSigningMethod, claims).SignedString(t.jwtSecret)
 	if err != nil {
@@ -44,7 +48,7 @@ func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int6
 	return token, nil
 }
 
-func (t *webSocketToken) verify(token string, url string) (api.AgentKey, *kubernetes_api.ImpersonationConfig, error) {
+func (t *webSocketToken) verify(token string, url string) (api.AgentKey, *kubernetes_api.ImpersonationConfig, featureflag.Set, error) {
 	claims := &ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
 	_, err := jwt.ParseWithClaims(
 		token,
@@ -58,8 +62,9 @@ func (t *webSocketToken) verify(token string, url string) (api.AgentKey, *kubern
 	)
 
 	if err != nil {
-		return api.AgentKey{}, nil, err
+		return api.AgentKey{}, nil, featureflag.Set{}, err
 	}
 
-	return api.AgentKey{ID: claims.AgentId, Type: api.AgentTypeKubernetes}, claims.ImpersonationConfig, nil
+	ffs := featureflag.NewSet(claims.FeatureFlags, t.ffCheckCounter)
+	return api.AgentKey{ID: claims.AgentId, Type: api.AgentTypeKubernetes}, claims.ImpersonationConfig, ffs, nil
 }

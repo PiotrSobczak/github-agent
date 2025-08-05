@@ -91,3 +91,7 @@ func (s Set) IsEnabled(ff *FeatureFlag) bool {
 func (s Set) IsDisabled(ff *FeatureFlag) bool {
 	return !s.IsEnabled(ff)
 }
+
+func (s Set) ToMap() map[string]bool {
+	return s.ffs
+}
