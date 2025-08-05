@@ -47,7 +47,7 @@ const (
 
 	k8sAPIProxyAggregatedWatchCountMetricName = "k8s_api_proxy_aggregated_watch"
 
-	requestsTotalCounterName   = "k8s_api_proxy_requests_total"
+	requestsTotalCounterName   = "k8s_api_proxy_requests"
 	requestsSuccessCounterName = "k8s_api_proxy_requests_success"
 	requestsErrorCounterName   = "k8s_api_proxy_requests_error"
 )

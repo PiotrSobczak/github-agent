@@ -26,8 +26,8 @@ const (
 	projectAccessCacheTTL          = 5 * time.Minute
 	projectAccessCacheErrTTL       = 1 * time.Minute
 
-	fluxNotifiedCounterMetricName             = "flux_git_push_notifications_total"
-	fluxDroppedNotificationsCounterMetricName = "flux_dropped_git_push_notifications_total"
+	fluxNotifiedCounterMetricName             = "flux_git_push_notifications"
+	fluxDroppedNotificationsCounterMetricName = "flux_dropped_git_push_notifications"
 	fluxNotifiedProjectsCounterMetricName     = "flux_git_push_notified_unique_projects"
 )
 
