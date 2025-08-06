@@ -55,7 +55,7 @@ func TestExpiringHash_GC_for_SetEX(t *testing.T) {
 
 	gcHistMock.EXPECT().Add(gomock.Any(), int64(expectedKeysDeleted), gomock.Any())
 
-	keysDeleted, err := hash.GC()(context.Background())
+	keysDeleted, err := hash.GC(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, expectedKeysDeleted, keysDeleted)
 
@@ -167,7 +167,7 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	err = hash.SetEX(context.Background(), "2", "key", nil, time.Now().Add(1*time.Hour))
 	require.NoError(t, err)
 
-	deleted, err := hash.GC()(context.Background())
+	deleted, err := hash.GC(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, 1, deleted)
 }

@@ -40,30 +40,30 @@ func TestGC_HappyPath(t *testing.T) {
 	wasCalled6 := false
 
 	connectedAgents.EXPECT().
-		GC().
-		Return(func(_ context.Context) (int, error) {
+		GC(gomock.Any()).
+		DoAndReturn(func(_ context.Context) (int, error) {
 			wasCalled3 = true
 			return 3, nil
 		})
 
 	agentkConnectionsByID.EXPECT().
-		GC().
-		Return(func(_ context.Context) (int, error) {
+		GC(gomock.Any()).
+		DoAndReturn(func(_ context.Context) (int, error) {
 			wasCalled2 = true
 			return 2, nil
 		})
 
 	agentwConnectionsByID.EXPECT().
-		GC().
-		Return(func(_ context.Context) (int, error) {
+		GC(gomock.Any()).
+		DoAndReturn(func(_ context.Context) (int, error) {
 			wasCalled1 = true
 			return 1, nil
 		})
 
 	gomock.InOrder(
 		agentVersions.EXPECT().
-			GC().
-			Return(func(_ context.Context) (int, error) {
+			GC(gomock.Any()).
+			DoAndReturn(func(_ context.Context) (int, error) {
 				wasCalled6 = true
 				return 4, nil
 			}),
@@ -102,8 +102,8 @@ func TestGC_AllCalledOnError(t *testing.T) {
 
 	gomock.InOrder(
 		connectedAgents.EXPECT().
-			GC().
-			Return(func(_ context.Context) (int, error) {
+			GC(gomock.Any()).
+			DoAndReturn(func(_ context.Context) (int, error) {
 				wasCalled3 = true
 				return 3, errors.New("err3")
 			}),
@@ -113,8 +113,8 @@ func TestGC_AllCalledOnError(t *testing.T) {
 
 	gomock.InOrder(
 		agentkConnectionsByID.EXPECT().
-			GC().
-			Return(func(_ context.Context) (int, error) {
+			GC(gomock.Any()).
+			DoAndReturn(func(_ context.Context) (int, error) {
 				wasCalled2 = true
 				return 2, errors.New("err2")
 			}),
@@ -124,8 +124,8 @@ func TestGC_AllCalledOnError(t *testing.T) {
 
 	gomock.InOrder(
 		agentwConnectionsByID.EXPECT().
-			GC().
-			Return(func(_ context.Context) (int, error) {
+			GC(gomock.Any()).
+			DoAndReturn(func(_ context.Context) (int, error) {
 				wasCalled1 = true
 				return 1, errors.New("err7")
 			}),
@@ -137,8 +137,8 @@ func TestGC_AllCalledOnError(t *testing.T) {
 	err5 := errors.New("err5")
 	gomock.InOrder(
 		agentVersions.EXPECT().
-			GC().
-			Return(func(_ context.Context) (int, error) {
+			GC(gomock.Any()).
+			DoAndReturn(func(_ context.Context) (int, error) {
 				wasCalled6 = true
 				return 4, nil
 			}),

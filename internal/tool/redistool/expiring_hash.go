@@ -30,12 +30,12 @@ type ExpiringHash[K1 any, K2 any] interface {
 	Scan(ctx context.Context, key K1) iter.Seq2[ScanEntry, error]
 	// Len returns number of key-value mappings in the hash identified by key.
 	Len(ctx context.Context, key K1) (int64, error)
-	// GC returns a function that iterates all relevant stored data and deletes expired entries.
-	// The returned function can be called concurrently as it does not interfere with the hash's operation.
-	// The function returns number of deleted Redis (hash) keys, including when an error occurred.
+	// GC iterates all relevant stored data and deletes expired entries.
+	// It can be called concurrently as it does not interfere with the hash's operation.
+	// Returns number of deleted Redis (hash) keys, including when an error occurred.
 	// It only inspects/GCs hashes where it has entries. Other concurrent clients GC same and/or other corresponding hashes.
 	// Hashes that don't have a corresponding client (e.g. because it crashed) will expire because of TTL on the hash key.
-	GC() func(context.Context) (int /* keysDeleted */, error)
+	GC(context.Context) (int /* keysDeleted */, error)
 	// GCFor returns a function that iterates the hash for the given keys and deletes expired entries.
 	// GCFor is useful when executing GC for specific keys.
 	GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error)
@@ -113,7 +113,7 @@ func (h *RedisExpiringHash[K1, K2]) Scan(ctx context.Context, key K1) iter.Seq2[
 	return h.api.Scan(ctx, key)
 }
 
-func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDeleted */, error) {
+func (h *RedisExpiringHash[K1, K2]) GC(ctx context.Context) (int /* keysDeleted */, error) {
 	h.mu.Lock()
 	keys := make([]K1, 0, len(h.dataEX))
 	for key := range h.dataEX {
@@ -122,7 +122,7 @@ func (h *RedisExpiringHash[K1, K2]) GC() func(context.Context) (int /* keysDelet
 	clear(h.dataEX)
 	h.mu.Unlock()
 
-	return h.GCFor(keys)
+	return h.GCFor(keys)(ctx)
 }
 
 func (h *RedisExpiringHash[K1, K2]) GCFor(keys []K1) func(context.Context) (int /* keysDeleted */, error) {
