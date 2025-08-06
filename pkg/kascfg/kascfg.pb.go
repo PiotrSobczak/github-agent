@@ -697,14 +697,15 @@ func (x *ListenCF) GetShutdownGracePeriod() *durationpb.Duration {
 }
 
 type KubernetesApiCF struct {
-	state                     protoimpl.MessageState `protogen:"open.v1"`
-	Listen                    *ListenCF              `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
-	UrlPathPrefix             string                 `protobuf:"bytes,2,opt,name=url_path_prefix,proto3" json:"url_path_prefix,omitempty"`
-	AllowedAgentCacheTtl      *durationpb.Duration   `protobuf:"bytes,3,opt,name=allowed_agent_cache_ttl,proto3" json:"allowed_agent_cache_ttl,omitempty"`
-	AllowedAgentCacheErrorTtl *durationpb.Duration   `protobuf:"bytes,4,opt,name=allowed_agent_cache_error_ttl,proto3" json:"allowed_agent_cache_error_ttl,omitempty"`
-	WebsocketTokenSecretFile  string                 `protobuf:"bytes,5,opt,name=websocket_token_secret_file,proto3" json:"websocket_token_secret_file,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"open.v1"`
+	Listen                      *ListenCF              `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
+	UrlPathPrefix               string                 `protobuf:"bytes,2,opt,name=url_path_prefix,proto3" json:"url_path_prefix,omitempty"`
+	AllowedAgentCacheTtl        *durationpb.Duration   `protobuf:"bytes,3,opt,name=allowed_agent_cache_ttl,proto3" json:"allowed_agent_cache_ttl,omitempty"`
+	AllowedAgentCacheErrorTtl   *durationpb.Duration   `protobuf:"bytes,4,opt,name=allowed_agent_cache_error_ttl,proto3" json:"allowed_agent_cache_error_ttl,omitempty"`
+	WebsocketTokenSecretFile    string                 `protobuf:"bytes,5,opt,name=websocket_token_secret_file,proto3" json:"websocket_token_secret_file,omitempty"`
+	ExtraAllowedResponseHeaders []string               `protobuf:"bytes,6,rep,name=extra_allowed_response_headers,proto3" json:"extra_allowed_response_headers,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *KubernetesApiCF) Reset() {
@@ -770,6 +771,13 @@ func (x *KubernetesApiCF) GetWebsocketTokenSecretFile() string {
 		return x.WebsocketTokenSecretFile
 	}
 	return ""
+}
+
+func (x *KubernetesApiCF) GetExtraAllowedResponseHeaders() []string {
+	if x != nil {
+		return x.ExtraAllowedResponseHeaders
+	}
+	return nil
 }
 
 type AgentCF struct {
@@ -2717,13 +2725,14 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\x13listen_grace_period\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x13listen_grace_period\x12Y\n" +
 	"\x15shutdown_grace_period\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x15shutdown_grace_periodB\n" +
 	"\n" +
-	"\b_network\"\xfe\x02\n" +
+	"\b_network\"\xd4\x03\n" +
 	"\x0fKubernetesApiCF\x125\n" +
 	"\x06listen\x18\x01 \x01(\v2\x1d.gitlab.agent.kascfg.ListenCFR\x06listen\x12(\n" +
 	"\x0furl_path_prefix\x18\x02 \x01(\tR\x0furl_path_prefix\x12]\n" +
 	"\x17allowed_agent_cache_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x022\x00R\x17allowed_agent_cache_ttl\x12i\n" +
 	"\x1dallowed_agent_cache_error_ttl\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x1dallowed_agent_cache_error_ttl\x12@\n" +
-	"\x1bwebsocket_token_secret_file\x18\x05 \x01(\tR\x1bwebsocket_token_secret_file\"\xbd\a\n" +
+	"\x1bwebsocket_token_secret_file\x18\x05 \x01(\tR\x1bwebsocket_token_secret_file\x12T\n" +
+	"\x1eextra_allowed_response_headers\x18\x06 \x03(\tB\f\xbaH\t\x92\x01\x06\"\x04r\x02 \x01R\x1eextra_allowed_response_headers\"\xbd\a\n" +
 	"\aAgentCF\x12:\n" +
 	"\x06listen\x18\x01 \x01(\v2\".gitlab.agent.kascfg.ListenAgentCFR\x06listen\x12O\n" +
 	"\rconfiguration\x18\x02 \x01(\v2).gitlab.agent.kascfg.AgentConfigurationCFR\rconfiguration\x12K\n" +
