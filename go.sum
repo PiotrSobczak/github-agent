@@ -344,10 +344,10 @@ github.com/redis/go-redis/v9 v9.7.3 h1:YpPyAayJV+XErNsatSElgRZZVCwXX9QzkKYNvO7x0
 github.com/redis/go-redis/v9 v9.7.3/go.mod h1:bGUrSggJ9X9GUmZpZNEOQKaANxSGgOEBRltRTZHSvrA=
 github.com/redis/rueidis v1.0.64 h1:XqgbueDuNV3qFdVdQwAHJl1uNt90zUuAJuzqjH4cw6Y=
 github.com/redis/rueidis v1.0.64/go.mod h1:Lkhr2QTgcoYBhxARU7kJRO8SyVlgUuEkcJO1Y8MCluA=
-github.com/redis/rueidis/mock v1.0.63 h1:mUqpTfIVk8pCq8pMwXq/EVLsTJbGcWBciPb+TSaSQ3k=
-github.com/redis/rueidis/mock v1.0.63/go.mod h1:h+6tcNggR64iVfL4qflMapenfWzJg2vEeng1Ps0WvcM=
-github.com/redis/rueidis/rueidisotel v1.0.63 h1:sG4k64s41ChOaJhzyMLGn0/1J/9yQQdYl39sUJDWpUQ=
-github.com/redis/rueidis/rueidisotel v1.0.63/go.mod h1:dqebrJiG8AjYDLOWtjd2PiCfr9Ajhg2GG09lKRw4C+U=
+github.com/redis/rueidis/mock v1.0.64 h1:OJQKyHVIL4JcNA0z7QKpM5lzZChHBEn53r9Sb1IMOPI=
+github.com/redis/rueidis/mock v1.0.64/go.mod h1:lARBcheexuuCpUBdK2+LRGdQ2EAvNeSChPjJFbQy+nQ=
+github.com/redis/rueidis/rueidisotel v1.0.64 h1:pC/BK81XKru6f6/8nQhh+/2uzmu1CIRgveQMMHyuv0E=
+github.com/redis/rueidis/rueidisotel v1.0.64/go.mod h1:N5YRLsdMFHqdOdrjEiWSNPYdACAQqlYlhRo1FFhUdWA=
 github.com/robfig/cron v1.2.0 h1:ZjScXvvxeQ63Dbyxy76Fj3AT3Ut0aKsyd2/tl3DTMuQ=
 github.com/robfig/cron v1.2.0/go.mod h1:JGuDeoQd7Z6yL4zQhZ3OPEVHB7fL6Ka6skscFHfmt2k=
 github.com/robfig/cron/v3 v3.0.1 h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=
