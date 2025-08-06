@@ -82,17 +82,18 @@ func (c *MockExpiringHashDelEXCall[K1, K2]) DoAndReturn(f func(context.Context, 
 }
 
 // GC mocks base method.
-func (m *MockExpiringHash[K1, K2]) GC() func(context.Context) (int, error) {
+func (m *MockExpiringHash[K1, K2]) GC(arg0 context.Context) (int, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GC")
-	ret0, _ := ret[0].(func(context.Context) (int, error))
-	return ret0
+	ret := m.ctrl.Call(m, "GC", arg0)
+	ret0, _ := ret[0].(int)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
 }
 
 // GC indicates an expected call of GC.
-func (mr *MockExpiringHashMockRecorder[K1, K2]) GC() *MockExpiringHashGCCall[K1, K2] {
+func (mr *MockExpiringHashMockRecorder[K1, K2]) GC(arg0 any) *MockExpiringHashGCCall[K1, K2] {
 	mr.mock.ctrl.T.Helper()
-	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).GC))
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GC", reflect.TypeOf((*MockExpiringHash[K1, K2])(nil).GC), arg0)
 	return &MockExpiringHashGCCall[K1, K2]{Call: call}
 }
 
@@ -102,19 +103,19 @@ type MockExpiringHashGCCall[K1 any, K2 any] struct {
 }
 
 // Return rewrite *gomock.Call.Return
-func (c *MockExpiringHashGCCall[K1, K2]) Return(arg0 func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
-	c.Call = c.Call.Return(arg0)
+func (c *MockExpiringHashGCCall[K1, K2]) Return(arg0 int, arg1 error) *MockExpiringHashGCCall[K1, K2] {
+	c.Call = c.Call.Return(arg0, arg1)
 	return c
 }
 
 // Do rewrite *gomock.Call.Do
-func (c *MockExpiringHashGCCall[K1, K2]) Do(f func() func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
+func (c *MockExpiringHashGCCall[K1, K2]) Do(f func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
 	c.Call = c.Call.Do(f)
 	return c
 }
 
 // DoAndReturn rewrite *gomock.Call.DoAndReturn
-func (c *MockExpiringHashGCCall[K1, K2]) DoAndReturn(f func() func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
+func (c *MockExpiringHashGCCall[K1, K2]) DoAndReturn(f func(context.Context) (int, error)) *MockExpiringHashGCCall[K1, K2] {
 	c.Call = c.Call.DoAndReturn(f)
 	return c
 }
