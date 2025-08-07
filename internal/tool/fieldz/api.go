@@ -1,6 +1,9 @@
 package fieldz
 
 import (
+	"encoding/json"
+	"fmt"
+	"net/http"
 	"time"
 
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
@@ -11,6 +14,12 @@ const (
 	LastConnectedAtFieldName = "recently_connected_at"
 	SecondsAgoFieldName      = "seconds_ago"
 	AttributesFieldName      = "attrs"
+	ResponseHeadersFieldName = "header_name"
+
+	// maxResponseHeaders defines the maximum number of response headers to allow.
+	maxResponseHeaders = 20
+	// responseHeaderFieldPrefix defines a prefix for all header keys.
+	responseHeaderFieldPrefix = "header_"
 )
 
 // Field represents a single key value pair for logging and error tracking purposes.
@@ -48,4 +57,34 @@ func LastConnectedAt(timestamp time.Time) Field {
 
 func SecondsAgo(duration time.Duration) Field {
 	return Field{Key: SecondsAgoFieldName, Value: duration}
+}
+
+func Attributes(attrs map[string]any) Field {
+	if len(attrs) == 0 {
+		return Field{}
+	}
+	var dataStr string
+	data, err := json.Marshal(attrs)
+	if err != nil {
+		dataStr = err.Error()
+	} else {
+		dataStr = string(data)
+	}
+	return Field{Key: AttributesFieldName, Value: dataStr}
+}
+
+func ResponseHeaders(h http.Header) []Field {
+	if len(h) == 0 {
+		return nil
+	}
+
+	fs := make([]Field, 0, min(len(h), maxResponseHeaders))
+	for k, v := range h {
+		if len(fs) >= maxResponseHeaders {
+			break
+		}
+
+		fs = append(fs, Field{Key: fmt.Sprintf("%s%s", responseHeaderFieldPrefix, k), Value: v})
+	}
+	return fs
 }

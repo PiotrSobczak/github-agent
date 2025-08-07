@@ -325,6 +325,12 @@
         "allowed_agent_cache_ttl": {
           "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
         },
+        "extra_allowed_response_headers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "listen": {
           "$ref": "#/$defs/gitlab.agent.kascfg.ListenCF.jsonschema.json"
         },

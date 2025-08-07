@@ -148,6 +148,7 @@ message KubernetesApiCF {
   google.protobuf.Duration allowed_agent_cache_error_ttl = 4 [json_name = "allowed_agent_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // Path to file containing the secret to sign and verify WebSocket tokens.
   string websocket_token_secret_file = 5 [json_name = "websocket_token_secret_file"];
+  repeated string extra_allowed_response_headers = 6 [json_name = "extra_allowed_response_headers", (buf.validate.field).repeated.items.string.min_bytes = 1];
 }
 
 message AgentCF {

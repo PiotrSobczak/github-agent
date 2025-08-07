@@ -272,6 +272,7 @@ not required YET |
 | allowed_agent_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful allowed agent lookups. /api/v4/job/allowed_agents Set to zero to disable. |
 | allowed_agent_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed allowed agent lookups. /api/v4/job/allowed_agents |
 | websocket_token_secret_file | [string](#string) |  | Path to file containing the secret to sign and verify WebSocket tokens. |
+| extra_allowed_response_headers | [string](#string) | repeated |  |
 
 
 

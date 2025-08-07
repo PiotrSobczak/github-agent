@@ -6,6 +6,7 @@ go_library(
     srcs = [
         "feature_flag.go",
         "ff_dummy.go",
+        "ff_k8s_api_proxy_response_header_allowlist.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag",
     visibility = ["//:__subpackages__"],

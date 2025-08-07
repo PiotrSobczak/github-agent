@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"mime"
 	"net"
 	"net/http"
 	"net/url"
@@ -47,6 +46,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/sets"
 )
 
 const (
@@ -78,6 +78,8 @@ const (
 )
 
 var (
+	errBlockedResponseHeader = &blockedResponseHeaderError{}
+
 	errorTypeAbortMetricOptions                 = []otelmetric.AddOption{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(errorTypeMetricAttributeName, "abort")))}
 	errorTypeWatchAggregatorAcceptMetricOptions = []otelmetric.AddOption{otelmetric.WithAttributeSet(attribute.NewSet(attribute.String(errorTypeMetricAttributeName, "watch_aggregator_accept")))}
 	errorTypeProxyMetricAttr                    = attribute.String(errorTypeMetricAttributeName, "proxy")
@@ -115,35 +117,15 @@ var (
 		http.StatusServiceUnavailable:  metav1.StatusReasonServiceUnavailable,
 		http.StatusGatewayTimeout:      metav1.StatusReasonTimeout,
 	}
-
-	allowedResponseContentTypes = []string{
-		runtime.ContentTypeJSON,
-		runtime.ContentTypeYAML,
-		runtime.ContentTypeProtobuf,
-		runtime.ContentTypeCBOR,
-		"text/plain",
-	}
-
-	// disablingCacheControlDirectives contains a list of all relevant Cache-Control headers to disable caching
-	disablingCacheControlDirectives = []string{
-		"max-age=0",        // https://datatracker.ietf.org/doc/html/rfc9111#name-max-age-2
-		"must-revalidate",  // https://datatracker.ietf.org/doc/html/rfc9111#name-must-revalidate
-		"no-cache",         // https://datatracker.ietf.org/doc/html/rfc9111#name-no-cache-2
-		"no-store",         // https://datatracker.ietf.org/doc/html/rfc9111#name-no-store-2
-		"no-transform",     // https://datatracker.ietf.org/doc/html/rfc9111#name-no-transform-2
-		"proxy-revalidate", // https://datatracker.ietf.org/doc/html/rfc9111#name-proxy-revalidate
-	}
-
-	disablingPragmaDirectives = []string{
-		"no-cache", // https://datatracker.ietf.org/doc/html/rfc7234#section-5.4
-	}
-
-	immediateExpires = []string{"0"} // https://datatracker.ietf.org/doc/html/rfc7234#section-5.3
-
-	disablingSurrogateControlDirectives          = disablingCacheControlDirectives
-	disablingCDNCacheControlDirectives           = disablingCacheControlDirectives
-	disablingCloudFlareCDNCacheControlDirectives = disablingCacheControlDirectives
 )
+
+// blockedResponseHeaderError represents an error condition when an agent sent response header is blocked.
+// This is a dedicated error type (instead of e.g. errors.New()) to have a proper error type in reporting tools like Sentry.
+type blockedResponseHeaderError struct{}
+
+func (e *blockedResponseHeaderError) Error() string {
+	return "Blocked Kubernetes API proxy response header. Please configure extra allowed headers for your instance in the KAS config with `extra_allowed_response_headers` and have a look at the troubleshooting guide at https://docs.gitlab.com/administration/clusters/kas/#error-blocked-kubernetes-api-proxy-response-header."
+}
 
 type proxyUserCacheKey struct {
 	agentKey   api.AgentKey
@@ -197,12 +179,13 @@ type kubernetesAPIProxy struct {
 	serverVersion              version.Version
 	serverVia                  string
 	// urlPathPrefix is guaranteed to end with / by defaulting.
-	urlPathPrefix       string
-	listenerGracePeriod time.Duration
-	shutdownGracePeriod time.Duration
-	gitlabReleasesList  []string
-	httpServerTracing   bool
-	webSocketToken      *webSocketToken
+	urlPathPrefix          string
+	listenerGracePeriod    time.Duration
+	shutdownGracePeriod    time.Duration
+	gitlabReleasesList     []string
+	httpServerTracing      bool
+	webSocketToken         *webSocketToken
+	allowedResponseHeaders sets.Set[string]
 }
 
 func (p *kubernetesAPIProxy) Run(ctx context.Context, listener net.Listener) error {
@@ -354,7 +337,15 @@ func (p *kubernetesAPIProxy) proxy(auxCtx context.Context, w http.ResponseWriter
 	case graphAPIPath:
 		p.proxyGraphAPI(auxCtx, log, agentKey, impConfig, w, r)
 	default:
-		abort := p.proxyRequest(log, agentKey, impConfig, creds, w, r) //nolint:contextcheck
+		abort := p.proxyRequest( //nolint:contextcheck
+			log,
+			agentKey,
+			impConfig,
+			creds,
+			ffs.IsEnabled(featureflag.K8sAPIProxyResponseHeaderAllowlist), //nolint:contextcheck
+			w,
+			r,
+		)
 		if abort {
 			p.requestsErrorCounter.Add(context.Background(), 1, errorTypeAbortMetricOptions...) //nolint:contextcheck// we need to use panic here for proper status code handling.
 			panic(http.ErrAbortHandler)
@@ -367,7 +358,7 @@ func (p *kubernetesAPIProxy) isOriginAllowed(origin string) bool {
 }
 
 func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentKey api.AgentKey, impConfig *kubernetes_api.ImpersonationConfig,
-	creds any, w http.ResponseWriter, r *http.Request) bool {
+	creds any, useResponseHeaderAllowlist bool, w http.ResponseWriter, r *http.Request) bool {
 	p.utRequestCounter.Inc() // Count only authenticated and authorized requests
 
 	http2grpc := grpctool.InboundHTTPToOutboundGRPC{
@@ -401,7 +392,7 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentKey api.AgentKe
 			return p.makeRequest(ctx, agentKey)
 		},
 		WriteErrorResponse: p.writeErrorResponse(log, agentKey, w, r, errorTypeProxyMetricAttr),
-		MergeHeaders:       p.mergeProxiedResponseHeaders,
+		MergeHeaders:       p.mergeProxiedResponseHeadersFunc(useResponseHeaderAllowlist),
 		TrackResponse: func(statusCode int) {
 			p.requestsSuccessCounter.Add(context.Background(), 1, resolveStatusCodeClassMetricOptions(statusCode)...)
 		},
@@ -655,7 +646,13 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 	return auth, nil
 }
 
-func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header) {
+func (p *kubernetesAPIProxy) mergeProxiedResponseHeadersFunc(useResponseHeaderAllowlist bool) func(o, i http.Header) {
+	return func(o, i http.Header) {
+		p.mergeProxiedResponseHeaders(o, i, useResponseHeaderAllowlist)
+	}
+}
+
+func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header, useResponseHeaderAllowlist bool) {
 	delete(inbound, httpz.ServerHeader) // remove the header we've added above. We use Via instead.
 	// remove all potential CORS headers from the proxied response
 	delete(outbound, httpz.AccessControlAllowOriginHeader)
@@ -665,13 +662,35 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	delete(outbound, httpz.AccessControlMaxAgeHeader)
 	delete(outbound, httpz.NELHeader)
 	delete(outbound, httpz.ReportToHeader)
+	delete(outbound, httpz.XAccelRedirectHeader)
 
 	// set headers from proxied response without overwriting the ones already set (e.g. CORS headers)
+	var blockedHeaders http.Header
 	for k, vals := range outbound {
+		if !p.isHeaderAllowed(k) {
+			if !knownBlockedHeaders.Has(k) {
+				if blockedHeaders == nil {
+					blockedHeaders = make(http.Header)
+				}
+
+				blockedHeaders[k] = vals
+			}
+
+			if useResponseHeaderAllowlist {
+				// we only want to block response header that are not on the allowlist
+				// if the allowlist feature is enabled.
+				continue
+			}
+		}
+
 		if len(inbound[k]) == 0 {
 			inbound[k] = vals
 		}
 	}
+	if len(blockedHeaders) > 0 {
+		p.api.HandleProcessingError(context.Background(), p.log, "", errBlockedResponseHeader, fieldz.ResponseHeaders(blockedHeaders)...)
+	}
+
 	// explicitly merge Vary header with the headers from proxies requests.
 	// We always set the Vary header to `Origin` for CORS
 	if v := append(inbound[httpz.VaryHeader], outbound[httpz.VaryHeader]...); len(v) > 0 {
@@ -679,26 +698,29 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 	}
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
 
-	// Set Nel header max-age to 0 to remove any previous NEL configuration
-	// see https://w3c.github.io/network-error-logging/#the-max_age-member
-	// see https://w3c.github.io/network-error-logging/#example-2 (for example on how to remove existing NEL policies)
-	inbound[httpz.NELHeader] = []string{nelRemovePoliciesPayload}
-
 	// Prevent user agents from mime sniffing the response content type
 	inbound[httpz.XContentTypeOptionsHeader] = []string{xContentTypeOptionsNoSniff}
 
-	// Prevent response caching
-	inbound[httpz.CacheControlHeader] = disablingCacheControlDirectives
-	inbound[httpz.SurrogateControlHeader] = disablingSurrogateControlDirectives
-	inbound[httpz.CDNCacheControlHeader] = disablingCDNCacheControlDirectives
-	inbound[httpz.CloudFlareCDNCacheControlHeader] = disablingCloudFlareCDNCacheControlDirectives
-	inbound[httpz.PragmaHeader] = disablingPragmaDirectives
-	inbound[httpz.ExpiresHeader] = immediateExpires
+	if !useResponseHeaderAllowlist {
+		// Set Nel header max-age to 0 to remove any previous NEL configuration
+		// see https://w3c.github.io/network-error-logging/#the-max_age-member
+		// see https://w3c.github.io/network-error-logging/#example-2 (for example on how to remove existing NEL policies)
+		inbound[httpz.NELHeader] = []string{nelRemovePoliciesPayload}
 
-	// Disable nginx internal redirects
-	inbound.Del(httpz.XAccelRedirectHeader)
+		// Prevent response caching
+		inbound[httpz.CacheControlHeader] = disablingCacheControlDirectives
+		inbound[httpz.SurrogateControlHeader] = disablingSurrogateControlDirectives
+		inbound[httpz.CDNCacheControlHeader] = disablingCDNCacheControlDirectives
+		inbound[httpz.CloudFlareCDNCacheControlHeader] = disablingCloudFlareCDNCacheControlDirectives
+		inbound[httpz.PragmaHeader] = disablingPragmaDirectives
+		inbound[httpz.ExpiresHeader] = immediateExpires
+	}
 
 	p.addWarningHeaderIfOutdatedAgent(outbound, inbound)
+}
+
+func (p *kubernetesAPIProxy) isHeaderAllowed(name string) bool {
+	return p.allowedResponseHeaders.Has(name) || slices.ContainsFunc(allowedResponseHeaderNamePrefixes, func(e string) bool { return strings.HasPrefix(name, e) })
 }
 
 func (p *kubernetesAPIProxy) addWarningHeaderIfOutdatedAgent(outbound, inbound http.Header) {
@@ -789,27 +811,6 @@ func isBrowserAuthn(creds any) bool {
 func isSessionCookieAuthn(creds any) bool {
 	_, ok := creds.(sessionCookieAuthn)
 	return ok
-}
-
-func checkContentType(h http.Header, allowed ...string) error {
-	// There should be at most one Content-Type header, but it's not our job to do something about it if there is more.
-	// We just ensure thy are all allowed.
-nextContentType:
-	for _, ct := range h[httpz.ContentTypeHeader] {
-		mediatype, _, err := mime.ParseMediaType(ct)
-		if err != nil && err != mime.ErrInvalidMediaParameter {
-			// Parsing error and not a MIME parameter parsing error, which we ignore.
-			return fmt.Errorf("check Content-Type: %w", err)
-		}
-		for _, a := range allowed {
-			if mediatype == a {
-				// This one is allowed, onto the next Content-Type header
-				continue nextContentType
-			}
-		}
-		return fmt.Errorf("%s not allowed: %s", httpz.ContentTypeHeader, mediatype)
-	}
-	return nil
 }
 
 // err can be nil.

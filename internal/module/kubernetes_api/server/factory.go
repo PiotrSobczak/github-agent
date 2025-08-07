@@ -26,6 +26,7 @@ import (
 	"google.golang.org/grpc"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
+	"k8s.io/apimachinery/pkg/util/sets"
 )
 
 const (
@@ -221,6 +222,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 			gitlabReleasesList:         config.GitLabReleasesList,
 			httpServerTracing:          config.HTTPServerTracing,
 			webSocketToken:             wst,
+			allowedResponseHeaders:     defaultAllowedResponseHeaders.Union(sets.New(k8sAPI.ExtraAllowedResponseHeaders...)),
 		},
 		listener: listener,
 	}

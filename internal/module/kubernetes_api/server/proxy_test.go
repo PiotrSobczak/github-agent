@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -58,6 +60,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
+	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/utils/ptr"
 )
@@ -682,7 +685,7 @@ func TestProxy_CIAccessHappyPath(t *testing.T) {
 			mockCIAccessRequestCounter.EXPECT().Inc()
 			mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 			mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
+			testProxyHappyPath(t, setExpectedJobToken, tc.expectedExtra, mrClient, client, req, requestCount, false)
 		})
 	}
 }
@@ -704,7 +707,7 @@ func TestProxy_PreferAuthorizationHeaderOverSessionCookie(t *testing.T) {
 	mockCIAccessRequestCounter.EXPECT().Inc()
 	mockCIAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 	mockCIAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, mrClient, client, req, requestCount, true, false)
+	testProxyHappyPath(t, setJobTokenAndCookie, expectedExtra, mrClient, client, req, requestCount, false)
 }
 
 func TestProxy_UserAccessHappyPath(t *testing.T) {
@@ -798,7 +801,7 @@ func TestProxy_UserAccessHappyPath(t *testing.T) {
 				mockUserAccessRequestCounter.EXPECT().Inc()
 				mockUserAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 				mockUserAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, mrClient, client, req, requestCount, false, false)
+				testProxyHappyPath(t, atc.setParamsFunc, tc.expectedExtra, mrClient, client, req, requestCount, false)
 			})
 		}
 	}
@@ -1141,7 +1144,7 @@ func TestProxy_PersonalAccessTokenAccessHappyPath(t *testing.T) {
 			mockPatAccessRequestCounter.EXPECT().Inc()
 			mockPatAccessAgentsCounter.EXPECT().Add(testhelpers.AgentkKey1.ID)
 			mockPatAccessEventTracker.EXPECT().EmitEvent(K8sAPIProxyRequestsEvent{UserID: testhelpers.UserID, ProjectID: testhelpers.ConfigProjectID})
-			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, mrClient, client, req, requestCount, true, false)
+			testProxyHappyPath(t, setExpectedPersonalAccessToken, tc.expectedExtra, mrClient, client, req, requestCount, false)
 		})
 	}
 }
@@ -1201,7 +1204,7 @@ func TestProxy_WebSocketTokenAuthHappyPath(t *testing.T) {
 				r.Header[httpz.ConnectionHeader] = []string{"Upgrade"}
 				r.Header[httpz.UpgradeHeader] = []string{"WebSocket"}
 				r.Header[httpz.SecWebSocketProtocolHeader] = []string{et}
-			}, expectedExtra, mrClient, client, req, requestCount, false, true)
+			}, expectedExtra, mrClient, client, req, requestCount, true)
 		})
 	}
 }
@@ -1234,7 +1237,7 @@ func assertPersonalAccessTokenAccessCredentials(t *testing.T, req *http.Request)
 
 func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expectedExtra *rpc.HeaderExtra,
 	mrClient *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, client *http.Client, req *http.Request,
-	requestCount *mock_usage_metrics.MockCounter, expectSetCookie, expectWebSocketHeaders bool) {
+	requestCount *mock_usage_metrics.MockCounter, expectWebSocketHeaders bool) {
 	prepareRequest(req)
 	requestCount.EXPECT().Inc()
 	var extra *anypb.Any
@@ -1302,12 +1305,10 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 					StatusCode: http.StatusOK, // respond with 200 even for an upgrade request
 					Status:     http.StatusText(http.StatusOK),
 					Header: []*prototool.HeaderKV{
-						mock_prototool.NewHeaderKV("Resp-Header", "a1", "a2"),
 						mock_prototool.NewHeaderKV("Content-Type", "application/json; encoding=utf-8"),
 						mock_prototool.NewHeaderKV("Date", "NOW!"),
 						// These headers are CORS headers and are being removed by the proxy
 						mock_prototool.NewHeaderKV(httpz.AccessControlMaxAgeHeader, "42"),
-						mock_prototool.NewHeaderKV(httpz.SetCookieHeader, "key=val"),
 					},
 				},
 			},
@@ -1374,7 +1375,6 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 	assert.JSONEq(t, responsePayload, string(readAll(t, resp.Body)))
 	delete(resp.Header, "Date")
 	expectedHeader := http.Header{
-		"Resp-Header":                      {"a1", "a2"},
 		"Content-Type":                     {"application/json; encoding=utf-8"},
 		"Via":                              {"gRPC/1.0 sv1"},
 		"Access-Control-Allow-Credentials": {"true"},
@@ -1388,9 +1388,6 @@ func testProxyHappyPath(t *testing.T, prepareRequest func(*http.Request), expect
 		"Cloudflare-Cdn-Cache-Control":     {"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 		"Pragma":                           {"no-cache"},
 		"Expires":                          {"0"},
-	}
-	if expectSetCookie {
-		expectedHeader[httpz.SetCookieHeader] = []string{"key=val"}
 	}
 	assert.Empty(t, cmp.Diff(expectedHeader, resp.Header))
 }
@@ -1563,6 +1560,7 @@ func setupProxyWithHandler(t *testing.T, urlPathPrefix string, handler func(http
 			jwtSecret:        validWebSocketTokenSecret,
 			ffCheckCounter:   mockFeatureFlagCheckCounter,
 		},
+		allowedResponseHeaders: defaultAllowedResponseHeaders,
 	}
 	listener := grpctool.NewDialListener()
 	var wg wait.Group
@@ -1629,17 +1627,20 @@ func readStatus(t *testing.T, resp *http.Response) metav1.Status {
 }
 
 func Test_MergeProxiedResponseHeaders(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
-		name                   string
-		outboundHeaders        http.Header
-		inboundHeaders         http.Header
-		expectedInboundHeaders http.Header
+		name                                   string
+		outboundHeaders                        http.Header
+		inboundHeaders                         http.Header
+		expectedInboundHeadersWithoutAllowlist http.Header
+		expectedInboundHeadersWithAllowlist    http.Header
 	}{
 		{
 			name:            "no outbound, no inbound headers -> expect default headers",
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Via":                          []string{"test-via"},
 				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1650,24 +1651,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
-		},
-		{
-			name: "passthrough random outbound header",
-			outboundHeaders: http.Header{
-				"x-kubernetes-pf-flowschema-uid": []string{"c6536774-bf9c-4a73-8d90-39503e311cd3"},
-			},
-			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
-				"Via":                            []string{"test-via"},
-				"Nel":                            []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"x-kubernetes-pf-flowschema-uid": []string{"c6536774-bf9c-4a73-8d90-39503e311cd3"},
-				"X-Content-Type-Options":         []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
-				"Cache-Control":                  []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
-				"Surrogate-Control":              []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
-				"Cdn-Cache-Control":              []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
-				"Cloudflare-Cdn-Cache-Control":   []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
-				"Pragma":                         []string{"no-cache"},
-				"Expires":                        []string{"0"},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1680,7 +1666,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Access-Control-Max-Age":           []string{"any"},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Via":                          []string{"test-via"},
 				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1691,19 +1677,23 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+			},
 		},
 		{
 			name: "don't overwrite inbound with outbound headers",
 			outboundHeaders: http.Header{
-				"Any-Header": []string{"overwrite"},
+				"Date": []string{"overwrite"},
 			},
 			inboundHeaders: http.Header{
-				"Any-Header": []string{"expected-to-see-this"},
+				"Date": []string{"expected-to-see-this"},
 			},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Via":                          []string{"test-via"},
 				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
-				"Any-Header":                   []string{"expected-to-see-this"},
+				"Date":                         []string{"expected-to-see-this"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 				"Cache-Control":                []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 				"Surrogate-Control":            []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
@@ -1712,6 +1702,11 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"Date":                   []string{"expected-to-see-this"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+			},
 		},
 		{
 			name: "proxy Via header is appended to the outbound Via headers",
@@ -1719,7 +1714,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Via": []string{"any-via"},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Via":                          []string{"any-via", "test-via"},
 				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"X-Content-Type-Options":       []string{"nosniff"},        // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1730,6 +1725,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"any-via", "test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+			},
 		},
 		{
 			name: "Append outbound Vary headers from inbound",
@@ -1739,7 +1738,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			inboundHeaders: http.Header{
 				"Vary": []string{"Origin"},
 			},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Via":                          []string{"test-via"},
 				"Nel":                          []string{`{"max_age": 0}`}, // see https://gitlab.com/gitlab-org/gitlab/-/issues/504707
 				"Vary":                         []string{"Origin", "any-vary"},
@@ -1751,12 +1750,17 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"Vary":                   []string{"Origin", "any-vary"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+			},
 		},
 		{
 			name:            "always send NEL policy remove payload",
 			outboundHeaders: http.Header{},
 			inboundHeaders:  http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Nel":                          []string{`{"max_age": 0}`},
 				"Via":                          []string{"test-via"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1766,6 +1770,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
+			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1774,7 +1782,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Nel": []string{`{"max_age": 42}`},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Nel":                          []string{`{"max_age": 0}`},
 				"Via":                          []string{"test-via"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1784,6 +1792,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
+			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1793,7 +1805,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Report-To": []string{`{}`},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Nel":                          []string{`{"max_age": 0}`},
 				"Via":                          []string{"test-via"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1803,6 +1815,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
+			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1816,7 +1832,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Expires":                      []string{"999"},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Nel":                          []string{`{"max_age": 0}`},
 				"Via":                          []string{"test-via"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1826,6 +1842,10 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Cloudflare-Cdn-Cache-Control": []string{"max-age=0", "must-revalidate", "no-cache", "no-store", "no-transform", "proxy-revalidate"},
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
+			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
 			},
 		},
 		{
@@ -1834,7 +1854,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"X-Accel-Redirect": []string{"some-value"},
 			},
 			inboundHeaders: http.Header{},
-			expectedInboundHeaders: http.Header{
+			expectedInboundHeadersWithoutAllowlist: http.Header{
 				"Nel":                          []string{`{"max_age": 0}`},
 				"Via":                          []string{"test-via"},
 				"X-Content-Type-Options":       []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
@@ -1845,20 +1865,136 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 				"Pragma":                       []string{"no-cache"},
 				"Expires":                      []string{"0"},
 			},
+			expectedInboundHeadersWithAllowlist: http.Header{
+				"Via":                    []string{"test-via"},
+				"X-Content-Type-Options": []string{"nosniff"}, // https://fetch.spec.whatwg.org/#x-content-type-options-header
+			},
 		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			mockAPI := mock_modserver.NewMockAPI(ctrl)
+			mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+
 			p := kubernetesAPIProxy{
+				log: testlogger.New(t),
+				api: mockAPI,
 				// NOTE: p.serverVia is the only field accessed by the function under test
-				serverVia: "test-via",
+				serverVia:              "test-via",
+				allowedResponseHeaders: defaultAllowedResponseHeaders,
 			}
 
-			p.mergeProxiedResponseHeaders(tc.outboundHeaders, tc.inboundHeaders)
+			t.Run("without allowlist", func(t *testing.T) {
+				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
 
-			assert.Equal(t, tc.expectedInboundHeaders, tc.inboundHeaders)
+				p.mergeProxiedResponseHeaders(o, i, false)
+
+				assert.Equal(t, tc.expectedInboundHeadersWithoutAllowlist, i)
+			})
+
+			t.Run("with allowlist", func(t *testing.T) {
+				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
+
+				p.mergeProxiedResponseHeaders(o, i, true)
+
+				assert.Equal(t, tc.expectedInboundHeadersWithAllowlist, i)
+			})
 		})
 	}
+}
+
+func Test_MergeProxiedResponseHeaders_ReportBlockedHeaders(t *testing.T) {
+	// GIVEN
+	ctrl := gomock.NewController(t)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	p := kubernetesAPIProxy{
+		log:                    testlogger.New(t),
+		api:                    mockAPI,
+		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
+	}
+	outbound := http.Header{
+		httpz.SetCookieHeader: []string{"any"},
+	}
+	inbound := http.Header{}
+
+	mockAPI.EXPECT().HandleProcessingError(
+		gomock.Any(),
+		gomock.Any(),
+		"",
+		errBlockedResponseHeader,
+		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{"Set-Cookie": []string{"any"}})),
+	)
+
+	// WHEN
+	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+
+	// THEN
+	assert.NotContains(t, inbound, httpz.SetCookieHeader)
+}
+
+func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *testing.T) {
+	// GIVEN
+	ctrl := gomock.NewController(t)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	p := kubernetesAPIProxy{
+		log:                    testlogger.New(t),
+		api:                    mockAPI,
+		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
+	}
+	outbound := http.Header{
+		httpz.SetCookieHeader: []string{"any-1"},
+		httpz.TrailerHeader:   []string{"any-2"},
+	}
+	inbound := http.Header{}
+
+	mockAPI.EXPECT().HandleProcessingError(
+		gomock.Any(),
+		gomock.Any(),
+		"",
+		errBlockedResponseHeader,
+		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{
+			httpz.SetCookieHeader: []string{"any-1"},
+			httpz.TrailerHeader:   []string{"any-2"},
+		})),
+	)
+
+	// WHEN
+	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+
+	// THEN
+	assert.NotContains(t, inbound, httpz.SetCookieHeader)
+}
+
+func Test_MergeProxiedResponseHeaders_NotReportKnownBlockedHeaders(t *testing.T) {
+	// GIVEN
+	ctrl := gomock.NewController(t)
+	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	p := kubernetesAPIProxy{
+		log:                    testlogger.New(t),
+		api:                    mockAPI,
+		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
+	}
+	require.GreaterOrEqual(t, len(knownBlockedHeaders), 1)
+	exampleKnownBlockedHeader := first(maps.Keys(knownBlockedHeaders))
+	outbound := http.Header{
+		exampleKnownBlockedHeader: []string{"any"},
+	}
+	inbound := http.Header{}
+
+	mockAPI.EXPECT().HandleProcessingError(
+		gomock.Any(),
+		gomock.Any(),
+		"",
+		errBlockedResponseHeader,
+		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{exampleKnownBlockedHeader: []string{"any"}})),
+	).Times(0)
+
+	// WHEN
+	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+
+	// THEN
+	assert.NotContains(t, inbound, exampleKnownBlockedHeader)
 }
 
 func TestGetAuthorizationInfoFromRequest(t *testing.T) {
@@ -2047,7 +2183,11 @@ func TestProxy_WarningHeaderForOutdatedAgents(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			// GIVEN
-			proxy := &kubernetesAPIProxy{serverVersion: tc.serverVersion, gitlabReleasesList: fakeGitLabReleasesList}
+			proxy := &kubernetesAPIProxy{
+				serverVersion:          tc.serverVersion,
+				gitlabReleasesList:     fakeGitLabReleasesList,
+				allowedResponseHeaders: defaultAllowedResponseHeaders,
+			}
 			outbound := http.Header{}
 			if (version.Version{}) != tc.agentVersion {
 				outbound.Set(httpz.GitlabAgentVersionHeader, tc.agentVersion.String())
@@ -2065,7 +2205,10 @@ func TestProxy_WarningHeaderForOutdatedAgents(t *testing.T) {
 
 func TestProxy_WarningHeaderForOutdatedAgents_InvalidAgentVersion(t *testing.T) {
 	// GIVEN
-	proxy := &kubernetesAPIProxy{log: testlogger.New(t)}
+	proxy := &kubernetesAPIProxy{
+		log:                    testlogger.New(t),
+		allowedResponseHeaders: defaultAllowedResponseHeaders,
+	}
 	outbound := http.Header{httpz.GitlabAgentVersionHeader: {"invalid.version"}}
 	inbound := http.Header{}
 
@@ -2155,6 +2298,42 @@ func TestProxy_resolveStatusCodeClassMetricOptions(t *testing.T) {
 	}
 }
 
+func TestProxy_isHeaderAllowed(t *testing.T) {
+	// GIVEN
+	tests := []struct {
+		header                  string
+		expectedIsHeaderAllowed bool
+	}{
+		{
+			header:                  "Content-Type",
+			expectedIsHeaderAllowed: true,
+		},
+		{
+			header:                  "Cache-Control",
+			expectedIsHeaderAllowed: false,
+		},
+		{
+			header:                  "Unknown",
+			expectedIsHeaderAllowed: false,
+		},
+	}
+
+	p := &kubernetesAPIProxy{
+		log:                    testlogger.New(t),
+		allowedResponseHeaders: defaultAllowedResponseHeaders,
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.header, func(t *testing.T) {
+			// WHEN
+			actualIsHeaderAllowed := p.isHeaderAllowed(tc.header)
+
+			// THEN
+			assert.Equal(t, tc.expectedIsHeaderAllowed, actualIsHeaderAllowed)
+		})
+	}
+}
+
 func mustParseVersion(t *testing.T, v string) version.Version {
 	t.Helper()
 
@@ -2187,4 +2366,13 @@ func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 
 func encodeTokenWithPrefix(token string) string {
 	return webSocketTokenSubProtocolPrefix + token
+}
+
+// first returns the first item from an iterator.
+// The iterator must at least yield one item.
+func first[T any](it iter.Seq[T]) T {
+	next, stop := iter.Pull(it)
+	defer stop()
+	x, _ := next()
+	return x
 }
