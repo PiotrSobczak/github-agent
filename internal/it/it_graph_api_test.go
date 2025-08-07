@@ -921,11 +921,11 @@ type jsonDeleteVertex struct {
 type arcType string
 
 const (
-	ownerReferenceArcType      arcType = "or"
-	labelSelectorArcType       arcType = "ls"
-	referenceArcType           arcType = "r"
-	transitiveReferenceArcType arcType = "tr"
-	viaReferenceArcType        arcType = "via"
+	ownerReferenceArcType arcType = "or"
+	// labelSelectorArcType       arcType = "ls"
+	referenceArcType arcType = "r"
+	// transitiveReferenceArcType arcType = "tr"
+	// viaReferenceArcType        arcType = "via"
 )
 
 // arcAttrs is the arc's attributes.
