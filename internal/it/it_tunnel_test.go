@@ -27,7 +27,7 @@ func TestIntegration(t *testing.T) {
 }
 
 func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -38,7 +38,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
 		},
 	})
 
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kas := s.startKAS(kasOptions{
 		name:       "kas",
@@ -58,7 +58,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_Simple() {
 }
 
 func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -69,7 +69,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk()
 		},
 	})
 
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kasCfg := s.baseKASConfig(gitLabSrv)
 	kas1 := s.startKAS(kasOptions{
@@ -95,7 +95,7 @@ func (s *integrationSuite) TestAgentkConnectsToKas_RequestToKas2ToKas1ToAgentk()
 }
 
 func (s *integrationSuite) TestKasConnectsToAgentk_Simple() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, false)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -113,7 +113,7 @@ func (s *integrationSuite) TestKasConnectsToAgentk_Simple() {
 	})
 	s.setupGitLabMocksForReceptiveAgents(agentk)
 
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kas := s.startKAS(kasOptions{
 		name:       "kas",

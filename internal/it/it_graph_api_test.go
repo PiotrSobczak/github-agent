@@ -91,7 +91,7 @@ func TestGraphAPIManual(t *testing.T) {
 }
 
 func (s *integrationSuite) TestGraphAPI() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -102,7 +102,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		},
 	})
 
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kas := s.startKAS(kasOptions{
 		name:       "kas",
@@ -202,7 +202,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			cm1Vx := g.AssertVertex(configMapGVR, cm1Obj.Namespace, cm1Obj.Name, cm1Unstr, nil, nil)
 			g.AssertVertex(configMapGVR, cm2Obj.Namespace, cm2Obj.Name, cm2Unstr, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm1Vx, ArcType: ownerReferenceArcType}: nil,
+				{To: cm1Vx, ArcType: ownerReferenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -271,7 +271,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		r1Vx := newVertex(roleGVR, r1.Namespace, r1.Name)
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: r1Vx, ArcType: referenceArcType}: {"e": true},
+				{To: r1Vx, ArcType: referenceArcType}: {"e": true},
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -283,7 +283,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			r1Vx = g.AssertVertex(roleGVR, r1obj.Namespace, r1obj.Name, r1Unstr, nil, nil)
 			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: r1Vx, ArcType: referenceArcType}: nil,
+				{To: r1Vx, ArcType: referenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -294,7 +294,7 @@ func (s *integrationSuite) TestGraphAPI() {
 
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			g.AssertVertex(roleBindingGVR, rb1obj.Namespace, rb1obj.Name, rb1Unstr, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: r1Vx, ArcType: referenceArcType}: {"e": true},
+				{To: r1Vx, ArcType: referenceArcType}: {"e": true},
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -402,10 +402,10 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			depl := g.AssertOne(deploymentGVR, s.ns, nil)
 			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
-				arcToVertex{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
 			})
 			g.AssertEach(podGVR, s.ns, 2, map[arcToVertex]arcAttrs{
-				arcToVertex{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -440,10 +440,10 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			depl := g.AssertOne(deploymentGVR, s.ns, nil)
 			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
-				arcToVertex{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
 			})
 			g.AssertEach(podGVR, s.ns, 1, map[arcToVertex]arcAttrs{
-				arcToVertex{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -512,7 +512,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			cm1Vid := g.AssertVertex(configMapGVR, s.ns, cm1.Name, nil, nil, nil)
 			g.AssertVertex(configMapGVR, s.ns, cm2.Name, nil, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
+				{To: cm1Vid, ArcType: ownerReferenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -604,12 +604,12 @@ func (s *integrationSuite) TestGraphAPI() {
 			cm4Vid := g.AssertVertex(configMapGVR, s.ns, cm4.Name, nil, nil, nil)
 			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
 			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
-				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+				{To: cm4Vid, ArcType: referenceArcType}:    nil,
+				{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
 			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    nil,
-				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+				{To: cm4Vid, ArcType: referenceArcType}:    nil,
+				{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -623,12 +623,12 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			rootCAVid := g.AssertVertex(configMapGVR, s.ns, "kube-root-ca.crt", nil, nil, nil)
 			g.AssertVertex(podGVR, s.ns, p1.Name, nil, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
-				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+				{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
+				{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
 			g.AssertVertex(podGVR, s.ns, p2.Name, nil, nil, map[arcToVertex]arcAttrs{
-				arcToVertex{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
-				arcToVertex{To: rootCAVid, ArcType: referenceArcType}: nil,
+				{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
+				{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -921,11 +921,11 @@ type jsonDeleteVertex struct {
 type arcType string
 
 const (
-	ownerReferenceArcType      arcType = "or"
-	labelSelectorArcType       arcType = "ls"
-	referenceArcType           arcType = "r"
-	transitiveReferenceArcType arcType = "tr"
-	viaReferenceArcType        arcType = "via"
+	ownerReferenceArcType arcType = "or"
+	// labelSelectorArcType       arcType = "ls"
+	referenceArcType arcType = "r"
+	// transitiveReferenceArcType arcType = "tr"
+	// viaReferenceArcType        arcType = "via"
 )
 
 // arcAttrs is the arc's attributes.
