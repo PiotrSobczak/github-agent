@@ -15,7 +15,7 @@ bazel_dep(name = "rules_python", version = "1.5.1")  # pull in an updated versio
 # https://github.com/bazelbuild/apple_support/pull/376
 # This shouldn't be necessary after this or newer version is used by those deps.
 bazel_dep(name = "apple_support", version = "1.22.1", dev_dependency = True)
-bazel_dep(name = "grpc", version = "1.74.0", dev_dependency = True)
+bazel_dep(name = "grpc", version = "1.74.1", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc", version = "5.5.0", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_go", version = "5.5.0", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_doc", version = "5.5.0", dev_dependency = True)
