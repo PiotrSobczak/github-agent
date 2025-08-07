@@ -53,8 +53,8 @@ func TestWebSocketToken_WithFeatureFlags(t *testing.T) {
 	ffFoo := featureflag.NewFeatureFlag("foo", false)
 	ffBar := featureflag.NewFeatureFlag("bar", true)
 
-	ffCheckCounterMock.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(t, map[string]any{"name": ffFoo.Name, "enabled": !ffFoo.Default}))
-	ffCheckCounterMock.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(t, map[string]any{"name": ffBar.Name, "enabled": !ffBar.Default}))
+	ffCheckCounterMock.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(map[string]any{"name": ffFoo.Name, "enabled": !ffFoo.Default}))
+	ffCheckCounterMock.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(map[string]any{"name": ffBar.Name, "enabled": !ffBar.Default}))
 
 	v, err := protovalidate.New()
 	require.NoError(t, err)

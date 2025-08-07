@@ -215,7 +215,6 @@ func validateProto(t *testing.T, value any) {
 }
 
 type otelAttributeSetMatcher struct {
-	t             *testing.T
 	expectedAttrs map[string]any
 }
 
@@ -237,13 +236,13 @@ func (m *otelAttributeSetMatcher) Matches(x any) bool {
 		actualAttrs[string(kv.Key)] = kv.Value.AsInterface()
 	}
 
-	return assert.Equal(m.t, m.expectedAttrs, actualAttrs)
+	return gomock.Eq(m.expectedAttrs).Matches(actualAttrs)
 }
 
 func (m *otelAttributeSetMatcher) String() string {
 	return "matches otel attribute set"
 }
 
-func MatchOtelAttributes(t *testing.T, attrs map[string]any) gomock.Matcher {
-	return &otelAttributeSetMatcher{t: t, expectedAttrs: attrs}
+func MatchOtelAttributes(attrs map[string]any) gomock.Matcher {
+	return &otelAttributeSetMatcher{expectedAttrs: attrs}
 }

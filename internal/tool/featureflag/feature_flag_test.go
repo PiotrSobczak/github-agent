@@ -89,7 +89,7 @@ func TestSet_IsEnabled(t *testing.T) {
 			if tt.expectedFromDefault {
 				expectedAttrs["from_default"] = true
 			}
-			counter.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(t, expectedAttrs)).Times(2)
+			counter.EXPECT().Add(gomock.Any(), int64(1), matcher.MatchOtelAttributes(expectedAttrs)).Times(2)
 
 			// WHEN
 			set := tt.setFactory(counter)
