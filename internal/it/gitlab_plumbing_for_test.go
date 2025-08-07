@@ -10,10 +10,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-type gitLabOptions struct {
-}
-
-func (s *integrationSuite) startGitLab(opts gitLabOptions) *httptest.Server {
+func (s *integrationSuite) startGitLab() *httptest.Server {
 	mux := http.NewServeMux()
 	mux.Handle("GET "+gapi.AgentkInfoAPIPath, http.HandlerFunc(s.gitLabM.GetAgentInfo))
 	mux.Handle("POST "+gapi.AgentConfigurationAPIPath, http.HandlerFunc(s.gitLabM.PostAgentConfiguration))

@@ -19,16 +19,13 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-type gitalyOptions struct {
-}
-
 type gitalyHolder struct {
 	server  *grpc.Server
 	address string
 	port    int
 }
 
-func (s *integrationSuite) startGitaly(opts gitalyOptions) *gitalyHolder {
+func (s *integrationSuite) startGitaly() *gitalyHolder {
 	l, err := net.Listen("tcp4", ":0")
 	s.Require().NoError(err)
 	addr := l.Addr().String()

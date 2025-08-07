@@ -91,7 +91,7 @@ func TestGraphAPIManual(t *testing.T) {
 }
 
 func (s *integrationSuite) TestGraphAPI() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -102,7 +102,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		},
 	})
 
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kas := s.startKAS(kasOptions{
 		name:       "kas",

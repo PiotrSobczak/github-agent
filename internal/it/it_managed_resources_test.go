@@ -64,7 +64,7 @@ const (
 )
 
 func (s *integrationSuite) TestManagedResources() {
-	gitalySrv := s.startGitaly(gitalyOptions{})
+	gitalySrv := s.startGitaly()
 	s.setupGitLabMocks(gitalySrv, true)
 	s.setupGitalyMocksForAgentConfig(&agentcfg.ConfigurationFile{
 		Observability: &agentcfg.ObservabilityCF{
@@ -74,7 +74,7 @@ func (s *integrationSuite) TestManagedResources() {
 			},
 		},
 	})
-	gitLabSrv := s.startGitLab(gitLabOptions{})
+	gitLabSrv := s.startGitLab()
 
 	kas := s.startKAS(kasOptions{
 		name:       "kas",
