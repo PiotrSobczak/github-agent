@@ -78,10 +78,11 @@ func newPrivateAPIServer(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter
 	}
 
 	// Server
-	auxCtx, auxCancel := context.WithCancel(context.Background()) //nolint: govet
+	auxCtx, auxCancel := context.WithCancel(context.Background())
 	server, inMemServer, err := newPrivateAPIServerImpl(auxCtx, ot, cfg, jwtSecret, factory, grpcServerErrorReporter, v)
 	if err != nil {
-		return nil, fmt.Errorf("new server: %w", err) //nolint: govet
+		auxCancel()
+		return nil, fmt.Errorf("new server: %w", err)
 	}
 	return &privateAPIServer{
 		log:           log,
