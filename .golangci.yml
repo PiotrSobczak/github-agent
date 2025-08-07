@@ -32,6 +32,7 @@ linters:
     - gochecksumtype
     - gosec
     - gosmopolitan
+    - intrange
     - loggercheck
     - makezero
     - misspell
