@@ -29,24 +29,18 @@ type ArcType byte
 
 const (
 	ownerReferenceArcType ArcType = iota
-	labelSelectorArcType
 	referenceArcType
 	transitiveReferenceArcType
-	viaReferenceArcType
 )
 
 func (at ArcType) String() string {
 	switch at {
 	case ownerReferenceArcType:
 		return "or"
-	case labelSelectorArcType:
-		return "ls"
 	case referenceArcType:
 		return "r"
 	case transitiveReferenceArcType:
 		return "tr"
-	case viaReferenceArcType:
-		return "via"
 	default:
 		return "unknown"
 	}

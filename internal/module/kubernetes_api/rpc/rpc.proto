@@ -177,7 +177,7 @@ message HeaderExtra {
 extend buf.validate.StringRules {
   bool is_arc_type = 193001 [(buf.validate.predefined).cel = {
     id: "string.is_arc_type"
-    expression: "!rule || this in ['or', 'ls', 'r', 't', 'via']" // is_arc_type==false or is_arc_type==true and in the list
+    expression: "!rule || this in ['or', 'r', 't']" // is_arc_type==false or is_arc_type==true and in the list
     message: "invalid arc type"
   }];
 }

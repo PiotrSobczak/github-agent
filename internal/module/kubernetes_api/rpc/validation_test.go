@@ -7,7 +7,7 @@ import (
 )
 
 func TestValidation_Valid(t *testing.T) {
-	arcTypes := []string{"or", "ls", "r", "t", "via"}
+	arcTypes := []string{"or", "r", "t"}
 	tests := []testhelpers.ValidTestcase{
 		{
 			Name:  "Namespaces minimal",
