@@ -34,6 +34,7 @@
     - [UserAccessAsUserCF](#gitlab-agent-agentcfg-UserAccessAsUserCF)
     - [UserAccessCF](#gitlab-agent-agentcfg-UserAccessCF)
     - [UserAccessGroupCF](#gitlab-agent-agentcfg-UserAccessGroupCF)
+    - [UserAccessInstanceCF](#gitlab-agent-agentcfg-UserAccessInstanceCF)
     - [UserAccessProjectCF](#gitlab-agent-agentcfg-UserAccessProjectCF)
     - [VulnerabilityReport](#gitlab-agent-agentcfg-VulnerabilityReport)
     - [WorkspaceImagePullSecret](#gitlab-agent-agentcfg-WorkspaceImagePullSecret)
@@ -547,6 +548,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | access_as | [UserAccessAsCF](#gitlab-agent-agentcfg-UserAccessAsCF) |  |  |
 | projects | [UserAccessProjectCF](#gitlab-agent-agentcfg-UserAccessProjectCF) | repeated |  |
 | groups | [UserAccessGroupCF](#gitlab-agent-agentcfg-UserAccessGroupCF) | repeated |  |
+| instance | [UserAccessInstanceCF](#gitlab-agent-agentcfg-UserAccessInstanceCF) |  | UserAccessOrganizationCF organization = 5 [json_name = &#34;organization&#34;]; |
 
 
 
@@ -562,6 +564,16 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | id | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="gitlab-agent-agentcfg-UserAccessInstanceCF"></a>
+
+### UserAccessInstanceCF
+
 
 
 

@@ -639,6 +639,9 @@
           },
           "type": "array"
         },
+        "instance": {
+          "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessInstanceCF.jsonschema.json"
+        },
         "projects": {
           "items": {
             "$ref": "#/$defs/gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json"
@@ -659,6 +662,13 @@
         }
       },
       "title": "User Access GroupCF",
+      "type": "object"
+    },
+    "gitlab.agent.agentcfg.UserAccessInstanceCF.jsonschema.json": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "User Access InstanceCF",
       "type": "object"
     },
     "gitlab.agent.agentcfg.UserAccessProjectCF.jsonschema.json": {

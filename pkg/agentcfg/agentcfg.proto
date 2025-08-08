@@ -123,6 +123,10 @@ message UserAccessCF {
   UserAccessAsCF access_as = 1 [json_name = "access_as"];
   repeated UserAccessProjectCF projects = 2 [json_name = "projects"];
   repeated UserAccessGroupCF groups = 3 [json_name = "groups"];
+  oneof orgOrInstance {
+    UserAccessInstanceCF instance = 4 [json_name = "instance"];
+    // UserAccessOrganizationCF organization = 5 [json_name = "organization"];
+  }
 }
 
 message UserAccessProjectCF {
@@ -131,6 +135,9 @@ message UserAccessProjectCF {
 
 message UserAccessGroupCF {
   string id = 1 [json_name = "id", (buf.validate.field).string.min_bytes = 1];
+}
+
+message UserAccessInstanceCF {
 }
 
 message UserAccessAsCF {
