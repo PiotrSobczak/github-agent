@@ -392,7 +392,7 @@ func (p *kubernetesAPIProxy) proxyRequest(log *slog.Logger, agentKey api.AgentKe
 			return p.makeRequest(ctx, agentKey)
 		},
 		WriteErrorResponse: p.writeErrorResponse(log, agentKey, w, r, errorTypeProxyMetricAttr),
-		MergeHeaders:       p.mergeProxiedResponseHeadersFunc(useResponseHeaderAllowlist),
+		MergeHeaders:       p.mergeProxiedResponseHeadersFunc(agentKey, useResponseHeaderAllowlist),
 		TrackResponse: func(statusCode int) {
 			p.requestsSuccessCounter.Add(context.Background(), 1, resolveStatusCodeClassMetricOptions(statusCode)...)
 		},
@@ -646,13 +646,13 @@ func (p *kubernetesAPIProxy) authorizeProxyUser(ctx context.Context, log *slog.L
 	return auth, nil
 }
 
-func (p *kubernetesAPIProxy) mergeProxiedResponseHeadersFunc(useResponseHeaderAllowlist bool) func(o, i http.Header) {
+func (p *kubernetesAPIProxy) mergeProxiedResponseHeadersFunc(agentKey api.AgentKey, useResponseHeaderAllowlist bool) func(o, i http.Header) {
 	return func(o, i http.Header) {
-		p.mergeProxiedResponseHeaders(o, i, useResponseHeaderAllowlist)
+		p.mergeProxiedResponseHeaders(agentKey, o, i, useResponseHeaderAllowlist)
 	}
 }
 
-func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.Header, useResponseHeaderAllowlist bool) {
+func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(agentKey api.AgentKey, outbound, inbound http.Header, useResponseHeaderAllowlist bool) {
 	delete(inbound, httpz.ServerHeader) // remove the header we've added above. We use Via instead.
 	// remove all potential CORS headers from the proxied response
 	delete(outbound, httpz.AccessControlAllowOriginHeader)
@@ -688,7 +688,8 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(outbound, inbound http.
 		}
 	}
 	if len(blockedHeaders) > 0 {
-		p.api.HandleProcessingError(context.Background(), p.log, "", errBlockedResponseHeader, fieldz.ResponseHeaders(blockedHeaders)...)
+		fs := append([]fieldz.Field{fieldz.AgentKey(agentKey)}, fieldz.ResponseHeaders(blockedHeaders)...)
+		p.api.HandleProcessingError(context.Background(), p.log, "", errBlockedResponseHeader, fs...)
 	}
 
 	// explicitly merge Vary header with the headers from proxies requests.
