@@ -1197,10 +1197,10 @@ const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\vMakeRequest\x12\".gitlab.agent.grpctool.HttpRequest\x1a#.gitlab.agent.grpctool.HttpResponse\"\x00(\x010\x01\x12y\n" +
 	"\n" +
 	"WatchGraph\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01\x12\x82\x01\n" +
-	"\x13WatchGraphWithRoots\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01:\x98\x01\n" +
-	"\vis_arc_type\x12\x19.buf.validate.StringRules\x18\xe9\xe3\v \x01(\bB[\xc2HX\n" +
-	"V\n" +
-	"\x12string.is_arc_type\x12\x10invalid arc type\x1a.!rule || this in ['or', 'ls', 'r', 't', 'via']R\tisArcTypeBdZ]gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc\x92\x03\x02\b\x02b\beditionsp\xe8\a"
+	"\x13WatchGraphWithRoots\x122.gitlab.agent.kubernetes_api.rpc.WatchGraphRequest\x1a3.gitlab.agent.kubernetes_api.rpc.WatchGraphResponse\"\x000\x01:\x8b\x01\n" +
+	"\vis_arc_type\x12\x19.buf.validate.StringRules\x18\xe9\xe3\v \x01(\bBN\xc2HK\n" +
+	"I\n" +
+	"\x12string.is_arc_type\x12\x10invalid arc type\x1a!!rule || this in ['or', 'r', 't']R\tisArcTypeBdZ]gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var (
 	file_internal_module_kubernetes_api_rpc_rpc_proto_rawDescOnce sync.Once

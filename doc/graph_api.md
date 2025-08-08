@@ -129,11 +129,9 @@ If a resource has multiple references of the same type to another resource, they
 Types of arcs:
 
 - Owner reference (`t=or`). E.g. `Pod` has an owner reference to a `ReplicaSet`.
-- Label selector (`t=ls`). E.g. `ReplicaSet` has a label selector that matches some `Pod`s.
 - Reference (`t=r`). E.g. a `Deployment` may mount a `ConfigMap`.
-- Transitive reference (`t=t`). E.g. Helm stores information about a release in a `Secret`.
-  Hence, resources, referenced via that `Secret`, have a transitive arc from the corresponding `HelmRelease` object.
-- "Transitive via" reference (`t=via`). E.g. `HelmRelease` object has an arc of this type to the release storage `Secret` object.
+- Transitive reference (`t=t`). E.g. a `Deployment` can refer to a `Secret` but it doesn't directly use it.
+  Hence, a transitive arc type is used.
 
 A vertex may have multiple arcs of the same type, but they will be connected to distinct vertices.
 
@@ -489,30 +487,6 @@ Known attributes:
   - `b` marks an owner reference as blocking the deletion. It's only set when it's `true`.
 - When an arc's destination vertex does not exist, or we don't know if it exists or not (e.g. informer is not up to date),
   `e` is set to `true`. Arcs are not emitted for GVRs that are not being watched.
-
-Label selector arc example:
-
-```json
-{
-  "sarc": {
-    "s": {
-      "g": "apps",
-      "v": "v1",
-      "r": "deployments",
-      "ns": "myns",
-      "n": "my_deployment"
-    },
-    "d": {
-      "g": "",
-      "v": "v1",
-      "r": "pods",
-      "ns": "myns",
-      "n": "pod1"
-    },
-    "t": "ls"
-  }
-}
-```
 
 Owner reference arc example:
 
