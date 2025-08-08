@@ -61,6 +61,8 @@ var (
 	// This is mostly to reduce noise when reporting on blocked headers.
 	knownBlockedHeaders = sets.New(
 		httpz.CacheControlHeader,
+		httpz.ExpiresHeader,
+		httpz.StrictTransportSecurityHeader,
 	)
 
 	// disablingCacheControlDirectives contains a list of all relevant Cache-Control headers to disable caching

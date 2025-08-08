@@ -1888,7 +1888,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			t.Run("without allowlist", func(t *testing.T) {
 				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
 
-				p.mergeProxiedResponseHeaders(o, i, false)
+				p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, o, i, false)
 
 				assert.Equal(t, tc.expectedInboundHeadersWithoutAllowlist, i)
 			})
@@ -1896,7 +1896,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			t.Run("with allowlist", func(t *testing.T) {
 				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
 
-				p.mergeProxiedResponseHeaders(o, i, true)
+				p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, o, i, true)
 
 				assert.Equal(t, tc.expectedInboundHeadersWithAllowlist, i)
 			})
@@ -1918,16 +1918,20 @@ func Test_MergeProxiedResponseHeaders_ReportBlockedHeaders(t *testing.T) {
 	}
 	inbound := http.Header{}
 
+	expectedFields := append(
+		[]fieldz.Field{fieldz.AgentKey(testhelpers.AgentkKey1)},
+		fieldz.ResponseHeaders(http.Header{"Set-Cookie": []string{"any"}})...,
+	)
 	mockAPI.EXPECT().HandleProcessingError(
 		gomock.Any(),
 		gomock.Any(),
 		"",
 		errBlockedResponseHeader,
-		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{"Set-Cookie": []string{"any"}})),
+		gomock.InAnyOrder(expectedFields),
 	)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, httpz.SetCookieHeader)
@@ -1948,19 +1952,23 @@ func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *te
 	}
 	inbound := http.Header{}
 
+	expectedFields := append(
+		[]fieldz.Field{fieldz.AgentKey(testhelpers.AgentkKey1)},
+		fieldz.ResponseHeaders(http.Header{
+			httpz.SetCookieHeader: []string{"any-1"},
+			httpz.TrailerHeader:   []string{"any-2"},
+		})...,
+	)
 	mockAPI.EXPECT().HandleProcessingError(
 		gomock.Any(),
 		gomock.Any(),
 		"",
 		errBlockedResponseHeader,
-		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{
-			httpz.SetCookieHeader: []string{"any-1"},
-			httpz.TrailerHeader:   []string{"any-2"},
-		})),
+		gomock.InAnyOrder(expectedFields),
 	)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, httpz.SetCookieHeader)
@@ -1987,11 +1995,11 @@ func Test_MergeProxiedResponseHeaders_NotReportKnownBlockedHeaders(t *testing.T)
 		gomock.Any(),
 		"",
 		errBlockedResponseHeader,
-		gomock.InAnyOrder(fieldz.ResponseHeaders(http.Header{exampleKnownBlockedHeader: []string{"any"}})),
+		gomock.Any(),
 	).Times(0)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, exampleKnownBlockedHeader)

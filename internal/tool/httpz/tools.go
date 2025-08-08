@@ -76,6 +76,7 @@ const (
 	LastModifiedHeader                    = "Last-Modified"                       // https://datatracker.ietf.org/doc/html/rfc9110#name-last-modified
 	CacheControlHeader                    = "Cache-Control"                       // https://datatracker.ietf.org/doc/html/rfc9111#name-cache-control
 	EtagHeader                            = "Etag"                                // https://datatracker.ietf.org/doc/html/rfc9110#field.etag
+	StrictTransportSecurityHeader         = "Strict-Transport-Security"           // https://datatracker.ietf.org/doc/html/rfc6797#section-6.1
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"
