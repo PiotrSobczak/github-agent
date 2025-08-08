@@ -6,7 +6,7 @@ go_proto_generate(
     src = "managed_resources.proto",
     deps = [
         "//pkg/constraint:proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

@@ -7,7 +7,7 @@ go_grpc_generate(
         "//internal/module/agent_tracker:proto",
         "//pkg/entity:proto",
         "@protobuf//:timestamp_proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

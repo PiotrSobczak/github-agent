@@ -6,7 +6,7 @@ go_grpc_generate(
     deps = [
         "//pkg/constraint:proto",
         "//pkg/entity:proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

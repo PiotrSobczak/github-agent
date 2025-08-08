@@ -11,7 +11,7 @@ go_proto_generate(
     deps = [
         "@protobuf//:duration_proto",
         "@protobuf//:struct_proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

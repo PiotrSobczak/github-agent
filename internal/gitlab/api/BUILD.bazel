@@ -8,7 +8,7 @@ go_proto_generate(
         "//pkg/agentcfg:proto",
         "//pkg/constraint:proto",
         "//pkg/entity:proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

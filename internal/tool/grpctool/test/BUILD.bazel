@@ -5,7 +5,7 @@ go_grpc_generate(
     src = "test.proto",
     deps = [
         "//internal/tool/grpctool/automata:proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

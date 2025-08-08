@@ -4,7 +4,7 @@ load("//build:proto.bzl", "go_proto_generate")
 go_proto_generate(
     src = "kubernetes_api.proto",
     deps = [
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

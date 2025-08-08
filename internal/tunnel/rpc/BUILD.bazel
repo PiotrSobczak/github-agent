@@ -8,7 +8,7 @@ go_grpc_generate(
         "//internal/tool/grpctool/automata:proto",
         "//internal/tunnel/info:proto",
         "@googleapis//google/rpc:status_proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 
