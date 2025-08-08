@@ -8,7 +8,7 @@ go_grpc_generate(
         "//internal/module/managed_resources:proto",
         "//pkg/constraint:proto",
         "//pkg/entity:proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

@@ -6,7 +6,7 @@ go_proto_generate(
     deps = [
         "@protobuf//:any_proto",
         "@protobuf//:timestamp_proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 

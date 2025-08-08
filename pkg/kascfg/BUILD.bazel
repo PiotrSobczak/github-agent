@@ -8,7 +8,7 @@ go_proto_generate(
     with_md_docs = True,
     deps = [
         "@protobuf//:duration_proto",
-        "@protovalidate//:proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
     ],
 )
 
