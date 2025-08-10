@@ -16,7 +16,7 @@ func (vx *wgObject2vertex) collectEventV1Arcs(obj *unstructured.Unstructured) *E
 	if err != nil {
 		vx.appendObjectProcessingWarning(err.Error())
 	} else {
-		vx.setArcTo(gv.Group, o.Regarding.Kind, o.Regarding.Name, o.Regarding.Namespace, ArcAttrs{}, referenceArcType)
+		vx.setArcTo(gv.Group, o.Regarding.Kind, o.Regarding.Name, o.Regarding.Namespace, ArcAttrs{}, ReferenceArcType)
 	}
 
 	if o.Related != nil {
@@ -24,7 +24,7 @@ func (vx *wgObject2vertex) collectEventV1Arcs(obj *unstructured.Unstructured) *E
 		if err != nil {
 			vx.appendObjectProcessingWarning(err.Error())
 		} else {
-			vx.setArcTo(gv.Group, o.Related.Kind, o.Related.Name, o.Related.Namespace, ArcAttrs{}, referenceArcType)
+			vx.setArcTo(gv.Group, o.Related.Kind, o.Related.Name, o.Related.Namespace, ArcAttrs{}, ReferenceArcType)
 		}
 	}
 

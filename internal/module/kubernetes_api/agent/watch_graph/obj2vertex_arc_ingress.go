@@ -13,21 +13,21 @@ func (vx *wgObject2vertex) collectIngressV1Arcs(obj *unstructured.Unstructured) 
 	}
 
 	if o.Spec.IngressClassName != nil {
-		vx.setArcToGVK(ingressClassGVK, *o.Spec.IngressClassName, ArcAttrs{}, referenceArcType)
+		vx.setArcToGVK(ingressClassGVK, *o.Spec.IngressClassName, ArcAttrs{}, ReferenceArcType)
 	}
 
 	if o.Spec.DefaultBackend != nil {
-		vx.collectIngressBackendV1Arcs(o.Spec.DefaultBackend, referenceArcType)
+		vx.collectIngressBackendV1Arcs(o.Spec.DefaultBackend, ReferenceArcType)
 	}
 
-	collectEach(o.Spec.TLS, referenceArcType, func(t *networkingv1.IngressTLS, arcType ArcType) {
+	collectEach(o.Spec.TLS, ReferenceArcType, func(t *networkingv1.IngressTLS, arcType ArcType) {
 		if t.SecretName == "" {
 			return
 		}
-		vx.setArcToGVK(secretGVK, t.SecretName, ArcAttrs{}, referenceArcType)
+		vx.setArcToGVK(secretGVK, t.SecretName, ArcAttrs{}, ReferenceArcType)
 	})
 
-	collectEach(o.Spec.Rules, referenceArcType, func(r *networkingv1.IngressRule, arcType ArcType) {
+	collectEach(o.Spec.Rules, ReferenceArcType, func(r *networkingv1.IngressRule, arcType ArcType) {
 		if r.HTTP == nil {
 			return
 		}

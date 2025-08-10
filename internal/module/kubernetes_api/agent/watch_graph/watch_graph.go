@@ -28,18 +28,18 @@ import (
 type ArcType byte
 
 const (
-	ownerReferenceArcType ArcType = iota
-	referenceArcType
-	transitiveReferenceArcType
+	OwnerReferenceArcType ArcType = iota
+	ReferenceArcType
+	TransitiveReferenceArcType
 )
 
 func (at ArcType) String() string {
 	switch at {
-	case ownerReferenceArcType:
+	case OwnerReferenceArcType:
 		return "or"
-	case referenceArcType:
+	case ReferenceArcType:
 		return "r"
-	case transitiveReferenceArcType:
+	case TransitiveReferenceArcType:
 		return "tr"
 	default:
 		return "unknown"

@@ -12,7 +12,7 @@ func (vx *wgObject2vertex) collectCronJobV1Arcs(obj *unstructured.Unstructured) 
 	}
 
 	// CronJob transitively references things in the Pod's spec. Hence, use transitive ref type.
-	vx.collectPodSpecV1Arcs(&o.Spec.JobTemplate.Spec.Template.Spec, transitiveReferenceArcType)
+	vx.collectPodSpecV1Arcs(&o.Spec.JobTemplate.Spec.Template.Spec, TransitiveReferenceArcType)
 
 	return nil
 }

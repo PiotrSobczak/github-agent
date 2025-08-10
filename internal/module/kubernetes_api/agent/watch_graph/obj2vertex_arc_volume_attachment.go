@@ -16,15 +16,15 @@ func (vx *wgObject2vertex) collectVolumeAttachmentV1Arcs(obj *unstructured.Unstr
 			persistentVolumeGVK,
 			*o.Spec.Source.PersistentVolumeName,
 			ArcAttrs{},
-			referenceArcType,
+			ReferenceArcType,
 		)
 	}
 
 	if o.Spec.Source.InlineVolumeSpec != nil {
-		vx.collectPersistentVolumeSpecV1Arcs(o.Spec.Source.InlineVolumeSpec, referenceArcType)
+		vx.collectPersistentVolumeSpecV1Arcs(o.Spec.Source.InlineVolumeSpec, ReferenceArcType)
 	}
 
-	vx.setArcToGVK(nodeGVK, o.Spec.NodeName, ArcAttrs{}, referenceArcType)
+	vx.setArcToGVK(nodeGVK, o.Spec.NodeName, ArcAttrs{}, ReferenceArcType)
 
 	return nil
 }

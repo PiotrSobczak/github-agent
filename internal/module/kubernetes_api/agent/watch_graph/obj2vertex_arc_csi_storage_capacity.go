@@ -11,6 +11,6 @@ func (vx *wgObject2vertex) collectCSIStorageCapacityV1Arcs(obj *unstructured.Uns
 		return err
 	}
 
-	vx.setArcToGVK(storageClassGVK, o.StorageClassName, ArcAttrs{}, referenceArcType)
+	vx.setArcToGVK(storageClassGVK, o.StorageClassName, ArcAttrs{}, ReferenceArcType)
 	return nil
 }
