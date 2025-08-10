@@ -923,7 +923,7 @@ type arcType string
 const (
 	ownerReferenceArcType arcType = "or"
 	referenceArcType      arcType = "r"
-	// transitiveReferenceArcType arcType = "tr"
+	// transitiveReferenceArcType arcType = "t"
 )
 
 // arcAttrs is the arc's attributes.

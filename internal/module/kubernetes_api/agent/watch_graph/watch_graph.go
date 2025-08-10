@@ -40,7 +40,7 @@ func (at ArcType) String() string {
 	case ReferenceArcType:
 		return "r"
 	case TransitiveReferenceArcType:
-		return "tr"
+		return "t"
 	default:
 		return "unknown"
 	}
