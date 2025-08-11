@@ -29,6 +29,10 @@ message Roots {
     (buf.validate.field).repeated.min_items = 1,
     (buf.validate.field).repeated.items.string.min_bytes = 1
   ];
+  repeated string ignore_arc_direction = 2 [
+    json_name = "ignore_arc_direction",
+    (buf.validate.field).repeated.items.string.(is_arc_type) = true
+  ];
 }
 
 message Query {

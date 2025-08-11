@@ -178,7 +178,8 @@ The message is a text message with JSON payload:
   "roots": {
     "object_selector_expressions": [
       "group == 'apps' && resource == 'deployments' && namespace == 'myns' && name == 'my-deployment' && 'app' in labels"
-    ]
+    ],
+    "ignore_arc_direction": ["or", "r", "t"]
   }
 }
 ```
@@ -302,6 +303,9 @@ The following variables are available in `roots.object_selector_expressions`:
 - `name` name of the object.
 - `labels` labels of the object.
 - `annotations` annotations of the object.
+
+To ignore the direction of arcs (i.e. to treat them as undirected) when performing roots filtering,
+provide `roots.ignore_arc_direction` with a list of arc types.
 
 ### Response to client
 

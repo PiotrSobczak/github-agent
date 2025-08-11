@@ -28,6 +28,7 @@ const (
 type Roots struct {
 	state                     protoimpl.MessageState `protogen:"open.v1"`
 	ObjectSelectorExpressions []string               `protobuf:"bytes,1,rep,name=object_selector_expressions" json:"object_selector_expressions,omitempty"`
+	IgnoreArcDirection        []string               `protobuf:"bytes,2,rep,name=ignore_arc_direction" json:"ignore_arc_direction,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -65,6 +66,13 @@ func (*Roots) Descriptor() ([]byte, []int) {
 func (x *Roots) GetObjectSelectorExpressions() []string {
 	if x != nil {
 		return x.ObjectSelectorExpressions
+	}
+	return nil
+}
+
+func (x *Roots) GetIgnoreArcDirection() []string {
+	if x != nil {
+		return x.IgnoreArcDirection
 	}
 	return nil
 }
@@ -1110,9 +1118,10 @@ var File_internal_module_kubernetes_api_rpc_rpc_proto protoreflect.FileDescripto
 
 const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\n" +
-	",internal/module/kubernetes_api/rpc/rpc.proto\x12\x1fgitlab.agent.kubernetes_api.rpc\x1a%internal/tool/grpctool/grpctool.proto\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"Y\n" +
+	",internal/module/kubernetes_api/rpc/rpc.proto\x12\x1fgitlab.agent.kubernetes_api.rpc\x1a%internal/tool/grpctool/grpctool.proto\x1a3internal/module/kubernetes_api/kubernetes_api.proto\x1a\x1bbuf/validate/validate.proto\"\x9d\x01\n" +
 	"\x05Roots\x12P\n" +
-	"\x1bobject_selector_expressions\x18\x01 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02 \x01R\x1bobject_selector_expressions\"\xfe\x04\n" +
+	"\x1bobject_selector_expressions\x18\x01 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02 \x01R\x1bobject_selector_expressions\x12B\n" +
+	"\x14ignore_arc_direction\x18\x02 \x03(\tB\x0e\xbaH\v\x92\x01\b\"\x06r\x04Ȟ^\x01R\x14ignore_arc_direction\"\xfe\x04\n" +
 	"\x05Query\x12J\n" +
 	"\ainclude\x18\x01 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Query.IncludeH\x00R\ainclude\x12J\n" +
 	"\aexclude\x18\x02 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Query.ExcludeH\x00R\aexclude\x1a\xc7\x01\n" +
