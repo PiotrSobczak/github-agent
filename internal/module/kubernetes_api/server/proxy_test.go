@@ -1877,8 +1877,9 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			mockAPI := mock_modserver.NewMockAPI(ctrl)
 			mockAPI.EXPECT().HandleProcessingError(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
 
+			log := testlogger.New(t)
 			p := kubernetesAPIProxy{
-				log: testlogger.New(t),
+				log: log,
 				api: mockAPI,
 				// NOTE: p.serverVia is the only field accessed by the function under test
 				serverVia:              "test-via",
@@ -1888,7 +1889,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			t.Run("without allowlist", func(t *testing.T) {
 				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
 
-				p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, o, i, false)
+				p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, o, i, false)
 
 				assert.Equal(t, tc.expectedInboundHeadersWithoutAllowlist, i)
 			})
@@ -1896,7 +1897,7 @@ func Test_MergeProxiedResponseHeaders(t *testing.T) {
 			t.Run("with allowlist", func(t *testing.T) {
 				i, o := tc.inboundHeaders.Clone(), tc.outboundHeaders.Clone()
 
-				p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, o, i, true)
+				p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, o, i, true)
 
 				assert.Equal(t, tc.expectedInboundHeadersWithAllowlist, i)
 			})
@@ -1908,8 +1909,9 @@ func Test_MergeProxiedResponseHeaders_ReportBlockedHeaders(t *testing.T) {
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	log := testlogger.New(t)
 	p := kubernetesAPIProxy{
-		log:                    testlogger.New(t),
+		log:                    log,
 		api:                    mockAPI,
 		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
 	}
@@ -1931,7 +1933,7 @@ func Test_MergeProxiedResponseHeaders_ReportBlockedHeaders(t *testing.T) {
 	)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, httpz.SetCookieHeader)
@@ -1941,8 +1943,9 @@ func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *te
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	log := testlogger.New(t)
 	p := kubernetesAPIProxy{
-		log:                    testlogger.New(t),
+		log:                    log,
 		api:                    mockAPI,
 		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
 	}
@@ -1968,7 +1971,7 @@ func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *te
 	)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, httpz.SetCookieHeader)
@@ -1978,8 +1981,9 @@ func Test_MergeProxiedResponseHeaders_NotReportKnownBlockedHeaders(t *testing.T)
 	// GIVEN
 	ctrl := gomock.NewController(t)
 	mockAPI := mock_modserver.NewMockAPI(ctrl)
+	log := testlogger.New(t)
 	p := kubernetesAPIProxy{
-		log:                    testlogger.New(t),
+		log:                    log,
 		api:                    mockAPI,
 		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
 	}
@@ -1999,7 +2003,7 @@ func Test_MergeProxiedResponseHeaders_NotReportKnownBlockedHeaders(t *testing.T)
 	).Times(0)
 
 	// WHEN
-	p.mergeProxiedResponseHeaders(testhelpers.AgentkKey1, outbound, inbound, true)
+	p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, outbound, inbound, true)
 
 	// THEN
 	assert.NotContains(t, inbound, exampleKnownBlockedHeader)
