@@ -10,7 +10,7 @@ func (vx *wgObject2vertex) collectPersistentVolumeV1Arcs(obj *unstructured.Unstr
 	if err != nil {
 		return err
 	}
-	vx.collectPersistentVolumeSpecV1Arcs(&o.Spec, referenceArcType)
+	vx.collectPersistentVolumeSpecV1Arcs(&o.Spec, ReferenceArcType)
 	return nil
 }
 

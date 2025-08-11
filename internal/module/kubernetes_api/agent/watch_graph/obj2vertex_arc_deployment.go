@@ -12,7 +12,7 @@ func (vx *wgObject2vertex) collectDeploymentV1Arcs(obj *unstructured.Unstructure
 	}
 
 	// Deployment transitively references things in the Pod's spec. Hence, use transitive ref type.
-	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, transitiveReferenceArcType)
+	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, TransitiveReferenceArcType)
 
 	// TODO look for ReplicaSets based on label selector?
 

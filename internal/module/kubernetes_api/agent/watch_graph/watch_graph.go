@@ -25,25 +25,45 @@ import (
 	"k8s.io/client-go/util/workqueue"
 )
 
-type ArcType byte
+type ArcType byte // enough bits to represent each arc type as an individual bit.
 
 const (
-	ownerReferenceArcType ArcType = iota
-	referenceArcType
-	transitiveReferenceArcType
+	UnknownArcType        ArcType = 0 // must be zero
+	OwnerReferenceArcType ArcType = 1 << (iota - 1)
+	ReferenceArcType
+	TransitiveReferenceArcType
 )
 
 func (at ArcType) String() string {
-	switch at {
-	case ownerReferenceArcType:
+	switch at { //nolint:exhaustive
+	case OwnerReferenceArcType:
 		return "or"
-	case referenceArcType:
+	case ReferenceArcType:
 		return "r"
-	case transitiveReferenceArcType:
-		return "tr"
+	case TransitiveReferenceArcType:
+		return "t"
 	default:
 		return "unknown"
 	}
+}
+
+// ArcTypeSet is a set of arc types.
+type ArcTypeSet ArcType
+
+func (s *ArcTypeSet) Add(v ArcType) {
+	*s |= ArcTypeSet(v)
+}
+
+func (s *ArcTypeSet) Remove(v ArcType) {
+	*s &= ^ArcTypeSet(v)
+}
+
+func (s *ArcTypeSet) Contains(v ArcType) bool {
+	return (*s & ArcTypeSet(v)) != 0
+}
+
+func (s *ArcTypeSet) IsEmpty() bool {
+	return *s == 0
 }
 
 type gkInfo struct {
