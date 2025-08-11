@@ -15,7 +15,10 @@ func ApplyDefaults(config *kascfg.ConfigurationFile) {
 		return
 	}
 
-	prototool.NotNil(&config.Autoflow.Temporal.WorkflowDataEncryption)
+	if config.Autoflow.Temporal == nil || config.Autoflow.Temporal.WorkflowDataEncryption == nil {
+		return
+	}
+
 	prototool.NotNil(&config.Autoflow.Temporal.WorkflowDataEncryption.CodecServer)
 	prototool.NotNil(&config.Autoflow.Temporal.WorkflowDataEncryption.CodecServer.Listen)
 	prototool.DefaultValPtr(&config.Autoflow.Temporal.WorkflowDataEncryption.CodecServer.Listen.Network, defaultCodecServerListenNetwork)
