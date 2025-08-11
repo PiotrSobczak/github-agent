@@ -28,12 +28,16 @@ import (
 )
 
 var (
-	podGVR         = corev1.SchemeGroupVersion.WithResource("pods")
-	deploymentGVR  = appsv1.SchemeGroupVersion.WithResource("deployments")
-	replicaSetGVR  = appsv1.SchemeGroupVersion.WithResource("replicasets")
-	configMapGVR   = corev1.SchemeGroupVersion.WithResource("configmaps")
+	podGVR             = corev1.SchemeGroupVersion.WithResource("pods")
+	configMapGVR       = corev1.SchemeGroupVersion.WithResource("configmaps")
+	serviceaccountsGVR = corev1.SchemeGroupVersion.WithResource("serviceaccounts")
+
+	deploymentGVR = appsv1.SchemeGroupVersion.WithResource("deployments")
+	replicaSetGVR = appsv1.SchemeGroupVersion.WithResource("replicasets")
+
 	roleGVR        = rbacv1.SchemeGroupVersion.WithResource("roles")
 	roleBindingGVR = rbacv1.SchemeGroupVersion.WithResource("rolebindings")
+	clusterRoleGVR = rbacv1.SchemeGroupVersion.WithResource("clusterroles")
 )
 
 func TestGraphAPIManual(t *testing.T) {
@@ -119,6 +123,7 @@ func (s *integrationSuite) TestGraphAPI() {
 
 	cmaps := s.k8s.CoreV1().ConfigMaps(s.ns)
 	pods := s.k8s.CoreV1().Pods(s.ns)
+	serviceaccounts := s.k8s.CoreV1().ServiceAccounts(s.ns)
 	rbacRoles := s.k8s.RbacV1().Roles(s.ns)
 	rbacRoleBindings := s.k8s.RbacV1().RoleBindings(s.ns)
 	deps := s.k8s.AppsV1().Deployments(s.ns)
@@ -472,7 +477,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
 			},
 			Roots: &rpc.Roots{
-				ObjectSelectorExpressions: []string{"resource == 'configmaps' && 'is-root2' in labels"},
+				ObjectSelectorExpressions: []string{"group == '' && resource == 'configmaps' && 'is-root2' in labels"},
 			},
 		})
 		defer gw.Close()
@@ -543,7 +548,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
 			},
 			Roots: &rpc.Roots{
-				ObjectSelectorExpressions: []string{"resource == 'pods' && 'is-root3' in labels"},
+				ObjectSelectorExpressions: []string{"group == '' && resource == 'pods' && 'is-root3' in labels"},
 			},
 		})
 		defer gw.Close()
@@ -630,6 +635,191 @@ func (s *integrationSuite) TestGraphAPI() {
 				{To: cm4Vid, ArcType: referenceArcType}:    {"e": true},
 				{To: rootCAVid, ArcType: referenceArcType}: nil,
 			})
+			g.AssertNoOtherVertices()
+		}))
+	})
+	s.Run("roots - undirected", func() {
+		gw := s.newGraphWatcher(kas, &rpc.WatchGraphWebSocketRequest{
+			Queries: []*rpc.Query{
+				{
+					Query: &rpc.Query_Include_{
+						Include: &rpc.Query_Include{
+							ResourceSelectorExpression: "resource in ['deployments', 'replicasets', 'pods', 'serviceaccounts', 'rolebindings', 'clusterroles']",
+						},
+					},
+				},
+			},
+			Namespaces: &rpc.Namespaces{
+				LabelSelector: "ls=" + nsLabel, // want them in any namespace with this label
+			},
+			Roots: &rpc.Roots{
+				ObjectSelectorExpressions: []string{"group == 'apps' && resource == 'deployments' && 'is-root4' in labels"},
+				IgnoreArcDirection:        []string{string(ownerReferenceArcType), string(referenceArcType), string(transitiveReferenceArcType)},
+			},
+		})
+		defer gw.Close()
+
+		s.T().Log("1. Create a ServiceAccount")
+		sa1 := &corev1.ServiceAccount{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "root4-sa",
+				Namespace: s.ns,
+			},
+		}
+		_, err := serviceaccounts.Create(s.ctx, sa1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("2. Create a RoleBinding")
+		rb1 := &rbacv1.RoleBinding{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "rb1",
+				Namespace: s.ns,
+			},
+			Subjects: []rbacv1.Subject{
+				{
+					Kind: "ServiceAccount",
+					Name: sa1.Name,
+				},
+			},
+			RoleRef: rbacv1.RoleRef{
+				APIGroup: "rbac.authorization.k8s.io",
+				Kind:     "ClusterRole",
+				Name:     "view",
+			},
+		}
+		_, err = rbacRoleBindings.Create(s.ctx, rb1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("3. Create a Deployment")
+		d1 := &appsv1.Deployment{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "d4",
+				Namespace: s.ns,
+				Labels: map[string]string{
+					"is-root4": "true",
+				},
+			},
+			Spec: appsv1.DeploymentSpec{
+				Replicas: ptr.To[int32](2), // 2 to test various edge cases, 1 is not enough.
+				Selector: &metav1.LabelSelector{
+					MatchLabels: map[string]string{
+						"ls": "test-roots4",
+					},
+				},
+				Template: corev1.PodTemplateSpec{
+					ObjectMeta: metav1.ObjectMeta{
+						Labels: map[string]string{
+							"ls": "test-roots4",
+						},
+					},
+					Spec: corev1.PodSpec{
+						Containers: []corev1.Container{
+							{
+								Name:            "c1",
+								Image:           "alpine",
+								Args:            []string{"sleep", "10m"},
+								ImagePullPolicy: corev1.PullIfNotPresent,
+							},
+						},
+						TerminationGracePeriodSeconds: ptr.To[int64](1),
+						ServiceAccountName:            sa1.Name,
+					},
+				},
+			},
+		}
+
+		_, err = deps.Create(s.ctx, d1, metav1.CreateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("4. Wait for the graph to reach the expected state")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
+			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
+			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+				{To: crView, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: referenceArcType}:     nil,
+			})
+			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: sa, ArcType: referenceArcType}: nil,
+			})
+			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: sa, ArcType: referenceArcType}:        nil,
+			})
+			g.AssertEach(podGVR, s.ns, 2, map[arcToVertex]arcAttrs{
+				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: sa, ArcType: referenceArcType}:      nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("5. Scale the deployment to zero. There will be no root nodes (no Pods) but ReplicaSet and Deployment will still be there.")
+		_, err = deps.UpdateScale(s.ctx, d1.Name, &autoscalingv1.Scale{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: d1.Name,
+			},
+			Spec: autoscalingv1.ScaleSpec{
+				Replicas: 0,
+			},
+		}, metav1.UpdateOptions{})
+		s.Require().NoError(err)
+
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
+			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
+			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+				{To: crView, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: referenceArcType}:     nil,
+			})
+			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: sa, ArcType: referenceArcType}: nil,
+			})
+			g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: sa, ArcType: referenceArcType}:        nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("6. Scale the deployment back to 1")
+		_, err = deps.UpdateScale(s.ctx, d1.Name, &autoscalingv1.Scale{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: d1.Name,
+			},
+			Spec: autoscalingv1.ScaleSpec{
+				Replicas: 1,
+			},
+		}, metav1.UpdateOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("7. Wait for the graph to reach the expected state - expect to see a Pod, a ReplicaSet, and a Deployment")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
+			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
+			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
+			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+				{To: crView, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: referenceArcType}:     nil,
+			})
+			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: sa, ArcType: referenceArcType}: nil,
+			})
+			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
+				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: sa, ArcType: referenceArcType}:        nil,
+			})
+			g.AssertEach(podGVR, s.ns, 1, map[arcToVertex]arcAttrs{
+				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
+				{To: sa, ArcType: referenceArcType}:      nil,
+			})
+			g.AssertNoOtherVertices()
+		}))
+
+		s.T().Log("8. Delete the Deployment")
+		err = deps.Delete(s.ctx, d1.Name, metav1.DeleteOptions{})
+		s.Require().NoError(err)
+
+		s.T().Log("9. Wait for the graph to reach the expected state - expect to see everything gone. All that shines turns to rust. All the stands in time turns to dust")
+		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			g.AssertNoOtherVertices()
 		}))
 	})
@@ -921,9 +1111,9 @@ type jsonDeleteVertex struct {
 type arcType string
 
 const (
-	ownerReferenceArcType arcType = "or"
-	referenceArcType      arcType = "r"
-	// transitiveReferenceArcType arcType = "t"
+	ownerReferenceArcType      arcType = "or"
+	referenceArcType           arcType = "r"
+	transitiveReferenceArcType arcType = "t"
 )
 
 // arcAttrs is the arc's attributes.

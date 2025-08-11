@@ -144,13 +144,14 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modagent.RPCAPI, r
 			return nil, status.Errorf(codes.InvalidArgument, "roots expression: %v", err)
 		}
 		o = &watchGraphRootsObserver{
-			log:              log,
-			delegate:         o,
-			isRootCEL:        isRootCEL,
-			objectToEvalVars: objectToEvalVars,
-			onWarning:        onWarning,
-			roots:            make(sets.Set[watch_graph.VertexID]),
-			reachable:        make(sets.Set[watch_graph.VertexID]),
+			log:                log,
+			delegate:           o,
+			isRootCEL:          isRootCEL,
+			objectToEvalVars:   objectToEvalVars,
+			onWarning:          onWarning,
+			roots:              make(sets.Set[watch_graph.VertexID]),
+			reachable:          make(sets.Set[watch_graph.VertexID]),
+			ignoreArcDirection: arcTypeStringSliceToTypedSlice(req.Roots.IgnoreArcDirection),
 		}
 	}
 	wg := watch_graph.New(watch_graph.Opts{
@@ -411,6 +412,14 @@ func objectToEvalVars(obj *unstructured.Unstructured, gvr schema.GroupVersionRes
 		"labels":      obj.GetLabels(),
 		"annotations": obj.GetAnnotations(),
 	}
+}
+
+func arcTypeStringSliceToTypedSlice(arcType []string) watch_graph.ArcTypeSet {
+	var res watch_graph.ArcTypeSet
+	for _, at := range arcType {
+		res.Add(watch_graph.ParseArcTypeStr(at))
+	}
+	return res
 }
 
 type vertexIDValuer watch_graph.VertexID

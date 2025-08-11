@@ -14,13 +14,14 @@ import (
 )
 
 type watchGraphRootsObserver struct {
-	log              *slog.Logger
-	delegate         watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
-	isRootCEL        cel.Program
-	objectToEvalVars func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
-	onWarning        func(watch_graph.Warning)
-	roots            sets.Set[watch_graph.VertexID]
-	reachable        sets.Set[watch_graph.VertexID]
+	log                *slog.Logger
+	delegate           watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
+	isRootCEL          cel.Program
+	objectToEvalVars   func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
+	onWarning          func(watch_graph.Warning)
+	roots              sets.Set[watch_graph.VertexID]
+	reachable          sets.Set[watch_graph.VertexID]
+	ignoreArcDirection watch_graph.ArcTypeSet
 }
 
 func (o *watchGraphRootsObserver) OnSetVertex(ctx context.Context, insp inspector, vid watch_graph.VertexID, vd watch_graph.VertexData) {
@@ -56,6 +57,7 @@ func (o *watchGraphRootsObserver) OnSetVertex(ctx context.Context, insp inspecto
 				o.delegate.OnSetVertex(ctx, insp, vid, vd)
 			} else { //nolint:staticcheck
 				// Vertex is not reachable, do nothing.
+				// TODO check inbound arcs?
 			}
 		}
 	}
@@ -76,30 +78,38 @@ func (o *watchGraphRootsObserver) OnDeleteVertex(ctx context.Context, insp inspe
 }
 
 func (o *watchGraphRootsObserver) OnSetArc(ctx context.Context, insp inspector, from watch_graph.VertexID, to watch_graph.ArcToID[watch_graph.VertexID, watch_graph.ArcType], data watch_graph.ArcAttrs) {
-	if !o.reachable.Has(from) {
-		o.log.Debug("roots.OnSetArc(): 'from' is not reachable", arcAttr(from, to))
-		return // it's not reachable, so nothing to do.
-	}
-	o.log.Debug("roots.OnSetArc(): 'from' is reachable", arcAttr(from, to))
-	newReachableVertex := false
-	if o.reachable.Has(to.To) {
-		// to is already reachable, nothing to do.
-		o.log.Debug("roots.OnSetArc(): 'to' is reachable", arcAttr(from, to))
-	} else {
-		vd, isSet := insp.VertexData(to.To)
-		if isSet {
-			o.log.Debug("roots.OnSetArc(): 'to' was not reachable", arcAttr(from, to))
-			o.reachable.Insert(to.To)
-			o.delegate.OnSetVertex(ctx, insp, to.To, vd) // emit to vertex before emitting from->to arc
-			newReachableVertex = true
+	toIsReachable := o.reachable.Has(to.To)
+
+	if o.reachable.Has(from) {
+		if toIsReachable {
+			o.log.Debug("roots.OnSetArc(): 'from' and 'to' are reachable", arcAttr(from, to))
+			o.delegate.OnSetArc(ctx, insp, from, to, data)
 		} else {
-			o.log.Debug("roots.OnSetArc(): 'to' does not exist", arcAttr(from, to))
+			vd, isSet := insp.VertexData(to.To)
+			if isSet {
+				o.log.Debug("roots.OnSetArc(): 'from' is reachable, 'to' is reachable now too", arcAttr(from, to))
+				o.reachable.Insert(to.To)
+				o.delegate.OnSetVertex(ctx, insp, to.To, vd) // emit 'to' vertex before emitting from->to arc
+				o.delegate.OnSetArc(ctx, insp, from, to, data)
+				// This is the first from->to arc - emit everything that's reachable from 'to'.
+				o.emitReachableFrom(ctx, insp, to.To)
+			} else {
+				o.log.Debug("roots.OnSetArc(): 'from' is reachable, 'to' does not exist", arcAttr(from, to))
+				o.delegate.OnSetArc(ctx, insp, from, to, data)
+			}
 		}
-	}
-	o.delegate.OnSetArc(ctx, insp, from, to, data)
-	if newReachableVertex {
-		// This is the first from->to arc - emit everything that's reachable from 'to'.
-		o.emitReachableFrom(ctx, insp, to.To)
+	} else {
+		if toIsReachable && o.ignoreArcDirection.Contains(to.ArcType) {
+			o.log.Debug("roots.OnSetArc(): 'from' was not reachable but it can be reached via 'to' now", arcAttr(from, to))
+			o.reachable.Insert(from)
+			vd, _ := insp.VertexData(from)
+			o.delegate.OnSetVertex(ctx, insp, from, vd) // emit to vertex before emitting from->to arc
+			// This is the first from->to arc that is undirected - emit everything that's reachable from 'from'.
+			o.emitReachableFrom(ctx, insp, from) // this will emit the new arc too
+		} else {
+			o.log.Debug("roots.OnSetArc(): 'from' is not reachable and neither is 'to'", arcAttr(from, to))
+			// Nothing to do
+		}
 	}
 }
 
@@ -129,10 +139,11 @@ func (o *watchGraphRootsObserver) isRoot(ctx context.Context, vid watch_graph.Ve
 
 func (o *watchGraphRootsObserver) emitReachableFrom(ctx context.Context, insp inspector, vid watch_graph.VertexID) {
 	w := walkerWithDelegate{
-		ctx:       ctx,
-		delegate:  o.delegate,
-		insp:      insp,
-		reachable: o.reachable,
+		ctx:                ctx,
+		delegate:           o.delegate,
+		insp:               insp,
+		reachable:          o.reachable,
+		ignoreArcDirection: o.ignoreArcDirection,
 	}
 	w.emitReachableFrom(vid)
 }
@@ -140,8 +151,9 @@ func (o *watchGraphRootsObserver) emitReachableFrom(ctx context.Context, insp in
 func (o *watchGraphRootsObserver) rebuildFromRoots(ctx context.Context, insp inspector) {
 	o.log.Debug(fmt.Sprintf("roots.rebuildFromRoots(): roots: %d", o.roots.Len()))
 	w := walker{
-		insp:      insp,
-		reachable: o.roots.Clone(),
+		insp:               insp,
+		reachable:          o.roots.Clone(),
+		ignoreArcDirection: o.ignoreArcDirection,
 	}
 	for vid := range o.roots {
 		o.log.Debug("roots.rebuildFromRoots(): collecting from", vidAttr(vid))
@@ -178,32 +190,48 @@ func isArcFromTo(insp inspector, from, to watch_graph.VertexID) bool {
 // walkerWithDelegate stores as many things as possible in fields so that it consumes less stack
 // when it recursively walks the graph.
 type walkerWithDelegate struct {
-	ctx       context.Context
-	delegate  watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
-	insp      inspector
-	reachable sets.Set[watch_graph.VertexID]
+	ctx                context.Context
+	delegate           watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
+	insp               inspector
+	reachable          sets.Set[watch_graph.VertexID]
+	ignoreArcDirection watch_graph.ArcTypeSet
 }
 
 func (w *walkerWithDelegate) emitReachableFrom(vid watch_graph.VertexID) {
 	var newReachable []watch_graph.VertexID
 	// Visit in breadth first order: send all the outbound arcs first, then follow them.
 	for aid, aData := range w.insp.OutboundArcsFor(vid) {
-		data, isSet := w.insp.VertexData(aid.To)
-		if isSet {
-			if !w.reachable.Has(aid.To) {
-				// Send the newly reachable vertex
-				w.reachable.Insert(aid.To)
-				newReachable = append(newReachable, aid.To)
-				w.delegate.OnSetVertex(w.ctx, w.insp, aid.To, data)
-			}
-		} else { //nolint:staticcheck
-			// We don't want to call OnSetVertex() for a vertex that does not exist.
-		}
+		w.appendIfNotReachableAlready(&newReachable, aid.To)
 		// Send arc to the vertex
 		w.delegate.OnSetArc(w.ctx, w.insp, vid, aid, aData)
 	}
+	if !w.ignoreArcDirection.IsEmpty() {
+		for aid := range w.insp.InboundArcsFor(vid) {
+			if !w.ignoreArcDirection.Contains(aid.ArcType) {
+				continue
+			}
+			w.appendIfNotReachableAlready(&newReachable, aid.To)
+			// Outbound arcs of that vertex will be added by emitReachableFrom()
+		}
+	}
 	for _, newVid := range newReachable {
 		w.emitReachableFrom(newVid)
+	}
+}
+
+func (w *walkerWithDelegate) appendIfNotReachableAlready(newReachable *[]watch_graph.VertexID, vid watch_graph.VertexID) {
+	data, isSet := w.insp.VertexData(vid)
+	if isSet {
+		if !w.reachable.Has(vid) {
+			// Send the newly reachable vertex
+			w.reachable.Insert(vid)
+			*newReachable = append(*newReachable, vid)
+			w.delegate.OnSetVertex(w.ctx, w.insp, vid, data)
+		}
+	} else { //nolint:staticcheck
+		// We don't want to call OnSetVertex() for a vertex that does not exist.
+		// This branch can only be taken when called from the loop over OutboundArcsFor().
+		// Vertices in the InboundArcsFor() all exist because there are outbound arcs from them.
 	}
 }
 
@@ -211,21 +239,35 @@ func (w *walkerWithDelegate) emitReachableFrom(vid watch_graph.VertexID) {
 // when it recursively walks the graph.
 // It's a simpler and faster version of walkerWithDelegate to minimize overhead.
 type walker struct {
-	insp      inspector
-	reachable sets.Set[watch_graph.VertexID]
+	insp               inspector
+	reachable          sets.Set[watch_graph.VertexID]
+	ignoreArcDirection watch_graph.ArcTypeSet
 }
 
 func (w *walker) collectReachableFrom(vid watch_graph.VertexID) {
 	for aid := range w.insp.OutboundArcsFor(vid) {
-		_, isSet := w.insp.VertexData(aid.To)
-		if isSet {
-			if !w.reachable.Has(aid.To) {
-				// Send the newly reachable vertex
-				w.reachable.Insert(aid.To)
-				w.collectReachableFrom(aid.To)
-			}
-		} else { //nolint:staticcheck
-			// Destination vertex does not exist.
+		w.processArc(aid.To)
+	}
+	if w.ignoreArcDirection.IsEmpty() {
+		return
+	}
+	for aid := range w.insp.InboundArcsFor(vid) {
+		if !w.ignoreArcDirection.Contains(aid.ArcType) {
+			continue
 		}
+		w.processArc(aid.To)
+	}
+}
+
+func (w *walker) processArc(to watch_graph.VertexID) {
+	_, isSet := w.insp.VertexData(to)
+	if isSet {
+		if !w.reachable.Has(to) {
+			// Send the newly reachable vertex
+			w.reachable.Insert(to)
+			w.collectReachableFrom(to)
+		}
+	} else { //nolint:staticcheck
+		// Destination vertex does not exist.
 	}
 }
