@@ -7,7 +7,9 @@ import (
 	"net/url"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/redis/rueidis"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/api"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	gapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
@@ -25,14 +27,18 @@ const (
 )
 
 type module struct {
-	log                 *slog.Logger
-	listener            func(context.Context) (net.Listener, error)
-	gitLabClient        gitlab.ClientInterface
-	pollConfig          retry.PollConfigFactory
-	gitlabExternalURL   string
-	listenerGracePeriod time.Duration
-	shutdownTimeout     time.Duration
-	agentConnPool       func(agentKey api.AgentKey) grpc.ClientConnInterface
+	log                   *slog.Logger
+	listener              func(context.Context) (net.Listener, error)
+	gitLabClient          gitlab.ClientInterface
+	pollConfig            retry.PollConfigFactory
+	gitlabExternalURL     string
+	listenerGracePeriod   time.Duration
+	shutdownTimeout       time.Duration
+	agentConnPool         func(agentKey api.AgentKey) grpc.ClientConnInterface
+	redisClient           rueidis.Client
+	redisPrefix           string
+	handleProcessingError func(string, error)
+	validator             protovalidate.Validator
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -108,6 +114,10 @@ func (m *module) Run(ctx context.Context) error {
 		m.gitLabClient,
 		provider,
 		oauthConfig,
+		m.redisClient,
+		m.redisPrefix,
+		m.handleProcessingError,
+		m.validator,
 	)
 
 	tunnel := newTunnelHandler(
