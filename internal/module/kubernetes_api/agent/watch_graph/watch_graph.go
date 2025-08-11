@@ -47,6 +47,19 @@ func (at ArcType) String() string {
 	}
 }
 
+func ParseArcTypeStr(at string) ArcType {
+	switch at {
+	case "or":
+		return OwnerReferenceArcType
+	case "r":
+		return ReferenceArcType
+	case "t":
+		return TransitiveReferenceArcType
+	default:
+		return UnknownArcType
+	}
+}
+
 // ArcTypeSet is a set of arc types.
 type ArcTypeSet ArcType
 

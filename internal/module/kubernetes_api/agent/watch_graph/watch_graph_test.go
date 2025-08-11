@@ -69,3 +69,14 @@ func TestArcTypeSet(t *testing.T) {
 		}
 	}
 }
+
+func TestParseArcTypeStr(t *testing.T) {
+	arcTypes := []ArcType{UnknownArcType, OwnerReferenceArcType, ReferenceArcType, TransitiveReferenceArcType}
+
+	for _, arcType := range arcTypes {
+		t.Run(fmt.Sprintf("%s roundtrip", arcType), func(t *testing.T) {
+			actual := ParseArcTypeStr(arcType.String())
+			assert.Equal(t, arcType, actual)
+		})
+	}
+}
