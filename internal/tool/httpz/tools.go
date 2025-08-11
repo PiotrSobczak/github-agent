@@ -77,6 +77,7 @@ const (
 	CacheControlHeader                    = "Cache-Control"                       // https://datatracker.ietf.org/doc/html/rfc9111#name-cache-control
 	EtagHeader                            = "Etag"                                // https://datatracker.ietf.org/doc/html/rfc9110#field.etag
 	StrictTransportSecurityHeader         = "Strict-Transport-Security"           // https://datatracker.ietf.org/doc/html/rfc6797#section-6.1
+	XForwardedProtoHeader                 = "X-Forwarded-Proto"                   // https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto
 
 	// TLSNextProtoH2 is the NPN/ALPN protocol negotiated during HTTP/2's TLS setup.
 	TLSNextProtoH2 = "h2"

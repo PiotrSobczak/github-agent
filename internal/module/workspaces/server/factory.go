@@ -48,6 +48,12 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		listenerGracePeriod: listenCfg.ListenGracePeriod.AsDuration(),
 		shutdownTimeout:     listenCfg.ShutdownGracePeriod.AsDuration(),
 		agentConnPool:       config.AgentConnPool,
+		redisClient:         config.RedisClient,
+		redisPrefix:         config.Config.Redis.KeyPrefix + ":workspaces",
+		handleProcessingError: func(msg string, err error) {
+			config.API.HandleProcessingError(context.Background(), config.Log, msg, err)
+		},
+		validator: config.Validator,
 	}, nil
 }
 

@@ -1,11 +1,24 @@
 load("@rules_go//go:def.bzl", "go_library")
 load("//build:build.bzl", "go_custom_test")
+load("//build:proto.bzl", "go_proto_generate")
+
+go_proto_generate(
+    src = "auth.proto",
+    deps = [
+        "@protobuf//:timestamp_proto",
+        "@protovalidate//proto/protovalidate/buf/validate:validate_proto",
+    ],
+)
 
 go_library(
     name = "server",
     srcs = [
         "auth.go",
+        "auth.pb.go",
+        "auth_extra.go",
+        "auth_store.go",
         "defaulting.go",
+        "doc.go",
         "factory.go",
         "http.go",
         "module.go",
@@ -26,15 +39,42 @@ go_library(
         "//internal/tool/prototool",
         "//internal/tool/retry",
         "//pkg/kascfg",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
+        "@build_buf_go_protovalidate//:protovalidate",
         "@com_github_coreos_go_oidc_v3//oidc",
+        "@com_github_redis_rueidis//:rueidis",
         "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//runtime/protoimpl",
+        "@org_golang_google_protobuf//types/known/timestamppb",
         "@org_golang_x_oauth2//:oauth2",
     ],
 )
 
 go_custom_test(
     name = "server_test",
-    srcs = ["http_test.go"],
+    srcs = [
+        "auth_extra_test.go",
+        "auth_store_mock_for_test.go",
+        "auth_test.go",
+        "http_test.go",
+    ],
     embed = [":server"],
-    deps = ["//internal/tool/testing/testlogger"],
+    deps = [
+        "//internal/gitlab",
+        "//internal/gitlab/api",
+        "//internal/tool/httpz",
+        "//internal/tool/testing/mock_gitlab",
+        "//internal/tool/testing/testhelpers",
+        "//internal/tool/testing/testlogger",
+        "@build_buf_go_protovalidate//:protovalidate",
+        "@com_github_coreos_go_oidc_v3//oidc",
+        "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+        "@org_golang_x_oauth2//:oauth2",
+        "@org_uber_go_mock//gomock",
+    ],
 )
