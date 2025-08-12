@@ -10,7 +10,6 @@ func (vx *wgObject2vertex) collectRoleBindingV1Arcs(obj *unstructured.Unstructur
 	if err != nil {
 		return err
 	}
-	// Role or ClusterRole are both v1.
 	vx.setArcTo(o.RoleRef.APIGroup, o.RoleRef.Kind, o.RoleRef.Name, "", ArcAttrs{}, ReferenceArcType)
 
 	collectEach(o.Subjects, ReferenceArcType, vx.collectRBACSubjectV1Arcs)
