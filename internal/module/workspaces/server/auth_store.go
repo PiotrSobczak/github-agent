@@ -32,21 +32,21 @@ type AuthStore interface {
 
 // RedisAuthStore implements AuthStore using Redis
 type RedisAuthStore struct {
-	client             rueidis.Client
-	keyPrefix          string
-	oauthStateStateTTL time.Duration
-	userSessionTTL     time.Duration
-	transferTokenTTL   time.Duration
+	client           rueidis.Client
+	keyPrefix        string
+	oauthStateTTL    time.Duration
+	userSessionTTL   time.Duration
+	transferTokenTTL time.Duration
 }
 
 // NewRedisAuthStore creates a new Redis-based auth store
 func NewRedisAuthStore(client rueidis.Client, keyPrefix string, oauthStateStateTTL, userSessionTTL, transferTokenTTL time.Duration) *RedisAuthStore {
 	return &RedisAuthStore{
-		client:             client,
-		keyPrefix:          keyPrefix,
-		oauthStateStateTTL: oauthStateStateTTL,
-		userSessionTTL:     userSessionTTL,
-		transferTokenTTL:   transferTokenTTL,
+		client:           client,
+		keyPrefix:        keyPrefix,
+		oauthStateTTL:    oauthStateStateTTL,
+		userSessionTTL:   userSessionTTL,
+		transferTokenTTL: transferTokenTTL,
 	}
 }
 
@@ -100,7 +100,7 @@ func (r *RedisAuthStore) deleteKey(ctx context.Context, key string) error {
 
 func (r *RedisAuthStore) StoreOAuthState(ctx context.Context, stateValue string, state *OAuthState) error {
 	key := r.oauthStateKey(stateValue)
-	return r.setProtoWithTTL(ctx, key, state, r.oauthStateStateTTL)
+	return r.setProtoWithTTL(ctx, key, state, r.oauthStateTTL)
 }
 
 func (r *RedisAuthStore) GetOAuthState(ctx context.Context, stateValue string) (*OAuthState, error) {
