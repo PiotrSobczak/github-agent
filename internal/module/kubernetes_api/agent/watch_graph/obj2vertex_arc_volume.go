@@ -20,7 +20,7 @@ func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType
 			vx.setArcToSecret(v.CSI.NodePublishSecretRef.Name, ArcAttrs{}, arcType)
 		}
 	case v.Ephemeral != nil:
-		vx.collectPersistentVolumeClaimSpecV1Arcs(&v.Ephemeral.VolumeClaimTemplate.Spec, TransitiveReferenceArcType)
+		vx.collectPersistentVolumeClaimSpecV1Arcs(&v.Ephemeral.VolumeClaimTemplate.Spec, arcType)
 	}
 }
 
