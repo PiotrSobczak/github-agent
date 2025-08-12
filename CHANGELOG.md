@@ -32,6 +32,10 @@ No changes.
 
 No changes.
 
+## 18.0.6 (2025-08-12)
+
+No changes.
+
 ## 18.0.5 (2025-07-22)
 
 No changes.
