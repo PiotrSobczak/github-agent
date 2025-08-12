@@ -63,6 +63,8 @@ var (
 		httpz.CacheControlHeader,
 		httpz.ExpiresHeader,
 		httpz.StrictTransportSecurityHeader,
+		httpz.XContentTypeOptionsHeader,
+		httpz.PragmaHeader,
 	)
 
 	// disablingCacheControlDirectives contains a list of all relevant Cache-Control headers to disable caching
