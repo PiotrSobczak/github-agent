@@ -12,6 +12,10 @@ No changes.
 
 - [Update agent info response from gitlab](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/81d456b34c3410a84114d9c00c46189b6eefb4cb) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2590))
 
+## 18.1.4 (2025-08-12)
+
+No changes.
+
 ## 18.1.3 (2025-07-22)
 
 No changes.
