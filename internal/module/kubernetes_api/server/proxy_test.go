@@ -1921,7 +1921,7 @@ func Test_MergeProxiedResponseHeaders_ReportBlockedHeaders(t *testing.T) {
 
 	expectedFields := append(
 		[]fieldz.Field{fieldz.AgentKey(testhelpers.AgentkKey1)},
-		fieldz.ResponseHeaders(http.Header{"Set-Cookie": []string{"any"}})...,
+		fieldz.ResponseHeaders(http.Header{"Set-Cookie": []string{"any"}}),
 	)
 	mockAPI.EXPECT().HandleProcessingError(
 		gomock.Any(),
@@ -1959,7 +1959,7 @@ func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *te
 		fieldz.ResponseHeaders(http.Header{
 			httpz.SetCookieHeader: []string{"any-1"},
 			httpz.TrailerHeader:   []string{"any-2"},
-		})...,
+		}),
 	)
 	mockAPI.EXPECT().HandleProcessingError(
 		gomock.Any(),

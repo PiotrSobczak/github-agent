@@ -1,7 +1,6 @@
 package fieldz
 
 import (
-	"fmt"
 	"net/http"
 	"time"
 
@@ -13,12 +12,7 @@ const (
 	LastConnectedAtFieldName = "recently_connected_at"
 	SecondsAgoFieldName      = "seconds_ago"
 	AttributesFieldName      = "attrs"
-	ResponseHeadersFieldName = "header_name"
-
-	// maxResponseHeaders defines the maximum number of response headers to allow.
-	maxResponseHeaders = 20
-	// responseHeaderFieldPrefix defines a prefix for all header keys.
-	responseHeaderFieldPrefix = "header_"
+	ResponseHeadersFieldName = "headers"
 )
 
 // Field represents a single key value pair for logging and error tracking purposes.
@@ -58,18 +52,6 @@ func SecondsAgo(duration time.Duration) Field {
 	return Field{Key: SecondsAgoFieldName, Value: duration}
 }
 
-func ResponseHeaders(h http.Header) []Field {
-	if len(h) == 0 {
-		return nil
-	}
-
-	fs := make([]Field, 0, min(len(h), maxResponseHeaders))
-	for k, v := range h {
-		if len(fs) >= maxResponseHeaders {
-			break
-		}
-
-		fs = append(fs, Field{Key: fmt.Sprintf("%s%s", responseHeaderFieldPrefix, k), Value: v})
-	}
-	return fs
+func ResponseHeaders(h http.Header) Field {
+	return Field{Key: ResponseHeadersFieldName, Value: h}
 }
