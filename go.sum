@@ -408,8 +408,8 @@ github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
 github.com/zeebo/errs v1.4.0 h1:XNdoD/RRMKP7HD0UhJnIzUy74ISdGGxURlYG8HSWSfM=
 github.com/zeebo/errs v1.4.0/go.mod h1:sgbWHsvVuTPHcqJJGQ1WhI5KbWlHYz+2+2C/LSEtCw4=
-gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.3 h1:lNSmpxQN2eJKTkDP9VBPt3AOVJWymiVB6Yx6eBKo2Xg=
-gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.3/go.mod h1:I3mDOf0CJfjCJSrgdqNC479RGW8BM80SM3gRCEb2Afk=
+gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.4 h1:EfdxvTd5YKvHdsDjIf8AMqiuauIwd+3vZraZ11KSHlg=
+gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.4/go.mod h1:zWUhp7MNmL43V/iGmXLiIuPWNVqhSRWFvUzLwfe2cIg=
 go.opentelemetry.io/auto/sdk v1.1.0 h1:cH53jehLUN6UFLY71z+NDOiNJqDdPRaXzTel0sJySYA=
 go.opentelemetry.io/auto/sdk v1.1.0/go.mod h1:3wSPjt5PWp2RhlCcmmOial7AvC4DQqZb7a7wCow3W8A=
 go.opentelemetry.io/contrib/detectors/gcp v1.36.0 h1:F7q2tNlCaHY9nMKHR6XH9/qkp8FktLnIcy6jJNyOCQw=
