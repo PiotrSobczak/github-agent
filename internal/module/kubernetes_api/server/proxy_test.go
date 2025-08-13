@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"iter"
 	"maps"
 	"net"
 	"net/http"
@@ -1978,35 +1977,40 @@ func Test_MergeProxiedResponseHeaders_ReportMultipleBlockedHeadersAllInOne(t *te
 }
 
 func Test_MergeProxiedResponseHeaders_NotReportKnownBlockedHeaders(t *testing.T) {
-	// GIVEN
-	ctrl := gomock.NewController(t)
-	mockAPI := mock_modserver.NewMockAPI(ctrl)
-	log := testlogger.New(t)
-	p := kubernetesAPIProxy{
-		log:                    log,
-		api:                    mockAPI,
-		allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
+	someKnownBlockedHeaders := maps.Clone(knownBlockedHeaders)
+	someKnownBlockedHeaders.Delete(httpz.XContentTypeOptionsHeader) // the proxy sets it itself.
+
+	for exampleKnownBlockedHeader := range someKnownBlockedHeaders {
+		t.Run(exampleKnownBlockedHeader, func(t *testing.T) {
+			// GIVEN
+			ctrl := gomock.NewController(t)
+			mockAPI := mock_modserver.NewMockAPI(ctrl)
+			log := testlogger.New(t)
+			p := kubernetesAPIProxy{
+				log:                    log,
+				api:                    mockAPI,
+				allowedResponseHeaders: sets.New[string](), // for testing purposes we don't allow any headers, which means that every header will be blocked
+			}
+			outbound := http.Header{
+				exampleKnownBlockedHeader: []string{"any"},
+			}
+			inbound := http.Header{}
+
+			mockAPI.EXPECT().HandleProcessingError(
+				gomock.Any(),
+				gomock.Any(),
+				"",
+				errBlockedResponseHeader,
+				gomock.Any(),
+			).Times(0)
+
+			// WHEN
+			p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, outbound, inbound, true)
+
+			// THEN
+			assert.NotContains(t, inbound, exampleKnownBlockedHeader)
+		})
 	}
-	require.GreaterOrEqual(t, len(knownBlockedHeaders), 1)
-	exampleKnownBlockedHeader := first(maps.Keys(knownBlockedHeaders))
-	outbound := http.Header{
-		exampleKnownBlockedHeader: []string{"any"},
-	}
-	inbound := http.Header{}
-
-	mockAPI.EXPECT().HandleProcessingError(
-		gomock.Any(),
-		gomock.Any(),
-		"",
-		errBlockedResponseHeader,
-		gomock.Any(),
-	).Times(0)
-
-	// WHEN
-	p.mergeProxiedResponseHeaders(log, testhelpers.AgentkKey1, outbound, inbound, true)
-
-	// THEN
-	assert.NotContains(t, inbound, exampleKnownBlockedHeader)
 }
 
 func TestGetAuthorizationInfoFromRequest(t *testing.T) {
@@ -2378,13 +2382,4 @@ func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 
 func encodeTokenWithPrefix(token string) string {
 	return webSocketTokenSubProtocolPrefix + token
-}
-
-// first returns the first item from an iterator.
-// The iterator must at least yield one item.
-func first[T any](it iter.Seq[T]) T {
-	next, stop := iter.Pull(it)
-	defer stop()
-	x, _ := next()
-	return x
 }
