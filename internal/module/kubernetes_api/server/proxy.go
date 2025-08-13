@@ -688,8 +688,7 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(log *slog.Logger, agent
 		}
 	}
 	if len(blockedHeaders) > 0 {
-		fs := append([]fieldz.Field{fieldz.AgentKey(agentKey)}, fieldz.ResponseHeaders(blockedHeaders)...)
-		p.api.HandleProcessingError(context.Background(), log, "", errBlockedResponseHeader, fs...)
+		p.api.HandleProcessingError(context.Background(), log, "", errBlockedResponseHeader, fieldz.AgentKey(agentKey), fieldz.ResponseHeaders(blockedHeaders))
 	}
 
 	// explicitly merge Vary header with the headers from proxies requests.
