@@ -17,6 +17,7 @@ import (
 	storagev1beta1 "k8s.io/api/storage/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	gatewayapiv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 var (
@@ -55,6 +56,11 @@ var (
 
 	ingressGVK      = networkingv1.SchemeGroupVersion.WithKind("Ingress")
 	ingressClassGVK = networkingv1.SchemeGroupVersion.WithKind("IngressClass")
+
+	gatewayGVK      = gatewayapiv1.SchemeGroupVersion.WithKind("Gateway")
+	gatewayClassGVK = gatewayapiv1.SchemeGroupVersion.WithKind("GatewayClass")
+	httpRouteGVK    = gatewayapiv1.SchemeGroupVersion.WithKind("HTTPRoute")
+	grpcRouteGVK    = gatewayapiv1.SchemeGroupVersion.WithKind("GRPCRoute")
 
 	priorityClassGVK = schedulingv1.SchemeGroupVersion.WithKind("PriorityClass")
 

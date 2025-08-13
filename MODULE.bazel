@@ -90,6 +90,7 @@ use_repo(
     "io_k8s_klog_v2",
     "io_k8s_kubectl",
     "io_k8s_sigs_cli_utils",
+    "io_k8s_sigs_gateway_api",
     "io_k8s_sigs_yaml",
     "io_k8s_utils",
     "io_opentelemetry_go_contrib_instrumentation_google_golang_org_grpc_otelgrpc",
