@@ -82,6 +82,8 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 	// FluxCD
 	case fluxcdSourceControllerGitRepositoryV1GVK:
 		return vx.collectFluxCDSourceControllerGitRepositoryV1Arcs(obj)
+	case fluxcdSourceControllerOCIRepositoryV1GVK:
+		return vx.collectFluxCDSourceControllerOCIRepositoryV1Arcs(obj)
 	}
 	return nil
 }

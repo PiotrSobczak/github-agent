@@ -27,6 +27,5 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerGitRepositoryV1Arcs(obj 
 		vx.setArcToGVK(fluxcdSourceControllerGitRepositoryV1GVK, t.GitRepositoryRef.Name, ArcAttrs{}, arcType)
 	})
 
-
 	return nil
 }

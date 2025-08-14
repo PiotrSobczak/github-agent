@@ -71,6 +71,7 @@ var (
 	resourceClaimTemplateV1Beta1GVK = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaimTemplate")
 
 	fluxcdSourceControllerGitRepositoryV1GVK = sourcev1.GroupVersion.WithKind("GitRepository")
+	fluxcdSourceControllerOCIRepositoryV1GVK = sourcev1.GroupVersion.WithKind("OCIRepository")
 )
 
 type vertexGKID struct {
