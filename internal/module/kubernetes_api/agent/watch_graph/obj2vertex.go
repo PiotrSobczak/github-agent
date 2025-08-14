@@ -73,6 +73,7 @@ var (
 	fluxcdSourceControllerGitRepositoryV1GVK = sourcev1.GroupVersion.WithKind("GitRepository")
 	fluxcdSourceControllerOCIRepositoryV1GVK = sourcev1.GroupVersion.WithKind("OCIRepository")
 	fluxcdSourceControllerHelmRepositoryV1GVK = sourcev1.GroupVersion.WithKind("HelmRepository")
+	fluxcdSourceControllerHelmChartV1GVK = sourcev1.GroupVersion.WithKind("HelmChart")
 )
 
 type vertexGKID struct {

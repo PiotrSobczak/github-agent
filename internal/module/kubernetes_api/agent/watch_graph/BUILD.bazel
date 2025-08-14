@@ -21,6 +21,7 @@ go_library(
         "obj2vertex_arc_ephemeral_container.go",
         "obj2vertex_arc_event.go",
         "obj2vertex_arc_fluxcd_source_controller_git_repository.go",
+        "obj2vertex_arc_fluxcd_source_controller_helm_chart.go",
         "obj2vertex_arc_fluxcd_source_controller_helm_repository.go",
         "obj2vertex_arc_fluxcd_source_controller_oci_repository.go",
         "obj2vertex_arc_gateway.go",
