@@ -88,6 +88,8 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectFluxCDSourceControllerHelmRepositoryV1Arcs(obj)
 	case fluxcdSourceControllerHelmChartV1GVK:
 		return vx.collectFluxCDSourceControllerHelmChartV1Arcs(obj)
+	case fluxcdSourceControllerBucketV1GVK:
+		return vx.collectFluxCDSourceControllerBucketV1Arcs(obj)
 	}
 	return nil
 }
