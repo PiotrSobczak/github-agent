@@ -55,9 +55,16 @@ func (o *watchGraphRootsObserver) OnSetVertex(ctx context.Context, insp inspecto
 			if o.reachable.Has(vid) {
 				// Vertex is reachable, update the data.
 				o.delegate.OnSetVertex(ctx, insp, vid, vd)
-			} else { //nolint:staticcheck
-				// Vertex is not reachable, do nothing.
-				// TODO check inbound arcs?
+			} else {
+				// If this vertex did not exist before, but there is an arc to it already,
+				// it may be reachable now.
+				for aid := range insp.InboundArcsFor(vid) {
+					if o.reachable.Has(aid.To) {
+						o.reachable.Insert(vid)
+						o.delegate.OnSetVertex(ctx, insp, vid, vd)
+						break
+					}
+				}
 			}
 		}
 	}
