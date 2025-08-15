@@ -6,10 +6,9 @@ bazel_dep(name = "aspect_bazel_lib", version = "2.20.0")
 bazel_dep(name = "bazel_skylib", version = "1.8.1")
 bazel_dep(name = "rules_oci", version = "2.2.6")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
-bazel_dep(name = "protobuf", version = "31.1")
+bazel_dep(name = "protobuf", version = "32.0")
 bazel_dep(name = "googleapis", version = "0.0.0-20250730-f6801ce4")
 bazel_dep(name = "cel-spec", version = "0.24.0", repo_name = "dev_cel_expr")
-bazel_dep(name = "rules_python", version = "1.5.3")  # pull in an updated version to allow running as root in CI.
 
 # To let "grpc" and "protobuf" use C++17, bump apple_support version to pull in
 # https://github.com/bazelbuild/apple_support/pull/376
