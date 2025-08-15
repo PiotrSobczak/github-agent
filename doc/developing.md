@@ -177,6 +177,12 @@ To debug in VS Code, use the following [Launch Configuration](https://code.visua
 
 ### JetBrains GoLand
 
+#### Configuring GoLand
+
+See [general configuration instructions for GoLand in the GitLab handbook](https://handbook.gitlab.com/handbook/tools-and-tips/editors-and-ides/jetbrains-ides/individual-ides/goland/).
+
+#### Run configurations for `kas` and `agentk`
+
 Add the following run/debug configurations:
 
 For `kas`:
