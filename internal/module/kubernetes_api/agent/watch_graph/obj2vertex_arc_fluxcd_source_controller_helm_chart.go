@@ -18,10 +18,10 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmChartV1Arcs(obj *uns
 	if v := o.Spec.SourceRef.APIVersion; v != "" {
 		gv, err := schema.ParseGroupVersion(v)
 		if err != nil {
-			vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Helm Chart sourceRef.apiVersion %q, using default %q as group instead: %s", o.Spec.SourceRef.APIVersion, group, err))
-		} else {
-			group = gv.Group
+			vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Helm Chart sourceRef.apiVersion %q, using default %q as group instead: %v", o.Spec.SourceRef.APIVersion, group, err))
+			return nil
 		}
+		group = gv.Group
 	}
 
 	vx.setArcTo(
