@@ -78,6 +78,18 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 		return vx.collectCSIStorageCapacityV1Arcs(obj)
 	case volumeAttachmentGVK:
 		return vx.collectVolumeAttachmentV1Arcs(obj)
+
+	// FluxCD
+	case fluxcdSourceControllerGitRepositoryV1GVK:
+		return vx.collectFluxCDSourceControllerGitRepositoryV1Arcs(obj)
+	case fluxcdSourceControllerOCIRepositoryV1GVK:
+		return vx.collectFluxCDSourceControllerOCIRepositoryV1Arcs(obj)
+	case fluxcdSourceControllerHelmRepositoryV1GVK:
+		return vx.collectFluxCDSourceControllerHelmRepositoryV1Arcs(obj)
+	case fluxcdSourceControllerHelmChartV1GVK:
+		return vx.collectFluxCDSourceControllerHelmChartV1Arcs(obj)
+	case fluxcdSourceControllerBucketV1GVK:
+		return vx.collectFluxCDSourceControllerBucketV1Arcs(obj)
 	}
 	return nil
 }

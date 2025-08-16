@@ -1,6 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	appsv1 "k8s.io/api/apps/v1"
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
@@ -68,6 +69,12 @@ var (
 
 	resourceClaimV1Beta1GVK         = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaim")
 	resourceClaimTemplateV1Beta1GVK = resourcev1beta1.SchemeGroupVersion.WithKind("ResourceClaimTemplate")
+
+	fluxcdSourceControllerGitRepositoryV1GVK  = sourcev1.GroupVersion.WithKind("GitRepository")
+	fluxcdSourceControllerOCIRepositoryV1GVK  = sourcev1.GroupVersion.WithKind("OCIRepository")
+	fluxcdSourceControllerHelmRepositoryV1GVK = sourcev1.GroupVersion.WithKind("HelmRepository")
+	fluxcdSourceControllerHelmChartV1GVK      = sourcev1.GroupVersion.WithKind("HelmChart")
+	fluxcdSourceControllerBucketV1GVK         = sourcev1.GroupVersion.WithKind("Bucket")
 )
 
 type vertexGKID struct {
