@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -30,14 +32,16 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// Mock HTTP client implementation
-type mockRoundTripper struct {
-	responses map[string]*http.Response
+// Custom HTTP client implementation
+type customRoundTripper struct {
+	responses       map[string]func() *http.Response
+	defaultResponse func(req *http.Request) (*http.Response, error)
 }
 
-func (m *mockRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+func (m *customRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 	key := req.Method + " " + req.URL.String()
-	if resp, exists := m.responses[key]; exists {
+	if val, exists := m.responses[key]; exists {
+		resp := val()
 		// Clone the response to avoid issues with multiple reads
 		return &http.Response{
 			StatusCode: resp.StatusCode,
@@ -47,11 +51,11 @@ func (m *mockRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) 
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unexpected request: %s %s", req.Method, req.URL.String())
+	return m.defaultResponse(req)
 }
 
 // Test setup helper
-func createTestAuthHandler(t *testing.T, gitLabClient *gitlab.Client) (*gomock.Controller, *authHandler, *MockAuthStore) {
+func createTestAuthHandler(t *testing.T, gitLabClient *gitlab.Client, gitLabURL string) (*gomock.Controller, *authHandler, *MockAuthStore) {
 	t.Helper()
 
 	ctrl := gomock.NewController(t)
@@ -62,12 +66,16 @@ func createTestAuthHandler(t *testing.T, gitLabClient *gitlab.Client) (*gomock.C
 		})
 	}
 
+	if gitLabURL == "" {
+		gitLabURL = "https://gdk.test"
+	}
+
 	oidcProviderCfg := &oidc.ProviderConfig{
-		IssuerURL:   "https://gdk.test",
-		AuthURL:     "https://gdk.test/oauth/authorize",
-		TokenURL:    "https://gdk.test/oauth/token",
-		UserInfoURL: "https://gdk.test/oauth/userinfo",
-		JWKSURL:     "https://gdk.test/oauth/discovery/keys",
+		IssuerURL:   gitLabURL,
+		AuthURL:     gitLabURL + "/oauth/authorize",
+		TokenURL:    gitLabURL + "/oauth/token",
+		UserInfoURL: gitLabURL + "/oauth/userinfo",
+		JWKSURL:     gitLabURL + "/oauth/discovery/keys",
 		Algorithms:  []string{"RS256"},
 	}
 	oidcProvider := oidcProviderCfg.NewProvider(t.Context())
@@ -75,7 +83,7 @@ func createTestAuthHandler(t *testing.T, gitLabClient *gitlab.Client) (*gomock.C
 	oauthConfig := &oauth2.Config{
 		ClientID:     "test-client-id",
 		ClientSecret: "test-client-secret",
-		RedirectURL:  "https://5000-w1.workspaces.test/-/api/oauth/redirect",
+		RedirectURL:  gitLabURL + "/-/kubernetes-agent/workspaces/oauth/redirect",
 		Scopes:       []string{oidc.ScopeOpenID},
 		Endpoint:     oidcProvider.Endpoint(),
 	}
@@ -98,7 +106,7 @@ func createTestAuthHandler(t *testing.T, gitLabClient *gitlab.Client) (*gomock.C
 }
 
 func createMockOIDCHTTPClientContext(t *testing.T, tokenExchangeHTTPStatus, userInfoHTTPStatus int) context.Context {
-	responses := make(map[string]*http.Response, 2)
+	responses := make(map[string]func() *http.Response, 2)
 
 	if tokenExchangeHTTPStatus != 0 {
 		// Mock OAuth2 token exchange
@@ -110,10 +118,12 @@ func createMockOIDCHTTPClientContext(t *testing.T, tokenExchangeHTTPStatus, user
 		if tokenExchangeHTTPStatus != http.StatusOK {
 			tokenExchangeBody = createJSONResponseBody(t, map[string]any{})
 		}
-		responses["POST https://gdk.test/oauth/token"] = &http.Response{
-			StatusCode: tokenExchangeHTTPStatus,
-			Header:     http.Header{"Content-Type": []string{"application/json"}},
-			Body:       tokenExchangeBody,
+		responses["POST https://gdk.test/oauth/token"] = func() *http.Response {
+			return &http.Response{
+				StatusCode: tokenExchangeHTTPStatus,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       tokenExchangeBody,
+			}
 		}
 	}
 
@@ -125,16 +135,21 @@ func createMockOIDCHTTPClientContext(t *testing.T, tokenExchangeHTTPStatus, user
 		if userInfoHTTPStatus != http.StatusOK {
 			userInfoBody = createJSONResponseBody(t, map[string]any{})
 		}
-		responses["GET https://gdk.test/oauth/userinfo"] = &http.Response{
-			StatusCode: userInfoHTTPStatus,
-			Header:     http.Header{"Content-Type": []string{"application/json"}},
-			Body:       userInfoBody,
+		responses["GET https://gdk.test/oauth/userinfo"] = func() *http.Response {
+			return &http.Response{
+				StatusCode: userInfoHTTPStatus,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       userInfoBody,
+			}
 		}
 	}
 
 	mockClient := &http.Client{
-		Transport: &mockRoundTripper{
+		Transport: &customRoundTripper{
 			responses: responses,
+			defaultResponse: func(req *http.Request) (*http.Response, error) {
+				return nil, fmt.Errorf("unexpected request: %s %s", req.Method, req.URL.String())
+			},
 		},
 	}
 	return oidc.ClientContext(t.Context(), mockClient)
@@ -194,7 +209,7 @@ func assertTransferErrorParam(t *testing.T, teDataEncoded string, expectedHTTPSt
 // Tests for redirection to OAuth.
 
 func TestAuthHandler_RedirectsToOAuth_Success(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	// Mock successful OAuth state storage
@@ -216,7 +231,7 @@ func TestAuthHandler_RedirectsToOAuth_Success(t *testing.T) {
 }
 
 func TestAuthHandler_RedirectsToOAuth_SetInRedisError_ReturnsError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	// Mock failed OAuth state storage
@@ -240,7 +255,7 @@ func TestAuthHandler_RedirectsToOAuth_SetInRedisError_ReturnsError(t *testing.T)
 // Tests for error cookie.
 
 func TestAuthHandler_Middleware_HandleErrorCookie_InvalidEncodedValue_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -268,7 +283,7 @@ func TestAuthHandler_Middleware_HandleErrorCookie_InvalidEncodedValue_ReturnsErr
 }
 
 func TestAuthHandler_Middleware_HandleErrorCookie_InvalidProtoValue_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -297,7 +312,7 @@ func TestAuthHandler_Middleware_HandleErrorCookie_InvalidProtoValue_ReturnsError
 }
 
 func TestAuthHandler_Middleware_HandleErrorCookie_InvalidHost_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -335,7 +350,7 @@ func TestAuthHandler_Middleware_HandleErrorCookie_InvalidHost_ReturnsError(t *te
 }
 
 func TestAuthHandler_Middleware_HandleErrorCookie_HostMismatch_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -373,7 +388,7 @@ func TestAuthHandler_Middleware_HandleErrorCookie_HostMismatch_ReturnsError(t *t
 }
 
 func TestAuthHandler_Middleware_HandleErrorCookie_ValidValue_ReturnsErrorFromCookie(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -413,7 +428,7 @@ func TestAuthHandler_Middleware_HandleErrorCookie_ValidValue_ReturnsErrorFromCoo
 // Tests for user sessions.
 
 func TestAuthHandler_Middleware_HandleUserSessionCookie_GetFromRedisError_ReturnsError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -442,7 +457,7 @@ func TestAuthHandler_Middleware_HandleUserSessionCookie_GetFromRedisError_Return
 }
 
 func TestAuthHandler_Middleware_HandleUserSessionCookie_RedisNotFound_RedirectsToOAuth(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -478,7 +493,7 @@ func TestAuthHandler_Middleware_HandleUserSessionCookie_RedisNotFound_RedirectsT
 }
 
 func TestAuthHandler_Middleware_HandleUserSessionCookie_ExpiredSession_RedirectsToOAuth(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -520,7 +535,7 @@ func TestAuthHandler_Middleware_HandleUserSessionCookie_ExpiredSession_Redirects
 }
 
 func TestAuthHandler_Middleware_HandleUserSessionCookie_ValidSession_CallsNext(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -573,7 +588,7 @@ func TestAuthHandler_Middleware_HandleUserSessionCookie_ValidSession_CallsNext(t
 // Tests for transfer error.
 
 func TestAuthHandler_Middleware_HandleTransferError_InvalidEncodedValue_ReturnsWithBadRequestError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -599,7 +614,7 @@ func TestAuthHandler_Middleware_HandleTransferError_InvalidEncodedValue_ReturnsW
 }
 
 func TestAuthHandler_Middleware_HandleTransferError_InvalidProtoValue_ReturnsWithBadRequestError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -624,7 +639,7 @@ func TestAuthHandler_Middleware_HandleTransferError_InvalidProtoValue_ReturnsWit
 }
 
 func TestAuthHandler_Middleware_HandleTransferError_HostMismatch_ReturnsWithBadRequestError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -657,7 +672,7 @@ func TestAuthHandler_Middleware_HandleTransferError_HostMismatch_ReturnsWithBadR
 }
 
 func TestAuthHandler_Middleware_HandleTransferError_RedirectsWithErrorCookie(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -691,7 +706,7 @@ func TestAuthHandler_Middleware_HandleTransferError_RedirectsWithErrorCookie(t *
 // Tests for transfer tokens.
 
 func TestAuthHandler_Middleware_HandleTransferToken_GetFromRedisError_RedirectsWithErrorCookie(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -721,7 +736,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_GetFromRedisError_RedirectsW
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_NotFound_RedirectsToOAuth(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -752,7 +767,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_NotFound_RedirectsToOAuth(t 
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_InvalidOriginalURL_RedirectsWithErrorCookie(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -790,7 +805,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_InvalidOriginalURL_Redirects
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_ExpiredToken_RedirectsToOAuth(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -829,7 +844,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_ExpiredToken_RedirectsToOAut
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_HostMismatch_RedirectsToOAuth(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -867,7 +882,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_HostMismatch_RedirectsToOAut
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_DeleteFromRedisError_RedirectsWithErrorCookie(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -911,7 +926,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_DeleteFromRedisError_Redirec
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_SetInRedis_RedirectsWithErrorCookie(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -960,7 +975,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_SetInRedis_RedirectsWithErro
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_ValidToken_CreatesUserSession(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
@@ -1014,7 +1029,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_ValidToken_CreatesUserSessio
 // Tests for oauth redirect callback.
 
 func TestAuthHandler_OAuthRedirectCallback_NonGetMethod_ReturnsMethodNotAllowed(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	req := createTestRequest("gdk.test", "POST", "/-/kubernetes-agent/workspaces/oauth/redirect")
@@ -1026,7 +1041,7 @@ func TestAuthHandler_OAuthRedirectCallback_NonGetMethod_ReturnsMethodNotAllowed(
 }
 
 func TestAuthHandler_OAuthRedirectCallback_MissingCode_ReturnsBadRequest(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	req := createTestRequest("gdk.test", "GET", "/-/kubernetes-agent/workspaces/oauth/redirect?state=some-state")
@@ -1039,7 +1054,7 @@ func TestAuthHandler_OAuthRedirectCallback_MissingCode_ReturnsBadRequest(t *test
 }
 
 func TestAuthHandler_OAuthRedirectCallback_MissingState_ReturnsBadRequest(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	req := createTestRequest("gdk.test", "GET", "/-/kubernetes-agent/workspaces/oauth/redirect?code=test-code")
@@ -1051,8 +1066,8 @@ func TestAuthHandler_OAuthRedirectCallback_MissingState_ReturnsBadRequest(t *tes
 	assert.Contains(t, w.Body.String(), errTextMissingOrCodeState)
 }
 
-func TestAuthHandler_OAuthRedirectCallback_InvalidState_ReturnsInternalServerErrir(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+func TestAuthHandler_OAuthRedirectCallback_InvalidState_ReturnsInternalServerError(t *testing.T) {
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	req := createTestRequest("gdk.test", "GET", "/-/kubernetes-agent/workspaces/oauth/redirect?code=test-code&state=invalid-state")
@@ -1065,7 +1080,7 @@ func TestAuthHandler_OAuthRedirectCallback_InvalidState_ReturnsInternalServerErr
 }
 
 func TestAuthHandler_OAuthRedirectCallback_InvalidState_InvalidOriginalURL_ReturnsBadRequest(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	// Create encoded state parameter
@@ -1086,7 +1101,7 @@ func TestAuthHandler_OAuthRedirectCallback_InvalidState_InvalidOriginalURL_Retur
 }
 
 func TestAuthHandler_OAuthRedirectCallback_GetFromRedisError_RedirectsWithInternalServerError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	originalURL := "https://5000-w1.workspaces.test/path"
@@ -1118,7 +1133,7 @@ func TestAuthHandler_OAuthRedirectCallback_GetFromRedisError_RedirectsWithIntern
 }
 
 func TestAuthHandler_OAuthRedirectCallback_StateNotFoundInRedis_RedirectsWithBadRequestError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	originalURL := "https://5000-w1.workspaces.test/path"
@@ -1150,7 +1165,7 @@ func TestAuthHandler_OAuthRedirectCallback_StateNotFoundInRedis_RedirectsWithBad
 }
 
 func TestAuthHandler_OAuthRedirectCallback_StateValueMismatch_RedirectsWithBadRequestError(t *testing.T) {
-	ctrl, handler, store := createTestAuthHandler(t, nil)
+	ctrl, handler, store := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1202,7 +1217,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserTokenExchangeFails_RedirectsWithI
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1257,7 +1272,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserInfoFails_RedirectsWithInternalSe
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1305,7 +1320,7 @@ func TestAuthHandler_OAuthRedirectCallback_AuthorizationRequestFails_RedirectsWi
 	gitLabClient := mock_gitlab.SetupClient(t, "", gapi.AuthorizeUserWorkspaceAccessAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1357,7 +1372,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserNotAuthorized_RedirectsWithNotFou
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1412,7 +1427,7 @@ func TestAuthHandler_OAuthRedirectCallback_SetInRedisError_RedirectsWithInternal
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1472,7 +1487,7 @@ func TestAuthHandler_OAuthRedirectCallback_DeleteFromRedisError_RedirectsWithInt
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1537,7 +1552,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserAuthorized_CreatesTransferToken(t
 		}
 		testhelpers.RespondWithJSON(t, w, resp)
 	})
-	ctrl, handler, store := createTestAuthHandler(t, gitLabClient)
+	ctrl, handler, store := createTestAuthHandler(t, gitLabClient, "")
 	defer ctrl.Finish()
 
 	// Test data
@@ -1587,10 +1602,261 @@ func TestAuthHandler_OAuthRedirectCallback_UserAuthorized_CreatesTransferToken(t
 	assert.Contains(t, w.Header().Get("Location"), fmt.Sprintf("%s?%s=", originalURL, transferTokenParamName))
 }
 
+// Tests for auth handler's complete flow
+
+func TestAuthHandler_CompleteFlow(t *testing.T) {
+	user := &User{Id: 123}
+	workspace := &Workspace{Id: 1, Port: 5000}
+	tests := []struct {
+		name           string
+		originalURLStr string
+	}{
+		{
+			name:           "URL with root path",
+			originalURLStr: "https://5000-w1.workspaces.test/",
+		},
+		{
+			name:           "URL with subpath",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace",
+		},
+		{
+			name:           "URL with query params",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace?project=123&path=src/main.go&line=42",
+		},
+		{
+			name:           "URL with encoded query params",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace/project=123&path=src%2Fmain.go&line=42",
+		},
+		{
+			name:           "URL with query params contains transfer token",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace/project=123&path=src%2Fmain.go&line=42&" + transferTokenParamName + "=007",
+		},
+		{
+			name:           "URL with query params contains transfer error",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace/project=123&path=src%2Fmain.go&line=42&" + transferErrorParamName + "=000",
+		},
+		{
+			name:           "URL with query params contains transfer token and transfer error",
+			originalURLStr: "https://5000-w1.workspaces.test/workspace/project=123&path=src%2Fmain.go&line=42&" + transferErrorParamName + "=000&" + transferTokenParamName + "=007",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			originalURL, err := url.Parse(tt.originalURLStr)
+			require.NoError(t, err)
+
+			// Create test OAuth server
+			oauthServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/oauth/authorize":
+					// Simulate OAuth provider authorize endpoint
+					// Extract state and redirect back with auth code
+					state := r.URL.Query().Get("state")
+					// We could technically use "gdk.test/-/kubernetes-agents/workspaces/...".
+					// But the KAS endpoint can be configured in multiple ways.
+					redirectURL := "https://kas.test/workspaces/oauth/redirect?code=test-auth-code&state=" + state
+					http.Redirect(w, r, redirectURL, http.StatusTemporaryRedirect)
+				case "/oauth/token":
+					// Mock token exchange
+					w.Header().Set("Content-Type", "application/json")
+					err = json.NewEncoder(w).Encode(map[string]any{
+						"access_token": "mock-access-token",
+						"token_type":   "Bearer",
+						"expires_in":   3600,
+					})
+					assert.NoError(t, err)
+				case "/oauth/userinfo":
+					// Mock user info
+					w.Header().Set("Content-Type", "application/json")
+					err = json.NewEncoder(w).Encode(map[string]any{
+						"sub": strconv.FormatInt(user.Id, 10),
+					})
+					assert.NoError(t, err)
+				}
+			}))
+			defer oauthServer.Close()
+			oauthSrvURL, err := url.Parse(oauthServer.URL)
+			require.NoError(t, err)
+
+			gitLabClient := mock_gitlab.SetupClient(t, "", gapi.AuthorizeUserWorkspaceAccessAPIPath, func(w http.ResponseWriter, r *http.Request) {
+				resp := &gapi.AuthorizeUserWorkspaceAccessResponse{
+					Status: gapi.AuthorizeUserWorkspaceAccessStatus_AUTHORIZED,
+					Info: &gapi.AuthorizeUserWorkspaceAccessInfo{
+						Id:   workspace.Id,
+						Port: workspace.Port,
+					},
+				}
+				testhelpers.RespondWithJSON(t, w, resp)
+			})
+			ctrl, handler, store := createTestAuthHandler(t, gitLabClient, oauthSrvURL.String())
+			defer ctrl.Finish()
+
+			var nextHandlerCalled bool
+			nextHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				nextHandlerCalled = true
+
+				assert.Equal(t, tt.originalURLStr, buildOriginalURL(r).String(), "Original URL should be preserved")
+
+				cookie, err := r.Cookie(userSessionCookieName) //nolint: govet
+				assert.NoError(t, err)
+				assert.NotNil(t, cookie)
+				assert.NotEmpty(t, cookie.Value)
+
+				ctxUser, err := getUserFromContext(r.Context())
+				assert.NoError(t, err)
+				assert.Equal(t, user, ctxUser)
+
+				ctxWorkspace, err := getWorkspaceFromContext(r.Context())
+				assert.NoError(t, err)
+				assert.Equal(t, workspace, ctxWorkspace)
+
+				w.WriteHeader(http.StatusOK)
+				_, err = w.Write([]byte("Success"))
+				assert.NoError(t, err)
+			})
+
+			// Create test Workspaces server and setup routes
+			mux := http.NewServeMux()
+			mux.HandleFunc("/", handler.middleware(nextHandler))
+			mux.HandleFunc("kas.test/workspaces/oauth/redirect", func(w http.ResponseWriter, r *http.Request) {
+				handler.oauthRedirectCallback(w, r)
+			})
+			workspacesSrv := httptest.NewServer(mux)
+			defer workspacesSrv.Close()
+			workspacesSrvURL, err := url.Parse(workspacesSrv.URL)
+			require.NoError(t, err)
+
+			// Set up mock store expectations
+			store.EXPECT().
+				StoreOAuthState(gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(nil)
+
+			store.EXPECT().
+				GetOAuthState(gomock.Any(), gomock.Any()).
+				DoAndReturn(
+					func(ctx context.Context, stateValue string) (*OAuthState, error) {
+						return &OAuthState{
+							CreatedAt:    timestamppb.Now(),
+							OriginalUrl:  tt.originalURLStr,
+							CodeVerifier: "test-verifier",
+							StateValue:   stateValue,
+						}, nil
+					},
+				)
+
+			store.EXPECT().
+				StoreTransferToken(gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(nil)
+
+			store.EXPECT().
+				DeleteOAuthState(gomock.Any(), gomock.Any()).
+				Return(nil)
+
+			store.EXPECT().
+				GetTransferToken(gomock.Any(), gomock.Any()).
+				Return(&TransferToken{
+					CreatedAt:   timestamppb.Now(),
+					OriginalUrl: tt.originalURLStr,
+					User:        user,
+					Workspace:   workspace,
+				}, nil)
+
+			store.EXPECT().
+				DeleteTransferToken(gomock.Any(), gomock.Any()).
+				Return(nil)
+
+			store.EXPECT().
+				StoreUserSession(gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(nil)
+
+			store.EXPECT().
+				GetUserSession(gomock.Any(), gomock.Any()).
+				Return(&UserSession{
+					CreatedAt: timestamppb.Now(),
+					Host:      originalURL.Hostname(),
+					User:      user,
+					Workspace: workspace,
+				}, nil).
+				Times(2)
+
+			// Create HTTP client that follows redirects and manages cookies
+			jar, _ := cookiejar.New(nil)
+			client := &http.Client{
+				Jar: jar,
+				CheckRedirect: func(req *http.Request, via []*http.Request) error {
+					if len(via) >= 10 {
+						return fmt.Errorf("too many redirects")
+					}
+					return nil
+				},
+				Transport: &customRoundTripper{
+					responses: map[string]func() *http.Response{},
+					defaultResponse: func(req *http.Request) (*http.Response, error) {
+						// Create a copy of the request to avoid modifying the original request
+						newReq := req.Clone(req.Context())
+
+						// Set correct host header based on which server we are hitting
+						switch newReq.URL.Host {
+						case oauthSrvURL.Host:
+							// OAuth server requests
+							newReq.Host = "gdk.test"
+						case "kas.test":
+							// Workspaces server API requests - e.g. OAuth Redirect Callback requests
+							newReq.Host = "kas.test"
+							newReq.URL.Host = workspacesSrvURL.Host
+							newReq.URL.Scheme = workspacesSrvURL.Scheme
+						case originalURL.Hostname():
+							// Workspaces server requests
+							newReq.Host = originalURL.Hostname()
+							newReq.URL.Host = workspacesSrvURL.Host
+							newReq.URL.Scheme = workspacesSrvURL.Scheme
+						default:
+							return nil, fmt.Errorf("unknown host: %s", newReq.URL.Host)
+						}
+
+						newReq.Header.Set(httpz.XForwardedProtoHeader, originalURL.Scheme)
+
+						return http.DefaultTransport.RoundTrip(newReq)
+					},
+				},
+			}
+
+			// Single request that follows all redirects automatically
+			resp1, err := client.Get(originalURL.String()) //nolint:noctx
+			require.NoError(t, err)
+			defer resp1.Body.Close()
+
+			// Verify next handler was reached with correct data
+			assert.True(t, nextHandlerCalled, "Final handler should be reached")
+			assert.Equal(t, http.StatusOK, resp1.StatusCode)
+
+			body1, err := io.ReadAll(resp1.Body)
+			require.NoError(t, err)
+			assert.Equal(t, "Success", string(body1))
+
+			// Reset next handler fixture
+			nextHandlerCalled = false
+
+			// Request with the existing session set already in the above steps
+			resp2, err := client.Get(originalURL.String()) //nolint:noctx
+			require.NoError(t, err)
+			defer resp2.Body.Close()
+
+			// Verify next handler was reached with correct data
+			assert.True(t, nextHandlerCalled, "Next handler should be reached")
+			assert.Equal(t, http.StatusOK, resp2.StatusCode)
+
+			body2, err := io.ReadAll(resp2.Body)
+			require.NoError(t, err)
+			assert.Equal(t, "Success", string(body2))
+		})
+	}
+}
+
 // Tests for encoding and decoding oauth state.
 
 func TestAuthHandler_StateEncodeDecodeRoundTrip(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	originalURL, _ := url.Parse("https://5000-w1.workspaces.test/path?param=value")
@@ -1607,7 +1873,7 @@ func TestAuthHandler_StateEncodeDecodeRoundTrip(t *testing.T) {
 }
 
 func TestAuthHandler_InvalidJSONDecoding_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	_, err := handler.decodeOAuthState("invalid-json-encoded")
@@ -1616,7 +1882,7 @@ func TestAuthHandler_InvalidJSONDecoding_ReturnsError(t *testing.T) {
 }
 
 func TestAuthHandler_ExpiredStateDecoding_ReturnsError(t *testing.T) {
-	ctrl, handler, _ := createTestAuthHandler(t, nil)
+	ctrl, handler, _ := createTestAuthHandler(t, nil, "")
 	defer ctrl.Finish()
 
 	// Create an old state parameter
