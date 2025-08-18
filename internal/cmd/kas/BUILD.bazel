@@ -11,7 +11,6 @@ go_library(
         "command.go",
         "connection_set.go",
         "defaulting.go",
-        "doc.go",
         "layers.go",
         "load_config.go",
         "private_api_server.go",

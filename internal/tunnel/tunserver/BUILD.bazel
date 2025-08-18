@@ -4,7 +4,6 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "tunserver",
     srcs = [
-        "doc.go",
         "gateway_finder.go",
         "router.go",
         "router_client_conn_stream.go",

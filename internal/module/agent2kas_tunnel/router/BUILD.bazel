@@ -14,7 +14,6 @@ go_library(
     srcs = [
         "aggregating_querier.go",
         "async_tracker.go",
-        "doc.go",
         "find_handle.go",
         "plugin.go",
         "registry.go",

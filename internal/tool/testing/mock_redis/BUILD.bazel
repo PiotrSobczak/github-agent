@@ -4,7 +4,6 @@ go_library(
     name = "mock_redis",
     testonly = True,
     srcs = [
-        "doc.go",
         "expiring_hash.go",
         "expiring_hash_api.go",
         "expiring_hash_api_io_builder.go",

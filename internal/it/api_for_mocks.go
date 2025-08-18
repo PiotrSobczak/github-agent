@@ -8,8 +8,6 @@ import (
 	"google.golang.org/grpc"
 )
 
-//go:generate mockgen.sh -source "api_for_mocks.go" -destination "mock_for_test.go" -package "it"
-
 // GitalyAPI is a subset of gitalypb.CommitServiceServer.
 // We cannot generate a mock for the real interface since it has a private method. So, have to have this crutch.
 // See https://github.com/uber-go/mock/issues/64.

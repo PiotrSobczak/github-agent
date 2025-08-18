@@ -12,7 +12,6 @@ go_proto_generate(
 go_library(
     name = "watch_aggregator",
     srcs = [
-        "doc.go",
         "watch.go",
         "watch_aggregator.go",
         "watch_aggregator.pb.go",

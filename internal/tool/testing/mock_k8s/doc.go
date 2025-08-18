@@ -1,3 +1,5 @@
+//go:build generate_mocks
+
 package mock_k8s
 
 //go:generate mockgen.sh -destination "resource.go" -package "mock_k8s" "k8s.io/cli-runtime/pkg/resource" "RESTClientGetter"

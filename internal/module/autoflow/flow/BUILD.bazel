@@ -5,7 +5,6 @@ go_library(
     name = "flow",
     srcs = [
         "builtins.go",
-        "doc.go",
         "event_handler_context.go",
         "loader.go",
         "masking.go",

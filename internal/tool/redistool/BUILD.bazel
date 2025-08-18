@@ -9,7 +9,6 @@ go_proto_generate(
 go_library(
     name = "redistool",
     srcs = [
-        "doc.go",
         "err_cacher.go",
         "expiring_hash.go",
         "expiring_hash_api.go",

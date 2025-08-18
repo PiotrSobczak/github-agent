@@ -1,15 +1,7 @@
-package mock_kubernetes_api
+//go:build generate_mocks
 
-import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/grpctool"
-	"google.golang.org/grpc"
-)
+package mock_kubernetes_api
 
 //go:generate mockgen.sh -source "../../../module/kubernetes_api/rpc/rpc_grpc.pb.go" -destination "rpc.go" -package "mock_kubernetes_api"
 
-//go:generate mockgen.sh -source "doc.go" -destination "mock.go" -package "mock_kubernetes_api"
-
-// Workaround for https://github.com/uber-go/mock/issues/197.
-type KubernetesApi_MakeRequestClient interface {
-	grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse]
-}
+//go:generate mockgen.sh -source "api_for_mocks.go" -destination "mock.go" -package "mock_kubernetes_api"
