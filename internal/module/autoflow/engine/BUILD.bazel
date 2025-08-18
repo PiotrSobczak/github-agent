@@ -13,7 +13,6 @@ go_library(
     name = "engine",
     srcs = [
         "activities.go",
-        "doc.go",
         "engine.go",
         "engine.pb.go",
         "engine_extra.go",

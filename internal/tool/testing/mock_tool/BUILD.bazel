@@ -3,10 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "mock_tool",
     testonly = True,
-    srcs = [
-        "doc.go",
-        "tool.go",
-    ],
+    srcs = ["tool.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tool",
     visibility = ["//:__subpackages__"],
     deps = [

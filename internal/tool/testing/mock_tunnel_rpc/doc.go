@@ -1,18 +1,7 @@
-package mock_tunnel_rpc
+//go:build generate_mocks
 
-import (
-	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc"
-	"google.golang.org/grpc"
-)
+package mock_tunnel_rpc
 
 //go:generate mockgen.sh -source "../../../tunnel/rpc/rpc_grpc.pb.go" -destination "rpc.go" -package "mock_tunnel_rpc" "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/rpc" "ReverseTunnel_ConnectServer,ReverseTunnel_ConnectClient,ReverseTunnelClient"
 
-//go:generate mockgen.sh -source "doc.go" -destination "mock.go" -package "mock_tunnel_rpc"
-
-type ReverseTunnel_ConnectServer interface {
-	grpc.BidiStreamingServer[rpc.ConnectRequest, rpc.ConnectResponse]
-}
-
-type ReverseTunnel_ConnectClient interface {
-	grpc.BidiStreamingClient[rpc.ConnectRequest, rpc.ConnectResponse]
-}
+//go:generate mockgen.sh -source "api_for_mocks.go" -destination "mock.go" -package "mock_tunnel_rpc"

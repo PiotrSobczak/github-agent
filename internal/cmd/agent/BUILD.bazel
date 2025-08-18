@@ -7,7 +7,6 @@ go_library(
         "api.go",
         "api_server_in_mem.go",
         "api_server_listen.go",
-        "doc.go",
         "layers.go",
         "leader_module_wrapper.go",
         "leader_runner.go",

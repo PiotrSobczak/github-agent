@@ -4,7 +4,6 @@ go_library(
     name = "mock_agent2kas_router",
     testonly = True,
     srcs = [
-        "doc.go",
         "registry.go",
         "tracker.go",
     ],

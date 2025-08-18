@@ -1,3 +1,5 @@
+//go:build generate_mocks
+
 package mock_tunnel_tunserver
 
 // This package imports internal/tunnel/server, so it cannot be used in tests in that package

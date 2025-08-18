@@ -4,9 +4,9 @@ load("//build:build.bzl", "go_custom_test")
 go_library(
     name = "agent",
     srcs = [
+        "api_for_mocks.go",
         "client.go",
         "controller.go",
-        "doc.go",
         "factory.go",
         "gitrepository_controller.go",
         "module.go",

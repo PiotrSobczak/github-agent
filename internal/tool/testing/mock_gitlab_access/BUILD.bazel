@@ -4,7 +4,7 @@ go_library(
     name = "mock_gitlab_access",
     testonly = True,
     srcs = [
-        "doc.go",
+        "api_for_mocks.go",
         "gitlab_access.go",
         "mock.go",
     ],

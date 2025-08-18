@@ -1,3 +1,5 @@
+//go:build generate_mocks
+
 package mock_modserver
 
 //go:generate mockgen.sh -source "../../../module/modserver/api.go" -destination "api.go" -package "mock_modserver"

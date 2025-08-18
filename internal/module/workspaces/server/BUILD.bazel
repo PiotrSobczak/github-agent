@@ -18,7 +18,6 @@ go_library(
         "auth_extra.go",
         "auth_store.go",
         "defaulting.go",
-        "doc.go",
         "factory.go",
         "http.go",
         "module.go",

@@ -3,10 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "mock_internalgitaly",
     testonly = True,
-    srcs = [
-        "doc.go",
-        "internalgitaly.go",
-    ],
+    srcs = ["internalgitaly.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_internalgitaly",
     visibility = ["//:__subpackages__"],
     deps = [

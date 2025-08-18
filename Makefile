@@ -84,45 +84,7 @@ regenerate-proto: internal-regenerate-proto fmt gazelle
 
 .PHONY: internal-regenerate-mocks
 internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate directly to regenerate mocks
-	PATH="${PATH}:$(shell pwd)/build" go generate -x -v \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/agent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/cmd/kas" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent2kas_tunnel/router" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/engine" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow/flow" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/autoflow_codec_server/server" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/flux/agent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/google_profiler/agent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/server/watch_aggregator" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/starboard_vulnerability/agent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/workspaces/server" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/redistool" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/syncz" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_registrar" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent_tracker" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_agent2kas_router" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_cache" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_cmd_agent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_event_tracker" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitaly" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab_access" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_internalgitaly" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_k8s" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_kubernetes_api" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modagent" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modserver" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_modshared" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_otel" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_redis" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_rpc" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_stdlib" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tool" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tunnel_rpc" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tunnel_tunserver" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_usage_metrics" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tunnel/tunserver" \
-		"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/it"
+	PATH="${PATH}:$(shell pwd)/build" go generate $(GO_BUILD_FLAGS) -tags generate_mocks -x -v ./...
 
 .PHONY: regenerate-mocks ## Regenerate Go mocks
 regenerate-mocks: internal-regenerate-mocks fmt gazelle

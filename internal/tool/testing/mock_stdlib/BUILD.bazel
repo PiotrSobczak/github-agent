@@ -4,7 +4,7 @@ go_library(
     name = "mock_stdlib",
     testonly = True,
     srcs = [
-        "doc.go",
+        "api_for_mocks.go",
         "io.go",
         "net.go",
         "net_http.go",

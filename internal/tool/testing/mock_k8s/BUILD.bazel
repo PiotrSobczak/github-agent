@@ -6,7 +6,6 @@ go_library(
     srcs = [
         "cache.go",
         "core_v1.go",
-        "doc.go",
         "dynamic.go",
         "meta.go",
         "resource.go",

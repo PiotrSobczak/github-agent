@@ -3,10 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "mock_tunnel_tunserver",
     testonly = True,
-    srcs = [
-        "doc.go",
-        "tunnel.go",
-    ],
+    srcs = ["tunnel.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_tunnel_tunserver",
     visibility = ["//:__subpackages__"],
     deps = [

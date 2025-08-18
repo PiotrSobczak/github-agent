@@ -5,7 +5,6 @@ go_library(
     name = "watch_graph",
     srcs = [
         "discovery.go",
-        "doc.go",
         "error.go",
         "namespaces.go",
         "obj2vertex.go",
