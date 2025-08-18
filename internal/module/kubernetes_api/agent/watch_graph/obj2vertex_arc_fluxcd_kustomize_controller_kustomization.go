@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	kustomizev1 "github.com/fluxcd/kustomize-controller/api/v1"
-	fluxkustomizev1 "github.com/fluxcd/pkg/apis/kustomize"
 	fluxmetav1 "github.com/fluxcd/pkg/apis/meta"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -66,11 +65,7 @@ func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(o
 		vx.setArcTo(gv.Group, t.Kind, t.Name, t.Namespace, ArcAttrs{}, arcType)
 	})
 
-	collectEach(o.Spec.Patches, ReferenceArcType, func(t *fluxkustomizev1.Patch, arcType ArcType) {
-		if t.Target != nil {
-			vx.setArcTo(t.Target.Group, t.Target.Kind, t.Target.Name, t.Target.Namespace, ArcAttrs{}, arcType)
-		}
-	})
+	vx.collectFluxCDKustomizePatchesV1Arcs(o.Spec.Patches)
 
 	if o.Status.Inventory != nil {
 		collectEach(o.Status.Inventory.Entries, ReferenceArcType, func(t *kustomizev1.ResourceRef, arcType ArcType) {

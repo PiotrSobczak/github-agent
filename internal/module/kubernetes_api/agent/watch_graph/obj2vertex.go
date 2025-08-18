@@ -1,6 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	helmv2 "github.com/fluxcd/helm-controller/api/v2"
 	kustomizev1 "github.com/fluxcd/kustomize-controller/api/v1"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	appsv1 "k8s.io/api/apps/v1"
@@ -78,6 +79,8 @@ var (
 	fluxcdSourceControllerBucketV1GVK         = sourcev1.GroupVersion.WithKind("Bucket")
 
 	fluxcdKustomizeControllerKustomizationV1GVK = kustomizev1.GroupVersion.WithKind("Kustomization")
+
+	fluxcdHelmControllerHelmReleaseV2GVK = helmv2.GroupVersion.WithKind("HelmRelease")
 )
 
 type vertexGKID struct {
