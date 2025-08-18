@@ -1,0 +1,87 @@
+{
+  "module": {
+    "name": "sigs.k8s.io/gateway-api",
+    "version": "v1.3.0"
+  },
+  "packages": [
+    {
+      "name": "apis/v1",
+      "types": [
+        {"name": "Group"},
+        {"name": "Kind"},
+        {"name": "ObjectName"},
+        {"name": "Namespace"},
+        {"name": "LocalParametersReference"},
+        {"name": "SecretObjectReference"},
+        {"name": "FrontendTLSValidation"},
+        {"name": "ObjectReference"},
+        {"name": "GatewayBackendTLS"},
+        {
+          "name": "Gateway",
+          "ignore_fields": ["Status"]
+        },
+        {
+          "name": "GatewaySpec",
+          "ignore_fields": ["Status", "Addresses", "AllowedListeners"]
+        },
+        {
+          "name": "GatewayInfrastructure",
+          "ignore_fields": ["Labels", "Annotations"]
+        },
+        {
+          "name": "Listener",
+          "ignore_fields": ["Name", "Hostname", "Port", "Protocol", "AllowedRoutes"]
+        },
+        {
+          "name": "GatewayTLSConfig",
+          "ignore_fields": ["Mode", "Options"]
+        },
+        {
+          "name": "GRPCRoute",
+          "ignore_fields": ["Status"]
+        },
+        {
+          "name": "GRPCRouteSpec",
+          "ignore_fields": ["Hostnames","Status"]
+        },
+        {"name": "CommonRouteSpec"},
+        {
+          "name": "ParentReference",
+          "ignore_fields": ["SectionName", "Port"]
+        },
+        {
+          "name": "GRPCRouteRule",
+          "ignore_fields": ["Name", "Matches", "Filters", "SessionPersistence"]
+        },
+        {
+          "name": "GRPCBackendRef",
+          "ignore_fields": ["Filters"]
+        },
+        {
+          "name": "BackendRef",
+          "ignore_fields": ["Weight"]
+        },
+        {
+          "name": "BackendObjectReference",
+          "ignore_fields": ["Port"]
+        },
+        {
+          "name": "HTTPRoute",
+          "ignore_fields": ["Status"]
+        },
+        {
+          "name": "HTTPRouteSpec",
+          "ignore_fields": ["Hostnames"]
+        },
+        {
+          "name": "HTTPRouteRule",
+          "ignore_fields": ["Name", "Matches", "Filters", "Timeouts", "Retry", "SessionPersistence"]
+        },
+        {
+          "name": "HTTPBackendRef",
+          "ignore_fields": ["Filters"]
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	helmv2 "github.com/fluxcd/helm-controller/api/v2"
 	kustomizev1 "github.com/fluxcd/kustomize-controller/api/v1"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
+	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	appsv1 "k8s.io/api/apps/v1"
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
@@ -20,7 +21,6 @@ import (
 	storagev1beta1 "k8s.io/api/storage/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	gatewayapiv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 var (
@@ -60,10 +60,10 @@ var (
 	ingressGVK      = networkingv1.SchemeGroupVersion.WithKind("Ingress")
 	ingressClassGVK = networkingv1.SchemeGroupVersion.WithKind("IngressClass")
 
-	gatewayGVK      = gatewayapiv1.SchemeGroupVersion.WithKind("Gateway")
-	gatewayClassGVK = gatewayapiv1.SchemeGroupVersion.WithKind("GatewayClass")
-	httpRouteGVK    = gatewayapiv1.SchemeGroupVersion.WithKind("HTTPRoute")
-	grpcRouteGVK    = gatewayapiv1.SchemeGroupVersion.WithKind("GRPCRoute")
+	gatewayGVK      = gatewayapiv1.GroupVersion.WithKind("Gateway")
+	gatewayClassGVK = gatewayapiv1.GroupVersion.WithKind("GatewayClass")
+	httpRouteGVK    = gatewayapiv1.GroupVersion.WithKind("HTTPRoute")
+	grpcRouteGVK    = gatewayapiv1.GroupVersion.WithKind("GRPCRoute")
 
 	priorityClassGVK = schedulingv1.SchemeGroupVersion.WithKind("PriorityClass")
 
