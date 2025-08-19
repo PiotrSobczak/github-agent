@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "api",
+    srcs = [
+        "gv.go",
+        "helm_controller_v2.no_junk.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
+        "@com_github_fluxcd_pkg_apis_meta//:meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/runtime/schema",
+    ],
+)
