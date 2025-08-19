@@ -50,7 +50,7 @@ func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(o
 			case "ConfigMap":
 				vx.setArcToConfigMap(t.Name, ArcAttrs{}, arcType)
 			default:
-				vx.appendObjectProcessingWarning(fmt.Sprintf("post build substitution reference in Kustomization has unhandled kind %q", t.Kind))
+				vx.appendObjectProcessingWarning(fmt.Sprintf("post build substitution reference in Kustomization has an unsupported kind %q", t.Kind))
 			}
 		})
 	}
@@ -83,7 +83,7 @@ func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(o
 	if v := o.Spec.SourceRef.APIVersion; v != "" {
 		gv, err := schema.ParseGroupVersion(v)
 		if err != nil {
-			vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Kustomization sourceRef.apiVersion %q, using default %q as group instead: %v", o.Spec.SourceRef.APIVersion, group, err))
+			vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Kustomization sourceRef.apiVersion %q: %v", o.Spec.SourceRef.APIVersion, err))
 			return nil
 		}
 		group = gv.Group

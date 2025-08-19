@@ -17,16 +17,18 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 	}
 
 	if o.Spec.Chart != nil {
-		group := sourcev1.GroupVersion.Group
-		if v := o.Spec.Chart.Spec.SourceRef.APIVersion; v != "" {
-			gv, err := schema.ParseGroupVersion(v)
-			if err != nil {
-				vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD HelmRelease chart template sourceRef.apiVersion %q, using default %q as group instead: %v", o.Spec.Chart.Spec.SourceRef.APIVersion, group, err))
-				return nil
+		func() {
+			group := sourcev1.GroupVersion.Group
+			if v := o.Spec.Chart.Spec.SourceRef.APIVersion; v != "" {
+				gv, err := schema.ParseGroupVersion(v)
+				if err != nil {
+					vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD HelmRelease chart template sourceRef.apiVersion %q: %v", o.Spec.Chart.Spec.SourceRef.APIVersion, err))
+					return
+				}
+				group = gv.Group
 			}
-			group = gv.Group
-		}
-		vx.setArcTo(group, o.Spec.Chart.Spec.SourceRef.Kind, o.Spec.Chart.Spec.SourceRef.Name, o.Spec.Chart.Spec.SourceRef.Namespace, ArcAttrs{}, ReferenceArcType)
+			vx.setArcTo(group, o.Spec.Chart.Spec.SourceRef.Kind, o.Spec.Chart.Spec.SourceRef.Name, o.Spec.Chart.Spec.SourceRef.Namespace, ArcAttrs{}, ReferenceArcType)
+		}()
 
 		if o.Spec.Chart.Spec.Verify != nil && o.Spec.Chart.Spec.Verify.SecretRef != nil {
 			vx.setArcToSecret(o.Spec.Chart.Spec.Verify.SecretRef.Name, ArcAttrs{}, ReferenceArcType)
@@ -34,16 +36,18 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 	}
 
 	if o.Spec.ChartRef != nil {
-		group := sourcev1.GroupVersion.Group
-		if v := o.Spec.ChartRef.APIVersion; v != "" {
-			gv, err := schema.ParseGroupVersion(v)
-			if err != nil {
-				vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD HelmRelease chart reference sourceRef.apiVersion %q, using default %q as group instead: %v", o.Spec.ChartRef.APIVersion, group, err))
-				return nil
+		func() {
+			group := sourcev1.GroupVersion.Group
+			if v := o.Spec.ChartRef.APIVersion; v != "" {
+				gv, err := schema.ParseGroupVersion(v)
+				if err != nil {
+					vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD HelmRelease chart reference sourceRef.apiVersion %q: %v", o.Spec.ChartRef.APIVersion, err))
+					return
+				}
+				group = gv.Group
 			}
-			group = gv.Group
-		}
-		vx.setArcTo(group, o.Spec.ChartRef.Kind, o.Spec.ChartRef.Name, o.Spec.ChartRef.Namespace, ArcAttrs{}, ReferenceArcType)
+			vx.setArcTo(group, o.Spec.ChartRef.Kind, o.Spec.ChartRef.Name, o.Spec.ChartRef.Namespace, ArcAttrs{}, ReferenceArcType)
+		}()
 	}
 
 	if o.Spec.KubeConfig != nil {
@@ -81,7 +85,7 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 		case "ConfigMap":
 			vx.setArcToConfigMap(t.Name, ArcAttrs{}, arcType)
 		default:
-			vx.appendObjectProcessingWarning(fmt.Sprintf("values from reference in HelmRelease has unhandled kind %q", t.Kind))
+			vx.appendObjectProcessingWarning(fmt.Sprintf("values from reference in HelmRelease has an unsupported kind %q", t.Kind))
 		}
 	})
 
