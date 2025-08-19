@@ -14,24 +14,26 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmChartV1Arcs(obj *uns
 		return err
 	}
 
-	group := sourcev1.GroupVersion.Group
-	if v := o.Spec.SourceRef.APIVersion; v != "" {
-		gv, err := schema.ParseGroupVersion(v)
-		if err != nil {
-			vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Helm Chart sourceRef.apiVersion %q, using default %q as group instead: %v", o.Spec.SourceRef.APIVersion, group, err))
-			return nil
+	func() {
+		group := sourcev1.GroupVersion.Group
+		if v := o.Spec.SourceRef.APIVersion; v != "" {
+			gv, err := schema.ParseGroupVersion(v)
+			if err != nil {
+				vx.appendObjectProcessingWarning(fmt.Sprintf("unable to parse FluxCD Helm Chart sourceRef.apiVersion %q: %v", o.Spec.SourceRef.APIVersion, err))
+				return
+			}
+			group = gv.Group
 		}
-		group = gv.Group
-	}
 
-	vx.setArcTo(
-		group,
-		o.Spec.SourceRef.Kind,
-		o.Spec.SourceRef.Name,
-		"",
-		ArcAttrs{},
-		ReferenceArcType,
-	)
+		vx.setArcTo(
+			group,
+			o.Spec.SourceRef.Kind,
+			o.Spec.SourceRef.Name,
+			"",
+			ArcAttrs{},
+			ReferenceArcType,
+		)
+	}()
 
 	if o.Spec.Verify != nil && o.Spec.Verify.SecretRef != nil {
 		vx.setArcToSecret(o.Spec.Verify.SecretRef.Name, ArcAttrs{}, ReferenceArcType)
