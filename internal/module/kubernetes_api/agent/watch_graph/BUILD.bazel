@@ -19,7 +19,9 @@ go_library(
         "obj2vertex_arc_env_var.go",
         "obj2vertex_arc_ephemeral_container.go",
         "obj2vertex_arc_event.go",
+        "obj2vertex_arc_fluxcd_helm_controller_helm_release.go",
         "obj2vertex_arc_fluxcd_kustomize_controller_kustomization.go",
+        "obj2vertex_arc_fluxcd_kustomize_patch.go",
         "obj2vertex_arc_fluxcd_source_controller_bucket.go",
         "obj2vertex_arc_fluxcd_source_controller_git_repository.go",
         "obj2vertex_arc_fluxcd_source_controller_helm_chart.go",
@@ -55,6 +57,7 @@ go_library(
     deps = [
         "//internal/tool/k8stool",
         "//internal/tool/logz",
+        "@com_github_fluxcd_helm_controller_api//v2:api",
         "@com_github_fluxcd_kustomize_controller_api//v1:api",
         "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",
