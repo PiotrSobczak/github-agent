@@ -68,6 +68,8 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 	// Gateway API (networking sig)
 	case gatewayGVK:
 		return vx.collectGatewayV1Arcs(obj)
+	case gatewayClassGVK:
+		return vx.collectGatewayClassV1Arcs(obj)
 	case httpRouteGVK:
 		return vx.collectGatewayHTTPRouteV1Arcs(obj)
 	case grpcRouteGVK:

@@ -13,6 +13,8 @@
         {"name": "Namespace"},
         {"name": "LocalParametersReference"},
         {"name": "SecretObjectReference"},
+        {"name": "LocalObjectReference"},
+        {"name": "ParametersReference"},
         {"name": "FrontendTLSValidation"},
         {"name": "ObjectReference"},
         {"name": "GatewayBackendTLS"},
@@ -37,6 +39,14 @@
           "ignore_fields": ["Mode", "Options"]
         },
         {
+          "name": "GatewayClass",
+          "ignore_fields": ["Status"]
+        },
+        {
+          "name": "GatewayClassSpec",
+          "ignore_fields": ["ControllerName", "Description"]
+        },
+        {
           "name": "GRPCRoute",
           "ignore_fields": ["Status"]
         },
@@ -50,13 +60,14 @@
           "ignore_fields": ["SectionName", "Port"]
         },
         {
-          "name": "GRPCRouteRule",
-          "ignore_fields": ["Name", "Matches", "Filters", "SessionPersistence"]
+          "name": "GRPCRouteFilter",
+          "ignore_fields": ["Type", "RequestHeaderModifier", "ResponseHeaderModifier"]
         },
         {
-          "name": "GRPCBackendRef",
-          "ignore_fields": ["Filters"]
+          "name": "GRPCRouteRule",
+          "ignore_fields": ["Name", "Matches", "SessionPersistence"]
         },
+        {"name": "GRPCBackendRef"},
         {
           "name": "BackendRef",
           "ignore_fields": ["Weight"]
@@ -70,17 +81,22 @@
           "ignore_fields": ["Status"]
         },
         {
+          "name": "HTTPRequestMirrorFilter",
+          "ignore_fields": ["Percent", "Fraction"]
+        },
+        {
           "name": "HTTPRouteSpec",
           "ignore_fields": ["Hostnames"]
         },
         {
-          "name": "HTTPRouteRule",
-          "ignore_fields": ["Name", "Matches", "Filters", "Timeouts", "Retry", "SessionPersistence"]
+          "name": "HTTPRouteFilter",
+          "ignore_fields": ["Type", "RequestHeaderModifier", "ResponseHeaderModifier", "RequestRedirect", "URLRewrite", "CORS"]
         },
         {
-          "name": "HTTPBackendRef",
-          "ignore_fields": ["Filters"]
-        }
+          "name": "HTTPRouteRule",
+          "ignore_fields": ["Name", "Matches", "Timeouts", "Retry", "SessionPersistence"]
+        },
+        {"name": "HTTPBackendRef"}
       ]
     }
   ]
