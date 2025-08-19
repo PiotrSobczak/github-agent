@@ -472,6 +472,7 @@ func (h *authHandler) oauthRedirectCallback(w http.ResponseWriter, r *http.Reque
 // any errors on hosts which are not on user's originally accessed URL e.g. oauth redirect callback.
 func (h *authHandler) handleErrorNotOnWorkspaceHost(w http.ResponseWriter, r *http.Request, originalURL *url.URL, msg string, httpStatusCode uint32) {
 	te := &TransferError{
+		OriginalUrl:    originalURL.String(),
 		HttpStatusCode: httpStatusCode,
 		Message:        msg,
 	}
@@ -492,6 +493,7 @@ func (h *authHandler) handleErrorNotOnWorkspaceHost(w http.ResponseWriter, r *ht
 // accessed URL e.g. error while handling transfer token.
 func (h *authHandler) handleErrorOnWorkspaceHost(w http.ResponseWriter, r *http.Request, originalURL *url.URL, msg string, httpStatusCode uint32) { //nolint: unparam
 	te := &TransferError{
+		OriginalUrl:    originalURL.String(),
 		HttpStatusCode: httpStatusCode,
 		Message:        msg,
 	}

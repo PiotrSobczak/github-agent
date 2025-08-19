@@ -180,7 +180,7 @@ func mustEncodeProtoState(t *testing.T, stateParam *OAuthStateParam) string {
 	return base64.URLEncoding.EncodeToString(data)
 }
 
-func assertErrorCookie(t *testing.T, cookie *http.Cookie, expectedHTTPStatus int, expectedMsg string) {
+func assertErrorCookie(t *testing.T, cookie *http.Cookie, protoValidator protovalidate.Validator, expectedOriginalURL string, expectedHTTPStatus int, expectedMsg string) {
 	require.NotNil(t, cookie)
 	require.Equal(t, errorCookieName, cookie.Name)
 	require.NotEmpty(t, cookie.Value)
@@ -190,11 +190,14 @@ func assertErrorCookie(t *testing.T, cookie *http.Cookie, expectedHTTPStatus int
 	err = proto.Unmarshal(teData, te)
 	require.NoError(t, err)
 	require.NotNil(t, te)
+	err = protoValidator.Validate(te)
+	require.NoError(t, err)
+	assert.Equal(t, expectedOriginalURL, te.OriginalUrl)
 	assert.Equal(t, expectedHTTPStatus, int(te.HttpStatusCode))
 	assert.Equal(t, expectedMsg, te.Message)
 }
 
-func assertTransferErrorParam(t *testing.T, teDataEncoded string, expectedHTTPStatus int, expectedMsg string) {
+func assertTransferErrorParam(t *testing.T, teDataEncoded string, protoValidator protovalidate.Validator, expectedOriginalURL string, expectedHTTPStatus int, expectedMsg string) {
 	require.NotNil(t, teDataEncoded)
 	teData, err := base64.URLEncoding.DecodeString(teDataEncoded)
 	require.NoError(t, err)
@@ -202,6 +205,9 @@ func assertTransferErrorParam(t *testing.T, teDataEncoded string, expectedHTTPSt
 	err = proto.Unmarshal(teData, te)
 	require.NoError(t, err)
 	require.NotNil(t, te)
+	err = protoValidator.Validate(te)
+	require.NoError(t, err)
+	assert.Equal(t, expectedOriginalURL, te.OriginalUrl)
 	assert.Equal(t, expectedHTTPStatus, int(te.HttpStatusCode))
 	assert.Equal(t, expectedMsg, te.Message)
 }
@@ -700,7 +706,7 @@ func TestAuthHandler_Middleware_HandleTransferError_RedirectsWithErrorCookie(t *
 	// Check cookie was set
 	cookies := w.Result().Cookies()
 	require.Len(t, cookies, 1)
-	assertErrorCookie(t, cookies[0], http.StatusTeapot, "I'm a teapot")
+	assertErrorCookie(t, cookies[0], handler.validator, originalURL, http.StatusTeapot, "I'm a teapot")
 }
 
 // Tests for transfer tokens.
@@ -710,6 +716,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_GetFromRedisError_RedirectsW
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
+	originalURL := fmt.Sprintf("https://%s/", host)
 	token := "token-id"
 
 	// Mock token retrieval - returns error
@@ -732,7 +739,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_GetFromRedisError_RedirectsW
 	// Check cookie was set
 	cookies := w.Result().Cookies()
 	require.Len(t, cookies, 1)
-	assertErrorCookie(t, cookies[0], http.StatusInternalServerError, "Something went wrong")
+	assertErrorCookie(t, cookies[0], handler.validator, originalURL, http.StatusInternalServerError, "Something went wrong")
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_NotFound_RedirectsToOAuth(t *testing.T) {
@@ -771,12 +778,13 @@ func TestAuthHandler_Middleware_HandleTransferToken_InvalidOriginalURL_Redirects
 	defer ctrl.Finish()
 
 	host := "5000-w1.workspaces.test"
-	originalURL := fmt.Sprintf("https://%s/abc?xyz=123\n", host) // Invalid URL
+	path := "/abc?xyz=123"
+	originalURL := fmt.Sprintf("https://%s%s", host, path)
 
 	// Create a transfer token with different host
 	transferToken := &TransferToken{
 		CreatedAt:   timestamppb.New(time.Now().Add(10 * time.Minute)),
-		OriginalUrl: originalURL,
+		OriginalUrl: fmt.Sprintf("https://%s/%s\n", host, path), // Invalid URL
 		User:        &User{Id: 123},
 	}
 	token := "host-mismatch-token"
@@ -786,7 +794,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_InvalidOriginalURL_Redirects
 		GetTransferToken(gomock.Any(), token).
 		Return(transferToken, nil)
 
-	req := createTestRequest(host, "GET", "/?"+transferTokenParamName+"="+token)
+	req := createTestRequest(host, "GET", path+"&"+transferTokenParamName+"="+token)
 	w := httptest.NewRecorder()
 
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -801,7 +809,9 @@ func TestAuthHandler_Middleware_HandleTransferToken_InvalidOriginalURL_Redirects
 	// Check cookie was set
 	cookies := w.Result().Cookies()
 	require.Len(t, cookies, 1)
-	assertErrorCookie(t, cookies[0], http.StatusInternalServerError, "Something went wrong")
+	// Since the original URL in the transfer token is not valid,
+	// the expected original URL will be constructed from the request.
+	assertErrorCookie(t, cookies[0], handler.validator, originalURL, http.StatusInternalServerError, "Something went wrong")
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_ExpiredToken_RedirectsToOAuth(t *testing.T) {
@@ -922,7 +932,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_DeleteFromRedisError_Redirec
 	// Check error cookie was set
 	cookies := w.Result().Cookies()
 	require.Len(t, cookies, 1)
-	assertErrorCookie(t, cookies[0], http.StatusInternalServerError, "Something went wrong")
+	assertErrorCookie(t, cookies[0], handler.validator, originalURL, http.StatusInternalServerError, "Something went wrong")
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_SetInRedis_RedirectsWithErrorCookie(t *testing.T) {
@@ -971,7 +981,7 @@ func TestAuthHandler_Middleware_HandleTransferToken_SetInRedis_RedirectsWithErro
 	assert.NotContains(t, w.Header().Get("Location"), transferTokenParamName)
 	// Check error cookie was set
 	cookies := w.Result().Cookies()
-	assertErrorCookie(t, cookies[0], http.StatusInternalServerError, "Something went wrong")
+	assertErrorCookie(t, cookies[0], handler.validator, originalURL, http.StatusInternalServerError, "Something went wrong")
 }
 
 func TestAuthHandler_Middleware_HandleTransferToken_ValidToken_CreatesUserSession(t *testing.T) {
@@ -1129,7 +1139,7 @@ func TestAuthHandler_OAuthRedirectCallback_GetFromRedisError_RedirectsWithIntern
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_StateNotFoundInRedis_RedirectsWithBadRequestError(t *testing.T) {
@@ -1161,7 +1171,7 @@ func TestAuthHandler_OAuthRedirectCallback_StateNotFoundInRedis_RedirectsWithBad
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusBadRequest, errTextInvalidSession)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusBadRequest, errTextInvalidSession)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_StateValueMismatch_RedirectsWithBadRequestError(t *testing.T) {
@@ -1203,7 +1213,7 @@ func TestAuthHandler_OAuthRedirectCallback_StateValueMismatch_RedirectsWithBadRe
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusBadRequest, errTextInvalidSession)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusBadRequest, errTextInvalidSession)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_UserTokenExchangeFails_RedirectsWithInternalServerError(t *testing.T) {
@@ -1258,7 +1268,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserTokenExchangeFails_RedirectsWithI
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_UserInfoFails_RedirectsWithInternalServerError(t *testing.T) {
@@ -1313,7 +1323,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserInfoFails_RedirectsWithInternalSe
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_AuthorizationRequestFails_RedirectsWithInternalServerError(t *testing.T) {
@@ -1361,7 +1371,7 @@ func TestAuthHandler_OAuthRedirectCallback_AuthorizationRequestFails_RedirectsWi
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_UserNotAuthorized_RedirectsWithNotFoundError(t *testing.T) {
@@ -1413,7 +1423,7 @@ func TestAuthHandler_OAuthRedirectCallback_UserNotAuthorized_RedirectsWithNotFou
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusNotFound, http.StatusText(http.StatusNotFound))
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusNotFound, http.StatusText(http.StatusNotFound))
 }
 
 func TestAuthHandler_OAuthRedirectCallback_SetInRedisError_RedirectsWithInternalServerError(t *testing.T) {
@@ -1473,7 +1483,7 @@ func TestAuthHandler_OAuthRedirectCallback_SetInRedisError_RedirectsWithInternal
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_DeleteFromRedisError_RedirectsWithInternalServerError(t *testing.T) {
@@ -1538,7 +1548,7 @@ func TestAuthHandler_OAuthRedirectCallback_DeleteFromRedisError_RedirectsWithInt
 	require.NoError(t, err)
 	require.NotNil(t, redirectURL)
 	teDataEncoded := redirectURL.Query().Get(transferErrorParamName)
-	assertTransferErrorParam(t, teDataEncoded, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
+	assertTransferErrorParam(t, teDataEncoded, handler.validator, originalURL, http.StatusInternalServerError, errTextSomethingWentWrongOAuthCallback)
 }
 
 func TestAuthHandler_OAuthRedirectCallback_UserAuthorized_CreatesTransferToken(t *testing.T) {
