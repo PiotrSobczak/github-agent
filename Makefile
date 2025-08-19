@@ -89,6 +89,13 @@ internal-regenerate-mocks: ## (internal, use regenerate-mocks) Runs Go generate 
 .PHONY: regenerate-mocks ## Regenerate Go mocks
 regenerate-mocks: internal-regenerate-mocks fmt gazelle
 
+.PHONY: internal-regenerate-vendored-types
+internal-regenerate-vendored-types: ## (internal, use regenerate-vendored-types) Runs Go generate directly to re-vendor types
+	PATH="${PATH}:$(shell pwd)/build" go generate $(GO_BUILD_FLAGS) -tags generate_no_junk_types -x -v ./...
+
+.PHONY: regenerate-vendored-types
+regenerate-vendored-types: internal-regenerate-vendored-types fmt gazelle
+
 .PHONY: update-repos
 update-repos: ## Update Go and bazel dependencies
 	go mod tidy
@@ -123,7 +130,7 @@ test-ci-fips: ## Run FIPS unit tests in CI
 renovate: update-repos ## Renovate uses this to update lock files
 
 .PHONY: verify-ci
-verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-mocks fmt gazelle update-repos ## Verify that all generated assets are up to date
+verify-ci: delete-generated-files internal-regenerate-proto internal-regenerate-vendored-types internal-regenerate-mocks fmt gazelle update-repos ## Verify that all generated assets are up to date
 	git add .
 	git diff --cached --quiet ':(exclude).bazelrc' || (echo "Error: uncommitted changes detected:" && git --no-pager diff --cached ':(exclude).bazelrc' && exit 1)
 
@@ -234,6 +241,7 @@ show-go-dependency-updates: ## Show Go dependency updates
 delete-generated-files: ## Delete all generated files
 	rm -rf '$(DEFAULT_TARGET_DIRECTORY)'
 	find . -name '*.pb.go' -type f -delete
+	find . -name '*.no_junk.go' -type f -delete
 	find . \( -name '*_pb.rb' -and -not -name 'validate_pb.rb' \) -type f -delete
 	find . -name '*_proto_docs.md' -type f -delete
 

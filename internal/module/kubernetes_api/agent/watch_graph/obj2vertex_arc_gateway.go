@@ -1,9 +1,9 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/utils/ptr"
-	gatewayapiv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 func (vx *wgObject2vertex) collectGatewayV1Arcs(obj *unstructured.Unstructured) *Error {
