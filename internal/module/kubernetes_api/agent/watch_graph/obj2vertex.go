@@ -24,6 +24,7 @@ import (
 )
 
 var (
+	namespaceGVK             = corev1.SchemeGroupVersion.WithKind("Namespace")
 	secretGVK                = corev1.SchemeGroupVersion.WithKind("Secret")
 	configMapGVK             = corev1.SchemeGroupVersion.WithKind("ConfigMap")
 	podGVK                   = corev1.SchemeGroupVersion.WithKind("Pod")

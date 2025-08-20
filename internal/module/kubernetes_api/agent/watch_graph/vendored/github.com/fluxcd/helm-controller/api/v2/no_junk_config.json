@@ -15,8 +15,8 @@
         },
         {
           "name": "HelmReleaseSpec",
-          "ignore_fields": ["Interval", "Suspend", "ReleaseName", "TargetNamespace", "StorageNamespace", "Timeout",
-            "MaxHistory", "ServiceAccountName", "PersistentClient", "Install", "Upgrade", "Test", "Rollback",
+          "ignore_fields": ["Interval", "Suspend", "ReleaseName", "Timeout",
+            "MaxHistory", "PersistentClient", "Install", "Upgrade", "Test", "Rollback",
             "Uninstall", "Values"
           ]
         },
