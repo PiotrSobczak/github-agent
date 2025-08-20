@@ -26,7 +26,6 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/wait"
 	applycorev1 "k8s.io/client-go/applyconfigurations/core/v1"
 	applymetav1 "k8s.io/client-go/applyconfigurations/meta/v1"
@@ -134,7 +133,7 @@ func newGitRepositoryController(
 			}
 
 			if equality.Semantic.DeepEqual(oldGitRepository.Spec, newGitRepository.Spec) {
-				c.log.Debug("Ignoring updated GitRepository because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newGitRepository.GetName(), Namespace: newGitRepository.GetNamespace()}.String()))
+				c.log.Debug("Ignoring updated GitRepository because there are no changes in the spec", logz.K8sObjectNsAndName(&newGitRepository))
 				return
 			}
 
@@ -174,7 +173,7 @@ func newGitRepositoryController(
 			}
 
 			if equality.Semantic.DeepEqual(oldReceiver.Spec, newReceiver.Spec) {
-				c.log.Debug("Ignoring updated Receiver because there are no changes in the spec", logz.NamespacedName(types.NamespacedName{Name: newReceiver.GetName(), Namespace: newReceiver.GetNamespace()}.String()))
+				c.log.Debug("Ignoring updated Receiver because there are no changes in the spec", logz.K8sObjectNsAndName(&newReceiver))
 				return
 			}
 			c.log.Debug("Handling update of Receiver")
@@ -289,7 +288,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	obj, err := c.gitRepositoryLister.ByNamespace(namespace).Get(name)
 	if err != nil {
 		if kubeerrors.IsNotFound(err) {
-			c.log.Debug("Queued GitRepository no longer exists, dropping it", logz.NamespacedName(key))
+			c.log.Debug("Queued GitRepository no longer exists, dropping it", logz.K8sObjectNamespace(namespace), logz.K8sObjectName(name))
 			return reconciliationResult{status: Success}
 		}
 		return reconciliationResult{status: RetryRateLimited, error: fmt.Errorf("unable to list GitRepository object %s", key)}
@@ -314,7 +313,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 	}
 
 	if c.gitLabExternalURL.Hostname() != grURL.Hostname() {
-		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.NamespacedName(key), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grURL.Hostname()))
+		c.log.Debug("Dropping reconciliation for GitRepository that is not on configured GitLab host", logz.K8sObjectNamespace(namespace), logz.K8sObjectName(name), logz.URL(c.gitLabExternalURL.Hostname()), logz.URL(grURL.Hostname()))
 		return reconciliationResult{status: Success}
 	}
 
@@ -323,7 +322,7 @@ func (c *gitRepositoryController) reconcile(ctx context.Context, key string) rec
 		return reconciliationResult{status: Error, error: fmt.Errorf("unable to extract GitLab project path from URL: %w", err)}
 	}
 
-	c.log.Debug("Reconciling GitRepository", logz.NamespacedName(key), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
+	c.log.Debug("Reconciling GitRepository", logz.K8sObjectNamespace(namespace), logz.K8sObjectName(name), logz.GitRepositoryURL(gitRepository.Spec.URL), logz.ProjectID(gitRepositoryGitLabPath))
 
 	// reconcile the Secret required for the Receiver
 	secret := newWebhookReceiverSecret(&gitRepository, c.receiverSecret)
@@ -375,7 +374,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj any
 			c.api.HandleProcessingError(ctx, c.log, "Failed to handle Receiver object", errors.New("unable to decode tombstone object, invalid type"), fieldz.AgentKey(c.agentKey))
 			return
 		}
-		c.log.Debug("Recovered deleted object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
+		c.log.Debug("Recovered deleted object", logz.K8sObjectNsAndName(object))
 	}
 
 	ownerRef := metav1.GetControllerOf(object)
@@ -397,7 +396,7 @@ func (c *gitRepositoryController) handleReceiverObj(ctx context.Context, obj any
 	gitRepository, err := c.gitRepositoryLister.ByNamespace(object.GetNamespace()).Get(ownerRef.Name)
 	if err != nil {
 		if kubeerrors.IsNotFound(err) {
-			c.log.Debug("Ignoring orphaned Receiver object", logz.NamespacedName(types.NamespacedName{Name: object.GetName(), Namespace: object.GetNamespace()}.String()))
+			c.log.Debug("Ignoring orphaned Receiver object", logz.K8sObjectNsAndName(object))
 		} else {
 			c.api.HandleProcessingError(ctx, c.log, "Failed to handle Receiver object", errors.New("unable to get owner reference of Receiver"), fieldz.AgentKey(c.agentKey))
 		}
@@ -418,7 +417,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiver(ctx context.Context, 
 
 	if _, err = namespacedReceiverAPIClient.Apply(ctx, receiver.Name, u, metav1.ApplyOptions{FieldManager: api.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
-			c.log.Debug("Unable to apply Receiver, because there is a newer version of it available", logz.NamespacedName(u.GetNamespace()+u.GetName()))
+			c.log.Debug("Unable to apply Receiver, because there is a newer version of it available", logz.K8sObjectNsAndName(u))
 			return nil
 		}
 		return fmt.Errorf("failed to apply Receiver: %w", err)
@@ -430,7 +429,7 @@ func (c *gitRepositoryController) reconcileWebhookReceiverSecret(ctx context.Con
 	secrets := c.corev1APIClient.Secrets(*secret.Namespace)
 	if _, err := secrets.Apply(ctx, secret, metav1.ApplyOptions{FieldManager: api.FieldManager, Force: true}); err != nil {
 		if kubeerrors.IsConflict(err) {
-			c.log.Debug("Unable to apply Secret, because there is a newer version of it available", logz.NamespacedName(*secret.Namespace+*secret.Name))
+			c.log.Debug("Unable to apply Secret, because there is a newer version of it available", logz.K8sObjectNamespace(*secret.Namespace), logz.K8sObjectName(*secret.Name))
 			return nil
 		}
 		return fmt.Errorf("failed to apply Secret for Receiver: %w", err)

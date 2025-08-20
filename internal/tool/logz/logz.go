@@ -17,6 +17,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/sets"
 )
@@ -208,10 +209,6 @@ func PodStatus(podStatus string) slog.Attr {
 	return slog.String("pod_status", podStatus)
 }
 
-func NamespacedName(n string) slog.Attr {
-	return slog.String("namespaced_name", n)
-}
-
 func ProjectsToReconcile(p sets.Set[string]) slog.Attr {
 	return StringSet("projects_to_reconcile", p)
 }
@@ -247,11 +244,21 @@ func InventoryNamespace(namespace string) slog.Attr {
 	return slog.String("inventory_namespace", namespace)
 }
 
+func K8sObjectNsAndName(o metav1.Object) slog.Attr {
+	return slog.Group("",
+		K8sObjectNamespace(o.GetNamespace()),
+		K8sObjectName(o.GetName()),
+	)
+}
+
 func K8sObjectName(name string) slog.Attr {
 	return slog.String("object_name", name)
 }
 
 func K8sObjectNamespace(name string) slog.Attr {
+	if name == "" {
+		return slog.Attr{}
+	}
 	return slog.String("object_namespace", name)
 }
 

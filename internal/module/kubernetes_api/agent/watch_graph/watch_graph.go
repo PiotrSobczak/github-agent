@@ -375,7 +375,7 @@ func (g *WatchGraph) handleGVRUpdate(ctx context.Context, infos gvrInfos) {
 }
 
 func (g *WatchGraph) startInformerForGVR(ctx context.Context, gvr unique.Handle[schema.GroupVersionResource], info gvrInfo, ns string) selectedGVR {
-	g.opts.Log.Debug("Starting informer", logz.GVR(gvr.Value()), logz.NamespacedName(ns))
+	g.opts.Log.Debug("Starting informer", logz.GVR(gvr.Value()), logz.K8sObjectNamespace(ns))
 	infCtx, infCancel := context.WithCancel(ctx)
 	nsInf := newInformer(g.opts.Client, gvr.Value(), ns, info.object.LabelSelector, info.object.FieldSelector)
 	_, err := nsInf.AddEventHandler(&resourceEventHandler{
@@ -441,7 +441,7 @@ func (g *WatchGraph) handleNamespaceStatus(ctx context.Context, ns nsWithStatus)
 }
 
 func (g *WatchGraph) startWatch(ctx context.Context, ns string) {
-	g.opts.Log.Debug("Watch namespace", logz.NamespacedName(ns))
+	g.opts.Log.Debug("Watch namespace", logz.K8sObjectNamespace(ns))
 
 	for gvr, info := range g.gvrInfos.infos {
 		if !info.namespaced {
@@ -452,7 +452,7 @@ func (g *WatchGraph) startWatch(ctx context.Context, ns string) {
 }
 
 func (g *WatchGraph) stopWatch(ns string) {
-	g.opts.Log.Debug("Unwatch namespace", logz.NamespacedName(ns))
+	g.opts.Log.Debug("Unwatch namespace", logz.K8sObjectNamespace(ns))
 
 	waits := make([]func(), 0, len(g.selectedGVRs))
 	for gvr, ns2data := range g.selectedGVRs {
@@ -460,7 +460,7 @@ func (g *WatchGraph) stopWatch(ns string) {
 		if !ok { // This must be a cluster-scoped resource
 			continue
 		}
-		g.opts.Log.Debug("Stop watching resource", logz.GVR(gvr.Value()), logz.NamespacedName(ns))
+		g.opts.Log.Debug("Stop watching resource", logz.GVR(gvr.Value()), logz.K8sObjectNamespace(ns))
 		delete(ns2data, ns)
 		data.stop()
 		waits = append(waits, data.wait)
