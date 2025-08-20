@@ -322,10 +322,6 @@ func IsScriptPrint() slog.Attr {
 	return slog.Bool("is_script_print", true)
 }
 
-func IsResponseHeaders() slog.Attr {
-	return slog.Bool("is_response_headers", true)
-}
-
 func ResponseHeaders(h http.Header) []any {
 	as := make([]any, 0, min(len(h), maxResponseHeaders))
 	for k, v := range h {
