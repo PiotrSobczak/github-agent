@@ -7,10 +7,7 @@ import (
 )
 
 func (vx *wgObject2vertex) collectArcs(obj *unstructured.Unstructured) *Error {
-	err := vx.collectOwnerReferencesArcs(obj)
-	if err != nil {
-		return err
-	}
+	vx.collectOwnerReferencesArcs(obj)
 	return vx.collectKindSpecificArcs(obj)
 }
 
@@ -137,16 +134,6 @@ func collectEach[T any](vals []T, arcType ArcType, f func(*T, ArcType)) {
 	for i := range vals {
 		f(&vals[i], arcType) // avoid copying, just pass a pointer
 	}
-}
-
-func collectEachErr[T any](vals []T, arcType ArcType, f func(*T, ArcType) *Error) *Error {
-	for i := range vals {
-		err := f(&vals[i], arcType) // avoid copying, just pass a pointer
-		if err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func unstructuredToTyped[T any](obj *unstructured.Unstructured) (*T, *Error) {

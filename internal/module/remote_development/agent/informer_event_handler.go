@@ -25,7 +25,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 		AddFunc: func(obj any) {
 			// No-op because the initial clone of the image pull secret will be done during workspace creation
 			u := obj.(*unstructured.Unstructured)
-			log.Debug("Received add event for secret event informer", logz.K8sObjectNamespace(u.GetNamespace()), logz.K8sObjectName(u.GetName()))
+			log.Debug("Received add event for secret event informer", logz.K8sObjectNsAndName(u))
 		},
 		UpdateFunc: func(oldObj, newObj any) {
 			newU := newObj.(*unstructured.Unstructured)
@@ -41,8 +41,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 				log.Error(
 					"Unable to determine secret type",
 					logz.Error(err),
-					logz.K8sObjectNamespace(newU.GetNamespace()),
-					logz.K8sObjectName(newU.GetName()),
+					logz.K8sObjectNsAndName(newU),
 				)
 				return
 			}
@@ -55,15 +54,14 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 				return
 			}
 
-			log.Debug("Received update event for secret event informer", logz.K8sObjectNamespace(newU.GetNamespace()), logz.K8sObjectName(newU.GetName()))
+			log.Debug("Received update event for secret event informer", logz.K8sObjectNsAndName(newU))
 			var upstreamSecret *corev1.Secret
 			err = runtime.DefaultUnstructuredConverter.FromUnstructured(newU.Object, &upstreamSecret)
 			if err != nil {
 				log.Error(
 					"Unable to convert secret type to unstructured type",
 					logz.Error(err),
-					logz.K8sObjectNamespace(newU.GetNamespace()),
-					logz.K8sObjectName(newU.GetName()),
+					logz.K8sObjectNsAndName(newU),
 				)
 				return
 			}
@@ -112,8 +110,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 				log.Error(
 					"Unable to determine secret type",
 					logz.Error(err),
-					logz.K8sObjectNamespace(u.GetNamespace()),
-					logz.K8sObjectName(u.GetName()),
+					logz.K8sObjectNsAndName(u),
 				)
 				return
 			}
@@ -122,7 +119,7 @@ func secretEventHandler(log *slog.Logger, ctx context.Context, tracker *imagePul
 				return
 			}
 
-			log.Debug("Received delete event for secret event informer", logz.K8sObjectNamespace(u.GetNamespace()), logz.K8sObjectName(u.GetName()))
+			log.Debug("Received delete event for secret event informer", logz.K8sObjectNsAndName(u))
 			namespacesToUpdate := tracker.get(u.GetNamespace(), u.GetName())
 			for _, namespace := range namespacesToUpdate {
 				log.Debug("Deleting workspace image pull secret", logz.WorkspaceNamespace(namespace), logz.K8sObjectName(u.GetName()))
