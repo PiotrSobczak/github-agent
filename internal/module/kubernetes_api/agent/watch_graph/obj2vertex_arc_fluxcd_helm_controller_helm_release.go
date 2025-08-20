@@ -95,5 +95,17 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 		}
 	})
 
+	if o.Spec.TargetNamespace != "" {
+		vx.setArcToGVK(namespaceGVK, o.Spec.TargetNamespace, ArcAttrs{}, ReferenceArcType)
+	}
+
+	if o.Spec.StorageNamespace != "" {
+		vx.setArcToGVK(namespaceGVK, o.Spec.StorageNamespace, ArcAttrs{}, ReferenceArcType)
+	}
+
+	if o.Spec.ServiceAccountName != "" {
+		vx.setArcToGVK(serviceAccountGVK, o.Spec.ServiceAccountName, ArcAttrs{}, ReferenceArcType)
+	}
+
 	return nil
 }
