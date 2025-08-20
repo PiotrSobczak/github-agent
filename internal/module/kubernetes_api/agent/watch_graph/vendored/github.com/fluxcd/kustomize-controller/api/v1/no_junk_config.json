@@ -1,0 +1,76 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/kustomize-controller/api",
+    "version": "v1.6.1"
+  },
+  "packages": [
+    {
+      "name": "v1",
+      "types": [
+        {
+          "name": "SubstituteReference",
+          "ignore_fields": [
+            "Optional"
+          ]
+        },
+        {
+          "name": "ResourceRef"
+        },
+        {
+          "name": "Kustomization"
+        },
+        {
+          "name": "KustomizationSpec",
+          "ignore_fields": [
+            "CommonMetadata",
+            "Interval",
+            "RetryInterval",
+            "Path",
+            "Prune",
+            "DeletionPolicy",
+            "NamePrefix",
+            "NameSuffix",
+            "Images",
+            "ServiceAccountName",
+            "Suspend",
+            "TargetNamespace",
+            "Timeout",
+            "Force",
+            "Wait",
+            "Components",
+            "HealthCheckExprs"
+          ]
+        },
+        {
+          "name": "KustomizationStatus",
+          "ignore_fields": [
+            "ObservedGeneration",
+            "Conditions",
+            "LastAppliedRevision",
+            "LastAppliedOriginRevision",
+            "LastAttemptedRevision"
+          ]
+        },
+        {
+          "name": "Decryption",
+          "ignore_fields": [
+            "Provider",
+            "ServiceAccountName"
+          ]
+        },
+        {
+          "name": "PostBuild",
+          "ignore_fields": [
+            "Substitute"
+          ]
+        },
+        {
+          "name": "CrossNamespaceSourceReference"
+        },
+        {
+          "name": "ResourceInventory"
+        }
+      ]
+    }
+  ]
+}
