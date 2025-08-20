@@ -1,3 +1,14 @@
+## 18.3.0 (2025-08-20)
+
+### Security (2 changes)
+
+- [Remove nginx internal redirect header from proxied responses](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/943fd2b19a3b90623d4847a646643cd951701acf)
+- [Disabling caching in K8s API proxy via known (CDN-) cache control relevant headers](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/af71bc92f9c0faa14e1ec6c8e7198561aac5186d)
+
+### Remove Gitlab-Agentk-Api-Request header. Rely on Gitlab-Agent-Api-Request (1 change)
+
+- [Remove Gitlab-Agentk-Api-Request header](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/dfaa06dcfca022f33999b35c99e03aaf4f7772c8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2697))
+
 ## 18.2.4 (2025-08-18)
 
 No changes.
