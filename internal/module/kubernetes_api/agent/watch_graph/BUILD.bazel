@@ -54,6 +54,7 @@ go_library(
         "resource_event_handler.go",
         "warning.go",
         "watch_graph.go",
+        "watch_graph_plumbing.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph",
     visibility = ["//:__subpackages__"],
