@@ -3,9 +3,9 @@ package watch_graph //nolint:staticcheck
 import (
 	"fmt"
 
-	helmv2 "github.com/fluxcd/helm-controller/api/v2"
 	fluxmetav1 "github.com/fluxcd/pkg/apis/meta"
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
+	helmv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )

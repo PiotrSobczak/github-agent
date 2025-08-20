@@ -58,10 +58,10 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph",
     visibility = ["//:__subpackages__"],
     deps = [
+        "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2:api",
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1:apis",
         "//internal/tool/k8stool",
         "//internal/tool/logz",
-        "@com_github_fluxcd_helm_controller_api//v2:api",
         "@com_github_fluxcd_kustomize_controller_api//v1:api",
         "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",

@@ -1,0 +1,51 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/helm-controller/api",
+    "version": "v1.3.0"
+  },
+  "packages": [
+    {
+      "name": "v2",
+      "types": [
+        {"name": "CrossNamespaceObjectReference"},
+        {"name": "CrossNamespaceSourceReference"},
+        {
+          "name": "HelmRelease",
+          "ignore_fields": ["Status"]
+        },
+        {
+          "name": "HelmReleaseSpec",
+          "ignore_fields": ["Interval", "Suspend", "ReleaseName", "TargetNamespace", "StorageNamespace", "Timeout",
+            "MaxHistory", "ServiceAccountName", "PersistentClient", "Install", "Upgrade", "Test", "Rollback",
+            "Uninstall", "Values"
+          ]
+        },
+        {
+          "name": "HelmChartTemplate",
+          "ignore_fields": ["ObjectMeta"]
+        },
+        {
+          "name": "HelmChartTemplateSpec",
+          "ignore_fields": ["Chart", "Version", "Interval", "ReconcileStrategy", "ValuesFiles", "IgnoreMissingValuesFiles"]
+        },
+        {
+          "name": "IgnoreRule",
+          "ignore_fields": ["Paths"]
+        },
+        {"name": "PostRenderer"},
+        {
+          "name": "Kustomize",
+          "ignore_fields": ["Images"]
+        },
+        {
+          "name": "DriftDetection",
+          "ignore_fields": ["Mode"]
+        },
+        {
+          "name": "HelmChartTemplateVerification",
+          "ignore_fields": ["Provider"]
+        }
+      ]
+    }
+  ]
+}
