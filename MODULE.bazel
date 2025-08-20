@@ -55,7 +55,6 @@ use_repo(
     "com_github_containerd_errdefs",
     "com_github_coreos_go_oidc_v3",
     "com_github_docker_docker",
-    "com_github_fluxcd_kustomize_controller_api",
     "com_github_fluxcd_notification_controller_api",
     "com_github_fluxcd_pkg_apis_kustomize",
     "com_github_fluxcd_pkg_apis_meta",
