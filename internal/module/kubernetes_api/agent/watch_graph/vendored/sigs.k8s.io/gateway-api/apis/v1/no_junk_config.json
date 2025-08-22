@@ -24,7 +24,7 @@
         },
         {
           "name": "GatewaySpec",
-          "ignore_fields": ["Status", "Addresses", "AllowedListeners"]
+          "ignore_fields": ["Addresses", "AllowedListeners"]
         },
         {
           "name": "GatewayInfrastructure",
@@ -52,7 +52,7 @@
         },
         {
           "name": "GRPCRouteSpec",
-          "ignore_fields": ["Hostnames","Status"]
+          "ignore_fields": ["Hostnames"]
         },
         {"name": "CommonRouteSpec"},
         {
