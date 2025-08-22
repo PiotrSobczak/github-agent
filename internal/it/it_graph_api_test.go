@@ -670,9 +670,9 @@ func (s *integrationSuite) TestGraphAPI() {
 		s.Require().NoError(err)
 
 		s.T().Log("2. Create a RoleBinding")
-		rb1 := &rbacv1.RoleBinding{
+		rb2 := &rbacv1.RoleBinding{
 			ObjectMeta: metav1.ObjectMeta{
-				Name:      "rb1",
+				Name:      "rb2",
 				Namespace: s.ns,
 			},
 			Subjects: []rbacv1.Subject{
@@ -687,7 +687,7 @@ func (s *integrationSuite) TestGraphAPI() {
 				Name:     "view",
 			},
 		}
-		_, err = rbacRoleBindings.Create(s.ctx, rb1, metav1.CreateOptions{})
+		_, err = rbacRoleBindings.Create(s.ctx, rb2, metav1.CreateOptions{})
 		s.Require().NoError(err)
 
 		s.T().Log("3. Create a Deployment")
@@ -735,7 +735,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
 			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
-			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+			g.AssertVertex(roleBindingGVR, s.ns, rb2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				{To: crView, ArcType: referenceArcType}: nil,
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
@@ -767,7 +767,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
 			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
-			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+			g.AssertVertex(roleBindingGVR, s.ns, rb2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				{To: crView, ArcType: referenceArcType}: nil,
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
@@ -796,7 +796,7 @@ func (s *integrationSuite) TestGraphAPI() {
 		gw.WatchUntil(s.ctx, s.assertGraphUntil(func(g *assertGraph) {
 			crView := g.AssertVertex(clusterRoleGVR, "", "view", nil, nil, nil)
 			sa := g.AssertVertex(serviceaccountsGVR, s.ns, sa1.Name, nil, nil, nil)
-			g.AssertVertex(roleBindingGVR, s.ns, rb1.Name, nil, nil, map[arcToVertex]arcAttrs{
+			g.AssertVertex(roleBindingGVR, s.ns, rb2.Name, nil, nil, map[arcToVertex]arcAttrs{
 				{To: crView, ArcType: referenceArcType}: nil,
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
