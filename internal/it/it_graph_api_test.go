@@ -740,11 +740,11 @@ func (s *integrationSuite) TestGraphAPI() {
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
 			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: sa, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
-				{To: sa, ArcType: referenceArcType}:        nil,
+				{To: depl, ArcType: ownerReferenceArcType}:    {"c": true, "b": true},
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			g.AssertEach(podGVR, s.ns, 2, map[arcToVertex]arcAttrs{
 				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
@@ -772,11 +772,11 @@ func (s *integrationSuite) TestGraphAPI() {
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
 			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: sa, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
-				{To: sa, ArcType: referenceArcType}:        nil,
+				{To: depl, ArcType: ownerReferenceArcType}:    {"c": true, "b": true},
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			g.AssertNoOtherVertices()
 		}))
@@ -801,11 +801,11 @@ func (s *integrationSuite) TestGraphAPI() {
 				{To: sa, ArcType: referenceArcType}:     nil,
 			})
 			depl := g.AssertOne(deploymentGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: sa, ArcType: referenceArcType}: nil,
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			rs := g.AssertOne(replicaSetGVR, s.ns, map[arcToVertex]arcAttrs{
-				{To: depl, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
-				{To: sa, ArcType: referenceArcType}:        nil,
+				{To: depl, ArcType: ownerReferenceArcType}:    {"c": true, "b": true},
+				{To: sa, ArcType: transitiveReferenceArcType}: nil,
 			})
 			g.AssertEach(podGVR, s.ns, 1, map[arcToVertex]arcAttrs{
 				{To: rs, ArcType: ownerReferenceArcType}: {"c": true, "b": true},
