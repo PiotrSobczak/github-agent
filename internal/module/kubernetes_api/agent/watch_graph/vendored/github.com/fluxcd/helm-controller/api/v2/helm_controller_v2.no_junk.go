@@ -15,7 +15,6 @@ package v2
 import (
 	kustomize "github.com/fluxcd/pkg/apis/kustomize"
 	meta "github.com/fluxcd/pkg/apis/meta"
-	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // CrossNamespaceObjectReference contains enough information to let you locate
@@ -110,9 +109,7 @@ type HelmChartTemplateVerification struct {
 
 // HelmRelease is the Schema for the helmreleases API
 type HelmRelease struct {
-	v1.TypeMeta   `json:",inline"`
-	v1.ObjectMeta `json:"metadata,omitempty"`
-	Spec          HelmReleaseSpec `json:"spec,omitempty"`
+	Spec HelmReleaseSpec `json:"spec,omitempty"`
 }
 
 // HelmReleaseSpec defines the desired state of a Helm release.

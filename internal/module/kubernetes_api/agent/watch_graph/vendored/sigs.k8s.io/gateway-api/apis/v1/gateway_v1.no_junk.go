@@ -12,10 +12,6 @@
 
 package v1
 
-import (
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-)
-
 // BackendObjectReference defines how an ObjectReference that is
 // specific to BackendRef. It includes a few additional fields and features
 // than a regular ObjectReference.
@@ -311,8 +307,6 @@ type GRPCBackendRef struct {
 // Implementations MAY also accept HTTP/2 connections with an upgrade from
 // HTTP/1, i.e. without prior knowledge.
 type GRPCRoute struct {
-	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// Spec defines the desired state of GRPCRoute.
 	Spec GRPCRouteSpec `json:"spec,omitempty"`
 }
@@ -442,8 +436,6 @@ type GRPCRouteSpec struct {
 // Gateway represents an instance of a service-traffic handling infrastructure
 // by binding Listeners to a set of IP addresses.
 type Gateway struct {
-	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// Spec defines the desired state of Gateway.
 	Spec GatewaySpec `json:"spec"`
 }
@@ -489,8 +481,6 @@ type GatewayBackendTLS struct {
 //
 // GatewayClass is a Cluster level resource.
 type GatewayClass struct {
-	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// Spec defines the desired state of GatewayClass.
 	Spec GatewayClassSpec `json:"spec"`
 }
@@ -924,8 +914,6 @@ type HTTPRequestMirrorFilter struct {
 // used to specify additional processing steps. Backends specify where matching
 // requests should be routed.
 type HTTPRoute struct {
-	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// Spec defines the desired state of HTTPRoute.
 	Spec HTTPRouteSpec `json:"spec"`
 }

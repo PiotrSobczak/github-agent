@@ -15,7 +15,6 @@ package v1
 import (
 	kustomize "github.com/fluxcd/pkg/apis/kustomize"
 	meta "github.com/fluxcd/pkg/apis/meta"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // CrossNamespaceSourceReference contains enough information to let you locate the
@@ -49,9 +48,7 @@ type Decryption struct {
 
 // Kustomization is the Schema for the kustomizations API.
 type Kustomization struct {
-	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitempty"`
-	Spec              KustomizationSpec `json:"spec,omitempty"`
+	Spec KustomizationSpec `json:"spec,omitempty"`
 	// +kubebuilder:default:={"observedGeneration":-1}
 	Status KustomizationStatus `json:"status,omitempty"`
 }
@@ -94,7 +91,6 @@ type KustomizationSpec struct {
 
 // KustomizationStatus defines the observed state of a kustomization.
 type KustomizationStatus struct {
-	meta.ReconcileRequestStatus `json:",inline"`
 	// Inventory contains the list of Kubernetes resource object references that
 	// have been successfully applied.
 	// +optional
@@ -125,8 +121,6 @@ type ResourceRef struct {
 	// ID is the string representation of the Kubernetes resource object's metadata,
 	// in the format '<namespace>_<name>_<group>_<kind>'.
 	ID string `json:"id"`
-	// Version is the API version of the Kubernetes resource object's kind.
-	Version string `json:"v"`
 }
 
 // SubstituteReference contains a reference to a resource containing
