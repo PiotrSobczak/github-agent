@@ -13,8 +13,8 @@
 package v1
 
 import (
-	kustomize "github.com/fluxcd/pkg/apis/kustomize"
 	meta "github.com/fluxcd/pkg/apis/meta"
+	kustomize "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize"
 )
 
 // CrossNamespaceSourceReference contains enough information to let you locate the
