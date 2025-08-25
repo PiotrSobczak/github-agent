@@ -12,12 +12,12 @@ type module struct {
 	log *slog.Logger
 }
 
-func (m *module) Run(ctx context.Context, cfg <-chan *agentwcfg.AgentConfiguration) error {
+func (m *module) Run(ctx context.Context, _ <-chan *agentwcfg.AgentConfiguration) error {
 	<-ctx.Done()
 	return nil
 }
 
-func (m *module) DefaultAndValidateConfiguration(cfg *agentwcfg.AgentConfiguration) error {
+func (m *module) DefaultAndValidateConfiguration(_ *agentwcfg.AgentConfiguration) error {
 	return nil
 }
 

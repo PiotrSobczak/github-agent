@@ -39,6 +39,8 @@ type module struct {
 	redisPrefix           string
 	handleProcessingError func(string, error)
 	validator             protovalidate.Validator
+	serverName            string
+	serverVia             string
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -124,6 +126,9 @@ func (m *module) Run(ctx context.Context) error {
 		m.log,
 		m.gitLabClient,
 		m.agentConnPool,
+		m.handleProcessingError,
+		m.serverName,
+		m.serverVia,
 	)
 
 	srv := &httpServer{

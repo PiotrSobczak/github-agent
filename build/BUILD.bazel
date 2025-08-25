@@ -32,6 +32,7 @@ multirun(
         "//internal/module/notifications/rpc:extract_generated",
         "//internal/module/server_info/rpc:extract_generated",
         "//internal/module/server_info:extract_generated",
+        "//internal/module/workspaces/rpc:extract_generated",
         "//internal/module/workspaces/server:extract_generated",
         "//internal/tool/grpctool/automata:extract_generated",
         "//internal/tool/grpctool/test:extract_generated",
