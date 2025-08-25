@@ -4,10 +4,10 @@ import (
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	helmv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2"
 	kustomizev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1"
+	appsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/apps/v1"
 	batchv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/batch/v1"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
-	appsv1 "k8s.io/api/apps/v1"
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
@@ -37,10 +37,10 @@ var (
 
 	eventGVK = eventsv1.SchemeGroupVersion.WithKind("Event") // use instead of corev1.Event
 
-	deploymentGVK  = appsv1.SchemeGroupVersion.WithKind("Deployment")
-	replicaSetGVK  = appsv1.SchemeGroupVersion.WithKind("ReplicaSet")
-	daemonSetGVK   = appsv1.SchemeGroupVersion.WithKind("DaemonSet")
-	statefulSetGVK = appsv1.SchemeGroupVersion.WithKind("StatefulSet")
+	deploymentGVK  = appsv1.GroupVersion.WithKind("Deployment")
+	replicaSetGVK  = appsv1.GroupVersion.WithKind("ReplicaSet")
+	daemonSetGVK   = appsv1.GroupVersion.WithKind("DaemonSet")
+	statefulSetGVK = appsv1.GroupVersion.WithKind("StatefulSet")
 
 	clusterRoleBindingGVK = rbacv1.SchemeGroupVersion.WithKind("ClusterRoleBinding")
 	roleBindingGVK        = rbacv1.SchemeGroupVersion.WithKind("RoleBinding")
