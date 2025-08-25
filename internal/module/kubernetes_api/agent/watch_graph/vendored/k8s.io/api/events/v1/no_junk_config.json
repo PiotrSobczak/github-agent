@@ -1,0 +1,38 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "events/v1",
+      "types": [
+        {
+          "name": "Event",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "EventTime",
+            "Series",
+            "ReportingController",
+            "ReportingInstance",
+            "Action",
+            "Reason",
+            "Note",
+            "Type",
+            "DeprecatedSource",
+            "DeprecatedFirstTimestamp",
+            "DeprecatedLastTimestamp",
+            "DeprecatedCount"
+          ]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "ObjectReference"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "ObjectReference"}
+    }
+  ]
+}

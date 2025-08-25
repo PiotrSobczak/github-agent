@@ -7,13 +7,13 @@ import (
 	appsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/apps/v1"
 	batchv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/batch/v1"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
+	eventsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/events/v1"
 	rbacv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/rbac/v1"
 	storagev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage/v1"
 	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
-	eventsv1 "k8s.io/api/events/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	nodev1 "k8s.io/api/node/v1"
 	resourcev1beta1 "k8s.io/api/resource/v1beta1"
@@ -35,7 +35,7 @@ var (
 	persistentVolumeClaimGVK = corev1.GroupVersion.WithKind("PersistentVolumeClaim")
 	persistentVolumeGVK      = corev1.GroupVersion.WithKind("PersistentVolume")
 
-	eventGVK = eventsv1.SchemeGroupVersion.WithKind("Event") // use instead of corev1.Event
+	eventGVK = eventsv1.GroupVersion.WithKind("Event") // use instead of corev1.Event
 
 	deploymentGVK  = appsv1.GroupVersion.WithKind("Deployment")
 	replicaSetGVK  = appsv1.GroupVersion.WithKind("ReplicaSet")
