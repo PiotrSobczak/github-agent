@@ -1,0 +1,63 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "batch/v1",
+      "types": [
+        {
+          "name": "Job",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "CronJob",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "CronJobSpec",
+          "ignore_fields": [
+            "Schedule",
+            "TimeZone",
+            "StartingDeadlineSeconds",
+            "ConcurrencyPolicy",
+            "Suspend",
+            "SuccessfulJobsHistoryLimit",
+            "FailedJobsHistoryLimit"
+          ]
+        },
+        {
+          "name": "JobTemplateSpec",
+          "ignore_fields": ["ObjectMeta"]
+        },
+        {
+          "name": "JobSpec",
+          "ignore_fields": [
+            "Parallelism",
+            "Completions",
+            "ActiveDeadlineSeconds",
+            "PodFailurePolicy",
+            "SuccessPolicy",
+            "BackoffLimit",
+            "BackoffLimitPerIndex",
+            "MaxFailedIndexes",
+            "Selector",
+            "ManualSelector",
+            "TTLSecondsAfterFinished",
+            "CompletionMode",
+            "Suspend",
+            "PodReplacementPolicy",
+            "ManagedBy"
+          ]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "PodTemplateSpec"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "PodTemplateSpec"}
+    }
+  ]
+}
