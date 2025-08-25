@@ -14,5 +14,11 @@ func (vx *wgObject2vertex) collectStatefulSetV1Arcs(obj *unstructured.Unstructur
 	// StatefulSet transitively references things in the Pod's spec. Hence, use transitive ref type.
 	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, TransitiveReferenceArcType)
 
+	collectEach(o.Spec.VolumeClaimTemplates, TransitiveReferenceArcType, vx.collectPersistentVolumeClaimV1ArcsTyped)
+
+	if o.Spec.ServiceName != "" {
+		vx.setArcToGVK(serviceGVK, o.Spec.ServiceName, ArcAttrs{}, ReferenceArcType)
+	}
+
 	return nil
 }

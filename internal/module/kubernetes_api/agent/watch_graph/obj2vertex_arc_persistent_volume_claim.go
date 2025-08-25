@@ -11,8 +11,12 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.
 	if err != nil {
 		return err
 	}
-	vx.collectPersistentVolumeClaimSpecV1Arcs(&o.Spec, ReferenceArcType)
+	vx.collectPersistentVolumeClaimV1ArcsTyped(o, ReferenceArcType)
 	return nil
+}
+
+func (vx *wgObject2vertex) collectPersistentVolumeClaimV1ArcsTyped(c *corev1.PersistentVolumeClaim, arcType ArcType) {
+	vx.collectPersistentVolumeClaimSpecV1Arcs(&c.Spec, arcType)
 }
 
 func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) {
