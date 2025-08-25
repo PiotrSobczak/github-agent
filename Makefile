@@ -91,7 +91,7 @@ regenerate-mocks: internal-regenerate-mocks fmt gazelle
 
 .PHONY: internal-regenerate-vendored-types
 internal-regenerate-vendored-types: ## (internal, use regenerate-vendored-types) Runs Go generate directly to re-vendor types
-	PATH="${PATH}:$(shell pwd)/build" go generate $(GO_BUILD_FLAGS) -tags generate_no_junk_types -x -v ./...
+	PATH="${PATH}:$(shell pwd)/build" go generate $(GO_BUILD_FLAGS) -tags generate_no_junk_types -x ./...
 
 .PHONY: regenerate-vendored-types
 regenerate-vendored-types: internal-regenerate-vendored-types fmt gazelle

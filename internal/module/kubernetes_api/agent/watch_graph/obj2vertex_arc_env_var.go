@@ -1,7 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	corev1 "k8s.io/api/core/v1"
+	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 )
 
 func (vx *wgObject2vertex) collectEnvVarV1Arcs(v *corev1.EnvVar, arcType ArcType) {

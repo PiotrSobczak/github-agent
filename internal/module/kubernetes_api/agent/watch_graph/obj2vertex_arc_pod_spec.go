@@ -1,7 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	corev1 "k8s.io/api/core/v1"
+	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 )
 
 func (vx *wgObject2vertex) collectPodSpecV1Arcs(s *corev1.PodSpec, arcType ArcType) {
@@ -18,7 +18,7 @@ func (vx *wgObject2vertex) collectPodSpecV1Arcs(s *corev1.PodSpec, arcType ArcTy
 	}
 
 	collectEach(s.ImagePullSecrets, arcType, func(r *corev1.LocalObjectReference, arcType ArcType) {
-		vx.setArcToGVK(secretGVK, r.Name, ArcAttrs{}, arcType)
+		vx.setArcToSecret(r.Name, ArcAttrs{}, arcType)
 	})
 
 	if s.PriorityClassName != "" {

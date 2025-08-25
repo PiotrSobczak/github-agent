@@ -1,16 +1,20 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	corev1 "k8s.io/api/core/v1"
+	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 )
 
 func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType) {
 	// Only a single field is set.
 	switch {
-	case v.PersistentVolumeClaim != nil:
-		vx.setArcToGVK(persistentVolumeClaimGVK, v.PersistentVolumeClaim.ClaimName, ArcAttrs{}, arcType)
 	case v.Secret != nil:
 		vx.setArcToSecret(v.Secret.SecretName, ArcAttrs{}, arcType)
+	case v.ISCSI != nil:
+		if v.ISCSI.SecretRef != nil {
+			vx.setArcToSecret(v.ISCSI.SecretRef.Name, ArcAttrs{}, arcType)
+		}
+	case v.PersistentVolumeClaim != nil:
+		vx.setArcToGVK(persistentVolumeClaimGVK, v.PersistentVolumeClaim.ClaimName, ArcAttrs{}, arcType)
 	case v.ConfigMap != nil:
 		vx.setArcToConfigMap(v.ConfigMap.Name, ArcAttrs{}, arcType)
 	case v.Projected != nil:

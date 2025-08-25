@@ -4,13 +4,13 @@ import (
 	sourcev1 "github.com/fluxcd/source-controller/api/v1"
 	helmv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2"
 	kustomizev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1"
+	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	appsv1 "k8s.io/api/apps/v1"
 	autoscalingv1 "k8s.io/api/autoscaling/v1"
 	autoscalingv2 "k8s.io/api/autoscaling/v2"
 	batchv1 "k8s.io/api/batch/v1"
 	certificatesv1alpha1 "k8s.io/api/certificates/v1alpha1"
-	corev1 "k8s.io/api/core/v1"
 	eventsv1 "k8s.io/api/events/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	nodev1 "k8s.io/api/node/v1"
@@ -24,16 +24,16 @@ import (
 )
 
 var (
-	namespaceGVK             = corev1.SchemeGroupVersion.WithKind("Namespace")
-	secretGVK                = corev1.SchemeGroupVersion.WithKind("Secret")
-	configMapGVK             = corev1.SchemeGroupVersion.WithKind("ConfigMap")
-	podGVK                   = corev1.SchemeGroupVersion.WithKind("Pod")
-	serviceGVK               = corev1.SchemeGroupVersion.WithKind("Service")
-	nodeGVK                  = corev1.SchemeGroupVersion.WithKind("Node")
-	replicationControllerGVK = corev1.SchemeGroupVersion.WithKind("ReplicationController")
-	serviceAccountGVK        = corev1.SchemeGroupVersion.WithKind("ServiceAccount")
-	persistentVolumeClaimGVK = corev1.SchemeGroupVersion.WithKind("PersistentVolumeClaim")
-	persistentVolumeGVK      = corev1.SchemeGroupVersion.WithKind("PersistentVolume")
+	namespaceGVK             = corev1.GroupVersion.WithKind("Namespace")
+	secretGVK                = corev1.GroupVersion.WithKind("Secret")
+	configMapGVK             = corev1.GroupVersion.WithKind("ConfigMap")
+	podGVK                   = corev1.GroupVersion.WithKind("Pod")
+	serviceGVK               = corev1.GroupVersion.WithKind("Service")
+	nodeGVK                  = corev1.GroupVersion.WithKind("Node")
+	replicationControllerGVK = corev1.GroupVersion.WithKind("ReplicationController")
+	serviceAccountGVK        = corev1.GroupVersion.WithKind("ServiceAccount")
+	persistentVolumeClaimGVK = corev1.GroupVersion.WithKind("PersistentVolumeClaim")
+	persistentVolumeGVK      = corev1.GroupVersion.WithKind("PersistentVolume")
 
 	eventGVK = eventsv1.SchemeGroupVersion.WithKind("Event") // use instead of corev1.Event
 
