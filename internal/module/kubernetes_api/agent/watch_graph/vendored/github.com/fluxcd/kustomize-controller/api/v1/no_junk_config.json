@@ -14,10 +14,17 @@
           ]
         },
         {
-          "name": "ResourceRef"
+          "name": "ResourceRef",
+          "ignore_fields": [
+            "Version"
+          ]
         },
         {
-          "name": "Kustomization"
+          "name": "Kustomization",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta"
+          ]
         },
         {
           "name": "KustomizationSpec",
@@ -44,6 +51,7 @@
         {
           "name": "KustomizationStatus",
           "ignore_fields": [
+            "ReconcileRequestStatus",
             "ObservedGeneration",
             "Conditions",
             "LastAppliedRevision",

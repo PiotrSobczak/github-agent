@@ -11,7 +11,7 @@
         {"name": "CrossNamespaceSourceReference"},
         {
           "name": "HelmRelease",
-          "ignore_fields": ["Status"]
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
         },
         {
           "name": "HelmReleaseSpec",

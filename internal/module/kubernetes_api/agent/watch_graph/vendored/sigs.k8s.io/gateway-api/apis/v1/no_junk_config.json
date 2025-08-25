@@ -20,11 +20,11 @@
         {"name": "GatewayBackendTLS"},
         {
           "name": "Gateway",
-          "ignore_fields": ["Status"]
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
         },
         {
           "name": "GatewaySpec",
-          "ignore_fields": ["Status", "Addresses", "AllowedListeners"]
+          "ignore_fields": ["Addresses", "AllowedListeners"]
         },
         {
           "name": "GatewayInfrastructure",
@@ -40,7 +40,7 @@
         },
         {
           "name": "GatewayClass",
-          "ignore_fields": ["Status"]
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
         },
         {
           "name": "GatewayClassSpec",
@@ -48,11 +48,11 @@
         },
         {
           "name": "GRPCRoute",
-          "ignore_fields": ["Status"]
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
         },
         {
           "name": "GRPCRouteSpec",
-          "ignore_fields": ["Hostnames","Status"]
+          "ignore_fields": ["Hostnames"]
         },
         {"name": "CommonRouteSpec"},
         {
@@ -78,7 +78,7 @@
         },
         {
           "name": "HTTPRoute",
-          "ignore_fields": ["Status"]
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
         },
         {
           "name": "HTTPRequestMirrorFilter",

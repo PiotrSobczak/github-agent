@@ -11,7 +11,6 @@ go_library(
     deps = [
         "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",
-        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
         "@io_k8s_apimachinery//pkg/runtime/schema",
     ],
 )
