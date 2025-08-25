@@ -47,5 +47,15 @@
         }
       ]
     }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "github.com/fluxcd/pkg/apis/kustomize", "name": "Patch"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize", "name": "Patch"}
+    },
+    {
+      "from": {"package": "github.com/fluxcd/pkg/apis/kustomize", "name": "Selector"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize", "name": "Selector"}
+    }
   ]
 }

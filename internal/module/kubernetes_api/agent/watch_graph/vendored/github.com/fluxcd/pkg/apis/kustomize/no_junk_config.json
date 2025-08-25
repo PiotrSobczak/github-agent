@@ -1,0 +1,27 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/pkg/apis/kustomize",
+    "version": "v1.11.0"
+  },
+  "packages": [
+    {
+      "name": "",
+      "types": [
+        {
+          "name": "Patch",
+          "ignore_fields": [
+            "Patch"
+          ]
+        },
+        {
+          "name": "Selector",
+          "ignore_fields": [
+            "Version",
+            "AnnotationSelector",
+            "LabelSelector"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ go_library(
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1",
     visibility = ["//:__subpackages__"],
     deps = [
-        "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
+        "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",
         "@io_k8s_apimachinery//pkg/runtime/schema",
     ],

@@ -61,10 +61,10 @@ go_library(
     deps = [
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2:api",
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1:api",
+        "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize",
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1:apis",
         "//internal/tool/k8stool",
         "//internal/tool/logz",
-        "@com_github_fluxcd_pkg_apis_kustomize//:kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",
         "@com_github_fluxcd_source_controller_api//v1:api",
         "@com_github_fvbommel_sortorder//:sortorder",
