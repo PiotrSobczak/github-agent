@@ -15,6 +15,24 @@ func (vx *wgObject2vertex) collectPersistentVolumeV1Arcs(obj *unstructured.Unstr
 }
 
 func (vx *wgObject2vertex) collectPersistentVolumeSpecV1Arcs(spec *corev1.PersistentVolumeSpec, arcType ArcType) {
+	if spec.ISCSI != nil {
+		if ref := spec.ISCSI.SecretRef; ref != nil {
+			vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		}
+	} else if spec.CSI != nil {
+		if ref := spec.CSI.NodeStageSecretRef; ref != nil {
+			vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		}
+		if ref := spec.CSI.NodePublishSecretRef; ref != nil {
+			vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		}
+		if ref := spec.CSI.ControllerExpandSecretRef; ref != nil {
+			vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		}
+		if ref := spec.CSI.NodeExpandSecretRef; ref != nil {
+			vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		}
+	}
 	if spec.ClaimRef != nil {
 		vx.setArcTo(
 			persistentVolumeClaimGVK.Group,

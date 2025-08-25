@@ -10,6 +10,8 @@
         {"name": "LocalObjectReference"},
         {"name": "EphemeralVolumeSource"},
         {"name": "TypedLocalObjectReference"},
+        {"name": "TypedObjectReference"},
+        {"name": "SecretReference"},
         {
           "name": "ObjectReference",
           "ignore_fields": ["UID", "ResourceVersion", "FieldPath"]
@@ -104,6 +106,32 @@
             "DiscoveryCHAPAuth",
             "SessionCHAPAuth",
             "InitiatorName"
+          ]
+        },
+        {
+          "name": "ISCSIPersistentVolumeSource",
+          "ignore_fields": [
+            "TargetPortal",
+            "IQN",
+            "Lun",
+            "ISCSIInterface",
+            "FSType",
+            "ReadOnly",
+            "Portals",
+            "DiscoveryCHAPAuth",
+            "SessionCHAPAuth",
+            "InitiatorName"
+          ]
+        },
+        {
+          "name": "CSIPersistentVolumeSource",
+          "ignore_fields": [
+            "Driver",
+            "VolumeHandle",
+            "ReadOnly",
+            "FSType",
+            "VolumeAttributes",
+            "ControllerPublishSecretRef"
           ]
         },
         {
