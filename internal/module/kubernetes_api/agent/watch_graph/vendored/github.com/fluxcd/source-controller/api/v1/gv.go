@@ -1,18 +1,18 @@
 package v1
 
 import (
+	sourceapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 const (
-	GroupName  = "source.toolkit.fluxcd.io"
 	Version    = "v1"
-	APIVersion = GroupName + "/" + Version
+	APIVersion = sourceapi.GroupName + "/" + Version
 )
 
 var (
-	GroupVersion = schema.GroupVersion{Group: GroupName, Version: Version}
+	GroupVersion = schema.GroupVersion{Group: sourceapi.GroupName, Version: Version}
 
 	GitRepositoryTypeMeta  = tm("GitRepository")
 	OCIRepositoryTypeMeta  = tm("OCIRepository")

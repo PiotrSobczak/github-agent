@@ -1,18 +1,18 @@
 package v1
 
 import (
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/networking"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 const (
-	GroupName  = "networking.k8s.io"
 	Version    = "v1"
-	APIVersion = GroupName + "/" + Version
+	APIVersion = networking.GroupName + "/" + Version
 )
 
 var (
-	GroupVersion = schema.GroupVersion{Group: GroupName, Version: Version}
+	GroupVersion = schema.GroupVersion{Group: networking.GroupName, Version: Version}
 
 	IngressTypeMeta = tm("Ingress")
 )

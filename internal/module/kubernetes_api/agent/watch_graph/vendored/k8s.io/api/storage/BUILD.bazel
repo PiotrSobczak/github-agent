@@ -1,0 +1,9 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "storage",
+    srcs = ["gk.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage",
+    visibility = ["//:__subpackages__"],
+    deps = ["@io_k8s_apimachinery//pkg/runtime/schema"],
+)

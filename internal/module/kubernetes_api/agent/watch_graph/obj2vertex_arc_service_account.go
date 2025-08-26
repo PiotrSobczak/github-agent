@@ -12,7 +12,7 @@ func (vx *wgObject2vertex) collectServiceAccountV1Arcs(obj *unstructured.Unstruc
 	}
 
 	collectEach(o.Secrets, TransitiveReferenceArcType, func(ref *corev1.ObjectReference, arcType ArcType) {
-		vx.setArcTo(secretGVK.Group, secretGVK.Kind, ref.Name, ref.Namespace, ArcAttrs{}, arcType)
+		vx.setArcToSecretNs(ref.Name, ref.Namespace, ArcAttrs{}, arcType)
 	})
 	collectEach(o.ImagePullSecrets, ReferenceArcType, func(ref *corev1.LocalObjectReference, arcType ArcType) {
 		vx.setArcToSecret(ref.Name, ArcAttrs{}, arcType)

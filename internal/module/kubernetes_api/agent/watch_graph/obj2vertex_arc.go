@@ -8,6 +8,7 @@ import (
 	autoscalingv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/autoscaling/v1"
 	autoscalingv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/autoscaling/v2"
 	batchv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/batch/v1"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 	eventsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/events/v1"
 	networkingv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/networking/v1"
@@ -114,27 +115,35 @@ func (vx *wgObject2vertex) collectKindSpecificArcs(obj *unstructured.Unstructure
 }
 
 func (vx *wgObject2vertex) setArcToConfigMap(name string, arcAttrs ArcAttrs, arcType ArcType) { //nolint:unparam
-	vx.setArcToGVK(configMapGVK, name, arcAttrs, arcType)
+	vx.setArcToGK(core.ConfigMapGK, name, arcAttrs, arcType)
 }
 
 func (vx *wgObject2vertex) setArcToSecret(name string, arcAttrs ArcAttrs, arcType ArcType) { //nolint:unparam
-	vx.setArcToGVK(secretGVK, name, arcAttrs, arcType)
+	vx.setArcToSecretNs(name, "", arcAttrs, arcType)
 }
 
-func (vx *wgObject2vertex) setArcToGVK(gvk schema.GroupVersionKind, name string, arcAttrs ArcAttrs, arcType ArcType) {
-	vx.setArcTo(gvk.Group, gvk.Kind, name, "", arcAttrs, arcType)
+func (vx *wgObject2vertex) setArcToSecretNs(name, namespaceOverride string, arcAttrs ArcAttrs, arcType ArcType) {
+	vx.setArcToGKNs(core.SecretGK, name, namespaceOverride, arcAttrs, arcType)
 }
 
-func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcAttrs ArcAttrs, arcType ArcType) {
+func (vx *wgObject2vertex) setArcToGK(gk schema.GroupKind, name string, arcAttrs ArcAttrs, arcType ArcType) {
+	vx.setArcToGKNs(gk, name, "", arcAttrs, arcType)
+}
+
+func (vx *wgObject2vertex) setArcToGKNs(gk schema.GroupKind, name, namespaceOverride string, arcAttrs ArcAttrs, arcType ArcType) {
 	arc2id := ArcToID[vertexGKID, ArcType]{
 		To: vertexGKID{
-			GK:                schema.GroupKind{Group: group, Kind: kind},
+			GK:                gk,
 			NamespaceOverride: namespaceOverride,
 			Name:              name,
 		},
 		ArcType: arcType,
 	}
 	vx.setArc(arc2id, arcAttrs)
+}
+
+func (vx *wgObject2vertex) setArcTo(group, kind, name, namespaceOverride string, arcAttrs ArcAttrs, arcType ArcType) {
+	vx.setArcToGKNs(schema.GroupKind{Group: group, Kind: kind}, name, namespaceOverride, arcAttrs, arcType)
 }
 
 func (vx *wgObject2vertex) setArc(arc2id ArcToID[vertexGKID, ArcType], arcAttrs ArcAttrs) {

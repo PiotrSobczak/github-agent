@@ -2,6 +2,7 @@ package watch_graph //nolint:staticcheck
 
 import (
 	sourcev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api/v1"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
@@ -20,7 +21,7 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerOCIRepositoryV1Arcs(obj 
 	}
 
 	if o.Spec.ServiceAccountName != "" {
-		vx.setArcToGVK(serviceAccountGVK, o.Spec.ServiceAccountName, ArcAttrs{}, ReferenceArcType)
+		vx.setArcToGK(core.ServiceAccountGK, o.Spec.ServiceAccountName, ArcAttrs{}, ReferenceArcType)
 	}
 
 	if o.Spec.CertSecretRef != nil {
