@@ -1,9 +1,26 @@
 package v1
 
 import (
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-const GroupName = "batch"
+const (
+	GroupName  = "batch"
+	Version    = "v1"
+	APIVersion = GroupName + "/" + Version
+)
 
-var GroupVersion = schema.GroupVersion{Group: GroupName, Version: "v1"}
+var (
+	GroupVersion = schema.GroupVersion{Group: GroupName, Version: Version}
+
+	JobTypeMeta     = tm("Job")
+	CronJobTypeMeta = tm("CronJob")
+)
+
+func tm(kind string) metav1.TypeMeta {
+	return metav1.TypeMeta{
+		APIVersion: APIVersion,
+		Kind:       kind,
+	}
+}

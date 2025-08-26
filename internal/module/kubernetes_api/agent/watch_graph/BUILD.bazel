@@ -106,12 +106,16 @@ go_custom_test(
     srcs = [
         "error_test.go",
         "mock_for_test.go",
+        "obj2vertex_arc_test.go",
         "object_graph_test.go",
         "watch_graph_test.go",
     ],
     embed = [":watch_graph"],
     deps = [
         "@com_github_stretchr_testify//assert",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
+        "@io_k8s_apimachinery//pkg/runtime/schema",
         "@org_uber_go_mock//gomock",
     ],
 )
