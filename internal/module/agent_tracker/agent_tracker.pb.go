@@ -174,7 +174,7 @@ type ConnectedAgentwInfo struct {
 	AgentMeta     *entity.AgentwMeta     `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
 	ConnectedAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=connected_at,proto3" json:"connected_at,omitempty"`
 	ConnectionId  int64                  `protobuf:"varint,3,opt,name=connection_id,proto3" json:"connection_id,omitempty"`
-	AgentId       int64                  `protobuf:"varint,4,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
+	WorkspaceId   int64                  `protobuf:"varint,4,opt,name=workspace_id,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -230,9 +230,9 @@ func (x *ConnectedAgentwInfo) GetConnectionId() int64 {
 	return 0
 }
 
-func (x *ConnectedAgentwInfo) GetAgentId() int64 {
+func (x *ConnectedAgentwInfo) GetWorkspaceId() int64 {
 	if x != nil {
-		return x.AgentId
+		return x.WorkspaceId
 	}
 	return 0
 }
@@ -241,7 +241,7 @@ type DisconnectAgentwInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AgentMeta     *entity.AgentwMeta     `protobuf:"bytes,1,opt,name=agent_meta,proto3" json:"agent_meta,omitempty"`
 	ConnectionId  int64                  `protobuf:"varint,2,opt,name=connection_id,proto3" json:"connection_id,omitempty"`
-	AgentId       int64                  `protobuf:"varint,3,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
+	WorkspaceId   int64                  `protobuf:"varint,3,opt,name=workspace_id,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -290,9 +290,9 @@ func (x *DisconnectAgentwInfo) GetConnectionId() int64 {
 	return 0
 }
 
-func (x *DisconnectAgentwInfo) GetAgentId() int64 {
+func (x *DisconnectAgentwInfo) GetWorkspaceId() int64 {
 	if x != nil {
-		return x.AgentId
+		return x.WorkspaceId
 	}
 	return 0
 }
@@ -372,20 +372,20 @@ const file_internal_module_agent_tracker_agent_tracker_proto_rawDesc = "" +
 	"\bagent_id\x18\x03 \x01(\x03R\bagent_id\x12\x1e\n" +
 	"\n" +
 	"project_id\x18\x04 \x01(\x03R\n" +
-	"project_id\"\xea\x01\n" +
+	"project_id\"\xf2\x01\n" +
 	"\x13ConnectedAgentwInfo\x12G\n" +
 	"\n" +
 	"agent_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentwMetaB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"agent_meta\x12H\n" +
 	"\fconnected_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\b\xbaH\x05\xb2\x01\x02*\x00R\fconnected_at\x12$\n" +
-	"\rconnection_id\x18\x03 \x01(\x03R\rconnection_id\x12\x1a\n" +
-	"\bagent_id\x18\x04 \x01(\x03R\bagent_id\"\x99\x01\n" +
+	"\rconnection_id\x18\x03 \x01(\x03R\rconnection_id\x12\"\n" +
+	"\fworkspace_id\x18\x04 \x01(\x03R\fworkspace_id\"\xa1\x01\n" +
 	"\x14DisconnectAgentwInfo\x12?\n" +
 	"\n" +
 	"agent_meta\x18\x01 \x01(\v2\x1f.gitlab.agent.entity.AgentwMetaR\n" +
 	"agent_meta\x12$\n" +
-	"\rconnection_id\x18\x02 \x01(\x03R\rconnection_id\x12\x1a\n" +
-	"\bagent_id\x18\x03 \x01(\x03R\bagent_id\"B\n" +
+	"\rconnection_id\x18\x02 \x01(\x03R\rconnection_id\x12\"\n" +
+	"\fworkspace_id\x18\x03 \x01(\x03R\fworkspace_id\"B\n" +
 	"\fAgentPodInfo\x12\x1a\n" +
 	"\bagent_id\x18\x01 \x01(\x03R\bagent_id\x12\x16\n" +
 	"\x06pod_id\x18\x02 \x01(\x03R\x06pod_idBZZXgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/agent_trackerb\x06proto3"

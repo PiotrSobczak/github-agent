@@ -72,7 +72,7 @@ func TestRegister_Agentw(t *testing.T) {
 	mockAgentTracker.EXPECT().
 		RegisterAgentwExpiring(gomock.Any(), gomock.Any()).
 		Do(func(ctx context.Context, connectedAgentInfo *agent_tracker.ConnectedAgentwInfo) error {
-			assert.Equal(t, testhelpers.AgentwKey1.ID, connectedAgentInfo.AgentId)
+			assert.Equal(t, testhelpers.AgentwKey1.ID, connectedAgentInfo.WorkspaceId)
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})

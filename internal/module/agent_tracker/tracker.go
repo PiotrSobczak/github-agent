@@ -183,7 +183,7 @@ func (t *RedisTracker) RegisterAgentwExpiring(ctx context.Context, info *Connect
 	}
 	exp := time.Now().Add(t.ttl)
 
-	return t.agentwConnectionsByID.SetEX(ctx, info.AgentId, info.ConnectionId, infoBytes, exp)
+	return t.agentwConnectionsByID.SetEX(ctx, info.WorkspaceId, info.ConnectionId, infoBytes, exp)
 }
 
 func (t *RedisTracker) UnregisterAgentk(ctx context.Context, info *DisconnectAgentkInfo) error {
@@ -204,7 +204,7 @@ func (t *RedisTracker) UnregisterAgentk(ctx context.Context, info *DisconnectAge
 }
 
 func (t *RedisTracker) UnregisterAgentw(ctx context.Context, info *DisconnectAgentwInfo) error {
-	return t.agentwConnectionsByID.DelEX(ctx, info.AgentId, info.ConnectionId)
+	return t.agentwConnectionsByID.DelEX(ctx, info.WorkspaceId, info.ConnectionId)
 }
 
 func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo] {
