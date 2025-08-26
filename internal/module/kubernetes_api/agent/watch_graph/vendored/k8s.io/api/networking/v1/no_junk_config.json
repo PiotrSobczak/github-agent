@@ -1,0 +1,43 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "networking/v1",
+      "types": [
+        {
+          "name": "Ingress",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {"name": "IngressSpec"},
+        {"name": "IngressBackend"},
+        {
+          "name": "IngressServiceBackend",
+          "ignore_fields": ["Port"]
+        },
+        {
+          "name": "IngressTLS",
+          "ignore_fields": ["Hosts"]
+        },
+        {
+          "name": "IngressRule",
+          "ignore_fields": ["Host"]
+        },
+        {"name": "IngressRuleValue"},
+        {"name": "HTTPIngressRuleValue"},
+        {
+          "name": "HTTPIngressPath",
+          "ignore_fields": ["Path", "PathType"]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "TypedLocalObjectReference"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "TypedLocalObjectReference"}
+    }
+  ]
+}
