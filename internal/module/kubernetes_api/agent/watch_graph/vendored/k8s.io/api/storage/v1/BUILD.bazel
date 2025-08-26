@@ -7,7 +7,7 @@ go_library(
         "storage_v1.no_junk.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage/v1",
-    visibility = ["//:__subpackages__"],
+    visibility = ["//internal/module/kubernetes_api/agent/watch_graph:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1:core",
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage",

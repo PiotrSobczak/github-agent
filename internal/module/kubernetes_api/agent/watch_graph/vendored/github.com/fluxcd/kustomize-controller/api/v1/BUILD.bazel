@@ -7,7 +7,7 @@ go_library(
         "kustomize_controller_v1.no_junk.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1",
-    visibility = ["//:__subpackages__"],
+    visibility = ["//internal/module/kubernetes_api/agent/watch_graph:__subpackages__"],
     deps = [
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api",
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize",
