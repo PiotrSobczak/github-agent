@@ -106,7 +106,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 			AgentMeta:    meta.AgentwMeta,
 			ConnectedAt:  timestamppb.Now(),
 			ConnectionId: req.InstanceId,
-			AgentId:      agentInfo.Key.ID,
+			WorkspaceId:  agentInfo.Key.ID,
 		}
 
 		// Register agent

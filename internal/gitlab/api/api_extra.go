@@ -21,7 +21,7 @@ func (a *GetAgentkInfoResponse) ToAPIAgentInfo() *api.AgentkInfo {
 func (a *GetAgentwInfoResponse) ToAPIAgentInfo() *api.AgentwInfo {
 	return &api.AgentwInfo{
 		Key: api.AgentKey{
-			ID:   a.AgentId,
+			ID:   a.WorkspaceId,
 			Type: api.AgentTypeWorkspace,
 		},
 	}

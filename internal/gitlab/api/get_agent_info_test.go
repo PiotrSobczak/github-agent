@@ -60,7 +60,7 @@ func TestGetAgentInfo_Agentk(t *testing.T) {
 func TestGetAgentInfo_Agentw(t *testing.T) {
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	response := &GetAgentwInfoResponse{
-		AgentId: testhelpers.AgentwKey1.ID,
+		WorkspaceId: testhelpers.AgentwKey1.ID,
 	}
 	c := mock_gitlab.SetupClient(t, "", AgentwInfoAPIPath, func(w http.ResponseWriter, r *http.Request) {
 		testhelpers.AssertGetJSONRequestIsCorrect(t, r, traceID)
@@ -76,5 +76,5 @@ func TestGetAgentInfo_Agentw(t *testing.T) {
 	agentInfo, ok := a.(*api.AgentwInfo)
 	require.True(t, ok)
 
-	assert.Equal(t, response.AgentId, agentInfo.Key.ID)
+	assert.Equal(t, response.WorkspaceId, agentInfo.Key.ID)
 }

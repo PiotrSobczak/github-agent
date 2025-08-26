@@ -240,13 +240,13 @@ func TestGetAgentwConnectionsByID_HappyPath(t *testing.T) {
 	infoBytes, err := proto.Marshal(agentwInfo)
 	require.NoError(t, err)
 	agentwConnectionsByID.EXPECT().
-		Scan(gomock.Any(), agentwInfo.AgentId).
+		Scan(gomock.Any(), agentwInfo.WorkspaceId).
 		Return(func(yield func(redistool.ScanEntry, error) bool) {
 			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: infoBytes}, nil)
 			assert.True(t, keepGoing)
 		})
 	var gotInfos int
-	for infoActual := range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.AgentId) {
+	for infoActual := range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.WorkspaceId) {
 		gotInfos++
 		matcher.AssertProtoEqual(t, agentwInfo, infoActual)
 	}
@@ -257,7 +257,7 @@ func TestGetAgentwConnectionsByID_ScanError(t *testing.T) {
 	r, _, _, _, agentwConnectionsByID, _, rep, _, agentwInfo := setupTracker(t)
 	gomock.InOrder(
 		agentwConnectionsByID.EXPECT().
-			Scan(gomock.Any(), agentwInfo.AgentId).
+			Scan(gomock.Any(), agentwInfo.WorkspaceId).
 			Return(func(yield func(redistool.ScanEntry, error) bool) {
 				keepGoing := yield(redistool.ScanEntry{}, errors.New("intended error"))
 				assert.True(t, keepGoing) // ignores error to keep going
@@ -265,7 +265,7 @@ func TestGetAgentwConnectionsByID_ScanError(t *testing.T) {
 		rep.EXPECT().
 			HandleProcessingError(gomock.Any(), gomock.Any(), "Redis agentw_connections_by_id hash scan", matcher.ErrorEq("intended error")),
 	)
-	for range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.AgentId) {
+	for range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.WorkspaceId) {
 		require.FailNow(t, "unexpected call")
 	}
 }
@@ -273,14 +273,14 @@ func TestGetAgentwConnectionsByID_ScanError(t *testing.T) {
 func TestGetAgentwConnectionsByID_UnmarshalError(t *testing.T) {
 	r, _, _, _, agentwConnectionsByID, _, rep, _, agentwInfo := setupTracker(t)
 	agentwConnectionsByID.EXPECT().
-		Scan(gomock.Any(), agentwInfo.AgentId).
+		Scan(gomock.Any(), agentwInfo.WorkspaceId).
 		Return(func(yield func(redistool.ScanEntry, error) bool) {
 			keepGoing := yield(redistool.ScanEntry{RawHashKey: "k2", Value: []byte{1, 2, 3}}, nil) // invalid bytes
 			assert.True(t, keepGoing)                                                              // ignores error to keep going
 		})
 	rep.EXPECT().
 		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis agentw_connections_by_id hash scan: proto.Unmarshal(ConnectedAgentwInfo)", matcher.ErrorIs(proto.Error))
-	for range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.AgentId) {
+	for range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.WorkspaceId) {
 		require.FailNow(t, "unexpected call")
 	}
 }
@@ -331,7 +331,7 @@ func TestRedisTracker_RegisterAgentwExpiring(t *testing.T) {
 	defer cancel()
 
 	// EXPECTS
-	agentwConnectionsByID.EXPECT().SetEX(gomock.Any(), agentwInfo.AgentId, agentwInfo.ConnectionId, gomock.Any(), gomock.Any())
+	agentwConnectionsByID.EXPECT().SetEX(gomock.Any(), agentwInfo.WorkspaceId, agentwInfo.ConnectionId, gomock.Any(), gomock.Any())
 
 	// WHEN
 	err := r.RegisterAgentwExpiring(ctx, agentwInfo)
@@ -383,7 +383,7 @@ func TestRedisTracker_UnregisterAgentw(t *testing.T) {
 			Version: testAgentVersion,
 		},
 		ConnectionId: testConnectionID,
-		AgentId:      testhelpers.AgentwKey1.ID,
+		WorkspaceId:  testhelpers.AgentwKey1.ID,
 	}
 
 	// EXPECTS
@@ -448,6 +448,6 @@ func agentwConnInfo() *ConnectedAgentwInfo {
 		},
 		ConnectedAt:  timestamppb.Now(),
 		ConnectionId: 123,
-		AgentId:      345,
+		WorkspaceId:  345,
 	}
 }

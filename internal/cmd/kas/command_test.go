@@ -78,7 +78,7 @@ func TestRedisAgentInfoResolver_Agentw(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(time.Unix(42, 24)),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentwKey1.ID,
+				WorkspaceId:  testhelpers.AgentwKey1.ID,
 			})
 		})
 	r := redisAgentInfoResolver{
@@ -90,7 +90,7 @@ func TestRedisAgentInfoResolver_Agentw(t *testing.T) {
 	b, err := json.Marshal(data)
 	require.NoError(t, err)
 
-	assert.JSONEq(t, fmt.Sprintf(`{"agents":[{"agent_meta":{"version":"v1.0.0","architecture":"%s","git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","agent_id":"1123"}]}`, runtime.GOARCH), string(b))
+	assert.JSONEq(t, fmt.Sprintf(`{"agents":[{"agent_meta":{"version":"v1.0.0","architecture":"%s","git_ref":"0123456789abcdef0123456789abcdef00000000"},"connected_at":"1970-01-01T00:00:42.000000024Z","connection_id":"234234","workspace_id":"1123"}]}`, runtime.GOARCH), string(b))
 }
 
 func TestAgentFinder_Agentk_AgentLastConnected_NoAgents(t *testing.T) {
@@ -188,7 +188,7 @@ func TestAgentFinder_Agentw_AgentLastConnected(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(expectedLastConnectedAt),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentwKey1.ID,
+				WorkspaceId:  testhelpers.AgentwKey1.ID,
 			})
 		})
 
@@ -284,7 +284,7 @@ func TestAgentFinder_Agentw_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(pod1ConnectedAt),
 				ConnectionId: 234234,
-				AgentId:      testhelpers.AgentwKey1.ID,
+				WorkspaceId:  testhelpers.AgentwKey1.ID,
 			}) {
 				return
 			}
@@ -296,7 +296,7 @@ func TestAgentFinder_Agentw_AgentLastConnected_MultipleReplicas(t *testing.T) {
 				},
 				ConnectedAt:  timestamppb.New(pod2ConnectedAt),
 				ConnectionId: 234235,
-				AgentId:      testhelpers.AgentwKey1.ID,
+				WorkspaceId:  testhelpers.AgentwKey1.ID,
 			})
 		})
 

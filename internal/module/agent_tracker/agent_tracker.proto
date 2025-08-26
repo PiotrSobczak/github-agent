@@ -47,8 +47,8 @@ message ConnectedAgentwInfo {
   // Uniquely identifies a particular agentw->kas connection.
   // Randomly generated when an agent connects.
   int64 connection_id = 3 [json_name = "connection_id"];
-  // GitLab-wide unique id of the agent.
-  int64 agent_id = 4 [json_name = "agent_id"];
+  // GitLab-wide unique id of the workspace.
+  int64 workspace_id = 4 [json_name = "workspace_id"];
 }
 
 // DisconnectAgentwInfo contains information about an agentw that disconnected.
@@ -58,8 +58,8 @@ message DisconnectAgentwInfo {
   // Uniquely identifies a particular agentw->kas connection.
   // Randomly generated when an agent connects.
   int64 connection_id = 2 [json_name = "connection_id"];
-  // GitLab-wide unique id of the agent.
-  int64 agent_id = 3 [json_name = "agent_id"];
+  // GitLab-wide unique id of the workspace.
+  int64 workspace_id = 3 [json_name = "workspace_id"];
 }
 
 message AgentPodInfo {

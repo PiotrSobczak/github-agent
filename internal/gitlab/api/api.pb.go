@@ -611,7 +611,7 @@ func (x *GetAgentkInfoResponse) GetDefaultBranch() string {
 
 type GetAgentwInfoResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AgentId       int64                  `protobuf:"varint,1,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
+	WorkspaceId   int64                  `protobuf:"varint,1,opt,name=workspace_id,proto3" json:"workspace_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -646,9 +646,9 @@ func (*GetAgentwInfoResponse) Descriptor() ([]byte, []int) {
 	return file_internal_gitlab_api_api_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *GetAgentwInfoResponse) GetAgentId() int64 {
+func (x *GetAgentwInfoResponse) GetWorkspaceId() int64 {
 	if x != nil {
-		return x.AgentId
+		return x.WorkspaceId
 	}
 	return 0
 }
@@ -1868,9 +1868,9 @@ const file_internal_gitlab_api_api_proto_rawDesc = "" +
 	"agent_name\x12I\n" +
 	"\vgitaly_info\x18\x04 \x01(\v2\x1f.gitlab.agent.entity.GitalyInfoB\x06\xbaH\x03\xc8\x01\x01R\vgitaly_info\x12[\n" +
 	"\x11gitaly_repository\x18\x05 \x01(\v2%.gitlab.agent.entity.GitalyRepositoryB\x06\xbaH\x03\xc8\x01\x01R\x11gitaly_repository\x12/\n" +
-	"\x0edefault_branch\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"<\n" +
-	"\x15GetAgentwInfoResponse\x12#\n" +
-	"\bagent_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\bagent_id\"\x9d\x02\n" +
+	"\x0edefault_branch\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x0edefault_branch\"D\n" +
+	"\x15GetAgentwInfoResponse\x12+\n" +
+	"\fworkspace_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\fworkspace_id\"\x9d\x02\n" +
 	"\x19GetRepositoryInfoResponse\x12'\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
