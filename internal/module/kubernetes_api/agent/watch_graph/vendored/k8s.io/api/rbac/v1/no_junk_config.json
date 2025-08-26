@@ -1,0 +1,23 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "rbac/v1",
+      "types": [
+        {"name": "Subject"},
+        {"name": "RoleRef"},
+        {
+          "name": "RoleBinding",
+          "ignore_fields": ["TypeMeta", "ObjectMeta"]
+        },
+        {
+          "name": "ClusterRoleBinding",
+          "ignore_fields": ["TypeMeta", "ObjectMeta"]
+        }
+      ]
+    }
+  ]
+}

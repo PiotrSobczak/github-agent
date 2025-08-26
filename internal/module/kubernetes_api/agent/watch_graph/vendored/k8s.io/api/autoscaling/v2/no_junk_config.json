@@ -1,0 +1,47 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "autoscaling/v2",
+      "types": [
+        {
+          "name": "HorizontalPodAutoscaler",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "HorizontalPodAutoscalerSpec",
+          "ignore_fields": [
+            "MinReplicas",
+            "MaxReplicas",
+            "Behavior"
+          ]
+        },
+        {"name": "CrossVersionObjectReference"},
+        {
+          "name": "MetricSpec",
+          "ignore_fields": [
+            "Type",
+            "Pods",
+            "Resource",
+            "ContainerResource",
+            "External"
+          ]
+        },
+        {
+          "name": "ObjectMetricSource",
+          "ignore_fields": [
+            "Target",
+            "Metric"
+          ]
+        }
+      ]
+    }
+  ]
+}

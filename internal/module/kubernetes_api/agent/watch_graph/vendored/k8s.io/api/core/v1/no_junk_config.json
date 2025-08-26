@@ -1,0 +1,390 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "core/v1",
+      "types": [
+        {"name": "LocalObjectReference"},
+        {"name": "EphemeralVolumeSource"},
+        {"name": "TypedLocalObjectReference"},
+        {"name": "TypedObjectReference"},
+        {"name": "SecretReference"},
+        {
+          "name": "ObjectReference",
+          "ignore_fields": ["UID", "ResourceVersion", "FieldPath"]
+        },
+        {
+          "name": "Pod",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "PodSpec",
+          "ignore_fields": [
+            "RestartPolicy",
+            "TerminationGracePeriodSeconds",
+            "ActiveDeadlineSeconds",
+            "DNSPolicy",
+            "NodeSelector",
+            "DeprecatedServiceAccount",
+            "AutomountServiceAccountToken",
+            "HostNetwork",
+            "HostPID",
+            "HostIPC",
+            "ShareProcessNamespace",
+            "SecurityContext",
+            "Hostname",
+            "Subdomain",
+            "Affinity",
+            "SchedulerName",
+            "Tolerations",
+            "HostAliases",
+            "Priority",
+            "DNSConfig",
+            "ReadinessGates",
+            "EnableServiceLinks",
+            "PreemptionPolicy",
+            "Overhead",
+            "TopologySpreadConstraints",
+            "SetHostnameAsFQDN",
+            "OS",
+            "HostUsers",
+            "SchedulingGates",
+            "Resources"
+          ]
+        },
+        {
+          "name": "PodResourceClaim",
+          "ignore_fields": ["Name"]
+        },
+        {
+          "name": "Volume",
+          "ignore_fields": [
+            "Name"
+          ]
+        },
+        {
+          "name": "VolumeSource",
+          "ignore_fields": [
+            "HostPath",
+            "EmptyDir",
+            "GCEPersistentDisk",
+            "AWSElasticBlockStore",
+            "GitRepo",
+            "NFS",
+            "Glusterfs",
+            "RBD",
+            "FlexVolume",
+            "Cinder",
+            "CephFS",
+            "Flocker",
+            "DownwardAPI",
+            "FC",
+            "AzureFile",
+            "VsphereVolume",
+            "Quobyte",
+            "AzureDisk",
+            "PhotonPersistentDisk",
+            "PortworxVolume",
+            "ScaleIO",
+            "StorageOS",
+            "Image"
+          ]
+        },
+        {
+          "name": "ISCSIVolumeSource",
+          "ignore_fields": [
+            "TargetPortal",
+            "IQN",
+            "Lun",
+            "ISCSIInterface",
+            "FSType",
+            "ReadOnly",
+            "Portals",
+            "DiscoveryCHAPAuth",
+            "SessionCHAPAuth",
+            "InitiatorName"
+          ]
+        },
+        {
+          "name": "ISCSIPersistentVolumeSource",
+          "ignore_fields": [
+            "TargetPortal",
+            "IQN",
+            "Lun",
+            "ISCSIInterface",
+            "FSType",
+            "ReadOnly",
+            "Portals",
+            "DiscoveryCHAPAuth",
+            "SessionCHAPAuth",
+            "InitiatorName"
+          ]
+        },
+        {
+          "name": "CSIPersistentVolumeSource",
+          "ignore_fields": [
+            "Driver",
+            "VolumeHandle",
+            "ReadOnly",
+            "FSType",
+            "VolumeAttributes",
+            "ControllerPublishSecretRef"
+          ]
+        },
+        {
+          "name": "PersistentVolumeClaimVolumeSource",
+          "ignore_fields": [
+            "ReadOnly"
+          ]
+        },
+        {
+          "name": "ProjectedVolumeSource",
+          "ignore_fields": [
+            "DefaultMode"
+          ]
+        },
+        {
+          "name": "VolumeProjection",
+          "ignore_fields": [
+            "DownwardAPI",
+            "ServiceAccountToken"
+          ]
+        },
+        {
+          "name": "SecretVolumeSource",
+          "ignore_fields": [
+            "Items",
+            "DefaultMode",
+            "Optional"
+          ]
+        },
+        {
+          "name": "ConfigMapVolumeSource",
+          "ignore_fields": [
+            "Items",
+            "DefaultMode",
+            "Optional"
+          ]
+        },
+        {
+          "name": "CSIVolumeSource",
+          "ignore_fields": [
+            "Driver",
+            "ReadOnly",
+            "FSType",
+            "VolumeAttributes"
+          ]
+        },
+        {
+          "name": "SecretProjection",
+          "ignore_fields": [
+            "Items",
+            "Optional"
+          ]
+        },
+        {
+          "name": "ConfigMapProjection",
+          "ignore_fields": [
+            "Items",
+            "Optional"
+          ]
+        },
+        {
+          "name": "ClusterTrustBundleProjection",
+          "ignore_fields": [
+            "SignerName",
+            "LabelSelector",
+            "Optional",
+            "Path"
+          ]
+        },
+        {
+          "name": "PersistentVolumeClaimTemplate",
+          "ignore_fields": [
+            "ObjectMeta"
+          ]
+        },
+        {
+          "name": "PersistentVolumeClaim",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "PersistentVolumeClaimSpec",
+          "ignore_fields": [
+            "AccessModes",
+            "Selector",
+            "Resources",
+            "VolumeMode"
+          ]
+        },
+        {
+          "name": "ServiceAccount",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "AutomountServiceAccountToken"
+          ]
+        },
+        {
+          "name": "ReplicationController",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "ReplicationControllerSpec",
+          "ignore_fields": [
+            "Replicas",
+            "MinReadySeconds",
+            "Selector"
+          ]
+        },
+        {
+          "name": "PodTemplateSpec",
+          "ignore_fields": [
+            "ObjectMeta"
+          ]
+        },
+        {
+          "name": "PersistentVolume",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "PersistentVolumeSpec",
+          "ignore_fields": [
+            "Capacity",
+            "AccessModes",
+            "PersistentVolumeReclaimPolicy",
+            "MountOptions",
+            "VolumeMode",
+            "NodeAffinity"
+          ]
+        },
+        {
+          "name": "PersistentVolumeSource",
+          "ignore_fields": [
+            "GCEPersistentDisk",
+            "AWSElasticBlockStore",
+            "HostPath",
+            "Glusterfs",
+            "NFS",
+            "RBD",
+            "Cinder",
+            "CephFS",
+            "FC",
+            "Flocker",
+            "FlexVolume",
+            "AzureFile",
+            "VsphereVolume",
+            "Quobyte",
+            "AzureDisk",
+            "PhotonPersistentDisk",
+            "PortworxVolume",
+            "ScaleIO",
+            "Local",
+            "StorageOS"
+          ]
+        },
+        {
+          "name": "Container",
+          "ignore_fields": [
+            "Name",
+            "Image",
+            "Command",
+            "Args",
+            "WorkingDir",
+            "Ports",
+            "Resources",
+            "ResizePolicy",
+            "RestartPolicy",
+            "VolumeMounts",
+            "VolumeDevices",
+            "LivenessProbe",
+            "ReadinessProbe",
+            "StartupProbe",
+            "Lifecycle",
+            "TerminationMessagePath",
+            "TerminationMessagePolicy",
+            "ImagePullPolicy",
+            "SecurityContext",
+            "Stdin",
+            "StdinOnce",
+            "TTY"
+          ]
+        },
+        {
+          "name": "EphemeralContainer",
+          "ignore_fields": ["TargetContainerName"]
+        },
+        {
+          "name": "EphemeralContainerCommon",
+          "ignore_fields": [
+            "Name",
+            "Image",
+            "Command",
+            "Args",
+            "WorkingDir",
+            "Ports",
+            "Resources",
+            "ResizePolicy",
+            "RestartPolicy",
+            "VolumeMounts",
+            "VolumeDevices",
+            "LivenessProbe",
+            "ReadinessProbe",
+            "StartupProbe",
+            "Lifecycle",
+            "TerminationMessagePath",
+            "TerminationMessagePolicy",
+            "ImagePullPolicy",
+            "SecurityContext",
+            "Stdin",
+            "StdinOnce",
+            "TTY"
+          ]
+        },
+        {
+          "name": "EnvFromSource",
+          "ignore_fields": ["Prefix"]
+        },
+        {
+          "name": "EnvVar",
+          "ignore_fields": ["Name", "Value"]
+        },
+        {
+          "name": "ConfigMapEnvSource",
+          "ignore_fields": ["Optional"]
+        },
+        {
+          "name": "SecretEnvSource",
+          "ignore_fields": ["Optional"]
+        },
+        {
+          "name": "EnvVarSource",
+          "ignore_fields": ["FieldRef", "ResourceFieldRef"]
+        },
+        {
+          "name": "ConfigMapKeySelector",
+          "ignore_fields": ["Key", "Optional"]
+        },
+        {
+          "name": "SecretKeySelector",
+          "ignore_fields": ["Key", "Optional"]
+        }
+      ]
+    }
+  ]
+}

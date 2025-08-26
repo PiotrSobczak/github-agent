@@ -1,7 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	appsv1 "k8s.io/api/apps/v1"
+	appsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/apps/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 

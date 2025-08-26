@@ -1,0 +1,81 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "apps/v1",
+      "types": [
+        {
+          "name": "DaemonSet",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "DaemonSetSpec",
+          "ignore_fields": [
+            "Selector",
+            "UpdateStrategy",
+            "MinReadySeconds",
+            "RevisionHistoryLimit"
+          ]
+        },
+        {
+          "name": "Deployment",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "DeploymentSpec",
+          "ignore_fields": [
+            "Replicas",
+            "Selector",
+            "Strategy",
+            "MinReadySeconds",
+            "RevisionHistoryLimit",
+            "Paused",
+            "ProgressDeadlineSeconds"
+          ]
+        },
+        {
+          "name": "ReplicaSet",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "ReplicaSetSpec",
+          "ignore_fields": [
+            "Replicas",
+            "MinReadySeconds",
+            "Selector"
+          ]
+        },
+        {
+          "name": "StatefulSet",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "StatefulSetSpec",
+          "ignore_fields": [
+            "Replicas",
+            "Selector",
+            "PodManagementPolicy",
+            "UpdateStrategy",
+            "RevisionHistoryLimit",
+            "MinReadySeconds",
+            "PersistentVolumeClaimRetentionPolicy",
+            "Ordinals"
+          ]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "PodTemplateSpec"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "PodTemplateSpec"}
+    },
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "PersistentVolumeClaim"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "PersistentVolumeClaim"}
+    }
+  ]
+}

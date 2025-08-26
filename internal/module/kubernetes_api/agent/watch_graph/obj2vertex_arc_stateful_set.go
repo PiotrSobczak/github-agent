@@ -1,7 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
-	appsv1 "k8s.io/api/apps/v1"
+	appsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/apps/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
@@ -13,6 +13,12 @@ func (vx *wgObject2vertex) collectStatefulSetV1Arcs(obj *unstructured.Unstructur
 
 	// StatefulSet transitively references things in the Pod's spec. Hence, use transitive ref type.
 	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, TransitiveReferenceArcType)
+
+	collectEach(o.Spec.VolumeClaimTemplates, TransitiveReferenceArcType, vx.collectPersistentVolumeClaimV1ArcsTyped)
+
+	if o.Spec.ServiceName != "" {
+		vx.setArcToGVK(serviceGVK, o.Spec.ServiceName, ArcAttrs{}, ReferenceArcType)
+	}
 
 	return nil
 }

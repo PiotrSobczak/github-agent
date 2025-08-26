@@ -1,0 +1,32 @@
+{
+  "module": {
+    "name": "k8s.io/api",
+    "version": "v0.33.4"
+  },
+  "packages": [
+    {
+      "name": "storage/v1",
+      "types": [
+        {
+          "name": "VolumeAttachment",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "Status"]
+        },
+        {
+          "name": "VolumeAttachmentSpec",
+          "ignore_fields": ["Attacher"]
+        },
+        {"name": "VolumeAttachmentSource"},
+        {
+          "name": "CSIStorageCapacity",
+          "ignore_fields": ["TypeMeta", "ObjectMeta", "NodeTopology", "Capacity", "MaximumVolumeSize"]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {"package": "k8s.io/api/core/v1", "name": "PersistentVolumeSpec"},
+      "to": {"package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1", "name": "PersistentVolumeSpec"}
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/cel-go/common/types"
-	corev1 "k8s.io/api/core/v1"
+	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 	k8errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -20,7 +20,7 @@ const (
 )
 
 var (
-	nsGVR = corev1.SchemeGroupVersion.WithResource("namespaces")
+	nsGVR = corev1.GroupVersion.WithResource("namespaces")
 )
 
 type wgNamespaces struct {
