@@ -54,10 +54,6 @@ var (
 		ID:   1123,
 		Type: api.AgentTypeWorkspace,
 	}
-	AgentwKey2 = api.AgentKey{
-		ID:   1456,
-		Type: api.AgentTypeWorkspace,
-	}
 )
 
 // RespondWithJSON marshals response into JSON and writes it into w.

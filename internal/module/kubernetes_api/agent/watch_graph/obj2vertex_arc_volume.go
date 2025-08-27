@@ -1,6 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 )
 
@@ -14,7 +15,7 @@ func (vx *wgObject2vertex) collectVolumeV1Arcs(v *corev1.Volume, arcType ArcType
 			vx.setArcToSecret(v.ISCSI.SecretRef.Name, ArcAttrs{}, arcType)
 		}
 	case v.PersistentVolumeClaim != nil:
-		vx.setArcToGVK(persistentVolumeClaimGVK, v.PersistentVolumeClaim.ClaimName, ArcAttrs{}, arcType)
+		vx.setArcToGK(core.PersistentVolumeClaimGK, v.PersistentVolumeClaim.ClaimName, ArcAttrs{}, arcType)
 	case v.ConfigMap != nil:
 		vx.setArcToConfigMap(v.ConfigMap.Name, ArcAttrs{}, arcType)
 	case v.Projected != nil:
@@ -36,7 +37,7 @@ func (vx *wgObject2vertex) collectVolumeProjectionV1Arcs(p *corev1.VolumeProject
 		vx.setArcToConfigMap(p.ConfigMap.Name, ArcAttrs{}, arcType)
 	case p.ClusterTrustBundle != nil:
 		if p.ClusterTrustBundle.Name != nil {
-			vx.setArcToGVK(clusterTrustBundleV1Alpha1GVK, *p.ClusterTrustBundle.Name, ArcAttrs{}, arcType)
+			vx.setArcToGK(clusterTrustBundleGK, *p.ClusterTrustBundle.Name, ArcAttrs{}, arcType)
 		}
 	}
 }

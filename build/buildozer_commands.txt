@@ -1,2 +1,3 @@
 fix unusedLoads|//...:__pkg__
 set testonly True|//internal/tool/testing/...:%go_library
+set visibility //internal/module/kubernetes_api/agent/watch_graph:__subpackages__|//internal/module/kubernetes_api/agent/watch_graph/vendored/...:%go_library

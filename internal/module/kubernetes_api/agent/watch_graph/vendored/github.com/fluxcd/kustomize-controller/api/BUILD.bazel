@@ -1,0 +1,9 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "api",
+    srcs = ["gk.go"],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api",
+    visibility = ["//internal/module/kubernetes_api/agent/watch_graph:__subpackages__"],
+    deps = ["@io_k8s_apimachinery//pkg/runtime/schema"],
+)

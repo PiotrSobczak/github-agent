@@ -1,7 +1,9 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/utils/ptr"
 )
@@ -21,10 +23,10 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimV1ArcsTyped(c *corev1.Per
 
 func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.PersistentVolumeClaimSpec, arcType ArcType) {
 	if spec.VolumeName != "" {
-		vx.setArcToGVK(persistentVolumeGVK, spec.VolumeName, ArcAttrs{}, arcType)
+		vx.setArcToGK(core.PersistentVolumeGK, spec.VolumeName, ArcAttrs{}, arcType)
 	}
 	if spec.StorageClassName != nil {
-		vx.setArcToGVK(storageClassGVK, *spec.StorageClassName, ArcAttrs{}, arcType)
+		vx.setArcToGK(storage.StorageClassGK, *spec.StorageClassName, ArcAttrs{}, arcType)
 	}
 	if spec.DataSource != nil {
 		vx.setArcTo(
@@ -47,6 +49,6 @@ func (vx *wgObject2vertex) collectPersistentVolumeClaimSpecV1Arcs(spec *corev1.P
 		)
 	}
 	if spec.VolumeAttributesClassName != nil {
-		vx.setArcToGVK(volumeAttributesClassV1Beta1GVK, *spec.VolumeAttributesClassName, ArcAttrs{}, arcType)
+		vx.setArcToGK(storage.VolumeAttributesClassGK, *spec.VolumeAttributesClassName, ArcAttrs{}, arcType)
 	}
 }

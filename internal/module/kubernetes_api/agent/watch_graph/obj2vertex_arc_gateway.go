@@ -1,6 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	gatewayapis "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis"
 	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
@@ -12,18 +13,14 @@ func (vx *wgObject2vertex) collectGatewayV1Arcs(obj *unstructured.Unstructured) 
 	}
 
 	if o.Spec.GatewayClassName != "" {
-		vx.setArcToGVK(gatewayClassGVK, string(o.Spec.GatewayClassName), ArcAttrs{}, ReferenceArcType)
+		vx.setArcToGK(gatewayapis.GatewayClassGK, string(o.Spec.GatewayClassName), ArcAttrs{}, ReferenceArcType)
 	}
 
 	collectEach(o.Spec.Listeners, ReferenceArcType, func(l *gatewayapiv1.Listener, arcType ArcType) {
 		if l.TLS != nil {
-			collectEach(l.TLS.CertificateRefs, arcType, func(l *gatewayapiv1.SecretObjectReference, arcType ArcType) {
-				vx.collectGatewaySecretRefV1Arcs(o.Spec.BackendTLS.ClientCertificateRef, arcType)
-			})
+			collectEach(l.TLS.CertificateRefs, arcType, vx.collectGatewaySecretRefV1Arcs)
 			if l.TLS.FrontendValidation != nil {
-				collectEach(l.TLS.FrontendValidation.CACertificateRefs, arcType, func(l *gatewayapiv1.ObjectReference, arcType ArcType) {
-					vx.collectGatewayObjectRefV1Arcs(l, arcType)
-				})
+				collectEach(l.TLS.FrontendValidation.CACertificateRefs, arcType, vx.collectGatewayObjectRefV1Arcs)
 			}
 		}
 	})

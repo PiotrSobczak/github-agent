@@ -4,8 +4,10 @@ import (
 	"fmt"
 
 	fluxmetav1 "github.com/fluxcd/pkg/apis/meta"
+	helmapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api"
 	helmv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2"
-	sourcev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api/v1"
+	sourceapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -18,7 +20,7 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 
 	if o.Spec.Chart != nil {
 		func() {
-			group := sourcev1.GroupVersion.Group
+			group := sourceapi.GroupName
 			if v := o.Spec.Chart.Spec.SourceRef.APIVersion; v != "" {
 				gv, err := schema.ParseGroupVersion(v)
 				if err != nil {
@@ -37,7 +39,7 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 
 	if o.Spec.ChartRef != nil {
 		func() {
-			group := sourcev1.GroupVersion.Group
+			group := sourceapi.GroupName
 			if v := o.Spec.ChartRef.APIVersion; v != "" {
 				gv, err := schema.ParseGroupVersion(v)
 				if err != nil {
@@ -60,9 +62,8 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 	}
 
 	collectEach(o.Spec.DependsOn, ReferenceArcType, func(t *fluxmetav1.NamespacedObjectReference, arcType ArcType) {
-		vx.setArcTo(
-			fluxcdHelmControllerHelmReleaseV2GVK.Group,
-			fluxcdHelmControllerHelmReleaseV2GVK.Kind,
+		vx.setArcToGKNs(
+			helmapi.HelmReleaseGK,
 			t.Name,
 			t.Namespace,
 			ArcAttrs{},
@@ -96,15 +97,15 @@ func (vx *wgObject2vertex) collectFluxCDHelmControllerHelmReleaseV2Arcs(obj *uns
 	})
 
 	if o.Spec.TargetNamespace != "" {
-		vx.setArcToGVK(namespaceGVK, o.Spec.TargetNamespace, ArcAttrs{}, ReferenceArcType)
+		vx.setArcToGK(core.NamespaceGK, o.Spec.TargetNamespace, ArcAttrs{}, ReferenceArcType)
 	}
 
 	if o.Spec.StorageNamespace != "" {
-		vx.setArcToGVK(namespaceGVK, o.Spec.StorageNamespace, ArcAttrs{}, ReferenceArcType)
+		vx.setArcToGK(core.NamespaceGK, o.Spec.StorageNamespace, ArcAttrs{}, ReferenceArcType)
 	}
 
 	if o.Spec.ServiceAccountName != "" {
-		vx.setArcToGVK(serviceAccountGVK, o.Spec.ServiceAccountName, ArcAttrs{}, ReferenceArcType)
+		vx.setArcToGK(core.ServiceAccountGK, o.Spec.ServiceAccountName, ArcAttrs{}, ReferenceArcType)
 	}
 
 	return nil

@@ -1,6 +1,7 @@
 package watch_graph //nolint:staticcheck
 
 import (
+	gatewayapis "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis"
 	gatewayapiv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/sigs.k8s.io/gateway-api/apis/v1"
 	"k8s.io/utils/ptr"
 )
@@ -29,7 +30,7 @@ func (vx *wgObject2vertex) collectGatewaySecretRefV1Arcs(r *gatewayapiv1.SecretO
 
 func (vx *wgObject2vertex) collectGatewayParentRefV1Arcs(r *gatewayapiv1.ParentReference, arcType ArcType) {
 	vx.setArcTo(
-		string(ptr.Deref(r.Group, gatewayapiv1.GroupName)),
+		string(ptr.Deref(r.Group, gatewayapis.GroupName)),
 		string(ptr.Deref(r.Kind, "")),
 		string(r.Name),
 		string(ptr.Deref(r.Namespace, "")),

@@ -6,8 +6,9 @@ import (
 	"strings"
 
 	fluxmetav1 "github.com/fluxcd/pkg/apis/meta"
+	kustomizeapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api"
 	kustomizev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1"
-	sourcev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api/v1"
+	sourceapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
@@ -19,9 +20,8 @@ func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(o
 	}
 
 	collectEach(o.Spec.DependsOn, ReferenceArcType, func(t *fluxmetav1.NamespacedObjectReference, arcType ArcType) {
-		vx.setArcTo(
-			fluxcdKustomizeControllerKustomizationV1GVK.Group,
-			fluxcdKustomizeControllerKustomizationV1GVK.Kind,
+		vx.setArcToGKNs(
+			kustomizeapi.KustomizationGK,
 			t.Name,
 			t.Namespace,
 			ArcAttrs{},
@@ -79,7 +79,7 @@ func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(o
 		})
 	}
 
-	group := sourcev1.GroupVersion.Group
+	group := sourceapi.GroupName
 	if v := o.Spec.SourceRef.APIVersion; v != "" {
 		gv, err := schema.ParseGroupVersion(v)
 		if err != nil {

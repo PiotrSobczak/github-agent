@@ -4,5 +4,5 @@ go_library(
     name = "kustomize",
     srcs = ["kustomize.no_junk.go"],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize",
-    visibility = ["//:__subpackages__"],
+    visibility = ["//internal/module/kubernetes_api/agent/watch_graph:__subpackages__"],
 )
