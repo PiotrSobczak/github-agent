@@ -70,7 +70,7 @@ additional config for kas.
 | project_id | [int64](#int64) |  | Id of the configuration project. |
 | ci_access | [CiAccessCF](#gitlab-agent-agentcfg-CiAccessCF) |  |  |
 | container_scanning | [ContainerScanningCF](#gitlab-agent-agentcfg-ContainerScanningCF) |  |  |
-| project_path | [string](#string) |  | Path of the configuration project |
+| project_path | [string](#string) |  | Path of the configuration project. |
 | remote_development | [RemoteDevelopmentCF](#gitlab-agent-agentcfg-RemoteDevelopmentCF) |  |  |
 | flux | [FluxCF](#gitlab-agent-agentcfg-FluxCF) |  |  |
 | gitlab_external_url | [string](#string) |  |  |
@@ -248,8 +248,8 @@ ConfigurationFile represents user-facing configuration file.
 | trivy_k8s_wrapper_image | [TrivyK8sWrapperImage](#gitlab-agent-agentcfg-TrivyK8sWrapperImage) |  |  |
 | persist_ocs_status | [bool](#bool) | optional |  |
 | scanner_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
-| report_max_size | [uint64](#uint64) |  | The maximum size of the generated Trivy Report, in bytes |
-| delete_report_artifact | [bool](#bool) | optional | Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan. Defaults to true |
+| report_max_size | [uint64](#uint64) |  | The maximum size of the generated Trivy Report, in bytes. |
+| delete_report_artifact | [bool](#bool) | optional | Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan. Defaults to true. |
 
 
 
@@ -309,7 +309,7 @@ ConfigurationFile represents user-facing configuration file.
 <a name="gitlab-agent-agentcfg-GitLabWorkspacesProxy"></a>
 
 ### GitLabWorkspacesProxy
-GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for the remote development module
+GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for the remote development module.
 
 
 | Field | Type | Label | Description |
@@ -364,7 +364,7 @@ GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for t
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | logging | [LoggingCF](#gitlab-agent-agentcfg-LoggingCF) |  |  |
-| google_profiler | [GoogleProfilerCF](#gitlab-agent-agentcfg-GoogleProfilerCF) |  |  |
+| google_profiler | [GoogleProfilerCF](#gitlab-agent-agentcfg-GoogleProfilerCF) |  | Configuration for the Google Cloud Profiler. See https://pkg.go.dev/cloud.google.com/go/profiler. |
 
 
 
@@ -605,7 +605,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 | ----- | ---- | ----- | ----------- |
 | namespaces | [string](#string) | repeated |  |
 | filters | [ContainerScanningFilter](#gitlab-agent-agentcfg-ContainerScanningFilter) | repeated |  |
-| resource_types | [string](#string) | repeated | The Kubernetes Resource Types to inspect to identify Container Images to scan. Allowed Values: Pod, ReplicaSet, ReplicationController, StatefulSet, DaemonSet, CronJob, Job, Deployment |
+| resource_types | [string](#string) | repeated | The Kubernetes Resource Types to inspect to identify Container Images to scan. Allowed Values: Pod, ReplicaSet, ReplicationController, StatefulSet, DaemonSet, CronJob, Job, Deployment. |
 
 
 
@@ -615,7 +615,7 @@ https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc
 <a name="gitlab-agent-agentcfg-WorkspaceImagePullSecret"></a>
 
 ### WorkspaceImagePullSecret
-WorkspaceImagePullSecret represents an image pull secret and the namespace it is located
+WorkspaceImagePullSecret represents an image pull secret and the namespace it is located.
 
 
 | Field | Type | Label | Description |
@@ -631,7 +631,7 @@ WorkspaceImagePullSecret represents an image pull secret and the namespace it is
 <a name="gitlab-agent-agentcfg-WorkspaceNetworkPolicy"></a>
 
 ### WorkspaceNetworkPolicy
-WorkspaceNetworkPolicy represents the firewall configuration for the remote development workspaces
+WorkspaceNetworkPolicy represents the firewall configuration for the remote development workspaces.
 
 
 | Field | Type | Label | Description |
@@ -647,7 +647,7 @@ WorkspaceNetworkPolicy represents the firewall configuration for the remote deve
 <a name="gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress"></a>
 
 ### WorkspaceNetworkPolicyEgress
-WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces
+WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces.
 
 
 | Field | Type | Label | Description |

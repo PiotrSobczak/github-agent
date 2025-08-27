@@ -155,7 +155,7 @@ func newAgentServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFil
 	inMemSrv := grpc.NewServer(append(sharedOpts, perServerOpts(inMemAuxCtx, inMemFactory)...)...)
 
 	listenSrvOpts := sharedOpts
-	if !listenCfg.Websocket && tlsConfig != nil {
+	if !*listenCfg.Websocket && tlsConfig != nil {
 		// If we are listening for WebSocket connections, gRPC server doesn't need TLS as it's handled by the
 		// HTTP/WebSocket server. Otherwise, we handle it here (if configured).
 		listenSrvOpts = append(listenSrvOpts, grpc.Creds(credentials.NewTLS(tlsConfig)))
@@ -216,7 +216,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 			var lis net.Listener
 			var err error
 			maxConnAge := s.listenCfg.MaxConnectionAge.AsDuration()
-			if s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
+			if *s.listenCfg.Websocket { // Explicitly handle TLS for a WebSocket server
 				if s.tlsConfig != nil {
 					s.tlsConfig.NextProtos = []string{httpz.TLSNextProtoH2, httpz.TLSNextProtoH1} // h2 for gRPC, http/1.1 for WebSocket
 					lis, err = nettool.TLSListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address, s.tlsConfig)
@@ -256,7 +256,7 @@ func (s *agentServer) Start(stage stager.Stage) {
 			s.log.Info("Agentk API endpoint is up",
 				logz.NetNetworkFromAddr(addr),
 				logz.NetAddressFromAddr(addr),
-				logz.IsWebSocket(s.listenCfg.Websocket),
+				logz.IsWebSocket(*s.listenCfg.Websocket),
 			)
 
 			s.ready()

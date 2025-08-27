@@ -29,9 +29,7 @@
           "type": "string"
         },
         "network": {
-          "default": "",
           "enum": [
-            "",
             "tcp",
             "unix"
           ],

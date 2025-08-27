@@ -80,7 +80,7 @@ type ListenAgentCF struct {
 	state                        protoimpl.MessageState `protogen:"open.v1"`
 	Network                      *string                `protobuf:"bytes,1,opt,name=network,proto3,oneof" json:"network,omitempty"`
 	Address                      string                 `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
-	Websocket                    bool                   `protobuf:"varint,3,opt,name=websocket,proto3" json:"websocket,omitempty"`
+	Websocket                    *bool                  `protobuf:"varint,3,opt,name=websocket,proto3,oneof" json:"websocket,omitempty"`
 	CertificateFile              string                 `protobuf:"bytes,4,opt,name=certificate_file,proto3" json:"certificate_file,omitempty"`
 	KeyFile                      string                 `protobuf:"bytes,5,opt,name=key_file,proto3" json:"key_file,omitempty"`
 	ConnectionsPerTokenPerMinute uint32                 `protobuf:"varint,6,opt,name=connections_per_token_per_minute,proto3" json:"connections_per_token_per_minute,omitempty"`
@@ -135,8 +135,8 @@ func (x *ListenAgentCF) GetAddress() string {
 }
 
 func (x *ListenAgentCF) GetWebsocket() bool {
-	if x != nil {
-		return x.Websocket
+	if x != nil && x.Websocket != nil {
+		return *x.Websocket
 	}
 	return false
 }
@@ -1383,7 +1383,7 @@ type RedisCF struct {
 	KeyPrefix         string                `protobuf:"bytes,9,opt,name=key_prefix,proto3" json:"key_prefix,omitempty"`
 	Username          string                `protobuf:"bytes,10,opt,name=username,proto3" json:"username,omitempty"`
 	PasswordFile      string                `protobuf:"bytes,11,opt,name=password_file,proto3" json:"password_file,omitempty"`
-	Network           string                `protobuf:"bytes,12,opt,name=network,proto3" json:"network,omitempty"`
+	Network           *string               `protobuf:"bytes,12,opt,name=network,proto3,oneof" json:"network,omitempty"`
 	Tls               *RedisTLSCF           `protobuf:"bytes,13,opt,name=tls,proto3" json:"tls,omitempty"`
 	DatabaseIndex     int32                 `protobuf:"varint,14,opt,name=database_index,proto3" json:"database_index,omitempty"`
 	Password          string                `protobuf:"bytes,15,opt,name=password,proto3" json:"password,omitempty"`
@@ -1504,8 +1504,8 @@ func (x *RedisCF) GetPasswordFile() string {
 }
 
 func (x *RedisCF) GetNetwork() string {
-	if x != nil {
-		return x.Network
+	if x != nil && x.Network != nil {
+		return *x.Network
 	}
 	return ""
 }
@@ -2493,7 +2493,7 @@ func (x *WorkspacesListenCF) GetShutdownGracePeriod() *durationpb.Duration {
 type WorkspacesCF struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Listen        *WorkspacesListenCF    `protobuf:"bytes,1,opt,name=listen,proto3" json:"listen,omitempty"`
-	Enabled       bool                   `protobuf:"varint,2,opt,name=Enabled,json=enabled,proto3" json:"Enabled,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2662,18 +2662,20 @@ var File_pkg_kascfg_kascfg_proto protoreflect.FileDescriptor
 
 const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\n" +
-	"\x17pkg/kascfg/kascfg.proto\x12\x13gitlab.agent.kascfg\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bbuf/validate/validate.proto\"\xd0\x03\n" +
+	"\x17pkg/kascfg/kascfg.proto\x12\x13gitlab.agent.kascfg\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bbuf/validate/validate.proto\"\xe3\x03\n" +
 	"\rListenAgentCF\x12;\n" +
 	"\anetwork\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17R\x03tcpR\x04tcp4R\x04tcp6R\x04unixH\x00R\anetwork\x88\x01\x01\x12\x18\n" +
-	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x1c\n" +
-	"\twebsocket\x18\x03 \x01(\bR\twebsocket\x12*\n" +
+	"\aaddress\x18\x02 \x01(\tR\aaddress\x12!\n" +
+	"\twebsocket\x18\x03 \x01(\bH\x01R\twebsocket\x88\x01\x01\x12*\n" +
 	"\x10certificate_file\x18\x04 \x01(\tR\x10certificate_file\x12\x1a\n" +
 	"\bkey_file\x18\x05 \x01(\tR\bkey_file\x12J\n" +
 	" connections_per_token_per_minute\x18\x06 \x01(\rR connections_per_token_per_minute\x12S\n" +
 	"\x12max_connection_age\x18\a \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x12max_connection_age\x12U\n" +
 	"\x13listen_grace_period\x18\b \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x13listen_grace_periodB\n" +
 	"\n" +
-	"\b_network\"*\n" +
+	"\b_networkB\f\n" +
+	"\n" +
+	"_websocket\"*\n" +
 	"\fPrometheusCF\x12\x1a\n" +
 	"\burl_path\x18\x01 \x01(\tR\burl_path\"\x80\x02\n" +
 	"\x15ObservabilityListenCF\x12;\n" +
@@ -2781,7 +2783,7 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\vbucket_size\x18\x02 \x01(\rR\vbucket_size\"\xd8\x01\n" +
 	"\bGitalyCF\x12a\n" +
 	"\x15global_api_rate_limit\x18\x01 \x01(\v2+.gitlab.agent.kascfg.TokenBucketRateLimitCFR\x15global_api_rate_limit\x12i\n" +
-	"\x19per_server_api_rate_limit\x18\x02 \x01(\v2+.gitlab.agent.kascfg.TokenBucketRateLimitCFR\x19per_server_api_rate_limit\"\xa6\x06\n" +
+	"\x19per_server_api_rate_limit\x18\x02 \x01(\v2+.gitlab.agent.kascfg.TokenBucketRateLimitCFR\x19per_server_api_rate_limit\"\xb5\x06\n" +
 	"\aRedisCF\x12<\n" +
 	"\x06server\x18\x01 \x01(\v2\".gitlab.agent.kascfg.RedisServerCFH\x00R\x06server\x12B\n" +
 	"\bsentinel\x18\x02 \x01(\v2$.gitlab.agent.kascfg.RedisSentinelCFH\x00R\bsentinel\x12\x1c\n" +
@@ -2795,13 +2797,15 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"key_prefix\x12\x1a\n" +
 	"\busername\x18\n" +
 	" \x01(\tR\busername\x12$\n" +
-	"\rpassword_file\x18\v \x01(\tR\rpassword_file\x12,\n" +
-	"\anetwork\x18\f \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03tcpR\x04unixR\anetwork\x121\n" +
+	"\rpassword_file\x18\v \x01(\tR\rpassword_file\x12/\n" +
+	"\anetwork\x18\f \x01(\tB\x10\xbaH\rr\vR\x03tcpR\x04unixH\x01R\anetwork\x88\x01\x01\x121\n" +
 	"\x03tls\x18\r \x01(\v2\x1f.gitlab.agent.kascfg.RedisTLSCFR\x03tls\x12/\n" +
 	"\x0edatabase_index\x18\x0e \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x0edatabase_index\x12\x1a\n" +
 	"\bpassword\x18\x0f \x01(\tR\bpassword\x12.\n" +
 	"\x12pipeline_multiplex\x18\x10 \x01(\rR\x12pipeline_multiplexB\x15\n" +
-	"\fredis_config\x12\x05\xbaH\x02\b\x01\"\xa0\x01\n" +
+	"\fredis_config\x12\x05\xbaH\x02\b\x01B\n" +
+	"\n" +
+	"\b_network\"\xa0\x01\n" +
 	"\n" +
 	"RedisTLSCF\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12*\n" +
@@ -2889,7 +2893,7 @@ const file_pkg_kascfg_kascfg_proto_rawDesc = "" +
 	"\b_network\"q\n" +
 	"\fWorkspacesCF\x12G\n" +
 	"\x06listen\x18\x01 \x01(\v2'.gitlab.agent.kascfg.WorkspacesListenCFB\x06\xbaH\x03\xc8\x01\x01R\x06listen\x12\x18\n" +
-	"\aEnabled\x18\x02 \x01(\bR\aenabled\"\xff\x04\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"\xff\x04\n" +
 	"\x11ConfigurationFile\x12=\n" +
 	"\x06gitlab\x18\x01 \x01(\v2\x1d.gitlab.agent.kascfg.GitLabCFB\x06\xbaH\x03\xc8\x01\x01R\x06gitlab\x122\n" +
 	"\x05agent\x18\x02 \x01(\v2\x1c.gitlab.agent.kascfg.AgentCFR\x05agent\x12J\n" +

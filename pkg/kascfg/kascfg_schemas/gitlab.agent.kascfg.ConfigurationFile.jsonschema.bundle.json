@@ -392,7 +392,6 @@
           "type": "string"
         },
         "websocket": {
-          "default": false,
           "type": "boolean"
         }
       },
@@ -721,9 +720,7 @@
           "type": "string"
         },
         "network": {
-          "default": "",
           "enum": [
-            "",
             "tcp",
             "unix"
           ],
@@ -1007,12 +1004,6 @@
     "gitlab.agent.kascfg.WorkspacesCF.jsonschema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
-      "patternProperties": {
-        "^(Enabled)$": {
-          "default": false,
-          "type": "boolean"
-        }
-      },
       "properties": {
         "enabled": {
           "default": false,

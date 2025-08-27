@@ -28,6 +28,7 @@ agent:
     listen_grace_period: 5s
     max_connection_age: 7200s
     network: tcp
+    websocket: false
   receptive_agent:
     poll_period: 60s
   redis_conn_info_gc: 600s
