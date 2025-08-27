@@ -3,6 +3,7 @@ package watch_graph //nolint:staticcheck
 import (
 	"fmt"
 
+	sourceapi "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api"
 	sourcev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -15,7 +16,7 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmChartV1Arcs(obj *uns
 	}
 
 	func() {
-		group := sourcev1.GroupVersion.Group
+		group := sourceapi.GroupName
 		if v := o.Spec.SourceRef.APIVersion; v != "" {
 			gv, err := schema.ParseGroupVersion(v)
 			if err != nil {

@@ -13,6 +13,5 @@ go_library(
         "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/pkg/apis/kustomize",
         "@com_github_fluxcd_pkg_apis_meta//:meta",
         "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
-        "@io_k8s_apimachinery//pkg/runtime/schema",
     ],
 )
