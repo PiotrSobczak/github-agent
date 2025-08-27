@@ -27,7 +27,9 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/testlogger"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 
@@ -316,18 +318,18 @@ func TestTunnelServer_Timeout(t *testing.T) {
 
 	client := rpc.NewWorkspacesClient(conn)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 
 	// Create the bidirectional stream
 	stream, err := client.TunnelHTTP(ctx)
 	require.NoError(t, err)
 
-	// The below endpoint will respond after 5 seconds and the context will get canceled before that
-	sendToStream(t, stream, http.MethodGet, "/delay/5", url.Values{}, http.Header{}, "", httpPort)
+	// The below endpoint will respond after 1 second and the context will get canceled before that
+	sendToStream(t, stream, http.MethodGet, "/delay/1", url.Values{}, http.Header{}, "", httpPort)
 	_, _, err = receiveFromStream(stream)
 	require.Error(t, err)
-	assert.ErrorContains(t, err, "context deadline exceeded")
+	assert.Equal(t, codes.DeadlineExceeded, status.Code(err))
 }
 
 // TestTunnelServer_ConnectionRefused tests the tunnel server with a real gRPC server
@@ -355,7 +357,7 @@ func TestTunnelServer_ConnectionRefused(t *testing.T) {
 	// to the request. This approach is better than using a fixed port number which might have listeners and
 	// would result in flakiness.
 	httpServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		t.Errorf("This should never be called")
+		t.Error("This should never be called")
 	}))
 	httpURL, err := url.Parse(httpServer.URL)
 	require.NoError(t, err)
@@ -366,7 +368,7 @@ func TestTunnelServer_ConnectionRefused(t *testing.T) {
 	sendToStream(t, stream, http.MethodGet, "/get", url.Values{}, http.Header{}, "", httpPort)
 	_, _, err = receiveFromStream(stream)
 	require.Error(t, err)
-	assert.ErrorContains(t, err, "connect: connection refused")
+	assert.Equal(t, codes.Unavailable, status.Code(err))
 }
 
 // sendToStream sends a request to the stream
