@@ -46,7 +46,6 @@
           "type": "string"
         },
         "websocket": {
-          "default": false,
           "type": "boolean"
         }
       },

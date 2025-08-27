@@ -32,6 +32,7 @@ const (
 
 	defaultAgentListenNetwork                      = "tcp"
 	defaultAgentListenAddress                      = "127.0.0.1:8150"
+	defaultAgentListenWebSocket                    = false
 	defaultAgentListenConnectionsPerTokenPerMinute = 40000
 	defaultAgentListenMaxConnectionAge             = 2 * time.Hour
 
@@ -121,6 +122,7 @@ func defaultAgent(a *kascfg.AgentCF) {
 	prototool.NotNil(&a.Listen)
 	prototool.DefaultValPtr(&a.Listen.Network, defaultAgentListenNetwork)
 	prototool.DefaultVal(&a.Listen.Address, defaultAgentListenAddress)
+	prototool.DefaultValPtr(&a.Listen.Websocket, defaultAgentListenWebSocket)
 	prototool.DefaultVal(&a.Listen.ConnectionsPerTokenPerMinute, defaultAgentListenConnectionsPerTokenPerMinute)
 	prototool.Duration(&a.Listen.MaxConnectionAge, defaultAgentListenMaxConnectionAge)
 	prototool.Duration(&a.Listen.ListenGracePeriod, defaultListenGracePeriod)
@@ -146,5 +148,5 @@ func defaultRedis(r *kascfg.RedisCF) {
 	prototool.Duration(&r.DialTimeout, defaultRedisDialTimeout)
 	prototool.Duration(&r.WriteTimeout, defaultRedisWriteTimeout)
 	prototool.DefaultVal(&r.KeyPrefix, defaultRedisKeyPrefix)
-	prototool.DefaultVal(&r.Network, defaultRedisNetwork)
+	prototool.DefaultValPtr(&r.Network, defaultRedisNetwork)
 }

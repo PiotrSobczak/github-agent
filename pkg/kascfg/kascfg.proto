@@ -18,9 +18,10 @@ message ListenAgentCF {
   // Address to listen on.
   string address = 2 [json_name = "address"];
   // Enable "gRPC through WebSocket" listening mode.
-  // Rather than expecting gRPC directly, expect a WebSocket
-  // connection, from which a gRPC stream is then unpacked.
-  bool websocket = 3 [json_name = "websocket"];
+  // With this option "off" only gRPC connections are supported.
+  // With this option "on" both gRPC and WebSocket connections are supported.
+  // WebSocket stream is expected to contain/encapsulate gRPC traffic.
+  optional bool websocket = 3 [json_name = "websocket"];
   // X.509 certificate for TLS in PEM format.
   // TLS is enabled iff both certificate_file and key_file are provided.
   string certificate_file = 4 [json_name = "certificate_file"];
@@ -66,13 +67,18 @@ message TracingCF {
   // API token to set for authentication.
   optional string otlp_token_secret_file = 3 [json_name = "otlp_token_secret_file", (buf.validate.field).string.min_bytes = 1];
 
-  // Custom CA certificate to use in order to verify the connection to OTLP collector
+  // Custom CA certificate to use in order to verify the connection to OTLP collector.
   optional string otlp_ca_certificate_file = 4 [json_name = "otlp_ca_certificate_file", (buf.validate.field).string.min_bytes = 1];
 
+  // Enable tracing for HTTP servers.
   bool http_server_enabled = 6 [json_name = "http_server_enabled"];
+  // Enable tracing for HTTP clients.
   bool http_client_enabled = 7 [json_name = "http_client_enabled"];
+  // Enable tracing for gRPC servers.
   bool grpc_server_enabled = 8 [json_name = "grpc_server_enabled"];
+  // Enable tracing for gRPC clients.
   bool grpc_client_enabled = 9 [json_name = "grpc_client_enabled"];
+  // Enable tracing for Redis client.
   bool redis_enabled = 10 [json_name = "redis_enabled"];
 }
 
@@ -89,10 +95,11 @@ message LoggingCF {
 }
 
 message GitLabCF {
-  // Address for calling GitLab APIs
+  // Address for calling GitLab APIs.
   string address = 1 [json_name = "address", (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.uri = true];
-  // External URL of GitLab in the format of `<scheme>://<domain>:<port>`. It is used to enable CORS (via Access-Control-Allow-Origin) for the Kubernetes API proxy.
-  // This value can be omitted if KAS is hosted on the same domain than GitLab (frontend access)
+  // External URL of GitLab in the format of `<scheme>://<domain>:<port>`.
+  // It is used to enable CORS (via Access-Control-Allow-Origin) for the Kubernetes API proxy.
+  // This value can be omitted if KAS is hosted on the same domain as GitLab (frontend access).
   optional string external_url = 5 [json_name = "external_url", (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.uri = true];
   // Secret to generate JWT tokens to authenticate with GitLab.
   string authentication_secret_file = 2 [json_name = "authentication_secret_file", (buf.validate.field).string.min_bytes = 1];
@@ -104,15 +111,16 @@ message GitLabCF {
 }
 
 message RemoteDevelopmentCF {
-  // How often to poll RemoteDevelopment server module for changes.
+  // How often to poll Remote Development server for changes.
   google.protobuf.Duration poll_period = 1 [json_name = "poll_period", (buf.validate.field).duration = {gt: {}}];
 }
 
 message SentryCF {
-  // Sentry DSN https://docs.sentry.io/platforms/go/#configure
+  // Sentry DSN.
+  // See https://docs.sentry.io/platforms/go/#configure
   string dsn = 1 [json_name = "dsn"];
-  // Sentry environment
-  // https://docs.sentry.io/product/sentry-basics/environments/
+  // Sentry environment.
+  // See https://docs.sentry.io/product/sentry-basics/environments/
   string environment = 2 [json_name = "environment"];
 }
 
@@ -139,11 +147,11 @@ message KubernetesApiCF {
   // URL path prefix to remove from the incoming request URL.
   // Should be `/` if no prefix trimming is needed.
   string url_path_prefix = 2 [json_name = "url_path_prefix"];
-  // TTL for successful allowed agent lookups.
+  // How long to cache successful allowed agent lookups.
   // /api/v4/job/allowed_agents
   // Set to zero to disable.
   google.protobuf.Duration allowed_agent_cache_ttl = 3 [json_name = "allowed_agent_cache_ttl", (buf.validate.field).duration = {gte: {}}];
-  // TTL for failed allowed agent lookups.
+  // How long to cache failed allowed agent lookups.
   // /api/v4/job/allowed_agents
   google.protobuf.Duration allowed_agent_cache_error_ttl = 4 [json_name = "allowed_agent_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
   // Path to file containing the secret to sign and verify WebSocket tokens.
@@ -165,14 +173,14 @@ message AgentCF {
   ListenAgentCF listen = 1 [json_name = "listen"];
   // Configuration for agent's configuration repository.
   AgentConfigurationCF configuration = 2 [json_name = "configuration"];
-  // TTL for successful agent info lookups.
+  // How long to cache successful agent info lookups.
   // /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum.
   // Set to zero to disable.
   google.protobuf.Duration info_cache_ttl = 4 [json_name = "info_cache_ttl", (buf.validate.field).duration = {gte: {}}];
-  // TTL for failed agent info lookups.
+  // How long to cache failed agent info lookups.
   // /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum.
   google.protobuf.Duration info_cache_error_ttl = 5 [json_name = "info_cache_error_ttl", (buf.validate.field).duration = {gt: {}}];
-  // TTL for information about connected agents, stored in Redis.
+  // How long to store information about connected agents in Redis.
   google.protobuf.Duration redis_conn_info_ttl = 7 [json_name = "redis_conn_info_ttl"];
   // Refresh period for information about connected agents, stored in Redis.
   google.protobuf.Duration redis_conn_info_refresh = 8 [json_name = "redis_conn_info_refresh"];
@@ -181,9 +189,10 @@ message AgentCF {
   google.protobuf.Duration redis_conn_info_gc = 9 [json_name = "redis_conn_info_gc"];
   // Configuration for exposing Kubernetes API.
   KubernetesApiCF kubernetes_api = 10 [json_name = "kubernetes_api"];
-  // Configuration for RemoteDevelopment.
+  // Configuration for Remote Development.
   RemoteDevelopmentCF remote_development = 11 [json_name = "remote_development"];
   // Configuration for the kas->agentk tunnel feature.
+  // See https://docs.gitlab.com/user/clusters/agent/#receptive-agents.
   ReceptiveAgentCF receptive_agent = 12 [json_name = "receptive_agent"];
 }
 
@@ -290,7 +299,7 @@ message RedisCF {
   string password_file = 11 [json_name = "password_file"];
   // The network type, either tcp or unix.
   // Default is tcp.
-  string network = 12 [json_name = "network", (buf.validate.field).string = {in: "", in: "tcp", in: "unix"}];
+  optional string network = 12 [json_name = "network", (buf.validate.field).string = {in: "tcp", in: "unix"}];
 
   RedisTLSCF tls = 13 [json_name = "tls"];
   // The logical zero-based numeric database index.
@@ -307,15 +316,16 @@ message RedisCF {
 }
 
 message RedisTLSCF {
-  // If true, uses TLS for the redis connection (only available if network is "tcp")
+  // If true, uses TLS for the redis connection. Only available if network is "tcp".
   bool enabled = 1 [json_name = "enabled"];
-  // For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither
-  // Optional custom X.509 certificate file for TLS in PEM format
+  // For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither.
+  // Optional X.509 client certificate file for TLS in PEM format.
   string certificate_file = 2 [json_name = "certificate_file"];
-  // Optional custom X.509 key file for TLS in PEM format
+  // For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither.
+  // Optional X.509 client key file for TLS in PEM format.
   string key_file = 3 [json_name = "key_file"];
-  // Optional custom X.509 root CA file in PEM format, used to validate
-  // the Redis server's certificate (e.g. if the server has a self-signed certificate)
+  // Optional X.509 CA certificate file in PEM format, used to validate
+  // the Redis server's certificate.
   string ca_certificate_file = 4 [json_name = "ca_certificate_file"];
 }
 
@@ -480,7 +490,7 @@ message WorkspacesListenCF {
 message WorkspacesCF {
   // Listen configuration for the Workspaces endpoint.
   WorkspacesListenCF listen = 1 [json_name = "listen", (buf.validate.field).required = true];
-  bool Enabled = 2 [json_name = "enabled"];
+  bool enabled = 2 [json_name = "enabled"];
 }
 
 // ConfigurationFile represents kas configuration file.
@@ -495,14 +505,17 @@ message ConfigurationFile {
   ObservabilityCF observability = 3 [json_name = "observability"];
   // Configuration related to interaction with Gitaly.
   GitalyCF gitaly = 4 [json_name = "gitaly"];
-  // Redis configurations available to kas.
+  // Configuration related to interaction with Redis.
   RedisCF redis = 5 [json_name = "redis", (buf.validate.field).required = true];
-  // Public API.
+  // API endpoint for the GitLab main application.
   ApiCF api = 6 [json_name = "api", (buf.validate.field).required = true];
   // Private API for kas->kas communication.
+  // See https://docs.gitlab.com/administration/clusters/kas/#turn-on-kas-on-multiple-nodes for details on how
+  // to configure it for multiple kas replicas.
   PrivateApiCF private_api = 7 [json_name = "private_api", (buf.validate.field).required = true];
+  // Allows to customize configuration processing.
   ConfigCF config = 8 [json_name = "config"];
-  // Configuration related to GitLab AutoFlow
+  // Configuration related to GitLab AutoFlow.
   AutoFlowCF autoflow = 9 [json_name = "autoflow"]; // not required YET
   // Configuration related to Workspaces.
   WorkspacesCF workspaces = 10 [json_name = "workspaces"];

@@ -64,14 +64,14 @@
 | ----- | ---- | ----- | ----------- |
 | listen | [ListenAgentCF](#gitlab-agent-kascfg-ListenAgentCF) |  | RPC listener configuration for agentk connections. |
 | configuration | [AgentConfigurationCF](#gitlab-agent-kascfg-AgentConfigurationCF) |  | Configuration for agent&#39;s configuration repository. |
-| info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful agent info lookups. /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum. Set to zero to disable. |
-| info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed agent info lookups. /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum. |
-| redis_conn_info_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for information about connected agents, stored in Redis. |
+| info_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to cache successful agent info lookups. /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum. Set to zero to disable. |
+| info_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to cache failed agent info lookups. /api/v4/internal/agents/AGENT_TYPE/agent_info - where AGENT_TYPE is an enum. |
+| redis_conn_info_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to store information about connected agents in Redis. |
 | redis_conn_info_refresh | [google.protobuf.Duration](#google-protobuf-Duration) |  | Refresh period for information about connected agents, stored in Redis. |
 | redis_conn_info_gc | [google.protobuf.Duration](#google-protobuf-Duration) |  | Garbage collection period for information about connected agents, stored in Redis. If gitlab-kas crashes, another gitlab-kas instance will clean up stale data. This is how often this cleanup runs. |
 | kubernetes_api | [KubernetesApiCF](#gitlab-agent-kascfg-KubernetesApiCF) |  | Configuration for exposing Kubernetes API. |
-| remote_development | [RemoteDevelopmentCF](#gitlab-agent-kascfg-RemoteDevelopmentCF) |  | Configuration for RemoteDevelopment. |
-| receptive_agent | [ReceptiveAgentCF](#gitlab-agent-kascfg-ReceptiveAgentCF) |  | Configuration for the kas-&gt;agentk tunnel feature. |
+| remote_development | [RemoteDevelopmentCF](#gitlab-agent-kascfg-RemoteDevelopmentCF) |  | Configuration for Remote Development. |
+| receptive_agent | [ReceptiveAgentCF](#gitlab-agent-kascfg-ReceptiveAgentCF) |  | Configuration for the kas-&gt;agentk tunnel feature. See https://docs.gitlab.com/user/clusters/agent/#receptive-agents. |
 
 
 
@@ -173,11 +173,11 @@ ConfigurationFile represents kas configuration file.
 | agent | [AgentCF](#gitlab-agent-kascfg-AgentCF) |  | Configuration related to the agent. Generally all configuration for user-facing features should be here. |
 | observability | [ObservabilityCF](#gitlab-agent-kascfg-ObservabilityCF) |  | Configuration related to all things observability: metrics, tracing, monitoring, logging, usage metrics, profiling. |
 | gitaly | [GitalyCF](#gitlab-agent-kascfg-GitalyCF) |  | Configuration related to interaction with Gitaly. |
-| redis | [RedisCF](#gitlab-agent-kascfg-RedisCF) |  | Redis configurations available to kas. |
-| api | [ApiCF](#gitlab-agent-kascfg-ApiCF) |  | Public API. |
-| private_api | [PrivateApiCF](#gitlab-agent-kascfg-PrivateApiCF) |  | Private API for kas-&gt;kas communication. |
-| config | [ConfigCF](#gitlab-agent-kascfg-ConfigCF) |  |  |
-| autoflow | [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF) |  | Configuration related to GitLab AutoFlow
+| redis | [RedisCF](#gitlab-agent-kascfg-RedisCF) |  | Configuration related to interaction with Redis. |
+| api | [ApiCF](#gitlab-agent-kascfg-ApiCF) |  | API endpoint for the GitLab main application. |
+| private_api | [PrivateApiCF](#gitlab-agent-kascfg-PrivateApiCF) |  | Private API for kas-&gt;kas communication. See https://docs.gitlab.com/administration/clusters/kas/#turn-on-kas-on-multiple-nodes for details on how to configure it for multiple kas replicas. |
+| config | [ConfigCF](#gitlab-agent-kascfg-ConfigCF) |  | Allows to customize configuration processing. |
+| autoflow | [AutoFlowCF](#gitlab-agent-kascfg-AutoFlowCF) |  | Configuration related to GitLab AutoFlow.
 
 not required YET |
 | workspaces | [WorkspacesCF](#gitlab-agent-kascfg-WorkspacesCF) |  | Configuration related to Workspaces. |
@@ -195,8 +195,8 @@ not required YET |
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| address | [string](#string) |  | Address for calling GitLab APIs |
-| external_url | [string](#string) | optional | External URL of GitLab in the format of `&lt;scheme&gt;://&lt;domain&gt;:&lt;port&gt;`. It is used to enable CORS (via Access-Control-Allow-Origin) for the Kubernetes API proxy. This value can be omitted if KAS is hosted on the same domain than GitLab (frontend access) |
+| address | [string](#string) |  | Address for calling GitLab APIs. |
+| external_url | [string](#string) | optional | External URL of GitLab in the format of `&lt;scheme&gt;://&lt;domain&gt;:&lt;port&gt;`. It is used to enable CORS (via Access-Control-Allow-Origin) for the Kubernetes API proxy. This value can be omitted if KAS is hosted on the same domain as GitLab (frontend access). |
 | authentication_secret_file | [string](#string) |  | Secret to generate JWT tokens to authenticate with GitLab. |
 | ca_certificate_file | [string](#string) |  | Optional X.509 CA certificate for TLS in PEM format. Should be set for self-signed certificates. |
 | api_rate_limit | [TokenBucketRateLimitCF](#gitlab-agent-kascfg-TokenBucketRateLimitCF) |  | Rate limiting configuration for talking to the GitLab API. |
@@ -269,8 +269,8 @@ not required YET |
 | ----- | ---- | ----- | ----------- |
 | listen | [ListenCF](#gitlab-agent-kascfg-ListenCF) |  | HTTP listener configuration for Kubernetes API connections. |
 | url_path_prefix | [string](#string) |  | URL path prefix to remove from the incoming request URL. Should be `/` if no prefix trimming is needed. |
-| allowed_agent_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for successful allowed agent lookups. /api/v4/job/allowed_agents Set to zero to disable. |
-| allowed_agent_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | TTL for failed allowed agent lookups. /api/v4/job/allowed_agents |
+| allowed_agent_cache_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to cache successful allowed agent lookups. /api/v4/job/allowed_agents Set to zero to disable. |
+| allowed_agent_cache_error_ttl | [google.protobuf.Duration](#google-protobuf-Duration) |  | How long to cache failed allowed agent lookups. /api/v4/job/allowed_agents |
 | websocket_token_secret_file | [string](#string) |  | Path to file containing the secret to sign and verify WebSocket tokens. |
 | extra_allowed_response_headers | [string](#string) | repeated |  |
 
@@ -289,7 +289,7 @@ not required YET |
 | ----- | ---- | ----- | ----------- |
 | network | [string](#string) | optional | Network type to listen on. Supported values: tcp, tcp4, tcp6, unix. |
 | address | [string](#string) |  | Address to listen on. |
-| websocket | [bool](#bool) |  | Enable &#34;gRPC through WebSocket&#34; listening mode. Rather than expecting gRPC directly, expect a WebSocket connection, from which a gRPC stream is then unpacked. |
+| websocket | [bool](#bool) | optional | Enable &#34;gRPC through WebSocket&#34; listening mode. With this option &#34;off&#34; only gRPC connections are supported. With this option &#34;on&#34; both gRPC and WebSocket connections are supported. WebSocket stream is expected to contain/encapsulate gRPC traffic. |
 | certificate_file | [string](#string) |  | X.509 certificate for TLS in PEM format. TLS is enabled iff both certificate_file and key_file are provided. |
 | key_file | [string](#string) |  | X.509 key file for TLS in PEM format. TLS is enabled iff both certificate_file and key_file are provided. |
 | connections_per_token_per_minute | [uint32](#uint32) |  | Maximum number of connections to allow per agent token per minute. |
@@ -515,7 +515,7 @@ not required YET |
 | key_prefix | [string](#string) |  | Key prefix for everything gitlab-kas stores in Redis. |
 | username | [string](#string) |  | Use the specified Username to authenticate the current connection with one of the connections defined in the ACL list when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
 | password_file | [string](#string) |  | Optional file with the password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
-| network | [string](#string) |  | The network type, either tcp or unix. Default is tcp. |
+| network | [string](#string) | optional | The network type, either tcp or unix. Default is tcp. |
 | tls | [RedisTLSCF](#gitlab-agent-kascfg-RedisTLSCF) |  |  |
 | database_index | [int32](#int32) |  | The logical zero-based numeric database index. |
 | password | [string](#string) |  | Optional password. Must match the password specified in the requirepass server configuration option (if connecting to a Redis 5.0 instance, or lower), or the User Password when connecting to a Redis 6.0 instance, or greater, that is using the Redis ACL system. |
@@ -567,10 +567,10 @@ not required YET |
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| enabled | [bool](#bool) |  | If true, uses TLS for the redis connection (only available if network is &#34;tcp&#34;) |
-| certificate_file | [string](#string) |  | For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither Optional custom X.509 certificate file for TLS in PEM format |
-| key_file | [string](#string) |  | Optional custom X.509 key file for TLS in PEM format |
-| ca_certificate_file | [string](#string) |  | Optional custom X.509 root CA file in PEM format, used to validate the Redis server&#39;s certificate (e.g. if the server has a self-signed certificate) |
+| enabled | [bool](#bool) |  | If true, uses TLS for the redis connection. Only available if network is &#34;tcp&#34;. |
+| certificate_file | [string](#string) |  | For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither. Optional X.509 client certificate file for TLS in PEM format. |
+| key_file | [string](#string) |  | For mutual TLS, specify both certificate_file and key_file; otherwise, specify neither. Optional X.509 client key file for TLS in PEM format. |
+| ca_certificate_file | [string](#string) |  | Optional X.509 CA certificate file in PEM format, used to validate the Redis server&#39;s certificate. |
 
 
 
@@ -585,7 +585,7 @@ not required YET |
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| poll_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How often to poll RemoteDevelopment server module for changes. |
+| poll_period | [google.protobuf.Duration](#google-protobuf-Duration) |  | How often to poll Remote Development server for changes. |
 
 
 
@@ -600,8 +600,8 @@ not required YET |
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| dsn | [string](#string) |  | Sentry DSN https://docs.sentry.io/platforms/go/#configure |
-| environment | [string](#string) |  | Sentry environment https://docs.sentry.io/product/sentry-basics/environments/ |
+| dsn | [string](#string) |  | Sentry DSN. See https://docs.sentry.io/platforms/go/#configure |
+| environment | [string](#string) |  | Sentry environment. See https://docs.sentry.io/product/sentry-basics/environments/ |
 
 
 
@@ -655,12 +655,12 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | ----- | ---- | ----- | ----------- |
 | otlp_endpoint | [string](#string) |  | URL to send traces to. Supported protocols are: http, https. Traces are protobuf encoded. Example: https://localhost:4317/traces/foo/bar |
 | otlp_token_secret_file | [string](#string) | optional | API token to set for authentication. |
-| otlp_ca_certificate_file | [string](#string) | optional | Custom CA certificate to use in order to verify the connection to OTLP collector |
-| http_server_enabled | [bool](#bool) |  |  |
-| http_client_enabled | [bool](#bool) |  |  |
-| grpc_server_enabled | [bool](#bool) |  |  |
-| grpc_client_enabled | [bool](#bool) |  |  |
-| redis_enabled | [bool](#bool) |  |  |
+| otlp_ca_certificate_file | [string](#string) | optional | Custom CA certificate to use in order to verify the connection to OTLP collector. |
+| http_server_enabled | [bool](#bool) |  | Enable tracing for HTTP servers. |
+| http_client_enabled | [bool](#bool) |  | Enable tracing for HTTP clients. |
+| grpc_server_enabled | [bool](#bool) |  | Enable tracing for gRPC servers. |
+| grpc_client_enabled | [bool](#bool) |  | Enable tracing for gRPC clients. |
+| redis_enabled | [bool](#bool) |  | Enable tracing for Redis client. |
 
 
 
@@ -692,7 +692,7 @@ See https://pkg.go.dev/golang.org/x/time/rate#Limiter.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | listen | [WorkspacesListenCF](#gitlab-agent-kascfg-WorkspacesListenCF) |  | Listen configuration for the Workspaces endpoint. |
-| Enabled | [bool](#bool) |  |  |
+| enabled | [bool](#bool) |  |  |
 
 
 
