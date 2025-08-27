@@ -14,6 +14,8 @@ import "google/protobuf/struct.proto";
 
 message ObservabilityCF {
   LoggingCF logging = 1 [json_name = "logging"];
+  // Configuration for the Google Cloud Profiler.
+  // See https://pkg.go.dev/cloud.google.com/go/profiler.
   GoogleProfilerCF google_profiler = 2 [json_name = "google_profiler"];
 }
 
@@ -162,10 +164,10 @@ message ContainerScanningCF {
   TrivyK8sWrapperImage trivy_k8s_wrapper_image = 4 [json_name = "trivy_k8s_wrapper_image"];
   optional bool persist_ocs_status = 5 [json_name = "persist_ocs_status"];
   google.protobuf.Duration scanner_timeout = 6 [json_name = "scanner_timeout"];
-  // The maximum size of the generated Trivy Report, in bytes
+  // The maximum size of the generated Trivy Report, in bytes.
   uint64 report_max_size = 7 [json_name = "report_max_size"];
   // Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan.
-  // Defaults to true
+  // Defaults to true.
   optional bool delete_report_artifact = 8 [json_name = "delete_report_artifact"];
 }
 
@@ -173,7 +175,7 @@ message VulnerabilityReport {
   repeated string namespaces = 1 [json_name = "namespaces"];
   repeated ContainerScanningFilter filters = 2 [json_name = "filters"];
   // The Kubernetes Resource Types to inspect to identify Container Images to scan.
-  // Allowed Values: Pod, ReplicaSet, ReplicationController, StatefulSet, DaemonSet, CronJob, Job, Deployment
+  // Allowed Values: Pod, ReplicaSet, ReplicationController, StatefulSet, DaemonSet, CronJob, Job, Deployment.
   repeated string resource_types = 3 [
     json_name = "resource_types",
     (buf.validate.field).repeated = {
@@ -242,31 +244,31 @@ message AgentConfiguration {
   int64 project_id = 5;
   CiAccessCF ci_access = 6;
   ContainerScanningCF container_scanning = 7;
-  // Path of the configuration project
+  // Path of the configuration project.
   string project_path = 8;
   RemoteDevelopmentCF remote_development = 9;
   FluxCF flux = 10;
   string gitlab_external_url = 11;
 }
 
-// GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for the remote development module
+// GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for the remote development module.
 message GitLabWorkspacesProxy {
   string namespace = 1 [json_name = "namespace"];
 }
 
-// WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces
+// WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces.
 message WorkspaceNetworkPolicyEgress {
   string allow = 1 [json_name = "allow"];
   repeated string except = 2 [json_name = "except"];
 }
 
-// WorkspaceNetworkPolicy represents the firewall configuration for the remote development workspaces
+// WorkspaceNetworkPolicy represents the firewall configuration for the remote development workspaces.
 message WorkspaceNetworkPolicy {
   optional bool enabled = 1 [json_name = "enabled"];
   repeated WorkspaceNetworkPolicyEgress egress = 2 [json_name = "egress"];
 }
 
-// WorkspaceImagePullSecret represents an image pull secret and the namespace it is located
+// WorkspaceImagePullSecret represents an image pull secret and the namespace it is located.
 message WorkspaceImagePullSecret {
   string name = 1 [json_name = "name"];
   string namespace = 2 [json_name = "namespace"];
