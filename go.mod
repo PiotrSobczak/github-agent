@@ -49,7 +49,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.37.0
 	go.starlark.net v0.0.0-20250826212936-2a4f36945129
 	go.temporal.io/api v1.52.0
-	go.temporal.io/sdk v1.35.0
+	go.temporal.io/sdk v1.36.0
 	go.temporal.io/sdk/contrib/opentelemetry v0.6.0
 	// Make sure to update build/mockgen.sh when updating
 	go.uber.org/mock v0.6.0
@@ -126,7 +126,6 @@ require (
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/grafana/regexp v0.0.0-20240518133315-a468a5bfb3bc // indirect
 	github.com/gregjones/httpcache v0.0.0-20190611155906-901d90724c79 // indirect
-	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.1 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
