@@ -1,0 +1,145 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/source-controller/api",
+    "version": "v1.6.2"
+  },
+  "packages": [
+    {
+      "name": "v1",
+      "types": [
+        {"name": "LocalHelmChartSourceReference"},
+        {
+          "name": "GitRepository",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "GitRepositorySpec",
+          "ignore_fields": [
+            "URL",
+            "Provider",
+            "Interval",
+            "Timeout",
+            "Reference",
+            "Ignore",
+            "Suspend",
+            "RecurseSubmodules",
+            "SparseCheckout"
+          ]
+        },
+        {
+          "name": "GitRepositoryVerification",
+          "ignore_fields": ["Mode"]
+        },
+        {
+          "name": "GitRepositoryInclude",
+          "ignore_fields": [
+            "FromPath",
+            "ToPath"
+          ]
+        },
+        {
+          "name": "OCIRepository",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "OCIRepositorySpec",
+          "ignore_fields": [
+            "URL",
+            "Reference",
+            "LayerSelector",
+            "Provider",
+            "Interval",
+            "Timeout",
+            "Ignore",
+            "Insecure",
+            "Suspend"
+          ]
+        },
+        {
+          "name": "OCIRepositoryVerification",
+          "ignore_fields": [
+            "Provider",
+            "MatchOIDCIdentity"
+          ]
+        },
+        {
+          "name": "HelmRepository",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "HelmRepositorySpec",
+          "ignore_fields": [
+            "URL",
+            "PassCredentials",
+            "Interval",
+            "Insecure",
+            "Timeout",
+            "Suspend",
+            "AccessFrom",
+            "Type",
+            "Provider"
+          ]
+        },
+        {
+          "name": "HelmChart",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "HelmChartSpec",
+          "ignore_fields": [
+            "Chart",
+            "Version",
+            "Interval",
+            "ReconcileStrategy",
+            "ValuesFiles",
+            "IgnoreMissingValuesFiles",
+            "Suspend"
+          ]
+        },
+        {
+          "name": "Bucket",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "BucketSpec",
+          "ignore_fields": [
+            "Provider",
+            "BucketName",
+            "Endpoint",
+            "Insecure",
+            "Region",
+            "Prefix",
+            "Interval",
+            "Timeout",
+            "Ignore",
+            "Suspend"
+          ]
+        },
+        {
+          "name": "BucketSTSSpec",
+          "ignore_fields": ["Provider", "Endpoint"]
+        }
+      ]
+    }
+  ]
+}
