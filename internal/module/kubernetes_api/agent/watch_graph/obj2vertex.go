@@ -42,10 +42,6 @@ func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcS
 	return vd, vx.arcSet, vx.warnings, nil
 }
 
-func (vx *wgObject2vertex) appendWarning(warning Warning) {
-	vx.warnings = append(vx.warnings, warning)
-}
-
 func (vx *wgObject2vertex) appendObjectProcessingWarning(message string) {
-	vx.appendWarning(NewObjectProcessingWarning(vx.gvr, vx.ns, vx.name, message))
+	vx.warnings = append(vx.warnings, NewObjectProcessingWarning(vx.gvr, vx.ns, vx.name, message))
 }
