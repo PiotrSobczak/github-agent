@@ -33,6 +33,8 @@ func (vx *wgObject2vertex) kindSpecificProcessing(obj *unstructured.Unstructured
 		return vx.collectPersistentVolumeClaimV1(obj)
 	case corev1.PersistentVolumeTypeMeta:
 		return vx.collectPersistentVolumeV1(obj)
+	case corev1.SecretTypeMeta:
+		return vx.collectSecretV1(obj)
 
 	// Events
 	case eventsv1.EventTypeMeta:

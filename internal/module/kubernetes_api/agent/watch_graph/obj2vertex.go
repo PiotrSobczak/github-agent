@@ -21,6 +21,7 @@ type wgObject2vertex struct {
 	// Fields below accumulate results for Get().
 	ns       string // empty or namespace of the object
 	name     string // name of the object
+	vd       VertexData
 	arcSet   ArcSetWithData[vertexGKID, ArcType, ArcAttrs]
 	warnings []Warning
 }
@@ -29,6 +30,10 @@ func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcS
 	// 1. Must set ns and name first since they are used to construct warnings
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
+	vx.vd = VertexData{
+		Object:   obj.Object,
+		JSONPath: vx.info.object.JSONPath,
+	}
 
 	// 2. Process object
 	vx.collectOwnerReferencesArcs(obj)
@@ -37,10 +42,7 @@ func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcS
 		return VertexData{}, nil, vx.warnings, err
 	}
 
-	// 3. Collect vertex data
-	vd := vx.object2vertexData(obj)
-
-	return vd, vx.arcSet, vx.warnings, nil
+	return vx.vd, vx.arcSet, vx.warnings, nil
 }
 
 func (vx *wgObject2vertex) appendObjectProcessingWarning(message string) {
