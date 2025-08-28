@@ -26,6 +26,13 @@ type wgObject2vertex struct {
 	warnings []Warning
 }
 
+func newObject2vertex(gvr schema.GroupVersionResource, info gvrInfo) *wgObject2vertex {
+	return &wgObject2vertex{
+		gvr:  gvr,
+		info: info,
+	}
+}
+
 func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcSetWithData[vertexGKID, ArcType, ArcAttrs], []Warning, *Error) {
 	// 1. Must set ns and name first since they are used to construct warnings
 	vx.ns = obj.GetNamespace()

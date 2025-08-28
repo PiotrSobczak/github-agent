@@ -358,10 +358,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return true, nil
 	}
 	// Add
-	vx := wgObject2vertex{
-		gvr:  vid.GVR.Value(),
-		info: info,
-	}
+	vx := newObject2vertex(vid.GVR.Value(), info)
 	vd, arcsGK, gWarns, gErr := vx.Get(obj)
 	for _, gWarn := range gWarns {
 		g.opts.OnWarning(gWarn)
