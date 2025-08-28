@@ -41,6 +41,7 @@ type module struct {
 	validator             protovalidate.Validator
 	serverName            string
 	serverVia             string
+	ready                 func()
 }
 
 func (m *module) Run(ctx context.Context) error {
@@ -142,6 +143,7 @@ func (m *module) Run(ctx context.Context) error {
 		apiExternalURL:      apiExternalURL,
 	}
 
+	m.ready()
 	return srv.Run(ctx, lis)
 }
 
