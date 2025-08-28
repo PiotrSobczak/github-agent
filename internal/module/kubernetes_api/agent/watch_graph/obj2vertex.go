@@ -30,8 +30,9 @@ func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcS
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
 
-	// 2. Collect arcs
-	err := vx.collectArcs(obj)
+	// 2. Process object
+	vx.collectOwnerReferencesArcs(obj)
+	err := vx.kindSpecificProcessing(obj)
 	if err != nil {
 		return VertexData{}, nil, vx.warnings, err
 	}
