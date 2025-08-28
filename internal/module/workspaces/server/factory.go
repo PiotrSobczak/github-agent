@@ -59,6 +59,7 @@ func (f *Factory) New(config *modserver.Config) (modserver.Module, error) {
 		validator:  config.Validator,
 		serverName: config.KASNameVersion,
 		serverVia:  "gRPC/1.0 " + config.KASNameVersion,
+		ready:      config.ProbeRegistry.RegisterReadinessToggle("workspacesServer"),
 	}, nil
 }
 
