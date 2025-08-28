@@ -126,7 +126,7 @@ func getRedisClient(t *testing.T) rueidis.Client {
 	}
 	switch u.Scheme {
 	case "unix":
-		opts.DialFn = redistool.UnixDialer
+		opts.DialCtxFn = redistool.UnixDialer
 		opts.InitAddress = []string{u.Path}
 	case "redis":
 		opts.InitAddress = []string{u.Host}

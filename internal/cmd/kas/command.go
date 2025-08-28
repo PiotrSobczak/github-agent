@@ -677,7 +677,7 @@ func (o *options) constructRedisClient(ot *obsTools) (rueidis.Client, error) {
 		PipelineMultiplex: int(cfg.PipelineMultiplex),
 	}
 	if *cfg.Network == "unix" {
-		opts.DialFn = redistool.UnixDialer
+		opts.DialCtxFn = redistool.UnixDialer
 	}
 	switch v := cfg.RedisConfig.(type) {
 	case *kascfg.RedisCF_Server:

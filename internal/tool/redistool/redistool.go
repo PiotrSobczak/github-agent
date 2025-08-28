@@ -1,6 +1,7 @@
 package redistool
 
 import (
+	"context"
 	"crypto/tls"
 	"net"
 
@@ -17,10 +18,7 @@ func MultiErrors(resp []rueidis.RedisResult) []error {
 	return errs
 }
 
-// UnixDialer can be used as DialFn in rueidis.ClientOption.
-func UnixDialer(addr string, dialer *net.Dialer, tlsConfig *tls.Config) (net.Conn, error) {
-	return net.DialUnix("unix", nil, &net.UnixAddr{
-		Name: addr,
-		Net:  "unix",
-	})
+// UnixDialer can be used as DialCtxFn in rueidis.ClientOption.
+func UnixDialer(ctx context.Context, addr string, dialer *net.Dialer, tlsConfig *tls.Config) (net.Conn, error) {
+	return dialer.DialContext(ctx, "unix", addr)
 }
