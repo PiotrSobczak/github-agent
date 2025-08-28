@@ -69,6 +69,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, true, false)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.Len(r.mockK8sClient.ApplyRecorder, 1, "ApplyRecorder should have exactly one entry")
+	r.mockK8sClient.ResetApplyRecorder()
 
 	// In the next partial reconciliation, agent will report its termination progress to be Terminating.
 	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
@@ -85,6 +87,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, true, false)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.Len(r.mockK8sClient.ApplyRecorder, 1, "ApplyRecorder should have exactly one entry")
+	r.mockK8sClient.ResetApplyRecorder()
 
 	// In the next partial reconciliation, agent will not report its termination progress as there is no change in the progress.
 	// While applying the changes received from Rails, let's assume the tracked resources of the inventory config map
@@ -104,6 +108,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.ensureWorkspaceIsDeletedInCluster(ctx, existingWorkspaceA, false, true)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminating, true)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.Len(r.mockK8sClient.ApplyRecorder, 1, "ApplyRecorder should have exactly one entry")
+	r.mockK8sClient.ResetApplyRecorder()
 
 	// In the next partial reconciliation, agent will not report its termination progress as there is no change in the progress.
 	// While applying the changes received from Rails, it will mark the workspace as terminated.
@@ -118,6 +124,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.NoError(err)
 	r.ensureWorkspaceHasTerminationDetails(existingWorkspaceA, TerminationProgressTerminated, false)
 	r.Contains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.Empty(r.mockK8sClient.ApplyRecorder, "ApplyRecorder should have exactly zero entry")
+	r.mockK8sClient.ResetApplyRecorder()
 
 	// In the next partial reconciliation, agent will discover that the workspace has been deleted and persisted in Rails.
 	// It will thus remove the workspace from all the trackers
@@ -132,6 +140,8 @@ func (r *ReconcilerTestSuite) TestSuccessfulTerminationOfWorkspace_HappyPath() {
 	r.NoError(err)
 	r.NotContains(r.runner.terminationTracker, trackerKeyForWorkspace)
 	r.NotContains(r.runner.stateTracker.persistedVersion, existingWorkspaceA.Name)
+	r.Empty(r.mockK8sClient.ApplyRecorder, "ApplyRecorder should have exactly zero entry")
+	r.mockK8sClient.ResetApplyRecorder()
 
 	// In the next partial reconciliation, no more information for the terminated workspace will be shared with rails as there is
 	// no information about this workspace either in agent's internal state nor in the cluster
@@ -605,15 +615,23 @@ func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Cont
 
 	delete(r.mockDeploymentInformer.Resources[workspace.Namespace], workspace.Name)
 
-	invConfigMapName := fmt.Sprintf("%s-workspace-inventory", workspace.Name)
+	invConfigMapName := fmt.Sprintf("%s-workspace-inventory-1", workspace.Name)
+	invConfigMapName2 := fmt.Sprintf("%s-workspace-inventory-2", workspace.Name)
 	invConfigMapObj, err := r.mockK8sClient.Get(ctx, configMapGVR, workspace.Namespace, invConfigMapName)
 	r.NoError(err)
 	r.NotNilf(invConfigMapObj, "inventory config map hasn't been created yet")
+	invConfigMapObj2, err := r.mockK8sClient.Get(ctx, configMapGVR, workspace.Namespace, invConfigMapName2)
+	r.NoError(err)
+	r.NotNilf(invConfigMapObj2, "inventory config map 2 hasn't been created yet")
 	if invConfigMapPresent && invConfigMapDataEmpty {
 		// remove the 'data' key from invConfigMapObj and update it
 		delete(invConfigMapObj.Object, "data")
+		delete(invConfigMapObj2.Object, "data")
 		var updatedInvConfigMapObj *unstructured.Unstructured
 		updatedInvConfigMapObj, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, workspace.Namespace, invConfigMapObj, true)
+		r.NoError(err)
+		r.Nil(updatedInvConfigMapObj.Object["data"])
+		updatedInvConfigMapObj, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, workspace.Namespace, invConfigMapObj2, true)
 		r.NoError(err)
 		r.Nil(updatedInvConfigMapObj.Object["data"])
 	}
@@ -630,6 +648,8 @@ func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Cont
 			r.NoError(err)
 		}
 		err = r.mockK8sClient.Delete(ctx, configMapGVR, workspace.Namespace, invConfigMapName)
+		r.NoError(err)
+		err = r.mockK8sClient.Delete(ctx, configMapGVR, workspace.Namespace, invConfigMapName2)
 		r.NoError(err)
 	}
 }
@@ -719,9 +739,13 @@ func (r *ReconcilerTestSuite) generateInfoForNewWorkspace(name string, imagePull
 func (r *ReconcilerTestSuite) generateInfoForWorkspaceChanges(workspace *parsedWorkspace, desiredState, actualState string) *WorkspaceRailsInfo {
 	configToApply := fmt.Sprintf(`
 inventory_configmap:
-    name: "%s-workspace-inventory"
+    name: "%s-workspace-inventory-1"
     namespace: "%s"
-`, workspace.Name, workspace.Namespace)
+---
+inventory_configmap:
+    name: "%s-workspace-inventory-2"
+    namespace: "%s"
+`, workspace.Name, workspace.Namespace, workspace.Name, workspace.Namespace)
 
 	return &WorkspaceRailsInfo{
 		Name:                      workspace.Name,
@@ -806,11 +830,22 @@ func (r *ReconcilerTestSuite) newMockWorkspaceInAgent(ctx context.Context, name 
 
 	_, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, namespace, &corev1.ConfigMap{
 		ObjectMeta: v1.ObjectMeta{
-			Name:      fmt.Sprintf("%s-workspace-inventory", name),
+			Name:      fmt.Sprintf("%s-workspace-inventory-1", name),
 			Namespace: namespace,
 		},
 		Data: map[string]string{
 			"apps_v1_Deployment": "",
+		},
+	}, true)
+	r.NoError(err)
+
+	_, err = r.mockK8sClient.UpdateOrCreate(ctx, configMapGVR, namespace, &corev1.ConfigMap{
+		ObjectMeta: v1.ObjectMeta{
+			Name:      fmt.Sprintf("%s-workspace-inventory-2", name),
+			Namespace: namespace,
+		},
+		Data: map[string]string{
+			"v1_Secret": "",
 		},
 	}, true)
 	r.NoError(err)

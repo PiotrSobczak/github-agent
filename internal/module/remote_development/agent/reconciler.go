@@ -463,7 +463,6 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, workspa
 	// only the inventory config maps with no 'data' key.
 	// This will automatically initiate the deletion of the objects tracked by the inventory config map.
 	allTrackedObjectsDeleted := true
-	errChs := make([]<-chan error, 0, len(invConfigMaps))
 	for _, invConfigMap := range invConfigMaps {
 		var found bool
 		var data map[string]string
@@ -474,17 +473,17 @@ func (r *reconciler) handleDesiredStateIsTerminated(ctx context.Context, workspa
 		}
 		if found && len(data) > 0 {
 			allTrackedObjectsDeleted = false
-			r.log.Debug("Inventory config map for terminated workspace exists and is not empty. Deleting the tracked objects.", logz.WorkspaceNamespace(namespace))
-			errCh := r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
-			errChs = append(errChs, errCh)
 		}
 	}
 
 	if !allTrackedObjectsDeleted {
+		r.log.Debug("Inventory config map for terminated workspace exists and is not empty. Deleting the tracked objects.", logz.WorkspaceNamespace(namespace))
+		errCh := r.k8sClient.Apply(ctx, workspaceRailsInfo.ConfigToApply)
+
 		r.terminationTracker.updateOrSet(name, namespace, TerminationProgressTerminating)
 
 		return rdutil.RunWithAsyncResult[*ErrorDetails](func(outCh chan<- *ErrorDetails) {
-			for e := range rdutil.CombineChannels(errChs) {
+			for e := range errCh {
 				if e != nil {
 					outCh <- newErrorDetails(ErrorTypeApplier, e.Error())
 				}
