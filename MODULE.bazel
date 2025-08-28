@@ -13,7 +13,7 @@ bazel_dep(name = "cel-spec", version = "0.24.0", repo_name = "dev_cel_expr")
 # To let "grpc" and "protobuf" use C++17, bump apple_support version to pull in
 # https://github.com/bazelbuild/apple_support/pull/376
 # This shouldn't be necessary after this or newer version is used by those deps.
-bazel_dep(name = "apple_support", version = "1.23.0", dev_dependency = True)
+bazel_dep(name = "apple_support", version = "1.23.1", dev_dependency = True)
 bazel_dep(name = "grpc", version = "1.74.1", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc", version = "5.6.0", dev_dependency = True)
 bazel_dep(name = "rules_proto_grpc_go", version = "5.6.0", dev_dependency = True)
