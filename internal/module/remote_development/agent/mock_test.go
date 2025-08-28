@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"testing"
 
@@ -25,7 +24,7 @@ type MockClient struct {
 	NamespaceStore   map[string]*unstructured.Unstructured
 	SecretStore      map[string]map[string]*unstructured.Unstructured
 	ConfigMapStore   map[string]map[string]*unstructured.Unstructured
-	ApplyRecorder    string
+	ApplyRecorder    []string
 	MockErrorApplier error
 	MockErrorClient  error
 }
@@ -143,7 +142,7 @@ func (m *MockClient) Delete(_ context.Context, gvr schema.GroupVersionResource, 
 }
 
 func (m *MockClient) Apply(_ context.Context, config string) <-chan error {
-	m.ApplyRecorder = config
+	m.ApplyRecorder = append(m.ApplyRecorder, config)
 
 	if m.MockErrorApplier != nil {
 		errorCh := make(chan error)
@@ -159,34 +158,55 @@ func (m *MockClient) Apply(_ context.Context, config string) <-chan error {
 	return nil
 }
 
+func (m *MockClient) ResetApplyRecorder() {
+	m.ApplyRecorder = []string{}
+}
+
 func (m *MockClient) Decode(data io.Reader) ([]*unstructured.Unstructured, error) {
 	var b bytes.Buffer
 	_, err := b.ReadFrom(data)
 	if err != nil {
 		return nil, err
 	}
-	var out map[string]any
-	err = yaml.Unmarshal(b.Bytes(), &out)
-	if err != nil {
-		return nil, err
-	}
-	invConfigMapKey, ok := out["inventory_configmap"]
-	if !ok {
-		return nil, fmt.Errorf("unable to find inventory_configmap. Check the ConfigToApply for the workspace")
-	}
-	invConfigMapName, ok := invConfigMapKey.(map[string]any)["name"]
-	if !ok {
-		return nil, fmt.Errorf("unable to find inventory_configmap.name. Check the ConfigToApply for the workspace")
-	}
-	invConfigMapNamespace, ok := invConfigMapKey.(map[string]any)["namespace"]
-	if !ok {
-		return nil, fmt.Errorf("unable to find inventory_configmap.namespace. Check the ConfigToApply for the workspace")
-	}
+
 	objects := make([]*unstructured.Unstructured, 0)
-	invConfigMapObj := m.ConfigMapStore[invConfigMapNamespace.(string)][invConfigMapName.(string)]
-	if invConfigMapObj != nil {
-		objects = append(objects, invConfigMapObj)
+
+	// Split by document separator
+	documents := bytes.Split(b.Bytes(), []byte("---"))
+
+	for _, doc := range documents {
+		doc = bytes.TrimSpace(doc)
+		if len(doc) == 0 {
+			continue
+		}
+
+		var out map[string]any
+		err = yaml.Unmarshal(doc, &out)
+		if err != nil {
+			return nil, err
+		}
+
+		invConfigMapKey, ok := out["inventory_configmap"]
+		if !ok {
+			continue
+		}
+
+		invConfigMapName, ok := invConfigMapKey.(map[string]any)["name"]
+		if !ok {
+			continue
+		}
+
+		invConfigMapNamespace, ok := invConfigMapKey.(map[string]any)["namespace"]
+		if !ok {
+			continue
+		}
+
+		invConfigMapObj := m.ConfigMapStore[invConfigMapNamespace.(string)][invConfigMapName.(string)]
+		if invConfigMapObj != nil {
+			objects = append(objects, invConfigMapObj)
+		}
 	}
+
 	return objects, nil
 }
 
