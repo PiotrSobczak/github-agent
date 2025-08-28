@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectPodV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectPodV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[corev1.Pod](obj)
 	if err != nil {
 		return err

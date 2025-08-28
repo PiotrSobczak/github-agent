@@ -13,7 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectFluxCDKustomizeControllerKustomizationV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[kustomizev1.Kustomization](obj)
 	if err != nil {
 		return err

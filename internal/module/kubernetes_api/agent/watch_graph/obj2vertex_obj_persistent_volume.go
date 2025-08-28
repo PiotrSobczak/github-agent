@@ -7,7 +7,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectPersistentVolumeV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectPersistentVolumeV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[corev1.PersistentVolume](obj)
 	if err != nil {
 		return err

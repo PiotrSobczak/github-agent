@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectCronJobV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectCronJobV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[batchv1.CronJob](obj)
 	if err != nil {
 		return err

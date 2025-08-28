@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectFluxCDSourceControllerBucketV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectFluxCDSourceControllerBucketV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[sourcev1.Bucket](obj)
 	if err != nil {
 		return err

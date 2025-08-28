@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectReplicaSetV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectReplicaSetV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[appsv1.ReplicaSet](obj)
 	if err != nil {
 		return err

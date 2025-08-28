@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectDeploymentV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectDeploymentV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[appsv1.Deployment](obj)
 	if err != nil {
 		return err

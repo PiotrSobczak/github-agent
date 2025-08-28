@@ -24,85 +24,85 @@ func (vx *wgObject2vertex) kindSpecificProcessing(obj *unstructured.Unstructured
 
 	// Core
 	case corev1.PodTypeMeta:
-		return vx.collectPodV1Arcs(obj)
+		return vx.collectPodV1(obj)
 	case corev1.ReplicationControllerTypeMeta:
-		return vx.collectReplicationControllerV1Arcs(obj)
+		return vx.collectReplicationControllerV1(obj)
 	case corev1.ServiceAccountTypeMeta:
-		return vx.collectServiceAccountV1Arcs(obj)
+		return vx.collectServiceAccountV1(obj)
 	case corev1.PersistentVolumeClaimTypeMeta:
-		return vx.collectPersistentVolumeClaimV1Arcs(obj)
+		return vx.collectPersistentVolumeClaimV1(obj)
 	case corev1.PersistentVolumeTypeMeta:
-		return vx.collectPersistentVolumeV1Arcs(obj)
+		return vx.collectPersistentVolumeV1(obj)
 
 	// Events
 	case eventsv1.EventTypeMeta:
-		return vx.collectEventV1Arcs(obj)
+		return vx.collectEventV1(obj)
 
 	// Apps
 	case appsv1.DeploymentTypeMeta:
-		return vx.collectDeploymentV1Arcs(obj)
+		return vx.collectDeploymentV1(obj)
 	case appsv1.ReplicaSetTypeMeta:
-		return vx.collectReplicaSetV1Arcs(obj)
+		return vx.collectReplicaSetV1(obj)
 	case appsv1.DaemonSetTypeMeta:
-		return vx.collectDaemonSetV1Arcs(obj)
+		return vx.collectDaemonSetV1(obj)
 	case appsv1.StatefulSetTypeMeta:
-		return vx.collectStatefulSetV1Arcs(obj)
+		return vx.collectStatefulSetV1(obj)
 
 	// RBAC
 	case rbacv1.ClusterRoleBindingTypeMeta:
-		return vx.collectClusterRoleBindingV1Arcs(obj)
+		return vx.collectClusterRoleBindingV1(obj)
 	case rbacv1.RoleBindingTypeMeta:
-		return vx.collectRoleBindingV1Arcs(obj)
+		return vx.collectRoleBindingV1(obj)
 
 	// Batch
 	case batchv1.JobTypeMeta:
-		return vx.collectJobV1Arcs(obj)
+		return vx.collectJobV1(obj)
 	case batchv1.CronJobTypeMeta:
-		return vx.collectCronJobV1Arcs(obj)
+		return vx.collectCronJobV1(obj)
 
 	// Autoscaling
 	case autoscalingv1.HorizontalPodAutoscalerTypeMeta:
-		return vx.collectHorizontalPodAutoscalerV1Arcs(obj)
+		return vx.collectHorizontalPodAutoscalerV1(obj)
 	case autoscalingv2.HorizontalPodAutoscalerTypeMeta:
-		return vx.collectHorizontalPodAutoscalerV2Arcs(obj)
+		return vx.collectHorizontalPodAutoscalerV2(obj)
 
 	// Networking
 	case networkingv1.IngressTypeMeta:
-		return vx.collectIngressV1Arcs(obj)
+		return vx.collectIngressV1(obj)
 
 	// Gateway API (networking sig)
 	case gatewayapiv1.GatewayTypeMeta:
-		return vx.collectGatewayV1Arcs(obj)
+		return vx.collectGatewayV1(obj)
 	case gatewayapiv1.GatewayClassTypeMeta:
-		return vx.collectGatewayClassV1Arcs(obj)
+		return vx.collectGatewayClassV1(obj)
 	case gatewayapiv1.HTTPRouteTypeMeta:
-		return vx.collectGatewayHTTPRouteV1Arcs(obj)
+		return vx.collectGatewayHTTPRouteV1(obj)
 	case gatewayapiv1.GRPCRouteTypeMeta:
-		return vx.collectGatewayGRPCRouteV1Arcs(obj)
+		return vx.collectGatewayGRPCRouteV1(obj)
 
 	// Storage
 	case storagev1.CSIStorageCapacityTypeMeta:
-		return vx.collectCSIStorageCapacityV1Arcs(obj)
+		return vx.collectCSIStorageCapacityV1(obj)
 	case storagev1.VolumeAttachmentTypeMeta:
-		return vx.collectVolumeAttachmentV1Arcs(obj)
+		return vx.collectVolumeAttachmentV1(obj)
 
 	// FluxCD
 	case sourcev1.GitRepositoryTypeMeta:
-		return vx.collectFluxCDSourceControllerGitRepositoryV1Arcs(obj)
+		return vx.collectFluxCDSourceControllerGitRepositoryV1(obj)
 	case sourcev1.OCIRepositoryTypeMeta:
-		return vx.collectFluxCDSourceControllerOCIRepositoryV1Arcs(obj)
+		return vx.collectFluxCDSourceControllerOCIRepositoryV1(obj)
 	case sourcev1.HelmRepositoryTypeMeta:
-		return vx.collectFluxCDSourceControllerHelmRepositoryV1Arcs(obj)
+		return vx.collectFluxCDSourceControllerHelmRepositoryV1(obj)
 	case sourcev1.HelmChartTypeMeta:
-		return vx.collectFluxCDSourceControllerHelmChartV1Arcs(obj)
+		return vx.collectFluxCDSourceControllerHelmChartV1(obj)
 	case sourcev1.BucketTypeMeta:
-		return vx.collectFluxCDSourceControllerBucketV1Arcs(obj)
+		return vx.collectFluxCDSourceControllerBucketV1(obj)
 
 	case kustomizev1.KustomizationTypeMeta:
-		return vx.collectFluxCDKustomizeControllerKustomizationV1Arcs(obj)
+		return vx.collectFluxCDKustomizeControllerKustomizationV1(obj)
 
 	case helmv2.HelmReleaseTypeMeta:
-		return vx.collectFluxCDHelmControllerHelmReleaseV2Arcs(obj)
+		return vx.collectFluxCDHelmControllerHelmReleaseV2(obj)
 	}
 	return nil
 }

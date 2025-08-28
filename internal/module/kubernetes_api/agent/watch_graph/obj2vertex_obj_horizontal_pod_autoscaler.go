@@ -7,7 +7,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV1(obj *unstructured.Unstructured) *Error {
 	o, errX := unstructuredToTyped[autoscalingv1.HorizontalPodAutoscaler](obj)
 	if errX != nil {
 		return errX
@@ -23,7 +23,7 @@ func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV1Arcs(obj *unstructure
 	return nil
 }
 
-func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV2Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectHorizontalPodAutoscalerV2(obj *unstructured.Unstructured) *Error {
 	o, errX := unstructuredToTyped[autoscalingv2.HorizontalPodAutoscaler](obj)
 	if errX != nil {
 		return errX

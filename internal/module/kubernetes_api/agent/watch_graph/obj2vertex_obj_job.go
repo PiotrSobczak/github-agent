@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectJobV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectJobV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[batchv1.Job](obj)
 	if err != nil {
 		return err

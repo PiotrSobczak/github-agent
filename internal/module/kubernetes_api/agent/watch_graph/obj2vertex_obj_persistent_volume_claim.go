@@ -8,7 +8,7 @@ import (
 	"k8s.io/utils/ptr"
 )
 
-func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectPersistentVolumeClaimV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[corev1.PersistentVolumeClaim](obj)
 	if err != nil {
 		return err
