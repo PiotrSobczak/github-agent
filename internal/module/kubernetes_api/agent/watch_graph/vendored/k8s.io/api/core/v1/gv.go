@@ -20,6 +20,7 @@ var (
 	PersistentVolumeClaimTypeMeta = tm("PersistentVolumeClaim")
 	PersistentVolumeTypeMeta      = tm("PersistentVolume")
 	SecretTypeMeta                = tm("Secret")
+	ConfigMapTypeMeta             = tm("ConfigMap")
 )
 
 func tm(kind string) metav1.TypeMeta {

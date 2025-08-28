@@ -24,6 +24,7 @@ go_library(
         "obj2vertex_arc_volume.go",
         "obj2vertex_obj.go",
         "obj2vertex_obj_cluster_role_binding.go",
+        "obj2vertex_obj_config_map.go",
         "obj2vertex_obj_cron_job.go",
         "obj2vertex_obj_csi_storage_capacity.go",
         "obj2vertex_obj_daemon_set.go",
