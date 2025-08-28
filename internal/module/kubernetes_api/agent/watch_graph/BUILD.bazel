@@ -19,6 +19,7 @@ go_library(
         "obj2vertex_arc_gateway_http_route_filter.go",
         "obj2vertex_arc_gateway_references.go",
         "obj2vertex_arc_owner_ref.go",
+        "obj2vertex_arc_persistent_volume_claim.go",
         "obj2vertex_arc_pod_spec.go",
         "obj2vertex_arc_volume.go",
         "obj2vertex_obj.go",
