@@ -6,6 +6,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/google/cel-go/cel"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/rpc"
+	"k8s.io/cli-runtime/pkg/resource"
 	"k8s.io/client-go/rest"
 )
 
@@ -15,13 +16,14 @@ type server struct {
 	objEnv     *cel.Env
 	validator  protovalidate.Validator
 	restConfig *rest.Config
+	newBuilder func() *resource.Builder
 	baseURL    *url.URL
 	userAgent  string
 	version    string
 	via        string
 }
 
-func newServer(v protovalidate.Validator, restConfig *rest.Config, baseURL *url.URL, userAgent, version string) (*server, error) {
+func newServer(v protovalidate.Validator, restConfig *rest.Config, newBuilder func() *resource.Builder, baseURL *url.URL, userAgent, version string) (*server, error) {
 	env, err := cel.NewEnv(
 		cel.EagerlyValidateDeclarations(true),
 		cel.Variable("group", cel.StringType),
@@ -54,6 +56,7 @@ func newServer(v protovalidate.Validator, restConfig *rest.Config, baseURL *url.
 		objEnv:     objEnv,
 		validator:  v,
 		restConfig: restConfig,
+		newBuilder: newBuilder,
 		baseURL:    baseURL,
 		userAgent:  userAgent,
 		version:    version,

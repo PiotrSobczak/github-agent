@@ -419,10 +419,13 @@ This action is used to add or update a vertex in the graph.
   `j` is an array because JSON path may select multiple nodes from the resource's JSON representation.
   It may be an empty array if JSON path didn't select anything.
   Only set if `json_path` was provided in the matched rule that included the resource.
+- `hr` is the information about the Helm release metadata stored in this object.
+  Only applicable to `Secret` and `ConfigMap` objects. Is set in addition to `o` or `j`.
 
 At most one of `o` or `j` is set, never both.
 None is set if both are empty (empty object/array).
-`Secret` objects always have `o`/`j` set to an empty object/array.
+Data of `Secret` objects is never returned and cannot be queried via JSON path.
+Other fields e.g. `type` are present.
 
 ```json
 {

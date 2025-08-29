@@ -233,9 +233,10 @@ func prepareJSONResponseActions(watchMsg *rpc.WatchGraphResponse) ([]jsonWatchGr
 		switch a := action.Action.(type) {
 		case *rpc.Action_SetVertex_:
 			act.SetVertex = &jsonSetVertex{
-				Vertex:   rpcVertexToJSONVertex(a.SetVertex.Vertex),
-				Object:   a.SetVertex.Object,
-				JSONPath: a.SetVertex.JsonPath,
+				Vertex:      rpcVertexToJSONVertex(a.SetVertex.Vertex),
+				Object:      a.SetVertex.Object,
+				JSONPath:    a.SetVertex.JsonPath,
+				HelmRelease: a.SetVertex.HelmRelease,
 			}
 		case *rpc.Action_DeleteVertex_:
 			act.DeleteVertex = &jsonProtoMsg{msg: a.DeleteVertex}
@@ -312,9 +313,10 @@ type jsonVertex struct {
 }
 
 type jsonSetVertex struct {
-	Vertex   jsonVertex      `json:"vx"`
-	Object   json.RawMessage `json:"o,omitempty"`
-	JSONPath json.RawMessage `json:"j,omitempty"`
+	Vertex      jsonVertex      `json:"vx"`
+	Object      json.RawMessage `json:"o,omitempty"`
+	JSONPath    json.RawMessage `json:"j,omitempty"`
+	HelmRelease json.RawMessage `json:"hr,omitempty"`
 }
 
 type jsonSetArc struct {

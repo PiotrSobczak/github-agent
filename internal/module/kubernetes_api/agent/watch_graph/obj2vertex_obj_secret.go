@@ -12,5 +12,5 @@ func (vx *wgObject2vertex) collectSecretV1(obj *unstructured.Unstructured) *Erro
 	delete(o, "data")
 	vx.vd.Object = o
 
-	return nil
+	return vx.collectHelmReleaseFromSecret(obj)
 }

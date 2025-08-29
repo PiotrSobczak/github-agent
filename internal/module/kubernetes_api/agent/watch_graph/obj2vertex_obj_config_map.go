@@ -5,5 +5,5 @@ import (
 )
 
 func (vx *wgObject2vertex) collectConfigMapV1(obj *unstructured.Unstructured) *Error {
-	return nil
+	return vx.collectHelmReleaseFromConfigMap(obj)
 }

@@ -52,9 +52,10 @@ func (o *watchGraphActionEmittingObserver) OnSetVertex(ctx context.Context, insp
 	o.onAction(&rpc.Action{
 		Action: &rpc.Action_SetVertex_{
 			SetVertex: &rpc.Action_SetVertex{
-				Vertex:   vid2actionVertex(vid),
-				Object:   objData,
-				JsonPath: jsonPathData,
+				Vertex:      vid2actionVertex(vid),
+				Object:      objData,
+				JsonPath:    jsonPathData,
+				HelmRelease: vd.HelmRelease,
 			},
 		},
 	})

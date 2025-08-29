@@ -158,8 +158,9 @@ type VertexID struct {
 }
 
 type VertexData struct {
-	Object   map[string]any     // do not mutate the contents of the map as this is the data from informer, not a copy.
-	JSONPath *jsonpath.JSONPath // nil if no JSON Path processing is necessary
+	Object      map[string]any     // do not mutate the contents of the map as this is the data from informer, not a copy.
+	JSONPath    *jsonpath.JSONPath // nil if no JSON Path processing is necessary
+	HelmRelease []byte
 }
 
 type ArcAttrs struct {

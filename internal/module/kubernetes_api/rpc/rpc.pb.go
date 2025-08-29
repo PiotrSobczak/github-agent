@@ -870,6 +870,7 @@ type Action_SetVertex struct {
 	Vertex        *Action_Vertex         `protobuf:"bytes,1,opt,name=vertex" json:"vertex,omitempty"`
 	Object        []byte                 `protobuf:"bytes,2,opt,name=object" json:"object,omitempty"`
 	JsonPath      []byte                 `protobuf:"bytes,3,opt,name=json_path,json=jsonPath" json:"json_path,omitempty"`
+	HelmRelease   []byte                 `protobuf:"bytes,4,opt,name=helm_release,json=helmRelease" json:"helm_release,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -921,6 +922,13 @@ func (x *Action_SetVertex) GetObject() []byte {
 func (x *Action_SetVertex) GetJsonPath() []byte {
 	if x != nil {
 		return x.JsonPath
+	}
+	return nil
+}
+
+func (x *Action_SetVertex) GetHelmRelease() []byte {
+	if x != nil {
+		return x.HelmRelease
 	}
 	return nil
 }
@@ -1158,7 +1166,7 @@ const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\n" +
 	"namespaces\x18\x03 \x01(\v2+.gitlab.agent.kubernetes_api.rpc.NamespacesR\n" +
 	"namespaces\x12<\n" +
-	"\x05roots\x18\x04 \x01(\v2&.gitlab.agent.kubernetes_api.rpc.RootsR\x05roots\"\x84\t\n" +
+	"\x05roots\x18\x04 \x01(\v2&.gitlab.agent.kubernetes_api.rpc.RootsR\x05roots\"\xa7\t\n" +
 	"\x06Action\x12L\n" +
 	"\n" +
 	"set_vertex\x18\x01 \x01(\v21.gitlab.agent.kubernetes_api.rpc.Action.SetVertexH\x00R\x03svx\x12R\n" +
@@ -1171,11 +1179,12 @@ const file_internal_module_kubernetes_api_rpc_rpc_proto_rawDesc = "" +
 	"\aversion\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x01v\x12\x1c\n" +
 	"\bresource\x18\x03 \x01(\tB\a\xbaH\x04r\x02 \x01R\x01r\x12\x15\n" +
 	"\tnamespace\x18\x04 \x01(\tR\x02ns\x12\x18\n" +
-	"\x04name\x18\x05 \x01(\tB\a\xbaH\x04r\x02 \x01R\x01n\x1a\x90\x01\n" +
+	"\x04name\x18\x05 \x01(\tB\a\xbaH\x04r\x02 \x01R\x01n\x1a\xb3\x01\n" +
 	"\tSetVertex\x12N\n" +
 	"\x06vertex\x18\x01 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Action.VertexB\x06\xbaH\x03\xc8\x01\x01R\x06vertex\x12\x16\n" +
 	"\x06object\x18\x02 \x01(\fR\x06object\x12\x1b\n" +
-	"\tjson_path\x18\x03 \x01(\fR\bjsonPath\x1aZ\n" +
+	"\tjson_path\x18\x03 \x01(\fR\bjsonPath\x12!\n" +
+	"\fhelm_release\x18\x04 \x01(\fR\vhelmRelease\x1aZ\n" +
 	"\fDeleteVertex\x12J\n" +
 	"\x06vertex\x18\x01 \x01(\v2..gitlab.agent.kubernetes_api.rpc.Action.VertexB\x06\xbaH\x03\xc8\x01\x01R\x02vx\x1a\xf1\x01\n" +
 	"\x06SetArc\x12N\n" +

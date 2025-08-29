@@ -3,6 +3,7 @@ package watch_graph //nolint:staticcheck
 import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/cli-runtime/pkg/resource"
 )
 
 type vertexGKID struct {
@@ -15,8 +16,9 @@ type vertexGKID struct {
 // wgObject2vertex collects vertex and arc data for a Kubernetes object.
 // Instances are not reusable.
 type wgObject2vertex struct {
-	gvr  schema.GroupVersionResource
-	info gvrInfo
+	gvr        schema.GroupVersionResource
+	info       gvrInfo
+	newBuilder func() *resource.Builder
 
 	// Fields below accumulate results for Get().
 	ns       string // empty or namespace of the object
@@ -26,10 +28,11 @@ type wgObject2vertex struct {
 	warnings []Warning
 }
 
-func newObject2vertex(gvr schema.GroupVersionResource, info gvrInfo) *wgObject2vertex {
+func newObject2vertex(gvr schema.GroupVersionResource, info gvrInfo, newBuilder func() *resource.Builder) *wgObject2vertex {
 	return &wgObject2vertex{
-		gvr:  gvr,
-		info: info,
+		gvr:        gvr,
+		info:       info,
+		newBuilder: newBuilder,
 	}
 }
 
