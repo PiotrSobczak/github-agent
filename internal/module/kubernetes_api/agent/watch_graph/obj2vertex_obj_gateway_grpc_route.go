@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectGatewayGRPCRouteV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectGatewayGRPCRouteV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[gatewayapiv1.GRPCRoute](obj)
 	if err != nil {
 		return err

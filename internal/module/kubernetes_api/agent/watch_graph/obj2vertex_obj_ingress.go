@@ -8,7 +8,7 @@ import (
 	"k8s.io/utils/ptr"
 )
 
-func (vx *wgObject2vertex) collectIngressV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectIngressV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[networkingv1.Ingress](obj)
 	if err != nil {
 		return err

@@ -5,7 +5,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectClusterRoleBindingV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectClusterRoleBindingV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[rbacv1.ClusterRoleBinding](obj)
 	if err != nil {
 		return err

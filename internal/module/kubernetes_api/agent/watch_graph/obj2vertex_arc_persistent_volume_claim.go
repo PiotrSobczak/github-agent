@@ -4,20 +4,10 @@ import (
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core"
 	corev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/core/v1"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/storage"
-	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/utils/ptr"
 )
 
-func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(obj *unstructured.Unstructured) *Error {
-	o, err := unstructuredToTyped[corev1.PersistentVolumeClaim](obj)
-	if err != nil {
-		return err
-	}
-	vx.collectPersistentVolumeClaimV1ArcsTyped(o, ReferenceArcType)
-	return nil
-}
-
-func (vx *wgObject2vertex) collectPersistentVolumeClaimV1ArcsTyped(c *corev1.PersistentVolumeClaim, arcType ArcType) {
+func (vx *wgObject2vertex) collectPersistentVolumeClaimV1Arcs(c *corev1.PersistentVolumeClaim, arcType ArcType) {
 	vx.collectPersistentVolumeClaimSpecV1Arcs(&c.Spec, arcType)
 }
 

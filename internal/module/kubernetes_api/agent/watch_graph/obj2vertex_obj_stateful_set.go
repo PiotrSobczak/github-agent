@@ -6,7 +6,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectStatefulSetV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectStatefulSetV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[appsv1.StatefulSet](obj)
 	if err != nil {
 		return err
@@ -15,7 +15,7 @@ func (vx *wgObject2vertex) collectStatefulSetV1Arcs(obj *unstructured.Unstructur
 	// StatefulSet transitively references things in the Pod's spec. Hence, use transitive ref type.
 	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, TransitiveReferenceArcType)
 
-	collectEach(o.Spec.VolumeClaimTemplates, TransitiveReferenceArcType, vx.collectPersistentVolumeClaimV1ArcsTyped)
+	collectEach(o.Spec.VolumeClaimTemplates, TransitiveReferenceArcType, vx.collectPersistentVolumeClaimV1Arcs)
 
 	if o.Spec.ServiceName != "" {
 		vx.setArcToGK(core.ServiceGK, o.Spec.ServiceName, ArcAttrs{}, ReferenceArcType)

@@ -9,7 +9,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmChartV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmChartV1(obj *unstructured.Unstructured) *Error {
 	o, err := unstructuredToTyped[sourcev1.HelmChart](obj)
 	if err != nil {
 		return err

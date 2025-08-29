@@ -5,10 +5,20 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmRepositoryV1Arcs(obj *unstructured.Unstructured) *Error {
-	o, err := unstructuredToTyped[sourcev1.HelmRepository](obj)
+func (vx *wgObject2vertex) collectFluxCDSourceControllerBucketV1(obj *unstructured.Unstructured) *Error {
+	o, err := unstructuredToTyped[sourcev1.Bucket](obj)
 	if err != nil {
 		return err
+	}
+
+	if o.Spec.STS != nil {
+		if o.Spec.STS.SecretRef != nil {
+			vx.setArcToSecret(o.Spec.STS.SecretRef.Name, ArcAttrs{}, ReferenceArcType)
+		}
+
+		if o.Spec.STS.CertSecretRef != nil {
+			vx.setArcToSecret(o.Spec.STS.CertSecretRef.Name, ArcAttrs{}, ReferenceArcType)
+		}
 	}
 
 	if o.Spec.SecretRef != nil {
@@ -17,6 +27,10 @@ func (vx *wgObject2vertex) collectFluxCDSourceControllerHelmRepositoryV1Arcs(obj
 
 	if o.Spec.CertSecretRef != nil {
 		vx.setArcToSecret(o.Spec.CertSecretRef.Name, ArcAttrs{}, ReferenceArcType)
+	}
+
+	if o.Spec.ProxySecretRef != nil {
+		vx.setArcToSecret(o.Spec.ProxySecretRef.Name, ArcAttrs{}, ReferenceArcType)
 	}
 
 	return nil

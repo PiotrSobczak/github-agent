@@ -5,13 +5,13 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectDeploymentV1Arcs(obj *unstructured.Unstructured) *Error {
-	o, err := unstructuredToTyped[appsv1.Deployment](obj)
+func (vx *wgObject2vertex) collectDaemonSetV1(obj *unstructured.Unstructured) *Error {
+	o, err := unstructuredToTyped[appsv1.DaemonSet](obj)
 	if err != nil {
 		return err
 	}
 
-	// Deployment transitively references things in the Pod's spec. Hence, use transitive ref type.
+	// DaemonSet transitively references things in the Pod's spec. Hence, use transitive ref type.
 	vx.collectPodSpecV1Arcs(&o.Spec.Template.Spec, TransitiveReferenceArcType)
 
 	return nil

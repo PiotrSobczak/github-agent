@@ -5,13 +5,11 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
-func (vx *wgObject2vertex) collectPodV1Arcs(obj *unstructured.Unstructured) *Error {
-	o, err := unstructuredToTyped[corev1.Pod](obj)
+func (vx *wgObject2vertex) collectPersistentVolumeClaimV1(obj *unstructured.Unstructured) *Error {
+	o, err := unstructuredToTyped[corev1.PersistentVolumeClaim](obj)
 	if err != nil {
 		return err
 	}
-
-	vx.collectPodSpecV1Arcs(&o.Spec, ReferenceArcType)
-
+	vx.collectPersistentVolumeClaimV1Arcs(o, ReferenceArcType)
 	return nil
 }

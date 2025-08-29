@@ -6,7 +6,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-func (vx *wgObject2vertex) collectEventV1Arcs(obj *unstructured.Unstructured) *Error {
+func (vx *wgObject2vertex) collectEventV1(obj *unstructured.Unstructured) *Error {
 	o, errX := unstructuredToTyped[eventsv1.Event](obj)
 	if errX != nil {
 		return errX

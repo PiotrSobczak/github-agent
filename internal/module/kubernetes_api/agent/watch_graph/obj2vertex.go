@@ -21,31 +21,37 @@ type wgObject2vertex struct {
 	// Fields below accumulate results for Get().
 	ns       string // empty or namespace of the object
 	name     string // name of the object
+	vd       VertexData
 	arcSet   ArcSetWithData[vertexGKID, ArcType, ArcAttrs]
 	warnings []Warning
+}
+
+func newObject2vertex(gvr schema.GroupVersionResource, info gvrInfo) *wgObject2vertex {
+	return &wgObject2vertex{
+		gvr:  gvr,
+		info: info,
+	}
 }
 
 func (vx *wgObject2vertex) Get(obj *unstructured.Unstructured) (VertexData, ArcSetWithData[vertexGKID, ArcType, ArcAttrs], []Warning, *Error) {
 	// 1. Must set ns and name first since they are used to construct warnings
 	vx.ns = obj.GetNamespace()
 	vx.name = obj.GetName()
+	vx.vd = VertexData{
+		Object:   obj.Object,
+		JSONPath: vx.info.object.JSONPath,
+	}
 
-	// 2. Collect arcs
-	err := vx.collectArcs(obj)
+	// 2. Process object
+	vx.collectOwnerReferencesArcs(obj)
+	err := vx.kindSpecificProcessing(obj)
 	if err != nil {
 		return VertexData{}, nil, vx.warnings, err
 	}
 
-	// 3. Collect vertex data
-	vd := vx.object2vertexData(obj)
-
-	return vd, vx.arcSet, vx.warnings, nil
-}
-
-func (vx *wgObject2vertex) appendWarning(warning Warning) {
-	vx.warnings = append(vx.warnings, warning)
+	return vx.vd, vx.arcSet, vx.warnings, nil
 }
 
 func (vx *wgObject2vertex) appendObjectProcessingWarning(message string) {
-	vx.appendWarning(NewObjectProcessingWarning(vx.gvr, vx.ns, vx.name, message))
+	vx.warnings = append(vx.warnings, NewObjectProcessingWarning(vx.gvr, vx.ns, vx.name, message))
 }
