@@ -242,6 +242,26 @@
         "scanner_timeout": {
           "$ref": "#/$defs/google.protobuf.Duration.jsonschema.json"
         },
+        "severity_threshold": {
+          "anyOf": [
+            {
+              "enum": [
+                "UNKNOWN",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+              ],
+              "type": "string"
+            },
+            {
+              "maximum": 2147483647,
+              "minimum": -2147483648,
+              "type": "integer"
+            }
+          ],
+          "title": "severity_level_enum"
+        },
         "trivy_k8s_wrapper_image": {
           "$ref": "#/$defs/gitlab.agent.agentcfg.TrivyK8sWrapperImage.jsonschema.json"
         },

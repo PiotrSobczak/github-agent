@@ -42,6 +42,7 @@
     - [WorkspaceNetworkPolicyEgress](#gitlab-agent-agentcfg-WorkspaceNetworkPolicyEgress)
   
     - [log_level_enum](#gitlab-agent-agentcfg-log_level_enum)
+    - [severity_level_enum](#gitlab-agent-agentcfg-severity_level_enum)
   
 - [Scalar Value Types](#scalar-value-types)
 
@@ -250,6 +251,7 @@ ConfigurationFile represents user-facing configuration file.
 | scanner_timeout | [google.protobuf.Duration](#google-protobuf-Duration) |  |  |
 | report_max_size | [uint64](#uint64) |  | The maximum size of the generated Trivy Report, in bytes. |
 | delete_report_artifact | [bool](#bool) | optional | Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan. Defaults to true. |
+| severity_threshold | [severity_level_enum](#gitlab-agent-agentcfg-severity_level_enum) | optional | Filters vulnerabilities to report only those at or above this severity level. Defaults to UNKNOWN |
 
 
 
@@ -673,6 +675,21 @@ WorkspaceNetworkPolicyEgress represent the firewall rules for the remote develop
 | debug | 1 |  |
 | warn | 2 |  |
 | error | 3 |  |
+
+
+
+<a name="gitlab-agent-agentcfg-severity_level_enum"></a>
+
+### severity_level_enum
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| UNKNOWN | 0 | default value must be 0 |
+| LOW | 1 |  |
+| MEDIUM | 2 |  |
+| HIGH | 3 |  |
+| CRITICAL | 4 |  |
 
 
  

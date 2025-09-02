@@ -77,6 +77,61 @@ func (LogLevelEnum) EnumDescriptor() ([]byte, []int) {
 	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{0}
 }
 
+type SeverityLevelEnum int32
+
+const (
+	SeverityLevelEnum_UNKNOWN  SeverityLevelEnum = 0
+	SeverityLevelEnum_LOW      SeverityLevelEnum = 1
+	SeverityLevelEnum_MEDIUM   SeverityLevelEnum = 2
+	SeverityLevelEnum_HIGH     SeverityLevelEnum = 3
+	SeverityLevelEnum_CRITICAL SeverityLevelEnum = 4
+)
+
+// Enum value maps for SeverityLevelEnum.
+var (
+	SeverityLevelEnum_name = map[int32]string{
+		0: "UNKNOWN",
+		1: "LOW",
+		2: "MEDIUM",
+		3: "HIGH",
+		4: "CRITICAL",
+	}
+	SeverityLevelEnum_value = map[string]int32{
+		"UNKNOWN":  0,
+		"LOW":      1,
+		"MEDIUM":   2,
+		"HIGH":     3,
+		"CRITICAL": 4,
+	}
+)
+
+func (x SeverityLevelEnum) Enum() *SeverityLevelEnum {
+	p := new(SeverityLevelEnum)
+	*p = x
+	return p
+}
+
+func (x SeverityLevelEnum) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SeverityLevelEnum) Descriptor() protoreflect.EnumDescriptor {
+	return file_pkg_agentcfg_agentcfg_proto_enumTypes[1].Descriptor()
+}
+
+func (SeverityLevelEnum) Type() protoreflect.EnumType {
+	return &file_pkg_agentcfg_agentcfg_proto_enumTypes[1]
+}
+
+func (x SeverityLevelEnum) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SeverityLevelEnum.Descriptor instead.
+func (SeverityLevelEnum) EnumDescriptor() ([]byte, []int) {
+	return file_pkg_agentcfg_agentcfg_proto_rawDescGZIP(), []int{1}
+}
+
 type ObservabilityCF struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Logging        *LoggingCF             `protobuf:"bytes,1,opt,name=logging,proto3" json:"logging,omitempty"`
@@ -1311,6 +1366,7 @@ type ContainerScanningCF struct {
 	ScannerTimeout       *durationpb.Duration   `protobuf:"bytes,6,opt,name=scanner_timeout,proto3" json:"scanner_timeout,omitempty"`
 	ReportMaxSize        uint64                 `protobuf:"varint,7,opt,name=report_max_size,proto3" json:"report_max_size,omitempty"`
 	DeleteReportArtifact *bool                  `protobuf:"varint,8,opt,name=delete_report_artifact,proto3,oneof" json:"delete_report_artifact,omitempty"`
+	SeverityThreshold    *SeverityLevelEnum     `protobuf:"varint,9,opt,name=severity_threshold,proto3,enum=gitlab.agent.agentcfg.SeverityLevelEnum,oneof" json:"severity_threshold,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1399,6 +1455,13 @@ func (x *ContainerScanningCF) GetDeleteReportArtifact() bool {
 		return *x.DeleteReportArtifact
 	}
 	return false
+}
+
+func (x *ContainerScanningCF) GetSeverityThreshold() SeverityLevelEnum {
+	if x != nil && x.SeverityThreshold != nil {
+		return *x.SeverityThreshold
+	}
+	return SeverityLevelEnum_UNKNOWN
 }
 
 type VulnerabilityReport struct {
@@ -2392,7 +2455,7 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x04user\x18\x03 \x01(\v2).gitlab.agent.agentcfg.UserAccessAsUserCFH\x00R\x04userB\v\n" +
 	"\x02as\x12\x05\xbaH\x02\b\x01\"\x15\n" +
 	"\x13UserAccessAsAgentCF\"\x14\n" +
-	"\x12UserAccessAsUserCF\"\xf5\x04\n" +
+	"\x12UserAccessAsUserCF\"\xed\x05\n" +
 	"\x13ContainerScanningCF\x12^\n" +
 	"\x14vulnerability_report\x18\x01 \x01(\v2*.gitlab.agent.agentcfg.VulnerabilityReportR\x14vulnerability_report\x12!\n" +
 	"\acadence\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\acadence\x12a\n" +
@@ -2401,9 +2464,11 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x12persist_ocs_status\x18\x05 \x01(\bH\x00R\x12persist_ocs_status\x88\x01\x01\x12C\n" +
 	"\x0fscanner_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x0fscanner_timeout\x12(\n" +
 	"\x0freport_max_size\x18\a \x01(\x04R\x0freport_max_size\x12;\n" +
-	"\x16delete_report_artifact\x18\b \x01(\bH\x01R\x16delete_report_artifact\x88\x01\x01B\x15\n" +
+	"\x16delete_report_artifact\x18\b \x01(\bH\x01R\x16delete_report_artifact\x88\x01\x01\x12_\n" +
+	"\x12severity_threshold\x18\t \x01(\x0e2*.gitlab.agent.agentcfg.severity_level_enumH\x02R\x12severity_threshold\x88\x01\x01B\x15\n" +
 	"\x13_persist_ocs_statusB\x19\n" +
-	"\x17_delete_report_artifact\"\x90\x02\n" +
+	"\x17_delete_report_artifactB\x15\n" +
+	"\x13_severity_threshold\"\x90\x02\n" +
 	"\x13VulnerabilityReport\x12\x1e\n" +
 	"\n" +
 	"namespaces\x18\x01 \x03(\tR\n" +
@@ -2504,7 +2569,14 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x04info\x10\x00\x12\t\n" +
 	"\x05debug\x10\x01\x12\b\n" +
 	"\x04warn\x10\x02\x12\t\n" +
-	"\x05error\x10\x03BIZGgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfgb\x06proto3"
+	"\x05error\x10\x03*O\n" +
+	"\x13severity_level_enum\x12\v\n" +
+	"\aUNKNOWN\x10\x00\x12\a\n" +
+	"\x03LOW\x10\x01\x12\n" +
+	"\n" +
+	"\x06MEDIUM\x10\x02\x12\b\n" +
+	"\x04HIGH\x10\x03\x12\f\n" +
+	"\bCRITICAL\x10\x04BIZGgitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/pkg/agentcfgb\x06proto3"
 
 var (
 	file_pkg_agentcfg_agentcfg_proto_rawDescOnce sync.Once
@@ -2518,107 +2590,109 @@ func file_pkg_agentcfg_agentcfg_proto_rawDescGZIP() []byte {
 	return file_pkg_agentcfg_agentcfg_proto_rawDescData
 }
 
-var file_pkg_agentcfg_agentcfg_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_pkg_agentcfg_agentcfg_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_pkg_agentcfg_agentcfg_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_pkg_agentcfg_agentcfg_proto_goTypes = []any{
 	(LogLevelEnum)(0),                    // 0: gitlab.agent.agentcfg.log_level_enum
-	(*ObservabilityCF)(nil),              // 1: gitlab.agent.agentcfg.ObservabilityCF
-	(*LoggingCF)(nil),                    // 2: gitlab.agent.agentcfg.LoggingCF
-	(*GoogleProfilerCF)(nil),             // 3: gitlab.agent.agentcfg.GoogleProfilerCF
-	(*CiAccessInstanceCF)(nil),           // 4: gitlab.agent.agentcfg.CiAccessInstanceCF
-	(*CiAccessCF)(nil),                   // 5: gitlab.agent.agentcfg.CiAccessCF
-	(*CiAccessProjectCF)(nil),            // 6: gitlab.agent.agentcfg.CiAccessProjectCF
-	(*CiAccessGroupCF)(nil),              // 7: gitlab.agent.agentcfg.CiAccessGroupCF
-	(*ResourceManagementCF)(nil),         // 8: gitlab.agent.agentcfg.ResourceManagementCF
-	(*CiAccessAsCF)(nil),                 // 9: gitlab.agent.agentcfg.CiAccessAsCF
-	(*CiAccessAsAgentCF)(nil),            // 10: gitlab.agent.agentcfg.CiAccessAsAgentCF
-	(*CiAccessAsCiJobCF)(nil),            // 11: gitlab.agent.agentcfg.CiAccessAsCiJobCF
-	(*CiAccessAsImpersonateCF)(nil),      // 12: gitlab.agent.agentcfg.CiAccessAsImpersonateCF
-	(*ExtraKeyValCF)(nil),                // 13: gitlab.agent.agentcfg.ExtraKeyValCF
-	(*UserAccessCF)(nil),                 // 14: gitlab.agent.agentcfg.UserAccessCF
-	(*UserAccessProjectCF)(nil),          // 15: gitlab.agent.agentcfg.UserAccessProjectCF
-	(*UserAccessGroupCF)(nil),            // 16: gitlab.agent.agentcfg.UserAccessGroupCF
-	(*UserAccessInstanceCF)(nil),         // 17: gitlab.agent.agentcfg.UserAccessInstanceCF
-	(*UserAccessAsCF)(nil),               // 18: gitlab.agent.agentcfg.UserAccessAsCF
-	(*UserAccessAsAgentCF)(nil),          // 19: gitlab.agent.agentcfg.UserAccessAsAgentCF
-	(*UserAccessAsUserCF)(nil),           // 20: gitlab.agent.agentcfg.UserAccessAsUserCF
-	(*ContainerScanningCF)(nil),          // 21: gitlab.agent.agentcfg.ContainerScanningCF
-	(*VulnerabilityReport)(nil),          // 22: gitlab.agent.agentcfg.VulnerabilityReport
-	(*ContainerScanningFilter)(nil),      // 23: gitlab.agent.agentcfg.ContainerScanningFilter
-	(*ResourceRequirements)(nil),         // 24: gitlab.agent.agentcfg.ResourceRequirements
-	(*TrivyK8SWrapperImage)(nil),         // 25: gitlab.agent.agentcfg.TrivyK8sWrapperImage
-	(*Resource)(nil),                     // 26: gitlab.agent.agentcfg.Resource
-	(*ConfigurationFile)(nil),            // 27: gitlab.agent.agentcfg.ConfigurationFile
-	(*AgentConfiguration)(nil),           // 28: gitlab.agent.agentcfg.AgentConfiguration
-	(*GitLabWorkspacesProxy)(nil),        // 29: gitlab.agent.agentcfg.GitLabWorkspacesProxy
-	(*WorkspaceNetworkPolicyEgress)(nil), // 30: gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
-	(*WorkspaceNetworkPolicy)(nil),       // 31: gitlab.agent.agentcfg.WorkspaceNetworkPolicy
-	(*WorkspaceImagePullSecret)(nil),     // 32: gitlab.agent.agentcfg.WorkspaceImagePullSecret
-	(*RemoteDevelopmentCF)(nil),          // 33: gitlab.agent.agentcfg.RemoteDevelopmentCF
-	(*FluxCF)(nil),                       // 34: gitlab.agent.agentcfg.FluxCF
-	nil,                                  // 35: gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
-	nil,                                  // 36: gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
-	(*structpb.Struct)(nil),              // 37: google.protobuf.Struct
-	(*durationpb.Duration)(nil),          // 38: google.protobuf.Duration
+	(SeverityLevelEnum)(0),               // 1: gitlab.agent.agentcfg.severity_level_enum
+	(*ObservabilityCF)(nil),              // 2: gitlab.agent.agentcfg.ObservabilityCF
+	(*LoggingCF)(nil),                    // 3: gitlab.agent.agentcfg.LoggingCF
+	(*GoogleProfilerCF)(nil),             // 4: gitlab.agent.agentcfg.GoogleProfilerCF
+	(*CiAccessInstanceCF)(nil),           // 5: gitlab.agent.agentcfg.CiAccessInstanceCF
+	(*CiAccessCF)(nil),                   // 6: gitlab.agent.agentcfg.CiAccessCF
+	(*CiAccessProjectCF)(nil),            // 7: gitlab.agent.agentcfg.CiAccessProjectCF
+	(*CiAccessGroupCF)(nil),              // 8: gitlab.agent.agentcfg.CiAccessGroupCF
+	(*ResourceManagementCF)(nil),         // 9: gitlab.agent.agentcfg.ResourceManagementCF
+	(*CiAccessAsCF)(nil),                 // 10: gitlab.agent.agentcfg.CiAccessAsCF
+	(*CiAccessAsAgentCF)(nil),            // 11: gitlab.agent.agentcfg.CiAccessAsAgentCF
+	(*CiAccessAsCiJobCF)(nil),            // 12: gitlab.agent.agentcfg.CiAccessAsCiJobCF
+	(*CiAccessAsImpersonateCF)(nil),      // 13: gitlab.agent.agentcfg.CiAccessAsImpersonateCF
+	(*ExtraKeyValCF)(nil),                // 14: gitlab.agent.agentcfg.ExtraKeyValCF
+	(*UserAccessCF)(nil),                 // 15: gitlab.agent.agentcfg.UserAccessCF
+	(*UserAccessProjectCF)(nil),          // 16: gitlab.agent.agentcfg.UserAccessProjectCF
+	(*UserAccessGroupCF)(nil),            // 17: gitlab.agent.agentcfg.UserAccessGroupCF
+	(*UserAccessInstanceCF)(nil),         // 18: gitlab.agent.agentcfg.UserAccessInstanceCF
+	(*UserAccessAsCF)(nil),               // 19: gitlab.agent.agentcfg.UserAccessAsCF
+	(*UserAccessAsAgentCF)(nil),          // 20: gitlab.agent.agentcfg.UserAccessAsAgentCF
+	(*UserAccessAsUserCF)(nil),           // 21: gitlab.agent.agentcfg.UserAccessAsUserCF
+	(*ContainerScanningCF)(nil),          // 22: gitlab.agent.agentcfg.ContainerScanningCF
+	(*VulnerabilityReport)(nil),          // 23: gitlab.agent.agentcfg.VulnerabilityReport
+	(*ContainerScanningFilter)(nil),      // 24: gitlab.agent.agentcfg.ContainerScanningFilter
+	(*ResourceRequirements)(nil),         // 25: gitlab.agent.agentcfg.ResourceRequirements
+	(*TrivyK8SWrapperImage)(nil),         // 26: gitlab.agent.agentcfg.TrivyK8sWrapperImage
+	(*Resource)(nil),                     // 27: gitlab.agent.agentcfg.Resource
+	(*ConfigurationFile)(nil),            // 28: gitlab.agent.agentcfg.ConfigurationFile
+	(*AgentConfiguration)(nil),           // 29: gitlab.agent.agentcfg.AgentConfiguration
+	(*GitLabWorkspacesProxy)(nil),        // 30: gitlab.agent.agentcfg.GitLabWorkspacesProxy
+	(*WorkspaceNetworkPolicyEgress)(nil), // 31: gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
+	(*WorkspaceNetworkPolicy)(nil),       // 32: gitlab.agent.agentcfg.WorkspaceNetworkPolicy
+	(*WorkspaceImagePullSecret)(nil),     // 33: gitlab.agent.agentcfg.WorkspaceImagePullSecret
+	(*RemoteDevelopmentCF)(nil),          // 34: gitlab.agent.agentcfg.RemoteDevelopmentCF
+	(*FluxCF)(nil),                       // 35: gitlab.agent.agentcfg.FluxCF
+	nil,                                  // 36: gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
+	nil,                                  // 37: gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
+	(*structpb.Struct)(nil),              // 38: google.protobuf.Struct
+	(*durationpb.Duration)(nil),          // 39: google.protobuf.Duration
 }
 var file_pkg_agentcfg_agentcfg_proto_depIdxs = []int32{
-	2,  // 0: gitlab.agent.agentcfg.ObservabilityCF.logging:type_name -> gitlab.agent.agentcfg.LoggingCF
-	3,  // 1: gitlab.agent.agentcfg.ObservabilityCF.google_profiler:type_name -> gitlab.agent.agentcfg.GoogleProfilerCF
+	3,  // 0: gitlab.agent.agentcfg.ObservabilityCF.logging:type_name -> gitlab.agent.agentcfg.LoggingCF
+	4,  // 1: gitlab.agent.agentcfg.ObservabilityCF.google_profiler:type_name -> gitlab.agent.agentcfg.GoogleProfilerCF
 	0,  // 2: gitlab.agent.agentcfg.LoggingCF.level:type_name -> gitlab.agent.agentcfg.log_level_enum
 	0,  // 3: gitlab.agent.agentcfg.LoggingCF.grpc_level:type_name -> gitlab.agent.agentcfg.log_level_enum
-	9,  // 4: gitlab.agent.agentcfg.CiAccessInstanceCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	37, // 5: gitlab.agent.agentcfg.CiAccessInstanceCF.annotations:type_name -> google.protobuf.Struct
-	8,  // 6: gitlab.agent.agentcfg.CiAccessInstanceCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
-	6,  // 7: gitlab.agent.agentcfg.CiAccessCF.projects:type_name -> gitlab.agent.agentcfg.CiAccessProjectCF
-	7,  // 8: gitlab.agent.agentcfg.CiAccessCF.groups:type_name -> gitlab.agent.agentcfg.CiAccessGroupCF
-	4,  // 9: gitlab.agent.agentcfg.CiAccessCF.instance:type_name -> gitlab.agent.agentcfg.CiAccessInstanceCF
-	9,  // 10: gitlab.agent.agentcfg.CiAccessProjectCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	37, // 11: gitlab.agent.agentcfg.CiAccessProjectCF.annotations:type_name -> google.protobuf.Struct
-	8,  // 12: gitlab.agent.agentcfg.CiAccessProjectCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
-	9,  // 13: gitlab.agent.agentcfg.CiAccessGroupCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
-	37, // 14: gitlab.agent.agentcfg.CiAccessGroupCF.annotations:type_name -> google.protobuf.Struct
-	8,  // 15: gitlab.agent.agentcfg.CiAccessGroupCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
-	10, // 16: gitlab.agent.agentcfg.CiAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.CiAccessAsAgentCF
-	12, // 17: gitlab.agent.agentcfg.CiAccessAsCF.impersonate:type_name -> gitlab.agent.agentcfg.CiAccessAsImpersonateCF
-	11, // 18: gitlab.agent.agentcfg.CiAccessAsCF.ci_job:type_name -> gitlab.agent.agentcfg.CiAccessAsCiJobCF
-	13, // 19: gitlab.agent.agentcfg.CiAccessAsImpersonateCF.extra:type_name -> gitlab.agent.agentcfg.ExtraKeyValCF
-	18, // 20: gitlab.agent.agentcfg.UserAccessCF.access_as:type_name -> gitlab.agent.agentcfg.UserAccessAsCF
-	15, // 21: gitlab.agent.agentcfg.UserAccessCF.projects:type_name -> gitlab.agent.agentcfg.UserAccessProjectCF
-	16, // 22: gitlab.agent.agentcfg.UserAccessCF.groups:type_name -> gitlab.agent.agentcfg.UserAccessGroupCF
-	17, // 23: gitlab.agent.agentcfg.UserAccessCF.instance:type_name -> gitlab.agent.agentcfg.UserAccessInstanceCF
-	19, // 24: gitlab.agent.agentcfg.UserAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.UserAccessAsAgentCF
-	20, // 25: gitlab.agent.agentcfg.UserAccessAsCF.user:type_name -> gitlab.agent.agentcfg.UserAccessAsUserCF
-	22, // 26: gitlab.agent.agentcfg.ContainerScanningCF.vulnerability_report:type_name -> gitlab.agent.agentcfg.VulnerabilityReport
-	24, // 27: gitlab.agent.agentcfg.ContainerScanningCF.resource_requirements:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	25, // 28: gitlab.agent.agentcfg.ContainerScanningCF.trivy_k8s_wrapper_image:type_name -> gitlab.agent.agentcfg.TrivyK8sWrapperImage
-	38, // 29: gitlab.agent.agentcfg.ContainerScanningCF.scanner_timeout:type_name -> google.protobuf.Duration
-	23, // 30: gitlab.agent.agentcfg.VulnerabilityReport.filters:type_name -> gitlab.agent.agentcfg.ContainerScanningFilter
-	26, // 31: gitlab.agent.agentcfg.ResourceRequirements.limits:type_name -> gitlab.agent.agentcfg.Resource
-	26, // 32: gitlab.agent.agentcfg.ResourceRequirements.requests:type_name -> gitlab.agent.agentcfg.Resource
-	1,  // 33: gitlab.agent.agentcfg.ConfigurationFile.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
-	5,  // 34: gitlab.agent.agentcfg.ConfigurationFile.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
-	21, // 35: gitlab.agent.agentcfg.ConfigurationFile.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
-	14, // 36: gitlab.agent.agentcfg.ConfigurationFile.user_access:type_name -> gitlab.agent.agentcfg.UserAccessCF
-	33, // 37: gitlab.agent.agentcfg.ConfigurationFile.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
-	34, // 38: gitlab.agent.agentcfg.ConfigurationFile.flux:type_name -> gitlab.agent.agentcfg.FluxCF
-	1,  // 39: gitlab.agent.agentcfg.AgentConfiguration.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
-	5,  // 40: gitlab.agent.agentcfg.AgentConfiguration.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
-	21, // 41: gitlab.agent.agentcfg.AgentConfiguration.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
-	33, // 42: gitlab.agent.agentcfg.AgentConfiguration.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
-	34, // 43: gitlab.agent.agentcfg.AgentConfiguration.flux:type_name -> gitlab.agent.agentcfg.FluxCF
-	30, // 44: gitlab.agent.agentcfg.WorkspaceNetworkPolicy.egress:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
-	29, // 45: gitlab.agent.agentcfg.RemoteDevelopmentCF.gitlab_workspaces_proxy:type_name -> gitlab.agent.agentcfg.GitLabWorkspacesProxy
-	31, // 46: gitlab.agent.agentcfg.RemoteDevelopmentCF.network_policy:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicy
-	24, // 47: gitlab.agent.agentcfg.RemoteDevelopmentCF.default_resources_per_workspace_container:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	24, // 48: gitlab.agent.agentcfg.RemoteDevelopmentCF.max_resources_per_workspace:type_name -> gitlab.agent.agentcfg.ResourceRequirements
-	32, // 49: gitlab.agent.agentcfg.RemoteDevelopmentCF.image_pull_secrets:type_name -> gitlab.agent.agentcfg.WorkspaceImagePullSecret
-	35, // 50: gitlab.agent.agentcfg.RemoteDevelopmentCF.annotations:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
-	36, // 51: gitlab.agent.agentcfg.RemoteDevelopmentCF.labels:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
-	52, // [52:52] is the sub-list for method output_type
-	52, // [52:52] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	10, // 4: gitlab.agent.agentcfg.CiAccessInstanceCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	38, // 5: gitlab.agent.agentcfg.CiAccessInstanceCF.annotations:type_name -> google.protobuf.Struct
+	9,  // 6: gitlab.agent.agentcfg.CiAccessInstanceCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
+	7,  // 7: gitlab.agent.agentcfg.CiAccessCF.projects:type_name -> gitlab.agent.agentcfg.CiAccessProjectCF
+	8,  // 8: gitlab.agent.agentcfg.CiAccessCF.groups:type_name -> gitlab.agent.agentcfg.CiAccessGroupCF
+	5,  // 9: gitlab.agent.agentcfg.CiAccessCF.instance:type_name -> gitlab.agent.agentcfg.CiAccessInstanceCF
+	10, // 10: gitlab.agent.agentcfg.CiAccessProjectCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	38, // 11: gitlab.agent.agentcfg.CiAccessProjectCF.annotations:type_name -> google.protobuf.Struct
+	9,  // 12: gitlab.agent.agentcfg.CiAccessProjectCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
+	10, // 13: gitlab.agent.agentcfg.CiAccessGroupCF.access_as:type_name -> gitlab.agent.agentcfg.CiAccessAsCF
+	38, // 14: gitlab.agent.agentcfg.CiAccessGroupCF.annotations:type_name -> google.protobuf.Struct
+	9,  // 15: gitlab.agent.agentcfg.CiAccessGroupCF.resource_management:type_name -> gitlab.agent.agentcfg.ResourceManagementCF
+	11, // 16: gitlab.agent.agentcfg.CiAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.CiAccessAsAgentCF
+	13, // 17: gitlab.agent.agentcfg.CiAccessAsCF.impersonate:type_name -> gitlab.agent.agentcfg.CiAccessAsImpersonateCF
+	12, // 18: gitlab.agent.agentcfg.CiAccessAsCF.ci_job:type_name -> gitlab.agent.agentcfg.CiAccessAsCiJobCF
+	14, // 19: gitlab.agent.agentcfg.CiAccessAsImpersonateCF.extra:type_name -> gitlab.agent.agentcfg.ExtraKeyValCF
+	19, // 20: gitlab.agent.agentcfg.UserAccessCF.access_as:type_name -> gitlab.agent.agentcfg.UserAccessAsCF
+	16, // 21: gitlab.agent.agentcfg.UserAccessCF.projects:type_name -> gitlab.agent.agentcfg.UserAccessProjectCF
+	17, // 22: gitlab.agent.agentcfg.UserAccessCF.groups:type_name -> gitlab.agent.agentcfg.UserAccessGroupCF
+	18, // 23: gitlab.agent.agentcfg.UserAccessCF.instance:type_name -> gitlab.agent.agentcfg.UserAccessInstanceCF
+	20, // 24: gitlab.agent.agentcfg.UserAccessAsCF.agent:type_name -> gitlab.agent.agentcfg.UserAccessAsAgentCF
+	21, // 25: gitlab.agent.agentcfg.UserAccessAsCF.user:type_name -> gitlab.agent.agentcfg.UserAccessAsUserCF
+	23, // 26: gitlab.agent.agentcfg.ContainerScanningCF.vulnerability_report:type_name -> gitlab.agent.agentcfg.VulnerabilityReport
+	25, // 27: gitlab.agent.agentcfg.ContainerScanningCF.resource_requirements:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	26, // 28: gitlab.agent.agentcfg.ContainerScanningCF.trivy_k8s_wrapper_image:type_name -> gitlab.agent.agentcfg.TrivyK8sWrapperImage
+	39, // 29: gitlab.agent.agentcfg.ContainerScanningCF.scanner_timeout:type_name -> google.protobuf.Duration
+	1,  // 30: gitlab.agent.agentcfg.ContainerScanningCF.severity_threshold:type_name -> gitlab.agent.agentcfg.severity_level_enum
+	24, // 31: gitlab.agent.agentcfg.VulnerabilityReport.filters:type_name -> gitlab.agent.agentcfg.ContainerScanningFilter
+	27, // 32: gitlab.agent.agentcfg.ResourceRequirements.limits:type_name -> gitlab.agent.agentcfg.Resource
+	27, // 33: gitlab.agent.agentcfg.ResourceRequirements.requests:type_name -> gitlab.agent.agentcfg.Resource
+	2,  // 34: gitlab.agent.agentcfg.ConfigurationFile.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
+	6,  // 35: gitlab.agent.agentcfg.ConfigurationFile.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
+	22, // 36: gitlab.agent.agentcfg.ConfigurationFile.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
+	15, // 37: gitlab.agent.agentcfg.ConfigurationFile.user_access:type_name -> gitlab.agent.agentcfg.UserAccessCF
+	34, // 38: gitlab.agent.agentcfg.ConfigurationFile.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
+	35, // 39: gitlab.agent.agentcfg.ConfigurationFile.flux:type_name -> gitlab.agent.agentcfg.FluxCF
+	2,  // 40: gitlab.agent.agentcfg.AgentConfiguration.observability:type_name -> gitlab.agent.agentcfg.ObservabilityCF
+	6,  // 41: gitlab.agent.agentcfg.AgentConfiguration.ci_access:type_name -> gitlab.agent.agentcfg.CiAccessCF
+	22, // 42: gitlab.agent.agentcfg.AgentConfiguration.container_scanning:type_name -> gitlab.agent.agentcfg.ContainerScanningCF
+	34, // 43: gitlab.agent.agentcfg.AgentConfiguration.remote_development:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF
+	35, // 44: gitlab.agent.agentcfg.AgentConfiguration.flux:type_name -> gitlab.agent.agentcfg.FluxCF
+	31, // 45: gitlab.agent.agentcfg.WorkspaceNetworkPolicy.egress:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicyEgress
+	30, // 46: gitlab.agent.agentcfg.RemoteDevelopmentCF.gitlab_workspaces_proxy:type_name -> gitlab.agent.agentcfg.GitLabWorkspacesProxy
+	32, // 47: gitlab.agent.agentcfg.RemoteDevelopmentCF.network_policy:type_name -> gitlab.agent.agentcfg.WorkspaceNetworkPolicy
+	25, // 48: gitlab.agent.agentcfg.RemoteDevelopmentCF.default_resources_per_workspace_container:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	25, // 49: gitlab.agent.agentcfg.RemoteDevelopmentCF.max_resources_per_workspace:type_name -> gitlab.agent.agentcfg.ResourceRequirements
+	33, // 50: gitlab.agent.agentcfg.RemoteDevelopmentCF.image_pull_secrets:type_name -> gitlab.agent.agentcfg.WorkspaceImagePullSecret
+	36, // 51: gitlab.agent.agentcfg.RemoteDevelopmentCF.annotations:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.AnnotationsEntry
+	37, // 52: gitlab.agent.agentcfg.RemoteDevelopmentCF.labels:type_name -> gitlab.agent.agentcfg.RemoteDevelopmentCF.LabelsEntry
+	53, // [53:53] is the sub-list for method output_type
+	53, // [53:53] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_pkg_agentcfg_agentcfg_proto_init() }
@@ -2651,7 +2725,7 @@ func file_pkg_agentcfg_agentcfg_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_agentcfg_agentcfg_proto_rawDesc), len(file_pkg_agentcfg_agentcfg_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
