@@ -157,6 +157,14 @@ message UserAccessAsAgentCF {
 message UserAccessAsUserCF {
 }
 
+enum severity_level_enum {
+  UNKNOWN = 0; // default value must be 0
+  LOW = 1;
+  MEDIUM = 2;
+  HIGH = 3;
+  CRITICAL = 4;
+}
+
 message ContainerScanningCF {
   VulnerabilityReport vulnerability_report = 1 [json_name = "vulnerability_report"];
   string cadence = 2 [json_name = "cadence", (buf.validate.field).string.min_bytes = 1];
@@ -169,6 +177,8 @@ message ContainerScanningCF {
   // Determines whether the Trivy Report ConfigMap is deleted after a Vulnerability Scan.
   // Defaults to true.
   optional bool delete_report_artifact = 8 [json_name = "delete_report_artifact"];
+  // Filters vulnerabilities to report only those at or above this severity level. Defaults to UNKNOWN
+  optional severity_level_enum severity_threshold = 9 [json_name = "severity_threshold"];
 }
 
 message VulnerabilityReport {
