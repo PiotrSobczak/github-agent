@@ -231,6 +231,15 @@ agentk: $(TARGET_DIRECTORY) ## Build agentk binary
 		$(GO_BUILD_FLAGS) \
 		-o '$(TARGET_DIRECTORY)/' ./cmd/agentk
 
+# Set TARGET_DIRECTORY variable to the target directory before running this target
+# This target is used by:
+# - GitLab Build Images: https://gitlab.com/gitlab-org/gitlab-build-images/-/blob/master/Dockerfile.workspaces-tools
+.PHONY: agentw
+agentw: $(TARGET_DIRECTORY) ## Build agentw binary
+	go build \
+		$(GO_BUILD_FLAGS) \
+		-o '$(TARGET_DIRECTORY)/' ./cmd/agentw
+
 # https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies
 .PHONY: show-go-dependency-updates
 show-go-dependency-updates: ## Show Go dependency updates
