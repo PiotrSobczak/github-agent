@@ -3,6 +3,7 @@ package gitlab_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -343,7 +344,7 @@ func TestNoContentResponseHandler_Cancellation(t *testing.T) {
 	assert.ErrorIs(t, err, context.Canceled)
 }
 
-func TestFeatureFlags(t *testing.T) {
+func TestFeatureFlags_HappyPath(t *testing.T) {
 	c := mock_gitlab.SetupClient(t, "", "/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(httpz.GitlabFeatureFlagHeader, "abc=true")
 	})
@@ -357,6 +358,20 @@ func TestFeatureFlags(t *testing.T) {
 
 	expected := map[string]bool{"abc": true}
 	assert.Equal(t, expected, ffs.ToMap())
+}
+
+func TestFeatureFlags_Error(t *testing.T) {
+	c := mock_gitlab.SetupClient(t, "", "/", func(w http.ResponseWriter, r *http.Request) {
+		panic(http.ErrAbortHandler)
+	})
+
+	var ffs featureflag.Set
+	err := c.Do(t.Context(),
+		gitlab.WithFeatureFlags(&ffs),
+		gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
+	)
+	assert.ErrorContains(t, err, "EOF")
+	assert.ErrorIs(t, err, io.EOF)
 }
 
 func assertNoContentRequest(t *testing.T, r *http.Request) {
