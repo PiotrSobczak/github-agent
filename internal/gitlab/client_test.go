@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/gitlab/api"
+	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/featureflag"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/httpz"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/matcher"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/testing/mock_gitlab"
@@ -340,6 +341,22 @@ func TestNoContentResponseHandler_Cancellation(t *testing.T) {
 	close(cancelServer) // unblock server
 	require.Error(t, err)
 	assert.ErrorIs(t, err, context.Canceled)
+}
+
+func TestFeatureFlags(t *testing.T) {
+	c := mock_gitlab.SetupClient(t, "", "/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(httpz.GitlabFeatureFlagHeader, "abc=true")
+	})
+
+	var ffs featureflag.Set
+	err := c.Do(t.Context(),
+		gitlab.WithFeatureFlags(&ffs),
+		gitlab.WithResponseHandler(gitlab.NoContentResponseHandler()),
+	)
+	require.NoError(t, err)
+
+	expected := map[string]bool{"abc": true}
+	assert.Equal(t, expected, ffs.ToMap())
 }
 
 func assertNoContentRequest(t *testing.T, r *http.Request) {
