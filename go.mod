@@ -37,7 +37,7 @@ require (
 	github.com/testcontainers/testcontainers-go v0.38.0
 	github.com/testcontainers/testcontainers-go/modules/k3s v0.38.0
 	github.com/testcontainers/testcontainers-go/modules/redis v0.38.0
-	gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.5
+	gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper v0.10.6
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.62.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.62.0
 	go.opentelemetry.io/otel v1.37.0
