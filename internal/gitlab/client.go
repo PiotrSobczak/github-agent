@@ -135,8 +135,7 @@ func (c *Client) Do(ctx context.Context, opts ...DoOption) error {
 		if ctxErr != nil {
 			err = ctxErr // assume request errored out because of context
 		}
-	}
-	if o.featureFlagsHandler != nil {
+	} else if o.featureFlagsHandler != nil {
 		o.featureFlagsHandler(resp.Header, c.ffCheckCounter)
 	}
 	return o.responseHandler.Handle(c.validator, resp, err)
