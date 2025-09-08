@@ -24,7 +24,7 @@ type flowContext struct {
 	workflowIDPrefix string
 }
 
-func (f *flowContext) HTTPDo(reqURL string, method string, query url.Values, header http.Header, body []byte) (*flow.HTTPResponse, error) {
+func (f *flowContext) HTTPDo(reqURL, method string, query url.Values, header http.Header, body []byte) (*flow.HTTPResponse, error) {
 	u, err := url.Parse(reqURL)
 	if err != nil {
 		return nil, err

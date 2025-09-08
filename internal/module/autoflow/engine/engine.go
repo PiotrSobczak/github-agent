@@ -59,7 +59,7 @@ type Options struct {
 	WorkerInterceptors                      []tinterceptor.WorkerInterceptor
 }
 
-func NewEngine(opts Options) (*Engine, error) {
+func NewEngine(opts Options) (*Engine, error) { //nolint: gocritic
 	var al AllowLimiter
 	al = redistool.NewTokenLimiter(
 		opts.RedisClient,
@@ -67,9 +67,9 @@ func NewEngine(opts Options) (*Engine, error) {
 		uint64(opts.WorkflowsPerProjectIDEventTypePerMinute),
 		func(ctx context.Context) redistool.RPCAPI {
 			return &workflowRateLimiterAPI{
+				requestCtx:            ctx,
 				log:                   opts.Log,
 				handleProcessingError: opts.HandleProcessingError,
-				requestCtx:            ctx,
 			}
 		},
 	)

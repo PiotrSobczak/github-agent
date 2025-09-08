@@ -217,7 +217,7 @@ func DefaultNewConnection(tlsCreds credentials.TransportCredentials, dialOpts ..
 			return "", nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
 		}
 		l := len(dialOpts)
-		opts := append(
+		opts := append( //nolint:gocritic
 			dialOpts[:l:l], // set cap=len to ensure append() will copy the slice
 			grpc.WithTransportCredentials(creds),
 		)

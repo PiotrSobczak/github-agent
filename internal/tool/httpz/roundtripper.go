@@ -46,7 +46,8 @@ func (u *UpgradeRoundTripper) RoundTrip(req *http.Request) (*http.Response, erro
 			_ = cc.Close()
 		}
 	}()
-	if err = req.Write(cc); err != nil {
+	err = req.Write(cc)
+	if err != nil {
 		return nil, err
 	}
 

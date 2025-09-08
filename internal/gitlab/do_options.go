@@ -136,7 +136,7 @@ func WithAgentToken(agentToken api.AgentToken) DoOption {
 func WithAgentType(agentType api.AgentType) DoOption {
 	return func(config *doConfig) error {
 		config.ensureHeaderNotNil()
-		config.header[AgentTypeHeader] = []string{string(agentType.String())}
+		config.header[AgentTypeHeader] = []string{agentType.String()}
 		return nil
 	}
 }

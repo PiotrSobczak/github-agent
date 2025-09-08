@@ -159,7 +159,7 @@ func TestStatusErrorFromContext(t *testing.T) {
 	cancel1()
 	expired, _ := context.WithDeadline(context.Background(), time.Now().Add(-time.Minute)) //nolint: govet
 	tests := []struct {
-		ctx         context.Context
+		ctx         context.Context //nolint:containedctx
 		expectedMsg string
 	}{
 		{

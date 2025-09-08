@@ -43,7 +43,7 @@ func TestRegister_Agentk(t *testing.T) {
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})
-	expectedEvent := RegisterAgentkEvent{
+	expectedEvent := &RegisterAgentkEvent{
 		ProjectID:          testhelpers.ProjectID,
 		AgentVersion:       "v17.1.0",
 		Architecture:       "amd64",
@@ -76,7 +76,7 @@ func TestRegister_Agentw(t *testing.T) {
 			assert.EqualValues(t, 123456789, connectedAgentInfo.ConnectionId)
 			return nil
 		})
-	expectedEvent := RegisterAgentwEvent{
+	expectedEvent := &RegisterAgentwEvent{
 		AgentVersion:       "v1.2.3",
 		ConnectionID:       123456789,
 		AgentID:            testhelpers.AgentwKey1.ID,

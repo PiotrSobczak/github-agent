@@ -586,7 +586,7 @@ func (r *ReconcilerTestSuite) ensureK8sClientReturnsApplierError(err error) {
 }
 
 func (r *ReconcilerTestSuite) updateMockWorkspaceStateInInformer(mockInformer *mockInformer, workspace *parsedWorkspace) {
-	workspace.ResourceVersion = workspace.ResourceVersion + "1"
+	workspace.ResourceVersion += "1"
 	workspace.K8sDeploymentInfo = map[string]any{
 		"metadata": map[string]any{
 			"name":            workspace.Name,
@@ -607,7 +607,7 @@ func (r *ReconcilerTestSuite) ensureWorkspaceExists(_ context.Context, stateTrac
 	}
 }
 
-func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace, invConfigMapPresent bool, invConfigMapDataEmpty bool) {
+func (r *ReconcilerTestSuite) ensureWorkspaceIsDeletedInCluster(ctx context.Context, workspace *parsedWorkspace, invConfigMapPresent, invConfigMapDataEmpty bool) {
 	// sanity check
 	if !invConfigMapPresent && !invConfigMapDataEmpty {
 		r.FailNow("If inventory config map is not present, then the count of its 'data' has to be empty")

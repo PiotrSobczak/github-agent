@@ -709,14 +709,14 @@ func mockSendHappy(t *testing.T, mrClient *mock_kubernetes_api.MockKubernetesApi
 	)
 }
 
-func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, close bool, msgs ...*grpctool.HttpRequest) []any {
+func mockSendHTTP2GRPCStream(t *testing.T, client *mock_kubernetes_api.MockKubernetesApi_MakeRequestClient, closeSend bool, msgs ...*grpctool.HttpRequest) []any {
 	res := make([]any, 0, len(msgs)+1)
 	for _, msg := range msgs {
 		call := client.EXPECT().
 			Send(mock_prototool.ProtoEq(t, msg))
 		res = append(res, call)
 	}
-	if close {
+	if closeSend {
 		res = append(res, client.EXPECT().CloseSend())
 	}
 	return res

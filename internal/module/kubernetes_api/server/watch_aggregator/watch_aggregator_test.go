@@ -538,7 +538,7 @@ func (m closeMatcher) bytes() []byte {
 	buf[0] = websocketFin | websocketCloseOpCode
 	buf[1] = byte(2 + len(m.reason))
 	binary.BigEndian.PutUint16(buf[2:], uint16(m.statusCode))
-	copy(buf[4:], []byte(m.reason))
+	copy(buf[4:], m.reason)
 	return buf
 }
 

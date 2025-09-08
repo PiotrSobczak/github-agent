@@ -29,9 +29,9 @@ type WarningAttrs struct {
 	Name      string `json:"n,omitempty"`
 }
 
-func (a WarningAttrs) IsZero() bool {
+func (a *WarningAttrs) IsZero() bool {
 	var zero WarningAttrs
-	return a == zero
+	return *a == zero
 }
 
 func NewObjectProcessingWarning(gvr schema.GroupVersionResource, namespace, name, message string) Warning {

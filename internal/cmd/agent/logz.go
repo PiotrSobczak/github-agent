@@ -48,7 +48,7 @@ func (h *agentKeyHandler) WithGroup(name string) slog.Handler {
 	}
 }
 
-func (h *agentKeyHandler) Handle(ctx context.Context, r slog.Record) error {
+func (h *agentKeyHandler) Handle(ctx context.Context, r slog.Record) error { //nolint: gocritic
 	d, _ := h.tryToGetAgentKey()
 	return d.Handle(ctx, r)
 }

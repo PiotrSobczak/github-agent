@@ -192,7 +192,7 @@ func (m *ObjectManager) Delete(ctx context.Context, opts DeleteOpts) ([]Object, 
 	return inProgress, errs
 }
 
-func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentKey api.AgentKey, projectID int64, environmentSlug string) (bool /* is in progress */, error) {
+func (m *ObjectManager) maybeDeleteObject(ctx context.Context, obj Object, agentKey api.AgentKey, projectID int64, environmentSlug string) (bool /* is in progress */, error) { //nolint: gocritic
 	// 1. GVK -> GVR
 	mapping, err := m.Mapper.RESTMapping(obj.GVK.GroupKind(), obj.GVK.Version)
 	if err != nil {

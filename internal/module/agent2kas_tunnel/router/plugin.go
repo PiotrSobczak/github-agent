@@ -269,7 +269,7 @@ func SetRoutingMetadata(md metadata.MD, agentKey api.AgentKey) metadata.MD {
 }
 
 // agentKeyFromMeta returns agent key or an gRPC status error.
-func agentKeyFromMeta(idVal []string, typeVal []string) (api.AgentKey, error) {
+func agentKeyFromMeta(idVal, typeVal []string) (api.AgentKey, error) {
 	agentKey, err := agentIDFromMeta(idVal)
 	if err != nil {
 		return api.AgentKey{}, err

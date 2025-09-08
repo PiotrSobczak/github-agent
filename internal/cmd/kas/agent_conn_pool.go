@@ -63,7 +63,7 @@ type routingMetadataWrapper struct {
 	agentKey api.AgentKey
 }
 
-func (w *routingMetadataWrapper) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {
+func (w *routingMetadataWrapper) Invoke(ctx context.Context, method string, args, reply any, opts ...grpc.CallOption) error {
 	return w.delegate.Invoke(w.setRoutingMetadata(ctx), method, args, reply, opts...)
 }
 

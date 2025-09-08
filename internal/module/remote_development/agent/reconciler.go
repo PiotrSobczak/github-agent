@@ -223,7 +223,7 @@ func (r *reconciler) applyWorkspaceChanges(ctx context.Context, workspaceRailsIn
 	return rdutil.ToAsync[*ErrorDetails](nil)
 }
 
-func (r *reconciler) evictReportedErrors(name string, namespace string, errorDetailsSnapshot map[errorTrackerKey]operationState) {
+func (r *reconciler) evictReportedErrors(name, namespace string, errorDetailsSnapshot map[errorTrackerKey]operationState) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,

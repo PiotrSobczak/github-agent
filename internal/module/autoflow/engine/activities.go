@@ -34,9 +34,7 @@ func (a *activityState) LoadAllEventHandlersActivity(ctx context.Context, input 
 			printFunc: func(msg string) {
 				log.Info(msg, logz.IsScriptPrint())
 			},
-			nowFunc: func() time.Time {
-				return time.Now()
-			},
+			nowFunc: time.Now,
 		},
 	})
 	if err != nil {

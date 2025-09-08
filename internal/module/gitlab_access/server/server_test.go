@@ -120,8 +120,8 @@ func TestMakeRequest(t *testing.T) {
 			return
 		}
 		assert.Equal(t, []byte{1, 2, 3, 4, 5, 6}, all)
-		w.Header().Set("resp", "r1")
-		w.Header().Add("resp", "r2")
+		w.Header().Set("Resp", "r1")
+		w.Header().Add("Resp", "r2")
 		w.Header().Set("Date", "no date") // override
 		_, errIO = w.Write(respBody)      // only respond once the request is consumed
 		assert.NoError(t, errIO)

@@ -315,7 +315,7 @@ func (a *WatchAggregator) sendStop(watchID string) {
 	}
 }
 
-func (a *WatchAggregator) sendError(watchID string, errorType string, err error, obj runtime.Object) {
+func (a *WatchAggregator) sendError(watchID, errorType string, err error, obj runtime.Object) {
 	a.sendCh <- &watchEvent{
 		Type:    watchEventTypeError,
 		WatchID: watchID,

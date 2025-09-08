@@ -75,7 +75,7 @@ func AddMaxConnectionAgeContext(ctx, ageCtx context.Context) context.Context {
 }
 
 type serverMaxConnAgeStatsHandler struct {
-	auxCtx           context.Context
+	auxCtx           context.Context //nolint:containedctx
 	maxConnectionAge time.Duration
 }
 

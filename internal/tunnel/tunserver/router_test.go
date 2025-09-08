@@ -251,7 +251,7 @@ func verifyMeta(t *testing.T, incomingStream grpc.ServerStream, payloadMD metada
 	mdContains(t, payloadMD, md)
 }
 
-func mdContains(t *testing.T, expectedMd metadata.MD, actualMd metadata.MD) {
+func mdContains(t *testing.T, expectedMd, actualMd metadata.MD) {
 	for k, v := range expectedMd {
 		assert.Equalf(t, v, actualMd[k], "key: %s", k)
 	}

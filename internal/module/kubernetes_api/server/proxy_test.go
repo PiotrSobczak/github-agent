@@ -1395,7 +1395,7 @@ func TestFormatStatusMessage(t *testing.T) {
 	ctx, traceID := testhelpers.CtxWithSpanContext(t)
 	tests := []struct {
 		name            string
-		ctx             context.Context
+		ctx             context.Context //nolint:containedctx
 		err             error
 		expectedMessage string
 	}{
@@ -2361,7 +2361,7 @@ func mustParseVersion(t *testing.T, v string) version.Version {
 func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kubernetes_api.ImpersonationConfig) string {
 	wt := &webSocketToken{
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
-		jwtSecret:        []byte(validWebSocketTokenSecret),
+		jwtSecret:        validWebSocketTokenSecret,
 	}
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	token, err := wt.generate(path, agentKey, 84, impConfig, featureflag.Set{})
@@ -2372,7 +2372,7 @@ func generateValidTestWebSocketToken(t *testing.T, path string, impConfig *kuber
 func generateInvalidTestWebSocketToken(t *testing.T, path string) string {
 	wt := &webSocketToken{
 		jwtSigningMethod: jwttool.SigningMethodHS3_512,
-		jwtSecret:        []byte(invalidWebSocketTokenSecret),
+		jwtSecret:        invalidWebSocketTokenSecret,
 	}
 	agentKey := api.AgentKey{ID: 42, Type: api.AgentTypeKubernetes}
 	token, err := wt.generate(path, agentKey, 84, nil, featureflag.Set{})

@@ -729,8 +729,7 @@ func constructTracingExporter(ctx context.Context, otlpEndpoint, otlpCaCertifica
 		return nil, fmt.Errorf("unsupported schema of tracing url %q, only `http` and `https` are permitted", u.Scheme)
 	}
 
-	otlpOptions = append(otlpOptions, otlptracehttp.WithEndpoint(u.Host))
-	otlpOptions = append(otlpOptions, otlptracehttp.WithURLPath(u.Path))
+	otlpOptions = append(otlpOptions, otlptracehttp.WithEndpoint(u.Host), otlptracehttp.WithURLPath(u.Path))
 
 	if otlpTokenSecretFile != "" {
 		token, err := os.ReadFile(otlpTokenSecretFile) //nolint: gosec, govet

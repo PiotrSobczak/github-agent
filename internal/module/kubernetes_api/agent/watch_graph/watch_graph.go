@@ -44,7 +44,7 @@ type WatchGraph struct {
 	gvrInfos     gvrInfos
 }
 
-func New(opts Opts) *WatchGraph {
+func New(opts Opts) *WatchGraph { //nolint: gocritic
 	return &WatchGraph{
 		opts:  opts,
 		allNS: opts.Namespaces.All(),

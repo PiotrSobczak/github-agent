@@ -79,7 +79,7 @@ func (c *configVisitor) Entry(entry *gitalypb.TreeEntry) (bool /* download? */, 
 	return false, 0, nil
 }
 
-func (c *configVisitor) StreamChunk(path []byte, data []byte) (bool, error) {
+func (c *configVisitor) StreamChunk(path, data []byte) (bool, error) {
 	return false, nil
 }
 

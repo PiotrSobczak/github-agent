@@ -24,7 +24,7 @@ var (
 )
 
 type testStuff struct {
-	ctx        context.Context
+	ctx        context.Context //nolint:containedctx
 	serverAddr net.Addr
 	wrappedLis Listener
 }

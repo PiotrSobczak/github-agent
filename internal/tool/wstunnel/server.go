@@ -161,7 +161,7 @@ func (s *wrapperServer) Addr() net.Addr {
 }
 
 type HTTPHandler struct {
-	Ctx           context.Context
+	Ctx           context.Context //nolint:containedctx
 	ServerName    string
 	AcceptOptions websocket.AcceptOptions
 	Sink          chan<- net.Conn

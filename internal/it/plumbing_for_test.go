@@ -73,7 +73,7 @@ type integrationSuite struct {
 
 	// START test-specific state
 
-	ctx       context.Context
+	ctx       context.Context //nolint:containedctx
 	ctxCancel context.CancelFunc
 	// kas->GitLab secret used to sign JWT tokens for authn.
 	gitLabAccessSecret []byte

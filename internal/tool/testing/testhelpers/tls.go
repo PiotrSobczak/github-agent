@@ -65,14 +65,14 @@ func GenerateCACert(t *testing.T) (string /* caCertFile */, string /* caKeyFile 
 	require.NoError(t, err)
 
 	caCertFile := filepath.Join(tmp, "ca-cert.pem")
-	err = os.WriteFile(caCertFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0600)
+	err = os.WriteFile(caCertFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0o600)
 	require.NoError(t, err)
 
 	privateDER, err := x509.MarshalPKCS8PrivateKey(privateKey)
 	require.NoError(t, err)
 
 	caKeyFile := filepath.Join(tmp, "ca-key.pem")
-	err = os.WriteFile(caKeyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), 0400)
+	err = os.WriteFile(caKeyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), 0o400)
 	require.NoError(t, err)
 
 	return caCertFile, caKeyFile, certTyped, privateKey
@@ -106,13 +106,13 @@ func GenerateCert(t *testing.T, name string, caCert *x509.Certificate, caKey cry
 	tmp := t.TempDir()
 
 	certFile := filepath.Join(tmp, name+"-cert.pem")
-	err = os.WriteFile(certFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0600)
+	err = os.WriteFile(certFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0o600)
 	require.NoError(t, err)
 
 	privateDER, err := x509.MarshalPKCS8PrivateKey(privateKey)
 	require.NoError(t, err)
 	keyFile := filepath.Join(tmp, name+"-key.pem")
-	err = os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), 0400)
+	err = os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateDER}), 0o400)
 	require.NoError(t, err)
 
 	return certFile, keyFile

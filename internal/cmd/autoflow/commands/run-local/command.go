@@ -169,7 +169,7 @@ func (b *localFlowBuiltins) Print(msg string) {
 }
 
 type localFlowContext struct {
-	ctx context.Context
+	ctx context.Context //nolint:containedctx
 	rt  http.RoundTripper
 }
 
@@ -270,7 +270,7 @@ func (f *localFlowContext) Timer(duration time.Duration) flow.Future {
 }
 
 type localTimer struct {
-	ctx context.Context
+	ctx context.Context //nolint:containedctx
 	t   *time.Timer
 }
 

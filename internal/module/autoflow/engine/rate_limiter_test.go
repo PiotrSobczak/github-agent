@@ -20,9 +20,9 @@ func TestRateLimiter_Key(t *testing.T) {
 	// THEN
 	mockAllowLimiter.EXPECT().Allow(gomock.Any()).Do(func(ctx context.Context) bool {
 		rlAPI := &workflowRateLimiterAPI{
+			requestCtx:            ctx,
 			log:                   testlogger.New(t),
 			handleProcessingError: func(msg string, err error) {},
-			requestCtx:            ctx,
 		}
 
 		actualKey := rlAPI.RequestKey()

@@ -38,9 +38,9 @@ func (l *workflowRateLimiter) Allow(ctx context.Context, projectID int64, eventT
 }
 
 type workflowRateLimiterAPI struct {
+	requestCtx            context.Context //nolint:containedctx
 	log                   *slog.Logger
 	handleProcessingError func(msg string, err error)
-	requestCtx            context.Context
 }
 
 func (r *workflowRateLimiterAPI) Log() *slog.Logger {

@@ -113,7 +113,7 @@ func (s *privateAPIServer) Start(stage stager.Stage) {
 		func() {},
 	)
 	grpctool.StartServer(stage, s.listenServer,
-		func(ctx context.Context) (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) { //nolint:dupl
 			lis, err := nettool.ListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address)
 			if err != nil {
 				return nil, err
@@ -280,7 +280,7 @@ func newKASPool(log *slog.Logger, ot *obsTools, errRep errz.ErrReporter, jwtSecr
 			return "", nil, fmt.Errorf("unsupported URL scheme in %s", targetURL)
 		}
 		l := len(sharedPoolOpts)
-		muOpts := append(
+		muOpts := append( //nolint:gocritic
 			sharedPoolOpts[:l:l], // set cap=len to ensure append() will copy the slice
 			credsOpt,
 		)

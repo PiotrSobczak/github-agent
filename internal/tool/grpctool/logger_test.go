@@ -7,6 +7,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/tool/logz"
+	"google.golang.org/grpc/grpclog"
+)
+
+var (
+	_ grpclog.LoggerV2 = (*Logger)(nil)
 )
 
 func TestLogger(t *testing.T) {
@@ -37,18 +42,18 @@ func TestLogger(t *testing.T) {
 	l.Errorf("%d %d", 1, 2)
 	l.ErrorDepth(0, 1, 2)
 
-	expected := `level=INFO source=logger_test.go:27 msg="1 2"
-level=INFO source=logger_test.go:28 msg="1 2"
-level=INFO source=logger_test.go:29 msg="1 2"
-level=INFO source=logger_test.go:30 msg="1 2"
-level=WARN source=logger_test.go:31 msg="1 2"
-level=WARN source=logger_test.go:32 msg="1 2"
-level=WARN source=logger_test.go:33 msg="1 2"
-level=WARN source=logger_test.go:34 msg="1 2"
-level=ERROR source=logger_test.go:35 msg="1 2"
-level=ERROR source=logger_test.go:36 msg="1 2"
-level=ERROR source=logger_test.go:37 msg="1 2"
-level=ERROR source=logger_test.go:38 msg="1 2"
+	expected := `level=INFO source=logger_test.go:32 msg="1 2"
+level=INFO source=logger_test.go:33 msg="1 2"
+level=INFO source=logger_test.go:34 msg="1 2"
+level=INFO source=logger_test.go:35 msg="1 2"
+level=WARN source=logger_test.go:36 msg="1 2"
+level=WARN source=logger_test.go:37 msg="1 2"
+level=WARN source=logger_test.go:38 msg="1 2"
+level=WARN source=logger_test.go:39 msg="1 2"
+level=ERROR source=logger_test.go:40 msg="1 2"
+level=ERROR source=logger_test.go:41 msg="1 2"
+level=ERROR source=logger_test.go:42 msg="1 2"
+level=ERROR source=logger_test.go:43 msg="1 2"
 `
 
 	assert.Equal(t, expected, b.String())

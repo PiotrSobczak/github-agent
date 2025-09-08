@@ -123,7 +123,7 @@ func TestMakeGitLabRequest_HappyPath(t *testing.T) {
 	assert.Equal(t, responsePayload, string(readAll(t, resp.Body)))
 	assert.Empty(t, cmp.Diff(map[string][]string{
 		"Resp-Header": {"a1", "a2"},
-	}, (map[string][]string)(resp.Header)))
+	}, map[string][]string(resp.Header)))
 }
 
 func TestMakeGitLabRequest_MakeRequestErrorClosesBody(t *testing.T) {

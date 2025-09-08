@@ -27,7 +27,7 @@ type RegisterAgentkEvent struct {
 	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
 }
 
-func (e RegisterAgentkEvent) DeduplicateKey() string {
+func (e *RegisterAgentkEvent) DeduplicateKey() string {
 	return strconv.FormatInt(e.ConnectionID, 10)
 }
 
@@ -39,7 +39,7 @@ type RegisterAgentwEvent struct {
 	ExtraTelemetryData map[string]string `json:"extra_telemetry_data"`
 }
 
-func (e RegisterAgentwEvent) DeduplicateKey() string {
+func (e *RegisterAgentwEvent) DeduplicateKey() string {
 	return strconv.FormatInt(e.ConnectionID, 10)
 }
 
@@ -86,7 +86,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 			return nil, status.Error(codes.Unavailable, "failed to register agent")
 		}
 
-		event := RegisterAgentkEvent{
+		event := &RegisterAgentkEvent{
 			ProjectID:          agentInfo.ProjectID,
 			AgentVersion:       meta.AgentkMeta.Version,
 			Architecture:       extractArch(meta.AgentkMeta.KubernetesVersion.Platform),
@@ -116,7 +116,7 @@ func (s *server) Register(ctx context.Context, req *rpc.RegisterRequest) (*rpc.R
 			return nil, status.Error(codes.Unavailable, "failed to register agent")
 		}
 
-		event := RegisterAgentwEvent{
+		event := &RegisterAgentwEvent{
 			AgentVersion:       meta.AgentwMeta.Version,
 			Architecture:       meta.AgentwMeta.Architecture,
 			ConnectionID:       req.InstanceId,

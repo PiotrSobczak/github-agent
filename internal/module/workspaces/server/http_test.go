@@ -1,7 +1,7 @@
 package server
 
 import (
-	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -73,7 +73,11 @@ func TestHTTPRouting(t *testing.T) {
 	userWorkspaceHost := "workspaces.test"
 	apiExternalHost := "gdk.test"
 	apiExternalURLPath := "/-/kubernetes-agent/workspaces"
-	apiExternalURL := fmt.Sprintf("https://%s:3333%s", apiExternalHost, apiExternalURLPath)
+	apiExternalURL := (&url.URL{
+		Scheme: "https",
+		Host:   net.JoinHostPort(apiExternalHost, "3333"),
+		Path:   apiExternalURLPath,
+	}).String()
 
 	tests := []struct {
 		name                          string

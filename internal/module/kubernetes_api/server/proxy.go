@@ -693,7 +693,7 @@ func (p *kubernetesAPIProxy) mergeProxiedResponseHeaders(log *slog.Logger, agent
 
 	// explicitly merge Vary header with the headers from proxies requests.
 	// We always set the Vary header to `Origin` for CORS
-	if v := append(inbound[httpz.VaryHeader], outbound[httpz.VaryHeader]...); len(v) > 0 {
+	if v := append(inbound[httpz.VaryHeader], outbound[httpz.VaryHeader]...); len(v) > 0 { //nolint:gocritic
 		inbound[httpz.VaryHeader] = v
 	}
 	inbound[httpz.ViaHeader] = append(inbound[httpz.ViaHeader], p.serverVia)
@@ -917,7 +917,7 @@ func (p *kubernetesAPIProxy) getAuthorizationInfoFromRequest(r *http.Request) (a
 }
 
 func getSessionCookieParams(cookie *http.Cookie, r *http.Request) (api.AgentKey, string, string, error) {
-	if len(cookie.Value) == 0 {
+	if cookie.Value == "" {
 		return api.AgentKey{}, "", "", fmt.Errorf("%s cookie value must not be empty", gitLabKASCookieName)
 	}
 	// NOTE: GitLab Rails uses `rack` as the generic web server framework, which escapes the cookie values.
