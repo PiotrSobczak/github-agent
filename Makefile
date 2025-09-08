@@ -53,8 +53,7 @@ version: ## Show version information that would be used in the build artifacts
 	@echo "BUILD_VERSION: '$(BUILD_VERSION)'"
 	@echo "BUILD_GIT_REF: '$(BUILD_GIT_REF)'"
 
-# Install using your package manager, as recommended by
-# https://golangci-lint.run/usage/install/#local-installation
+# Install using mise install.
 .PHONY: lint
 lint: ## Lint Go code with golangci-lint
 	golangci-lint run
