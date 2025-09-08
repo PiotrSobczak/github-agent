@@ -208,49 +208,40 @@ func (t *RedisTracker) UnregisterAgentw(ctx context.Context, info *DisconnectAge
 }
 
 func (t *RedisTracker) GetAgentkConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentkInfo] {
-	return func(yield func(*ConnectedAgentkInfo) bool) {
-		for se, err := range t.agentkConnectionsByID.Scan(ctx, agentID) {
-			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", agentkConnectionsByIDHashName), err)
-				continue
-			}
-			var info ConnectedAgentkInfo
-			err = proto.Unmarshal(se.Value, &info)
-			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentkInfo)", agentkConnectionsByIDHashName), err)
-				continue
-			}
-			err = t.validator.Validate(&info)
-			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentkInfo", agentkConnectionsByIDHashName), err)
-				continue
-			}
-			if !yield(&info) {
-				return
-			}
-		}
-	}
+	return yieldConnectedAgentInfo[*ConnectedAgentkInfo](ctx, t.log, agentID, t.errRep, t.validator, t.agentkConnectionsByID)
 }
 
 func (t *RedisTracker) GetAgentwConnectionsByID(ctx context.Context, agentID int64) iter.Seq[*ConnectedAgentwInfo] {
-	return func(yield func(*ConnectedAgentwInfo) bool) {
-		for se, err := range t.agentwConnectionsByID.Scan(ctx, agentID) {
+	return yieldConnectedAgentInfo[*ConnectedAgentwInfo](ctx, t.log, agentID, t.errRep, t.validator, t.agentwConnectionsByID)
+}
+
+type msg[T any] interface {
+	*T
+	proto.Message
+}
+
+func yieldConnectedAgentInfo[M msg[T], T any](ctx context.Context, log *slog.Logger, agentID int64, errRep errz.ErrReporter,
+	validator protovalidate.Validator, hash redistool.ExpiringHash[int64, int64]) func(yield func(M) bool) {
+
+	return func(yield func(M) bool) {
+		for se, err := range hash.Scan(ctx, agentID) {
 			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan", agentwConnectionsByIDHashName), err)
+				errRep.HandleProcessingError(ctx, log, fmt.Sprintf("Redis %s hash scan", hash.GetName()), err)
 				continue
 			}
-			var info ConnectedAgentwInfo
-			err = proto.Unmarshal(se.Value, &info)
+			var info T
+			m := M(&info)
+			err = proto.Unmarshal(se.Value, m)
 			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(ConnectedAgentwInfo)", agentwConnectionsByIDHashName), err)
+				errRep.HandleProcessingError(ctx, log, fmt.Sprintf("Redis %s hash scan: proto.Unmarshal(%T)", hash.GetName(), info), err)
 				continue
 			}
-			err = t.validator.Validate(&info)
+			err = validator.Validate(m)
 			if err != nil {
-				t.errRep.HandleProcessingError(ctx, t.log, fmt.Sprintf("Redis %s hash scan: invalid ConnectedAgentwInfo", agentwConnectionsByIDHashName), err)
+				errRep.HandleProcessingError(ctx, log, fmt.Sprintf("Redis %s hash scan: invalid %T", hash.GetName(), info), err)
 				continue
 			}
-			if !yield(&info) {
+			if !yield(m) {
 				return
 			}
 		}

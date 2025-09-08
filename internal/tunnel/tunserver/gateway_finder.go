@@ -72,7 +72,7 @@ type GatewayFinder[T Target] interface {
 }
 
 type gatewayFinder[T Target] struct {
-	outgoingCtx           context.Context
+	outgoingCtx           context.Context //nolint:containedctx
 	log                   *slog.Logger
 	gatewayPool           grpctool.PoolInterface[T]
 	gatewayQuerier        PollingGatewayURLQuerier[T]

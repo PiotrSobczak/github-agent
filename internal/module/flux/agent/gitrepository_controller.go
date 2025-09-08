@@ -70,7 +70,7 @@ func newGitRepositoryController(
 	log *slog.Logger,
 	api modagent.API,
 	agentKey api.AgentKey,
-	gitLabExternalURL url.URL,
+	gitLabExternalURL url.URL, //nolint: gocritic
 	gitRepositoryInformer informers.GenericInformer,
 	receiverInformer informers.GenericInformer,
 	projectReconciler projectReconciler,

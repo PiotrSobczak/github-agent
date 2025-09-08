@@ -36,7 +36,7 @@ func TestRequestOptions(t *testing.T) {
 		testhelpers.AssertCommonRequestParams(t, r, traceID)
 		testhelpers.AssertJWTSignature(t, r)
 		assert.Equal(t, "val1", r.URL.Query().Get("key"))
-		assert.Equal(t, "val2", r.Header.Get("h1"))
+		assert.Equal(t, "val2", r.Header.Get("H1"))
 	})
 
 	err := c.Do(ctx,

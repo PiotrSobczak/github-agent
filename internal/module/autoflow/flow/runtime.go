@@ -135,7 +135,7 @@ func (r *Runtime) EvaluateEventHandlerIDs(typ string, event *starlark.Dict) ([]s
 	eh := r.state.eventHandlers[typ]
 	handlers := make([]string, 0, len(eh))
 	for i, h := range eh {
-		id := ""
+		var id string
 		switch idStar := h.workflowID.(type) {
 		case starlark.String:
 			id = string(idStar)

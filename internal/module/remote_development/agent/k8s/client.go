@@ -238,7 +238,7 @@ func (k *K8sClient) groupObjectsByInventory(objs []*unstructured.Unstructured) (
 	return info, nil
 }
 
-func applyEvent(event event.Event) slog.Attr {
+func applyEvent(event event.Event) slog.Attr { //nolint: gocritic
 	return logz.LazyValue(logz.ApplyEvent, func() slog.Value {
 		return slog.StringValue(event.String())
 	})

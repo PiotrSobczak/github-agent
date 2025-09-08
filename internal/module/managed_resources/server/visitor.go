@@ -35,7 +35,7 @@ func (v *templateVisitor) Entry(entry *gitalypb.TreeEntry) (bool /* download? */
 	return false, 0, nil
 }
 
-func (v *templateVisitor) StreamChunk(path []byte, data []byte) (bool, error) {
+func (v *templateVisitor) StreamChunk(path, data []byte) (bool, error) {
 	return false, nil
 }
 

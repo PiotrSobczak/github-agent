@@ -15,7 +15,7 @@ import (
 type dnsResolver struct {
 	retry backoff.Strategy
 
-	ctx           context.Context
+	ctx           context.Context //nolint:containedctx
 	cancel        context.CancelFunc
 	cc            resolver.ClientConn
 	host          string

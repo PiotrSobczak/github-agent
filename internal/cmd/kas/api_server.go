@@ -95,7 +95,7 @@ func newAPIServer(log *slog.Logger, ot *obsTools, cfg *kascfg.ConfigurationFile,
 
 func (s *apiServer) Start(stage stager.Stage) {
 	grpctool.StartServer(stage, s.server,
-		func(ctx context.Context) (net.Listener, error) {
+		func(ctx context.Context) (net.Listener, error) { //nolint:dupl
 			lis, err := nettool.ListenWithOSTCPKeepAlive(ctx, *s.listenCfg.Network, s.listenCfg.Address)
 			if err != nil {
 				return nil, err

@@ -62,7 +62,7 @@ func (d *Builder) Scheme() string {
 // gRPC desc resolution format (https://github.com/grpc/grpc/blob/master/doc/naming.md). As this
 // builds a DNS resolver, we care about dns URL only: dns:[//authority/]host[:port]
 // If the authority is missing (dns:host[:port]), it fallbacks to use OS resolver.
-func (d *Builder) Build(target resolver.Target, cc resolver.ClientConn, _ resolver.BuildOptions) (resolver.Resolver, error) {
+func (d *Builder) Build(target resolver.Target, cc resolver.ClientConn, _ resolver.BuildOptions) (resolver.Resolver, error) { //nolint: gocritic
 	path := target.URL.Path
 	if path == "" {
 		path = target.URL.Opaque

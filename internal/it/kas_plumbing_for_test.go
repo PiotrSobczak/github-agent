@@ -309,7 +309,7 @@ func (s *integrationSuite) dialWS(kas *kasHolder, agentKey api.AgentKey) *websoc
 	return conn
 }
 
-func dialWS(ctx context.Context, dialURL string, credentials string, subprotocols ...string) (*websocket.Conn, error) {
+func dialWS(ctx context.Context, dialURL, credentials string, subprotocols ...string) (*websocket.Conn, error) {
 	conn, _, err := websocket.Dial(ctx, dialURL, &websocket.DialOptions{ //nolint:bodyclose
 		HTTPClient: &http.Client{
 			Transport: &http.Transport{

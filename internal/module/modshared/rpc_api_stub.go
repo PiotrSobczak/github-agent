@@ -10,7 +10,7 @@ import (
 )
 
 type RPCAPIStub struct {
-	StreamCtx context.Context
+	StreamCtx context.Context //nolint:containedctx
 	Logger    *slog.Logger
 }
 

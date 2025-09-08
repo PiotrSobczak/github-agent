@@ -7,13 +7,6 @@ import (
 	"os"
 	"runtime"
 	"time"
-
-	"google.golang.org/grpc/grpclog"
-)
-
-var (
-	_      grpclog.LoggerV2 = (*Logger)(nil)
-	logCtx                  = context.Background()
 )
 
 // Logger implements gRPC logging interface on top of slog.Handler.
@@ -111,7 +104,7 @@ func (l *Logger) V(lvl int) bool {
 		// decide if it should be logged or not.
 		return true
 	}
-	return l.Handler.Enabled(logCtx, slvl)
+	return l.Handler.Enabled(context.Background(), slvl)
 }
 
 func (l *Logger) handle(level slog.Level, msg string) {
@@ -120,18 +113,18 @@ func (l *Logger) handle(level slog.Level, msg string) {
 
 func (l *Logger) handleDepth(level slog.Level, depth int, msg string) {
 	r := slog.NewRecord(time.Now(), level, msg, callerPC(depth))
-	_ = l.Handler.Handle(logCtx, r)
+	_ = l.Handler.Handle(context.Background(), r)
 }
 
 func (l *Logger) log(level slog.Level, args ...any) {
-	if !l.Handler.Enabled(logCtx, level) {
+	if !l.Handler.Enabled(context.Background(), level) {
 		return
 	}
 	l.handle(level, fmt.Sprint(args...))
 }
 
 func (l *Logger) logln(level slog.Level, args ...any) {
-	if !l.Handler.Enabled(logCtx, level) {
+	if !l.Handler.Enabled(context.Background(), level) {
 		return
 	}
 	s := fmt.Sprintln(args...)
@@ -140,14 +133,14 @@ func (l *Logger) logln(level slog.Level, args ...any) {
 }
 
 func (l *Logger) logf(level slog.Level, format string, args ...any) {
-	if !l.Handler.Enabled(logCtx, level) {
+	if !l.Handler.Enabled(context.Background(), level) {
 		return
 	}
 	l.handle(level, fmt.Sprintf(format, args...))
 }
 
 func (l *Logger) logDepth(level slog.Level, depth int, args ...any) {
-	if !l.Handler.Enabled(logCtx, level) {
+	if !l.Handler.Enabled(context.Background(), level) {
 		return
 	}
 	l.handleDepth(level, 5+depth, fmt.Sprint(args...))

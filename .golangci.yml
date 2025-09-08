@@ -1,6 +1,5 @@
 version: "2"
 run:
-  concurrency: 4
   modules-download-mode: readonly
   issues-exit-code: 1
   tests: true
@@ -13,58 +12,48 @@ output:
       print-issued-lines: true
   path-prefix: ""
 linters:
-  enable:
-    - asasalint
-    - asciicheck
-    - bidichk
-    - bodyclose
-    - contextcheck
-    - copyloopvar
-    - depguard
-    - dupword
-    - durationcheck
-    - errchkjson
-    - errorlint
-    - exhaustive
-    - fatcontext
-    - forbidigo
-    - gocheckcompilerdirectives
-    - gochecksumtype
-    - gosec
-    - gosmopolitan
-    - intrange
-    - loggercheck
-    - makezero
-    - misspell
-    - musttag
-    - nilerr
-    - nilnesserr
-    - noctx
-    - nolintlint
-    - prealloc
-    - reassign
-    - recvcheck
-    - revive
-    - rowserrcheck
-    - spancheck
-    - sqlclosecheck
-    - staticcheck
-    - testifylint
-    - unparam
-    - zerologlint
+  default: all
   disable:
+    - cyclop
+    - dogsled
+    - embeddedstructfieldcheck
     - err113
+    - exhaustruct
+    - forcetypeassert
+    - funcorder
+    - funlen
+    - gochecknoglobals
+    - gochecknoinits
+    - gocognit
+    - goconst
+    - gocyclo
     - godot
     - godox
+    - inamedparam
+    - ireturn
+    - lll
+    - maintidx
+    - mnd
+    - nestif
+    - nilnil
+    - nlreturn
+    - noinlineerr
+    - nonamedreturns
+    - paralleltest
     - perfsprint
     - protogetter
+    - tagliatelle
+    - testpackage
+    - thelper
+    - tparallel
+    - varnamelen
+    - whitespace
     - wrapcheck
+    - wsl
+    - wsl_v5
   settings:
     copyloopvar:
       check-alias: true
-    cyclop:
-      max-complexity: 10
-      package-average: 0
     depguard:
       rules:
         banned:
@@ -82,8 +71,6 @@ linters:
               desc: use slog
             - pkg: github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/validator
               desc: use validators in grpctool
-    dogsled:
-      max-blank-identifiers: 2
     dupl:
       threshold: 100
     errcheck:
@@ -107,48 +94,27 @@ linters:
           pkg: ^google\.golang\.org/grpc$
         - pattern: ^tls\.Listen$ # use nettool.TLSListenWithOSTCPKeepAlive
           pkg: ^crypto/tls$
-    funlen:
-      lines: 60
-      statements: 40
-    gocognit:
-      min-complexity: 10
-    goconst:
-      min-len: 3
-      min-occurrences: 3
     gocritic:
+      enable-all: true
       disabled-checks:
+        - commentFormatting
+        - commentedOutCode
+        - emptyFallthrough
+        - httpNoBody
+        - importShadow
+        - ptrToRefParam
         - regexpMust
-      enabled-tags:
-        - performance
-        - diagnostic
-        - style
-      disabled-tags:
-        - experimental
+        - regexpSimplify
+        - singleCaseSwitch
+        - todoCommentWithoutDetail
+        - tooManyResultsChecker
+        - unnamedResult
+        - whyNoLint
       settings:
-        captLocal:
-          paramsOnly: true
-        elseif:
-          skipBalanced: true
-        hugeParam:
-          sizeThreshold: 80
         rangeExprCopy:
-          sizeThreshold: 512
           skipTestFuncs: true
         rangeValCopy:
-          sizeThreshold: 32
           skipTestFuncs: true
-        underef:
-          skipRecvDeref: true
-    gocyclo:
-      min-complexity: 10
-    godot:
-      scope: declarations
-      capital: false
-    godox:
-      keywords:
-        - NOTE
-        - OPTIMIZE
-        - HACK
     gomoddirectives:
       replace-local: false
       exclude-forbidden: false
@@ -160,8 +126,9 @@ linters:
       enable:
         - atomicalign
         - shadow
-      enable-all: false
-      disable-all: false
+      disable:
+        - fieldalignment
+      enable-all: true
       settings:
         printf:
           funcs:
@@ -171,17 +138,12 @@ linters:
             - (github.com/golangci/golangci-lint/pkg/logutils.Log).Fatalf
     importas:
       no-unaliased: true
-    lll:
-      line-length: 120
-      tab-width: 1
     makezero:
       always: false
     misspell:
       locale: US
     nakedret:
       max-func-lines: 30
-    nestif:
-      min-complexity: 4
     nolintlint:
       require-explanation: true
       require-specific: true
@@ -245,53 +207,8 @@ linters:
         - IO
       dot-import-whitelist:
         - fmt
-    tagliatelle:
-      case:
-        rules:
-          avro: snake
-          bson: camel
-          json: camel
-          mapstructure: kebab
-          xml: camel
-          yaml: camel
-        use-field-name: true
-    thelper:
-      test:
-        first: true
-        name: true
-        begin: true
-      benchmark:
-        first: true
-        name: true
-        begin: true
-      tb:
-        first: true
-        name: true
-        begin: true
     unparam:
       check-exported: false
-    whitespace:
-      multi-if: false
-      multi-func: false
-    wrapcheck:
-      ignore-sigs:
-        - .Errorf(
-        - errors.New(
-        - errors.Unwrap(
-        - .Wrap(
-        - .Wrapf(
-        - .WithMessage(
-    wsl:
-      strict-append: true
-      allow-assign-and-call: true
-      allow-assign-and-anything: false
-      allow-multiline-assign: true
-      force-case-trailing-whitespace: 0
-      allow-trailing-comment: false
-      allow-separated-leading-comment: false
-      allow-cuddle-declarations: false
-      force-err-cuddling: false
-      force-short-decl-cuddling: false
   exclusions:
     generated: lax
     rules:
@@ -307,9 +224,6 @@ linters:
       - linters:
           - staticcheck
         path: internal/gitaly/vendored
-      - linters:
-          - lll
-        source: '^//go:generate '
       - path: \.go$
         text: 'require-error: for error assertions use require'
       - path: \.go$
@@ -328,6 +242,10 @@ linters:
           - noctx
         path: _test\.go$
         text: 'must not be called. use \(\*net\.ListenConfig\)'
+      - linters: # don't care about this
+          - gocritic
+        path: _test\.go$
+        text: 'hugeParam:'
     paths:
       - internal/vendored
       - third_party$
@@ -338,12 +256,6 @@ issues:
   max-same-issues: 0
   new: false
   fix: false
-severity:
-  default: error
-  rules:
-    - linters:
-        - dupl
-      severity: info
 formatters:
   settings:
     gofmt:

@@ -66,7 +66,7 @@ func (m *module) Run(ctx context.Context) error {
 		select {
 		case <-done:
 			ctxExit, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
+			defer cancel() //nolint: gocritic
 			// Flush events before exiting
 			m.sendEvents(ctxExit) //nolint: contextcheck
 			return nil

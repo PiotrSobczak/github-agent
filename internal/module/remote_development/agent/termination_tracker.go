@@ -21,7 +21,7 @@ func newTerminationTracker() terminationTracker {
 	return make(map[terminationTrackerKey]terminationDetails)
 }
 
-func (t terminationTracker) updateOrSet(name string, namespace string, progress TerminationProgress) {
+func (t terminationTracker) updateOrSet(name, namespace string, progress TerminationProgress) {
 	key := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -36,7 +36,7 @@ func (t terminationTracker) updateOrSet(name string, namespace string, progress 
 	}
 }
 
-func (t terminationTracker) delete(name string, namespace string) {
+func (t terminationTracker) delete(name, namespace string) {
 	key := terminationTrackerKey{
 		name:      name,
 		namespace: namespace,

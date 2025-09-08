@@ -48,7 +48,7 @@ func (t *webSocketToken) generate(url string, agentKey api.AgentKey, userID int6
 	return token, nil
 }
 
-func (t *webSocketToken) verify(token string, url string) (api.AgentKey, *kubernetes_api.ImpersonationConfig, featureflag.Set, error) {
+func (t *webSocketToken) verify(token, url string) (api.AgentKey, *kubernetes_api.ImpersonationConfig, featureflag.Set, error) {
 	claims := &ValidatingWebSocketTokenClaims{Validator: t.validator, ValidForEndpoint: url}
 	_, err := jwt.ParseWithClaims(
 		token,

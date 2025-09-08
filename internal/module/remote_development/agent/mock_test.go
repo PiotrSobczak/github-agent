@@ -210,7 +210,7 @@ func (m *MockClient) Decode(data io.Reader) ([]*unstructured.Unstructured, error
 	return objects, nil
 }
 
-func generateImagePullSecret(name string, namespace string, labels map[string]string, data map[string][]byte) *corev1.Secret {
+func generateImagePullSecret(name, namespace string, labels map[string]string, data map[string][]byte) *corev1.Secret {
 	return &corev1.Secret{
 		TypeMeta: v1.TypeMeta{
 			Kind:       "Secret",

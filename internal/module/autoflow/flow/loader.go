@@ -27,7 +27,7 @@ type loaderOptions struct {
 
 type loader struct {
 	loaderOptions
-	ctx      context.Context
+	ctx      context.Context //nolint:containedctx
 	cache    map[ModuleRef]*loaderEntry
 	rootPath string
 }

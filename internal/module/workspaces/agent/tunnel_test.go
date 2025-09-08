@@ -665,7 +665,7 @@ func startTestGRPCServer(t *testing.T) (*grpc.Server, string) {
 // wrappedServerStream wraps a ServerStream with a custom context
 type wrappedServerStream struct {
 	grpc.ServerStream
-	ctx context.Context
+	ctx context.Context //nolint:containedctx
 }
 
 func (w *wrappedServerStream) Context() context.Context {

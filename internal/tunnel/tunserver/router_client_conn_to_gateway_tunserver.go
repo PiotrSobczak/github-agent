@@ -24,7 +24,7 @@ type RoutingClientConn[T Target] struct {
 	Plugin RouterPlugin[T]
 }
 
-func (c *RoutingClientConn[T]) Invoke(ctx context.Context, method string, args any, reply any, opts ...grpc.CallOption) error {
+func (c *RoutingClientConn[T]) Invoke(ctx context.Context, method string, args, reply any, opts ...grpc.CallOption) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	stream, err := c.NewStream(ctx, nil, method, opts...)

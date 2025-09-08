@@ -32,7 +32,7 @@ func newErrorDetailsTracker() *errorDetailsTracker {
 	return &errorDetailsTracker{store: make(map[errorTrackerKey]operationState)}
 }
 
-func (t *errorDetailsTracker) deleteErrorIfVersion(name string, namespace string, version uint64) {
+func (t *errorDetailsTracker) deleteErrorIfVersion(name, namespace string, version uint64) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -55,7 +55,7 @@ func (t *errorDetailsTracker) deleteErrorIfVersion(name string, namespace string
 // saveErrorIfVersion will record error details only if the provided version
 // matches the version in an existing record. In every other case, nothing
 // will be written
-func (t *errorDetailsTracker) saveErrorIfVersion(name string, namespace string, errorDetails *ErrorDetails, version uint64) {
+func (t *errorDetailsTracker) saveErrorIfVersion(name, namespace string, errorDetails *ErrorDetails, version uint64) {
 	key := errorTrackerKey{
 		name:      name,
 		namespace: namespace,
@@ -84,7 +84,7 @@ func (t *errorDetailsTracker) saveErrorIfVersion(name string, namespace string, 
 // watchForLatestErrors will watch the provided non-nil channel for error details and record them asynchronously. If multiple watches are created for
 // different versions for the same workspace & namespace, only the error details corresponding to the latest version are tracked while entries for earlier
 // versions are discarded. If multiple values are published in the channel, only the first error detail will be recorded. The caller is responsible for ensuring that at-most one value is published on the passed channel
-func (t *errorDetailsTracker) watchForLatestErrors(ctx context.Context, name string, namespace string, version uint64, asyncErrDetails <-chan *ErrorDetails) {
+func (t *errorDetailsTracker) watchForLatestErrors(ctx context.Context, name, namespace string, version uint64, asyncErrDetails <-chan *ErrorDetails) {
 	t.markEntryWithVersion(name, namespace, version)
 
 	t.wg.StartWithContext(ctx, func(ctx context.Context) {
@@ -109,7 +109,7 @@ func (t *errorDetailsTracker) waitForErrors() {
 // no entry exists for the particular key OR an entry exists with an older version.
 // If the version of an existing entry is higher (not equal) than the version passed in the function
 // call, then the writes are skipped and nothing is updated
-func (t *errorDetailsTracker) markEntryWithVersion(workspace string, namespace string, version uint64) {
+func (t *errorDetailsTracker) markEntryWithVersion(workspace, namespace string, version uint64) {
 	key := errorTrackerKey{
 		name:      workspace,
 		namespace: namespace,

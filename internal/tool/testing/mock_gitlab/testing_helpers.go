@@ -15,7 +15,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 )
 
-func SetupClient(t *testing.T, backendPath string, pattern string, handler func(http.ResponseWriter, *http.Request), opts ...gitlab.ClientOption) *gitlab.Client {
+func SetupClient(t *testing.T, backendPath, pattern string, handler func(http.ResponseWriter, *http.Request), opts ...gitlab.ClientOption) *gitlab.Client {
 	propagator := propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{})
 
 	r := http.NewServeMux()

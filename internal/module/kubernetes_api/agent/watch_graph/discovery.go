@@ -179,7 +179,7 @@ nextResource:
 						version: gv.Version,
 						kind:    res.Kind,
 					})
-					continue nextResource
+					continue nextResource //nolint: gocritic
 				}
 			case QueryExclude:
 				val, _, err := q.ResourceSelectorExpression.ContextEval(ctx, vars)

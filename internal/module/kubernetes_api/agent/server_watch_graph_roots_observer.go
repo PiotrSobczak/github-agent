@@ -197,7 +197,7 @@ func isArcFromTo(insp inspector, from, to watch_graph.VertexID) bool {
 // walkerWithDelegate stores as many things as possible in fields so that it consumes less stack
 // when it recursively walks the graph.
 type walkerWithDelegate struct {
-	ctx                context.Context
+	ctx                context.Context //nolint:containedctx
 	delegate           watch_graph.ObjectGraphObserver[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]
 	insp               inspector
 	reachable          sets.Set[watch_graph.VertexID]

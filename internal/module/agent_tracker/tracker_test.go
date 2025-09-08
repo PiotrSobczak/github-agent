@@ -225,7 +225,7 @@ func TestGetAgentkConnectionsByID_UnmarshalError(t *testing.T) {
 			assert.True(t, keepGoing)                                                              // ignores error to keep going
 		})
 	rep.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(ConnectedAgentkInfo)", matcher.ErrorIs(proto.Error))
+		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis connections_by_agent_id hash scan: proto.Unmarshal(agent_tracker.ConnectedAgentkInfo)", matcher.ErrorIs(proto.Error))
 	agentKey := api.AgentKey{
 		ID:   info.AgentId,
 		Type: api.AgentTypeKubernetes,
@@ -279,7 +279,7 @@ func TestGetAgentwConnectionsByID_UnmarshalError(t *testing.T) {
 			assert.True(t, keepGoing)                                                              // ignores error to keep going
 		})
 	rep.EXPECT().
-		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis agentw_connections_by_id hash scan: proto.Unmarshal(ConnectedAgentwInfo)", matcher.ErrorIs(proto.Error))
+		HandleProcessingError(gomock.Any(), gomock.Any(), "Redis agentw_connections_by_id hash scan: proto.Unmarshal(agent_tracker.ConnectedAgentwInfo)", matcher.ErrorIs(proto.Error))
 	for range r.GetAgentwConnectionsByID(context.Background(), agentwInfo.WorkspaceId) {
 		require.FailNow(t, "unexpected call")
 	}
@@ -402,11 +402,16 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 	*mock_tool.MockErrReporter, *ConnectedAgentkInfo, *ConnectedAgentwInfo) {
 	ctrl := gomock.NewController(t)
 	rep := mock_tool.NewMockErrReporter(ctrl)
-	connectedAgents := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
 	agentkConnectionsByID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
-	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
+	agentkConnectionsByID.EXPECT().GetName().Return(agentkConnectionsByIDHashName).AnyTimes()
 	agentwConnectionsByID := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
+	agentwConnectionsByID.EXPECT().GetName().Return(agentwConnectionsByIDHashName).AnyTimes()
+	connectedAgents := mock_redis.NewMockExpiringHash[int64, int64](ctrl)
+	connectedAgents.EXPECT().GetName().Return(connectedAgentsHashName).AnyTimes()
+	agentVersions := mock_redis.NewMockExpiringHash[int64, string](ctrl)
+	agentVersions.EXPECT().GetName().Return(agentVersionsHashName).AnyTimes()
 	connectionsByAgentVersion := mock_redis.NewMockExpiringHash[string, int64](ctrl)
+	connectionsByAgentVersion.EXPECT().GetName().Return(connectionsByAgentVersionHashName).AnyTimes()
 	v, err := protovalidate.New()
 	require.NoError(t, err)
 
@@ -416,8 +421,8 @@ func setupTracker(t *testing.T) (*RedisTracker, *mock_redis.MockExpiringHash[int
 		validator:                 v,
 		gcPeriod:                  time.Minute,
 		agentkConnectionsByID:     agentkConnectionsByID,
-		connectedAgents:           connectedAgents,
 		agentwConnectionsByID:     agentwConnectionsByID,
+		connectedAgents:           connectedAgents,
 		agentVersions:             agentVersions,
 		connectionsByAgentVersion: connectionsByAgentVersion,
 	}

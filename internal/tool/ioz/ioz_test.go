@@ -65,7 +65,7 @@ func TestLoadBase64Secret(t *testing.T) {
 
 			b64data := []byte(base64.StdEncoding.EncodeToString(data))
 
-			err = os.WriteFile(file, b64data, 0644)
+			err = os.WriteFile(file, b64data, 0o644)
 			require.NoError(t, err)
 
 			secret, err := LoadBase64Secret(testlogger.New(t), file, tc.minLen, tc.maxLen)
