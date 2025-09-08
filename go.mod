@@ -10,7 +10,7 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.6.1
 	github.com/ash2k/stager v0.4.0
 	github.com/bufbuild/protoschema-plugins v0.5.2
-	github.com/coder/websocket v1.8.13
+	github.com/coder/websocket v1.8.14
 	github.com/containerd/errdefs v1.0.0
 	github.com/coreos/go-oidc/v3 v3.15.0
 	github.com/docker/docker v28.4.0+incompatible
