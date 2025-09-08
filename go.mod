@@ -67,7 +67,7 @@ require (
 	k8s.io/klog/v2 v2.130.1
 	k8s.io/kubectl v0.33.4
 	k8s.io/utils v0.0.0-20250820121507-0af2bda4dd1d
-	sigs.k8s.io/cli-utils v0.37.3-0.20250801142138-f7b9f48513ff
+	sigs.k8s.io/cli-utils v0.37.3-0.20250907220926-e2d23e7f8d56
 	sigs.k8s.io/yaml v1.6.0
 )
 
