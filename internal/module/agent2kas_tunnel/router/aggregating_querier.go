@@ -168,9 +168,6 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentKey api.AgentKey, pc
 				q.api.HandleProcessingError(ctx, q.log, "KASURLsByAgentKey() failed", err, fieldz.AgentKey(agentKey))
 				// fallthrough
 			}
-			if len(kasURLs) > 0 {
-				pc.subs.Dispatch(ctx, kasURLs)
-			}
 			if err != nil && len(kasURLs) == 0 {
 				// if there was an error, and we failed to retrieve any kas URLs from Redis, we don't want to erase the
 				// cache. So, no-op here.
@@ -178,6 +175,9 @@ func (q *AggregatingQuerier) poll(ctx context.Context, agentKey api.AgentKey, pc
 				q.mu.Lock()
 				pc.kasURLs = kasURLs
 				q.mu.Unlock()
+			}
+			if len(kasURLs) > 0 {
+				pc.subs.Dispatch(ctx, kasURLs)
 			}
 			t.Reset(q.pollPeriod) // re-arm the timer
 		}
