@@ -120,6 +120,7 @@ message Action {
 
     bytes object = 2; // raw JSON to avoid proto unmarshaling and JSON marshaling overhead
     bytes json_path = 3; // array of raw JSON to avoid proto unmarshaling and JSON marshaling overhead
+    bytes helm_release = 4; // raw JSON to avoid proto unmarshaling and JSON marshaling overhead
   }
 
   message DeleteVertex {

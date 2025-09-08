@@ -30,7 +30,7 @@ func (f *Factory) New(config *modagentk.Config) (modagentk.Module, error) {
 		return nil, err
 	}
 
-	s, err := newServer(config.Validator, restConfig, baseURL, config.AgentNameVersion, config.AgentMeta.Version)
+	s, err := newServer(config.Validator, restConfig, config.K8sUtilFactory.NewBuilder, baseURL, config.AgentNameVersion, config.AgentMeta.Version)
 	if err != nil {
 		return nil, err
 	}

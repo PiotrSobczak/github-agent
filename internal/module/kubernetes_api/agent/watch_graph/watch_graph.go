@@ -14,6 +14,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/wait"
+	"k8s.io/cli-runtime/pkg/resource"
 	"k8s.io/client-go/discovery"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/tools/cache"
@@ -26,6 +27,7 @@ type Opts struct {
 	Namespaces       Namespaces
 	DiscoClient      discovery.AggregatedDiscoveryInterface
 	Client           dynamic.Interface
+	NewBuilder       func() *resource.Builder
 	OnWarning        func(Warning)
 	ObjectToEvalVars func(*unstructured.Unstructured, schema.GroupVersionResource) map[string]any
 	Graph            *ObjectGraph[VertexID, ArcType, VertexData, ArcAttrs]
@@ -358,7 +360,7 @@ func (g *WatchGraph) processObject(ctx context.Context, vid VertexID) (bool /*su
 		return true, nil
 	}
 	// Add
-	vx := newObject2vertex(vid.GVR.Value(), info)
+	vx := newObject2vertex(vid.GVR.Value(), info, g.opts.NewBuilder)
 	vd, arcsGK, gWarns, gErr := vx.Get(obj)
 	for _, gWarn := range gWarns {
 		g.opts.OnWarning(gWarn)

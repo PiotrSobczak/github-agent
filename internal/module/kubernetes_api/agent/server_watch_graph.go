@@ -160,6 +160,7 @@ func (s *server) watchGraphConstruct(log *slog.Logger, rpcAPI modagent.RPCAPI, r
 		Namespaces:       ns,
 		DiscoClient:      discoClient,
 		Client:           client,
+		NewBuilder:       s.newBuilder,
 		OnWarning:        onWarning,
 		ObjectToEvalVars: objectToEvalVars,
 		Graph: watch_graph.NewObjectGraph(watch_graph.ObjectGraphOpts[watch_graph.VertexID, watch_graph.ArcType, watch_graph.VertexData, watch_graph.ArcAttrs]{
