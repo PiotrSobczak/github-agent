@@ -1,0 +1,37 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/notification-controller/api",
+    "version": "v1.6.0"
+  },
+  "packages": [
+    {
+      "name": "v1",
+      "types": [
+        {
+          "name": "Receiver",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta",
+            "Status"
+          ]
+        },
+        {
+          "name": "ReceiverSpec",
+          "ignore_fields": [
+            "Type",
+            "Interval",
+            "Events",
+            "ResourceFilter",
+            "Suspend"
+          ]
+        },
+        {
+          "name": "CrossNamespaceObjectReference",
+          "ignore_fields": [
+            "MatchLabels"
+          ]
+        }
+      ]
+    }
+  ]
+}

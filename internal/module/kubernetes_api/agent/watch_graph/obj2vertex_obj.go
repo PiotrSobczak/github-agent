@@ -3,6 +3,8 @@ package watch_graph //nolint:staticcheck
 import (
 	helmv2 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/helm-controller/api/v2"
 	kustomizev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/kustomize-controller/api/v1"
+	notificationv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/notification-controller/api/v1"
+	notificationv1beta3 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/notification-controller/api/v1beta3"
 	sourcev1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/source-controller/api/v1"
 	appsv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/apps/v1"
 	autoscalingv1 "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/k8s.io/api/autoscaling/v1"
@@ -107,6 +109,13 @@ func (vx *wgObject2vertex) kindSpecificProcessing(obj *unstructured.Unstructured
 
 	case helmv2.HelmReleaseTypeMeta:
 		return vx.collectFluxCDHelmControllerHelmReleaseV2(obj)
+
+	case notificationv1beta3.ProviderTypeMeta:
+		return vx.collectFluxCDNotificationControllerProviderV1Beta3(obj)
+	case notificationv1beta3.AlertTypeMeta:
+		return vx.collectFluxCDNotificationControllerAlertV1Beta3(obj)
+	case notificationv1.ReceiverTypeMeta:
+		return vx.collectFluxCDNotificationControllerReceiverV1(obj)
 	}
 	return nil
 }
