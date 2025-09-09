@@ -2,8 +2,8 @@
 
 # UBI versions from https://gitlab.com/gitlab-org/build/CNG/-/blob/master/ci_files/variables.yml
 ARG BUILDER_IMAGE
-ARG UBI_IMAGE=registry.access.redhat.com/ubi9/ubi-micro:9.5
-ARG UBI_MINIMAL_IMAGE=registry.access.redhat.com/ubi9/ubi-minimal:9.5
+ARG UBI_IMAGE=registry.access.redhat.com/ubi9/ubi-micro:9.6
+ARG UBI_MINIMAL_IMAGE=registry.access.redhat.com/ubi9/ubi-minimal:9.6
 ARG UID=1000
 
 FROM ${BUILDER_IMAGE} AS builder
