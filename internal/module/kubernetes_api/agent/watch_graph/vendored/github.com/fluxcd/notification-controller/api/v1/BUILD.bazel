@@ -1,0 +1,16 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "v1",
+    srcs = [
+        "gv.go",
+        "notification_controller_v1.no_junk.go",
+    ],
+    importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/notification-controller/api/v1",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/notification-controller/api",
+        "@com_github_fluxcd_pkg_apis_meta//:meta",
+        "@io_k8s_apimachinery//pkg/apis/meta/v1:meta",
+    ],
+)

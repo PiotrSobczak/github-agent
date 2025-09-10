@@ -1,0 +1,64 @@
+{
+  "module": {
+    "name": "github.com/fluxcd/notification-controller/api",
+    "version": "v1.6.0"
+  },
+  "packages": [
+    {
+      "name": "v1beta3",
+      "types": [
+        {
+          "name": "Provider",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta"
+          ]
+        },
+        {
+          "name": "ProviderSpec",
+          "ignore_fields": [
+            "Type",
+            "Interval",
+            "Channel",
+            "Username",
+            "Address",
+            "Timeout",
+            "Proxy",
+            "Suspend",
+            "CommitStatusExpr"
+          ]
+        },
+        {
+          "name": "Alert",
+          "ignore_fields": [
+            "TypeMeta",
+            "ObjectMeta"
+          ]
+        },
+        {
+          "name": "AlertSpec",
+          "ignore_fields": [
+            "EventSeverity",
+            "InclusionList",
+            "EventMetadata",
+            "ExclusionList",
+            "Summary",
+            "Suspend"
+          ]
+        }
+      ]
+    }
+  ],
+  "remap_types": [
+    {
+      "from": {
+        "package": "github.com/fluxcd/notification-controller/api/v1",
+        "name": "CrossNamespaceObjectReference"
+      },
+      "to": {
+        "package": "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/kubernetes_api/agent/watch_graph/vendored/github.com/fluxcd/notification-controller/api/v1",
+        "name": "CrossNamespaceObjectReference"
+      }
+    }
+  ]
+}
