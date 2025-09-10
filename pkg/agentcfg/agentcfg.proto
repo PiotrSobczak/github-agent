@@ -264,6 +264,8 @@ message AgentConfiguration {
 // GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for the remote development module.
 message GitLabWorkspacesProxy {
   string namespace = 1 [json_name = "namespace"];
+  optional bool http_enabled = 2 [json_name = "http_enabled"];
+  optional bool ssh_enabled = 3 [json_name = "ssh_enabled"];
 }
 
 // WorkspaceNetworkPolicyEgress represent the firewall rules for the remote development workspaces.
