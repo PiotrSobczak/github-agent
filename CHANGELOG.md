@@ -1,3 +1,7 @@
+## 18.3.2 (2025-09-09)
+
+No changes.
+
 ## 18.3.1 (2025-08-26)
 
 No changes.
@@ -12,6 +16,10 @@ No changes.
 ### Remove Gitlab-Agentk-Api-Request header. Rely on Gitlab-Agent-Api-Request (1 change)
 
 - [Remove Gitlab-Agentk-Api-Request header](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/dfaa06dcfca022f33999b35c99e03aaf4f7772c8) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2697))
+
+## 18.2.6 (2025-09-09)
+
+No changes.
 
 ## 18.2.5 (2025-08-26)
 
@@ -38,6 +46,10 @@ No changes.
 ### Changed (1 change)
 
 - [Update agent info response from gitlab](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/commit/81d456b34c3410a84114d9c00c46189b6eefb4cb) ([merge request](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/2590))
+
+## 18.1.6 (2025-09-09)
+
+No changes.
 
 ## 18.1.5 (2025-08-26)
 
