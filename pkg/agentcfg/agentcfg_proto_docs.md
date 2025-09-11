@@ -317,6 +317,8 @@ GitLabWorkspacesProxy represents the gitlab workspaces proxy configuration for t
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | namespace | [string](#string) |  |  |
+| http_enabled | [bool](#bool) | optional |  |
+| ssh_enabled | [bool](#bool) | optional |  |
 
 
 

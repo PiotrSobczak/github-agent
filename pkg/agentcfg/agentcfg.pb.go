@@ -1951,6 +1951,8 @@ func (x *AgentConfiguration) GetGitlabExternalUrl() string {
 type GitLabWorkspacesProxy struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	HttpEnabled   *bool                  `protobuf:"varint,2,opt,name=http_enabled,proto3,oneof" json:"http_enabled,omitempty"`
+	SshEnabled    *bool                  `protobuf:"varint,3,opt,name=ssh_enabled,proto3,oneof" json:"ssh_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1990,6 +1992,20 @@ func (x *GitLabWorkspacesProxy) GetNamespace() string {
 		return x.Namespace
 	}
 	return ""
+}
+
+func (x *GitLabWorkspacesProxy) GetHttpEnabled() bool {
+	if x != nil && x.HttpEnabled != nil {
+		return *x.HttpEnabled
+	}
+	return false
+}
+
+func (x *GitLabWorkspacesProxy) GetSshEnabled() bool {
+	if x != nil && x.SshEnabled != nil {
+		return *x.SshEnabled
+	}
+	return false
 }
 
 type WorkspaceNetworkPolicyEgress struct {
@@ -2516,9 +2532,13 @@ const file_pkg_agentcfg_agentcfg_proto_rawDesc = "" +
 	"\x12remote_development\x18\t \x01(\v2*.gitlab.agent.agentcfg.RemoteDevelopmentCFR\x11remoteDevelopment\x121\n" +
 	"\x04flux\x18\n" +
 	" \x01(\v2\x1d.gitlab.agent.agentcfg.FluxCFR\x04flux\x12.\n" +
-	"\x13gitlab_external_url\x18\v \x01(\tR\x11gitlabExternalUrlJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04R\x06gitops\"5\n" +
+	"\x13gitlab_external_url\x18\v \x01(\tR\x11gitlabExternalUrlJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04R\x06gitops\"\xa6\x01\n" +
 	"\x15GitLabWorkspacesProxy\x12\x1c\n" +
-	"\tnamespace\x18\x01 \x01(\tR\tnamespace\"L\n" +
+	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12'\n" +
+	"\fhttp_enabled\x18\x02 \x01(\bH\x00R\fhttp_enabled\x88\x01\x01\x12%\n" +
+	"\vssh_enabled\x18\x03 \x01(\bH\x01R\vssh_enabled\x88\x01\x01B\x0f\n" +
+	"\r_http_enabledB\x0e\n" +
+	"\f_ssh_enabled\"L\n" +
 	"\x1cWorkspaceNetworkPolicyEgress\x12\x14\n" +
 	"\x05allow\x18\x01 \x01(\tR\x05allow\x12\x16\n" +
 	"\x06except\x18\x02 \x03(\tR\x06except\"\x90\x01\n" +
@@ -2717,6 +2737,7 @@ func file_pkg_agentcfg_agentcfg_proto_init() {
 		(*UserAccessAsCF_User)(nil),
 	}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[20].OneofWrappers = []any{}
+	file_pkg_agentcfg_agentcfg_proto_msgTypes[28].OneofWrappers = []any{}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[30].OneofWrappers = []any{}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[32].OneofWrappers = []any{}
 	file_pkg_agentcfg_agentcfg_proto_msgTypes[33].OneofWrappers = []any{}
