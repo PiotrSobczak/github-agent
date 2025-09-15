@@ -6,7 +6,7 @@ require (
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.9-20250912141014-52f32327d4b0.1
 	buf.build/go/protovalidate v1.0.0
 	cloud.google.com/go/profiler v0.4.3
-	github.com/MicahParks/jwkset v0.9.6
+	github.com/MicahParks/jwkset v0.10.0
 	github.com/MicahParks/keyfunc/v3 v3.6.1
 	github.com/ash2k/stager v0.4.0
 	github.com/bufbuild/protoschema-plugins v0.5.2
