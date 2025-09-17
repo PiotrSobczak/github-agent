@@ -52,6 +52,8 @@ const (
 
 	// Compile time test to ensure GRPCMaxMessageSize is smaller than WebSocketMaxMessageSize.
 	_ uint = WebSocketMaxMessageSize - GRPCMaxMessageSize
+
+	tokenKeyLength = 20
 )
 
 // AgentType is agent's type.
@@ -154,8 +156,10 @@ type ProjectInfo struct {
 }
 
 func AgentToken2key(token AgentToken) []byte {
-	// We use only the first half of the token as a key. Under the assumption of
-	// a randomly generated token of length at least 50, with an alphabet of at least
+	// We use only the first 20 bytes or half the length of the token (depending on what is longer)
+	// as a key or fallback to the total length of the key, if it's shorter.
+	// Under the assumption of a randomly generated token of length at least 40 (routable tokens),
+	// with an alphabet of at least
 	//
 	// - upper-case characters (26)
 	// - lower-case characters (26),
@@ -163,11 +167,11 @@ func AgentToken2key(token AgentToken) []byte {
 	//
 	// (see https://gitlab.com/gitlab-org/gitlab/blob/master/app/models/clusters/agent_token.rb)
 	//
-	// we have at least 62^25 different possible token prefixes. Since the token is
+	// we have at least 62^20 different possible token prefixes. Since the token is
 	// randomly generated, to obtain the token from this hash, one would have to
 	// also guess the second half, and validate it by attempting to log in (kas
 	// cannot validate tokens on its own)
-	n := len(token) / 2
+	n := min(max(tokenKeyLength, len(token)/2), len(token))
 	tokenHash := sha256.Sum256([]byte(token[:n]))
 	return tokenHash[:]
 }
