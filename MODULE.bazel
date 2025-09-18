@@ -20,7 +20,7 @@ bazel_dep(name = "rules_proto_grpc_go", version = "5.7.1", dev_dependency = True
 bazel_dep(name = "rules_proto_grpc_doc", version = "5.7.1", dev_dependency = True)
 bazel_dep(name = "rules_multirun", version = "0.13.0", dev_dependency = True)
 bazel_dep(name = "rules_buf", version = "0.5.2", dev_dependency = True)
-bazel_dep(name = "protovalidate", version = "0.14.2", dev_dependency = True)
+bazel_dep(name = "protovalidate", version = "1.0.0", dev_dependency = True)
 
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 
