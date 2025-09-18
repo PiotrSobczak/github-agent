@@ -25,7 +25,7 @@ bazel_dep(name = "protovalidate", version = "0.14.2", dev_dependency = True)
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 
 # Download an SDK for the host OS & architecture.
-go_sdk.download(version = "1.24.6")
+go_sdk.download(version = "1.24.7")
 
 # Don't add Go dependencies directly. This may lead to bazel view on used Go modules and their version diverging
 # from what Go thinks. We use both Go build and bazel build and different dependencies and/or their versions
