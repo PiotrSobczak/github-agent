@@ -567,7 +567,7 @@
     "@@rules_buf+//buf:extensions.bzl%buf": {
       "general": {
         "bzlTransitiveDigest": "nziVPz62Pjv2JecWM9NXmhpU/OjKhPz1MT9++4ObLUw=",
-        "usagesDigest": "QNnJjdK2JLC+W7tK98ZNofqnsw5AzqApz/oYLI+ratM=",
+        "usagesDigest": "aulWB+EUe1d/yen9cHjzCy1bUUWO14dIY1znLVP/R7I=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
