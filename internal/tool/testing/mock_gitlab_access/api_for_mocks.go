@@ -5,7 +5,7 @@ import (
 	"google.golang.org/grpc"
 )
 
-// Workaround for https://github.com/uber-go/mock/issues/197.
+// GitlabAccess_MakeRequestClient workaround for https://github.com/uber-go/mock/issues/197.
 type GitlabAccess_MakeRequestClient interface {
 	grpc.BidiStreamingClient[grpctool.HttpRequest, grpctool.HttpResponse]
 }

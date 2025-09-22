@@ -5,12 +5,12 @@ import (
 	"google.golang.org/grpc"
 )
 
-// Workaround for https://github.com/uber-go/mock/issues/197.
+// AgentConfiguration_GetConfigurationServer workaround for https://github.com/uber-go/mock/issues/197.
 type AgentConfiguration_GetConfigurationServer interface {
 	grpc.ServerStreamingServer[rpc.ConfigurationResponse]
 }
 
-// Workaround for https://github.com/uber-go/mock/issues/197.
+// AgentConfiguration_GetConfigurationClient workaround for https://github.com/uber-go/mock/issues/197.
 type AgentConfiguration_GetConfigurationClient interface {
 	grpc.ServerStreamingClient[rpc.ConfigurationResponse]
 }

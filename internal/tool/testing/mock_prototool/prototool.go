@@ -89,6 +89,7 @@ func ValidHeaderName() string {
 	return "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&'*+-.^_|~`"
 }
 
+// ValidHeaderValue validates the name of a header
 // ^\\x00-\\x08\\x0A-\\x1F\\x7F
 func ValidHeaderValue() string {
 	var name []byte
