@@ -335,13 +335,13 @@ func (s *integrationSuite) startAgentkCreatePod(opts agentkOptions) {
 		deleteErr := pods.Delete(context.Background(), opts.name, metav1.DeleteOptions{})
 		s.NoError(deleteErr)
 
-		deleted := s.Assert().Eventually(func() bool {
+		deleted := s.Eventually(func() bool {
 			_, err := pods.Get(context.Background(), opts.name, metav1.GetOptions{})
 			if err != nil {
 				if apierrors.IsNotFound(err) {
 					return true
 				}
-				s.Assert().NoError(err)
+				s.NoError(err)
 				return false
 			}
 			return false

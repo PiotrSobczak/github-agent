@@ -18,7 +18,7 @@ const (
 	JWTAgentk = "gitlab-agent"
 	JWTKAS    = "gitlab-kas"
 
-	// The field manager name for the ones agentk  or kas own, see
+	// FieldManager name for the ones agentk or kas own, see
 	// https://kubernetes.io/docs/reference/using-api/server-side-apply/#field-management
 	FieldManager = "agentk"
 
