@@ -17,6 +17,7 @@ import (
 const (
 	scanCount                             = 1000
 	maxKeyGCAttempts                      = 2
+	maxDeleteBatchSize                    = 128
 	gcDeletedKeysMetricName               = "redis_expiring_hash_api_gc_deleted_keys_count"
 	gcConflictMetricName                  = "redis_expiring_hash_api_gc_conflict"
 	expiringHashNameKey     attribute.Key = "expiring_hash_name"
@@ -143,16 +144,32 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcForNonTransactional(ctx context.Context
 // It assumes that values are marshaled ExpiringValue.
 func (h *RedisExpiringHashAPI[K1, K2]) gcHashNonTransactional(ctx context.Context, key K1) (int /* keysDeleted */, error) {
 	redisKey := h.key1ToRedisKey(key)
-	keysToDelete, errs := h.getKeysToGC(ctx, redisKey, h.client)
-	if len(keysToDelete) == 0 {
-		return 0, errors.Join(errs...)
+	keysDeleted := 0
+	var errs []error
+	var batch []string //nolint:prealloc
+	sendBatch := func() {
+		delCmd := h.client.B().Hdel().Key(redisKey).Field(batch...).Build()
+		err := h.client.Do(ctx, delCmd).Error()
+		if err != nil {
+			errs = append(errs, err)
+		}
+		keysDeleted += len(batch)
+		batch = batch[:0]
 	}
-	delCmd := h.client.B().Hdel().Key(redisKey).Field(keysToDelete...).Build()
-	err := h.client.Do(ctx, delCmd).Error()
-	if err != nil {
-		errs = append(errs, err)
+	for keyToDelete, err := range getKeysToGC(ctx, redisKey, h.client) {
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		batch = append(batch, keyToDelete)
+		if len(batch) >= maxDeleteBatchSize {
+			sendBatch()
+		}
 	}
-	return len(keysToDelete), errors.Join(errs...)
+	if len(batch) > 0 {
+		sendBatch()
+	}
+	return keysDeleted, errors.Join(errs...)
 }
 
 func (h *RedisExpiringHashAPI[K1, K2]) gcForTransactional(ctx context.Context, keys []K1) (int /* keysDeleted */, error) {
@@ -177,55 +194,76 @@ func (h *RedisExpiringHashAPI[K1, K2]) gcForTransactional(ctx context.Context, k
 // Returns attemptsExceeded if maxAttempts attempts were made but all failed.
 func (h *RedisExpiringHashAPI[K1, K2]) gcHashTransactional(ctx context.Context, key K1, c rueidis.DedicatedClient) (int /* keysDeleted */, error) {
 	var errs []error
-	keysDeleted := 0
+	keysDeletedTotal := 0
 	redisKey := h.key1ToRedisKey(key)
-	// We don't want to delete a k->v mapping that has just been overwritten by another client. So use a transaction.
-	// We don't want to retry too many times to GC to avoid spending too much time on it. Retry once.
-	err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.addOpts, func(ctx context.Context) ([]rueidis.Completed, error) {
-		var keysToDelete []string
-		keysToDelete, errs = h.getKeysToGC(ctx, redisKey, c)
-		keysDeleted = len(keysToDelete)
-		if keysDeleted == 0 {
-			return nil, nil // errs is handled outside of the closure
+	finished := false
+	for !finished {
+		keysDeleted := 0
+		// We don't want to delete a k->v mapping that has just been overwritten by another client. So use a transaction.
+		// We don't want to retry too many times to GC to avoid spending too much time on it. Retry once.
+		err := transaction(ctx, maxKeyGCAttempts, c, h.gcConflict, h.addOpts, func(ctx context.Context) ([]rueidis.Completed, error) {
+			var keysToDelete []string
+			prepareCommands := func() []rueidis.Completed {
+				keysDeleted = len(keysToDelete)
+				return []rueidis.Completed{
+					c.B().Hdel().Key(redisKey).Field(keysToDelete...).Build(),
+				}
+			}
+			for keyToDelete, err := range getKeysToGC(ctx, redisKey, c) {
+				if err != nil {
+					errs = append(errs, err)
+					continue
+				}
+				keysToDelete = append(keysToDelete, keyToDelete)
+				if len(keysToDelete) >= maxDeleteBatchSize {
+					return prepareCommands(), nil
+				}
+			}
+			finished = true
+			if len(keysToDelete) == 0 {
+				return nil, nil // errs is handled outside the closure
+			}
+			return prepareCommands(), nil
+		}, redisKey)
+		if err != nil {
+			// Propagate attemptsExceeded error and any other errors as is.
+			return keysDeletedTotal, err
 		}
-		return []rueidis.Completed{
-			c.B().Hdel().Key(redisKey).Field(keysToDelete...).Build(),
-		}, nil
-	}, redisKey)
-	if err != nil {
-		// Propagate attemptsExceeded error and any other errors as is.
-		return 0, err
+		keysDeletedTotal += keysDeleted
 	}
-	return keysDeleted, errors.Join(errs...)
+	return keysDeletedTotal, errors.Join(errs...)
 }
 
-func (h *RedisExpiringHashAPI[K1, K2]) getKeysToGC(ctx context.Context, redisKey string, c rueidis.CoreClient) ([]string, []error) {
-	var errs []error
-	var keysToDelete []string
-	now := time.Now().Unix()
-	s := rueidis.NewScanner(func(cursor uint64) (rueidis.ScanEntry, error) {
-		hscanCmd := c.B().Hscan().Key(redisKey).Cursor(cursor).Count(scanCount).Build()
-		return c.Do(ctx, hscanCmd).AsScanEntry()
-	})
-	for k, v := range s.Iter2() {
-		var msg ExpiringValueTimestamp
-		// Avoid creating a temporary copy
-		vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
-		err := proto.UnmarshalOptions{
-			DiscardUnknown: true, // We know there is one more field, but we don't need it
-		}.Unmarshal(vBytes, &msg)
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
+func getKeysToGC(ctx context.Context, redisKey string, c rueidis.CoreClient) iter.Seq2[string, error] {
+	return func(yield func(string, error) bool) {
+		now := time.Now().Unix()
+		s := rueidis.NewScanner(func(cursor uint64) (rueidis.ScanEntry, error) {
+			hscanCmd := c.B().Hscan().Key(redisKey).Cursor(cursor).Count(scanCount).Build()
+			return c.Do(ctx, hscanCmd).AsScanEntry()
+		})
+		for k, v := range s.Iter2() {
+			var msg ExpiringValueTimestamp
+			// Avoid creating a temporary copy
+			vBytes := unsafe.Slice(unsafe.StringData(v), len(v)) //nolint: gosec
+			err := proto.UnmarshalOptions{
+				DiscardUnknown: true, // We know there is one more field, but we don't need it
+			}.Unmarshal(vBytes, &msg)
+			if err != nil {
+				if !yield(k, err) {
+					return
+				}
+				continue
+			}
 
-		if msg.ExpiresAt < now {
-			keysToDelete = append(keysToDelete, k)
+			if msg.ExpiresAt < now {
+				if !yield(k, nil) {
+					return
+				}
+			}
+		}
+		err := s.Err()
+		if err != nil {
+			yield("", err)
 		}
 	}
-	err := s.Err()
-	if err != nil {
-		errs = append(errs, err)
-	}
-	return keysToDelete, errs
 }
