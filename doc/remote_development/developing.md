@@ -7,13 +7,6 @@ troubleshoot workspace functionality.
 The module consists of high-level architectural components that control the reconciliation process
 between the GitLab Agent and the Rails service.
 
-<!---
-
-For detailed information about the reconciliation
-logic, see [Workspace reconciliation logic](workspace_reconciliation_logic.md).
-
--->
-
 ## High-level components
 
 ### Reconciler
