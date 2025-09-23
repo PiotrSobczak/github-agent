@@ -3,6 +3,7 @@ package redistool
 import (
 	"context"
 	"crypto/rand"
+	"fmt"
 	"net/url"
 	"os"
 	"strconv"
@@ -170,6 +171,104 @@ func TestExpiringHash_GCContinuesOnConflict(t *testing.T) {
 	deleted, err := hash.GC(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, 1, deleted)
+}
+
+func TestExpiringHash_GCBatch_Transaction(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	client := rmock.NewClient(ctrl)
+	meter := mock_otel.NewMockMeter(ctrl)
+	gcCounterMock := mock_otel.NewMockInt64Counter(ctrl)
+	gcConflictMock := mock_otel.NewMockInt64Counter(ctrl)
+	meter.EXPECT().
+		Int64Counter(gcDeletedKeysMetricName, gomock.Any()).
+		Return(gcCounterMock, nil)
+	meter.EXPECT().
+		Int64Counter(gcConflictMetricName, gomock.Any()).
+		Return(gcConflictMock, nil)
+
+	gcCounterMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	gcConflictMock.EXPECT().Add(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+
+	ded := rmock.NewDedicatedClient(ctrl)
+	val := &ExpiringValue{
+		ExpiresAt: time.Now().Unix() - 1000, // long expired
+		Value:     nil,
+	}
+	valBytes, err := proto.Marshal(val)
+	require.NoError(t, err)
+	watch := func() *gomock.Call {
+		return ded.EXPECT(). // Transaction
+					Do(
+				gomock.Any(),
+				matchCmd("WATCH"),
+			)
+	}
+	scan := func(n int, cursor int64) *gomock.Call {
+		res := make([]rueidis.RedisMessage, 0, n*2)
+		for i := range n {
+			res = append(res, rmock.RedisString(fmt.Sprintf("key_%d", i)), rmock.RedisString(rueidis.BinaryString(valBytes)))
+		}
+		return ded.EXPECT(). // scan()
+					Do(
+				gomock.Any(),
+				matchCmd("HSCAN"),
+			).
+			Return(rmock.Result(
+				rmock.RedisArray(
+					rmock.RedisInt64(cursor),
+					rmock.RedisArray(res...),
+				),
+			))
+	}
+	set := func(key string) *gomock.Call {
+		return client.EXPECT().
+			DoMulti(
+				gomock.Any(),
+				rmock.Match("MULTI"),
+				rmock.MatchFn(func(cmd []string) bool {
+					return len(cmd) == 4 && cmd[0] == "HSET" && cmd[1] == key && cmd[2] == "key"
+				}),
+				rmock.Match("PEXPIRE", key, "2000"),
+				rmock.Match("EXEC"),
+			)
+	}
+	del := func(n int64) *gomock.Call {
+		return ded.EXPECT().
+			DoMulti(
+				gomock.Any(),
+				rmock.Match("MULTI"),
+				matchCmd("HDEL"),
+				rmock.Match("EXEC"),
+			).
+			Return([]rueidis.RedisResult{
+				rmock.Result(rmock.RedisString("OK")),
+				rmock.Result(rmock.RedisString("QUEUED")),
+				rmock.Result(rmock.RedisArray(rmock.RedisInt64(n))), // removed n elements
+			})
+	}
+	gomock.InOrder(
+		set("1"), // SET 1,
+		client.EXPECT(). // GC() start
+					Dedicate().
+					Return(ded, func() {}),
+		// GC first batch
+		watch(),
+		scan(maxDeleteBatchSize, 5),
+		del(maxDeleteBatchSize),
+		//// GC second batch
+		watch(),
+		scan(1, 0),
+		del(1),
+	)
+
+	hash, err := NewRedisExpiringHash("test", client, s2s, s2s, ttl, meter, true)
+	require.NoError(t, err)
+	err = hash.SetEX(context.Background(), "1", "key", nil, time.Now().Add(1*time.Hour))
+	require.NoError(t, err)
+
+	deleted, err := hash.GC(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, maxDeleteBatchSize+1, deleted)
 }
 
 func matchCmd(cmd string) gomock.Matcher {
