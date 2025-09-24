@@ -134,6 +134,7 @@ type Project struct {
 	Slug          string                 `protobuf:"bytes,2,opt,name=slug" json:"slug,omitempty"`
 	Path          string                 `protobuf:"bytes,3,opt,name=path" json:"path,omitempty"`
 	Url           string                 `protobuf:"bytes,4,opt,name=url" json:"url,omitempty"`
+	Rfc1123Slug   string                 `protobuf:"bytes,5,opt,name=rfc1123_slug,json=rfc1123Slug" json:"rfc1123_slug,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -192,6 +193,13 @@ func (x *Project) GetPath() string {
 func (x *Project) GetUrl() string {
 	if x != nil {
 		return x.Url
+	}
+	return ""
+}
+
+func (x *Project) GetRfc1123Slug() string {
+	if x != nil {
+		return x.Rfc1123Slug
 	}
 	return ""
 }
@@ -476,6 +484,7 @@ type EnvironmentInfo struct {
 	ProjectPath        string                 `protobuf:"bytes,12,opt,name=project_path" json:"project_path,omitempty"`
 	ProjectUrl         string                 `protobuf:"bytes,13,opt,name=project_url" json:"project_url,omitempty"`
 	TemplateName       string                 `protobuf:"bytes,14,opt,name=template_name" json:"template_name,omitempty"`
+	ProjectRfc1123Slug string                 `protobuf:"bytes,15,opt,name=project_rfc1123_slug" json:"project_rfc1123_slug,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -608,6 +617,13 @@ func (x *EnvironmentInfo) GetTemplateName() string {
 	return ""
 }
 
+func (x *EnvironmentInfo) GetProjectRfc1123Slug() string {
+	if x != nil {
+		return x.ProjectRfc1123Slug
+	}
+	return ""
+}
+
 type EnvironmentTemplate struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name" json:"name,omitempty"`
@@ -722,12 +738,13 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04О^\x01R\x04name\x12\x1a\n" +
 	"\x03url\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\x03url\"#\n" +
 	"\bPipeline\x12\x17\n" +
-	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"x\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"\x9b\x01\n" +
 	"\aProject\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12\x1b\n" +
 	"\x04slug\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04slug\x12\x1b\n" +
 	"\x04path\x18\x03 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04path\x12\x1a\n" +
-	"\x03url\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\x03url\"\x1e\n" +
+	"\x03url\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\x03url\x12!\n" +
+	"\frfc1123_slug\x18\x05 \x01(\tR\vrfc1123Slug\"\x1e\n" +
 	"\x03Job\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"D\n" +
 	"\x04User\x12\x17\n" +
@@ -746,7 +763,7 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\aproject\x18\x04 \x01(\v2'.gitlab.agent.managed_resources.ProjectB\x06\xbaH\x03\xc8\x01\x01R\aproject\x12L\n" +
 	"\bpipeline\x18\x05 \x01(\v2(.gitlab.agent.managed_resources.PipelineB\x06\xbaH\x03\xc8\x01\x01R\bpipeline\x12=\n" +
 	"\x03job\x18\x06 \x01(\v2#.gitlab.agent.managed_resources.JobB\x06\xbaH\x03\xc8\x01\x01R\x03job\x12@\n" +
-	"\x04user\x18\a \x01(\v2$.gitlab.agent.managed_resources.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\"\xae\x05\n" +
+	"\x04user\x18\a \x01(\v2$.gitlab.agent.managed_resources.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\"\xe2\x05\n" +
 	"\x0fEnvironmentInfo\x12/\n" +
 	"\x0eenvironment_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x0eenvironment_id\x123\n" +
 	"\x10environment_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x10environment_name\x123\n" +
@@ -766,7 +783,8 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\fproject_slug\x18\v \x01(\tB\a\xbaH\x04r\x02 \x01R\fproject_slug\x12+\n" +
 	"\fproject_path\x18\f \x01(\tB\a\xbaH\x04r\x02 \x01R\fproject_path\x12*\n" +
 	"\vproject_url\x18\r \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\vproject_url\x12-\n" +
-	"\rtemplate_name\x18\x0e \x01(\tB\a\xbaH\x04r\x02 \x01R\rtemplate_name\"F\n" +
+	"\rtemplate_name\x18\x0e \x01(\tB\a\xbaH\x04r\x02 \x01R\rtemplate_name\x122\n" +
+	"\x14project_rfc1123_slug\x18\x0f \x01(\tR\x14project_rfc1123_slug\"F\n" +
 	"\x13EnvironmentTemplate\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04name\x12\x12\n" +
 	"\x04data\x18\x02 \x01(\fR\x04data\"N\n" +
