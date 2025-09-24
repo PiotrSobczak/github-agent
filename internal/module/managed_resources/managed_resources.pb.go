@@ -385,15 +385,16 @@ func (x *Environment) GetTier() string {
 }
 
 type TemplatingInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Agent         *Agent                 `protobuf:"bytes,1,opt,name=agent" json:"agent,omitempty"`
-	Environment   *Environment           `protobuf:"bytes,2,opt,name=environment" json:"environment,omitempty"`
-	Project       *Project               `protobuf:"bytes,4,opt,name=project" json:"project,omitempty"`
-	Pipeline      *Pipeline              `protobuf:"bytes,5,opt,name=pipeline" json:"pipeline,omitempty"`
-	Job           *Job                   `protobuf:"bytes,6,opt,name=job" json:"job,omitempty"`
-	User          *User                  `protobuf:"bytes,7,opt,name=user" json:"user,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Agent           *Agent                 `protobuf:"bytes,1,opt,name=agent" json:"agent,omitempty"`
+	Environment     *Environment           `protobuf:"bytes,2,opt,name=environment" json:"environment,omitempty"`
+	Project         *Project               `protobuf:"bytes,4,opt,name=project" json:"project,omitempty"`
+	Pipeline        *Pipeline              `protobuf:"bytes,5,opt,name=pipeline" json:"pipeline,omitempty"`
+	Job             *Job                   `protobuf:"bytes,6,opt,name=job" json:"job,omitempty"`
+	User            *User                  `protobuf:"bytes,7,opt,name=user" json:"user,omitempty"`
+	LegacyNamespace string                 `protobuf:"bytes,8,opt,name=legacy_namespace,json=legacyNamespace" json:"legacy_namespace,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TemplatingInfo) Reset() {
@@ -468,6 +469,13 @@ func (x *TemplatingInfo) GetUser() *User {
 	return nil
 }
 
+func (x *TemplatingInfo) GetLegacyNamespace() string {
+	if x != nil {
+		return x.LegacyNamespace
+	}
+	return ""
+}
+
 type EnvironmentInfo struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	EnvironmentId      int64                  `protobuf:"varint,1,opt,name=environment_id" json:"environment_id,omitempty"`
@@ -485,6 +493,7 @@ type EnvironmentInfo struct {
 	ProjectUrl         string                 `protobuf:"bytes,13,opt,name=project_url" json:"project_url,omitempty"`
 	TemplateName       string                 `protobuf:"bytes,14,opt,name=template_name" json:"template_name,omitempty"`
 	ProjectRfc1123Slug string                 `protobuf:"bytes,15,opt,name=project_rfc1123_slug" json:"project_rfc1123_slug,omitempty"`
+	LegacyNamespace    string                 `protobuf:"bytes,16,opt,name=legacy_namespace" json:"legacy_namespace,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -624,6 +633,13 @@ func (x *EnvironmentInfo) GetProjectRfc1123Slug() string {
 	return ""
 }
 
+func (x *EnvironmentInfo) GetLegacyNamespace() string {
+	if x != nil {
+		return x.LegacyNamespace
+	}
+	return ""
+}
+
 type EnvironmentTemplate struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name" json:"name,omitempty"`
@@ -756,14 +772,15 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\x04slug\x18\x03 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04slug\x12\x1f\n" +
 	"\x03url\x18\x04 \x01(\tB\r\xbaH\x05r\x03\x88\x01\x01\xaa\x01\x02\b\x01R\x03url\x12#\n" +
 	"\bpage_url\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\apageUrl\x12\x1b\n" +
-	"\x04tier\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04tier\"\xc6\x03\n" +
+	"\x04tier\x18\x06 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04tier\"\xf1\x03\n" +
 	"\x0eTemplatingInfo\x12C\n" +
 	"\x05agent\x18\x01 \x01(\v2%.gitlab.agent.managed_resources.AgentB\x06\xbaH\x03\xc8\x01\x01R\x05agent\x12U\n" +
 	"\venvironment\x18\x02 \x01(\v2+.gitlab.agent.managed_resources.EnvironmentB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12I\n" +
 	"\aproject\x18\x04 \x01(\v2'.gitlab.agent.managed_resources.ProjectB\x06\xbaH\x03\xc8\x01\x01R\aproject\x12L\n" +
 	"\bpipeline\x18\x05 \x01(\v2(.gitlab.agent.managed_resources.PipelineB\x06\xbaH\x03\xc8\x01\x01R\bpipeline\x12=\n" +
 	"\x03job\x18\x06 \x01(\v2#.gitlab.agent.managed_resources.JobB\x06\xbaH\x03\xc8\x01\x01R\x03job\x12@\n" +
-	"\x04user\x18\a \x01(\v2$.gitlab.agent.managed_resources.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\"\xe2\x05\n" +
+	"\x04user\x18\a \x01(\v2$.gitlab.agent.managed_resources.UserB\x06\xbaH\x03\xc8\x01\x01R\x04user\x12)\n" +
+	"\x10legacy_namespace\x18\b \x01(\tR\x0flegacyNamespace\"\x8e\x06\n" +
 	"\x0fEnvironmentInfo\x12/\n" +
 	"\x0eenvironment_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x0eenvironment_id\x123\n" +
 	"\x10environment_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02 \x01R\x10environment_name\x123\n" +
@@ -784,7 +801,8 @@ const file_internal_module_managed_resources_managed_resources_proto_rawDesc = "
 	"\fproject_path\x18\f \x01(\tB\a\xbaH\x04r\x02 \x01R\fproject_path\x12*\n" +
 	"\vproject_url\x18\r \x01(\tB\b\xbaH\x05r\x03\x88\x01\x01R\vproject_url\x12-\n" +
 	"\rtemplate_name\x18\x0e \x01(\tB\a\xbaH\x04r\x02 \x01R\rtemplate_name\x122\n" +
-	"\x14project_rfc1123_slug\x18\x0f \x01(\tR\x14project_rfc1123_slug\"F\n" +
+	"\x14project_rfc1123_slug\x18\x0f \x01(\tR\x14project_rfc1123_slug\x12*\n" +
+	"\x10legacy_namespace\x18\x10 \x01(\tR\x10legacy_namespace\"F\n" +
 	"\x13EnvironmentTemplate\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02 \x01R\x04name\x12\x12\n" +
 	"\x04data\x18\x02 \x01(\fR\x04data\"N\n" +

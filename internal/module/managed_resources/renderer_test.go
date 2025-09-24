@@ -106,6 +106,7 @@ func TestRenderer_ExtractEnvironmentInfosFromObject_withoutOptionalEnvironmentIn
 				ProjectUrl:         "any",
 				TemplateName:       "any",
 				// ProjectRfc1123Slug: "",
+				// LegacyNamespace: "",
 			},
 		},
 	}
