@@ -19,6 +19,7 @@ go_library(
         "object_manager.go",
         "renderer.go",
         "renderer_error.go",
+        "renderer_funcs.go",
     ],
     importpath = "gitlab.com/gitlab-org/cluster-integration/gitlab-agent/v18/internal/module/managed_resources",
     visibility = ["//:__subpackages__"],
@@ -47,12 +48,16 @@ go_custom_test(
     name = "managed_resources_test",
     srcs = [
         "object_manager_test.go",
+        "renderer_funcs_test.go",
+        "renderer_test.go",
         "validation_test.go",
     ],
     embed = [":managed_resources"],
     deps = [
         "//internal/tool/testing/testhelpers",
         "@com_github_stretchr_testify//assert",
+        "@com_github_stretchr_testify//require",
         "@io_k8s_apimachinery//pkg/apis/meta/v1/unstructured",
+        "@io_k8s_sigs_yaml//:yaml",
     ],
 )
