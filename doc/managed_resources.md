@@ -175,6 +175,23 @@ This object can be specified at most once.
 
 Most Flux objects are supported too.
 
+#### Template functions
+
+A limited set of templating functions should be supported to augment the template variables
+to match the desired pattern of e.g. a namespace and to comply with Kubernetes rules for
+naming things (like RFC1123 for labels and other names).
+
+The template functions supported follow the same name and syntax as Helm (with sprig)
+if available here.
+
+Currently supported functions:
+
+- `lower <string>`: convert to lower case. `lower "HELLO"` -> `"hello"`
+- `substr <start> <end> <string>`: take a substring from a string. `substr 0 5 "hello world"` -> `"hello"`
+- `replace <to-replace> <replacement> <string>`: replace all occurences of a substring in the string. `replace "_" "-" "foo_bar"` -> `"foo-bar"`
+- `trimPrefix <prefix> <string>`: remove the prefix from the string. `trimPrefix "-" "-hello"` -> `"hello"`
+- `trimSuffix <suffix> <string>`: remove the suffix from the string. `trimSuffix "- "hello-"` -> `"hello"`
+
 #### Example template
 
 ```yaml

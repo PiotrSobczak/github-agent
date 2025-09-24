@@ -254,7 +254,10 @@ func info2vars(info *TemplatingInfo) map[string]any {
 
 func renderObject(src []byte, vars map[string]any) (unstructured.Unstructured, error) {
 	var buf bytes.Buffer
-	t := template.New("object").Option("missingkey=error")
+	t := template.
+		New("object").
+		Option("missingkey=error").
+		Funcs(rendererFuncMap)
 	t, err := t.Parse(string(src))
 	if err != nil {
 		return unstructured.Unstructured{}, fmt.Errorf("parse: %w", err)
