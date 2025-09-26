@@ -112,13 +112,13 @@ func newAuthHandler(log *slog.Logger, gitLabClient gitlab.ClientInterface, oidcP
 //     which contains the transfer token id. If there are any errors, it redirects back to the original URL with an
 //     additional query param transferErrorParamName which contains the error to be rendered.
 //  5. Auth middleware detects there is no valid error cookie or user session cookie. If there is a transfer error in the
-//     query param, it sets the error cookie for the domain `ws1.workspaces.example.com`. It then redirects back
+//     query param, it sets the error cookie for the domain `port-ws1.workspaces.example.com`. It then redirects back
 //     to the original URL without the additional query param transferErrorParamName. Else, if there is a transfer token
 //     in the query param transferTokenParamName, uses that value to look up in the transferTokens
 //     cache, delete it from the cache since it is meant to be single use, checks if the transfer token is valid,
 //     checks if the transfer token's host and the request's host match, generate a new user session and store it in
-//     the userSessions cache and set the user session cookie for the domain `ws1.workspaces.example.com`. If there are
-//     any errors while handling of transfer token, it set the error cookie for the domain `ws1.workspaces.example.com`.
+//     the userSessions cache and set the user session cookie for the domain `port-ws1.workspaces.example.com`. If there are
+//     any errors while handling of transfer token, it set the error cookie for the domain `port-ws1.workspaces.example.com`.
 //     It then redirects back to the original URL without the additional query param transferTokenParamName.
 //  6. Auth middleware checks if the error cookie is set, returns the error from cookie value and deletes the cookie.
 //     Else, if user session cookie is set, extracts the user session id from cookie value,
