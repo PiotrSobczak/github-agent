@@ -27,8 +27,6 @@ message Project {
   string slug = 2 [(buf.validate.field).string.min_bytes = 1];
   string path = 3 [(buf.validate.field).string.min_bytes = 1];
   string url = 4 [(buf.validate.field).string.uri = true];
-  // NOTE: this field wasn't in the original revision of this message, so it needs to be optional.
-  string rfc1123_slug = 5;
 }
 
 message Job {
@@ -58,6 +56,7 @@ message TemplatingInfo {
   Pipeline pipeline = 5 [(buf.validate.field).required = true];
   Job job = 6 [(buf.validate.field).required = true];
   User user = 7 [(buf.validate.field).required = true];
+  // NOTE: this field wasn't in the original revision of this message, so it needs to be optional.
   string legacy_namespace = 8;
 }
 
@@ -76,8 +75,8 @@ message EnvironmentInfo {
   string project_path = 12 [json_name = "project_path", (buf.validate.field).string.min_bytes = 1];
   string project_url = 13 [json_name = "project_url", (buf.validate.field).string.uri = true];
   string template_name = 14 [json_name = "template_name", (buf.validate.field).string.min_bytes = 1];
-  string project_rfc1123_slug = 15 [json_name = "project_rfc1123_slug"];
-  string legacy_namespace = 16 [json_name = "legacy_namespace"];
+  // NOTE: this field wasn't in the original revision of this message, so it needs to be optional.
+  string legacy_namespace = 15 [json_name = "legacy_namespace"];
 }
 
 message EnvironmentTemplate {

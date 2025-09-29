@@ -15,7 +15,6 @@ func (x *TemplatingInfo) ToEnvironmentInfo(tplName string) *EnvironmentInfo {
 		ProjectSlug:        x.Project.Slug,
 		ProjectPath:        x.Project.Path,
 		ProjectUrl:         x.Project.Url,
-		ProjectRfc1123Slug: x.Project.Rfc1123Slug,
 		LegacyNamespace:    x.LegacyNamespace,
 		TemplateName:       tplName,
 	}
